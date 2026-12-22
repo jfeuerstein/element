@@ -127,7 +127,7 @@ export const GROUND = /* glsl */`
 uniform sampler2D uMat;
 vec3 groundColor(vec2 p, float h, vec3 n, float tide, out float grassy, out float rocky){
   vec4 m = texture2D(uMat, p/${(HALF * 2).toFixed(1)}+.5);
-  float a = texture2D(uNoise, p/173.).r, b = texture2D(uNoise, p/37.).r, d = texture2D(uNoise, p/8.3).r;
+  float rk0 = 0.; float a = texture2D(uNoise, p/173.).r, b = texture2D(uNoise, p/37.).r, d = texture2D(uNoise, p/8.3).r;
   float hi = smoothstep(18., 74., h + (a-.5)*30.);
   float sw = a*.55+b*.45;
   vec3 low = mix(${glsl3(0x717b50)}, ${glsl3(0x8f8c5c)}, smoothstep(.36,.60,sw)); low = mix(low, ${glsl3(0xb8a06c)}, smoothstep(.56,.72,sw+(d-.5)*.18)*.8);
@@ -136,13 +136,19 @@ vec3 groundColor(vec2 p, float h, vec3 n, float tide, out float grassy, out floa
   g = mix(g, ${glsl3(0x505f48)}, smoothstep(.3,.75,m.a+(b-.5)*.4)*.72);
   float wet = smoothstep(1.15, .1, h - tide + (b-.5)*.5);
   vec3 sand = mix(${glsl3(0xdcc79c)}, ${glsl3(0xc7ab80)}, smoothstep(.38,.64,b)); sand = mix(sand, ${glsl3(0x8a7862)}, wet*.75);
-  float e2 = texture2D(uNoise, p/2.1).r-.5; float sv = m.r+(b-.5)*.5+(d-.5)*.26+e2*.10, s = smoothstep(.45,.50,sv); g = mix(g*mix(1.,.80,smoothstep(.36,.45,sv)), sand, s);
+  float e2 = texture2D(uNoise, p/2.1).r-.5; float sv = m.r+(b-.5)*.5+(d-.5)*.26+e2*.10, tf = (texture2D(uNoise, p*vec2(.93,.61)).r-.5)*.30+(texture2D(uNoise, p*vec2(2.3,1.4)).r-.5)*.16, s = smoothstep(.485,.515,sv+tf*.42); sand = mix(sand, ${glsl3(0xcdb283)}, smoothstep(1.2,3.6,h-tide)*.6); g = mix(g, mix(g, ${glsl3(0xb7a468)}, .72), smoothstep(.33,.37,sv+tf*.5)); g = mix(g, sand, s);
   vec3 pad = mix(${glsl3(0x90945c)}, ${glsl3(0xaca26c)}, smoothstep(.42,.58,b)); float rw = abs(fract(p.y*.36+a*4.+(d-.5)*.07)-.5)*2.; pad = mix(pad, mix(${glsl3(0x6f764e)}, ${glsl3(0x8f7f5c)}, smoothstep(.4,.6,d)*.6), smoothstep(.5,.4,rw)*smoothstep(.95,.985,n.y)*(1.-smoothstep(70.,130.,distance(p,uCam.xz))*.7)); float pd = smoothstep(.36,.42,m.g+(d-.5)*.34); g = mix(g, pad, pd);
-  float pv = m.b+(d-.5)*.34+(b-.5)*.2+e2*.14, pt = smoothstep(.44,.49,pv); g = mix(g*mix(1.,.78,smoothstep(.34,.44,pv)*(1.-pd)), mix(${glsl3(0xd2b88c)}, ${glsl3(0xbf9f74)}, smoothstep(.35,.65,d)), pt);
+  float pv = m.b+(d-.5)*.34+(b-.5)*.2+e2*.14, pt = smoothstep(.485,.515,pv+tf*.42); g = mix(g, mix(g, ${glsl3(0xae9b62)}, .7), smoothstep(.31,.35,pv+tf*.5)*(1.-pd)); g = mix(g, mix(${glsl3(0xcdb285)}, ${glsl3(0xc0a274)}, smoothstep(.40,.60,b*.6+d*.4)), pt);
 #ifdef DRAWN
   // drawn, not smeared: broken cracks in bare ground and loose stones with a lit top
-  { float cd = distance(p, uCam.xz), nr = 1.-smoothstep(26.,95.,cd), bare = max(s*(1.-wet), pt)*nr; if(bare > .01){ vec4 k1 = texture2D(uRock, p*vec2(.085,.055)+a*.3), k2 = texture2D(uRock, p.yx*vec2(.19,.12)+.3); float brk = smoothstep(.50,.60,texture2D(uNoise, p/11.+.4).r); g *= 1.-bare*brk*.34*max(smoothstep(.35,.8,k1.b), smoothstep(.45,.9,k2.b)*.6*(1.-smoothstep(18.,40.,cd)));
-      vec2 q = p*.8, ci = floor(q); float h = fract(sin(dot(ci,vec2(12.98,78.23)))*43758.5), h2 = fract(h*71.3), h3 = fract(h*317.7); vec2 l = (fract(q)-.5-(vec2(h2,h3)-.5)*.6)*vec2(1.,1.35); float r0 = (.035+.075*h2*h2)*step(.72,h); float dd = length(l)-r0; g = mix(g, g*.55, smoothstep(.03,.0,length(l-vec2(.02,.03))-r0)*step(.001,r0)*bare*.6); g = mix(g, mix(${glsl3(0x8f8578)}, ${glsl3(0xc9bda6)}, smoothstep(.01,-.02,l.y+l.x*.4)), smoothstep(.008,-.008,dd)*step(.001,r0)*bare); } }
+  { float cd = distance(p, uCam.xz), nr = 1.-smoothstep(26.,95.,cd), bare = max(s*(1.-wet), pt)*nr; if(bare > .01){ vec4 k1 = texture2D(uRock, p*vec2(.085,.055)+a*.3), k2 = texture2D(uRock, p.yx*vec2(.19,.12)+.3); float brk = smoothstep(.60,.68,texture2D(uNoise, p/11.+.4).r); g *= 1.-bare*brk*.26*max(smoothstep(.35,.8,k1.b), smoothstep(.45,.9,k2.b)*.6*(1.-smoothstep(18.,40.,cd)));
+      vec2 q = p*.8, ci = floor(q); float h = fract(sin(dot(ci,vec2(12.98,78.23)))*43758.5), h2 = fract(h*71.3), h3 = fract(h*317.7); vec2 l = (fract(q)-.5-(vec2(h2,h3)-.5)*.6)*vec2(1.,1.35); float r0 = (.035+.075*h2*h2)*step(.90,h); float dd = length(l)-r0; g = mix(g, g*.55, smoothstep(.03,.0,length(l-vec2(.02,.03))-r0)*step(.001,r0)*bare*.6); g = mix(g, mix(${glsl3(0x8f8578)}, ${glsl3(0xc9bda6)}, smoothstep(.01,-.02,l.y+l.x*.4)), smoothstep(.008,-.008,dd)*step(.001,r0)*bare); } }
+  // squares laid with big worn slabs, whole in the middle and lost to the dust at the rim
+  { vec3 PV[5]; PV[0] = vec3(-130.,318.,17.); PV[1] = vec3(-316.,100.,11.); PV[2] = vec3(-20.,-262.,17.); PV[3] = vec3(410.,-398.,10.); PV[4] = vec3(-351.,57.,8.5);
+    for(int i=0;i<5;i++){ vec2 q = p-PV[i].xy; float rr = length(q)/PV[i].z; if(rr > 1.25) continue; float an = .32+float(i)*.7; q = mat2(cos(an),-sin(an),sin(an),cos(an))*q; float row = floor(q.y/1.45), w = 1.7+1.1*fract(sin(row*17.3)*431.7), ux = q.x/w+fract(sin(row*5.1)*97.3), id = floor(ux); vec2 f = vec2(fract(ux)*w, fract(q.y/1.45)*1.45); float hs = fract(sin(dot(vec2(id,row),vec2(12.98,78.23)))*43758.5), hb = fract(hs*57.1);
+      float ed = min(min(f.x,w-f.x),min(f.y,1.45-f.y))+(texture2D(uNoise, p/1.7).r-.5)*.12, on = step(rr+(hs-.5)*.46, .95)*smoothstep(.05,.075,ed)*step(rk0,.5), cd = distance(p, uCam.xz), nr = 1.-smoothstep(45.,130.,cd);
+      vec3 st = mix(${glsl3(0xb7a88d)}, ${glsl3(0xd3c5a8)}, hb); st *= 1.-.13*smoothstep(.50,.58,texture2D(uPaint, p*.16+hs).g); st = mix(st, st*1.10, smoothstep(.16,.11,ed)*step(f.y,.3)*nr); st = mix(st, st*.72, nr*smoothstep(.04,.0,abs(texture2D(uNoise, p/5.3+hs).r-.5))*step(.72,hb));
+      float gap = step(rr+(hs-.5)*.46, .95)*(1.-smoothstep(.05,.075,ed)); g = mix(g, g*mix(vec3(1.),vec3(.60,.56,.52),.35+.65*nr), gap); g = mix(g, st, on*mix(.75,1.,nr)); } }
 #endif
   float rk = smoothstep(.80,.68, n.y + (b-.5)*.16 + (d-.5)*.05);
   float band = texture2D(uNoise, vec2(p.x*.004+p.y*.004, h*.03)).r;
