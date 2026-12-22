@@ -11,7 +11,7 @@ const KEYS: Record<string, [number[], number[], number, number, number]> = {
   tollgate: [[1.03, 0.98, 0.95], [0.92, 0.92, 1.14], 0xcabdb6, 0.5, 0x928a8c],
   mirror: [[0.95, 1.05, 0.96], [0.76, 1.0, 1.05], 0xaed8c4, 0.5, 0x7a9684],
   fold: [[1.13, 0.96, 0.82], [1.1, 0.87, 0.96], 0xf0c090, 0.5, 0xae8550],
-  windharp: [[1.03, 0.95, 1.06], [0.93, 0.87, 1.2], 0xd6bfe0, 0.5, 0x968a9e],
+  windharp: [[1.05, 1.0, 1.02], [0.88, 0.94, 1.15], 0xd3d3e6, 0.5, 0x8d92a2],
 };
 const lum = (c: THREE.Color) => c.r * 0.3 + c.g * 0.55 + c.b * 0.15, F = new THREE.Color(), C = new THREE.Color();
 /** Call once the hour has set the sky colours. */
