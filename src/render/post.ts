@@ -63,9 +63,9 @@ export class Post {
         vec2 q = (vUv-.5)*vec2(min(uAspect,1.8)*.74,1.); float v = smoothstep(.46,1.02,length(q)+(fb-.5)*.05); c = mix(c, c*vec3(.74,.70,.72), v*.55);
         if(uUnder>.5) c = mix(c, vec3(.05,.3,.36), .45);
         if(uSpy>0.){ vec2 s=(vUv-.5)*vec2(uAspect,1.); float r=length(s); float k=smoothstep(.43,.445,r+(fb-.5)*.012); c = mix(c, vec3(.075,.07,.08)*(.8+.4*fb), k*uSpy); c *= 1.-uSpy*.35*smoothstep(.3,.44,r)*(1.-k); }
-        if(uFore>.004 && vUv.y<.42){ // a stage has something dark and out of focus in front of it: blades at both lower corners
-          float sx = step(.5,vUv.x), ex = uAspect*.5-abs(vUv.x-.5)*uAspect, fa = 0.; for(int i=0;i<7;i++){ float fi = float(i), r1 = fract(sin(fi*37.1+sx*71.7+3.)*917.), r2 = fract(sin(fi*91.3+sx*17.3+1.)*431.), bh = (.25-.026*fi)*(.62+.5*r1), yy = vUv.y/bh, bx = -.03+.058*fi+(r2-.25)*.17*yy*yy+.006*sin(uTime*1.3+fi*2.+sx*3.)*yy*yy; fa = max(fa, smoothstep(.016,-.016, abs(ex-bx)-.036*(1.-yy*yy)*(.6+.8*r2))*smoothstep(1.,.8,yy)); }
-          fa = max(fa, smoothstep(.02,-.02, vUv.y-.055*smoothstep(.62,.0,ex)*(1.+.3*sin(ex*31.+sx*2.))+.012)); c = mix(c, mix(vec3(.062,.050,.040), vec3(.03,.035,.055), uNight), fa*uFore*.93); }
+        if(uFore>.004 && vUv.y<.42){ // a stage has something dark and out of focus in front of it: a few blades and a low bank at the lower corners
+          float sx = step(.5,vUv.x), ex = uAspect*.5-abs(vUv.x-.5)*uAspect, fa = 0.; for(int i=0;i<7;i++){ float fi = float(i), r1 = fract(sin(fi*37.1+sx*71.7+3.)*917.), r2 = fract(sin(fi*91.3+sx*17.3+1.)*431.), bh = (.20-.024*fi)*(.55+.6*r1)*(sx>.5 ? 1. : step(fi,2.5)*.8), yy = vUv.y/max(bh,.001), bx = -.01+.052*fi+(r2-.15)*.15*yy*yy+.006*sin(uTime*1.3+fi*2.+sx*3.)*yy*yy; fa = max(fa, smoothstep(.016,-.016, abs(ex-bx)-.021*(1.-yy*yy)*(.6+.8*r2))*smoothstep(1.,.8,yy)); }
+          fa = max(fa, smoothstep(.02,-.02, vUv.y-(sx>.5 ? .030 : .062)*smoothstep(sx>.5 ? .40 : .55,.0,ex)*(1.+.16*sin(ex*17.+sx*2.))+.010)); c = mix(c, mix(vec3(.062,.050,.040), vec3(.03,.035,.055), uNight), fa*uFore*.93); }
         c = mix(c, vec3(.55,.12,.08), uHurt*smoothstep(.3,.8,length(q))*.6);
         float fm = smoothstep(0.,1., uFade*1.5 - (1.-fb)*.35 - (1.-smoothstep(0.,.9,length(q)))*.15); c = mix(c, uFadeCol*(.94+.1*fb), clamp(uFade>.995?1.:fm,0.,1.));
         gl_FragColor = vec4(c,1.);
