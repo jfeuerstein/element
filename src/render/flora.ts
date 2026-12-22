@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RNG, TAU, clamp, fbm, smooth } from '../core/math';
 import { Geo } from '../models/geo';
-import { HALF, LAKES, SITES, HARP, FOLD } from '../world/layout';
+import { HALF, LAKES, SITES, HARP, FOLD, RING } from '../world/layout';
 import type { Physics } from '../world/physics';
 import type { Terrain } from '../world/terrain';
 import { GROUND, INK_PARS, inkMat, U } from './ink';
@@ -149,7 +149,7 @@ export class Grass {
     const foot = { value: new THREE.Vector3() }; const mat = inkMat({
       key: 'grass', upNormal: true, ink: 0.35, paint: 0, side: THREE.DoubleSide, uniforms: { uMat: U.uMat, uHeight: U.uHeight, uTide: U.uTide, uCam: U.uCam, uFoot: foot }, vertPars: `attribute vec4 aO; uniform sampler2D uHeight,uNoise; uniform vec3 uCam, uFoot; uniform float uTide; varying vec3 vG; varying float vT; ${GROUND}`,
       vert: `{ vec2 c = uCam.xz; vec2 w = mod(aO.xy - c, ${this.S.toFixed(1)}) - ${(this.S / 2).toFixed(1)} + c; float tuft = 0.; { vec2 cl = floor(w/3.1); vec2 hv = fract(sin(vec2(dot(cl,vec2(12.98,78.23)), dot(cl,vec2(39.3,11.7))))*43758.5); vec2 tc = (cl+.5+(hv-.5)*.62)*3.1; vec4 tm = texture2D(uMat, tc/${(HALF * 2).toFixed(1)}+.5); float th = texture2D(uHeight, tc/${(HALF * 2).toFixed(1)}+.5).r; if(length(w-tc) < .95 && fract(hv.x*7.3) > .42 && max(tm.r, tm.b) > .45 && tm.b < .72 && tm.r < .97 && th > uTide+1.25){ w = tc+(w-tc)*.2; tuft = 1.; } } vec4 hh = texture2D(uHeight, w/${(HALF * 2).toFixed(1)}+.5); vec3 n = vec3(hh.y, sqrt(max(0.,1.-hh.y*hh.y-hh.z*hh.z)), hh.z); float gr, rk; vG = groundColor(w, hh.x, n, uTide, gr, rk); if(tuft > .5){ vG = mix(vec3(.17,.20,.055), vec3(.33,.27,.085), fract(aO.w*7.)); }
-        float pn = texture2D(uNoise, w/41.).r; float d = length(w-c); float s = max(step(.45, gr), tuft)*smoothstep(${(this.S / 2).toFixed(1)}, ${(this.S / 2 - 16).toFixed(1)}, d)*(.4+.75*aO.w)*mix(.18+1.15*smoothstep(.42,.72,pn), .95, tuft); float y = position.y; vT = y;
+        float pn = texture2D(uNoise, w/41.).r; float d = length(w-c); float s = max(step(.45, gr), tuft)*smoothstep(${(this.S / 2).toFixed(1)}, ${(this.S / 2 - 16).toFixed(1)}, d)*step(11.2, length(w-vec2(${RING.x.toFixed(1)},${RING.z.toFixed(1)}))) /* none between the paving stones of the ring */*(.4+.75*aO.w)*mix(.18+1.15*smoothstep(.42,.72,pn), .95, tuft); float y = position.y; vT = y;
         float ca = cos(aO.z), sa = sin(aO.z); vec3 p = vec3(position.x*ca*(1.+d*.035), y*s*.46, position.x*sa*(1.+d*.035)); float gust = texture2D(uNoise, w/60. + uTime*vec2(.035,.02)).r; float bend = (gust-.35)*.55*y*y*s; p.x += bend + sa*.12*y*y*s; p.z += bend*.6 + ca*.12*y*y*s;
         vec2 fd = w - uFoot.xz; float fl = length(fd); p.xz += normalize(fd+.001)*smoothstep(1.1,.2,fl)*y*.45*s; p.y *= 1.-.6*smoothstep(1.,.2,fl); if(s<.02) p = vec3(0.,-3.,0.); transformed = vec3(w.x, hh.x-.03, w.y) + p; }`,
       pre: 'varying vec3 vG; varying float vT;', colorFrag: 'vec4 ga = texture2D(uPaint, vWP.xz*.085); diffuseColor.rgb = painted(vG, ga, vec4(.5), 1.)*mix(vec3(.86,.88,.92), vec3(1.2,1.16,1.), vT*vT);',
