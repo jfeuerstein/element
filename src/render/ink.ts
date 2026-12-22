@@ -72,12 +72,12 @@ const LAMBERT = (THREE.ShaderChunk as any).lights_lambert_pars_fragment.replace(
 /** Animation-cel light: two flats and a hard terminator. */
 const CEL = 'float gLit = 0.;\n' + (THREE.ShaderChunk as any).lights_lambert_pars_fragment.replace(
   'float dotNL = saturate( dot( geometryNormal, directLight.direction ) );',
-  `float dn = dot( geometryNormal, directLight.direction ); float dotNL = smoothstep( .02, .09, dn );
+  `float dn = dot( geometryNormal, directLight.direction ); float ew = max( fwidth( dn ), .004 ); float dotNL = smoothstep( -ew, ew, dn - .055 ); // a drawn edge: one pixel soft at any distance
   if( vFace.z > .98 ){ // a face is lit as one shape, the way it would be painted: no shadow edge ever crosses the eyes, nose or mouth
     float on = smoothstep( -.86, -.74, dot( normalize( vFwd ), directLight.direction ) );
     dotNL = mix( dotNL, on, step( length( vec2( vFace.x/.056, ( vFace.y-.074 )/.082 ) ), 1. ) );
   }
-  dotNL *= .92*(1.-smoothstep( .47, .53, vFace.w-2.*step( 1.5, vFace.w ) )); gLit = max( gLit, dotNL/.92*smoothstep( .02, .2, max( directLight.color.r, directLight.color.g ) ) );`);
+  float pm = vFace.w-2.*step( 1.5, vFace.w ), pw = clamp( fwidth( vFace.w ), .004, .06 ); dotNL *= .92*(1.-smoothstep( .5-pw, .5+pw, pm )); gLit = max( gLit, dotNL/.92*smoothstep( .02, .2, max( directLight.color.r, directLight.color.g ) ) );`);
 
 export interface InkOpts { color?: number; vertexColors?: boolean; side?: THREE.Side; force?: number; wind?: number; emissive?: number; emissiveIntensity?: number; flat?: boolean; transparent?: boolean; opacity?: number; pre?: string; colorFrag?: string; vertPars?: string; vert?: string; uniforms?: Record<string, { value: any }>; key?: string; map?: THREE.Texture; alphaTest?: number; glow?: boolean; upNormal?: boolean; cel?: { value: number } }
 export function inkMat(o: InkOpts = {}) {
@@ -104,7 +104,7 @@ export function inkMat(o: InkOpts = {}) {
       .replace('#include <lights_lambert_pars_fragment>', o.cel ? CEL : LAMBERT)
       .replace('#include <lights_fragment_begin>', o.cel ? THREE.ShaderChunk.lights_fragment_begin.replace(/directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap[^;]*;/, 'directLight.color *= uShade;').replace('getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal )', 'getHemisphereLightIrradiance( hemisphereLights[ i ], normalize( geometryNormal * .3 + hemisphereLights[ i ].direction * .7 ) )') : THREE.ShaderChunk.lights_fragment_begin.replace(/directLight\.color \*= \( directLight\.visible && receiveShadow \) \? (getShadow\( directionalShadowMap[^;]*) : 1\.0;/, 'directLight.color *= ( directLight.visible && receiveShadow ) ? mix( $1, 1., smoothstep( 66., 86., distance( vWP.xz, uCam.xz ) ) ) : 1.0;'))
       .replace('#include <color_fragment>', `#include <color_fragment>\n${o.colorFrag ?? ''}`)
-      .replace('#include <lights_fragment_end>', o.cel ? '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= mix( vec3( 1. ), vFace.w > 1.5 ? vec3( 1.72, 1.34, 1.14 ) : vFace.z > .4 ? vec3( 1.7, 1.45, 1.4 ) : vec3( 1. ), 1.-gLit );' : '#include <lights_fragment_end>')
+      .replace('#include <lights_fragment_end>', o.cel ? '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= mix( vec3( 1. ), vFace.w > 1.5 ? vec3( 1.72, 1.34, 1.14 ) : vFace.z > .4 ? mix( vec3( 3.5, 3., 3.15 ), vec3( 1.7, 1.45, 1.4 ), smoothstep( .008, .09, dot( diffuseColor.rgb, vec3( .3, .5, .2 ) ) ) ) : vec3( 1. ), 1.-gLit );' : '#include <lights_fragment_end>')
       .replace('#include <opaque_fragment>', `outgoingLight = inkStage(outgoingLight, vWP, inverseTransformDirection(normal, viewMatrix), uForce);\n${o.glow ? 'outgoingLight += totalEmissiveRadiance*.6;' : ''}\n#include <opaque_fragment>\n${o.cel ? 'gl_FragColor.a = 0.;' : ''}`);
   };
   m.customProgramCacheKey = () => `ink:${o.key ?? ''}:${o.upNormal ? 'u' : ''}${o.cel ? 'c' : ''}:${o.wind ?? 0}:${o.glow ? 1 : 0}`;

@@ -21,16 +21,16 @@ export function faceOf(h: HeadP) {
 /** Rows from chin to crown: height, half width, face line, back line, depth of the widest point, squareness in front, squareness behind. */
 const ROWS: number[][] = [
   [0.0035, 0.0002, 0.0665, 0.0655, 0.066, 2, 2],
-  [0.0042, 0.0095, 0.0725, 0.0575, 0.065, 2, 2],
-  [0.0075, 0.0170, 0.0770, 0.0430, 0.060, 2.1, 2.1],
-  [0.0135, 0.0255, 0.0795, 0.0250, 0.049, 2.1, 2.3],
-  [0.0205, 0.0350, 0.0790, 0.0065, 0.034, 2.05, 2.5],
-  [0.0275, 0.0428, 0.0768, -0.0080, 0.020, 2.05, 2.7],
-  [0.0345, 0.0486, 0.0760, -0.0190, 0.010, 2.1, 2.7],
-  [0.0420, 0.0532, 0.0775, -0.0300, 0.004, 2.15, 2.5],
-  [0.0520, 0.0580, 0.0790, -0.0450, 0.001, 2.2, 2.3],
-  [0.0630, 0.0624, 0.0795, -0.0630, -0.003, 2.28, 2.2],
-  [0.0750, 0.0661, 0.0795, -0.0790, -0.006, 2.55, 2.1],
+  [0.0042, 0.0092, 0.0718, 0.0590, 0.065, 2, 2],
+  [0.0075, 0.0174, 0.0762, 0.0465, 0.060, 2.05, 2.1],
+  [0.0135, 0.0268, 0.0788, 0.0325, 0.049, 2.08, 2.3],
+  [0.0205, 0.0360, 0.0790, 0.0175, 0.034, 2.1, 2.5],
+  [0.0275, 0.0437, 0.0778, 0.0045, 0.020, 2.15, 2.7],
+  [0.0345, 0.0492, 0.0776, -0.0080, 0.010, 2.2, 2.7],
+  [0.0420, 0.0536, 0.0783, -0.0205, 0.004, 2.26, 2.5],
+  [0.0520, 0.0583, 0.0791, -0.0440, 0.001, 2.32, 2.3],
+  [0.0630, 0.0626, 0.0796, -0.0660, -0.003, 2.42, 2.2],
+  [0.0750, 0.0661, 0.0795, -0.0820, -0.006, 2.55, 2.1],
   [0.0870, 0.0688, 0.0790, -0.0900, -0.009, 2.68, 2.1],
   [0.0990, 0.0705, 0.0790, -0.0970, -0.012, 2.62, 2.1],
   [0.1110, 0.0720, 0.0800, -0.1010, -0.015, 2.42, 2.1],
@@ -61,36 +61,49 @@ export function skinPt(F: FaceP, y: number, a: number, off = 0): V3 { const q = 
 function relief(F: FaceP, x: number, y: number) {
   const { kid, old, f, q } = F, ax = Math.abs(x); let d = 0;
   // nose: a wedge that leaves the brow, reaches its tip, and turns back under quickly
-  const top = F.ey + 0.008, tip = F.ny + 0.0052 + q.nt + kid * 0.001 + f * 0.0006 - old * 0.001, base = F.ny - 0.0015, H = 0.0178 + q.nl - f * 0.0022 - kid * 0.0068 + old * 0.0012; if (y < top && y > base - 0.002) { const u = clamp((top - y) / (top - tip)), h = y > tip ? lerp(0.0008, H, u ** (1.6 + f * 0.25 + kid * 0.35)) : H * Math.sqrt(clamp((y - base) / (tip - base))); const wd = lerp(0.0062, 0.0088 + q.nw - f * 0.0009 - kid * 0.0004, u); d += h * Math.exp(-((ax / wd) ** 2) * 1.15); }
+  const top = F.ey + 0.008, tip = F.ny + 0.0052 + q.nt + kid * 0.001 + f * 0.0006 - old * 0.001, base = F.ny - 0.0028, H = 0.0202 + q.nl - f * 0.0016 - kid * 0.0068 + old * 0.0012; if (y < top && y > base - 0.002) { const u = clamp((top - y) / (top - tip)), side = (v: number) => (v > tip ? lerp(0.0008, H, clamp((top - v) / (top - tip)) ** (1.25 + f * 0.2 + kid * 0.45)) : H * Math.sqrt(clamp((v - base) / (tip - base)))), h = (side(y - 0.0032) + 2 * side(y - 0.0016) + 2 * side(y) + 2 * side(y + 0.0016) + side(y + 0.0032)) / 8; /* a soft tip, not a spike */ const wd = lerp(0.0062, 0.0088 + q.nw - f * 0.0009 - kid * 0.0004, u); d += h * Math.exp(-((ax / wd) ** 2.5) * 0.95); }
   d += (0.0042 + q.nw * 0.5) * G(ax, 0.0082 + q.nw, 0.0036) * G(y, F.ny + 0.0022, 0.0042) * (1 - kid * 0.45); // wings
   d -= (0.0032 - kid * 0.0008) * G(ax, F.ex - 0.004, 0.0185) * G(y, F.ey - 0.0005, 0.0115); // sockets
+  // the outline of a turned face: in at the eye, out at the cheekbone, in beside the mouth
+  d += (1 - kid * 0.45) * (-0.0045 * G(ax, 0.053, 0.0145) * G(y, F.ey + 0.0015, 0.0105) + 0.0014 * G(ax, 0.05, 0.018) * G(y, F.ey + 0.022, 0.009) - 0.0015 * G(ax, 0.04, 0.012) * G(y, F.low(0.036), 0.012)) + (0.0044 - old * 0.0008) * G(ax, 0.05, 0.017) * G(y, F.ey - 0.0225 - kid * 0.004, 0.0115);
   d += (0.0014 * (1 - f * 0.65) * (1 - kid)) * G(ax, 0.026, 0.02) * G(y, F.ey + 0.0165, 0.006); // brow
-  d += (0.0032 + f * 0.0006) * G(ax, 0, 0.0125) * G(y, F.my + 0.0042, 0.0038) + 0.0034 * G(ax, 0, 0.0115) * G(y, F.my - 0.0048, 0.0036) - 0.0012 * G(ax, 0, 0.016) * G(y, F.my, 0.0016); // lips
-  d -= (0.0018 + 0.0022 * q.hol * (1 - kid) + old * 0.0026) * G(ax, 0.041, 0.013) * G(y, F.low(0.048), 0.014); // hollow under the cheekbone
+  d += (0.0038 + f * 0.0007) * G(ax, 0, 0.0165) * G(y, F.my + 0.004, 0.0044) + 0.0042 * G(ax, 0, 0.0135) * G(y, F.my - 0.0052, 0.0042) - 0.0014 * G(ax, 0, 0.016) * G(y, F.my, 0.0016) - 0.0024 * G(ax, 0, 0.017) * G(y, F.my - 0.0145, 0.0048); // lips, and the dip between them and the chin
+  d -= (0.0005 + 0.0013 * q.hol * (1 - kid) + old * 0.0018) * G(ax, 0.041, 0.013) * G(y, F.low(0.048), 0.014); // hollow under the cheekbone
   return d;
 }
 const HALF = 27;
 /** Skull, ears and neck. Joints: `jh` head, `jc` chest. White is skin, black is its shadow colour. */
-export function sculptHead(h: HeadP, jh: number, jc: number): Mesh {
+export function sculptHead(h: HeadP, jh: number, jc: number, brow?: (x: number, y: number) => number): Mesh {
   const F = faceOf(h), R = rowsOf(F), M: Mesh = { p: [], n: [], c: [], w: [], j: [], i: [], s: [] }, rows: number[][] = []; const nC = R.length;
   for (let i = 0; i < nC - 1; i++) { const a = R[Math.max(0, i - 1)], b = R[i], c = R[i + 1], d = R[Math.min(nC - 1, i + 2)], span = c[0] - b[0], n = Math.max(2, Math.ceil(span / (b[0] > F.ny - 0.012 && b[0] < F.ey + 0.014 ? 0.0019 : 0.0032))); for (let k = 0; k < n; k++) rows.push(b.map((_, q) => cr(a[q], b[q], c[q], d[q], k / n))); } rows.push(R[nC - 1]);
   const A: number[] = []; for (let i = -HALF; i <= HALF; i++) A.push(Math.sign(i) * Math.PI * (Math.abs(i) / HALF) ** 1.42); const S = A.length;
   const at = (r: number[], a: number, rel: boolean): V3 => { const [y, w, zf, zb, zc, nf, nb] = r, c = Math.cos(a), s = Math.sin(a), n = c > 0 ? nf : nb, P = (v: number) => Math.sign(v) * Math.abs(v) ** (2 / n), x = P(s) * Math.max(w, 0), cz = P(c), z = zc + cz * (c > 0 ? zf - zc : zc - zb); return [x, y, z + (rel && c > 0 ? relief(F, x, y) * clamp((c - 0.12) / 0.4) : 0)]; };
   const grid = (rel: boolean) => { const g = rows.map(r => A.map(a => at(r, a, rel))), n = g.map((row, i) => row.map((_, k) => { const u = g[Math.min(rows.length - 1, i + 1)][k], d = g[Math.max(0, i - 1)][k], e = row[k === S - 1 ? 1 : k + 1], w = row[k === 0 ? S - 2 : k - 1], a: V3 = [u[0] - d[0], u[1] - d[1], u[2] - d[2]], b: V3 = [e[0] - w[0], e[1] - w[1], e[2] - w[2]]; const v: V3 = [b[1] * a[2] - b[2] * a[1], b[2] * a[0] - b[0] * a[2], b[0] * a[1] - b[1] * a[0]], l = Math.hypot(...v); const p = row[k], q = v[0] * p[0] + v[1] * (p[1] - F.low(0.085)) + v[2] * (p[2] + (p[1] < 0.03 ? -0.03 : 0.01)) < 0 ? -1 : 1; return l > 1e-12 ? ([(q * v[0]) / l, (q * v[1]) / l, (q * v[2]) / l] as V3) : ([0, i < 3 ? -1 : 1, 0] as V3); })); return { g, n }; };
   const full = grid(true), calm = grid(false); // shade from the calm form, so small bumps never speckle the face
-  full.g.forEach((row, i) => row.forEach((p, k) => { const keep = 0.86, a = full.n[i][k], b0 = calm.n[i][k], eg: V3 = [p[0] / 0.0056, Math.max(-0.03, p[1] - 0.105) / 0.021, (p[2] + 0.02) / 0.0105], el = Math.hypot(...eg) || 1, un = clamp((-b0[1] - 0.45) / 0.3) * clamp((F.low(0.05) - p[1]) / 0.012), b = [0, 1, 2].map(z => lerp(eg[z] / el, b0[z], Math.max(un, 0.12))) as V3, v: V3 = [lerp(a[0], b[0], keep), lerp(a[1], b[1], keep), lerp(a[2], b[2], keep)], l = Math.hypot(...v) || 1, o = 1; M.p.push(...p); M.n.push((o * v[0]) / l, (o * v[1]) / l, (o * v[2]) / l); M.c.push(0xffffff); M.j.push(jh, 0, 0, 0); M.w.push(1, 0, 0, 0); M.s!.push(clamp((-b0[1] - 0.44) / 0.56) * clamp((F.low(0.05) - p[1]) / 0.008) * clamp((p[2] + 0.046) / 0.012)); }));
+  full.g.forEach((row, i) => row.forEach((p, k) => { const keep = 0.86, a = full.n[i][k], b0 = calm.n[i][k], eg: V3 = [p[0] / 0.0056, Math.max(-0.03, p[1] - 0.105) / 0.021, (p[2] + 0.02) / 0.0105], el = Math.hypot(...eg) || 1, un = clamp((-b0[1] - 0.45) / 0.3) * clamp((F.low(0.05) - p[1]) / 0.012), b = [0, 1, 2].map(z => lerp(eg[z] / el, b0[z], Math.max(un, 0.12))) as V3, v: V3 = [lerp(a[0], b[0], keep), lerp(a[1], b[1], keep), lerp(a[2], b[2], keep)], l = Math.hypot(...v) || 1, o = 1; M.p.push(...p); M.n.push((o * v[0]) / l, (o * v[1]) / l, (o * v[2]) / l); M.c.push(0xffffff); M.j.push(jh, 0, 0, 0); M.w.push(1, 0, 0, 0); M.s!.push(clamp((-b0[1] - 0.44) / 0.56) * clamp((F.low(0.05) - p[1]) / 0.008) * clamp((p[2] + 0.046) / 0.012) + (brow && p[2] > 0.012 && p[1] > F.ey + 0.008 ? brow(p[0], p[1]) : 0)); }));
   for (let i = 0; i < rows.length - 1; i++) for (let k = 0; k < S - 1; k++) { const a = i * S + k, b = a + 1, c = a + S, d = c + 1; M.i.push(a, b, d, a, d, c); }
   const add = (m: Mesh) => { const b = M.p.length / 3; for (const k of ['p', 'n', 'c', 'w', 'j'] as const) M[k].push(...m[k]); for (const q of m.i) M.i.push(q + b); for (let q = 0; q < m.p.length / 3; q++) M.s!.push(m.s?.[q] ?? 0); };
-  // ears: a flat shell set at the back of the jaw, level with brow and nose
-  const e = new Sdf().set({ c: 0xffffff, j: jh, k: 0.004 }), eh = (F.ey - F.ny) * 0.66 + 0.005, em = (F.ey + F.ny) / 2 + 0.0045, ew = skinAt(F, em).w; e.pair(s => { const rot: V3 = [-0.16, s * 0.4, s * 0.1]; e.ell([s * (ew + 0.0042), em, -0.0165], [0.0056, eh, 0.0158], { rot }).ell([s * (ew + 0.0022), em - eh * 0.66, -0.0125], [0.005, 0.0088, 0.0092], { rot, k: 0.014 }); }); { const m = e.mesh(0.0025); m.s = []; for (let q = 0; q < m.p.length; q += 3) { const dy = (m.p[q + 1] - em - 0.003) / (eh * 0.66), dz = (m.p[q + 2] + 0.0142) / 0.0088, out = Math.abs(m.p[q]) > ew + 0.0045 ? 1 : 0; m.s.push(out * clamp((0.72 - Math.hypot(dy - 0.06, dz - 0.12)) * 5)); } add(m); }
+  add(ears(F, jh));
   // neck: leans forward into the skull, widens into the shoulders
-  const nw = 0.0335 - f0(F) * 0.0062 - F.kid * 0.0078 + F.st * 0.016, N = 22, V: V3[][] = []; for (let i = 0; i <= 12; i++) { const t = i / 12, y = lerp(-0.088 + F.kid * 0.042, 0.066, t), fl = 1 + 0.05 * t, zc = lerp(-0.031 + F.kid * 0.015, -0.0075, clamp((y + 0.04) / 0.1)); V.push(Array.from({ length: N + 1 }, (_, k) => { const a = (k / N) * Math.PI * 2; const in_ = clamp((0.012 - y) / 0.03), lim = lerp(-0.0525, -0.0375, F.kid); return [Math.sin(a) * nw * fl * (1 - in_ * 0.06), y, lerp(zc + Math.cos(a) * (nw * 0.98 + 0.002) * fl, Math.max(lim, zc + Math.cos(a) * (nw * 0.98 + 0.002) * fl), in_)] as V3; })); }
-  const b0 = M.p.length / 3; V.forEach(row => row.forEach((p, k) => { const a = (k / N) * Math.PI * 2, w = clamp((p[1] + 0.05) / 0.065); M.p.push(...p); M.n.push(Math.sin(a), 0, Math.cos(a)); M.c.push(0xffffff); M.j.push(jh, jc, 0, 0); M.w.push(w, 1 - w, 0, 0); M.s!.push(p[1] > F.cy - 0.03 - Math.cos(a) * 0.009 - Math.sin(a) * 0.006 ? 1 : 0); })); for (let i = 0; i < 12; i++) for (let k = 0; k < N; k++) { const a = b0 + i * (N + 1) + k, b = a + 1, c = a + N + 1, d = c + 1; M.i.push(a, b, d, a, d, c); }
+  const nw = neckW(F), N = 28, L = 20, V: V3[][] = []; for (let i = 0; i <= L; i++) { const t = i / L, y = lerp(-0.088 + F.kid * 0.042, 0.066, t), fl = 1 + 0.05 * t, zc = lerp(-0.031 + F.kid * 0.015, -0.0075, clamp((y + 0.04) / 0.1)); V.push(Array.from({ length: N + 1 }, (_, k) => { const a = (k / N) * Math.PI * 2; const in_ = clamp((0.012 - y) / 0.03), lim = lerp(-0.0525, -0.0375, F.kid); return [Math.sin(a) * nw * fl * (1 - in_ * 0.06), y, lerp(zc + Math.cos(a) * (nw * 0.98 + 0.002) * fl, Math.max(lim, zc + Math.cos(a) * (nw * 0.98 + 0.002) * fl), in_)] as V3; })); }
+  // the chin throws one curved shadow; below it the neck is lit like the face
+  const b0 = M.p.length / 3; V.forEach(row => row.forEach((p, k) => { const a = (k / N) * Math.PI * 2, w = clamp((p[1] + 0.05) / 0.065), edge = F.cy - 0.0065 - Math.cos(a) * 0.0065 + Math.sin(a) * 0.004; M.p.push(...p); M.n.push(Math.sin(a), 0, Math.cos(a)); M.c.push(0xffffff); M.j.push(jh, jc, 0, 0); M.w.push(w, 1 - w, 0, 0); M.s!.push(clamp(0.5 + (p[1] - edge) / 0.024)); })); for (let i = 0; i < L; i++) for (let k = 0; k < N; k++) { const a = b0 + i * (N + 1) + k, b = a + 1, c = a + N + 1, d = c + 1; M.i.push(a, b, d, a, d, c); }
   return M;
 }
-const f0 = (F: FaceP) => F.f;
+const neckW = (F: FaceP) => 0.0368 - F.f * 0.0066 - F.kid * 0.0088 + F.st * 0.016;
+/** Two drawn ears: a tilted shell, wide at the top and narrow at the lobe, with the fold and the hollow painted in. */
+function ears(F: FaceP, jh: number): Mesh {
+  const M: Mesh = { p: [], n: [], c: [], w: [], j: [], i: [], s: [] }, eh = (F.ey - F.ny) * 0.64 + 0.0062, em = (F.ey + F.ny) / 2 + 0.0035, ew = skinAt(F, em).w, U = 40, RR = 15, tl = 0.2, ct = Math.cos(tl), sn = Math.sin(tl), zc = -0.0175;
+  for (const s of [-1, 1]) { const b0 = M.p.length / 3; for (let i = 0; i <= RR + 1; i++) for (let k = 0; k <= U; k++) { const th = (k / U) * Math.PI * 2, up = Math.cos(th), bk = Math.sin(th), r = i > RR ? 1 : i / RR, back = i > RR, hv = clamp((up + 1) / 1.55), sz = lerp(0.0112, 0.0172, hv * hv * (3 - 2 * hv)) * (bk < 0 ? 0.8 : 1), q = back ? 0.62 : r, y = up * eh * q, z = bk * sz * q;
+      const x = back ? ew - 0.006 : ew + 0.0022 + Math.max(-0.0012, (z / 0.017) * 0.0082) + 0.0016 * Math.exp(-(((r - 0.88) / 0.11) ** 2)) - 0.0022 * Math.exp(-((r / 0.5) ** 2)); M.p.push(s * x, em + y * ct + z * sn * 0.4, zc - z * ct - y * sn);
+      const nr = back ? 1 : 0.42 * r, l = Math.hypot(1, nr) || 1, ox = back ? 0.35 : 1; M.n.push((s * ox) / l, (up * nr) / l, (-bk * nr) / l); M.c.push(0xffffff); M.j.push(jh, 0, 0, 0); M.w.push(1, 0, 0, 0);
+      // the fold runs from the front of the ear over the top and down the back; the hollow sits low and forward
+      const ph = th > 4.6 ? th - Math.PI * 2 : th, f1 = 0.5 + (0.085 * Math.sin(clamp((ph + 1.05) / 3.55) * Math.PI) ** 0.7 - Math.abs(r - 0.69)) * 7, dy = up * r + 0.2, dz = bk * r + 0.16, f2 = 0.5 + (0.27 - Math.hypot(dy * 0.72, dz)) * 4; M.s!.push(back ? 1 : clamp(Math.max(ph > -1.05 && ph < 2.5 ? f1 : 0, f2))); }
+    for (let i = 0; i <= RR; i++) for (let k = 0; k < U; k++) { const a = b0 + i * (U + 1) + k, b = a + 1, c = a + U + 1, d = c + 1; s > 0 ? M.i.push(a, b, d, a, d, c) : M.i.push(a, d, b, a, c, d); } }
+  return M;
+}
 /** Depth of the back of the neck at a height, for hair that runs down onto it. */
-export function napeZ(F: FaceP, y: number) { const nw = 0.0335 - F.f * 0.0062 - F.kid * 0.0078 + F.st * 0.016, t = clamp((y + 0.088 - F.kid * 0.042) / (0.154 - F.kid * 0.042)); return lerp(-0.031 + F.kid * 0.015, -0.0075, clamp((y + 0.04) / 0.1)) - (nw * 0.98 + 0.002) * (1 + 0.05 * t); }
+export function napeZ(F: FaceP, y: number) { const nw = neckW(F), t = clamp((y + 0.088 - F.kid * 0.042) / (0.154 - F.kid * 0.042)); return lerp(-0.031 + F.kid * 0.015, -0.0075, clamp((y + 0.04) / 0.1)) - (nw * 0.98 + 0.002) * (1 + 0.05 * t); }
 
 /** How far the skin is from the middle of the skull in a direction. */
 export const MID: V3 = [0, 0.112, -0.014];
