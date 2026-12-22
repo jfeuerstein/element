@@ -1,0 +1,52 @@
+import * as THREE from 'three';
+import { clamp, damp } from '../core/math';
+import { Kit } from '../models/kit';
+import { buildPlaces, FIRES, SHIP } from '../models/places';
+import { Flora, Grass } from '../render/flora';
+import { U } from '../render/ink';
+import { Post } from '../render/post';
+import { Sky } from '../render/sky';
+import { bakeTextures, TerrainMesh } from '../render/terrainMesh';
+import { Water } from '../render/water';
+import { HARP } from '../world/layout';
+import { Physics } from '../world/physics';
+import { Terrain } from '../world/terrain';
+import { Actors } from './actors';
+import { Effects } from './effects';
+import type { Env } from './player';
+import type { Save } from './state';
+
+export const tideAt = (hour: number) => Math.sin(((hour - 2.4) / 12) * Math.PI * 2) * 0.82;
+/** The delta: ground, weather, light, places and their consequences. */
+export class World implements Env {
+  t = new Terrain(); ph!: Physics; sc = new THREE.Scene(); cam: THREE.PerspectiveCamera; r: THREE.WebGLRenderer; places!: Map<string, Kit>; mesh = new Map<string, THREE.Group>(); flora!: Flora; grass!: Grass; ground!: TerrainMesh; sky!: Sky; water!: Water; post!: Post; fx!: Effects; actors!: Actors; tide = 0; hour = 7; lamps: { x: number; y: number; z: number; r: number }[] = []; private pool: THREE.PointLight[] = []; hand!: THREE.PointLight; scale = 1; lampOn = false; private poolT = 0; lampReach = 1; time = 0; canvas: HTMLCanvasElement; fires = new Set<number>();
+  constructor() {
+    this.r = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', stencil: false }); this.canvas = this.r.domElement; this.canvas.className = 'view'; this.canvas.tabIndex = 0; document.body.prepend(this.canvas); this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap; this.r.outputColorSpace = THREE.LinearSRGBColorSpace; this.r.info.autoReset = false; this.cam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.12, 2400);
+  }
+  *build(): Generator<[number, string]> {
+    yield [0.08, 'Pressing the hills flat, then not']; bakeTextures(this.t); this.ph = new Physics(this.t); yield [0.2, 'Raising the towns']; this.places = buildPlaces(this.t, this.ph); for (const [n, k] of this.places) { const m = k.mesh(); this.mesh.set(n, m); this.sc.add(m); for (const [x, y, z, r] of k.lamps) if (!n.includes(':') && n !== 'past') this.lamps.push({ x, y, z, r }); }
+    yield [0.42, 'Planting']; this.flora = new Flora(this.t, this.ph); this.grass = new Grass(70000); this.sc.add(this.flora.group, this.grass.mesh); yield [0.58, 'Filling the river']; this.ground = new TerrainMesh(this.t); this.sky = new Sky(this.sc); this.water = new Water(this.t); this.sc.add(this.ground.group, this.water.group); this.post = new Post(this.r, 640, 360, 4);
+    yield [0.7, 'Waking everyone up']; this.fx = new Effects(this.ph); this.actors = new Actors(this.ph); this.actors.lvl = (x, z) => this.level(x, z); this.sc.add(this.fx.group, this.actors.group); for (let i = 0; i < 3; i++) { const l = new THREE.PointLight(0xffa95a, 0, 17, 1.6); this.pool.push(l); this.sc.add(l); } this.hand = new THREE.PointLight(0xffc27a, 0, 20, 1.5); this.sc.add(this.hand);
+    for (const [x, z] of FIRES) this.fx.statics.push({ x, z, y: this.t.height(x, z), r: 2.6, h: 30, life: 1e9, k: 7.5 }); this.fx.statics.push({ x: 412, z: -380, y: this.t.height(412, -380) + 10, r: 5, h: 60, life: 1e9, k: 10 }, { x: -520, z: 292, y: this.t.height(-520, 292), r: 5, h: 70, life: 1e9, k: 10 }, { x: 30, z: -214, y: 17, r: 9, h: 62, life: 1e9, k: 10 }, { x: 78, z: -446, y: 33, r: 9, h: 70, life: 1e9, k: 10 }); for (let i = 0; i < 6; i++) { const a = 0.5 + i * 1.25, R = 104 - i * 9; this.fx.statics.push({ x: HARP.x + Math.cos(a) * R, z: HARP.z + Math.sin(a) * R, y: 34 + i * 14, r: 8, h: 56, life: 1e9, k: 10 }); }
+    this.resize();
+  }
+  resize(q = this.scale) { this.scale = q; const w = innerWidth, h = innerHeight; this.r.setPixelRatio(q); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.post?.resize(Math.max(2, Math.round(w * q)), Math.max(2, Math.round(h * q))); }
+  level(x: number, z: number) { const f = this.t.fresh(x, z); return f > 0.25 ? f : this.tide; }
+  updraft(x: number, y: number, z: number) { let u = this.fx.updraft(x, y, z); const h = this.t.height(x, z); if (y - h < 34) { const n = this.t.normal(x, z, 6), w = this.breeze(); u = Math.max(u, clamp(-(n[0] * w[0] + n[2] * w[1]) * 1.6, 0, 3.4) * clamp((36 - (y - h)) / 20)); } return u; }
+  private breeze(): [number, number] { const a = Math.sin(this.time * 0.01) * 0.6 + 0.7; return [Math.sin(a) * 1.7, -Math.cos(a) * 1.7]; }
+  wind(_x: number, y: number, _z: number): [number, number, number] { const b = this.breeze(), k = clamp(y / 90, 0.15, 1); return [b[0] * k, 0, b[1] * k]; }
+  setKit(n: string, on: boolean) { const k = this.places.get(n), m = this.mesh.get(n); if (k && m) k.setOn(m, on); }
+  /** Show what the player's choices have done to each place. */
+  consequences(s: Save) { for (const n of this.places.keys()) if (n.includes(':')) { const [p, c] = n.split(':'); this.setKit(n, s.pages[p] === c); } this.setKit('past', false); this.setKit('stakes', s.pages.terns === undefined || s.pages.terns === 'publish'); this.setKit('harbour:war', !s.pages.harbour || s.pages.harbour === 'publish'); }
+  /** Distant places are not drawn at all. */
+  private cull(x: number, z: number) { for (const [n, k] of this.places) { const g = this.mesh.get(n)!; void k; if (g.children.length) for (const m of g.children) m.visible = n === 'tunnel' ? this.ph.indoor : true; } void x; void z; }
+  update(dt: number, me: { x: number; y: number; z: number; speed: number }, talking = '', still = false) {
+    this.time += dt; const c = this.cam.position; U.uTime.value = this.time; U.uCam.value.copy(c); U.uIndoor.value = this.ph.indoor ? 1 : 0; this.tide = tideAt(this.hour); this.water.update(this.tide); this.ground.update(c.x, c.z); this.flora.update(c.x, c.z); (this.grass.mesh.material as any).userData.foot?.set(me.x, me.y, me.z); this.sky.set(this.hour, new THREE.Vector3(me.x, me.y, me.z), 1 - this.inkSky); this.actors.hold = still; this.actors.update(dt, this.time, c, me, talking); this.actors.pump(); this.fx.update(dt, me.x, me.z, this.time); this.cull(c.x, c.z); this.outdoor(!this.ph.indoor);
+    const N = this.ph.indoor ? 1 : U.uNight.value; if ((this.poolT -= dt) < 0) { this.poolT = 0.4; if (N > 0.05) { const L = this.lamps.map(l => ({ l, d: Math.hypot(l.x - me.x, l.y - me.y, l.z - me.z) - l.r * 10 })).sort((a, b) => a.d - b.d); const used: typeof this.lamps = []; for (const q of L) { if (used.length >= 3 || q.d > 60) break; if (used.every(u => Math.hypot(u.x - q.l.x, u.z - q.l.z) > 6)) used.push(q.l); } this.pool.forEach((p, i) => { p.userData.t = used[i]; }); } } for (const p of this.pool) { const l = p.userData.t as (typeof this.lamps)[0] | undefined; const at = l && Math.hypot(p.position.x - l.x, p.position.z - l.z) < 0.1; if (l && !at && p.intensity < 0.3) p.position.set(l.x, l.y, l.z); p.intensity = damp(p.intensity, l && at ? N * (16 + l.r * 14) : 0, at ? 4 : 12, dt); p.distance = l ? 15 + l.r * 14 : 15; }
+    this.hand.intensity = damp(this.hand.intensity, this.lampOn ? 14 * (0.35 + 0.65 * N) : 0, 6, dt); this.hand.distance = 17 * this.lampReach;
+  }
+  inkSky = 0;
+  private out = true; private outdoor(b: boolean) { if (b === this.out) return; this.out = b; for (const g of [this.flora.group, this.grass.mesh, this.ground.group, this.water.group]) g.visible = b; for (const [n, g] of this.mesh) if (n !== 'tunnel' && !b) { g.userData.was = g.visible; g.visible = false; } else if (n !== 'tunnel' && g.userData.was !== undefined) { g.visible = g.userData.was; delete g.userData.was; } this.sky.sun.visible = b; }
+  render() { this.r.info.reset(); this.post.render(this.sc, this.cam); }
+}
+export { FIRES, SHIP };

@@ -1,0 +1,19 @@
+/**
+ * Every setting word in one place. The story refers to these through `X`,
+ * so the whole world can be renamed by editing this file alone.
+ */
+export const X = {
+  title: 'The Unfinished Atlas', sub: 'Lantern Delta', label: 'An original game',
+  arts: 'the four hands', plain: 'plainhand',
+  earth: 'stonehand', water: 'tidehand', fire: 'emberhand', air: 'windhand', earths: 'stonehands', waters: 'tidehands', fires: 'emberhands', airs: 'windhands',
+  empire: 'the Ember Crown', imperial: 'Crown', provinces: 'the Clay Provinces', floes: 'the Floe Towns', houses: 'the Wind Houses',
+  war: 'the Long War', warYears: 'ninety years', council: 'the Four Tables', house: 'Meridian House', land: 'the Lantern Delta', ship: 'Patient Heron',
+};
+export const DISC_NAME = { earth: 'Stone', water: 'Tide', fire: 'Ember', tools: 'Rope and hook', air: 'Wind' } as const;
+export const DISC_VERB = {
+  earth: { rise: 'Raise a pillar under your feet', run: 'Slide on moving ground', strike: 'Throw a stone' },
+  water: { rise: 'Ride up a column of ice', run: 'Freeze a path across water', strike: 'Whip of water' },
+  fire: { rise: 'Two bursts into the air', run: 'Skim on heat', strike: 'Push of flame' },
+  tools: { rise: 'Throw the hook and swing up', run: 'Run for longer', strike: 'Sling a pebble' },
+  air: { rise: 'Leap on the wind', run: 'Run like weather', strike: 'Push of air' },
+} as const;
