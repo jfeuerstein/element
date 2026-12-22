@@ -1,0 +1,95 @@
+import { clamp, lerp } from '../core/math';
+import { Mesh, Sdf, V3 } from './sdf';
+
+/** Who the head belongs to. `face`: 0 oval, 1 round, 2 long and square, 3 pointed, 4 broad. */
+export interface HeadP { fem: number; age: string; stout: number; face: number }
+/** Five builds. fw temples, ck cheekbones, jw jaw corners, jy jaw corner height, ch chin width, len lower face length, nl nose reach, nw nose width, hol cheek hollow, ew eh et = eye width, height, tilt, fs forehead slope, cd chin depth, nt nose tip height. */
+const BUILD = [
+  { fw: 0, ck: 0, jw: 0, jy: 0, ch: 0, len: 1, nl: 0, nw: 0, hol: 0, ew: 1, eh: 1, et: 0, fs: 0, cd: 0, nt: 0 },
+  { fw: 0.001, ck: 0.0035, jw: 0.003, jy: 0.003, ch: 0.003, len: 0.93, nl: -0.0035, nw: 0.0006, hol: -0.6, ew: 1, eh: 1.12, et: -0.0006, fs: 0.002, cd: -0.003, nt: 0.0022 },
+  { fw: -0.002, ck: -0.0025, jw: 0.005, jy: -0.004, ch: 0.0045, len: 1.09, nl: 0.0035, nw: 0.0004, hol: 0.9, ew: 1.02, eh: 0.84, et: 0.0002, fs: -0.0055, cd: 0.003, nt: -0.0018 },
+  { fw: 0, ck: 0.0015, jw: -0.0065, jy: 0.003, ch: -0.004, len: 1.02, nl: 0.0005, nw: -0.0006, hol: 0.35, ew: 1.07, eh: 1, et: 0.003, fs: 0.0005, cd: -0.0012, nt: 0.0012 },
+  { fw: 0.003, ck: 0.004, jw: 0.0095, jy: -0.001, ch: 0.007, len: 1, nl: 0.001, nw: 0.0026, hol: 0.1, ew: 0.95, eh: 0.86, et: -0.001, fs: -0.002, cd: 0.0042, nt: -0.0006 },
+];
+export type FaceP = ReturnType<typeof faceOf>;
+/** Everything the sculpt and the painter must agree on. */
+export function faceOf(h: HeadP) {
+  const kid = h.age === 'child' ? 1 : h.age === 'teen' ? 0.4 : 0, old = h.age === 'elder' ? 1 : 0, f = h.fem, st = (h.stout - 1) * 0.5, q = BUILD[h.face % 5], g = 1 - 0.3 * f - 0.4 * kid;
+  const ey = 0.0925 - kid * 0.0075, len = lerp(q.len, 1, kid * 0.5) * (1 - kid * 0.17 - f * 0.025), low = (y: number) => ey - (0.0925 - y) * len;
+  return { kid, old, f, st, q, g, ey, len, low, ex: 0.0318 + kid * 0.0012 + q.fw * 0.2, my: low(0.0455), ny: low(0.0605), cy: low(0.004) };
+}
+/** Rows from chin to crown: height, half width, face line, back line, depth of the widest point, squareness in front, squareness behind. */
+const ROWS: number[][] = [
+  [0.0035, 0.0002, 0.0665, 0.0655, 0.066, 2, 2],
+  [0.0042, 0.0095, 0.0725, 0.0575, 0.065, 2, 2],
+  [0.0075, 0.0170, 0.0770, 0.0430, 0.060, 2.1, 2.1],
+  [0.0135, 0.0255, 0.0795, 0.0250, 0.049, 2.1, 2.3],
+  [0.0205, 0.0350, 0.0790, 0.0065, 0.034, 2.05, 2.5],
+  [0.0275, 0.0428, 0.0768, -0.0080, 0.020, 2.05, 2.7],
+  [0.0345, 0.0486, 0.0760, -0.0190, 0.010, 2.1, 2.7],
+  [0.0420, 0.0532, 0.0775, -0.0300, 0.004, 2.15, 2.5],
+  [0.0520, 0.0580, 0.0790, -0.0450, 0.001, 2.2, 2.3],
+  [0.0630, 0.0624, 0.0795, -0.0630, -0.003, 2.28, 2.2],
+  [0.0750, 0.0661, 0.0795, -0.0790, -0.006, 2.55, 2.1],
+  [0.0870, 0.0688, 0.0790, -0.0900, -0.009, 2.68, 2.1],
+  [0.0990, 0.0705, 0.0790, -0.0970, -0.012, 2.62, 2.1],
+  [0.1110, 0.0720, 0.0800, -0.1010, -0.015, 2.42, 2.1],
+  [0.1250, 0.0732, 0.0788, -0.1030, -0.018, 2.24, 2.1],
+  [0.1410, 0.0732, 0.0735, -0.1020, -0.020, 2.2, 2.1],
+  [0.1570, 0.0702, 0.0650, -0.0985, -0.021, 2.1, 2.05],
+  [0.1720, 0.0630, 0.0525, -0.0910, -0.021, 2.05, 2],
+  [0.1850, 0.0510, 0.0350, -0.0775, -0.021, 2, 2],
+  [0.1945, 0.0360, 0.0150, -0.0590, -0.021, 2, 2],
+  [0.2000, 0.0190, -0.0045, -0.0395, -0.0215, 2, 2],
+  [0.2015, 0.0002, -0.0215, -0.0225, -0.022, 2, 2],
+];
+const G = (x: number, m: number, s: number) => Math.exp(-(((x - m) / s) ** 2));
+/** The rows for one face, already bent to its build, age and sex. */
+export function rowsOf(F: FaceP): number[][] {
+  const { kid, old, f, st, q, g } = F; return ROWS.map(r => {
+    let [y, w, zf, zb, zc, nf, nb] = r; const k = Math.min(1, w / 0.02);
+    w += k * (q.fw * G(y, 0.125, 0.04) + (q.ck + kid * 0.0026 - f * 0.0002) * G(y, 0.074, 0.019) + kid * 0.0062 * G(y, 0.044, 0.02) + (q.jw * g - f * 0.0042 + (1 - f) * (1 - kid) * 0.0022 - kid * 0.0005 + st * 0.022) * G(y, 0.034 + q.jy, 0.019) + (q.ch * g - f * 0.0022 + kid * 0.0034 + (1 - f) * (1 - kid) * 0.0012) * G(y, 0.01, 0.0095) + st * 0.012 * G(y, 0.06, 0.03));
+    zf += -kid * 0.0045 * G(y, 0.01, 0.016) + (1 - f) * (1 - kid) * 0.0016 * G(y, 0.014, 0.01) + kid * 0.002 * G(y, 0.13, 0.03) - old * 0.0015 * G(y, 0.047, 0.012) + (1 - kid * 0.6) * (q.fs * clamp((y - 0.112) / 0.05) * clamp((0.2 - y) / 0.03) + q.cd * G(y, 0.011, 0.014)); zb += st * -0.004 * G(y, 0.05, 0.03) + (f * 0.0065 * (1 - kid) - kid * 0.003 - (1 - f) * (1 - kid) * 0.004) * G(y, 0.02, 0.011); const up = y > 0.0925; return [up ? F.ey + (y - 0.0925) * (1 + kid * 0.1) : F.low(y), w, zf, zb, zc, nf + st * 0.2 * G(y, 0.05, 0.03), nb];
+  });
+}
+const cr = (a: number, b: number, c: number, d: number, t: number) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+/** Half width and face line at a height, for laying beards and hair on the skin. */
+export function skinAt(F: FaceP, y: number) { const R = rowsOf(F); let i = 0; while (i < R.length - 2 && R[i + 1][0] < y) i++; const t = clamp((y - R[i][0]) / (R[i + 1][0] - R[i][0] || 1)), L = (c: number) => lerp(R[i][c], R[i + 1][c], t); return { w: L(1), zf: L(2), zb: L(3), zc: L(4) }; }
+/** A point on the outside of the face, `a` radians round from the front. */
+export function skinPt(F: FaceP, y: number, a: number, off = 0): V3 { const q = skinAt(F, y), s = Math.sin(a), c = Math.cos(a); return [s * (q.w + off), y, q.zc + c * ((c > 0 ? q.zf - q.zc : q.zc - q.zb) + off)]; }
+/** What stands out from, or sinks into, the front of the face. */
+function relief(F: FaceP, x: number, y: number) {
+  const { kid, old, f, q } = F, ax = Math.abs(x); let d = 0;
+  // nose: a wedge that leaves the brow, reaches its tip, and turns back under quickly
+  const top = F.ey + 0.008, tip = F.ny + 0.0052 + q.nt + kid * 0.001 + f * 0.0006 - old * 0.001, base = F.ny - 0.0015, H = 0.0178 + q.nl - f * 0.0022 - kid * 0.0068 + old * 0.0012; if (y < top && y > base - 0.002) { const u = clamp((top - y) / (top - tip)), h = y > tip ? lerp(0.0008, H, u ** (1.6 + f * 0.25 + kid * 0.35)) : H * Math.sqrt(clamp((y - base) / (tip - base))); const wd = lerp(0.0062, 0.0088 + q.nw - f * 0.0009 - kid * 0.0004, u); d += h * Math.exp(-((ax / wd) ** 2) * 1.15); }
+  d += (0.0042 + q.nw * 0.5) * G(ax, 0.0082 + q.nw, 0.0036) * G(y, F.ny + 0.0022, 0.0042) * (1 - kid * 0.45); // wings
+  d -= (0.0032 - kid * 0.0008) * G(ax, F.ex - 0.004, 0.0185) * G(y, F.ey - 0.0005, 0.0115); // sockets
+  d += (0.0014 * (1 - f * 0.65) * (1 - kid)) * G(ax, 0.026, 0.02) * G(y, F.ey + 0.0165, 0.006); // brow
+  d += (0.0032 + f * 0.0006) * G(ax, 0, 0.0125) * G(y, F.my + 0.0042, 0.0038) + 0.0034 * G(ax, 0, 0.0115) * G(y, F.my - 0.0048, 0.0036) - 0.0012 * G(ax, 0, 0.016) * G(y, F.my, 0.0016); // lips
+  d -= (0.0018 + 0.0022 * q.hol * (1 - kid) + old * 0.0026) * G(ax, 0.041, 0.013) * G(y, F.low(0.048), 0.014); // hollow under the cheekbone
+  return d;
+}
+const HALF = 27;
+/** Skull, ears and neck. Joints: `jh` head, `jc` chest. White is skin, black is its shadow colour. */
+export function sculptHead(h: HeadP, jh: number, jc: number): Mesh {
+  const F = faceOf(h), R = rowsOf(F), M: Mesh = { p: [], n: [], c: [], w: [], j: [], i: [], s: [] }, rows: number[][] = []; const nC = R.length;
+  for (let i = 0; i < nC - 1; i++) { const a = R[Math.max(0, i - 1)], b = R[i], c = R[i + 1], d = R[Math.min(nC - 1, i + 2)], span = c[0] - b[0], n = Math.max(2, Math.ceil(span / (b[0] > F.ny - 0.012 && b[0] < F.ey + 0.014 ? 0.0019 : 0.0032))); for (let k = 0; k < n; k++) rows.push(b.map((_, q) => cr(a[q], b[q], c[q], d[q], k / n))); } rows.push(R[nC - 1]);
+  const A: number[] = []; for (let i = -HALF; i <= HALF; i++) A.push(Math.sign(i) * Math.PI * (Math.abs(i) / HALF) ** 1.42); const S = A.length;
+  const at = (r: number[], a: number, rel: boolean): V3 => { const [y, w, zf, zb, zc, nf, nb] = r, c = Math.cos(a), s = Math.sin(a), n = c > 0 ? nf : nb, P = (v: number) => Math.sign(v) * Math.abs(v) ** (2 / n), x = P(s) * Math.max(w, 0), cz = P(c), z = zc + cz * (c > 0 ? zf - zc : zc - zb); return [x, y, z + (rel && c > 0 ? relief(F, x, y) * clamp((c - 0.12) / 0.4) : 0)]; };
+  const grid = (rel: boolean) => { const g = rows.map(r => A.map(a => at(r, a, rel))), n = g.map((row, i) => row.map((_, k) => { const u = g[Math.min(rows.length - 1, i + 1)][k], d = g[Math.max(0, i - 1)][k], e = row[k === S - 1 ? 1 : k + 1], w = row[k === 0 ? S - 2 : k - 1], a: V3 = [u[0] - d[0], u[1] - d[1], u[2] - d[2]], b: V3 = [e[0] - w[0], e[1] - w[1], e[2] - w[2]]; const v: V3 = [b[1] * a[2] - b[2] * a[1], b[2] * a[0] - b[0] * a[2], b[0] * a[1] - b[1] * a[0]], l = Math.hypot(...v); const p = row[k], q = v[0] * p[0] + v[1] * (p[1] - F.low(0.085)) + v[2] * (p[2] + (p[1] < 0.03 ? -0.03 : 0.01)) < 0 ? -1 : 1; return l > 1e-12 ? ([(q * v[0]) / l, (q * v[1]) / l, (q * v[2]) / l] as V3) : ([0, i < 3 ? -1 : 1, 0] as V3); })); return { g, n }; };
+  const full = grid(true), calm = grid(false); // shade from the calm form, so small bumps never speckle the face
+  full.g.forEach((row, i) => row.forEach((p, k) => { const keep = 0.86, a = full.n[i][k], b0 = calm.n[i][k], eg: V3 = [p[0] / 0.0056, Math.max(-0.03, p[1] - 0.105) / 0.021, (p[2] + 0.02) / 0.0105], el = Math.hypot(...eg) || 1, un = clamp((-b0[1] - 0.45) / 0.3) * clamp((F.low(0.05) - p[1]) / 0.012), b = [0, 1, 2].map(z => lerp(eg[z] / el, b0[z], Math.max(un, 0.12))) as V3, v: V3 = [lerp(a[0], b[0], keep), lerp(a[1], b[1], keep), lerp(a[2], b[2], keep)], l = Math.hypot(...v) || 1, o = 1; M.p.push(...p); M.n.push((o * v[0]) / l, (o * v[1]) / l, (o * v[2]) / l); M.c.push(0xffffff); M.j.push(jh, 0, 0, 0); M.w.push(1, 0, 0, 0); M.s!.push(clamp((-b0[1] - 0.44) / 0.56) * clamp((F.low(0.05) - p[1]) / 0.008) * clamp((p[2] + 0.046) / 0.012)); }));
+  for (let i = 0; i < rows.length - 1; i++) for (let k = 0; k < S - 1; k++) { const a = i * S + k, b = a + 1, c = a + S, d = c + 1; M.i.push(a, b, d, a, d, c); }
+  const add = (m: Mesh) => { const b = M.p.length / 3; for (const k of ['p', 'n', 'c', 'w', 'j'] as const) M[k].push(...m[k]); for (const q of m.i) M.i.push(q + b); for (let q = 0; q < m.p.length / 3; q++) M.s!.push(m.s?.[q] ?? 0); };
+  // ears: a flat shell set at the back of the jaw, level with brow and nose
+  const e = new Sdf().set({ c: 0xffffff, j: jh, k: 0.004 }), eh = (F.ey - F.ny) * 0.66 + 0.005, em = (F.ey + F.ny) / 2 + 0.0045, ew = skinAt(F, em).w; e.pair(s => { const rot: V3 = [-0.16, s * 0.5, s * 0.12]; e.ell([s * (ew + 0.0042), em, -0.0165], [0.0054, eh, 0.0165], { rot }).ell([s * (ew + 0.0008), em - eh * 0.74, -0.0095], [0.0052, 0.0085, 0.0078], { rot, k: 0.006 }); }); { const m = e.mesh(0.0025); m.s = []; for (let q = 0; q < m.p.length; q += 3) { const dy = (m.p[q + 1] - em - 0.003) / (eh * 0.66), dz = (m.p[q + 2] + 0.0142) / 0.0088, out = Math.abs(m.p[q]) > ew + 0.0045 ? 1 : 0; m.s.push(out * clamp((1 - Math.hypot(dy, dz)) * 5) * clamp((Math.hypot((dy + 0.34) / 0.95, (dz - 0.36) / 0.95) - 0.72) * 5)); } add(m); }
+  // neck: leans forward into the skull, widens into the shoulders
+  const nw = 0.0335 - f0(F) * 0.0062 - F.kid * 0.0078 + F.st * 0.016, N = 22, V: V3[][] = []; for (let i = 0; i <= 12; i++) { const t = i / 12, y = lerp(-0.088 + F.kid * 0.042, 0.066, t), fl = 1 + 0.05 * t, zc = lerp(-0.031 + F.kid * 0.015, -0.0075, clamp((y + 0.04) / 0.1)); V.push(Array.from({ length: N + 1 }, (_, k) => { const a = (k / N) * Math.PI * 2; const in_ = clamp((0.012 - y) / 0.03), lim = lerp(-0.0525, -0.0375, F.kid); return [Math.sin(a) * nw * fl * (1 - in_ * 0.06), y, lerp(zc + Math.cos(a) * (nw * 0.98 + 0.002) * fl, Math.max(lim, zc + Math.cos(a) * (nw * 0.98 + 0.002) * fl), in_)] as V3; })); }
+  const b0 = M.p.length / 3; V.forEach(row => row.forEach((p, k) => { const a = (k / N) * Math.PI * 2, w = clamp((p[1] + 0.05) / 0.065); M.p.push(...p); M.n.push(Math.sin(a), 0, Math.cos(a)); M.c.push(0xffffff); M.j.push(jh, jc, 0, 0); M.w.push(w, 1 - w, 0, 0); M.s!.push(p[1] > F.cy - 0.03 - Math.cos(a) * 0.009 - Math.sin(a) * 0.006 ? 1 : 0); })); for (let i = 0; i < 12; i++) for (let k = 0; k < N; k++) { const a = b0 + i * (N + 1) + k, b = a + 1, c = a + N + 1, d = c + 1; M.i.push(a, b, d, a, d, c); }
+  return M;
+}
+const f0 = (F: FaceP) => F.f;
+
+/** How far the skin is from the middle of the skull in a direction. */
+export const MID: V3 = [0, 0.112, -0.014];
+export function reach(F: FaceP): (d: V3) => number { const R = rowsOf(F), lo = R[0][0], hi = R[R.length - 1][0]; const rho = (x: number, y: number, z: number) => { if (y <= lo || y >= hi) return 2; let i = 0; while (i < R.length - 2 && R[i + 1][0] < y) i++; const t = (y - R[i][0]) / (R[i + 1][0] - R[i][0]), L = (c: number) => cr(R[Math.max(0, i - 1)][c], R[i][c], R[i + 1][c], R[Math.min(R.length - 1, i + 2)][c], t), zc = L(4), f = z > zc, n = L(f ? 5 : 6); return (Math.abs(x) / Math.max(1e-4, L(1))) ** n + (Math.abs(z - zc) / Math.max(1e-4, f ? L(2) - zc : zc - L(3))) ** n; }; return d => { let a = 0.02, b = 0.14; for (let i = 0; i < 13; i++) { const m = (a + b) / 2; rho(MID[0] + d[0] * m, MID[1] + d[1] * m, MID[2] + d[2] * m) < 1 ? (a = m) : (b = m); } return a; }; }
