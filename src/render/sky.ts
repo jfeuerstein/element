@@ -26,9 +26,9 @@ export class Sky {
     const s = this.sun; s.castShadow = true; s.shadow.mapSize.set(4096, 4096); s.shadow.bias = -0.0004; s.shadow.normalBias = 0.06;
     const c = s.shadow.camera; c.left = c.bottom = -95; c.right = c.top = 95; c.near = 10; c.far = 520;
     this.mat = new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false, uniforms: { ...U, uForce: { value: 0 }, uMoon: { value: new THREE.Vector3() }, uSkyInk: { value: 1 }, uCloud: { value: 0.5 } },
+      side: THREE.BackSide, depthWrite: false, uniforms: { ...U, uForce: { value: 0 }, uMoon: { value: new THREE.Vector3() }, uSkyInk: { value: 1 }, uCloud: { value: 0.5 }, uDrift: { value: 0 } },
       vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.); gl_Position = p.xyww; }',
-      fragmentShader: `varying vec3 vD; uniform vec3 uSkyTop,uSkyMid,uSkyLow,uMoon; uniform float uSkyInk,uCloud; uniform sampler2D uCloudTex; ${INK_PARS}
+      fragmentShader: `varying vec3 vD; uniform vec3 uSkyTop,uSkyMid,uSkyLow,uMoon; uniform float uSkyInk,uCloud,uDrift; uniform sampler2D uCloudTex; ${INK_PARS}
       float ridge(float a, float s, float amp){ return amp*(texture2D(uNoise, vec2(a*s, .31*s)).r*.75 + texture2D(uNoise, vec2(a*s*3.1,.7)).r*.25); }
       void main(){
         vec3 d = normalize(vD); float y = d.y, az = atan(d.x, -d.z)/6.2831853;
@@ -43,7 +43,7 @@ export class Sky {
         float sd = dot(d, uSunDir); float day = 1.-uNight; float disc = smoothstep(.9991,.9994,sd); col += uSunCol*day*(disc*1.6 + pow(max(sd,0.),180.)*.5 + pow(max(sd,0.),12.)*.16);
         float md = dot(d, uMoon); col = mix(col, vec3(1.15,1.12,.96), smoothstep(.9990,.9993,md)*uNight); col += vec3(.35,.42,.6)*pow(max(md,0.),60.)*uNight*.5;
         // painted cloud: heaped banks along the horizon, torn streaks overhead
-        float t = uTime*.0011; vec3 sc3 = uSunCol/max(max(uSunCol.r,uSunCol.g),.01); float dusk = clamp((1.-sc3.b)*1.5-.25,0.,1.)*(1.-uNight); vec3 lit = mix(uSkyLow, vec3(1.06,1.10,1.12), .82-.5*dusk)*mix(vec3(1.), sc3, .12+.63*dusk)*(1.-uNight*.74), body = mix(mix(uSkyMid, uSkyLow, .4), vec3(.76,.78,.84), .4)*(1.-uNight*.76), under = mix(mix(uSkyMid, uSkyTop, .25)*vec3(.92,.90,.98), vec3(.60,.63,.74), .5)*(1.-uNight*.6); body = mix(body, mix(uSkyMid, uSkyLow, .3)*vec3(.92,.84,.88), dusk*.7); under = mix(under, mix(uSkyTop, uSkyMid, .35)*vec3(.80,.74,.84), dusk*.75);
+        float t = uTime*.0011+uDrift; vec3 sc3 = uSunCol/max(max(uSunCol.r,uSunCol.g),.01); float dusk = clamp((1.-sc3.b)*1.5-.25,0.,1.)*(1.-uNight); vec3 lit = mix(uSkyLow, vec3(1.06,1.10,1.12), .82-.5*dusk)*mix(vec3(1.), sc3, .12+.63*dusk)*(1.-uNight*.74), body = mix(mix(uSkyMid, uSkyLow, .4), vec3(.76,.78,.84), .4)*(1.-uNight*.76), under = mix(mix(uSkyMid, uSkyTop, .25)*vec3(.92,.90,.98), vec3(.60,.63,.74), .5)*(1.-uNight*.6); body = mix(body, mix(uSkyMid, uSkyLow, .3)*vec3(.92,.84,.88), dusk*.7); under = mix(under, mix(uSkyTop, uSkyMid, .35)*vec3(.80,.74,.84), dusk*.75);
         // high thin cloud: a few long dry strokes, and a great deal of open sky
         vec2 cp = vec2(az*3.+t, y*1.9+sin(az*12.566)*.12); float st1 = texture2D(uNoise, cp).r + (texture2D(uCloudTex, vec2(az*6.+t, y*4.5)).g-.5)*.24; float wsp = smoothstep(.63,.80,st1)*smoothstep(.16,.32,y)*(1.-smoothstep(.55,.85,y)); col = mix(col, lit, wsp*.5);
         float m1 = wsp, m2 = 0.;
@@ -68,7 +68,9 @@ export class Sky {
     scene.add(s, s.target, this.hemi, this.dome);
   }
   /** hour 0-24; focus = shadow centre */
+  private last = 0; private drift = 0;
   set(hour: number, focus: THREE.Vector3, skyInk: number) {
+    this.drift += ((hour - this.last + 24) % 24) * 0.035; this.last = hour; this.mat.uniforms.uDrift.value = this.drift; // the clouds move on with the day
     let i = 0; while (i < K.length - 2 && K[i + 1].h <= hour) i++;
     const a = K[i], b = K[i + 1], t = (hour - a.h) / (b.h - a.h);
     mixHex(this.sun.color, a.sun, b.sun, t); this.sun.intensity = lerp(a.si, b.si, t); mixHex(this.hemi.color, a.hs, b.hs, t); mixHex(this.hemi.groundColor, a.hg, b.hg, t); this.hemi.intensity = lerp(a.hi, b.hi, t);

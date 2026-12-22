@@ -4,7 +4,7 @@ import { open } from './browser.mjs';
 const [k, n] = (process.argv[2] ?? '0/1').split('/').map(Number), url = process.argv[3] ?? 'http://127.0.0.1:5199/', only = process.env.ONLY;
 const PLACES = [ // name, camera, look-at, hour, field of view
   ['harbour', [-101, 12, 344], [-138, 4, 312], 9, 55], ['street', [-122, 4.4, 327], [-146, 5.2, 306], 10, 58], ['quay', [-96, 4.6, 338], [-60, 3.5, 346], 16, 58], ['harbour-night', [-100, 8, 352], [-126, 4, 316], 21, 50], ['ship', [-66, 9, 372], [-46, 6, 352], 7.5, 50], ['market', [-444, 12.6, 396.5], [-449, 10.6, 383], 18.8, 60],
-  ['terns', [-270, 42, 150], [-350, 58, 52], 9, 50], ['mirror', [350, 24, 60], [398, 26, 10], 7, 50], ['fold', [440, 58, -350], [405, 38, -425], 16.5, 50], ['flats', [216, 14, 300], [262, 4, 262], 11, 50], ['windharp', [-300, 120, -290], [-392, 140, -390], 17.5, 50], ['tollgate', [-60, 62, -190], [-40, 40, -260], 8, 50],
+  ['terns', [-270, 42, 150], [-350, 58, 52], 9, 50], ['mirror', [356, 24, 54], [398, 26, 10], 7, 50], ['fold', [440, 58, -350], [405, 38, -425], 16.5, 50], ['flats', [216, 14, 300], [262, 4, 262], 11, 50], ['windharp', [-300, 120, -290], [-392, 140, -390], 17.5, 50], ['tollgate', [-60, 62, -190], [-40, 40, -260], 8, 50],
 ];
 const PEOPLE = ['yun', 'pell', 'bo', 'sool', 'hesh', 'liang', 'fen', 'jossa', 'sanna', 'ruyen', 'dao', 'tavik', 'hanzei', 'wick'], BEASTS = ['wildgecko', 'heronseal', 'lanterncrab', 'tidehare', 'paddyox', 'crane', 'mothdeer', 'foxowl'];
 mkdirSync('shots', { recursive: true });
