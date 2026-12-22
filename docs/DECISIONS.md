@@ -17,3 +17,6 @@
 - **Effects are drawn shapes.** Flame, water, wind, dust and stone are flat shapes with a hard edge and one inner tone (`src/game/effects.ts`), thrown from the hand or foot that made them.
 - **Towns are clusters.** Each house gets a smaller neighbour where there is room, and walls join them up. The code skips lanes and anywhere a person stands; run `tools/reach.mjs` after moving a house.
 - **Lift from standing now works.** In earlier builds a lift cast on the ground never left it. Stone, water, wind and fire now raise the player about 7.7, 8.7, 5.6 and 2.2 m.
+- **Look reset to a fighting-game frame.** Earlier rounds chased detail everywhere and people sank into the scenery. The background now gives up colour and contrast so people and effects own both. The rules are in `docs/STYLE.md`.
+- **The bout is seen from the side.** Over the shoulder hid the opponent behind the player. The camera now frames both on a paved ring by the beacon, aim follows the opponent, and the glass and other talk are off until it ends.
+- **A lamp never bleaches.** Lamplight on people and ground is capped below white, so local colour survives at night and in the tunnel.
