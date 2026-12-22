@@ -57,7 +57,7 @@ export class Post {
         c = mix(c, lc, clamp(amt,0.,.95)*(1.-uIndoor*.2));
         vec3 bl = texture2D(tB,uv).rgb*.95; c += bl;
         c = aces(c);
-        c = pow(c, vec3(1./2.2)); { float bg = edge > .5 ? clamp(c4.a*1.05,0.,1.) : smoothstep(.2,.35,c4.a); c = mix(c, stage(mix(c, c*c*(3.-2.*c), .5), uNight, dist, step(.99999,z), clamp((max(bl.r,max(bl.g,bl.b))-.05)*2.6, 0., .85)*(1.-step(.99999,z)*.7), max(smoothstep(.08,.03,abs(c4.a-.35)), wet*.8)), bg*rv*uStage); }
+        c = pow(c, vec3(1./2.2)); { float bg = edge > .5 ? clamp(c4.a*1.05,0.,1.) : smoothstep(.2,.35,c4.a); c = mix(c, stage(mix(c, c*c*(3.-2.*c), .5), uNight, dist, step(.99999,z), clamp((max(bl.r,max(bl.g,bl.b))-.05)*2.6, 0., .85)*(1.-step(.99999,z)*.7), max(smoothstep(.08,.03,abs(c4.a-.35)), wet*.8)), bg*rv*uStage); if(uFore>.004){ /* a bout: everything behind the two of them drops to one grey-olive key */ float y = dot(c, vec3(.3,.59,.11)), fr = smoothstep(9., 20., dist), gl = clamp(max(bl.r,max(bl.g,bl.b))*2.4, 0., 1.); c = mix(c, y*mix(vec3(.93,.915,.85), vec3(.90,.92,.87), fr), bg*uFore*(1.-gl)*mix(.42,.66,fr)); } }
         // paper grain, vignette
         vec2 pp = gl_FragCoord.xy/px.x*px.x; float fb = texture2D(uNoise, gl_FragCoord.xy/310.).g*.6 + texture2D(uNoise, gl_FragCoord.yx/140.).g*.4; c *= .982+.036*fb;
         vec2 q = (vUv-.5)*vec2(min(uAspect,1.8)*.74,1.); float v = smoothstep(.46,1.02,length(q)+(fb-.5)*.05); c = mix(c, c*vec3(.74,.70,.72), v*.55);

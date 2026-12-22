@@ -85,7 +85,10 @@ const LAMBERT = (THREE.ShaderChunk as any).lights_lambert_pars_fragment.replace(
 /** Animation-cel light: two flats and a hard terminator. */
 const CEL = 'float gLit = 0.;\n' + (THREE.ShaderChunk as any).lights_lambert_pars_fragment.replace(
   'float dotNL = saturate( dot( geometryNormal, directLight.direction ) );',
-  `float dn = dot( geometryNormal, directLight.direction ); if( vFace.z > .4 && vFace.z < .6 ){ float ha = atan( dot( geometryNormal, normalize( vSide ) ), dot( geometryNormal, normalize( vFwd ) ) ); dn += ( abs( fract( ha*1.43+.2 )-.5 )-.25 )*.62; } /* on hair the shade runs up between the locks in points */ float ew = max( fwidth( dn ), .004 ); float dotNL = smoothstep( -ew, ew, dn - .055 ); // a drawn edge: one pixel soft at any distance
+  `float dn = dot( geometryNormal, directLight.direction ); if( vFace.z < .4 ){ // a figure is lit as it would be drawn: from above and one side of the page, whatever way the sun stands, so every form carries one large shape of shade
+    vec3 kd = normalize( vec3( clamp( directLight.direction.x*2.2, -.70, .70 ), .60, .40 ) ); dn = mix( dn, dot( geometryNormal, kd )-.10, .8 );
+    float fk = floor( vFold.z+.5 ), far = dot( vWP.xz-vRoot.xz, normalize( uCam.xz-vRoot.xz ) )+.062; if( fk > .5 && fk < 2.5 || fk < .5 && vWP.y < vRoot.y+.42 ) dn = min( dn, .055+far*6. ); } // the far arm and the far leg fall into it whole
+  if( vFace.z > .4 && vFace.z < .6 ){ float ha = atan( dot( geometryNormal, normalize( vSide ) ), dot( geometryNormal, normalize( vFwd ) ) ); dn += ( abs( fract( ha*1.43+.2 )-.5 )-.25 )*.62; } /* on hair the shade runs up between the locks in points */ float ew = max( fwidth( dn ), .004 ); float dotNL = smoothstep( -ew, ew, dn - .055 ); // a drawn edge: one pixel soft at any distance
   if( vFace.z > .98 ){ // a face is lit as one shape, the way it would be painted: no shadow edge ever crosses the eyes, nose or mouth
     float on = smoothstep( -.86, -.74, dot( normalize( vFwd ), directLight.direction ) );
     // the cheek and jaw are lit as one round form, so the edge of the shade is a single clean curve from any side
@@ -107,7 +110,7 @@ const EDGE = `{ vec3 ev = normalize( vViewPosition ); float nv = max( dot( norma
   if( vFace.z > .2 && vFace.z < .3 ) rim *= .25*smoothstep( .1, .5, up ); // leather takes a glint on the toe, never along the sole
   float day = max( uSunCol.r, uSunCol.g )*mix( 1., .42, uNight )*mix( .35, 1., uShade ); float rl = dot( diffuseColor.rgb, vec3( .3, .55, .15 ) ); vec3 rc = mix( diffuseColor.rgb*( hr ? 1.5 : 1.75 )+.012, vec3( .82, .90, .95 ), hr ? .06 : .06+.16*smoothstep( .01, .12, rl ) )*( .55+.45*day ); // the darker the cloth, the more of its own colour in the light
   if( hr ){ float sh = ( 1.-smoothstep( rw*1.2, rw*5.5, ed ) )*smoothstep( .1, .8, fc ); outgoingLight = mix( outgoingLight, outgoingLight*1.22+vec3( .006, .0062, .0066 )*day, sh*.75*smoothstep( 40., 120., pm ) ); }
-  outgoingLight = mix( outgoingLight, rc, rim*mix( .62, .9, max( uNight, 1.-smoothstep( .1, .35, uSunDir.y ) ) )*smoothstep( .8, 2.2, rw*1.6 )*smoothstep( 26., 72., pm ) ); } // a figure a thumb high is two flat tones and no more
+  outgoingLight = mix( outgoingLight, rc, rim*mix( .16, .9, max( uNight, 1.-smoothstep( .1, .35, uSunDir.y ) ) )*smoothstep( .8, 2.2, rw*1.6 )*smoothstep( 26., 72., pm ) ); } // a figure a thumb high is two flat tones and no more
 `;
 /** People far from the eye belong to the background and take on its quiet. */
 const FAR = `{ float fd = smoothstep( 13., 34., distance( uCam, vWP ) )*uStage*( 1.-uNight*.5 ); float fy = dot( outgoingLight, vec3( .25, .6, .15 ) ); outgoingLight = mix( outgoingLight, mix( vec3( fy ), outgoingLight, .42 )*( 1.+uTone*1.6 )*.9+.022, fd*.8 ); }

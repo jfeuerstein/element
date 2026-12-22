@@ -4,11 +4,12 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 
 ## The three layers
 1. **The stage.** Each district keeps to one quiet hue (`KEYS` in `src/render/keys.ts`, last value). Colour strength behind people stays well below theirs. Tone runs from 0.22 to 0.90 with the middle near 0.45. Distance lifts everything towards the sky in steps. Drawn seams (paving, roof ribs, lattice, rock cracks) are put back over the brushwork in pen.
-2. **The people.** The only strong colours and the only true blacks. An outline one to two pixels wide at any distance, one hard shade, very few folds. An edge light only from low sun, lamps or at night. Hair is one near-black mass with one slightly lighter band.
+2. **The people.** The only strong colours and the only true blacks. An outline one to two pixels wide at any distance, one hard shade, very few folds. A figure is lit as a drawing is, from above and one side of the page whatever the sun does (`CEL` in `src/render/ink.ts`), so each form carries one large shape of shade, and the far arm and leg fall into it whole. An edge light only from low sun, lamps or at night. Hair is one near-black mass with one slightly lighter band.
 3. **The effects.** The brightest thing on screen, for a few drawings only.
    - Fire: white-yellow heart, orange body, red-orange rim; bursts into lobes.
-   - Water: deep blue body with long current strokes; the front breaks into fingers; white only on the edge.
-   - Air: many thin tapering streaks and a few crescents, never a solid shape.
+   - Water: one smooth deep blue body with a round head; foam only where a crest tears off and on the lip. It breaks on a target as a crown of tongues coloured along their length.
+   - Air: many thin tapering streaks and a few crescents; a pale plume where it lands.
+   - Ground: a heel or a landing throws up curling tongues with a drawn edge (`SH.kick`).
    - Stone: a light face and a dark face split hard, tapered cracks, rubble flying ahead of the blow.
    - A hit: a crossed flare, a thin ring, shards in the colour of the element, and the world stops for `TU.hitStop`.
 
@@ -20,9 +21,10 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 
 ## Fighting
 - One guard per element (`GUARD` in `people.ts`), one recoil (`REEL`), a wind-up and a full reach held.
-- The bout is watched from the side: both people whole, feet on the floor, about two fifths of the frame high, dark blades out of focus in the lower corners. `boutRoom`, `boutLow`, `boutFov` and `boutGap` in `tuning.ts` set it.
+- The bout is watched from the side: both people whole, feet on the floor, close to half the frame high when they stand, a few dark blades out of focus in the lower corners, and a wall, a gateway and tree crowns up to the top edge. While it lasts everything behind them drops to one grey-olive key (`uFore` in `src/render/post.ts`). `boutRoom`, `boutLow`, `boutFov` and `boutGap` in `tuning.ts` set it.
 
 ## How to judge a change
 - Put four people in the square at eye height and compare with the goal at the same scale, side by side. Then look at real play, night, indoors and a conversation.
 - Judge motion from a row of frames, people from all sides.
+- A blow bursts on the body, not in front of it, and the picture freezes on the recoil, never on the stance before it (`hold` in `chapters.ts`).
 - If a face or a coat looks busy, take something away first.

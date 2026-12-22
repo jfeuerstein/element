@@ -20,3 +20,5 @@
 - **Look reset to a fighting-game frame.** Earlier rounds chased detail everywhere and people sank into the scenery. The background now gives up colour and contrast so people and effects own both. The rules are in `docs/STYLE.md`.
 - **The bout is seen from the side.** Over the shoulder hid the opponent behind the player. The camera now frames both on a paved ring by the beacon, aim follows the opponent, and the glass and other talk are off until it ends.
 - **A lamp never bleaches.** Lamplight on people and ground is capped below white, so local colour survives at night and in the tunnel.
+- **Pao stands in his own gateway.** A wall behind the ring closed him off: he could be walked to but not spoken to from inside. The opening is in front of him, and doubles as the bright gap in the middle of the stage.
+- **Figures do not follow the sun.** True sunlight left people flat at noon and dark from behind. They are lit from the page instead; the sun only sets the side and the colour.

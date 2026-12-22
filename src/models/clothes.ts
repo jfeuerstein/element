@@ -39,7 +39,6 @@ export function skirts(f: Fit) {
   if (l.armor) { hang(f, { a0: 0, a1: TAU, len: 0.3, c, trim: t, flare: 0.04, sides: [false, false] }); const A = l.armor, N = 6; for (let i = 0; i < N; i++) { const a = HB + (i + 0.5) * (TAU / N); hang(f, { a0: a - 0.46, a1: a + 0.46, len: 0.2, c: A, trim: t, lift: 0.013, flare: 0.035, pleat: 0, stiff: true, band: 0.018, hem: u => -0.12 * Math.abs(u * 2 - 1) }); } return; }
   switch (l.cut) {
     case 'vest': { const L = long ? 0.6 * leg : 0.43, drop = (u: number) => 0.24 * clamp(u) ** 2.2;
-      /* a slit opens on to the coat's own shadow: a white lining there reads as a tear */ hang(f, { a0: 0, a1: TAU, len: 0.17, c: dk(c, 0.3), trim: dk(c, 0.4), lift: -0.004, flare: 0.008, pleat: 0.5, sides: [false, false], band: 0.012, under: true });
       hang(f, { a0: -0.06, a1: HB - 0.17, len: L, c, trim: t, hem: drop, swing: [0, -0.2], lift: 0.005 }); hang(f, { a0: HB + 0.17, a1: P + 0.06, len: L, c, trim: t, hem: u => drop(1 - u), swing: [0.2, 0], lift: 0.005 });
       hang(f, { a0: P - 0.02, a1: TAU + 0.02, len: L, c, trim: t, hem: u => 0.1 * Math.sin(u * P) ** 2, swing: [0.05, -0.05], lift: 0.004, sides: [true, true] }); break; }
     case 'tabard': { const L = long ? 0.62 * leg : 0.5, tip = (u: number) => 0.16 * (1 - Math.abs(u * 2 - 1)) ** 0.9;

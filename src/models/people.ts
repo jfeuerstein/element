@@ -227,7 +227,7 @@ const BLOW: Record<string, [Key, Key]> = {
 };
 /** How each discipline waits for a blow. Read at a glance, in silhouette: the square horse, the fists, the open hands on a curve, the light foot. */
 const GUARD: Record<string, Key> = {
-  earth: plant({ hy: -0.235, hx: 0.04, yw: -0.62, cx: 0.12, cy: 0.05, hd: -0.02, ax: -1.12, az: 0.22, ay: 0, fa: -0.62, wa: -1.15, bx: 0.38, bz: -0.42, by: 0, fb: -1.95, wb: 0, gl: 0.05, gr: 1, sk: 0.2 }, [0.16, 0.42], [-0.18, -0.36]),
+  earth: plant({ hy: -0.225, hx: 0.08, yw: -0.62, cx: 0.2, cy: 0.05, cz: -0.07, hd: -0.1, ax: -1.12, az: 0.22, ay: 0, fa: -0.62, wa: -1.15, bx: 0.38, bz: -0.42, by: 0, fb: -1.95, wb: 0, gl: 0.05, gr: 1, sk: 0.2 }, [0.15, 0.36], [-0.19, -0.5]),
   fire: plant({ hy: -0.17, hx: 0.06, yw: -0.48, cx: 0.16, cy: -0.05, hd: -0.05, ax: -1.18, az: 0.05, ay: -0.1, fa: -1.02, wa: 0, bx: -0.82, bz: -0.16, by: 0.25, fb: -1.86, wb: 0, gl: 1, gr: 1, sk: 0.25 }, [0.1, 0.46], [-0.13, -0.44]),
   water: plant({ hy: -0.175, hx: -0.05, yw: -0.7, cx: -0.02, cy: -0.1, cz: -0.05, hd: 0.04, ax: -1.42, az: 0.16, ay: 0, fa: -0.38, wa: -0.5, bx: -0.78, bz: -0.5, by: 0, fb: -1.0, wb: 0.65, gl: 0, gr: 0.05, sk: 0.2 }, [0.08, 0.52], [-0.17, -0.2]),
   air: plant({ hy: -0.1, hx: -0.03, yw: -0.85, cx: -0.03, cy: 0.1, hd: 0.03, ax: -1.5, az: 0.3, ay: 0, fa: -0.22, wa: -0.75, bx: -1.05, bz: -0.62, by: 0, fb: -1.45, wb: -0.55, gl: 0, gr: 0, sk: 0.15 }, [0.05, 0.34], [-0.14, -0.2]),
@@ -298,7 +298,7 @@ export function animate(r: Rig, p: Pose, t: number, dt: number) {
     case 'skate': o.hy = -0.14; o.la = -0.75; o.ka = 1.05; o.lb = 0.28; o.kb = 0.55; o.lz = 0.16; o.rz = -0.22; o.cx = 0.3; o.cy = 0.6; o.ax = -0.2; o.az = 1.0; o.bx = -0.5; o.bz = -0.95; o.fa = -0.4; o.fb = -0.5; o.hd = -0.2; o.sk = 0.6; break;
     case 'lean': stand(o, r, tt, br, standOf(r.look) === 1 || standOf(r.look) === 5 ? standOf(r.look) : 2); break;
     case 'sweep': o.cx = 0.3; o.ax = -0.8 + S(tt * 2) * 0.35; o.bx = -0.7 + S(tt * 2) * 0.35; o.fa = -0.5; o.fb = -0.7; o.cy = S(tt * 2) * 0.35; o.hd = 0.2; break;
-    case 'guard': { const d = p.disc ?? 'tools', bob = S(tt * 2.6), soft = d === 'water' || d === 'air', st = Math.min(1, sp); blend(o, GUARD[d] ?? GUARD.tools, 1); o.hy += (bob - 1) * 0.011; o.ka += (1 - bob) * 0.022; o.kb += (1 - bob) * 0.022; o.la -= (1 - bob) * 0.012; o.lb -= (1 - bob) * 0.010; o.cx += br + (1 - bob) * 0.012;
+    case 'guard': { const d = p.disc ?? 'tools', bob = S(tt * 2.6), soft = d === 'water' || d === 'air', st = Math.min(1, sp); blend(o, GUARD[d] ?? GUARD.tools, 1); o.hy += (bob - 1) * 0.011; o.ka += (1 - bob) * 0.022; o.kb += (1 - bob) * 0.022; o.la -= (1 - bob) * 0.012; o.lb -= (1 - bob) * 0.010; o.cx += br + (1 - bob) * 0.012; if (r.cane) { o.gl = 1; o.wa = -0.25; } // both hands on the staff
       const q = S(tt * 1.3), q2 = S(tt * 1.3 + 1.3), w = soft ? 0.13 : 0.035; o.ax += q * w; o.az += q2 * w; o.wa += q2 * w * 1.4; o.bx += q2 * w; o.bz -= q * w; o.wb += q * w * 1.4;
       if (st > 0) { const u = Math.max(0, S(c * 1.4)) * st, v = Math.max(0, -S(c * 1.4)) * st; o.la -= u * 0.3; o.ka += u * 0.5; o.lb -= v * 0.24; o.kb += v * 0.5; o.hy += (u + v) * 0.012; } break; } // shuffling round, one foot and then the other, and never crossed
     case 'reel': { blend(o, REEL, 1); break; }

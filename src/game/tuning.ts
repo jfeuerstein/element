@@ -11,7 +11,7 @@ export const TU = {
   /** Seconds everything holds still when a blow lands. */
   hitStop: 0.1,
   /** The bout is watched from the side: how much room is kept round the two of them, the lens, and how close they fight. */
-  boutRoom: 2.5, boutLow: 3.45, boutFov: 32, boutGap: 3.8,
+  boutRoom: 2.1, boutLow: 3.2, boutFov: 32, boutGap: 3.8,
   /** How far the painted world steps back behind the figures: 0 leaves it as bright as they are, 1 holds it to one quiet hue. */
   stage: 1,
   /** Width of the light along a figure's edge, and of the line round it, in metres. */
