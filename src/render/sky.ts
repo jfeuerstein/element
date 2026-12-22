@@ -23,7 +23,7 @@ export class Sky {
   sun = new THREE.DirectionalLight(0xffffff, 3); hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1); dome: THREE.Mesh;
   mat: THREE.ShaderMaterial;
   constructor(scene: THREE.Scene) {
-    const s = this.sun; s.castShadow = true; s.shadow.mapSize.set(4096, 4096); s.shadow.bias = -0.0004; s.shadow.normalBias = 0.06;
+    const s = this.sun; s.castShadow = true; s.shadow.mapSize.set(4096, 4096); s.shadow.bias = -0.00008; s.shadow.normalBias = 0.05;
     const c = s.shadow.camera; c.left = c.bottom = -95; c.right = c.top = 95; c.near = 10; c.far = 520;
     this.mat = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, uniforms: { ...U, uForce: { value: 0 }, uMoon: { value: new THREE.Vector3() }, uSkyInk: { value: 1 }, uCloud: { value: 0.5 }, uDrift: { value: 0 } },

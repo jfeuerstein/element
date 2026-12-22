@@ -34,6 +34,8 @@ export class Post {
         vec4 c4 = texture2D(t,uv); vec3 c = mix(texture2D(tP,uv).rgb, c4.rgb, max(1.-smoothstep(.05,.3,c4.a), uSharp)); float z = iz(uv); // water keeps alpha .8: whatever stands over it is found again by walking the mirrored ray through the depth picture
         float wet = step(abs(c4.a-.8),.03)*(1.-uUnder);
         vec4 wp = iPV*vec4(uv*2.-1., z*2.-1., 1.); wp /= wp.w; float dist = distance(wp.xyz,uCam); if(wet>.5 && dist<420.) c = mirror(c, wp.xyz, dist);
+        // the brush drags a little bare water over whatever overlaps it; give those pixels the reflection their neighbours have, or every trunk and reed wears a pale halo
+        else if(wet<.5 && c4.a>.2 && z<.99999 && uUnder<.5){ vec2 nq = vec2(0.); float nf = 0.; for(int i=0;i<4;i++){ vec2 d2 = i<1 ? vec2(1.,0.) : i<2 ? vec2(-1.,0.) : i<3 ? vec2(0.,1.) : vec2(0.,-1.); vec2 q = uv+d2*px*2.; if(abs(texture2D(t,q).a-.8)<.02){ nq = q; nf = 1.; } } if(nf>.5){ vec4 nw = iPV*vec4(nq*2.-1., iz(nq)*2.-1., 1.); nw /= nw.w; float nd = distance(nw.xyz,uCam); if(nd<420. && nd>dist+.5) c = min(c, mirror(texture2D(tP,nq).rgb, nw.xyz, nd)); } }
         // second difference of depth is zero on any plane, so only silhouettes and creases ink up
         float wob = texture2D(uNoise, wp.xz/6.+wp.y*.1).r; vec2 o = px*mix(1.55,.8,smoothstep(20.,200.,dist))*(.65+wob*.75);
         float a = iz(uv+vec2(o.x,0.)), b = iz(uv-vec2(o.x,0.)), d = iz(uv+vec2(0.,o.y)), e = iz(uv-vec2(0.,o.y)); float w0 = max(1.-z,1e-6);
