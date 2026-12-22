@@ -1,0 +1,59 @@
+import * as THREE from 'three';
+import { RNG, TAU, clamp, noise2 } from '../core/math';
+
+/** The painter's box: every brush mark in the world is made here, once, at start-up. */
+const tex = (d: Uint8Array, w: number, h: number, wrap = true) => { const t = new THREE.DataTexture(d, w, h); if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; };
+const canvas = (n: number) => { const c = document.createElement('canvas'); c.width = c.height = n; return c.getContext('2d', { willReadFrequently: true })!; };
+
+/** Tileable loaded-brush strokes. r: broad strokes, g: small dabs, b: dry scratches, a: slow wash. */
+export function strokeTexture(n = 512) {
+  const layer = (seed: number, count: number, L: [number, number], W: [number, number], lean: number, spread: number, al: number) => {
+    const g = canvas(n), r = new RNG(seed); g.fillStyle = '#808080'; g.fillRect(0, 0, n, n); g.lineCap = 'round';
+    for (let i = 0; i < count; i++) {
+      const x = r.next() * n, y = r.next() * n, a = lean + (r.next() - 0.5) * spread, l = r.range(...L), w = r.range(...W), v = 128 + (r.next() - 0.5) * 2 * 105, bend = (r.next() - 0.5) * 0.5, hairs = Math.max(2, Math.round(w / 2.2));
+      const dx = Math.cos(a), dy = Math.sin(a);
+      for (const ox of [-n, 0, n]) for (const oy of [-n, 0, n]) { if (x + ox < -L[1] || x + ox > n + L[1] || y + oy < -L[1] || y + oy > n + L[1]) continue;
+        for (let h = 0; h < hairs; h++) { const q = (h / (hairs - 1 || 1) - 0.5) * w, k = clamp(v + ((h * 7919 + i * 31) % 17 - 8) * 3.2, 0, 255) | 0, t0 = ((h * 37 + i * 13) % 11) / 60, t1 = 1 - ((h * 53 + i * 7) % 13) / 45; g.strokeStyle = `rgba(${k},${k},${k},${al})`; g.lineWidth = w / hairs * 1.5; const sx = x + ox - dy * q, sy = y + oy + dx * q; g.beginPath(); g.moveTo(sx + dx * l * t0, sy + dy * l * t0); g.quadraticCurveTo(sx + dx * l * 0.5 - dy * bend * l * 0.3, sy + dy * l * 0.5 + dx * bend * l * 0.3, sx + dx * l * t1, sy + dy * l * t1); g.stroke(); } }
+    }
+    return g.getImageData(0, 0, n, n).data;
+  };
+  const A = layer(3, 620, [70, 190], [16, 40], 0.12, 0.7, 0.5), B = layer(5, 1500, [16, 46], [6, 15], 0.5, 3.2, 0.6), C2 = layer(8, 900, [60, 220], [1.5, 4], 0.03, 0.12, 0.5), d = new Uint8Array(n * n * 4);
+  for (let i = 0; i < n * n; i++) { const x = (i % n) / n, y = Math.floor(i / n) / n; d[i * 4] = A[i * 4]; d[i * 4 + 1] = B[i * 4]; d[i * 4 + 2] = C2[i * 4]; d[i * 4 + 3] = clamp(0.5 + 0.8 * noise2(x * 4, y * 4, 4) + 0.35 * noise2(x * 9, y * 9, 9)) * 255; }
+  return tex(d, n, n);
+}
+
+/** Chiselled rock: rg = tilt of each plane, b = crack line, a = plane tone. Tall cells, so cliffs break downward. */
+export function rockTexture(n = 512) {
+  const gx = 9, gy = 6, r = new RNG(41), P: [number, number, number, number, number][] = []; for (let j = 0; j < gy; j++) for (let i = 0; i < gx; i++) P.push([(i + r.range(0.08, 0.92)) / gx, (j + r.range(0.08, 0.92)) / gy, r.range(-1, 1), r.range(-1, 1), r.next()]);
+  const d = new Uint8Array(n * n * 4);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const u = x / n + 0.022 * noise2((x / n) * 9, (y / n) * 9, 9) + 0.008 * noise2((x / n) * 30, (y / n) * 30, 30), v = y / n + 0.022 * noise2((x / n) * 8 + 50, (y / n) * 8, 8); let a = 9, b = 9, bi = 0; const ci = Math.floor(u * gx), cj = Math.floor(v * gy);
+    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const k = (((cj + j) % gy) + gy) % gy * gx + (((ci + i) % gx) + gx) % gx, p = P[k]; let dx = Math.abs(u - p[0]), dy = Math.abs(v - p[1]); dx = Math.min(dx % 1, 1 - (dx % 1)); dy = Math.min(dy % 1, 1 - (dy % 1)); const q = Math.max(dx * gx * 0.95 + dy * gy * 0.22, dy * gy * 0.8 + dx * gx * 0.2); if (q < a) { b = a; a = q; bi = k; } else if (q < b) b = q; }
+    const p = P[bi], o = (y * n + x) * 4, wd = 0.018 + 0.05 * clamp(0.5 + noise2((x / n) * 7 + 9, (y / n) * 7, 7)); d[o] = (p[2] * 0.5 + 0.5) * 255; d[o + 1] = (p[3] * 0.5 + 0.5) * 255; d[o + 2] = clamp(1 - (b - a) / wd) * 255; d[o + 3] = p[4] * 255;
+  }
+  return tex(d, n, n);
+}
+
+/** Billowing cloud: r = puffs (rounded tops), g = torn streaks. */
+export function cloudTexture(n = 256) {
+  const wor = (seed: number, c: number) => { const r = new RNG(seed), P = Array.from({ length: c * c }, () => [r.next(), r.next()]); return (u: number, v: number) => { const x = u * c, y = v * c, i = Math.floor(x), j = Math.floor(y); let m = 9; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const p = P[((((j + b) % c) + c) % c) * c + ((((i + a) % c) + c) % c)], dx = i + a + p[0] - x, dy = j + b + p[1] - y; m = Math.min(m, dx * dx + dy * dy); } return 1 - Math.min(1, Math.sqrt(m)); }; };
+  const a = wor(3, 5), b = wor(7, 11), c = wor(12, 23), d = new Uint8Array(n * n * 4);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const u = x / n, v = y / n, o = (y * n + x) * 4; d[o] = clamp(a(u, v) * 0.56 + b(u, v) * 0.3 + c(u, v) * 0.16) * 255; d[o + 1] = clamp(0.5 + 0.7 * noise2(u * 6 + 0.35 * noise2(u * 4, v * 8, 4), v * 18, 6) + 0.3 * noise2(u * 12, v * 48, 12)) * 255; d[o + 2] = c(u, v) * 255; d[o + 3] = 255; }
+  return tex(d, n, n);
+}
+
+/** Leaf clumps, four kinds in one sheet: 0 broad leaves, 1 pine needles, 2 blossom, 3 hanging slips. r = tone, a = cover. */
+export function leafTexture(n = 1024) {
+  const h = n / 2, V = canvas(n), M = canvas(n); V.fillStyle = '#707070'; V.fillRect(0, 0, n, n);
+  const both = (f: (g: CanvasRenderingContext2D, col: string) => void, v: number) => { const k = clamp(v) * 255 | 0; f(V, `rgb(${k},${k},${k})`); f(M, '#fff'); };
+  const leaf = (x: number, y: number, a: number, L: number, W: number, v: number) => { both((g, c) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = c; g.beginPath(); g.moveTo(-L * 0.42, 0); g.quadraticCurveTo(-L * 0.08, -W, L * 0.58, 0); g.quadraticCurveTo(-L * 0.08, W * 0.9, -L * 0.42, 0); g.fill(); g.restore(); }, v); };
+  const box = (i: number, j: number, f: (cx: number, cy: number, r: RNG) => void, seed: number) => { for (const g of [V, M]) { g.save(); g.beginPath(); g.rect(i * h, j * h, h, h); g.clip(); } f(i * h + h / 2, j * h + h / 2, new RNG(seed)); V.restore(); M.restore(); };
+  // canvas y runs down, texture v runs up: tile row 0 here is the top half of the sheet
+  box(0, 0, (cx, cy, r) => { const N = 330; for (let i = 0; i < N; i++) { const k = i / N, q = Math.sqrt(r.next()) * h * (0.43 - k * 0.1), a = r.next() * TAU, x = cx + Math.cos(a) * q, y = cy + Math.sin(a) * q * 0.9 - k * h * 0.02, up = clamp(0.5 - (y - cy) / (h * 0.9)); leaf(x, y, a + (r.next() - 0.5) * 1.7 + 0.35, h * r.range(0.075, 0.125), h * r.range(0.026, 0.042), 0.16 + 0.34 * k + 0.36 * up + (r.next() - 0.5) * 0.24); } }, 5);
+  box(1, 0, (cx, cy, r) => { const N = 120; for (let i = 0; i < N; i++) { const k = i / N, q = Math.sqrt(r.next()), a = r.next() * TAU, x = cx + Math.cos(a) * q * h * 0.37, y = cy + Math.sin(a) * q * h * 0.19 + h * 0.05 - k * h * 0.05, v = 0.14 + 0.42 * k + 0.25 * clamp(0.5 - (y - cy) / (h * 0.5)); for (let s = 0; s < 11; s++) { const b = -Math.PI / 2 + (s / 10 - 0.5) * 2.7 + (r.next() - 0.5) * 0.2, L = h * r.range(0.07, 0.115); leaf(x + Math.cos(b) * L * 0.4, y + Math.sin(b) * L * 0.4, b, L, h * 0.0095, v + (r.next() - 0.5) * 0.18); } } }, 6);
+  box(0, 1, (cx, cy, r) => { const N = 230; for (let i = 0; i < N; i++) { const k = i / N, q = Math.sqrt(r.next()) * h * (0.43 - k * 0.09), a = r.next() * TAU, x = cx + Math.cos(a) * q, y = cy + Math.sin(a) * q * 0.86, v = 0.26 + 0.34 * k + 0.3 * clamp(0.5 - (y - cy) / (h * 0.9)) + (r.next() - 0.5) * 0.2, R = h * r.range(0.02, 0.034), o = r.next() * TAU; for (let s = 0; s < 5; s++) { const b = o + (s / 5) * TAU; both((g, c) => { g.fillStyle = c; g.beginPath(); g.arc(x + Math.cos(b) * R * 0.75, y + Math.sin(b) * R * 0.75, R * 0.72, 0, TAU); g.fill(); }, v + s * 0.015); } } }, 7);
+  box(1, 1, (cx, cy, r) => { for (let i = 0; i < 150; i++) { const k = i / 150, x = cx + (r.next() + r.next() - 1) * h * 0.4, y = cy + (r.next() - 0.55) * h * 0.72 * (1 - Math.abs(x - cx) / h), a = Math.PI / 2 + ((x - cx) / h) * -1.5 + (r.next() - 0.5) * 0.9; leaf(x, y, a, h * r.range(0.15, 0.24), h * r.range(0.013, 0.021), 0.2 + 0.42 * k + 0.24 * clamp(0.5 - (y - cy) / h) + (r.next() - 0.5) * 0.2); } }, 8);
+  const a = V.getImageData(0, 0, n, n).data, b = M.getImageData(0, 0, n, n).data, d = new Uint8Array(n * n * 4);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = (y * n + x) * 4, o = ((n - 1 - y) * n + x) * 4; d[o] = d[o + 1] = d[o + 2] = a[i]; d[o + 3] = b[i + 3]; }
+  return tex(d, n, n, false);
+}

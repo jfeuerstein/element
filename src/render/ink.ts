@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { fbm, noise2, RNG, clamp } from '../core/math';
 import { HALF } from '../world/layout';
+import { cloudTexture, rockTexture, strokeTexture } from './paint';
 
 const c = (hex: number) => new THREE.Color(hex);
 export const glsl3 = (hex: number) => { const k = c(hex); return `vec3(${k.r.toFixed(4)},${k.g.toFixed(4)},${k.b.toFixed(4)})`; };
@@ -28,11 +29,18 @@ export const U = {
   uSunDir: { value: new THREE.Vector3(0.4, 0.8, 0.3) }, uSunCol: { value: c(0xffffff) }, uCam: { value: new THREE.Vector3() },
   uSkyTop: { value: c(0x3f7fa8) }, uSkyMid: { value: c(0x9cc8cf) }, uSkyLow: { value: c(0xf2dcb0) }, uNight: { value: 0 },
   uHeight: { value: null as THREE.Texture | null }, uMat: { value: null as THREE.Texture | null }, uTide: { value: 0 }, uWind: { value: 1 }, uSepia: { value: 0 }, uIndoor: { value: 0 },
+  uPaint: { value: null as THREE.Texture | null }, uRock: { value: null as THREE.Texture | null }, uCloudTex: { value: null as THREE.Texture | null }, uKeyA: { value: c(0xffffff) }, uKeyB: { value: c(0xffffff) },
 };
+/** Brush textures need a canvas, so they are made when the world is, not when this file loads. */
+export function mixPaint() { U.uPaint.value ??= strokeTexture(); U.uRock.value ??= rockTexture(); U.uCloudTex.value ??= cloudTexture(); }
 
 export const INK_PARS = /* glsl */`
-uniform sampler2D uSurvey, uNoise; uniform float uTime, uColorAll, uFog, uNight, uSepia, uIndoor, uForce;
-uniform vec3 uPaper, uInk, uFogCol, uSunDir, uSunCol, uCam;
+uniform sampler2D uSurvey, uNoise, uPaint, uRock; uniform float uTime, uColorAll, uFog, uNight, uSepia, uIndoor, uForce;
+uniform vec3 uPaper, uInk, uFogCol, uSunDir, uSunCol, uCam, uKeyA, uKeyB;
+/** Brush marks laid along whichever plane a surface faces. r broad, g dab, b dry, a wash */
+vec4 strokes(vec3 p, vec3 n, float s){ vec3 w = pow(abs(n), vec3(5.)); w /= w.x+w.y+w.z; return texture2D(uPaint, p.xz*s)*w.y + texture2D(uPaint, p.zy*s+.37)*w.x + texture2D(uPaint, p.xy*s+.61)*w.z; }
+/** Value and temperature move together: thick strokes warm and light, thin ones cool and dark. */
+vec3 painted(vec3 c, vec4 a, vec4 b, float k){ float v = (a.r-.5)*.62 + (b.g-.5)*.34 + (a.a-.5)*.3; return c*mix(vec3(1.), exp(v*vec3(.86,.72,.46)*1.25), k); }
 float revealAt(vec2 p){
   float m = texture2D(uSurvey, p/${(HALF * 2).toFixed(1)}+.5).r;
   float n = texture2D(uNoise, p/71.).r*.65 + texture2D(uNoise, p/17.).r*.35;
@@ -56,6 +64,7 @@ vec3 inkStage(vec3 col, vec3 wp, vec3 nW, float force){
   // wet pigment gathers at the edge of a wash
   float edge = rv*(1.-rv)*4.*(1.-force);
   vec3 c2 = col*(1.-edge*.45);
+  c2 *= mix(uKeyB, uKeyA, smoothstep(.08, .62, sqrt(dot(c2, vec3(.3,.55,.15)))));
   float gather = smoothstep(uCam.y+60., -10., wp.y);
   c2 = mix(c2, uFogCol, clamp(f*mix(.75,1.,gather),0.,.93)*(1.-uIndoor));
   vec3 outc = mix(ink, c2, rv);
@@ -67,7 +76,7 @@ vec3 inkStage(vec3 col, vec3 wp, vec3 nW, float force){
 
 const LAMBERT = (THREE.ShaderChunk as any).lights_lambert_pars_fragment.replace(
   'float dotNL = saturate( dot( geometryNormal, directLight.direction ) );',
-  'float dn = dot( geometryNormal, directLight.direction ); float dotNL = mix( smoothstep( -.04, .16, dn )*.62 + smoothstep( .38, .62, dn )*.38, saturate(dn), .25 );');
+  'float dn = dot( geometryNormal, directLight.direction ) + gBr; float dotNL = mix( smoothstep( -.03, .15, dn )*.66 + smoothstep( .4, .56, dn )*.34, saturate(dn), .22 );').replace(/^/, 'float gBr = 0.; float gLeaf = 0.;\n');
 
 /** Animation-cel light: two flats and a hard terminator. */
 const CEL = 'float gLit = 0.;\n' + (THREE.ShaderChunk as any).lights_lambert_pars_fragment.replace(
@@ -79,9 +88,10 @@ const CEL = 'float gLit = 0.;\n' + (THREE.ShaderChunk as any).lights_lambert_par
   }
   float pm = vFace.w-2.*step( 1.5, vFace.w ), pw = clamp( fwidth( vFace.w ), .004, .06 ); dotNL *= .92*(1.-smoothstep( .5-pw, .5+pw, pm )); gLit = max( gLit, dotNL/.92*smoothstep( .02, .2, max( directLight.color.r, directLight.color.g ) ) );`);
 
-export interface InkOpts { color?: number; vertexColors?: boolean; side?: THREE.Side; force?: number; wind?: number; emissive?: number; emissiveIntensity?: number; flat?: boolean; transparent?: boolean; opacity?: number; pre?: string; colorFrag?: string; vertPars?: string; vert?: string; uniforms?: Record<string, { value: any }>; key?: string; map?: THREE.Texture; alphaTest?: number; glow?: boolean; upNormal?: boolean; cel?: { value: number } }
+export interface InkOpts { color?: number; vertexColors?: boolean; side?: THREE.Side; force?: number; wind?: number; emissive?: number; emissiveIntensity?: number; flat?: boolean; transparent?: boolean; opacity?: number; pre?: string; colorFrag?: string; vertPars?: string; vert?: string; uniforms?: Record<string, { value: any }>; key?: string; map?: THREE.Texture; alphaTest?: number; glow?: boolean; upNormal?: boolean; cel?: { value: number }; paint?: number; normalFrag?: string; ink?: number }
 export function inkMat(o: InkOpts = {}) {
   const m = new THREE.MeshLambertMaterial({ color: o.color ?? 0xffffff, vertexColors: o.vertexColors ?? false, side: o.side ?? THREE.FrontSide, flatShading: o.flat ?? false, transparent: o.transparent ?? false, opacity: o.opacity ?? 1, emissive: o.emissive ?? 0, emissiveIntensity: o.emissiveIntensity ?? 1, map: o.map ?? null, alphaTest: o.alphaTest ?? 0 });
+  const paint = o.paint ?? (o.force ? 0 : 1);
   const force = { value: o.force ?? 0 }; m.userData.force = force;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, { uForce: force }, o.cel ? { uShade: o.cel } : {}, o.uniforms ?? {});
@@ -102,37 +112,42 @@ export function inkMat(o: InkOpts = {}) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP; ${o.cel ? 'uniform float uShade;' : ''}\n${INK_PARS}\n${o.pre ?? ''}`)
       .replace('#include <normal_fragment_begin>', o.upNormal ? 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal; float faceDirection = 1.;' : '#include <normal_fragment_begin>')
       .replace('#include <lights_lambert_pars_fragment>', o.cel ? CEL : LAMBERT)
-      .replace('#include <lights_fragment_begin>', o.cel ? THREE.ShaderChunk.lights_fragment_begin.replace(/directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap[^;]*;/, 'directLight.color *= uShade;').replace('getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal )', 'getHemisphereLightIrradiance( hemisphereLights[ i ], normalize( geometryNormal * .3 + hemisphereLights[ i ].direction * .7 ) )') : THREE.ShaderChunk.lights_fragment_begin.replace(/directLight\.color \*= \( directLight\.visible && receiveShadow \) \? (getShadow\( directionalShadowMap[^;]*) : 1\.0;/, 'directLight.color *= ( directLight.visible && receiveShadow ) ? mix( $1, 1., smoothstep( 66., 86., distance( vWP.xz, uCam.xz ) ) ) : 1.0;'))
+      .replace('#include <lights_fragment_begin>', o.cel ? THREE.ShaderChunk.lights_fragment_begin.replace(/directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap[^;]*;/, 'directLight.color *= uShade;').replace('getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal )', 'getHemisphereLightIrradiance( hemisphereLights[ i ], normalize( geometryNormal * .3 + hemisphereLights[ i ].direction * .7 ) )') : THREE.ShaderChunk.lights_fragment_begin.replace(/directLight\.color \*= \( directLight\.visible && receiveShadow \) \? (getShadow\( directionalShadowMap[^;]*) : 1\.0;/, 'directLight.color *= ( directLight.visible && receiveShadow ) ? mix( $1, 1., max( smoothstep( 66., 86., distance( vWP.xz, uCam.xz ) ), gLeaf ) ) : 1.0;'))
       .replace('#include <color_fragment>', `#include <color_fragment>\n${o.colorFrag ?? ''}`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${o.normalFrag ?? ''}${o.cel || !paint ? '' : `\n{ vec3 pn = inverseTransformDirection(normal, viewMatrix); float pd = distance(uCam, vWP); vec4 pa = strokes(vWP, pn, .085), pb = strokes(vWP, pn, mix(.31, .12, smoothstep(20., 90., pd))); gBr = (pa.r-.5)*.2 + (pb.g-.5)*.16; diffuseColor.rgb = painted(diffuseColor.rgb, pa, pb, ${paint.toFixed(2)}); }`}`)
       .replace('#include <lights_fragment_end>', o.cel ? '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= mix( vec3( 1. ), vFace.w > 1.5 ? vec3( 1.72, 1.34, 1.14 ) : vFace.z > .4 ? mix( vec3( 3.5, 3., 3.15 ), vec3( 1.7, 1.45, 1.4 ), smoothstep( .008, .09, dot( diffuseColor.rgb, vec3( .3, .5, .2 ) ) ) ) : mix( vec3( 2.5, 2.15, 2.2 ), vec3( 1. ), smoothstep( .012, .085, dot( diffuseColor.rgb, vec3( .3, .5, .2 ) ) ) ), 1.-gLit );' : '#include <lights_fragment_end>')
-      .replace('#include <opaque_fragment>', `outgoingLight = inkStage(outgoingLight, vWP, inverseTransformDirection(normal, viewMatrix), uForce);\n${o.glow ? 'outgoingLight += totalEmissiveRadiance*.6;' : ''}\n#include <opaque_fragment>\n${o.cel ? 'gl_FragColor.a = 0.;' : ''}`);
+      .replace('#include <opaque_fragment>', `outgoingLight = inkStage(outgoingLight, vWP, inverseTransformDirection(normal, viewMatrix), uForce);\n${o.glow ? 'outgoingLight += totalEmissiveRadiance*.6;' : ''}\n#include <opaque_fragment>\n${o.cel ? 'gl_FragColor.a = 0.;' : o.ink !== undefined ? `gl_FragColor.a = ${o.ink.toFixed(2)};` : ''}`);
   };
-  m.customProgramCacheKey = () => `ink:${o.key ?? ''}:${o.upNormal ? 'u' : ''}${o.cel ? 'c' : ''}:${o.wind ?? 0}:${o.glow ? 1 : 0}`;
+  m.customProgramCacheKey = () => `ink:${o.key ?? ''}:${o.upNormal ? 'u' : ''}${o.cel ? 'c' : ''}:${o.wind ?? 0}:${o.glow ? 1 : 0}:${paint}:${o.ink ?? 1}`;
   return m;
 }
 
-/** Ground colour, shared by the terrain and the grass so blades melt into the hill. */
+/** Ground colour, shared by the terrain and the grass so blades melt into the hill. Muted, sun-dried greens over ochre. */
 export const GROUND = /* glsl */`
 uniform sampler2D uMat;
-vec3 groundColor(vec2 p, float h, vec3 n, float tide, out float grassy){
+vec3 groundColor(vec2 p, float h, vec3 n, float tide, out float grassy, out float rocky){
   vec4 m = texture2D(uMat, p/${(HALF * 2).toFixed(1)}+.5);
-  float a = texture2D(uNoise, p/97.).r, b = texture2D(uNoise, p/19.).r, d = texture2D(uNoise, p/5.3).r;
+  float a = texture2D(uNoise, p/173.).r, b = texture2D(uNoise, p/37.).r, d = texture2D(uNoise, p/8.3).r;
   float hi = smoothstep(18., 74., h + (a-.5)*30.);
-  vec3 low = mix(${glsl3(0x6f9a4a)}, ${glsl3(0x9fb256)}, smoothstep(.4,.62,a*.6+b*.4));
-  vec3 high = mix(${glsl3(0x7f9657)}, ${glsl3(0xb9a95e)}, smoothstep(.38,.6,b*.5+a*.5));
+  float sw = a*.55+b*.45;
+  vec3 low = mix(${glsl3(0x717b50)}, ${glsl3(0x8f8c5c)}, smoothstep(.36,.60,sw)); low = mix(low, ${glsl3(0xb8a06c)}, smoothstep(.56,.72,sw+(d-.5)*.18)*.8);
+  vec3 high = mix(${glsl3(0x80805a)}, ${glsl3(0xa99066)}, smoothstep(.36,.6,sw)); high = mix(high, ${glsl3(0xc7ad78)}, smoothstep(.56,.72,sw+(d-.5)*.18)*.7);
   vec3 g = mix(low, high, hi);
-  g = mix(g, ${glsl3(0x44703f)}, smoothstep(.35,.7,m.a+(b-.5)*.4)*.75);
-  g *= .9 + .2*step(.52, d*.6+b*.4);
+  g = mix(g, ${glsl3(0x505f48)}, smoothstep(.3,.75,m.a+(b-.5)*.4)*.72);
   float wet = smoothstep(1.15, .1, h - tide + (b-.5)*.5);
-  vec3 sand = mix(${glsl3(0xdcc48c)}, ${glsl3(0xc9aa74)}, smoothstep(.45,.6,b)); sand = mix(sand, ${glsl3(0x7d6a50)}, wet*.8);
-  sand *= mix(1., .96, smoothstep(.4,.6,d)); float s = smoothstep(.35,.6,m.r+(b-.5)*.5); g = mix(g, sand, s);
-  vec3 pad = mix(${glsl3(0xa3b85c)}, ${glsl3(0xbfca68)}, smoothstep(.45,.55,b)); float rw = abs(fract(p.y*.36+a*4.+(d-.5)*.07)-.5)*2.; pad = mix(pad, mix(${glsl3(0x6d8c46)}, ${glsl3(0x8a7850)}, step(.55,d)*.5), smoothstep(.5,.4,rw)*smoothstep(.95,.985,n.y)*(1.-smoothstep(70.,130.,distance(p,uCam.xz))*.7)); float pd = smoothstep(.36,.42,m.g+(d-.5)*.34); g = mix(g, pad, pd);
-  float pt = smoothstep(.35,.55,m.b+(d-.5)*.35); g = mix(g, mix(${glsl3(0xd0b283)}, ${glsl3(0xc4a274)}, smoothstep(.35,.65,d)), pt);
-  float rk = smoothstep(.80,.70, n.y + (b-.5)*.14 + (d-.5)*.06);
-  float band = texture2D(uNoise, vec2(p.x*.004+p.y*.004, h*.045)).r;
-  vec3 rock = mix(${glsl3(0x8c7f7a)}, ${glsl3(0xb9a48c)}, smoothstep(.42,.58,band)); rock = mix(rock, ${glsl3(0x5f5a66)}, smoothstep(.56,.66,band*.5+d*.5)*.6);
-  g = mix(g, rock, rk);
+  vec3 sand = mix(${glsl3(0xdcc79c)}, ${glsl3(0xc7ab80)}, smoothstep(.38,.64,b)); sand = mix(sand, ${glsl3(0x8a7862)}, wet*.75);
+  float s = smoothstep(.32,.62,m.r+(b-.5)*.5+(d-.5)*.2); g = mix(g, sand, s);
+  vec3 pad = mix(${glsl3(0x90945c)}, ${glsl3(0xaca26c)}, smoothstep(.42,.58,b)); float rw = abs(fract(p.y*.36+a*4.+(d-.5)*.07)-.5)*2.; pad = mix(pad, mix(${glsl3(0x6f764e)}, ${glsl3(0x8f7f5c)}, smoothstep(.4,.6,d)*.6), smoothstep(.5,.4,rw)*smoothstep(.95,.985,n.y)*(1.-smoothstep(70.,130.,distance(p,uCam.xz))*.7)); float pd = smoothstep(.36,.42,m.g+(d-.5)*.34); g = mix(g, pad, pd);
+  float pt = smoothstep(.3,.62,m.b+(d-.5)*.3+(b-.5)*.2); g = mix(g, mix(${glsl3(0xd2b88c)}, ${glsl3(0xbf9f74)}, smoothstep(.35,.65,d)), pt);
+  float rk = smoothstep(.80,.68, n.y + (b-.5)*.16 + (d-.5)*.05);
+  float band = texture2D(uNoise, vec2(p.x*.004+p.y*.004, h*.03)).r;
+  vec3 rock = mix(${glsl3(0xa58c78)}, ${glsl3(0xc6a888)}, smoothstep(.38,.6,band)); rock = mix(rock, ${glsl3(0x8c8283)}, smoothstep(.5,.72,band*.4+b*.6)*.55);
+  g = mix(g, rock, rk); rocky = rk;
   grassy = (1.-s)*(1.-pd)*(1.-pt)*(1.-rk);
   return g;
 }
+`;
+/** Planes and cracks for anything steep: q.xy tilt, q.z crack, q.w tone. */
+export const CLIFF = /* glsl */`
+vec4 cliff(vec3 p, vec3 n, float s){ vec2 w = pow(abs(n.xz), vec2(4.)); w /= max(w.x+w.y, 1e-4); return texture2D(uRock, vec2(p.z, p.y*.62)*s)*w.x + texture2D(uRock, vec2(p.x+31., p.y*.62)*s)*w.y; }
 `;

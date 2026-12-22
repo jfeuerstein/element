@@ -5,22 +5,24 @@ import { U } from './ink';
 const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy,0.,1.); }';
 /** Scene goes to an HDR target; this adds brush outlines, glow, paper and grade. */
 export class Post {
-  rt: THREE.WebGLRenderTarget; b1: THREE.WebGLRenderTarget; b2: THREE.WebGLRenderTarget;
+  rt: THREE.WebGLRenderTarget; pt: THREE.WebGLRenderTarget; b1: THREE.WebGLRenderTarget; b2: THREE.WebGLRenderTarget;
   private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); private q: THREE.Mesh; private sc = new THREE.Scene();
-  bright: THREE.ShaderMaterial; blur: THREE.ShaderMaterial; comp: THREE.ShaderMaterial;
+  bright: THREE.ShaderMaterial; brush: THREE.ShaderMaterial; blur: THREE.ShaderMaterial; comp: THREE.ShaderMaterial;
   constructor(private r: THREE.WebGLRenderer, w: number, h: number, samples = 4) {
     const o = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
     this.rt = new THREE.WebGLRenderTarget(w, h, { ...o, samples }); this.rt.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
-    this.b1 = new THREE.WebGLRenderTarget(w >> 2, h >> 2, o); this.b2 = this.b1.clone();
+    this.pt = new THREE.WebGLRenderTarget(w >> 1, h >> 1, o); this.b1 = new THREE.WebGLRenderTarget(w >> 2, h >> 2, o); this.b2 = this.b1.clone();
     const M = (fs: string, u: any) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false });
     this.bright = M('varying vec2 vUv; uniform sampler2D t; void main(){ vec3 c = min(texture2D(t,vUv).rgb, vec3(6.)); float l = max(c.r,max(c.g,c.b)); gl_FragColor = vec4(c*smoothstep(1.02,1.7,l),1.); }', { t: { value: null } });
+    // Background art is laid down with a wide brush: each spot takes the calmest neighbouring dab. Figures (alpha 0) are left out so they never smear into it.
+    this.brush = M(`varying vec2 vUv; uniform sampler2D t; uniform vec2 px; uniform float uR; void main(){ vec4 c0 = texture2D(t,vUv); vec3 acc = vec3(0.); float wt = 0.; for(int s=0;s<6;s++){ float a0 = float(s)*1.0472+.26; vec3 m = min(c0.rgb,vec3(4.))*step(.2,c0.a), q = m*m; float w = step(.2,c0.a); for(int j=0;j<7;j++){ float r = j<1 ? .8 : j<4 ? 1.75 : 2.7, a = a0 + (j<1 ? 0. : j<4 ? float(j-2)*.42 : float(j-5)*.4); vec4 c = texture2D(t, vUv + vec2(cos(a),sin(a))*r*uR*px); float k = step(.2,c.a); vec3 g = min(c.rgb, vec3(4.)); m += g*k; q += g*g*k; w += k; } if(w<3.) continue; m /= w; q = abs(q/w-m*m); float v = (q.r+q.g+q.b)/(dot(m*m,vec3(.33))+.01), k = 1./(1.+pow(v*90.,3.)); acc += m*k; wt += k; } gl_FragColor = vec4(wt>1e-4 ? acc/wt : c0.rgb, c0.a); }`, { t: { value: null }, px: { value: new THREE.Vector2() }, uR: { value: 1 } });
     this.blur = M('varying vec2 vUv; uniform sampler2D t; uniform vec2 d; void main(){ vec3 c = texture2D(t,vUv).rgb*.227; vec2 o1=d*1.3846, o2=d*3.2308; c += (texture2D(t,vUv+o1).rgb+texture2D(t,vUv-o1).rgb)*.316; c += (texture2D(t,vUv+o2).rgb+texture2D(t,vUv-o2).rgb)*.0703; gl_FragColor = vec4(c,1.); }', { t: { value: null }, d: { value: new THREE.Vector2() } });
-    this.comp = M(`varying vec2 vUv; uniform sampler2D t, tB, tD, uNoise, uSurvey; uniform vec2 px; uniform mat4 iPV; uniform vec3 uCam, uPaper, uInk; uniform float uTime, uNight, uColorAll, uFog, uSpy, uAspect, uFade, uUnder, uIndoor, uHurt, uContrast; uniform vec3 uFadeCol;
+    this.comp = M(`varying vec2 vUv; uniform sampler2D t, tP, tB, tD, uNoise, uSurvey, uPaint; uniform vec2 px; uniform mat4 iPV; uniform vec3 uCam, uPaper, uInk; uniform float uTime, uNight, uColorAll, uFog, uSpy, uAspect, uFade, uUnder, uIndoor, uHurt, uContrast, uSharp; uniform vec3 uFadeCol;
       float iz(vec2 u){ return texture2D(tD,u).r; }
       vec3 aces(vec3 x){ x*=.86; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
       void main(){
         vec2 uv = vUv; if(uUnder>.5) uv += vec2(sin(uv.y*30.+uTime*2.),cos(uv.x*26.+uTime*1.7))*.0025;
-        vec3 c = texture2D(t,uv).rgb; float z = iz(uv);
+        vec4 c4 = texture2D(t,uv); vec3 c = mix(texture2D(tP,uv).rgb, c4.rgb, max(1.-smoothstep(.05,.3,c4.a), uSharp)); float z = iz(uv);
         vec4 wp = iPV*vec4(uv*2.-1., z*2.-1., 1.); wp /= wp.w; float dist = distance(wp.xyz,uCam);
         // second difference of depth is zero on any plane, so only silhouettes and creases ink up
         float wob = texture2D(uNoise, wp.xz/6.+wp.y*.1).r; vec2 o = px*mix(1.55,.8,smoothstep(20.,200.,dist))*(.65+wob*.75);
@@ -28,30 +30,31 @@ export class Post {
         float lap = max(abs(a+b-2.*z), abs(d+e-2.*z))/w0; float mn = min(min(a,b),min(d,e));
         float line = smoothstep(.02,.10,lap)*step(z,.99999); line = max(line, step(.99999,z)*smoothstep(.99999,.9999,mn)*.8);
         float m = texture2D(uSurvey, wp.xz/${(HALF * 2).toFixed(1)}+.5).r; float rv = max(smoothstep(.3,.6,m),uColorAll);
-        line *= step(.5,texture2D(t,uv).a)*step(.5,texture2D(t,uv+vec2(o.x*1.5,0.)).a)*step(.5,texture2D(t,uv-vec2(o.x*1.5,0.)).a)*step(.5,texture2D(t,uv+vec2(0.,o.y*1.5)).a)*step(.5,texture2D(t,uv-vec2(0.,o.y*1.5)).a); // drawn figures carry their own outline
-        float fade = exp(-dist*mix(.0034,.0075,rv)); float amt = line*fade*mix(.95,.62,rv)*uContrast; vec3 lc = mix(uInk*.8, c*.16+uInk*.12, rv);
+        line *= step(.85,texture2D(t,uv).a)*step(.85,texture2D(t,uv+vec2(o.x*1.5,0.)).a)*step(.85,texture2D(t,uv-vec2(o.x*1.5,0.)).a)*step(.85,texture2D(t,uv+vec2(0.,o.y*1.5)).a)*step(.85,texture2D(t,uv-vec2(0.,o.y*1.5)).a); // drawn figures carry their own outline
+        float fade = exp(-dist*mix(.0034,.0075,rv)); float amt = line*fade*mix(.95,.78,rv)*uContrast; vec3 lc = mix(uInk*.8, c*vec3(.26,.21,.22), rv);
         c = mix(c, lc, clamp(amt,0.,.95)*(1.-uIndoor*.2));
         c += texture2D(tB,uv).rgb*.85;
         c = aces(c);
         c = pow(c, vec3(1./2.2));
         // paper grain, vignette
-        vec2 pp = gl_FragCoord.xy/px.x*px.x; float fb = texture2D(uNoise, gl_FragCoord.xy/310.).g*.6 + texture2D(uNoise, gl_FragCoord.yx/140.).g*.4; c *= .955+.09*fb;
-        vec2 q = (vUv-.5)*vec2(min(uAspect,1.8)*.74,1.); float v = smoothstep(.46,1.02,length(q)+(fb-.5)*.05); c = mix(c, c*vec3(.8,.74,.7), v*.6);
+        vec2 pp = gl_FragCoord.xy/px.x*px.x; float fb = texture2D(uNoise, gl_FragCoord.xy/310.).g*.6 + texture2D(uNoise, gl_FragCoord.yx/140.).g*.4; c *= .982+.036*fb;
+        vec2 q = (vUv-.5)*vec2(min(uAspect,1.8)*.74,1.); float v = smoothstep(.46,1.02,length(q)+(fb-.5)*.05); c = mix(c, c*vec3(.74,.70,.72), v*.55);
         if(uUnder>.5) c = mix(c, vec3(.05,.3,.36), .45);
         if(uSpy>0.){ vec2 s=(vUv-.5)*vec2(uAspect,1.); float r=length(s); float k=smoothstep(.43,.445,r+(fb-.5)*.012); c = mix(c, vec3(.075,.07,.08)*(.8+.4*fb), k*uSpy); c *= 1.-uSpy*.35*smoothstep(.3,.44,r)*(1.-k); }
         c = mix(c, vec3(.55,.12,.08), uHurt*smoothstep(.3,.8,length(q))*.6);
         float fm = smoothstep(0.,1., uFade*1.5 - (1.-fb)*.35 - (1.-smoothstep(0.,.9,length(q)))*.15); c = mix(c, uFadeCol*(.94+.1*fb), clamp(uFade>.995?1.:fm,0.,1.));
         gl_FragColor = vec4(c,1.);
-      }`, { ...U, t: { value: null }, tB: { value: null }, tD: { value: null }, px: { value: new THREE.Vector2() }, iPV: { value: new THREE.Matrix4() }, uSpy: { value: 0 }, uAspect: { value: 1 }, uFade: { value: 0 }, uFadeCol: { value: new THREE.Vector3(0.93, 0.89, 0.8) }, uUnder: { value: 0 }, uHurt: { value: 0 }, uContrast: { value: 1 } });
+      }`, { ...U, t: { value: null }, tP: { value: null }, uSharp: { value: 0 }, tB: { value: null }, tD: { value: null }, px: { value: new THREE.Vector2() }, iPV: { value: new THREE.Matrix4() }, uSpy: { value: 0 }, uAspect: { value: 1 }, uFade: { value: 0 }, uFadeCol: { value: new THREE.Vector3(0.93, 0.89, 0.8) }, uUnder: { value: 0 }, uHurt: { value: 0 }, uContrast: { value: 1 } });
     this.q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.comp); this.q.frustumCulled = false; this.sc.add(this.q);
   }
-  resize(w: number, h: number) { this.rt.setSize(w, h); this.b1.setSize(w >> 2, h >> 2); this.b2.setSize(w >> 2, h >> 2); }
+  resize(w: number, h: number) { this.rt.setSize(w, h); this.pt.setSize(w >> 1, h >> 1); this.b1.setSize(w >> 2, h >> 2); this.b2.setSize(w >> 2, h >> 2); }
   private pass(m: THREE.ShaderMaterial, to: THREE.WebGLRenderTarget | null) { this.q.material = m; this.r.setRenderTarget(to); this.r.render(this.sc, this.cam); }
   render(scene: THREE.Scene, cam: THREE.PerspectiveCamera) {
     const r = this.r; r.setRenderTarget(this.rt); r.render(scene, cam);
+    this.brush.uniforms.t.value = this.rt.texture; this.brush.uniforms.px.value.set(1 / this.pt.width, 1 / this.pt.height); this.brush.uniforms.uR.value = Math.max(0.55, this.pt.height / 540 * 1.05); this.pass(this.brush, this.pt);
     this.bright.uniforms.t.value = this.rt.texture; this.pass(this.bright, this.b1);
     for (const s of [1, 2.2]) { this.blur.uniforms.t.value = this.b1.texture; this.blur.uniforms.d.value.set(s / this.b1.width, 0); this.pass(this.blur, this.b2); this.blur.uniforms.t.value = this.b2.texture; this.blur.uniforms.d.value.set(0, s / this.b1.height); this.pass(this.blur, this.b1); }
-    const u = this.comp.uniforms; u.t.value = this.rt.texture; u.tB.value = this.b1.texture; u.tD.value = this.rt.depthTexture; u.px.value.set(1 / this.rt.width, 1 / this.rt.height); u.uAspect.value = this.rt.width / this.rt.height;
+    const u = this.comp.uniforms; u.t.value = this.rt.texture; u.tP.value = this.pt.texture; u.tB.value = this.b1.texture; u.tD.value = this.rt.depthTexture; u.px.value.set(1 / this.rt.width, 1 / this.rt.height); u.uAspect.value = this.rt.width / this.rt.height;
     u.iPV.value.multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse); this.pass(this.comp, null);
   }
 }

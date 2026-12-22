@@ -27,7 +27,7 @@ export class Sky {
     this.mat = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, uniforms: { ...U, uForce: { value: 0 }, uMoon: { value: new THREE.Vector3() }, uSkyInk: { value: 1 }, uCloud: { value: 0.5 } },
       vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.); gl_Position = p.xyww; }',
-      fragmentShader: `varying vec3 vD; uniform vec3 uSkyTop,uSkyMid,uSkyLow,uMoon; uniform float uSkyInk,uCloud; ${INK_PARS}
+      fragmentShader: `varying vec3 vD; uniform vec3 uSkyTop,uSkyMid,uSkyLow,uMoon; uniform float uSkyInk,uCloud; uniform sampler2D uCloudTex; ${INK_PARS}
       float ridge(float a, float s, float amp){ return amp*(texture2D(uNoise, vec2(a*s, .31*s)).r*.75 + texture2D(uNoise, vec2(a*s*3.1,.7)).r*.25); }
       void main(){
         vec3 d = normalize(vD); float y = d.y, az = atan(d.x, -d.z)/6.2831853;
@@ -41,17 +41,23 @@ export class Sky {
         // sun and moon discs with a woodblock ring
         float sd = dot(d, uSunDir); float day = 1.-uNight; float disc = smoothstep(.9991,.9994,sd); col += uSunCol*day*(disc*1.6 + pow(max(sd,0.),180.)*.5 + pow(max(sd,0.),12.)*.16);
         float md = dot(d, uMoon); col = mix(col, vec3(1.15,1.12,.96), smoothstep(.9990,.9993,md)*uNight); col += vec3(.35,.42,.6)*pow(max(md,0.),60.)*uNight*.5;
-        // flat strips of cloud, cut like paper
-        float t = uTime*.0016; vec2 cp = d.xz/(abs(y)+.16);
-        float cl = texture2D(uNoise, cp*vec2(.05,.13)+vec2(t,0.)).r*.62 + texture2D(uNoise, cp*vec2(.16,.4)+vec2(t*2.2,.3)).r*.38;
-        float th = .60 - uCloud*.1; float m1 = smoothstep(th,th+.012,cl)*smoothstep(.015,.12,y), m2 = smoothstep(th+.05,th+.062,cl)*smoothstep(.015,.12,y);
-        vec3 cc = mix(uSkyLow, vec3(1.), .45)*(1.-uNight*.72); col = mix(col, mix(uSkyMid,cc,.62), m1*.8); col = mix(col, cc*1.05, m2*.85);
+        // painted cloud: heaped banks along the horizon, torn streaks overhead
+        float t = uTime*.0011; vec3 lit = mix(uSkyLow, vec3(1.), .5)*(1.-uNight*.74), body = mix(mix(uSkyMid, uSkyLow, .4), vec3(.76,.78,.84), .4)*(1.-uNight*.76), under = mix(uSkyMid, uSkyTop, .3)*vec3(.90,.89,.98)*(1.-uNight*.35);
+        vec2 cp = d.xz/(abs(y)+.2); float st1 = texture2D(uCloudTex, cp*vec2(.055,.11)+vec2(t,0.)).g*.6 + texture2D(uCloudTex, cp*vec2(.021,.05)-vec2(t*.6,.2)).g*.4; float wsp = smoothstep(.5,.74,st1+uCloud*.06)*smoothstep(.1,.34,y); col = mix(col, lit, wsp*.62);
+        float m1 = wsp, m2 = 0.;
+        for(int i=0;i<3;i++){ float fi = float(i), sc = 1.+fi*.55; vec2 q = vec2(az*(7.+fi*3.), y*(3.1+fi*.9));
+          float cov = texture2D(uNoise, vec2(az*(2.+fi) + fi*.31 + t*(1.+fi*.6), .17+fi*.23)).r, base = .035 + fi*.055, top = base + (.30-fi*.045)*smoothstep(.50-uCloud*.08,.76,cov);
+          vec2 cu = vec2(az*(5.+fi*2.)+t*(1.4+fi), y*(.95+fi*.3)), cb = vec2(az*(2.+fi)+t*(.7+fi*.4)+fi*.19, y*(.4+fi*.13)+fi*.19); float pf = texture2D(uCloudTex, cu+fi*.37).r, pf2 = texture2D(uCloudTex, cu+fi*.37+vec2(.006,.02)).r, fine = texture2D(uCloudTex, vec2(az*(16.+fi*6.)+t*4.+fi*.2, y*(3.+fi))).b;
+          float big = texture2D(uCloudTex, cb).r; float e = top + (big-.55)*.34 + (pf-.55)*.13 + (fine-.5)*.016 - y; float mask = smoothstep(0.,.0065+.016*step(1.5,fi),e)*smoothstep(base-.05,base+.055,y+(fine-.5)*.03)*step(base+.012,top);
+          float h = clamp((y-base)/max(top-base,.03),0.,1.), bg2 = texture2D(uCloudTex, cb+vec2(.008,.026)).r, sh = h*.34 + (big-bg2)*3.4 + (pf-pf2)*2.6 + (pf-.56)*.7 + (fine-.5)*.2 + .13; vec3 cc = mix(under, body, smoothstep(.10,.30,sh)); cc = mix(cc, lit, smoothstep(.36,.47,sh)); cc = mix(cc, col, .06+.4*(1.-smoothstep(0.,.4,h)));
+          col = mix(col, cc, mask*(.95-fi*.1)); m2 = max(m2, mask); }
+        m1 = max(m1, m2);
         // ink reading of the sky
         float tone = .93 + .07*texture2D(uNoise, vec2(az*2.,y*2.)).r; vec3 ink = uPaper*tone; ink = mix(ink, uPaper*1.06, m1*.7); ink = mix(ink, mix(uPaper, uInk, .32), smoothstep(.1,.9,y)*.55);
         ink = mix(ink, ink*vec3(.42,.46,.6), uNight*.8); ink += st*uNight*.4; ink = mix(ink, vec3(.78,.24,.16), smoothstep(.9988,.9992,sd)*day);
         // far mountains to the north, sea haze to the south
         float north = smoothstep(.1,-.55,d.z);
-        for(int i=0;i<3;i++){ float fi=float(i); float r = north*ridge(az+fi*.37, 1.1+fi*.9, .24-fi*.055)-.035-fi*.012; float k = smoothstep(r+.004,r,y); vec3 mc = mix(uFogCol, uSkyTop*.75, .16+fi*.17); col = mix(col, mc, k*north); ink = mix(ink, mix(uPaper,uInk,.12+fi*.11)*(1.-uNight*.4), k*north*smoothstep(r-.16,r,y)); }
+        for(int i=0;i<3;i++){ float fi=float(i); float r = north*ridge(az+fi*.37, 1.1+fi*.9, .24-fi*.055)-.035-fi*.012; float k = smoothstep(r+.004,r,y); float r2 = north*ridge(az+fi*.37+.004, 1.1+fi*.9, .24-fi*.055)-.035-fi*.012; float slope = smoothstep(-.0035,.0035,(r2-r)+(texture2D(uCloudTex, vec2(az*9.,y*6.)).b-.5)*.004); vec3 mc = mix(uFogCol, uSkyTop*.75, .13+fi*.15); mc = mix(mc*vec3(.93,.92,.97), mix(mc, uSkyLow, .22), slope); mc = mix(mc, uFogCol, smoothstep(.0,-.12,y-r)*.55); col = mix(col, mc, k*north); ink = mix(ink, mix(uPaper,uInk,.12+fi*.11)*(1.-uNight*.4), k*north*smoothstep(r-.16,r,y)); }
         col = mix(col, uFogCol, smoothstep(.03,-.05,y));
         vec3 o = mix(col, ink, uSkyInk); o = mix(o, vec3(dot(o,vec3(.35,.5,.15)))*vec3(1.16,.98,.74), uSepia); gl_FragColor = vec4(o,1.);
       }`,

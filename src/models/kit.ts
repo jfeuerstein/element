@@ -6,9 +6,9 @@ import { Geo } from './geo';
 
 /** Local-space builder that also registers collision. One Kit = one toggleable group. */
 export class Kit {
-  g = new Geo(); lit = new Geo(); cloth = new Geo(); cols: Col[] = []; x = 0; y = 0; z = 0; ry = 0; lamps: [number, number, number, number][] = [];
+  g = new Geo(); lit = new Geo(); win = new Geo(); cloth = new Geo(); cols: Col[] = []; x = 0; y = 0; z = 0; ry = 0; lamps: [number, number, number, number][] = [];
   constructor(public t: Terrain, public ph: Physics, public name = '') {}
-  at(x: number, z: number, ry = 0, y?: number) { this.x = x; this.z = z; this.ry = ry; this.y = y ?? this.t.height(x, z); for (const g of [this.g, this.lit, this.cloth]) { g.m.identity(); g.nm.identity(); g.push(x, this.y, z, ry); } return this; }
+  at(x: number, z: number, ry = 0, y?: number) { this.x = x; this.z = z; this.ry = ry; this.y = y ?? this.t.height(x, z); for (const g of [this.g, this.lit, this.win, this.cloth]) { g.m.identity(); g.nm.identity(); g.push(x, this.y, z, ry); } return this; }
   w(lx: number, lz: number): [number, number] { const c = Math.cos(this.ry), s = Math.sin(this.ry); return [this.x + lx * c + lz * s, this.z - lx * s + lz * c]; }
   gy(lx: number, lz: number) { const [x, z] = this.w(lx, lz); return this.t.height(x, z) - this.y; }
   col(w: number, h: number, d: number, lx = 0, ly = 0, lz = 0, o: Partial<Col> = {}, ry = 0) { const [x, z] = this.w(lx, lz), a = this.ry + ry; const c: Col = { x, z, y0: this.y + ly, y1: this.y + ly + h, hw: w / 2, hd: d / 2, s: Math.sin(a), c: Math.cos(a), climb: true, group: this.name, ...o }; if (o.ramp !== undefined) c.ramp = this.y + o.ramp; this.cols.push(this.ph.add(c)); return this; }
@@ -27,10 +27,12 @@ export class Kit {
   /** Cloth that ripples: banner hanging from a pole top. */
   flag(x: number, y: number, z: number, w: number, h: number, c: number, c2 = 0xf2e6cc) { const n = 5; for (let i = 0; i < n; i++) { const a = -i * (h / n), b = -(i + 1) * (h / n), cc = i === 1 ? c2 : c; for (const s of [1, -1]) s > 0 ? this.cloth.quad([x, y + b, z], [x + w, y + b, z], [x + w, y + a, z], [x, y + a, z], cc) : this.cloth.quad([x + w, y + b, z], [x, y + b, z], [x, y + a, z], [x + w, y + a, z], cc); } return this; }
   awning(w: number, d: number, y: number, c: number, c2: number, x = 0, z = 0) { const n = 6; for (let i = 0; i < n; i++) { const a = -w / 2 + (i * w) / n, b = a + w / n, cc = i % 2 ? c : c2; for (const s of [1, -1]) { const q: [number, number, number][] = [[x + a, y, z + d / 2], [x + b, y, z + d / 2], [x + b, y + 0.7, z - d / 2], [x + a, y + 0.7, z - d / 2]]; s > 0 ? this.cloth.quad(q[0], q[1], q[2], q[3], cc) : this.cloth.quad(q[3], q[2], q[1], q[0], cc); this.cloth.quad([x + a, y - 0.3, z + d / 2], [x + b, y - 0.3, z + d / 2], [x + b, y, z + d / 2], [x + a, y, z + d / 2], cc); } } for (const s of [-1, 1]) { this.g.cyl(0.05, 0.05, y, 5, 0x5a4334, x + (s * w) / 2, 0, z + d / 2 - 0.1); this.g.cyl(0.05, 0.05, y + 0.7, 5, 0x5a4334, x + (s * w) / 2, 0, z - d / 2 + 0.05); } return this; }
+  /** Dressed stone on the four faces of a tower: courses of blocks with a few standing proud. Looks only, no collision. */
+  masonry(w: number, h: number, d: number, x = 0, y = 0, z = 0, taper = 1, cols = [0xa79d8e, 0x9a9082, 0xb3a896, 0x8f8578], bh = 0.62) { const n = Math.round(h / bh), g = this.g; for (let r = 0; r < n; r++) { const t = r / n, k = 1 + (taper - 1) * t, W = w * k, D = d * k, yy = y + r * (h / n); for (const [L, o, sx] of [[W, D, 0], [D, W, 1]] as [number, number, number][]) { const m = Math.max(2, Math.round(L / 1.15)); for (let i = 0; i < m; i++) for (const s of [-1, 1]) { const h1 = Math.abs(Math.sin(i * 12.9 + r * 78.2 + s * 3.7 + sx * 9.1) * 43758.5) % 1; if (h1 < 0.32) continue; const q = -L / 2 + ((i + 0.5 + (r % 2 ? 0.25 : -0.25)) * L) / m, bw = (L / m) * 0.94, pr = 0.05 + h1 * 0.05, c = cols[Math.floor(h1 * 97) % cols.length]; if (Math.abs(q) + bw / 2 > L / 2 + 0.02) continue; sx ? g.box(0.12, (h / n) * 0.92, bw, c, x + s * (o / 2 - 0.06 + pr), yy, z + q, 0.97) : g.box(bw, (h / n) * 0.92, 0.12, c, x + q, yy, z + s * (o / 2 - 0.06 + pr), 0.97); } } } return this; }
   mesh(): THREE.Group {
     const o = new THREE.Group(); o.name = this.name;
     const mk = (g: Geo, m: THREE.Material, sh = true) => { if (g.empty) return; const q = new THREE.Mesh(g.build(), m); q.castShadow = sh; q.receiveShadow = true; q.matrixAutoUpdate = false; o.add(q); };
-    mk(this.g, MATS.solid); mk(this.lit, MATS.lit, false); mk(this.cloth, MATS.cloth); o.userData.lamps = this.lamps; return o;
+    mk(this.g, MATS.solid); mk(this.lit, MATS.lit, false); mk(this.win, MATS.win, false); mk(this.cloth, MATS.cloth); o.userData.lamps = this.lamps; return o;
   }
   setOn(g: THREE.Object3D, on: boolean) { g.visible = on; for (const c of this.cols) c.off = !on; }
 }
@@ -38,6 +40,8 @@ export const MATS = {
   solid: inkMat({ vertexColors: true, key: 'solid' }),
   char: inkMat({ vertexColors: true, key: 'char', force: 1 }),
   lit: inkMat({ vertexColors: true, key: 'lit', force: 1, uniforms: { uLit: { value: 1 } }, colorFrag: 'totalEmissiveRadiance = vColor.rgb*(.55+uNight*2.4)*(.9+.1*sin(uTime*5.+vWP.x*3.+vWP.z*2.));' }),
-  cloth: inkMat({ vertexColors: true, key: 'cloth', vert: 'transformed.x += .10*sin(uTime*2.4+position.y*1.7+position.x)*uWind; transformed.z += .13*sin(uTime*3.1+position.x*1.9+position.y)*uWind;' }),
+  /** Paper windows: dim and cool by day, warm once the lamps are lit. */
+  win: inkMat({ vertexColors: true, key: 'win', uniforms: { uLit: { value: 1 } }, colorFrag: 'float wn = smoothstep(.12,.6,uNight); diffuseColor.rgb = mix(vec3(.085,.08,.085) + .05*texture2D(uPaint, vWP.xy*.6+vWP.z*.4).r, vColor.rgb, wn*.4); totalEmissiveRadiance = vColor.rgb*wn*(1.9+.2*sin(uTime*2.+vWP.x+vWP.z));' }),
+  cloth: inkMat({ vertexColors: true, key: 'cloth', paint: 0.7, vert: 'transformed.x += .10*sin(uTime*2.4+position.y*1.7+position.x)*uWind; transformed.z += .13*sin(uTime*3.1+position.x*1.9+position.y)*uWind;' }),
   leaf: inkMat({ vertexColors: true, key: 'leaf', wind: 0.012 }),
 };

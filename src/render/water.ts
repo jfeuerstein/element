@@ -11,14 +11,18 @@ void main(){
   float n1 = texture2D(uNoise, p/31. + vec2(t*.011, t*.007) - fl*t*.05).r, n2 = texture2D(uNoise, p/9.3 - vec2(t*.021,-t*.013) - fl*t*.12).r, n3 = texture2D(uNoise, p/3.1 + vec2(-t*.03,t*.024)).r;
   vec3 V = normalize(uCam - vWP); vec3 N = normalize(vec3((n1-.5)*.34+(n2-.5)*.26, 1., (n2-.5)*.3-(n3-.5)*.16));
   float fr = pow(1.-max(dot(V,N),0.), 4.);
-  vec3 day = mix(vec3(.23,.62,.55), vec3(.045,.27,.36), smoothstep(.15,3.2,dep)); day = mix(day, vec3(.015,.10,.2), smoothstep(3.,11.,dep));
+  // four flat blues, laid side by side with a soft brush, never blended to a gradient
+  float db = dep + (n2-.5)*1.5 + (n1-.5)*1.2; vec3 day = mix(vec3(.36,.64,.55), vec3(.13,.43,.46), smoothstep(.5,1.1,db)); day = mix(day, vec3(.055,.27,.36), smoothstep(2.3,3.1,db)); day = mix(day, vec3(.03,.17,.27), smoothstep(5.4,6.8,db));
   float lum = dot(uSunCol,vec3(.33))*(1.-uNight*.82); day *= mix(vec3(1.), uSunCol, .35)*(.35+.75*lum);
   vec3 R = reflect(-V,N); vec3 sky = mix(uSkyLow,uSkyMid,smoothstep(0.,.25,R.y)); sky = mix(sky,uSkyTop,smoothstep(.2,.8,R.y));
-  vec3 col = mix(day, sky, clamp(.1+fr*.9,0.,.85));
-  float sp = pow(max(dot(R,uSunDir),0.), 90.); col += uSunCol*smoothstep(.25,.5,sp)*(.9-.35*uNight);
+  sky = mix(sky, uSkyMid*1.05, .55);
+  // reflections come in broken patches; the low angle of the eye flattens them into level strokes
+  float dist = distance(uCam,vWP), far = smoothstep(30.,260.,dist); float rs = mix(texture2D(uNoise, p*vec2(.052,.075)+vec2(t*.006,t*.004)).r*.62 + texture2D(uPaint, p*vec2(.022,.04)-vec2(t*.003,0.)).g*.38, texture2D(uNoise, p*vec2(.011,.02)+vec2(t*.003,0.)).r, far);
+  vec3 col = mix(day, sky, clamp((.12+fr*.95)*smoothstep(.44,.54,rs+fr*.3),0.,.88));
+  float sp = pow(max(dot(R,uSunDir),0.), 90.); col = mix(col, vec3(1.,.985,.93)*(.5+.6*lum), smoothstep(.3,.42,sp*(.6+rs*.8))*(.85-.3*uNight));
   // brushed wave strokes
-  float dist = distance(uCam,vWP); float w = abs(fract(p.y*.16 + p.x*.02 + n1*1.7 - t*.05) - .5); float stroke = smoothstep(.035,.0,w)*smoothstep(.52,.62,n2)*smoothstep(260.,40.,dist)*(1.-step(.5,abs(vFlow)));
-  col = mix(col, col*1.35+.06, stroke*.8);
+  float w = abs(fract(p.y*.16 + p.x*.02 + n1*1.7 - t*.05) - .5); float stroke = smoothstep(.035,.0,w)*smoothstep(.52,.62,n2)*smoothstep(260.,40.,dist)*(1.-step(.5,abs(vFlow)));
+  float gl = smoothstep(.635,.66,rs+(n3-.5)*.2)*(1.-smoothstep(90.,300.,dist)); col = mix(col, mix(col*1.5+.07, vec3(.93,.97,.96)*(.4+.6*lum), .35), max(stroke*.8, gl*.55));
   // foam breathes in and out along the shore
   float sh = dep + (n2-.5)*.35; float lap = sin(t*.7 + n1*9. - dep*5.5)*.5+.5; float foam = smoothstep(.2,.0,sh) + smoothstep(.72,.86,lap)*smoothstep(.95,.2,sh)*.65; foam = clamp(foam*smoothstep(.3,.55,n3+.12),0.,1.);
   col = mix(col, vec3(.96,.97,.9)*(.42+.58*lum), foam*.85);

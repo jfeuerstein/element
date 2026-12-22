@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RNG, TAU, lerp } from '../core/math';
 
 type V3 = [number, number, number];
+const clamp1 = (v: number) => Math.max(-1, Math.min(1, v));
 const tmp = new THREE.Vector3(), nt = new THREE.Vector3(), C = new THREE.Color();
 /** Tiny mesh builder: everything ends up in one vertex-coloured buffer. */
 export class Geo {
@@ -63,21 +64,46 @@ export class Geo {
     for (let i = 0; i < rings.length - 1; i++) for (let k = 0; k < seg; k++) { const a = rings[i][k], b = rings[i][(k + 1) % seg], c = rings[i + 1][(k + 1) % seg], d = rings[i + 1][k], q = lerp(dark, 1, i / rings.length); this.quad(a.p, d.p, c.p, b.p, col, [a.n, d.n, c.n, b.n], [q, q, q, q]); }
     return this;
   }
+  /** Fired clay is duller than paint: roofs take the asked-for hue and weather it. */
+  private clay(col: number, k = 0.4) { C.setHex(col); const l = C.r * 0.3 + C.g * 0.55 + C.b * 0.15; C.r = lerp(C.r, l * 1.06 + 0.012, k); C.g = lerp(C.g, l + 0.01, k); C.b = lerp(C.b, l * 0.92 + 0.01, k); return C.multiplyScalar(0.92).getHex(); }
+  /** One course of rounded cover tiles running down a slope, each tile lapping the next, ending in a round face. */
+  private tiles(pts: V3[], side: V3, up: V3, w: number, h: number, col: number, face: number) {
+    const sN = new THREE.Vector3(...side), uN = new THREE.Vector3(...up), nl: V3 = [uN.x * 0.5 - sN.x, uN.y * 0.5 - sN.y, uN.z * 0.5 - sN.z], nr: V3 = [uN.x * 0.5 + sN.x, uN.y * 0.5 + sN.y, uN.z * 0.5 + sN.z], j = 0.9 + this.rng.next() * 0.16;
+    for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], lo = 1.12, L: V3 = [a[0] - side[0] * w * lo, a[1] - side[1] * w * lo, a[2] - side[2] * w * lo], R: V3 = [a[0] + side[0] * w * lo, a[1] + side[1] * w * lo, a[2] + side[2] * w * lo], T: V3 = [a[0] + up[0] * h * lo, a[1] + up[1] * h * lo, a[2] + up[2] * h * lo], L2: V3 = [b[0] - side[0] * w, b[1] - side[1] * w, b[2] - side[2] * w], R2: V3 = [b[0] + side[0] * w, b[1] + side[1] * w, b[2] + side[2] * w], T2: V3 = [b[0] + up[0] * h * 0.86, b[1] + up[1] * h * 0.86, b[2] + up[2] * h * 0.86], k = [j * 1.06, j * 1.06, j * 0.74, j * 0.74];
+      this.quad(L, T, T2, L2, col, [nl, up, up, nl], k); this.quad(T, R, R2, T2, col, [up, nr, nr, up], k); }
+    const a = pts[0], b = pts[1], o: V3 = [a[0] - b[0], 0, a[2] - b[2]], l = Math.hypot(o[0], o[2]) || 1, c: V3 = [a[0] + (o[0] / l) * 0.03, a[1] + h * 0.1, a[2] + (o[2] / l) * 0.03]; for (let i = 0; i < 6; i++) { const q = (k: number): V3 => { const an = (k / 6) * TAU; return [c[0] + side[0] * Math.cos(an) * w * 1.12, c[1] + Math.sin(an) * h * 1.15, c[2] + side[2] * Math.cos(an) * w * 1.12]; }; this.tri(c, q(i), q(i + 1), face); this.tri(c, q(i + 1), q(i), face); }
+  }
   /** Sweeping hip roof with lifted corners. Ridge runs along x. */
-  roof(w: number, d: number, h: number, col: number, y: number, ridge = 0.5, lift = 0.35, trim = 0x4a3a34) {
-    const S = 6, a = w / 2, b = d / 2, R = (w * ridge) / 2, at = (sx: number, sz: number, t: number, u: number): V3 => {
+  roof(w: number, d: number, h: number, colour: number, y: number, ridge = 0.5, lift = 0.35, trim = 0x6d5a48) {
+    const S = 6, a = w / 2, b = d / 2, R = (w * ridge) / 2, col = this.clay(colour), bed = this.clay(colour, 0.5), face = this.clay(0xcdb78c, 0.2), at = (sx: number, sz: number, t: number, u: number): V3 => {
       // t: 0 eave → 1 ridge; u: -1..1 along the eave
       const k = 1 - t, crv = t * t * 0.45 + t * 0.55; const ex = lerp(a, R, t), ez = lerp(b, 0, t); return [sx === 0 ? u * ex : sx * ex, y + h * crv + lift * k * k * Math.pow(Math.abs(u), 3), sz === 0 ? u * ez : sz * ez];
     };
     for (let i = 0; i < 4; i++) for (let j = 0; j < S; j++) {
-      const t0 = i / 4, t1 = (i + 1) / 4, u0 = (j / S) * 2 - 1, u1 = ((j + 1) / S) * 2 - 1, sh = 0.86 + 0.14 * t0 + (j % 2) * 0.035;
-      this.quad(at(0, 1, t0, u0), at(0, 1, t0, u1), at(0, 1, t1, u1), at(0, 1, t1, u0), col, undefined, [sh, sh, sh, sh]); this.quad(at(0, -1, t0, u1), at(0, -1, t0, u0), at(0, -1, t1, u0), at(0, -1, t1, u1), col, undefined, [sh, sh, sh, sh]);
-      this.quad(at(1, 0, t0, u1), at(1, 0, t0, u0), at(1, 0, t1, u0), at(1, 0, t1, u1), col, undefined, [sh, sh, sh, sh]); this.quad(at(-1, 0, t0, u0), at(-1, 0, t0, u1), at(-1, 0, t1, u1), at(-1, 0, t1, u0), col, undefined, [sh, sh, sh, sh]);
+      const t0 = i / 4, t1 = (i + 1) / 4, u0 = (j / S) * 2 - 1, u1 = ((j + 1) / S) * 2 - 1, sh = 0.6 + 0.08 * t0;
+      this.quad(at(0, 1, t0, u0), at(0, 1, t0, u1), at(0, 1, t1, u1), at(0, 1, t1, u0), bed, undefined, [sh, sh, sh, sh]); this.quad(at(0, -1, t0, u1), at(0, -1, t0, u0), at(0, -1, t1, u0), at(0, -1, t1, u1), bed, undefined, [sh, sh, sh, sh]);
+      this.quad(at(1, 0, t0, u1), at(1, 0, t0, u0), at(1, 0, t1, u0), at(1, 0, t1, u1), bed, undefined, [sh, sh, sh, sh]); this.quad(at(-1, 0, t0, u0), at(-1, 0, t0, u1), at(-1, 0, t1, u1), at(-1, 0, t1, u0), bed, undefined, [sh, sh, sh, sh]);
     }
-    for (let j = 0; j < S; j++) { const u0 = (j / S) * 2 - 1, u1 = ((j + 1) / S) * 2 - 1, dn = (p: V3): V3 => [p[0] * 0.985, p[1] - 0.16, p[2] * 0.985]; for (const [sx, sz] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const p = at(sx, sz, 0, u0), q = at(sx, sz, 0, u1); this.quad(dn(p), dn(q), q, p, trim); this.quad(p, q, dn(q), dn(p), trim); } }
-    // underside
-    this.quad([-a, y - 0.05, -b], [a, y - 0.05, -b], [a, y - 0.05, b], [-a, y - 0.05, b], 0x3a2e2c); 
-    if (R > 0.2) { this.box(R * 2 + 0.5, 0.26, 0.3, trim, 0, y + h - 0.08, 0); this.box(0.24, 0.5, 0.34, trim, R + 0.2, y + h - 0.05, 0); this.box(0.24, 0.5, 0.34, trim, -R - 0.2, y + h - 0.05, 0); } else this.cyl(0.16, 0.02, 0.9, 6, trim, 0, y + h - 0.1, 0);
+    // tile courses, straight down the slope and cut off at the hips
+    const small = w < 4.8, gap = small ? 0.26 : 0.37, tw = gap * 0.27, th = gap * 0.34;
+    for (const [sx, sz] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const half = sx ? b : a, top = sx ? 0 : R, n = Math.max(3, Math.round((half * 2) / gap)), run = Math.hypot(sx ? a - R : b, h), up = new THREE.Vector3(sx * h, sx ? a - R : b, sz * h).normalize(), side: V3 = sx ? [0, 0, 1] : [1, 0, 0]; for (let i = 0; i < n; i++) { const q = ((i + 0.5) / n) * 2 * half - half, te = Math.min(1, (half - Math.abs(q)) / Math.max(half - top, 0.01)); if (te < 0.06) continue; const m = Math.max(1, Math.round((te * run) / 0.55)), P: V3[] = []; for (let k = 0; k <= m; k++) { const t = -0.015 + (te + 0.015) * (k / m), e = lerp(half, top, Math.max(0, t)); P.push(at(sx, sz, t, clamp1(q / Math.max(e, 0.01)))); } this.tiles(P, side, [up.x, up.y, up.z], tw, th, col, face); } }
+    // hips and ridge are heavier, with a turned-up toe
+    const beamC = this.clay(colour, 0.62), br = small ? 0.09 : 0.14; for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const P: V3[] = []; for (let i = 0; i <= 5; i++) { const t = i / 5, q = at(0, sz, t, sx); P.push([q[0], q[1] + br * 0.7, q[2]]); } const e = P[0], f = P[1], l = Math.hypot(e[0] - f[0], e[2] - f[2]) || 1; P.unshift([e[0] + ((e[0] - f[0]) / l) * br * 2.6, e[1] + br * 1.9, e[2] + ((e[2] - f[2]) / l) * br * 2.6]); this.tube(P, br, br * 0.95, 6, beamC); }
+    for (let j = 0; j < S; j++) { const u0 = (j / S) * 2 - 1, u1 = ((j + 1) / S) * 2 - 1, dn = (p: V3): V3 => [p[0] * 0.985, p[1] - 0.15, p[2] * 0.985]; for (const [sx, sz] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const p = at(sx, sz, 0, u0), q = at(sx, sz, 0, u1); this.quad(dn(p), dn(q), q, p, trim); this.quad(p, q, dn(q), dn(p), trim); } }
+    // underside, with rafter tails showing below the eave
+    this.quad([-a, y - 0.05, -b], [a, y - 0.05, -b], [a, y - 0.05, b], [-a, y - 0.05, b], 0x4a3c34);
+    if (!small) for (const [n, L, sx] of [[Math.round(w / 0.75), a, 0], [Math.round(d / 0.75), b, 1]] as [number, number, number][]) for (let i = 1; i < n; i++) for (const s of [-1, 1]) { const q = ((i / n) * 2 - 1) * L * 0.94; sx ? this.box(0.62, 0.11, 0.11, 0x6b5341, s * (a - 0.42), y - 0.17, q) : this.box(0.11, 0.11, 0.62, 0x6b5341, q, y - 0.17, s * (b - 0.42)); }
+    if (R > 0.2) { const L = R * 2 + 0.36; this.box(L, 0.2, 0.34, beamC, 0, y + h - 0.06, 0); this.box(L * 0.99, 0.12, 0.24, face, 0, y + h + 0.13, 0); this.box(L + 0.1, 0.1, 0.32, beamC, 0, y + h + 0.24, 0); for (const s of [-1, 1]) { const x = s * (R + 0.12), c = this.clay(colour, 0.7); this.push(x, y + h + 0.05, 0, 0, 0, -s * 0.16); this.box(0.26, 0.62, 0.36, c, 0, 0, 0, 0.72); this.box(0.42, 0.16, 0.3, c, s * 0.1, 0.52, 0); this.box(0.16, 0.26, 0.24, face, s * 0.24, 0.6, 0, 0.6); this.pop(); } } else { this.lathe([[0.3, 0], [0.34, 0.12], [0.16, 0.2], [0.12, 0.36], [0.24, 0.5], [0.2, 0.68], [0.05, 0.86], [0, 1.05]], 8, [beamC, beamC, beamC, face, face, face], 0, y + h - 0.12, 0); }
+    return this;
+  }
+  /** Gabled roof: two slopes, ridge along x, timber showing in the ends. */
+  gable(w: number, d: number, h: number, colour: number, y: number, wall: number, over = 0.7) {
+    const a = w / 2 + over, b = d / 2 + over, col = this.clay(colour), bed = this.clay(colour, 0.5), face = this.clay(0xcdb78c, 0.2), wood = 0x6b5341, at = (sz: number, t: number, x: number): V3 => [x, y + h * (t * t * 0.3 + t * 0.7) + 0.16 * (1 - t) ** 2, sz * b * (1 - t)], up = (sz: number): V3 => { const u = new THREE.Vector3(0, b, sz * h).normalize(); return [u.x, u.y, u.z]; };
+    for (const sz of [1, -1]) { for (let i = 0; i < 4; i++) { const A = at(sz, i / 4, -a), B = at(sz, i / 4, a), D = at(sz, (i + 1) / 4, a), E = at(sz, (i + 1) / 4, -a), k = [0.62, 0.62, 0.66, 0.66]; sz > 0 ? this.quad(A, B, D, E, bed, undefined, k) : this.quad(B, A, E, D, bed, undefined, k); const u = (p: V3): V3 => [p[0], p[1] - 0.12, p[2]]; sz > 0 ? this.quad(u(E), u(D), u(B), u(A), 0x4a3c34) : this.quad(u(D), u(E), u(A), u(B), 0x4a3c34); }
+      const n = Math.round((a * 2) / 0.37), m = Math.round(Math.hypot(b, h) / 0.55); for (let i = 0; i < n; i++) { const x = ((i + 0.5) / n) * 2 * a - a, P: V3[] = []; for (let k = 0; k <= m; k++) P.push(at(sz, k / m - (k ? 0 : 0.015), x)); this.tiles(P, [1, 0, 0], up(sz), 0.1, 0.126, col, face); }
+      this.box(a * 2, 0.16, 0.08, wood, 0, y + 0.02, sz * (b - 0.04)); for (const sx of [-1, 1]) { const P: V3[] = []; for (let k = 0; k <= 4; k++) { const q = at(sz, k / 4, sx * (a - 0.02)); P.push([q[0], q[1] - 0.02, q[2]]); } for (let k = 0; k < 4; k++) this.beam(P[k], P[k + 1], 0.1, wood, 0.24); } }
+    for (const sx of [-1, 1]) { const x = (sx * w) / 2, z = d / 2, t = (v: number) => y + h * (v * v * 0.3 + v * 0.7) * 0.98, H = t(1 - z / b) - y, T: V3 = [x, y + h * 0.97, 0], A: V3 = [x, y - 0.02, z], B: V3 = [x, y - 0.02, -z], A2: V3 = [x, y + H, z], B2: V3 = [x, y + H, -z]; sx > 0 ? (this.quad(A, B, B2, A2, wall), this.tri(A2, B2, T, wall)) : (this.quad(B, A, A2, B2, wall), this.tri(B2, A2, T, wall)); this.box(0.14, 0.2, d + 0.1, wood, x + sx * 0.03, y - 0.02, 0); this.box(0.14, h * 0.86, 0.18, wood, x + sx * 0.03, y, 0); this.box(0.12, 0.16, d * 0.56, wood, x + sx * 0.03, y + h * 0.42, 0); for (const s of [-1, 1]) this.beam([x + sx * 0.04, y + 0.1, s * d * 0.1], [x + sx * 0.04, y + h * 0.42, s * d * 0.26], 0.12, wood); }
+    this.box(a * 2 + 0.1, 0.24, 0.3, this.clay(colour, 0.62), 0, y + h - 0.02, 0); this.box(a * 2, 0.1, 0.2, face, 0, y + h + 0.2, 0); for (const s of [-1, 1]) this.box(0.24, 0.42, 0.36, this.clay(colour, 0.7), s * (a + 0.02), y + h - 0.02, 0, 0.7);
     return this;
   }
   get empty() { return this.p.length === 0; }
