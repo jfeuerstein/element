@@ -36,11 +36,11 @@ export function hang(f: Fit, h: Hang) {
 /** Everything that hangs from the sash. */
 export function skirts(f: Fit) {
   const { l, leg } = f, long = l.length === 'long', c = l.coat, t = l.trim, P = Math.PI;
-  if (l.armor) { hang(f, { a0: 0, a1: TAU, len: 0.3, c, trim: t, flare: 0.04, sides: [false, false] }); const A = l.armor, N = 6; for (let i = 0; i < N; i++) { const a = HB + (i + 0.5) * (TAU / N); hang(f, { a0: a - 0.46, a1: a + 0.46, len: 0.2, c: A, trim: t, lift: 0.013, flare: 0.035, pleat: 0, stiff: true, band: 0.018, hem: u => -0.12 * Math.abs(u * 2 - 1) }); } return; }
+  if (l.armor) { const pt = (u: number) => 0.34 * clamp(u) ** 2.4; for (const q of [0, P]) { const gap = q ? -0.03 : 0.2; /* in front the two edges stay apart, or seen from the side they shred each other */ hang(f, { a0: q - 0.03, a1: q + HB - gap, len: 0.29, c, trim: t, flare: 0.04, hem: pt, swing: [0, -0.12] }); hang(f, { a0: q + HB + gap, a1: q + P + 0.03, len: 0.29, c, trim: t, flare: 0.04, hem: u => pt(1 - u), swing: [0.12, 0], lift: 0.003 }); } const A = l.armor, N = 6; for (let i = 0; i < N; i++) { const a = HB + (i + 0.5) * (TAU / N); hang(f, { a0: a - 0.46, a1: a + 0.46, len: 0.2, c: A, trim: t, lift: 0.013, flare: 0.035, pleat: 0, stiff: true, band: 0.018, hem: u => -0.12 * Math.abs(u * 2 - 1) }); } return; }
   switch (l.cut) {
     case 'vest': { const L = long ? 0.6 * leg : 0.43, drop = (u: number) => 0.24 * clamp(u) ** 2.2;
       hang(f, { a0: -0.06, a1: HB - 0.17, len: L, c, trim: t, hem: drop, swing: [0, -0.2], lift: 0.005 }); hang(f, { a0: HB + 0.17, a1: P + 0.06, len: L, c, trim: t, hem: u => drop(1 - u), swing: [0.2, 0], lift: 0.005 });
-      hang(f, { a0: P - 0.02, a1: TAU + 0.02, len: L, c, trim: t, hem: u => 0.1 * Math.sin(u * P) ** 2, swing: [0.05, -0.05], lift: 0.004, sides: [true, true] }); break; }
+      /* split up the back: each tail goes with its own leg and ends in a point */ hang(f, { a0: P - 0.02, a1: P + HB + 0.05, len: L, c, trim: t, hem: u => drop(u) * 0.9, swing: [0, -0.16], lift: 0.004 }); hang(f, { a0: P + HB - 0.05, a1: TAU + 0.02, len: L, c, trim: t, hem: u => drop(1 - u) * 0.9, swing: [0.16, 0], lift: 0.0065 }); break; }
     case 'tabard': { const L = long ? 0.62 * leg : 0.5, tip = (u: number) => 0.16 * (1 - Math.abs(u * 2 - 1)) ** 0.9;
       for (const s of [0, P]) hang(f, { a0: s - 0.95, a1: s + 0.95, len: 0.2, c: dk(c, 0.22), trim: t, flare: 0.03, hem: u => -0.22 * Math.sin(u * P), band: 0.016 });
       hang(f, { a0: P + 0.62, a1: TAU - 0.62, len: L, c, trim: t, hem: tip, lift: 0.006, flare: 0.036, pleat: 0.5 }); hang(f, { a0: HB - 0.62, a1: HB + 0.62, len: L, c: l.panel || c, trim: t, hem: tip, lift: 0.006, flare: 0.036, pleat: 0.5 }); break; }

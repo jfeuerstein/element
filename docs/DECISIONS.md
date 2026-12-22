@@ -22,3 +22,7 @@
 - **A lamp never bleaches.** Lamplight on people and ground is capped below white, so local colour survives at night and in the tunnel.
 - **Pao stands in his own gateway.** A wall behind the ring closed him off: he could be walked to but not spoken to from inside. The opening is in front of him, and doubles as the bright gap in the middle of the stage.
 - **Figures do not follow the sun.** True sunlight left people flat at noon and dark from behind. They are lit from the page instead; the sun only sets the side and the colour.
+- **Light adds, it does not recolour.** A first version of thrown firelight painted half the body with a hard cut and turned blue armour brown. It is now an edge and a soft fall-off on top of the local colour.
+- **A raised thigh keeps a short coat front.** In a very wide stance the front panels gather towards the hip and the back panel hangs between the legs. A front that kept its full length lay on the thighs like boards.
+- **Tubes carry their frame along the path.** Choosing it afresh at each point flipped it where a curve turned steep and pinched the tube.
+- **Effect sheets pass their seed unblended.** The seed that shapes a splash was interpolated across its sheet, so its last digits differed from patch to patch and cut the drawing along straight lines. It is `flat` now, and the noise uses a hash that rounding cannot upset.
