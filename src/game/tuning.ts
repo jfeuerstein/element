@@ -9,9 +9,9 @@ export const TU = {
   /** New drawings a second for people and animals; 0 moves them smoothly. */
   drawFps: 14,
   /** Seconds everything holds still when a blow lands. */
-  hitStop: 0.075,
+  hitStop: 0.1,
   /** The bout is watched from the side: how much room is kept round the two of them, the lens, and how close they fight. */
-  boutRoom: 2.4, boutLow: 3.45, boutFov: 32, boutGap: 4.7,
+  boutRoom: 3.1, boutLow: 3.45, boutFov: 32, boutGap: 4.7,
   /** How far the painted world steps back behind the figures: 0 leaves it as bright as they are, 1 holds it to one quiet hue. */
   stage: 1,
   /** Width of the light along a figure's edge, and of the line round it, in metres. */

@@ -1,5 +1,6 @@
 import type { Look } from '../models/people';
 import type { Discipline } from '../game/player';
+import { RING } from '../world/layout';
 export interface Who { /** Only here once a page was finished this way, as page:choice. */ when?: string; id: string; name: string; role: string; look: Look; at?: [number, number, number?, number?]; pose?: 'idle' | 'talk' | 'lean' | 'sit' | 'sweep' | 'write' | 'point'; pitch?: number; bark?: string[]; home?: string; walk?: number }
 const c = (id: string, name: string, role: string, at: [number, number, number?, number?] | undefined, look: Look, o: Partial<Who> = {}): Who => ({ id, name, role, at, look: { seed: [...id].reduce((a, q) => (a * 31 + q.charCodeAt(0)) % 997, 7), ...look }, ...o }); // each id gives its own blink, brow, mouth and cut of coat
 export const PLAYER: Look = { build: 'plain', panel: 0, face: 3, bangs: 'side', skin: 0xc68b61, eye: 0x6f8f3f, fem: 0.45, hairStyle: 'bob', age: 'teen', gear: 'tube', cut: 'vest', neck: 'open', caps: 'cap', belt: 'wide', sleeve: 'short', legs: 'wrap', coat: 0x2c5450, trim: 0xe8bf62, under: 0xe9dcbc, pants: 0x4b3a44, sash: 0xa8482e, wrap: 0xe6d8b6, boot: 0x4a2f26, scarf: 0xd8583c, hair: 0x2e2022, bag: 1.26 };
@@ -40,6 +41,8 @@ const quiet = (h: number, k = 0.34, to = 0x857a64) => [16, 8, 0].reduce((a, b) =
 const B = (id: string, home: string, x: number, z: number, look: Look, bark: string[], pose: Who['pose'] = 'idle', walk = 0): Who => c(id, '', '', [x, z, id.length], hush(look), { home, bark, pose, walk });
 /** On the deck of the beached warship: x across, z along, in the ship's own frame. */
 const D = (id: string, x: number, z: number, yaw: number, look: Look, bark: string[], pose: Who['pose'] = 'idle', walk = 0): Who => { const A = 0.42, C = Math.cos(A), N = Math.sin(A), w = B(id, 'magpie', -440 + x * C + z * N, 400 - x * N + z * C, look, bark, pose, walk); w.at = [w.at![0], w.at![1], yaw + A, 9.95]; return w; };
+/** On the benches round the bout ring: an angle, facing the middle. */
+const S = (id: string, a: number, look: Look, bark: string[], pose: Who['pose']): Who => { const w = B(id, 'magpie', RING.x + Math.sin(a) * 8.98, RING.z + Math.cos(a) * 8.98, look, bark, pose); w.at = [w.at![0], w.at![1], a + Math.PI, 23.2]; return w; };
 export const CROWD: Who[] = [
   B('h1', 'harbour', -132, 330, { skin: 0xc98d62, hair: 0x2a1d1c, coat: 0x8a5a3c, trim: 0xe0cc92, hat: 'cone', hatCol: 0xd8b878, gear: 'satchel' }, ['Mind the gulls. They have started taking hats.', 'Sister One lifted a piano once. Sister Two still brings it up.'], 'idle', 8),
   B('h2', 'harbour', -152, 322, { skin: 0xe0b088, hair: 0x5a3220, fem: 1, hairStyle: 'ponytail', coat: 0x6a4468, trim: 0xf0dcb0 }, ['My mother says Saltlantern. My daughter says Halfway. I say "home" and nobody argues.'], 'sweep'),
@@ -47,6 +50,11 @@ export const CROWD: Who[] = [
   B('h4', 'harbour', -66, 346, { skin: 0xb87a50, hair: 0x3a2a26, hairStyle: 'bald', beard: 'full', coat: 0x5a7a6a, sleeve: 'none', stout: 1.2 }, ['Tide turns at the bell. Then we work.', 'If it floats, I have mended it.'], 'idle', 7),
   B('f1', 'flats', 268, 258, { skin: 0xa8704a, hair: 0x241a1c, fem: 1, hairStyle: 'bun', coat: 0x5a9a78, trim: 0xf0e4c0, hat: 'cone', hatCol: 0xd8b878, sleeve: 'short' }, ['Salt is just the sea being patient.', 'When the pans go pink, get off the mud.'], 'sweep'),
   B('f2', 'flats', 92, 288, { skin: 0xcf9668, hair: 0x7a7066, age: 'elder', coat: 0x7a6a8a, trim: 0xe0d4c0, gear: 'cane' }, ['Ommi has drowned twice. She says the second time was better organised.'], 'idle'),
+  // four who always climb up for the bout
+  S('s1', 2.8, { skin: 0xcf9668, hair: 0x8a8278, age: 'elder', hairStyle: 'bun', fem: 1, coat: 0x5a4a60, trim: 0xd8c8a4 }, ['He has practised every morning for nine years. Against a post. The post is ahead.'], 'sit'),
+  S('s2', 3.04, { skin: 0xb87a50, hair: 0x2a1d1c, age: 'child', hairStyle: 'spiky', coat: 0x8a5a3c, trim: 0xe0cc92, length: 'short', sleeve: 'short' }, ['Hit him with the big one! Do the big one!'], 'sit'),
+  S('s3', 3.5, { skin: 0x8a5a3c, hair: 0x1c1416, coat: 0x46586a, trim: 0xd8c8a4, stout: 1.15, beard: 'full' }, ['I bring the oranges. Somebody should bring oranges.'], 'sit'),
+  S('s4', 3.86, { skin: 0xe0b088, hair: 0x3a2a26, hairStyle: 'topknot', coat: 0x6a5a40, trim: 0xe0d4c0, hat: 'cone', hatCol: 0xc8a870 }, ['No one has ever lost up here. They only leave early.'], 'sit'),
   B('m1', 'magpie', -404, 356, { skin: 0xe0b088, hair: 0x1c1618, coat: 0x7a3a30, trim: 0xc8a060, hairStyle: 'undercut' }, ['I came here to arrest them. That was a while ago.', 'Best noodles in the delta. Do not ask what the pot used to be.'], 'lean'),
   B('m2', 'magpie', -426, 356, { skin: 0x9a6544, hair: 0x2a1a16, fem: 1, hairStyle: 'loops', coat: 0x3f6fa8, trim: 0xe9eef2, fur: 0xf2efe8 }, ['Everything here fell off a warship. Including the warship.'], 'talk', 6),
   B('m3', 'magpie', -430, 366, { skin: 0xd8a47a, hair: 0x4a3020, age: 'child', hairStyle: 'spiky', coat: 0xd9a03e, trim: 0x2f7f7a, length: 'short', sleeve: 'short' }, ['I have been in every pipe. Every pipe!'], 'idle', 9),

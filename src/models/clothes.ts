@@ -17,7 +17,7 @@ export interface Hang {
   /** the part of the body it covers, as angles round it; the front is π/2 */ a0: number; a1: number; len: number; c: number; trim: number;
   /** how much longer or shorter it is at each place across, as a share of len */ hem?: (u: number) => number;
   /** how far each edge swings round by the time it reaches the hem */ swing?: [number, number]; /** which edges are bound in trim */ sides?: [boolean, boolean];
-  lift?: number; flare?: number; pleat?: number; band?: number; from?: number; stiff?: boolean;
+  lift?: number; flare?: number; pleat?: number; band?: number; from?: number; stiff?: boolean; /** worn beneath the coat: stays closer to a raised thigh */ under?: boolean;
 }
 /** One hanging piece of cloth, bound along its edges, with an inked line inside each binding. */
 export function hang(f: Fit, h: Hang) {
@@ -30,7 +30,7 @@ export function hang(f: Fit, h: Hang) {
     return { o: [0, y, q.z * (1 - t)], u: [q.rx + w, l.slant * t * t, 0], v: [0, 0, q.rz + w * 1.15], c, w: (a, p) => { /* the binding goes with the cloth beside it, or a wide stance would pull it out into a patch */ const k = Math.round(((a - h.a0) / arc) * seg), j = S[0] && k < 3 ? 3 : S[1] && k > seg - 3 ? seg - 3 : k; if (j === k) return wS(a, p); const A = h.a0 + s0 * o, B = h.a1 + s1 * o; return wS(lerp(h.a0, h.a1, u(j)), [p[0] + (q.rx + w) * (Math.cos(lerp(A, B, u(j))) - Math.cos(lerp(A, B, u(k)))), p[1], p[2]]); }, n: 2.15, aw: (_, k = 0) => lerp(h.a0 + s0 * o, h.a1 + s1 * o, u(k)), dy: k => -(h.hem?.(u(k)) ?? 0) * L, f: a => 1 + pk * flat(a, o) * ((0.012 + 0.05 * t) * t * pl(a) + 0.022 * t * t * Math.sin(a * 3 + seed)), ck: plain ? undefined : k => ((S[0] && k < 2) || (S[1] && k > seg - 2) ? h.trim : (S[0] && k === 2) || (S[1] && k === seg - 2) ? LINE : null) }; };
   const R: Ring[] = []; for (let i = 0; i < n; i++) R.push(row(i / n, 0, 0, h.c, false)); R.push(row(1, 0, 0, LINE, true), row(1, 0.0035, 0.0012, h.trim, true), row(1, band, 0.003, LINE, true), row(1, band + 0.003, 0.001, LINE, true));
   const at = (r: Ring, k: number) => 0.075 - r.o[1] - (r.dy?.(k) ?? 0);
-  sk.loft(R, seg, { m: f.m[J.hips], a0: h.a0, arc, inner: dk(h.c, 0.42), fold: (r, a, k = 0) => [wv(a) + 0.8 / 9 + Math.PI / 18 + (lift > 0.003 ? TAU * 8 : 0), at(r, k), (r.c === h.c && !h.stiff ? FOLD.skirt : 0) + (arc > 3.6 ? 0 : Math.sin((h.a0 + h.a1) / 2) > 0 ? 0.2 : -0.2) /* a whole piece of cloth goes round a raised thigh by one side */, h.len * (1 + (h.hem?.(u(k)) ?? 0)) - 0.012] });
+  sk.loft(R, seg, { m: f.m[J.hips], a0: h.a0, arc, inner: dk(h.c, 0.42), fold: (r, a, k = 0) => [wv(a) + 0.8 / 9 + Math.PI / 18 + (lift > 0.003 ? TAU * 8 : 0), at(r, k), (r.c === h.c && !h.stiff ? FOLD.skirt : 0) + (h.under ? 0.4 : arc > 3.6 ? 0 : Math.sin((h.a0 + h.a1) / 2) > 0 ? 0.2 : -0.2) /* a whole piece of cloth goes round a raised thigh by one side */, h.len * (1 + (h.hem?.(u(k)) ?? 0)) - 0.012] });
 }
 
 /** Everything that hangs from the sash. */
@@ -39,7 +39,7 @@ export function skirts(f: Fit) {
   if (l.armor) { hang(f, { a0: 0, a1: TAU, len: 0.3, c, trim: t, flare: 0.04, sides: [false, false] }); const A = l.armor, N = 6; for (let i = 0; i < N; i++) { const a = HB + (i + 0.5) * (TAU / N); hang(f, { a0: a - 0.46, a1: a + 0.46, len: 0.2, c: A, trim: t, lift: 0.013, flare: 0.035, pleat: 0, stiff: true, band: 0.018, hem: u => -0.12 * Math.abs(u * 2 - 1) }); } return; }
   switch (l.cut) {
     case 'vest': { const L = long ? 0.6 * leg : 0.43, drop = (u: number) => 0.24 * clamp(u) ** 2.2;
-      hang(f, { a0: 0, a1: TAU, len: 0.17, c: l.under, trim: dk(l.under, 0.2), lift: -0.004, flare: 0.008, pleat: 0.5, sides: [false, false], band: 0.012 });
+      hang(f, { a0: 0, a1: TAU, len: 0.17, c: l.under, trim: dk(l.under, 0.2), lift: -0.004, flare: 0.008, pleat: 0.5, sides: [false, false], band: 0.012, under: true });
       hang(f, { a0: -0.06, a1: HB - 0.17, len: L, c, trim: t, hem: drop, swing: [0, -0.2], lift: 0.005 }); hang(f, { a0: HB + 0.17, a1: P + 0.06, len: L, c, trim: t, hem: u => drop(1 - u), swing: [0.2, 0], lift: 0.005 });
       hang(f, { a0: P - 0.02, a1: TAU + 0.02, len: L, c, trim: t, hem: u => 0.1 * Math.sin(u * P) ** 2, swing: [0.05, -0.05], lift: 0.004, sides: [true, true] }); break; }
     case 'tabard': { const L = long ? 0.62 * leg : 0.5, tip = (u: number) => 0.16 * (1 - Math.abs(u * 2 - 1)) ** 0.9;
