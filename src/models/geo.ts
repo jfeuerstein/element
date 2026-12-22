@@ -4,6 +4,7 @@ import { RNG, TAU, lerp } from '../core/math';
 type V3 = [number, number, number];
 const clamp1 = (v: number) => Math.max(-1, Math.min(1, v));
 const tmp = new THREE.Vector3(), nt = new THREE.Vector3(), C = new THREE.Color();
+const HS = { h: 0, s: 0, l: 0 };
 /** Tiny mesh builder: everything ends up in one vertex-coloured buffer. */
 export class Geo {
   p: number[] = []; n: number[] = []; c: number[] = [];
@@ -65,7 +66,8 @@ export class Geo {
     return this;
   }
   /** Fired clay is duller than paint: roofs take the asked-for hue and weather it. */
-  private clay(col: number, k = 0.4) { C.setHex(col); const l = C.r * 0.3 + C.g * 0.55 + C.b * 0.15; C.r = lerp(C.r, l * 1.06 + 0.012, k); C.g = lerp(C.g, l + 0.01, k); C.b = lerp(C.b, l * 0.92 + 0.01, k); return C.multiplyScalar(0.92).getHex(); }
+  /** Fired and weathered: every roof leans to its own colour but sits in one dusty family. */
+  private clay(col: number, k = 0.4) { C.setHex(col); const l = C.r * 0.3 + C.g * 0.55 + C.b * 0.15; C.r = lerp(C.r, l * 1.06 + 0.012, k); C.g = lerp(C.g, l + 0.01, k); C.b = lerp(C.b, l * 0.92 + 0.01, k); C.getHSL(HS); C.setHSL(HS.h, HS.s * 0.72, Math.min(HS.l * 0.86, 0.3)); return C.multiplyScalar(0.92).getHex(); }
   /** One course of rounded cover tiles running down a slope, each tile lapping the next, ending in a round face. */
   private tiles(pts: V3[], side: V3, up: V3, w: number, h: number, col: number, face: number) {
     const sN = new THREE.Vector3(...side), uN = new THREE.Vector3(...up), nl: V3 = [uN.x * 0.5 - sN.x, uN.y * 0.5 - sN.y, uN.z * 0.5 - sN.z], nr: V3 = [uN.x * 0.5 + sN.x, uN.y * 0.5 + sN.y, uN.z * 0.5 + sN.z], j = 0.9 + this.rng.next() * 0.16;

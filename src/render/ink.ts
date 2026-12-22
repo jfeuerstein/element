@@ -146,10 +146,10 @@ vec3 groundColor(vec2 p, float h, vec3 n, float tide, out float grassy, out floa
   g = mix(g, ${glsl3(0x505f48)}, smoothstep(.3,.75,m.a+(b-.5)*.4)*.72);
   { float wd = smoothstep(.22,.5,m.a+(b-.5)*.3)*smoothstep(40.,170.,distance(p,uCam.xz)); g = mix(g, mix(${glsl3(0x3f5238)}, ${glsl3(0x56663f)}, smoothstep(.4,.6,d*.5+b*.5)), wd*.85); } // from afar the gaps between trees are the shade under them
   float wet = smoothstep(1.15, .1, h - tide + (b-.5)*.5);
-  vec3 sand = mix(${glsl3(0xdcc79c)}, ${glsl3(0xc7ab80)}, smoothstep(.38,.64,b)); sand = mix(sand, ${glsl3(0x8a7862)}, wet*.75);
-  float e2 = texture2D(uNoise, p/2.1).r-.5; float sv = m.r+(b-.5)*.5+(d-.5)*.26+e2*.10, tf = (texture2D(uNoise, p*vec2(.93,.61)).r-.5)*.30+(texture2D(uNoise, p*vec2(2.3,1.4)).r-.5)*.16, s = smoothstep(.485,.515,sv+tf*.42); sand = mix(sand, ${glsl3(0xcdb283)}, smoothstep(1.2,3.6,h-tide)*.6); g = mix(g, mix(g, ${glsl3(0xb7a468)}, .72), smoothstep(.33,.37,sv+tf*.5)); g = mix(g, sand, s);
+  vec3 sand = mix(${glsl3(0xcdbea1)}, ${glsl3(0xb6a485)}, smoothstep(.38,.64,b)); sand = mix(sand, ${glsl3(0x8a7862)}, wet*.75);
+  float e2 = texture2D(uNoise, p/2.1).r-.5; float sv = m.r+(b-.5)*.5+(d-.5)*.26+e2*.10, tf = (texture2D(uNoise, p*vec2(.93,.61)).r-.5)*.30+(texture2D(uNoise, p*vec2(2.3,1.4)).r-.5)*.16, s = smoothstep(.485,.515,sv+tf*.42); sand = mix(sand, ${glsl3(0xbfad8d)}, smoothstep(1.2,3.6,h-tide)*.6); g = mix(g, mix(g, ${glsl3(0xaca578)}, .72), smoothstep(.33,.37,sv+tf*.5)); g = mix(g, sand, s);
   vec3 pad = mix(${glsl3(0x90945c)}, ${glsl3(0xaca26c)}, smoothstep(.42,.58,b)); float rw = abs(fract(p.y*.36+a*4.+(d-.5)*.07)-.5)*2.; pad = mix(pad, mix(${glsl3(0x6f764e)}, ${glsl3(0x8f7f5c)}, smoothstep(.4,.6,d)*.6), smoothstep(.5,.4,rw)*smoothstep(.95,.985,n.y)*(1.-smoothstep(70.,130.,distance(p,uCam.xz))*.7)); float pd = smoothstep(.36,.42,m.g+(d-.5)*.34); g = mix(g, pad, pd);
-  float pv = m.b+(d-.5)*.34+(b-.5)*.2+e2*.14, pt = smoothstep(.485,.515,pv+tf*.42); g = mix(g, mix(g, ${glsl3(0xae9b62)}, .7), smoothstep(.31,.35,pv+tf*.5)*(1.-pd)); g = mix(g, mix(${glsl3(0xcbb693)}, ${glsl3(0xbea785)}, smoothstep(.40,.60,b*.6+d*.4)), pt);
+  float pv = m.b+(d-.5)*.34+(b-.5)*.2+e2*.14, pt = smoothstep(.485,.515,pv+tf*.42); g = mix(g, mix(g, ${glsl3(0xae9b62)}, .7), smoothstep(.31,.35,pv+tf*.5)*(1.-pd)); g = mix(g, mix(${glsl3(0xc4b395)}, ${glsl3(0xb09e80)}, smoothstep(.40,.60,b*.6+d*.4)), pt);
 #ifdef DRAWN
   // hard-edged dabs: a darker and a lighter green over the wash, long level sweeps over sand and dust
   { float gd = distance(p, uCam.xz), kp = 1.-.65*smoothstep(50.,220.,gd), gz = (1.-s)*(1.-pd)*(1.-pt), v1 = texture2D(uPaint, p*.037+d*.02).g, v2 = texture2D(uPaint, p*.083+.31).g, bz = max(s,pt);

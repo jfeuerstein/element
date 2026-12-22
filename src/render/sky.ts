@@ -12,7 +12,7 @@ const K: Key[] = [
   { h: 12, sun: 0xfff3d6, si: 3.0, hs: 0xb4d0ea, hg: 0x868078, hi: 1.4, top: 0x2478b8, mid: 0x7fc0d8, low: 0xe2eee0, fog: 0xb2d4de, night: 0 },
   { h: 15.5, sun: 0xffe7b8, si: 2.9, hs: 0xaec4e2, hg: 0x8c8074, hi: 1.35, top: 0x2c78b0, mid: 0x92c6cf, low: 0xf4e6c0, fog: 0xbfd4d0, night: 0 },
   { h: 17.8, sun: 0xffb87a, si: 2.35, hs: 0x9aa2d6, hg: 0x776a80, hi: 1.45, top: 0x3e5d94, mid: 0xe0987a, low: 0xffcf7a, fog: 0xdcae92, night: 0 },
-  { h: 19.0, sun: 0xffa88c, si: 1.35, hs: 0x8a96dc, hg: 0x5c5c8c, hi: 2.0, top: 0x27325f, mid: 0x93587c, low: 0xf08a5c, fog: 0x8a6480, night: 0.45 },
+  { h: 19.0, sun: 0xd896b0, si: 0.8, hs: 0x7c86d8, hg: 0x50508c, hi: 1.75, top: 0x1f2a56, mid: 0x6a4774, low: 0xd8745a, fog: 0x68507a, night: 0.55 },
   { h: 20.4, sun: 0xa9c0f2, si: 1.5, hs: 0x6f82c0, hg: 0x44486a, hi: 1.95, top: 0x111a38, mid: 0x27386a, low: 0x5a5a88, fog: 0x36466f, night: 0.95 },
   { h: 24, sun: 0xa9c0f2, si: 1.7, hs: 0x6f88c4, hg: 0x3f4668, hi: 2.0, top: 0x0d1530, mid: 0x1d2d55, low: 0x35507a, fog: 0x2a3d63, night: 1 },
 ];
