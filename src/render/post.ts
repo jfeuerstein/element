@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { HALF } from '../world/layout';
+import { TU } from '../game/tuning';
 import { U } from './ink';
 
 const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy,0.,1.); }';
@@ -17,7 +18,7 @@ export class Post {
     // Background art is laid down with a wide brush: each spot takes the calmest neighbouring dab. Figures (alpha 0) are left out so they never smear into it.
     this.brush = M(`varying vec2 vUv; uniform sampler2D t; uniform vec2 px; uniform float uR; void main(){ vec4 c0 = texture2D(t,vUv); vec3 acc = vec3(0.); float wt = 0.; for(int s=0;s<6;s++){ float a0 = float(s)*1.0472+.26; vec3 m = min(c0.rgb,vec3(4.))*step(.2,c0.a), q = m*m; float w = step(.2,c0.a); for(int j=0;j<7;j++){ float r = j<1 ? .8 : j<4 ? 1.75 : 2.7, a = a0 + (j<1 ? 0. : j<4 ? float(j-2)*.42 : float(j-5)*.4); vec4 c = texture2D(t, vUv + vec2(cos(a),sin(a))*r*uR*px); float k = step(.2,c.a); vec3 g = min(c.rgb, vec3(4.)); m += g*k; q += g*g*k; w += k; } if(w<3.) continue; m /= w; q = abs(q/w-m*m); float v = (q.r+q.g+q.b)/(dot(m*m,vec3(.33))+.01), k = 1./(1.+pow(v*90.,3.)); acc += m*k; wt += k; } gl_FragColor = vec4(wt>1e-4 ? acc/wt : c0.rgb, c0.a); }`, { t: { value: null }, px: { value: new THREE.Vector2() }, uR: { value: 1 } });
     this.blur = M('varying vec2 vUv; uniform sampler2D t; uniform vec2 d; void main(){ vec3 c = texture2D(t,vUv).rgb*.227; vec2 o1=d*1.3846, o2=d*3.2308; c += (texture2D(t,vUv+o1).rgb+texture2D(t,vUv-o1).rgb)*.316; c += (texture2D(t,vUv+o2).rgb+texture2D(t,vUv-o2).rgb)*.0703; gl_FragColor = vec4(c,1.); }', { t: { value: null }, d: { value: new THREE.Vector2() } });
-    this.comp = M(`varying vec2 vUv; uniform sampler2D t, tP, tB, tD, uNoise, uSurvey, uPaint; uniform vec2 px; uniform mat4 iPV, uPV; uniform vec2 uNF; uniform vec3 uCam, uPaper, uInk; uniform float uTime, uNight, uColorAll, uFog, uSpy, uAspect, uFade, uUnder, uIndoor, uHurt, uContrast, uSharp; uniform vec3 uFadeCol;
+    this.comp = M(`varying vec2 vUv; uniform sampler2D t, tP, tB, tD, uNoise, uSurvey, uPaint; uniform vec2 px; uniform mat4 iPV, uPV; uniform vec2 uNF; uniform vec3 uCam, uPaper, uInk, uTone; uniform float uStage; uniform float uTime, uNight, uColorAll, uFog, uSpy, uAspect, uFade, uUnder, uIndoor, uHurt, uContrast, uSharp; uniform vec3 uFadeCol;
       float iz(vec2 u){ return texture2D(tD,u).r; }
       float lin(float z){ return uNF.x*uNF.y/(uNF.y-z*(uNF.y-uNF.x)); }
       vec3 mirror(vec3 c, vec3 w, float dist){
@@ -29,9 +30,12 @@ export class Post {
         if(hit<.5) return c; vec4 h4 = texture2D(t,q); vec3 h = mix(texture2D(tP,q).rgb, h4.rgb, 1.-smoothstep(.05,.3,h4.a)); float fr = pow(1.-max(-v.y,0.),3.), e = smoothstep(0.,.06,min(min(q.x,1.-q.x),1.-q.y));
         h *= mix(.5, 1., smoothstep(.5+dist*.01, 3.+dist*.06, bk)); return mix(c, h*vec3(.80,.90,.93), (.42+.38*fr)*e*(1.-smoothstep(.57,.63,n*.55+n2*.45))*(1.-smoothstep(300.,420.,dist))*smoothstep(5.,15.,dist)); }
       vec3 aces(vec3 x){ x*=.86; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
+      /** Backgrounds are painted in one quiet hue with lifted darks and held lights, so the only strong colour and the only black on the page belong to the figures. */
+      vec3 stage(vec3 c, float nt){ float y = dot(c, vec3(.3,.59,.11)); vec3 h = c-y; float s = length(h); float y2 = .185+.62*pow(y,1.28)+.12*smoothstep(.72,1.,y); y2 = mix(y2, y*.94+.035, nt*.8);
+        return y2 + h*(.62/(1.+s*2.4)) + uTone*(.20+.62*y2*(1.-y2)*2.)*(1.-nt*.7); }
       void main(){
         vec2 uv = vUv; if(uUnder>.5) uv += vec2(sin(uv.y*30.+uTime*2.),cos(uv.x*26.+uTime*1.7))*.0025;
-        vec4 c4 = texture2D(t,uv); vec3 c = mix(texture2D(tP,uv).rgb, c4.rgb, max(1.-smoothstep(.05,.3,c4.a), uSharp)); float z = iz(uv); // water keeps alpha .8: whatever stands over it is found again by walking the mirrored ray through the depth picture
+        vec4 c4 = texture2D(t,uv); vec4 n4 = vec4(texture2D(t,uv+vec2(px.x,0.)).a, texture2D(t,uv-vec2(px.x,0.)).a, texture2D(t,uv+vec2(0.,px.y)).a, texture2D(t,uv-vec2(0.,px.y)).a); float edge = step(min(min(n4.x,n4.y),min(n4.z,n4.w)), .12)*step(.02,c4.a); /* half figure, half world: keep the mix the sampler made, or every outline turns to stairs */ vec3 c = mix(texture2D(tP,uv).rgb, c4.rgb, max(max(1.-smoothstep(.05,.3,c4.a), edge), uSharp)); float z = iz(uv); // water keeps alpha .8: whatever stands over it is found again by walking the mirrored ray through the depth picture
         float wet = step(abs(c4.a-.8),.03)*(1.-uUnder);
         vec4 wp = iPV*vec4(uv*2.-1., z*2.-1., 1.); wp /= wp.w; float dist = distance(wp.xyz,uCam); if(wet>.5 && dist<420.) c = mirror(c, wp.xyz, dist);
         // where something stands in water: a dark band at its foot and a broken line of foam
@@ -50,7 +54,7 @@ export class Post {
         c = mix(c, lc, clamp(amt,0.,.95)*(1.-uIndoor*.2));
         c += texture2D(tB,uv).rgb*.85;
         c = aces(c);
-        c = pow(c, vec3(1./2.2)); c = mix(c, c*c*(3.-2.*c), .5*smoothstep(.2,.35,c4.a)*rv); // a full range of values behind the figures
+        c = pow(c, vec3(1./2.2)); { float bg = edge > .5 ? clamp(c4.a*1.05,0.,1.) : smoothstep(.2,.35,c4.a); c = mix(c, stage(mix(c, c*c*(3.-2.*c), .5), uNight), bg*rv*uStage); }
         // paper grain, vignette
         vec2 pp = gl_FragCoord.xy/px.x*px.x; float fb = texture2D(uNoise, gl_FragCoord.xy/310.).g*.6 + texture2D(uNoise, gl_FragCoord.yx/140.).g*.4; c *= .982+.036*fb;
         vec2 q = (vUv-.5)*vec2(min(uAspect,1.8)*.74,1.); float v = smoothstep(.46,1.02,length(q)+(fb-.5)*.05); c = mix(c, c*vec3(.74,.70,.72), v*.55);
@@ -65,7 +69,7 @@ export class Post {
   resize(w: number, h: number) { this.rt.setSize(w, h); this.pt.setSize(w >> 1, h >> 1); this.b1.setSize(w >> 2, h >> 2); this.b2.setSize(w >> 2, h >> 2); }
   private pass(m: THREE.ShaderMaterial, to: THREE.WebGLRenderTarget | null) { this.q.material = m; this.r.setRenderTarget(to); this.r.render(this.sc, this.cam); }
   render(scene: THREE.Scene, cam: THREE.PerspectiveCamera) {
-    const r = this.r; r.setRenderTarget(this.rt); r.render(scene, cam);
+    const r = this.r; U.uPxM.value = this.rt.height * 0.5 * cam.projectionMatrix.elements[5]; U.uStage.value = TU.stage; U.uRimW.value = TU.rim; U.uLineW.value = TU.line; r.setRenderTarget(this.rt); r.render(scene, cam);
     this.brush.uniforms.t.value = this.rt.texture; this.brush.uniforms.px.value.set(1 / this.pt.width, 1 / this.pt.height); this.brush.uniforms.uR.value = Math.max(0.55, this.pt.height / 540 * 1.05); this.pass(this.brush, this.pt);
     this.bright.uniforms.t.value = this.rt.texture; this.pass(this.bright, this.b1);
     for (const s of [1, 2.2]) { this.blur.uniforms.t.value = this.b1.texture; this.blur.uniforms.d.value.set(s / this.b1.width, 0); this.pass(this.blur, this.b2); this.blur.uniforms.t.value = this.b2.texture; this.blur.uniforms.d.value.set(0, s / this.b1.height); this.pass(this.blur, this.b1); }

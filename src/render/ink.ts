@@ -30,13 +30,15 @@ export const U = {
   uSkyTop: { value: c(0x3f7fa8) }, uSkyMid: { value: c(0x9cc8cf) }, uSkyLow: { value: c(0xf2dcb0) }, uNight: { value: 0 },
   uHeight: { value: null as THREE.Texture | null }, uMat: { value: null as THREE.Texture | null }, uTide: { value: 0 }, uWind: { value: 1 }, uSepia: { value: 0 }, uIndoor: { value: 0 },
   uPaint: { value: null as THREE.Texture | null }, uRock: { value: null as THREE.Texture | null }, uCloudTex: { value: null as THREE.Texture | null }, uKeyA: { value: c(0xffffff) }, uKeyB: { value: c(0xffffff) },
+  /** the hue a place's background is held to, as an offset from grey; how far; pixels to a metre at one metre off; how wide a figure's edge light and line are */
+  uTone: { value: new THREE.Vector3(0.05, 0.01, -0.12) }, uStage: { value: 1 }, uPxM: { value: 900 }, uRimW: { value: 0.0125 }, uLineW: { value: 0.0046 },
 };
 /** Brush textures need a canvas, so they are made when the world is, not when this file loads. */
 export function mixPaint() { U.uPaint.value ??= strokeTexture(); U.uRock.value ??= rockTexture(); U.uCloudTex.value ??= cloudTexture(); }
 
 export const INK_PARS = /* glsl */`
 uniform sampler2D uSurvey, uNoise, uPaint, uRock; uniform float uTime, uColorAll, uFog, uNight, uSepia, uIndoor, uForce;
-uniform vec3 uPaper, uInk, uFogCol, uSunDir, uSunCol, uCam, uKeyA, uKeyB;
+uniform vec3 uPaper, uInk, uFogCol, uSunDir, uSunCol, uCam, uKeyA, uKeyB, uTone; uniform float uStage, uPxM, uRimW;
 /** Brush marks laid along whichever plane a surface faces. r broad, g dab, b dry, a wash */
 vec4 strokes(vec3 p, vec3 n, float s){ vec3 w = pow(abs(n), vec3(5.)); w /= w.x+w.y+w.z; return texture2D(uPaint, p.xz*s)*w.y + texture2D(uPaint, p.zy*s+.37)*w.x + texture2D(uPaint, p.xy*s+.61)*w.z; }
 /** Value and temperature move together: thick strokes warm and light, thin ones cool and dark. */
@@ -86,15 +88,28 @@ const CEL = 'float gLit = 0.;\n' + (THREE.ShaderChunk as any).lights_lambert_par
   `float dn = dot( geometryNormal, directLight.direction ); if( vFace.z > .4 && vFace.z < .6 ){ float ha = atan( dot( geometryNormal, normalize( vSide ) ), dot( geometryNormal, normalize( vFwd ) ) ); dn += ( abs( fract( ha*1.43+.2 )-.5 )-.25 )*.62; } /* on hair the shade runs up between the locks in points */ float ew = max( fwidth( dn ), .004 ); float dotNL = smoothstep( -ew, ew, dn - .055 ); // a drawn edge: one pixel soft at any distance
   if( vFace.z > .98 ){ // a face is lit as one shape, the way it would be painted: no shadow edge ever crosses the eyes, nose or mouth
     float on = smoothstep( -.86, -.74, dot( normalize( vFwd ), directLight.direction ) );
-    dotNL = mix( dotNL, on, step( length( vec2( vFace.x/.056, ( vFace.y-.074 )/.082 ) ), 1. ) );
+    // the cheek and jaw are lit as one round form, so the edge of the shade is a single clean curve from any side
+    vec2 fq = vec2( vFace.x/.072, ( vFace.y-.082 )/.112 ); vec3 fn = normalize( normalize( vSide )*fq.x + cross( normalize( vFwd ), normalize( vSide ) )*fq.y*.8 + normalize( vFwd )*sqrt( max( .02, 1.-dot( fq, fq )*.86 ) ) ); float dr = dot( fn, directLight.direction )+.16, er = max( fwidth( dr ), .004 );
+    dotNL = mix( smoothstep( -er, er, dr ), on, step( length( vec2( vFace.x/.056, ( vFace.y-.074 )/.082 ) ), 1. ) ); float prof = abs( dot( normalize( vSide ), normalize( vViewPosition ) ) );
     // with the light to one side, the far cheek falls into one flat shape of shade, cut in under the cheekbone, and the nose throws a small wedge
     float ls = dot( normalize( vSide ), directLight.direction ), xs = -sign( ls )*vFace.x, u = ( vFace.y-uFeat.y )/( uFeat.x-uFeat.y );
     float e = u < 0. ? mix( .0350, .0235, clamp( -u*.62, 0., 1. ) ) : mix( mix( .0345, .0472, smoothstep( .16, .72, u ) ), .0400, smoothstep( 1.25, 2., u ) ); e -= .0065*exp( -pow( ( u-.10 )/.15, 2. ) );
     float nt = ( vFace.y-uFeat.y+.0022 )/.0195, nw = min( .0112*( 1.-nt ), .013*smoothstep( -.02, .2, nt )+.002 ), sf = max( fwidth( xs ), .0003 );
-    dotNL *= 1.-smoothstep( .16, .34, abs( ls ) )*max( smoothstep( -sf, sf, xs-e ), step( 0., nt )*step( nt, 1. )*smoothstep( -sf, sf, nw-xs )*smoothstep( -sf, sf, xs-.0008 ) );
+    dotNL *= 1.-smoothstep( .16, .34, abs( ls ) )*( 1.-step( .62, prof ) )*max( smoothstep( -sf, sf, xs-e ), step( 0., nt )*step( nt, 1. )*smoothstep( -sf, sf, nw-xs )*smoothstep( -sf, sf, xs-.0008 ) );
   }
   float pm = vFace.w-2.*step( 1.5, vFace.w ), pw = clamp( fwidth( vFace.w ), .004, .06 ); dotNL *= .92*(1.-smoothstep( .5-pw, .5+pw, pm ))*(1.-gCr); gLit = max( gLit, dotNL/.92*smoothstep( .02, .2, max( directLight.color.r, directLight.color.g ) ) );`);
 
+/** A thin light runs just inside the outline wherever a form turns up or towards the back light. Its width is fixed on the page: distance to the silhouette is read off how fast the surface is turning away. */
+const EDGE = `{ vec3 ev = normalize( vViewPosition ); float nv = max( dot( normal, ev ), 0. ), ed = nv/( 2.*max( length( vec2( dFdx( nv ), dFdy( nv ) ) ), 1e-5 ) ), pm = uPxM/max( length( vViewPosition ), .3 );
+  vec3 sl = ( viewMatrix*vec4( uSunDir, 0. ) ).xyz; vec2 rd = normalize( vec2( clamp( sl.x*1.6, -.62, .62 ), .80 ) ); float fc = dot( normal.xy/max( length( normal.xy ), 1e-3 ), rd ); bool hr = vFace.z > .4 && vFace.z < .6;
+  float up = inverseTransformDirection( normal, viewMatrix ).y; float rw = clamp( uRimW*pm, .9, 11. )*( .30+.95*smoothstep( .30, .95, fc ) )*( .72+.5*smoothstep( .35, .65, fract( dot( vWP, vec3( .9, 2.3, .7 ) )*.55 ) ) ), rs = max( rw*.16, .55 ), rim = ( 1.-smoothstep( rw-rs, rw+rs, ed ) )*smoothstep( .34, .50, fc )*smoothstep( -.30, -.08, up ); /* it swells on the shoulders and runs thin down an arm or a leg */ if( vFace.z > .98 ) rim *= .55*smoothstep( .030, .046, abs( vFace.x )+max( 0., vFace.y-.10 ) );
+  float day = max( uSunCol.r, uSunCol.g )*mix( 1., .42, uNight )*mix( .35, 1., uShade ); vec3 rc = mix( diffuseColor.rgb*2.1, vec3( .82, .90, .95 ), hr ? .42 : .40 )*( .55+.45*day );
+  if( hr ){ float sh = ( 1.-smoothstep( rw*1.2, rw*5.5, ed ) )*smoothstep( .1, .8, fc ); outgoingLight = mix( outgoingLight, outgoingLight*1.5+vec3( .030, .031, .032 )*day, sh*.75 ); }
+  outgoingLight = mix( outgoingLight, rc, rim*.88*smoothstep( .8, 2.2, rw*1.6 ) ); }
+`;
+/** People far from the eye belong to the background and take on its quiet. */
+const FAR = `{ float fd = smoothstep( 13., 34., distance( uCam, vWP ) )*uStage*( 1.-uNight*.5 ); float fy = dot( outgoingLight, vec3( .25, .6, .15 ) ); outgoingLight = mix( outgoingLight, mix( vec3( fy ), outgoingLight, .42 )*( 1.+uTone*1.6 )*.9+.022, fd*.8 ); }
+`;
 export interface InkOpts { color?: number; vertexColors?: boolean; side?: THREE.Side; force?: number; wind?: number; emissive?: number; emissiveIntensity?: number; flat?: boolean; transparent?: boolean; opacity?: number; pre?: string; colorFrag?: string; vertPars?: string; /** runs after the bones have moved a point */ vertPost?: string; vert?: string; uniforms?: Record<string, { value: any }>; key?: string; map?: THREE.Texture; alphaTest?: number; glow?: boolean; upNormal?: boolean; cel?: { value: number }; paint?: number; normalFrag?: string; ink?: number }
 export function inkMat(o: InkOpts = {}) {
   const m = new THREE.MeshLambertMaterial({ color: o.color ?? 0xffffff, vertexColors: o.vertexColors ?? false, side: o.side ?? THREE.FrontSide, flatShading: o.flat ?? false, transparent: o.transparent ?? false, opacity: o.opacity ?? 1, emissive: o.emissive ?? 0, emissiveIntensity: o.emissiveIntensity ?? 1, map: o.map ?? null, alphaTest: o.alphaTest ?? 0 });
@@ -129,7 +144,7 @@ ${o.key === 'cloth' ? '' : `// plaster and dressed stone are drawn worn: hairlin
   float wl = ( 1.-smoothstep( .3, .6, abs( pn.y ) ) )*( 1.-smoothstep( 28., 70., pd ) )*smoothstep( .24, .36, dot( diffuseColor.rgb, vec3( .3, .5, .2 ) ) ); if( wl > .01 ){ vec2 wq = abs( pn.x ) > abs( pn.z ) ? vWP.zy+7. : vWP.xy; float ck = smoothstep( .5, .8, texture2D( uRock, wq*vec2( .21, .17 )+.13 ).b )*smoothstep( .50, .57, texture2D( uNoise, wq/4.3+.2 ).r ), sn = smoothstep( .54, .60, texture2D( uNoise, wq*vec2( .55, .05 )+.7 ).r+( pb.r-.5 )*.10 ), sp = smoothstep( .62, .64, texture2D( uPaint, wq*.23+.6 ).g ); diffuseColor.rgb *= mix( vec3( 1. ), vec3( .46, .38, .33 ), ck*wl*.8 )*mix( vec3( 1. ), vec3( .88, .84, .78 ), sn*wl )*mix( vec3( 1. ), vec3( .93, .90, .86 ), sp*wl ); }`} }`}`)
       .replace('#include <lights_fragment_end>', lift ? `#include <lights_fragment_end>
 { float li = clamp( dot( reflectedLight.directDiffuse, vec3( 1. ) )/max( dot( diffuseColor.rgb, vec3( 1. ) ), .002 )*1.15, 0., 1. ); reflectedLight.indirectDiffuse *= mix( mix( ${lift}, smoothstep( .012, .20, dot( diffuseColor.rgb, vec3( .3, .5, .2 ) ) ) ), vec3( 1.12, 1.06, 1. ), li ); }` : o.cel ? '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= mix( vec3( 1. ), vFace.w > 1.5 ? vec3( 2.62, 2.08, 1.30 ) : vFace.z > .4 ? mix( vec3( 4.6, 3.8, 3.4 ), vec3( 2.5, 2.1, 1.85 ), smoothstep( .008, .09, dot( diffuseColor.rgb, vec3( .3, .5, .2 ) ) ) ) : mix( vec3( 4.3, 3.6, 3.55 ), vec3( 2.85, 2.38, 2.12 ), smoothstep( .012, .085, dot( diffuseColor.rgb, vec3( .3, .5, .2 ) ) ) ), 1.-gLit );' : '#include <lights_fragment_end>')
-      .replace('#include <opaque_fragment>', `outgoingLight = inkStage(outgoingLight, vWP, inverseTransformDirection(normal, viewMatrix), uForce);\n${o.glow ? 'outgoingLight += totalEmissiveRadiance*.6;' : ''}\n#include <opaque_fragment>\n${o.cel ? 'gl_FragColor.a = 0.;' : o.ink !== undefined ? `gl_FragColor.a = ${o.ink.toFixed(2)};` : ''}`);
+      .replace('#include <opaque_fragment>', `${o.cel ? EDGE : ''}outgoingLight = inkStage(outgoingLight, vWP, inverseTransformDirection(normal, viewMatrix), uForce);\n${o.cel ? FAR : ''}${o.glow ? 'outgoingLight += totalEmissiveRadiance*.6;' : ''}\n#include <opaque_fragment>\n${o.cel ? 'gl_FragColor.a = 0.;' : o.ink !== undefined ? `gl_FragColor.a = ${o.ink.toFixed(2)};` : ''}`);
   };
   m.customProgramCacheKey = () => `ink:${o.key ?? ''}:${o.upNormal ? 'u' : ''}${o.cel ? 'c' : ''}:${o.wind ?? 0}:${o.glow ? 1 : 0}:${paint}${lift ? 'd' : ''}:${o.ink ?? 1}`;
   return m;

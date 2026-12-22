@@ -1,0 +1,90 @@
+import type * as THREE from 'three';
+import { clamp, lerp, TAU } from '../core/math';
+import type { Look } from './people';
+import { Sdf, V3 } from './sdf';
+import { FOLD, J, LINE, mix, Ring, Skin, W } from './skin';
+
+const HB = Math.PI / 2;
+export const dk = (c: number, t = 0.3) => mix(c, 0x1c1020, t);
+/** How a garment is cut below the sash. tunic: two fronts lapped over each other. vest: open in front, long at the inner corners. tabard: a pointed cloth before and behind, trousers showing at the sides. jacket: a short skirt with points, all trouser below. robe: one long wrap with a slanting edge. */
+export type Cut = 'tunic' | 'vest' | 'tabard' | 'jacket' | 'robe';
+/** cross: lapped collar. open: two long bands with an under-tunic between. high: a standing collar, closed along a curve to the side. */
+export type Neck = 'cross' | 'open' | 'high';
+/** What a tailor needs to know about the body being dressed. */
+export interface Fit { sk: Skin; l: Required<Look>; m: THREE.Matrix4[]; HY: number; leg: number; tor(y: number): { rx: number; rz: number; z: number }; wT(y: number): W; strip(at: (t: number) => [number, number], w: number, lift: (t: number) => number, col: number): void }
+
+export interface Hang {
+  /** the part of the body it covers, as angles round it; the front is π/2 */ a0: number; a1: number; len: number; c: number; trim: number;
+  /** how much longer or shorter it is at each place across, as a share of len */ hem?: (u: number) => number;
+  /** how far each edge swings round by the time it reaches the hem */ swing?: [number, number]; /** which edges are bound in trim */ sides?: [boolean, boolean];
+  lift?: number; flare?: number; pleat?: number; band?: number; from?: number; stiff?: boolean;
+}
+/** One hanging piece of cloth, bound along its edges, with an inked line inside each binding. */
+export function hang(f: Fit, h: Hang) {
+  const { l, tor, HY, sk } = f, y0 = h.from ?? 0.09, arc = h.a1 - h.a0, n = Math.max(6, Math.round(h.len / 0.05)), seg = Math.max(12, Math.round(arc * 9)) + 6, S = h.sides ?? [true, true], [s0, s1] = h.swing ?? [0, 0], lift = h.lift ?? 0, fl = h.flare ?? 0.05, pk = h.pleat ?? 1, band = h.band ?? 0.027;
+  const b = 0.074 / arc, e = 0.017 / arc, K: number[] = []; for (let k = 0; k <= seg; k++) K.push(k < 3 ? [0, b, b + e][k] : k > seg - 3 ? 1 - [0, b, b + e][seg - k] : lerp(b + 2 * e, 1 - b - 2 * e, (k - 3) / (seg - 6)));
+  const seed = l.seed, wv = (a: number) => a + 0.12 * Math.sin(a * 2 + seed) + 0.075 * Math.sin(a * 5 + seed * 2.3), pl = (a: number) => { const q = Math.sin(wv(a) * 9 + 0.8); return q > 0 ? q ** 0.8 : -((-q) ** 1.3); };
+  const wS = (a: number, p: V3): W => { const t = clamp((HY + 0.05 - p[1]) / 0.2), x = clamp((p[0] / 0.09) * 0.5 + 0.5), k = clamp((HY - 0.4 - p[1]) / 0.3), fr = clamp(0.7 + Math.sin(a) * 0.34); return [[J.hips, 1 - t * 0.97 * fr], [J.lL, t * 0.97 * fr * x * (1 - k * 0.45)], [J.lR, t * 0.97 * fr * (1 - x) * (1 - k * 0.45)], [J.skirt, k * 0.4 * fr]]; };
+  const u = (k: number) => K[clamp(k, 0, seg)], row = (t: number, d: number, out: number, c: number, plain: boolean): Ring => { const y = y0 - h.len * t - d, q = tor(Math.max(y, -0.02)), L = h.len * t, w = 0.007 + lift + fl * t ** 0.9 + 0.017 * clamp(L / 0.12) + out, o = clamp((t - 0.12) / 0.88) ** 1.2;
+    return { o: [0, y, q.z * (1 - t)], u: [q.rx + w, l.slant * t * t, 0], v: [0, 0, q.rz + w * 1.15], c, w: wS, n: 2.15, aw: (_, k = 0) => lerp(h.a0 + s0 * o, h.a1 + s1 * o, u(k)), dy: k => -(h.hem?.(u(k)) ?? 0) * L, f: a => 1 + pk * ((0.012 + 0.05 * t) * t * pl(a) + 0.022 * t * t * Math.sin(a * 3 + seed)), ck: plain ? undefined : k => ((S[0] && k < 2) || (S[1] && k > seg - 2) ? h.trim : (S[0] && k === 2) || (S[1] && k === seg - 2) ? LINE : null) }; };
+  const R: Ring[] = []; for (let i = 0; i < n; i++) R.push(row(i / n, 0, 0, h.c, false)); R.push(row(1, 0, 0, LINE, true), row(1, 0.0035, 0.0012, h.trim, true), row(1, band, 0.003, LINE, true), row(1, band + 0.003, 0.001, LINE, true));
+  const at = (r: Ring, k: number) => 0.075 - r.o[1] - (r.dy?.(k) ?? 0);
+  sk.loft(R, seg, { m: f.m[J.hips], a0: h.a0, arc, inner: dk(h.c, 0.42), fold: (r, a, k = 0) => [wv(a) + 0.8 / 9 + Math.PI / 18 + (lift > 0.003 ? TAU * 8 : 0), at(r, k), r.c === h.c && !h.stiff ? FOLD.skirt : 0, h.len * (1 + (h.hem?.(u(k)) ?? 0)) - 0.012] });
+}
+
+/** Everything that hangs from the sash. */
+export function skirts(f: Fit) {
+  const { l, leg } = f, long = l.length === 'long', c = l.coat, t = l.trim, P = Math.PI;
+  if (l.armor) { hang(f, { a0: 0, a1: TAU, len: 0.3, c, trim: t, flare: 0.04, sides: [false, false] }); const A = l.armor, N = 6; for (let i = 0; i < N; i++) { const a = HB + (i + 0.5) * (TAU / N); hang(f, { a0: a - 0.46, a1: a + 0.46, len: 0.2, c: A, trim: t, lift: 0.013, flare: 0.035, pleat: 0, stiff: true, band: 0.018, hem: u => -0.12 * Math.abs(u * 2 - 1) }); } return; }
+  switch (l.cut) {
+    case 'vest': { const L = long ? 0.6 * leg : 0.43, drop = (u: number) => 0.24 * clamp(u) ** 2.2;
+      hang(f, { a0: 0, a1: TAU, len: 0.17, c: l.under, trim: dk(l.under, 0.2), flare: 0.012, pleat: 0.5, sides: [false, false], band: 0.012 });
+      hang(f, { a0: -0.06, a1: HB - 0.17, len: L, c, trim: t, hem: drop, swing: [0, -0.2], lift: 0.005 }); hang(f, { a0: HB + 0.17, a1: P + 0.06, len: L, c, trim: t, hem: u => drop(1 - u), swing: [0.2, 0], lift: 0.005 });
+      hang(f, { a0: P - 0.02, a1: TAU + 0.02, len: L, c, trim: t, hem: u => 0.1 * Math.sin(u * P) ** 2, swing: [0.05, -0.05], lift: 0.004, sides: [true, true] }); break; }
+    case 'tabard': { const L = long ? 0.62 * leg : 0.5, tip = (u: number) => 0.16 * (1 - Math.abs(u * 2 - 1)) ** 0.9;
+      for (const s of [0, P]) hang(f, { a0: s - 0.95, a1: s + 0.95, len: 0.2, c: dk(c, 0.22), trim: t, flare: 0.03, hem: u => -0.22 * Math.sin(u * P), band: 0.016 });
+      hang(f, { a0: P + 0.62, a1: TAU - 0.62, len: L, c, trim: t, hem: tip, lift: 0.006, flare: 0.036, pleat: 0.5 }); hang(f, { a0: HB - 0.62, a1: HB + 0.62, len: L, c: l.panel || c, trim: t, hem: tip, lift: 0.006, flare: 0.036, pleat: 0.5 }); break; }
+    case 'jacket': { const L = 0.15, pt = (u: number) => 0.55 * clamp(u) ** 3;
+      hang(f, { a0: P - 0.25, a1: TAU + 0.25, len: L * 1.1, c, trim: t, flare: 0.03, pleat: 0.4, hem: u => 0.16 * Math.sin(u * P) }); hang(f, { a0: -0.02, a1: HB + 0.16, len: L, c, trim: t, flare: 0.03, pleat: 0.4, hem: pt, lift: 0.003 }); hang(f, { a0: HB - 0.12, a1: P + 0.02, len: L, c, trim: t, flare: 0.03, pleat: 0.4, hem: u => pt(1 - u), lift: 0.0065 }); break; }
+    case 'robe': { const L = (long ? 0.72 : 0.56) * leg;
+      hang(f, { a0: -0.02, a1: HB + 0.5, len: L * 0.98, c: dk(c, 0.1), trim: t, sides: [true, false], flare: 0.058 }); hang(f, { a0: P - 0.02, a1: TAU + 0.04, len: L, c, trim: t, sides: [false, true], flare: 0.062 });
+      hang(f, { a0: HB - 0.62, a1: P + 0.02, len: L, c, trim: t, sides: [true, false], flare: 0.062, lift: 0.006, hem: u => -0.3 * (1 - clamp(u * 1.25)) ** 1.7, swing: [0.5, 0] }); break; }
+    default: { const L = l.length === 'short' ? 0.2 : 0.37;
+      hang(f, { a0: P - 0.04, a1: TAU + 0.04, len: L, c, trim: t, flare: 0.045, sides: [true, true] }); hang(f, { a0: -0.02, a1: HB + 0.3, len: L * 0.97, c, trim: t, flare: 0.045, sides: [true, false] }); hang(f, { a0: HB - 0.24, a1: P + 0.02, len: L, c, trim: t, flare: 0.045, lift: 0.0055, hem: u => -0.16 * (1 - clamp(u * 1.6)) ** 2, swing: [0.12, 0] }); }
+  }
+  if (l.panel && l.cut !== 'tabard') hang(f, { a0: HB - 0.44, a1: HB + 0.44, len: l.cut === 'jacket' ? 0.36 : long ? 0.62 * leg : 0.45, c: l.panel, trim: t, lift: 0.0115, flare: 0.05, pleat: 0.5, hem: u => 0.05 * Math.sin(u * Math.PI) });
+}
+
+/** The two long bands of an open vest: from the nape over the shoulder and straight down to the sash. Angle from the back, then height. */
+const OPEN: [number, number][] = [[0, 0.5195], [HB * 0.62, 0.5165], [HB * 1.12, 0.509], [Math.PI - 1.02, 0.487], [Math.PI - 0.8, 0.43], [Math.PI - 0.66, 0.35], [Math.PI - 0.54, 0.25], [Math.PI - 0.42, 0.112]];
+/** The closing line of a high collar: from the throat across to the armpit and down the side. Angle round the body, then height. */
+const SIDE: [number, number][] = [[HB, 0.5], [HB - 0.42, 0.482], [HB - 0.86, 0.44], [HB - 1.12, 0.375], [HB - 1.22, 0.29], [HB - 1.22, 0.2], [HB - 1.2, 0.112]];
+const along = (K: [number, number][], t: number): [number, number] => { const u = clamp(t) * (K.length - 1), i = Math.min(K.length - 2, Math.floor(u)), f = u - i, P = (q: number, c: number) => K[Math.max(0, Math.min(K.length - 1, q))][c], C = (c: number) => { const a = P(i - 1, c), b = P(i, c), d = P(i + 1, c), e = P(i + 2, c); return 0.5 * (2 * b + (d - a) * f + (2 * a - 5 * b + 4 * d - e) * f * f + (3 * b - a - 3 * d + e) * f * f * f); }; return [C(0), C(1)]; };
+/** Half the width of the gap an open vest leaves down the front, as an angle, at each height. */
+export const gapOf = (y: number) => { let lo = 0, hi = 1; for (let i = 0; i < 16; i++) { const t = (lo + hi) / 2; along(OPEN, t)[1] > y ? (lo = t) : (hi = t); } return Math.max(0, Math.PI - along(OPEN, lo)[0]); };
+
+export function neck(f: Fit) {
+  const { sk, l, m } = f, hip = m[J.hips];
+  if (l.neck === 'open') for (const s of [-1, 1]) f.strip(t => { const [ph, y] = along(OPEN, t); return [-HB + s * ph, y]; }, 0.0165, t => lerp(0.002, 0.0085, clamp(t * 1.8 - 0.3)), l.trim);
+  if (l.neck === 'high') {
+    f.strip(t => along(SIDE, t), 0.0125, () => 0.004, l.trim); for (const t of [0.24, 0.44, 0.64]) { const [a, y] = along(SIDE, t); f.strip(q => [a - 0.13 + q * 0.26, y + 0.004 - q * 0.008], 0.0045, () => 0.0085, l.trim); }
+    const R: Ring[] = ([[0.489, 0.0085, l.coat], [0.505, 0.008, l.coat], [0.526, 0.0165, l.coat], [0.5275, 0.0165, LINE], [0.529, 0.0175, l.trim], [0.541, 0.0205, LINE], [0.5425, 0.0195, LINE], [0.538, 0.015, dk(l.coat, 0.5)], [0.51, 0.006, dk(l.coat, 0.5)]] as [number, number, number][]).map(([y, e, c]) => { const q = f.tor(Math.min(y, 0.5215)); return { o: [0, y, q.z + (y - 0.49) * 0.12], u: [q.rx + e, 0, 0], v: [0, -0.012, q.rz + e], c, w: [[J.chest, 0.82], [J.head, 0.18]], n: 2.1 } as Ring; }); sk.loft(R, 36, { m: hip });
+  }
+}
+
+/** Stiff cloth caps that carry the line of the shoulders out past the arm; a `wing` runs to a point. */
+export function caps(f: Fit) {
+  const { sk, l, m } = f; if (l.caps === 'none' || l.armor) return; const wing = l.caps === 'wing' ? 1 : 0;
+  for (const s of [1, -1]) { const c = s > 0 ? J.aL : J.aR, R: Ring[] = ([[0.071, 0.006, l.coat, -0.034], [0.0685, 0.026, l.coat, -0.026], [0.056, 0.047, l.coat, -0.014], [0.036, 0.062, l.coat, -0.005], [0.01, 0.0715, l.coat, 0], [-0.02, 0.0775, l.coat, 0.002], [-0.034, 0.0805, LINE, 0.003], [-0.037, 0.0815, l.trim, 0.003], [-0.053, 0.085, LINE, 0.004], [-0.056, 0.083, LINE, 0.004], [-0.04, 0.074, dk(l.coat, 0.5), 0.002], [0.0, 0.062, dk(l.coat, 0.5), 0]] as [number, number, number, number][]).map(([y, r, cc, x]) => ({ o: [s * x, y, 0], u: [r, 0, 0], v: [0, 0, r * 1.05], c: cc, w: [[c, 0.72], [J.chest, 0.28]], dy: (_k: number, a = 0) => { const out = Math.max(0, Math.cos(a) * s), q = clamp((0.05 - y) / 0.1); return q * (0.02 * Math.max(0, -Math.cos(a) * s) - wing * 0.04 * out ** 3); } })) as Ring[]; sk.loft(R, 28, { m: m[c] }); }
+}
+
+/** The belt at the waist. sash: wound cloth with a knot and tails. wide: a broad band with a cord round it. plate: leather with a clasp. */
+export function belt(f: Fit) {
+  const { sk, l, m, tor, wT, HY } = f, hip = m[J.hips], ring = (L: [number, number, number][]) => sk.loft(L.map(([y, e, c]) => { const q = tor(y); return { o: [0, y, q.z], u: [q.rx + e, 0, 0], v: [0, 0, q.rz + e], c, w: wT(y), n: 2.25 } as Ring; }), 36, { m: hip });
+  const front = (y: number, e: number, x = 0): V3 => { const q = tor(y); return [x, y, q.z + (q.rz + e) * Math.sqrt(Math.max(0, 1 - (x / (q.rx + e)) ** 2))]; }, C = l.sash, S = new Sdf().set({ c: C, k: 0.008 });
+  if (l.belt === 'plate') { ring([[0.066, 0.003, LINE], [0.07, 0.0125, C], [0.0745, 0.0135, LINE], [0.0765, 0.0135, C], [0.129, 0.0125, LINE], [0.131, 0.0125, C], [0.1355, 0.0115, C], [0.139, 0.003, LINE]]); const p = front(0.103, 0.013); S.ell(p, [0.033, 0.027, 0.0095], { c: LINE, k: 0.001 }).ell([p[0], p[1], p[2] + 0.004], [0.029, 0.0235, 0.0095], { c: l.trim, k: 0.001 }).ell([p[0], p[1], p[2] + 0.0105], [0.013, 0.0105, 0.006], { c: C, k: 0.001 }); sk.sculpt(S.mesh(0.0062), hip, { j: () => J.hips }); return; }
+  const wide = l.belt === 'wide'; if (wide) ring([[0.062, 0.003, LINE], [0.066, 0.012, C], [0.092, 0.0135, C], [0.094, 0.013, LINE], [0.0965, 0.0165, l.trim], [0.1085, 0.0165, l.trim], [0.111, 0.013, LINE], [0.1135, 0.0135, C], [0.142, 0.0115, C], [0.151, 0.0105, C], [0.155, 0.003, LINE]]); else ring([[0.072, 0.003, LINE], [0.076, 0.011, C], [0.099, 0.0145, C], [0.101, 0.0125, LINE], [0.1035, 0.013, C], [0.137, 0.0105, C], [0.141, 0.003, LINE]]);
+  const kn = front(wide ? 0.102 : 0.106, 0.017, 0.046), kc = wide ? l.trim : C; S.set({ c: kc }).ell(kn, [0.024, 0.02, 0.0155]).ell([kn[0] + 0.03, kn[1] + 0.007, kn[2] - 0.006], [0.024, 0.0135, 0.0085], { rot: [0, 0.4, 0.5] }).ell([kn[0] - 0.028, kn[1] - 0.003, kn[2] + 0.001], [0.023, 0.012, 0.0085], { rot: [0, -0.2, 0.42] }); sk.sculpt(S.mesh(0.0065), hip, { j: () => J.hips });
+  // two tails, cut on the slant, that fall over the front of the skirt
+  for (const [dx, L, dz] of [[-0.012, 0.3, 0.02], [0.03, 0.235, 0.025]]) { const R: Ring[] = [], n = 9; for (let i = 0; i <= n; i++) { const t = i / n, w = 0.0165 + 0.013 * t, y = kn[1] - 0.008 - L * t, q = tor(Math.max(0, y)); R.push({ o: [kn[0] + dx * (0.5 + t * 1.6), y, q.z * (1 - t) + q.rz + dz + t * (l.cut === 'jacket' || l.length === 'short' ? 0.02 : 0.052)], u: [w, 0, 0.0045 * Math.sin(t * 6 + dx * 90)], v: [0, 0, 0.0036], n: 2.6, c: i === n ? LINE : kc, w: (_, p) => { const k = clamp((HY + 0.08 - p[1]) / 0.3); return [[J.hips, 1 - k * 0.75], [J.lL, k * 0.45], [J.skirt, k * 0.3]]; }, dy: (_k: number, a = 0) => -0.02 * t * Math.cos(a) } as Ring); } sk.loft(R, 14, { m: hip, capB: true }); }
+}
