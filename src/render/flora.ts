@@ -65,17 +65,17 @@ export class Flora {
     const step = 7.2;
     for (let gz = -HALF + 8; gz < HALF - 8; gz += step) for (let gx = -HALF + 8; gx < HALF - 8; gx += step) {
       const x = gx + R.range(0, step), z = gz + R.range(0, step), h = t.height(x, z), ny = t.normal(x, z)[1], path = t.sample(t.path, x, z), field = t.sample(t.field, x, z), wood = t.sample(t.wood, x, z), sand = t.sample(t.sand, x, z), fr = t.fresh(x, z), r = R.next();
-      if (path > 0.15 || field > 0.2 || fr > h - 0.2 || Math.hypot(x - HARP.x, z - HARP.z) < HARP.r0 + 2) continue;
+      if (path > 0.15 || field > 0.2 || fr > h - 0.2 || Math.hypot(x - HARP.x, z - HARP.z) < HARP.r0 + 2 || Math.hypot(x + 50, z - 356) < 34) continue; // the ship's berth is kept clear, so she is always in view
       const mang = smooth(0.0, 0.28, fbm(x * 0.012 + 70, z * 0.012, 3) + 0.06);
-      if (h > -0.75 && h < 0.75 && z > 80) { if (r < mang * (fbm(x * 0.05 + 3, z * 0.05 + 8, 2) > 0.02 ? 0.85 : 0.1) && !blocked(x, z) && !nearSite(x, z, 3)) put('mangrove', x, z, R.range(0.8, 1.35), 0.2); else if (r > 0.75 && h > -0.3) put('reed', x, z, R.range(0.9, 1.5)); continue; }
+      if (h > -0.75 && h < 0.75 && z > 80) { if (r < (mang > 0.3 && fbm(x * 0.026 + 3, z * 0.026 + 8, 2) > 0.09 ? 0.92 : mang * 0.01) && !blocked(x, z) && !nearSite(x, z, 3)) put('mangrove', x, z, 0.62 + 0.98 * R.next() ** 1.3, 0.2); else if (r > 0.75 && h > -0.3) put('reed', x, z, R.range(0.9, 1.5)); continue; }
       if (h < 0.9) continue;
-      if (nearSite(x, z, -4)) { if (path > 0.08) continue; if (r < 0.3 && !blocked(x, z)) put('bush', x, z, R.range(0.6, 1.1)); else if (r < 0.36 && !blocked(x, z) && !ph.near(x, z).some(c => Math.hypot(c.x - x, c.z - z) < 5)) put(z > 170 && r < 0.325 ? 'palm' : h > 26 ? 'pine' : 'broad', x, z, R.range(0.65, 0.95), 0.1); continue; }
+      if (nearSite(x, z, -4)) { if (path > 0.08) continue; if (r < (fbm(x * 0.05 + 2, z * 0.05, 2) > 0.05 ? 0.4 : 0.06) && !blocked(x, z)) put('bush', x, z, R.range(0.6, 1.1)); else if (r > 0.94 && !blocked(x, z) && !ph.near(x, z).some(c => Math.hypot(c.x - x, c.z - z) < 5)) put(z > 170 && r < 0.965 ? 'palm' : h > 26 ? 'pine' : 'broad', x, z, R.range(0.65, 0.95), 0.1); continue; }
       if (ny > 0.8 && !nearSite(x, z, 0)) { let foot = 0; for (let a = 0; a < 6; a++) foot = Math.max(foot, t.height(x + Math.cos(a * 1.047) * 7, z + Math.sin(a * 1.047) * 7) - h); if (foot > 5.5 && Math.abs(Math.sin(x * 12.9 + z * 78.2) * 43758.5) % 1 < 0.62 && !blocked(x, z)) { put('rock', x, z, 0.35 + 1.25 * (Math.abs(Math.sin(x * 3.7 + z) * 971.3) % 1) ** 2, 0.15); continue; } }
       if (ny < 0.72) { if (r < 0.08 && ny > 0.5 && h > 24) put('pine', x, z, R.range(0.6, 0.95), 0.4); continue; }
       const inFold = Math.hypot(x - FOLD.x, z - FOLD.z) < 62;
       if (inFold) { if (r < 0.1 && !blocked(x, z)) put('blossom', x, z, R.range(0.9, 1.3)); else if (r > 0.95) put('bush', x, z, 1); continue; }
       const clump = fbm(x * 0.024 + 9, z * 0.024 - 4, 2);
-      if (r < (clump > 0.14 ? 0.4 : clump > 0.07 ? 0.05 : 0.004) + wood * (clump > -0.12 ? 0.72 : 0.36)) { if (blocked(x, z)) continue; const k = R.next(), lake = Math.hypot(x - LAKES[0].x, z - LAKES[0].z) < 170; const ty = lake ? (k < 0.55 ? 'broad' : k < 0.86 ? 'bamboo' : 'blossom') : h > 26 ? (k < 0.74 ? 'pine' : 'broad') : z > 170 ? (k < 0.4 ? 'palm' : k < 0.8 ? 'broad' : 'bamboo') : k < 0.4 ? 'broad' : k < 0.7 ? 'bamboo' : k < 0.9 ? 'pine' : 'blossom'; put(ty, x, z, (0.62 + 0.95 * R.next() ** 1.4) * (lake ? 1.25 : 1), 0.15); }
+      if (r < (clump > 0.13 ? 0.62 : clump > 0.08 ? 0.05 : 0.0025) + wood * (Math.hypot(x - LAKES[0].x, z - LAKES[0].z) < 170 || clump > 0 ? 0.8 : clump > -0.05 ? 0.4 : 0.035)) { if (blocked(x, z)) continue; const k = R.next(), lake = Math.hypot(x - LAKES[0].x, z - LAKES[0].z) < 170; const ty = lake ? (k < 0.55 ? 'broad' : k < 0.86 ? 'bamboo' : 'blossom') : h > 26 ? (k < 0.74 ? 'pine' : 'broad') : z > 170 ? (k < 0.34 ? 'palm' : 'broad') : k < 0.4 ? 'broad' : k < 0.7 ? 'bamboo' : k < 0.9 ? 'pine' : 'blossom'; put(ty, x, z, (0.62 + 0.95 * R.next() ** 1.4) * (lake ? 1.25 : 1), 0.15); }
       else if (r > 0.955) put('rock', x, z, R.range(0.5, 1.7)); else if (r > (clump > 0.05 ? 0.76 : 0.9)) put('bush', x, z, R.range(0.7, 1.4)); else if (sand > 0.5 && r > 0.8) put('reed', x, z, R.range(0.8, 1.2));
     }
     // shade trees in the town, set by hand between the houses and clear of the lanes
@@ -113,6 +113,9 @@ function floraMat() {
     vertexColors: true, key: 'flora', wind: 0.012, side: THREE.DoubleSide, uniforms: { uLeaf: { value: leafTex() } }, vertPars: `${CARD_PARS} varying vec3 vLn; varying vec3 vTree;`,
     vert: `${CARD_UV} vLn = normal;
       #ifdef USE_INSTANCING
+        transformed.y -= smoothstep( 180., 460., distance( cameraPosition, instanceMatrix[3].xyz ) )*2.6; // far ground is drawn with fewer points; keep the trees rooted in it
+      #endif
+      #ifdef USE_INSTANCING
         vLn = mat3( instanceMatrix )*vLn; vTree = instanceMatrix[3].xyz;
       #endif
       vLn = normalize( mat3( modelMatrix )*vLn );`,
@@ -121,8 +124,8 @@ function floraMat() {
       if( vLeaf > .5 ){ gLeaf = .55; vec3 ln = normalize( vLn ); float wv = texture2D( uPaint, vWP.xz*.11 + vWP.y*.07 ).a;
         // three gouaches: shade, body, sun. The leaf drawing decides where one stops and the next begins
         float lm = dot( ln, uSunDir )*.5 + .5, tn = lm*.86 + ( lt.r-.5 )*.52 + ( wv-.5 )*.20 + ln.y*.16 - .07; vec3 bc = diffuseColor.rgb; float vr = mix( fract( sin( dot( vTree.xz, vec2( 12.9898, 78.233 ) ) )*43758.5453 ), .5, smoothstep( 70., 260., distance( uCam, vWP ) )*.75 );
-        bc = mix( vec3( dot( bc, vec3( .3, .5, .2 ) ) ), bc, .86 )*mix( vec3( .90, .96, 1.04 ), vec3( 1.18, .99, .80 ), vr ); vec3 sh = bc*vec3( .26, .34, .38 ), md = bc*vec3( .52, .60, .56 ), hi = bc*vec3( .98, 1.0, .78 ) + vec3( .012, .010, 0. );
-        diffuseColor.rgb = mix( mix( sh, md, smoothstep( .43, .50, tn ) ), hi, smoothstep( .80, .87, tn ) ); }`,
+        bc = mix( vec3( dot( bc, vec3( .3, .5, .2 ) ) ), bc, .74 )*mix( vec3( .90, .96, 1.04 ), vec3( 1.18, .99, .80 ), vr ); vec3 sh = bc*vec3( .26, .34, .38 ), md = bc*vec3( .52, .60, .56 ), hi = bc*vec3( .86, .85, .68 ) + vec3( .014, .011, .002 );
+        diffuseColor.rgb = mix( mix( sh, md, smoothstep( .43, .50, tn ) ), hi, smoothstep( .83, .89, tn ) ); }`,
     normalFrag: 'if( vLeaf > .5 ) normal = normalize( ( viewMatrix*vec4( normalize( uSunDir + vec3( 0., .35, 0. ) ), 0. ) ).xyz );',
   });
   const ob = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { ob.call(m, s, r); s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n${CARD_OUT}`); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\nif( vLeaf > .5 || diffuseColor.g > diffuseColor.r*.95 ) gl_FragColor.a = .35;'); };
