@@ -23,7 +23,7 @@ void main(){
   // the banks and hills stand on their heads in it, broken by the swell
   { vec3 rd = normalize(vec3(-V.x, max(V.y,.012), -V.z)); float hit = 0., s = 5.; float wob = (n2-.5)*5.+(rs-.5)*7.; for(int i=0;i<9;i++){ vec2 q = p+rd.xz*s; float hq = land(q), top = hq+(hq > vWP.y+.8 ? 5.5 : 0.); if(top > vWP.y+rd.y*s+wob*min(1.,s*.02)){ hit = 1.; break; } s *= 1.55; } if(hit > .5 && vFlow < .5){ float fd = 1.-exp(-pow(s*uFog*1.35,1.35)); vec3 bank = mix(vec3(.115,.150,.070), vec3(.20,.17,.115), smoothstep(40.,160.,s))*(.35+.75*lum)*mix(vec3(1.),uSunCol,.3); col = mix(col, mix(bank, uFogCol, clamp(fd,0.,.8)), (.62+.26*fr)*(1.-smoothstep(.60,.66,rs))); } }
   // a few level strokes of sky, thinner and closer with distance
-  { float ln = texture2D(uPaint, vec2(p.x*.021+n1*.10, p.y*.055+n2*.03)+vec2(t*.002,-t*.004)).g*.5+texture2D(uNoise, p*vec2(.012,.030)+vec2(t*.003,0.)).r*.5; col = mix(col, mix(sky, vec3(.93,.97,.96)*(.4+.6*lum), .35), smoothstep(.635,.65,ln)*(.10+.42*fr)*(1.-smoothstep(150.,420.,dist))); }
+  { float ln = texture2D(uPaint, vec2(p.x*.021+n1*.10, p.y*.055+n2*.03)+vec2(t*.002,-t*.004)).g*.5+texture2D(uNoise, p*vec2(.012,.030)+vec2(t*.003,0.)).r*.5; col = mix(col, mix(sky, vec3(.93,.97,.96)*(.4+.6*lum), .35), smoothstep(.665,.68,ln)*(.10+.42*fr)*(1.-smoothstep(150.,420.,dist))); }
   float sp = pow(max(dot(R,uSunDir),0.), 90.); col = mix(col, vec3(1.,.985,.93)*(.5+.6*lum), smoothstep(.3,.42,sp*(.6+rs*.8))*(.85-.3*uNight));
   // brushed wave strokes
   float w = abs(fract(p.y*.16 + p.x*.02 + n1*1.7 - t*.05) - .5); float stroke = smoothstep(.035,.0,w)*smoothstep(.52,.62,n2)*smoothstep(260.,40.,dist)*(1.-step(.5,abs(vFlow)));

@@ -134,6 +134,7 @@ vec3 groundColor(vec2 p, float h, vec3 n, float tide, out float grassy, out floa
   vec3 high = mix(${glsl3(0x80805a)}, ${glsl3(0xa99066)}, smoothstep(.36,.6,sw)); high = mix(high, ${glsl3(0xc7ad78)}, smoothstep(.56,.72,sw+(d-.5)*.18)*.7);
   vec3 g = mix(low, high, hi);
   g = mix(g, ${glsl3(0x505f48)}, smoothstep(.3,.75,m.a+(b-.5)*.4)*.72);
+  { float wd = smoothstep(.22,.5,m.a+(b-.5)*.3)*smoothstep(40.,170.,distance(p,uCam.xz)); g = mix(g, mix(${glsl3(0x3f5238)}, ${glsl3(0x56663f)}, smoothstep(.4,.6,d*.5+b*.5)), wd*.85); } // from afar the gaps between trees are the shade under them
   float wet = smoothstep(1.15, .1, h - tide + (b-.5)*.5);
   vec3 sand = mix(${glsl3(0xdcc79c)}, ${glsl3(0xc7ab80)}, smoothstep(.38,.64,b)); sand = mix(sand, ${glsl3(0x8a7862)}, wet*.75);
   float e2 = texture2D(uNoise, p/2.1).r-.5; float sv = m.r+(b-.5)*.5+(d-.5)*.26+e2*.10, tf = (texture2D(uNoise, p*vec2(.93,.61)).r-.5)*.30+(texture2D(uNoise, p*vec2(2.3,1.4)).r-.5)*.16, s = smoothstep(.485,.515,sv+tf*.42); sand = mix(sand, ${glsl3(0xcdb283)}, smoothstep(1.2,3.6,h-tide)*.6); g = mix(g, mix(g, ${glsl3(0xb7a468)}, .72), smoothstep(.33,.37,sv+tf*.5)); g = mix(g, sand, s);
