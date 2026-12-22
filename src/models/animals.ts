@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { clamp, noise2 } from '../core/math';
 import { Mesh, Sdf, V3 } from './sdf';
+import { TU } from '../game/tuning';
 import { celMat, CelU, hullMat, mix, Ring, Skin } from './skin';
 
 /** Hybrids played straight: two real animals, one believable skeleton. */
-export interface Beast { root: THREE.Group; body: THREE.Object3D; neck: THREE.Object3D; head: THREE.Object3D; legs: { u: THREE.Object3D; l: THREE.Object3D }[]; tail: THREE.Object3D[]; wings: THREE.Object3D[]; kind: string; u: CelU; hull: THREE.SkinnedMesh; y0: number }
+export interface Beast { root: THREE.Group; body: THREE.Object3D; neck: THREE.Object3D; head: THREE.Object3D; legs: { u: THREE.Object3D; l: THREE.Object3D }[]; tail: THREE.Object3D[]; wings: THREE.Object3D[]; kind: string; u: CelU; hull: THREE.SkinnedMesh; y0: number; drawn?: number }
 interface Def { bones: [string, string, V3][]; build: (S: Sdf, J: (n: string) => number, sk: Skin) => void; h: number; paint?: (p: V3, n: V3, c: number) => number; soft?: number; eyes?: [V3, V3, number, number, number?][]; glow?: number; extra?: (sk: Skin, J: (n: string) => number) => void }
 const I = new THREE.Matrix4();
 const legs = (f: [number, number, number][], b: [number, number, number][], x = 1): [string, string, V3][] => [['f1', 'body', f[0]], ['f1l', 'f1', f[1]], ['f2', 'body', [-f[0][0] * x, f[0][1], f[0][2]]], ['f2l', 'f2', [-f[1][0], f[1][1], f[1][2]]], ['b1', 'body', b[0]], ['b1l', 'b1', b[1]], ['b2', 'body', [-b[0][0], b[0][1], b[0][2]]], ['b2l', 'b2', [-b[1][0], b[1][1], b[1][2]]]];
@@ -84,6 +85,8 @@ export function beast(kind: string): Beast {
   return { root, body: B('body'), neck: has('neck') ? B('neck') : new THREE.Object3D(), head: has('head') ? B('head') : new THREE.Object3D(), legs: lg, tail: [0, 1, 2, 3, 4, 5, 6].filter(i => has('t' + i)).map(i => B('t' + i)), wings: ['w1', 'w2', 'w1b', 'w2b'].filter(has).map(B), kind, u: c.m.userData.u, hull, y0: B('body').position.y };
 }
 export function animBeast(b: Beast, t: number, sp: number, ph = 0) {
+  // held drawings, like the people; each animal changes on its own beat
+  if (TU.drawFps > 0) { const f = TU.drawFps * (sp > 4 ? 1.15 : 0.86), n = Math.floor((t + ph * 0.37) * f); if (n === b.drawn) return; b.drawn = n; t = n / f - ph * 0.37; }
   const S = Math.sin, q = t + ph, k = b.kind, small = k === 'foxhen' || k === 'tidehare' || k === 'lanterncrab', c = q * (small ? 7 + sp * 3 : 3.2 + sp * (k === 'paddyox' || k === 'mosstortoise' ? 2.6 : 1.25)), m = clamp(sp / 1.1), fast = clamp((sp - 5) / 5);
   if (k === 'lanterncrab') b.legs.forEach((l, i) => { l.u.rotation.z = S(c * 1.6 + i * 1.9) * 0.2 * m; l.u.rotation.y = Math.cos(c * 1.6 + i * 1.9) * 0.2 * m; });
   else if (k === 'foxhen') b.legs.forEach((l, i) => { l.u.rotation.x = S(c + i * Math.PI) * 0.6 * m; });

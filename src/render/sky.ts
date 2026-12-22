@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { colourKeys } from './keys';
 import { lerp } from '../core/math';
 import { INK_PARS, U } from './ink';
 
@@ -43,12 +44,12 @@ export class Sky {
         float md = dot(d, uMoon); col = mix(col, vec3(1.15,1.12,.96), smoothstep(.9990,.9993,md)*uNight); col += vec3(.35,.42,.6)*pow(max(md,0.),60.)*uNight*.5;
         // painted cloud: heaped banks along the horizon, torn streaks overhead
         float t = uTime*.0011; vec3 lit = mix(uSkyLow, vec3(1.), .5)*(1.-uNight*.74), body = mix(mix(uSkyMid, uSkyLow, .4), vec3(.76,.78,.84), .4)*(1.-uNight*.76), under = mix(uSkyMid, uSkyTop, .3)*vec3(.90,.89,.98)*(1.-uNight*.35);
-        vec2 cp = d.xz/(abs(y)+.2); float st1 = texture2D(uCloudTex, cp*vec2(.055,.11)+vec2(t,0.)).g*.6 + texture2D(uCloudTex, cp*vec2(.021,.05)-vec2(t*.6,.2)).g*.4; float wsp = smoothstep(.5,.74,st1+uCloud*.06)*smoothstep(.1,.34,y); col = mix(col, lit, wsp*.62);
+        vec2 cp = d.xz/(abs(y)+.2); float st1 = texture2D(uCloudTex, cp*vec2(.055,.11)+vec2(t,0.)).g*.6 + texture2D(uCloudTex, cp*vec2(.021,.05)-vec2(t*.6,.2)).g*.4; float wsp = smoothstep(.55,.8,st1+uCloud*.06)*smoothstep(.12,.4,y); col = mix(col, lit, wsp*.45);
         float m1 = wsp, m2 = 0.;
         for(int i=0;i<3;i++){ float fi = float(i), sc = 1.+fi*.55; vec2 q = vec2(az*(7.+fi*3.), y*(3.1+fi*.9));
           float cov = texture2D(uNoise, vec2(az*(2.+fi) + fi*.31 + t*(1.+fi*.6), .17+fi*.23)).r, base = .035 + fi*.055, top = base + (.30-fi*.045)*smoothstep(.50-uCloud*.08,.76,cov);
           vec2 cu = vec2(az*(5.+fi*2.)+t*(1.4+fi), y*(.95+fi*.3)), cb = vec2(az*(2.+fi)+t*(.7+fi*.4)+fi*.19, y*(.4+fi*.13)+fi*.19); float pf = texture2D(uCloudTex, cu+fi*.37).r, pf2 = texture2D(uCloudTex, cu+fi*.37+vec2(.006,.02)).r, fine = texture2D(uCloudTex, vec2(az*(16.+fi*6.)+t*4.+fi*.2, y*(3.+fi))).b;
-          float big = texture2D(uCloudTex, cb).r; float e = top + (big-.55)*.34 + (pf-.55)*.13 + (fine-.5)*.016 - y; float mask = smoothstep(0.,.0065+.016*step(1.5,fi),e)*smoothstep(base-.05,base+.055,y+(fine-.5)*.03)*step(base+.012,top);
+          float big = texture2D(uCloudTex, cb).r; float e = top + (big-.55)*.34 + (pf-.55)*.13 + (fine-.5)*.016 - y; e = min(e, (top-base-.012)*(.9+pf*1.4)+(fine-.5)*.012-.004); float mask = smoothstep(0.,.0065+.016*step(1.5,fi),e)*smoothstep(base-.05,base+.055,y+(fine-.5)*.03);
           float h = clamp((y-base)/max(top-base,.03),0.,1.), bg2 = texture2D(uCloudTex, cb+vec2(.008,.026)).r, sh = h*.34 + (big-bg2)*3.4 + (pf-pf2)*2.6 + (pf-.56)*.7 + (fine-.5)*.2 + .13; vec3 cc = mix(under, body, smoothstep(.10,.30,sh)); cc = mix(cc, lit, smoothstep(.36,.47,sh)); cc = mix(cc, col, .06+.4*(1.-smoothstep(0.,.4,h)));
           col = mix(col, cc, mask*(.95-fi*.1)); m2 = max(m2, mask); }
         m1 = max(m1, m2);
@@ -70,7 +71,7 @@ export class Sky {
     let i = 0; while (i < K.length - 2 && K[i + 1].h <= hour) i++;
     const a = K[i], b = K[i + 1], t = (hour - a.h) / (b.h - a.h);
     mixHex(this.sun.color, a.sun, b.sun, t); this.sun.intensity = lerp(a.si, b.si, t); mixHex(this.hemi.color, a.hs, b.hs, t); mixHex(this.hemi.groundColor, a.hg, b.hg, t); this.hemi.intensity = lerp(a.hi, b.hi, t);
-    mixHex(U.uSkyTop.value, a.top, b.top, t); mixHex(U.uSkyMid.value, a.mid, b.mid, t); mixHex(U.uSkyLow.value, a.low, b.low, t); mixHex(U.uFogCol.value, a.fog, b.fog, t); U.uNight.value = lerp(a.night, b.night, t); U.uSunCol.value.copy(this.sun.color);
+    mixHex(U.uSkyTop.value, a.top, b.top, t); mixHex(U.uSkyMid.value, a.mid, b.mid, t); mixHex(U.uSkyLow.value, a.low, b.low, t); mixHex(U.uFogCol.value, a.fog, b.fog, t); U.uNight.value = lerp(a.night, b.night, t); U.uSunCol.value.copy(this.sun.color); colourKeys();
     const day = ((hour - 5.6) / 13.6) * Math.PI, isDay = hour > 5.4 && hour < 19.5, na = (((hour + 24 - 19.4) % 24) / 10.2) * Math.PI;
     const dir = isDay ? new THREE.Vector3(Math.cos(day) * 0.86, Math.max(0.1, Math.sin(day)) * 0.9 + 0.06, 0.5) : new THREE.Vector3(Math.cos(na) * 0.8, Math.max(0.16, Math.sin(na)) * 0.8 + 0.1, 0.45);
     dir.normalize(); U.uSunDir.value.copy(dir); (this.mat.uniforms.uMoon.value as THREE.Vector3).copy(isDay ? dir.clone().negate() : dir); this.mat.uniforms.uSkyInk.value = skyInk;

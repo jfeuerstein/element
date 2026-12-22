@@ -15,7 +15,7 @@ void main(){
   float db = dep + (n2-.5)*1.5 + (n1-.5)*1.2; vec3 day = mix(vec3(.36,.64,.55), vec3(.13,.43,.46), smoothstep(.5,1.1,db)); day = mix(day, vec3(.055,.27,.36), smoothstep(2.3,3.1,db)); day = mix(day, vec3(.03,.17,.27), smoothstep(5.4,6.8,db));
   float lum = dot(uSunCol,vec3(.33))*(1.-uNight*.82); day *= mix(vec3(1.), uSunCol, .35)*(.35+.75*lum);
   vec3 R = reflect(-V,N); vec3 sky = mix(uSkyLow,uSkyMid,smoothstep(0.,.25,R.y)); sky = mix(sky,uSkyTop,smoothstep(.2,.8,R.y));
-  sky = mix(sky, uSkyMid*1.05, .55);
+  sky = mix(sky, uSkyMid*.86, .62);
   // reflections come in broken patches; the low angle of the eye flattens them into level strokes
   float dist = distance(uCam,vWP), far = smoothstep(30.,260.,dist); float rs = mix(texture2D(uNoise, p*vec2(.052,.075)+vec2(t*.006,t*.004)).r*.62 + texture2D(uPaint, p*vec2(.022,.04)-vec2(t*.003,0.)).g*.38, texture2D(uNoise, p*vec2(.011,.02)+vec2(t*.003,0.)).r, far);
   vec3 col = mix(day, sky, clamp((.12+fr*.95)*smoothstep(.44,.54,rs+fr*.3),0.,.88));

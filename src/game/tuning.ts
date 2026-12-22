@@ -3,7 +3,9 @@ export const TU = {
   walk: 2.4, run: 6.4, sprint: 9.6, accel: 46, airAccel: 15, friction: 52, turn: 13, jump: 7.4, gravity: 21, fallCap: 46, coyote: 0.14, buffer: 0.14,
   climbUp: 3.1, climbCost: 5.2, sprintCost: 4.5, regen: 24, stamina: 100, steep: 0.66,
   glideFwd: 12.5, glideSink: 1.9, glideTurn: 2.3, glideCost: 2.6, skyTop: 230, swim: 3.4, swimFast: 5.2,
-  riseV: 14.5, riseCost: 12, riseCd: 0.55, pillarH: 6.5, pillarLife: 26, jetV: 11.5, jetCost: 16, grappleRange: 38, grappleV: 24,
+  riseV: 14.5, riseCost: 12, riseCd: 0.55, pillarH: 6.5, pillarLife: 26, pillarT: 0.28, jetV: 11.5, jetCost: 16, grappleRange: 38, grappleV: 24,
   skateV: 13, skateCost: 3.2, mountRun: 13.5, mountClimb: 5.2, mountJump: 9.5,
   camDist: 5.4, camHeight: 1.62, camK: 16, fov: 60,
+  /** New drawings a second for people and animals; 0 moves them smoothly. */
+  drawFps: 14,
 };
