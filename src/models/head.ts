@@ -22,11 +22,11 @@ export function faceOf(h: HeadP) {
 const ROWS: number[][] = [
   [0.0035, 0.0002, 0.0665, 0.0655, 0.066, 2, 2],
   [0.0042, 0.0092, 0.0718, 0.0590, 0.065, 2, 2],
-  [0.0075, 0.0174, 0.0762, 0.0465, 0.060, 2.05, 2.1],
-  [0.0135, 0.0268, 0.0788, 0.0325, 0.049, 2.08, 2.3],
-  [0.0205, 0.0360, 0.0790, 0.0175, 0.034, 2.1, 2.5],
-  [0.0275, 0.0437, 0.0778, 0.0045, 0.020, 2.15, 2.7],
-  [0.0345, 0.0492, 0.0776, -0.0080, 0.010, 2.2, 2.7],
+  [0.0075, 0.0188, 0.0762, 0.0465, 0.060, 2.05, 2.1],
+  [0.0135, 0.0284, 0.0788, 0.0325, 0.049, 2.08, 2.3],
+  [0.0205, 0.0375, 0.0790, 0.0175, 0.034, 2.1, 2.5],
+  [0.0275, 0.0449, 0.0778, 0.0045, 0.020, 2.15, 2.7],
+  [0.0345, 0.0499, 0.0776, -0.0080, 0.010, 2.2, 2.7],
   [0.0420, 0.0536, 0.0783, -0.0205, 0.004, 2.26, 2.5],
   [0.0520, 0.0583, 0.0791, -0.0440, 0.001, 2.32, 2.3],
   [0.0630, 0.0626, 0.0796, -0.0660, -0.003, 2.42, 2.2],
@@ -61,13 +61,14 @@ export function skinPt(F: FaceP, y: number, a: number, off = 0): V3 { const q = 
 function relief(F: FaceP, x: number, y: number) {
   const { kid, old, f, q } = F, ax = Math.abs(x); let d = 0;
   // nose: a wedge that leaves the brow, reaches its tip, and turns back under quickly
-  const top = F.ey + 0.008, tip = F.ny + 0.0052 + q.nt + kid * 0.001 + f * 0.0006 - old * 0.001, base = F.ny - 0.0028, H = 0.0202 + q.nl - f * 0.0016 - kid * 0.0068 + old * 0.0012; if (y < top && y > base - 0.002) { const u = clamp((top - y) / (top - tip)), side = (v: number) => (v > tip ? lerp(0.0008, H, clamp((top - v) / (top - tip)) ** (1.25 + f * 0.2 + kid * 0.45)) : H * Math.sqrt(clamp((v - base) / (tip - base)))), h = (side(y - 0.0032) + 2 * side(y - 0.0016) + 2 * side(y) + 2 * side(y + 0.0016) + side(y + 0.0032)) / 8; /* a soft tip, not a spike */ const wd = lerp(0.0062, 0.0088 + q.nw - f * 0.0009 - kid * 0.0004, u); d += h * Math.exp(-((ax / wd) ** 2.5) * 0.95); }
+  const top = F.ey + 0.008, tip = F.ny + 0.0052 + q.nt + kid * 0.001 + f * 0.0006 - old * 0.001, base = F.ny - 0.0044, H = 0.0202 + q.nl - f * 0.0016 - kid * 0.0068 + old * 0.0012; if (y < top && y > base - 0.004) { const u = clamp((top - y) / (top - tip)), side = (v: number) => (v > tip ? lerp(0.0008, H, clamp((top - v) / (top - tip)) ** (1.25 + f * 0.2 + kid * 0.45)) : H * Math.sqrt(clamp((v - base) / (tip - base)))), h = (side(y - 0.004) + 2 * side(y - 0.002) + 2 * side(y) + 2 * side(y + 0.002) + side(y + 0.004)) / 8; /* a soft tip, not a spike */ const wd = lerp(0.0062, 0.0088 + q.nw - f * 0.0009 - kid * 0.0004, u); d += h * Math.exp(-((ax / wd) ** 2.5) * 0.95); }
   d += (0.0042 + q.nw * 0.5) * G(ax, 0.0082 + q.nw, 0.0036) * G(y, F.ny + 0.0022, 0.0042) * (1 - kid * 0.45); // wings
   d -= (0.0032 - kid * 0.0008) * G(ax, F.ex - 0.004, 0.0185) * G(y, F.ey - 0.0005, 0.0115); // sockets
   // the outline of a turned face: in at the eye, out at the cheekbone, in beside the mouth
   d += (1 - kid * 0.45) * (-0.0045 * G(ax, 0.053, 0.0145) * G(y, F.ey + 0.0015, 0.0105) + 0.0014 * G(ax, 0.05, 0.018) * G(y, F.ey + 0.022, 0.009) - 0.0015 * G(ax, 0.04, 0.012) * G(y, F.low(0.036), 0.012)) + (0.0044 - old * 0.0008) * G(ax, 0.05, 0.017) * G(y, F.ey - 0.0225 - kid * 0.004, 0.0115);
   d += (0.0014 * (1 - f * 0.65) * (1 - kid)) * G(ax, 0.026, 0.02) * G(y, F.ey + 0.0165, 0.006); // brow
-  d += (0.0038 + f * 0.0007) * G(ax, 0, 0.0165) * G(y, F.my + 0.004, 0.0044) + 0.0042 * G(ax, 0, 0.0135) * G(y, F.my - 0.0052, 0.0042) - 0.0014 * G(ax, 0, 0.016) * G(y, F.my, 0.0016) - 0.0024 * G(ax, 0, 0.017) * G(y, F.my - 0.0145, 0.0048); // lips, and the dip between them and the chin
+  d -= 0.0026 * G(ax, 0, 0.02) * G(y, F.ey + 0.004, 0.0085); // the dip at the top of the nose
+  d += (0.0052 + f * 0.0008) * G(ax, 0, 0.0165) * G(y, F.my + 0.004, 0.0046) + 0.0054 * G(ax, 0, 0.0135) * G(y, F.my - 0.0054, 0.0044) - 0.0018 * G(ax, 0, 0.016) * G(y, F.my, 0.0016) - 0.0034 * G(ax, 0, 0.017) * G(y, F.my - 0.0148, 0.005); // lips, and the dip between them and the chin
   d -= (0.0005 + 0.0013 * q.hol * (1 - kid) + old * 0.0018) * G(ax, 0.041, 0.013) * G(y, F.low(0.048), 0.014); // hollow under the cheekbone
   return d;
 }
