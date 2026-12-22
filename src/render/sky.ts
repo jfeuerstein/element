@@ -8,9 +8,9 @@ const K: Key[] = [
   { h: 0, sun: 0xa9c0f2, si: 1.7, hs: 0x6f88c4, hg: 0x3f4668, hi: 2.0, top: 0x0d1530, mid: 0x1d2d55, low: 0x35507a, fog: 0x2a3d63, night: 1 },
   { h: 4.6, sun: 0xa9c0f2, si: 1.5, hs: 0x7486c0, hg: 0x4a4c70, hi: 1.9, top: 0x141c3c, mid: 0x344270, low: 0x8a6f8c, fog: 0x49557c, night: 0.9 },
   { h: 5.8, sun: 0xffa36a, si: 1.5, hs: 0x8b8fc0, hg: 0x6b5a5e, hi: 1.25, top: 0x3d5590, mid: 0xc48f97, low: 0xffc27d, fog: 0xc9a5a0, night: 0.25 },
-  { h: 7.4, sun: 0xffdcaa, si: 2.5, hs: 0xa8bee2, hg: 0x82746e, hi: 1.35, top: 0x4b8ab8, mid: 0xa9cfd2, low: 0xffe2ae, fog: 0xcfd6c4, night: 0 },
-  { h: 12, sun: 0xfff3d6, si: 3.0, hs: 0xb4d0ea, hg: 0x868078, hi: 1.4, top: 0x2f7fae, mid: 0x86c3cf, low: 0xe9ecd2, fog: 0xb9d6d8, night: 0 },
-  { h: 15.5, sun: 0xffe7b8, si: 2.9, hs: 0xaec4e2, hg: 0x8c8074, hi: 1.35, top: 0x357fa6, mid: 0x9cc8c4, low: 0xf7e2b2, fog: 0xc8d4c4, night: 0 },
+  { h: 7.4, sun: 0xffdcaa, si: 2.5, hs: 0xa8bee2, hg: 0x82746e, hi: 1.35, top: 0x3f86c0, mid: 0xa0cddb, low: 0xfde6ba, fog: 0xc5d6d0, night: 0 },
+  { h: 12, sun: 0xfff3d6, si: 3.0, hs: 0xb4d0ea, hg: 0x868078, hi: 1.4, top: 0x2478b8, mid: 0x7fc0d8, low: 0xe2eee0, fog: 0xb2d4de, night: 0 },
+  { h: 15.5, sun: 0xffe7b8, si: 2.9, hs: 0xaec4e2, hg: 0x8c8074, hi: 1.35, top: 0x2c78b0, mid: 0x92c6cf, low: 0xf4e6c0, fog: 0xbfd4d0, night: 0 },
   { h: 17.8, sun: 0xffb87a, si: 2.35, hs: 0x9aa2d6, hg: 0x776a80, hi: 1.45, top: 0x3e5d94, mid: 0xe0987a, low: 0xffcf7a, fog: 0xdcae92, night: 0 },
   { h: 19.0, sun: 0xffa88c, si: 1.35, hs: 0x8a96dc, hg: 0x5c5c8c, hi: 2.0, top: 0x27325f, mid: 0x93587c, low: 0xf08a5c, fog: 0x8a6480, night: 0.45 },
   { h: 20.4, sun: 0xa9c0f2, si: 1.5, hs: 0x6f82c0, hg: 0x44486a, hi: 1.95, top: 0x111a38, mid: 0x27386a, low: 0x5a5a88, fog: 0x36466f, night: 0.95 },
@@ -43,7 +43,7 @@ export class Sky {
         float sd = dot(d, uSunDir); float day = 1.-uNight; float disc = smoothstep(.9991,.9994,sd); col += uSunCol*day*(disc*1.6 + pow(max(sd,0.),180.)*.5 + pow(max(sd,0.),12.)*.16);
         float md = dot(d, uMoon); col = mix(col, vec3(1.15,1.12,.96), smoothstep(.9990,.9993,md)*uNight); col += vec3(.35,.42,.6)*pow(max(md,0.),60.)*uNight*.5;
         // painted cloud: heaped banks along the horizon, torn streaks overhead
-        float t = uTime*.0011; vec3 sc3 = uSunCol/max(max(uSunCol.r,uSunCol.g),.01); float dusk = clamp((1.-sc3.b)*1.5-.25,0.,1.)*(1.-uNight); vec3 lit = mix(uSkyLow, vec3(1.), .5-.22*dusk)*mix(vec3(1.), sc3, .30+.45*dusk)*(1.-uNight*.74), body = mix(mix(uSkyMid, uSkyLow, .4), vec3(.76,.78,.84), .4)*(1.-uNight*.76), under = mix(mix(uSkyMid, uSkyTop, .25)*vec3(.92,.90,.98), vec3(.60,.63,.74), .5)*(1.-uNight*.6); body = mix(body, mix(uSkyMid, uSkyLow, .3)*vec3(.92,.84,.88), dusk*.7); under = mix(under, mix(uSkyTop, uSkyMid, .35)*vec3(.80,.74,.84), dusk*.75);
+        float t = uTime*.0011; vec3 sc3 = uSunCol/max(max(uSunCol.r,uSunCol.g),.01); float dusk = clamp((1.-sc3.b)*1.5-.25,0.,1.)*(1.-uNight); vec3 lit = mix(uSkyLow, vec3(1.06,1.10,1.12), .82-.5*dusk)*mix(vec3(1.), sc3, .12+.63*dusk)*(1.-uNight*.74), body = mix(mix(uSkyMid, uSkyLow, .4), vec3(.76,.78,.84), .4)*(1.-uNight*.76), under = mix(mix(uSkyMid, uSkyTop, .25)*vec3(.92,.90,.98), vec3(.60,.63,.74), .5)*(1.-uNight*.6); body = mix(body, mix(uSkyMid, uSkyLow, .3)*vec3(.92,.84,.88), dusk*.7); under = mix(under, mix(uSkyTop, uSkyMid, .35)*vec3(.80,.74,.84), dusk*.75);
         // high thin cloud: a few long dry strokes, and a great deal of open sky
         vec2 cp = vec2(az*3.+t, y*1.9+sin(az*12.566)*.12); float st1 = texture2D(uNoise, cp).r + (texture2D(uCloudTex, vec2(az*6.+t, y*4.5)).g-.5)*.24; float wsp = smoothstep(.63,.80,st1)*smoothstep(.16,.32,y)*(1.-smoothstep(.55,.85,y)); col = mix(col, lit, wsp*.5);
         float m1 = wsp, m2 = 0.;

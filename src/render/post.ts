@@ -17,25 +17,34 @@ export class Post {
     // Background art is laid down with a wide brush: each spot takes the calmest neighbouring dab. Figures (alpha 0) are left out so they never smear into it.
     this.brush = M(`varying vec2 vUv; uniform sampler2D t; uniform vec2 px; uniform float uR; void main(){ vec4 c0 = texture2D(t,vUv); vec3 acc = vec3(0.); float wt = 0.; for(int s=0;s<6;s++){ float a0 = float(s)*1.0472+.26; vec3 m = min(c0.rgb,vec3(4.))*step(.2,c0.a), q = m*m; float w = step(.2,c0.a); for(int j=0;j<7;j++){ float r = j<1 ? .8 : j<4 ? 1.75 : 2.7, a = a0 + (j<1 ? 0. : j<4 ? float(j-2)*.42 : float(j-5)*.4); vec4 c = texture2D(t, vUv + vec2(cos(a),sin(a))*r*uR*px); float k = step(.2,c.a); vec3 g = min(c.rgb, vec3(4.)); m += g*k; q += g*g*k; w += k; } if(w<3.) continue; m /= w; q = abs(q/w-m*m); float v = (q.r+q.g+q.b)/(dot(m*m,vec3(.33))+.01), k = 1./(1.+pow(v*90.,3.)); acc += m*k; wt += k; } gl_FragColor = vec4(wt>1e-4 ? acc/wt : c0.rgb, c0.a); }`, { t: { value: null }, px: { value: new THREE.Vector2() }, uR: { value: 1 } });
     this.blur = M('varying vec2 vUv; uniform sampler2D t; uniform vec2 d; void main(){ vec3 c = texture2D(t,vUv).rgb*.227; vec2 o1=d*1.3846, o2=d*3.2308; c += (texture2D(t,vUv+o1).rgb+texture2D(t,vUv-o1).rgb)*.316; c += (texture2D(t,vUv+o2).rgb+texture2D(t,vUv-o2).rgb)*.0703; gl_FragColor = vec4(c,1.); }', { t: { value: null }, d: { value: new THREE.Vector2() } });
-    this.comp = M(`varying vec2 vUv; uniform sampler2D t, tP, tB, tD, uNoise, uSurvey, uPaint; uniform vec2 px; uniform mat4 iPV; uniform vec3 uCam, uPaper, uInk; uniform float uTime, uNight, uColorAll, uFog, uSpy, uAspect, uFade, uUnder, uIndoor, uHurt, uContrast, uSharp; uniform vec3 uFadeCol;
+    this.comp = M(`varying vec2 vUv; uniform sampler2D t, tP, tB, tD, uNoise, uSurvey, uPaint; uniform vec2 px; uniform mat4 iPV, uPV; uniform vec2 uNF; uniform vec3 uCam, uPaper, uInk; uniform float uTime, uNight, uColorAll, uFog, uSpy, uAspect, uFade, uUnder, uIndoor, uHurt, uContrast, uSharp; uniform vec3 uFadeCol;
       float iz(vec2 u){ return texture2D(tD,u).r; }
+      float lin(float z){ return uNF.x*uNF.y/(uNF.y-z*(uNF.y-uNF.x)); }
+      vec3 mirror(vec3 c, vec3 w, float dist){
+        vec3 v = (w-uCam)/dist; vec2 fl = normalize(v.xz+1e-4), sd = vec2(-fl.y,fl.x);
+        float n = texture2D(uNoise, w.xz*.055+uTime*.006).r, n2 = texture2D(uNoise, w.xz*.21-uTime*.011).r; // the low eye flattens these patches into level strokes
+        vec3 r = normalize(vec3(v.x,max(-v.y,.015),v.z)+vec3(sd.x,0.,sd.y)*((n-.5)*.10+(n2-.5)*.05)); float k = .25, hit = 0.; vec2 q = vec2(0.);
+        for(int i=0;i<22;i++){ vec4 s = uPV*vec4(w+r*k,1.); if(s.w<=0.) break; q = s.xy/s.w*.5+.5; if(q.x<0.||q.x>1.||q.y>1.||q.y<0.) break; float zs = texture2D(tD,q).r, d = s.w-lin(zs); if(zs<.99999 && d>0. && d<k*.42+.7){ hit = 1.; break; } k *= 1.31; }
+        if(hit<.5) return c; vec4 h4 = texture2D(t,q); vec3 h = mix(texture2D(tP,q).rgb, h4.rgb, 1.-smoothstep(.05,.3,h4.a)); float fr = pow(1.-max(-v.y,0.),3.), e = smoothstep(0.,.06,min(min(q.x,1.-q.x),1.-q.y));
+        return mix(c, h*vec3(.80,.90,.93), (.42+.38*fr)*e*(1.-smoothstep(.57,.63,n*.55+n2*.45))*(1.-smoothstep(300.,420.,dist))); }
       vec3 aces(vec3 x){ x*=.86; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
       void main(){
         vec2 uv = vUv; if(uUnder>.5) uv += vec2(sin(uv.y*30.+uTime*2.),cos(uv.x*26.+uTime*1.7))*.0025;
-        vec4 c4 = texture2D(t,uv); vec3 c = mix(texture2D(tP,uv).rgb, c4.rgb, max(1.-smoothstep(.05,.3,c4.a), uSharp)); float z = iz(uv);
-        vec4 wp = iPV*vec4(uv*2.-1., z*2.-1., 1.); wp /= wp.w; float dist = distance(wp.xyz,uCam);
+        vec4 c4 = texture2D(t,uv); vec3 c = mix(texture2D(tP,uv).rgb, c4.rgb, max(1.-smoothstep(.05,.3,c4.a), uSharp)); float z = iz(uv); // water keeps alpha .8: whatever stands over it is found again by walking the mirrored ray through the depth picture
+        float wet = step(abs(c4.a-.8),.03)*(1.-uUnder);
+        vec4 wp = iPV*vec4(uv*2.-1., z*2.-1., 1.); wp /= wp.w; float dist = distance(wp.xyz,uCam); if(wet>.5 && dist<420.) c = mirror(c, wp.xyz, dist);
         // second difference of depth is zero on any plane, so only silhouettes and creases ink up
         float wob = texture2D(uNoise, wp.xz/6.+wp.y*.1).r; vec2 o = px*mix(1.55,.8,smoothstep(20.,200.,dist))*(.65+wob*.75);
         float a = iz(uv+vec2(o.x,0.)), b = iz(uv-vec2(o.x,0.)), d = iz(uv+vec2(0.,o.y)), e = iz(uv-vec2(0.,o.y)); float w0 = max(1.-z,1e-6);
         float lap = max(abs(a+b-2.*z), abs(d+e-2.*z))/w0; float mn = min(min(a,b),min(d,e));
         float line = smoothstep(.02,.10,lap)*step(z,.99999); line = max(line, step(.99999,z)*smoothstep(.99999,.9999,mn)*.8);
         float m = texture2D(uSurvey, wp.xz/${(HALF * 2).toFixed(1)}+.5).r; float rv = max(smoothstep(.3,.6,m),uColorAll);
-        { vec2 h = o*.5; float am = min(min(min(texture2D(t,uv+vec2(o.x,0.)).a, texture2D(t,uv-vec2(o.x,0.)).a), min(texture2D(t,uv+vec2(0.,o.y)).a, texture2D(t,uv-vec2(0.,o.y)).a)), min(min(texture2D(t,uv+h).a, texture2D(t,uv-h).a), c4.a)); line *= smoothstep(.93,.985,am); } // drawn figures carry their own outline
-        float fade = mix(exp(-dist*.0034), exp(-pow(dist*.0165,1.35)), rv); float amt = line*fade*mix(.95,.78,rv)*uContrast; vec3 lc = mix(uInk*.8, c*mix(vec3(.27,.21,.21), vec3(.50,.42,.42), smoothstep(8.,60.,dist)), rv);
+        { vec2 h = o*.5; float am = min(min(min(texture2D(t,uv+vec2(o.x,0.)).a, texture2D(t,uv-vec2(o.x,0.)).a), min(texture2D(t,uv+vec2(0.,o.y)).a, texture2D(t,uv-vec2(0.,o.y)).a)), min(min(texture2D(t,uv+h).a, texture2D(t,uv-h).a), c4.a)); line *= smoothstep(.76,.79,am); } // drawn figures carry their own outline
+        float fade = mix(exp(-dist*.0034), exp(-pow(dist*.0115,1.6)), rv); float amt = line*fade*mix(.95,.86,rv)*uContrast; vec3 lc = mix(uInk*.8, mix(vec3(.046,.026,.018), c*.42, .45+.3*smoothstep(20.,90.,dist)), rv);
         c = mix(c, lc, clamp(amt,0.,.95)*(1.-uIndoor*.2));
         c += texture2D(tB,uv).rgb*.85;
         c = aces(c);
-        c = pow(c, vec3(1./2.2));
+        c = pow(c, vec3(1./2.2)); c = mix(c, c*c*(3.-2.*c), .5*smoothstep(.2,.35,c4.a)*rv); // a full range of values behind the figures
         // paper grain, vignette
         vec2 pp = gl_FragCoord.xy/px.x*px.x; float fb = texture2D(uNoise, gl_FragCoord.xy/310.).g*.6 + texture2D(uNoise, gl_FragCoord.yx/140.).g*.4; c *= .982+.036*fb;
         vec2 q = (vUv-.5)*vec2(min(uAspect,1.8)*.74,1.); float v = smoothstep(.46,1.02,length(q)+(fb-.5)*.05); c = mix(c, c*vec3(.74,.70,.72), v*.55);
@@ -44,7 +53,7 @@ export class Post {
         c = mix(c, vec3(.55,.12,.08), uHurt*smoothstep(.3,.8,length(q))*.6);
         float fm = smoothstep(0.,1., uFade*1.5 - (1.-fb)*.35 - (1.-smoothstep(0.,.9,length(q)))*.15); c = mix(c, uFadeCol*(.94+.1*fb), clamp(uFade>.995?1.:fm,0.,1.));
         gl_FragColor = vec4(c,1.);
-      }`, { ...U, t: { value: null }, tP: { value: null }, uSharp: { value: 0 }, tB: { value: null }, tD: { value: null }, px: { value: new THREE.Vector2() }, iPV: { value: new THREE.Matrix4() }, uSpy: { value: 0 }, uAspect: { value: 1 }, uFade: { value: 0 }, uFadeCol: { value: new THREE.Vector3(0.93, 0.89, 0.8) }, uUnder: { value: 0 }, uHurt: { value: 0 }, uContrast: { value: 1 } });
+      }`, { ...U, t: { value: null }, tP: { value: null }, uSharp: { value: 0 }, tB: { value: null }, tD: { value: null }, px: { value: new THREE.Vector2() }, iPV: { value: new THREE.Matrix4() }, uPV: { value: new THREE.Matrix4() }, uNF: { value: new THREE.Vector2(0.1, 1000) }, uSpy: { value: 0 }, uAspect: { value: 1 }, uFade: { value: 0 }, uFadeCol: { value: new THREE.Vector3(0.93, 0.89, 0.8) }, uUnder: { value: 0 }, uHurt: { value: 0 }, uContrast: { value: 1 } });
     this.q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.comp); this.q.frustumCulled = false; this.sc.add(this.q);
   }
   resize(w: number, h: number) { this.rt.setSize(w, h); this.pt.setSize(w >> 1, h >> 1); this.b1.setSize(w >> 2, h >> 2); this.b2.setSize(w >> 2, h >> 2); }
@@ -55,6 +64,6 @@ export class Post {
     this.bright.uniforms.t.value = this.rt.texture; this.pass(this.bright, this.b1);
     for (const s of [1, 2.2]) { this.blur.uniforms.t.value = this.b1.texture; this.blur.uniforms.d.value.set(s / this.b1.width, 0); this.pass(this.blur, this.b2); this.blur.uniforms.t.value = this.b2.texture; this.blur.uniforms.d.value.set(0, s / this.b1.height); this.pass(this.blur, this.b1); }
     const u = this.comp.uniforms; u.t.value = this.rt.texture; u.tP.value = this.pt.texture; u.tB.value = this.b1.texture; u.tD.value = this.rt.depthTexture; u.px.value.set(1 / this.rt.width, 1 / this.rt.height); u.uAspect.value = this.rt.width / this.rt.height;
-    u.iPV.value.multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse); this.pass(this.comp, null);
+    u.iPV.value.multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse); u.uPV.value.copy(u.iPV.value).invert(); u.uNF.value.set(cam.near, cam.far); this.pass(this.comp, null);
   }
 }

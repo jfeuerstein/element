@@ -4,8 +4,8 @@ import { U } from './ink';
 
 /** Every district is painted from its own box of colours: what the lights lean to, what the darks lean to, and what the distance washes out to. */
 const KEYS: Record<string, [number[], number[], number, number]> = {
-  harbour: [[1.09, 1.0, 0.87], [1.0, 0.92, 1.05], 0xe9d2a4, 0.4],
-  flats: [[0.94, 1.03, 1.03], [0.82, 1.0, 1.12], 0xb9e0da, 0.45],
+  harbour: [[1.07, 1.0, 0.9], [0.98, 0.93, 1.06], 0xdcd9bd, 0.34],
+  flats: [[0.94, 1.03, 1.03], [0.82, 1.0, 1.12], 0xb4dbe0, 0.4],
   magpie: [[1.1, 0.97, 0.9], [1.05, 0.88, 1.05], 0xebc4ae, 0.4],
   terns: [[1.03, 1.05, 0.84], [0.86, 1.0, 1.0], 0xdadfa4, 0.42],
   tollgate: [[1.03, 0.98, 0.95], [0.92, 0.92, 1.14], 0xcabdb6, 0.5],

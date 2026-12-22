@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { RNG, TAU, fbm, smooth } from '../core/math';
+import { RNG, TAU, clamp, fbm, smooth } from '../core/math';
 import { Geo } from '../models/geo';
 import { HALF, LAKES, SITES, HARP, FOLD } from '../world/layout';
 import type { Physics } from '../world/physics';
@@ -68,9 +68,14 @@ export class Flora {
       if (ny < 0.72) { if (r < 0.08 && ny > 0.5 && h > 24) put('pine', x, z, R.range(0.6, 0.95), 0.4); continue; }
       const inFold = Math.hypot(x - FOLD.x, z - FOLD.z) < 62;
       if (inFold) { if (r < 0.1 && !blocked(x, z)) put('blossom', x, z, R.range(0.9, 1.3)); else if (r > 0.95) put('bush', x, z, 1); continue; }
-      if (r < 0.06 + wood * 0.66) { if (blocked(x, z)) continue; const k = R.next(), lake = Math.hypot(x - LAKES[0].x, z - LAKES[0].z) < 170; const ty = lake ? (k < 0.55 ? 'broad' : k < 0.86 ? 'bamboo' : 'blossom') : h > 26 ? (k < 0.74 ? 'pine' : 'broad') : z > 170 ? (k < 0.4 ? 'palm' : k < 0.8 ? 'broad' : 'bamboo') : k < 0.4 ? 'broad' : k < 0.7 ? 'bamboo' : k < 0.9 ? 'pine' : 'blossom'; put(ty, x, z, R.range(0.8, 1.35) * (lake ? 1.25 : 1), 0.15); }
-      else if (r > 0.955) put('rock', x, z, R.range(0.5, 1.7)); else if (r > 0.87) put('bush', x, z, R.range(0.7, 1.4)); else if (sand > 0.5 && r > 0.8) put('reed', x, z, R.range(0.8, 1.2));
+      const clump = fbm(x * 0.024 + 9, z * 0.024 - 4, 2);
+      if (r < (clump > 0.14 ? 0.3 : clump > 0.05 ? 0.07 : 0.01) + wood * (clump > -0.12 ? 0.72 : 0.36)) { if (blocked(x, z)) continue; const k = R.next(), lake = Math.hypot(x - LAKES[0].x, z - LAKES[0].z) < 170; const ty = lake ? (k < 0.55 ? 'broad' : k < 0.86 ? 'bamboo' : 'blossom') : h > 26 ? (k < 0.74 ? 'pine' : 'broad') : z > 170 ? (k < 0.4 ? 'palm' : k < 0.8 ? 'broad' : 'bamboo') : k < 0.4 ? 'broad' : k < 0.7 ? 'bamboo' : k < 0.9 ? 'pine' : 'blossom'; put(ty, x, z, (0.62 + 0.95 * R.next() ** 1.4) * (lake ? 1.25 : 1), 0.15); }
+      else if (r > 0.955) put('rock', x, z, R.range(0.5, 1.7)); else if (r > (clump > 0.05 ? 0.76 : 0.9)) put('bush', x, z, R.range(0.7, 1.4)); else if (sand > 0.5 && r > 0.8) put('reed', x, z, R.range(0.8, 1.2));
     }
+    // every crown leaves a patch of shade, kept as a picture for the country beyond the reach of real shadows
+    { const N = 1024, W = HALF * 2, d = new Uint8Array(N * N), P = new THREE.Vector3(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), wide: Record<string, number> = { mangrove: 2.9, pine: 2.6, broad: 3.5, blossom: 2.7, bamboo: 1.7, palm: 2.3, bush: 1.2, rock: 1.1 };
+      for (const [type, M] of Object.entries(lists)) { const w = wide[type]; if (!w) continue; for (const a of M.values()) for (const k of a) { k.decompose(P, Q, V); const r = (w * V.x) / W * N, cx = (P.x / W + 0.5) * N, cy = (P.z / W + 0.5) * N; for (let j = Math.floor(cy - r - 1); j <= cy + r + 1; j++) for (let i = Math.floor(cx - r - 1); i <= cx + r + 1; i++) { if (i < 0 || j < 0 || i >= N || j >= N) continue; const v = clamp((r - Math.hypot(i + 0.5 - cx, j + 0.5 - cy)) * 0.9 + 0.5) * 255, o = j * N + i; if (v > d[o]) d[o] = v; } } }
+      const tx = new THREE.DataTexture(d, N, N, THREE.RedFormat); tx.magFilter = THREE.LinearFilter; tx.minFilter = THREE.LinearMipmapLinearFilter; tx.generateMipmaps = true; tx.needsUpdate = true; U.uShadeMap.value = tx; }
     const mat = floraMat(), shade = floraDepth();
     for (const [type, M] of Object.entries(lists)) { const hi = MODELS[type].hi(), lo = MODELS[type].lo(); for (const [k, a] of M) { const im = new THREE.InstancedMesh(lo, mat, a.length); a.forEach((mm, i) => im.setMatrixAt(i, mm)); im.geometry = hi; im.computeBoundingSphere(); im.boundingSphere!.radius += 4; im.geometry = lo; im.receiveShadow = true; im.customDepthMaterial = shade; const [cx, cz] = k.split(',').map(Number); this.cells.push({ x: (cx + 0.5) * CS, z: (cz + 0.5) * CS, mesh: im, hi, lo, near: type === 'reed' || type === 'bush' || type === 'rock' ? 300 : 1e9 }); this.group.add(im); } }
     const add = (g: THREE.BufferGeometry, x: number, z: number, r: number, h: number) => { const me = new THREE.Mesh(g, mat); me.position.set(x, t.height(x, z), z); me.castShadow = me.receiveShadow = true; me.customDepthMaterial = shade; this.group.add(me); ph.add({ x, z, y0: me.position.y - 2, y1: me.position.y + h, hw: r, hd: r, s: 0, c: 1, r, climb: true, tag: 'giant' }); };
@@ -105,11 +110,11 @@ function floraMat() {
       if( vLeaf > .5 ){ gLeaf = .55; vec3 ln = normalize( vLn ); float wv = texture2D( uPaint, vWP.xz*.11 + vWP.y*.07 ).a;
         // three gouaches: shade, body, sun. The leaf drawing decides where one stops and the next begins
         float lm = dot( ln, uSunDir )*.5 + .5, tn = lm*.86 + ( lt.r-.5 )*.52 + ( wv-.5 )*.20 + ln.y*.16 - .07; vec3 bc = diffuseColor.rgb; float vr = mix( fract( sin( dot( vTree.xz, vec2( 12.9898, 78.233 ) ) )*43758.5453 ), .5, smoothstep( 70., 260., distance( uCam, vWP ) )*.75 );
-        bc = mix( vec3( dot( bc, vec3( .3, .5, .2 ) ) ), bc, .86 )*mix( vec3( .90, .96, 1.04 ), vec3( 1.18, .99, .80 ), vr ); vec3 sh = bc*vec3( .40, .47, .58 ), md = bc*vec3( .80, .84, .84 ), hi = bc*vec3( 1.34, 1.27, 1.02 ) + vec3( .018, .014, 0. );
-        diffuseColor.rgb = mix( mix( sh, md, smoothstep( .27, .37, tn ) ), hi, smoothstep( .60, .70, tn ) ); }`,
+        bc = mix( vec3( dot( bc, vec3( .3, .5, .2 ) ) ), bc, .86 )*mix( vec3( .90, .96, 1.04 ), vec3( 1.18, .99, .80 ), vr ); vec3 sh = bc*vec3( .27, .36, .46 ), md = bc*vec3( .62, .70, .70 ), hi = bc*vec3( 1.22, 1.17, .95 ) + vec3( .018, .014, 0. );
+        diffuseColor.rgb = mix( mix( sh, md, smoothstep( .36, .44, tn ) ), hi, smoothstep( .70, .78, tn ) ); }`,
     normalFrag: 'if( vLeaf > .5 ) normal = normalize( ( viewMatrix*vec4( normalize( uSunDir + vec3( 0., .35, 0. ) ), 0. ) ).xyz );',
   });
-  const ob = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { ob.call(m, s, r); s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n${CARD_OUT}`); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\nif( vLeaf > .5 ) gl_FragColor.a = .35;'); };
+  const ob = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { ob.call(m, s, r); s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n${CARD_OUT}`); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\nif( vLeaf > .5 || diffuseColor.g > diffuseColor.r*.95 ) gl_FragColor.a = .35;'); };
   return m;
 }
 function floraDepth() {
