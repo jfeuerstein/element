@@ -27,12 +27,12 @@ const ROWS: number[][] = [
   [0.0205, 0.0368, 0.0790, 0.0175, 0.034, 2.06, 2.5],
   [0.0275, 0.0449, 0.0778, 0.0045, 0.020, 2.15, 2.7],
   [0.0345, 0.0499, 0.0776, -0.0080, 0.010, 2.2, 2.7],
-  [0.0420, 0.0536, 0.0783, -0.0205, 0.004, 2.26, 2.5],
-  [0.0520, 0.0583, 0.0791, -0.0440, 0.001, 2.32, 2.3],
+  [0.0420, 0.0536, 0.0783, -0.0205, 0.004, 2.06, 2.5],
+  [0.0520, 0.0583, 0.0791, -0.0440, 0.001, 2.16, 2.3],
   [0.0630, 0.0626, 0.0796, -0.0660, -0.003, 2.42, 2.2],
-  [0.0750, 0.0661, 0.0795, -0.0820, -0.006, 2.55, 2.1],
-  [0.0870, 0.0688, 0.0790, -0.0900, -0.009, 2.68, 2.1],
-  [0.0990, 0.0705, 0.0790, -0.0970, -0.012, 2.62, 2.1],
+  [0.0750, 0.0661, 0.0795, -0.0820, -0.006, 2.42, 2.1],
+  [0.0870, 0.0688, 0.0790, -0.0900, -0.009, 2.4, 2.1],
+  [0.0990, 0.0705, 0.0790, -0.0970, -0.012, 2.38, 2.1],
   [0.1110, 0.0720, 0.0800, -0.1010, -0.015, 2.42, 2.1],
   [0.1250, 0.0732, 0.0788, -0.1030, -0.018, 2.24, 2.1],
   [0.1410, 0.0732, 0.0735, -0.1020, -0.020, 2.2, 2.1],
@@ -63,12 +63,12 @@ function relief(F: FaceP, x: number, y: number) {
   // nose: a wedge that leaves the brow, reaches its tip, and turns back under quickly
   const top = F.ey + 0.008, tip = F.ny + 0.0052 + q.nt + kid * 0.001 + f * 0.0006 - old * 0.001, base = F.ny - 0.0044, H = 0.0202 + q.nl - f * 0.0016 - kid * 0.0068 + old * 0.0012; if (y < top && y > base - 0.004) { const u = clamp((top - y) / (top - tip)), side = (v: number) => (v > tip ? lerp(0.0008, H, clamp((top - v) / (top - tip)) ** (1.25 + f * 0.2 + kid * 0.45)) : H * Math.sqrt(clamp((v - base) / (tip - base)))), h = (side(y - 0.004) + 2 * side(y - 0.002) + 2 * side(y) + 2 * side(y + 0.002) + side(y + 0.004)) / 8; /* a soft tip, not a spike */ const wd = lerp(0.0062, 0.0088 + q.nw - f * 0.0009 - kid * 0.0004, u); d += h * Math.exp(-((ax / wd) ** 2.5) * 0.95); }
   d += (0.0042 + q.nw * 0.5) * G(ax, 0.0082 + q.nw, 0.0036) * G(y, F.ny + 0.0022, 0.0042) * (1 - kid * 0.45); // wings
-  d -= (0.0032 - kid * 0.0008) * G(ax, F.ex - 0.004, 0.0185) * G(y, F.ey - 0.0005, 0.0115); // sockets
+  d -= (0.0062 - kid * 0.0022) * G(ax, F.ex - 0.002, 0.017) * G(y, F.ey - 0.0005, 0.0115); // sockets
   // the outline of a turned face: in at the eye, out at the cheekbone, in beside the mouth
   d += (1 - kid * 0.45) * (-0.0045 * G(ax, 0.053, 0.0145) * G(y, F.ey + 0.0015, 0.0105) + 0.0014 * G(ax, 0.05, 0.018) * G(y, F.ey + 0.022, 0.009) - 0.0024 * G(ax, 0.041, 0.0135) * G(y, F.low(0.0345), 0.0125)) + (0.0044 - old * 0.0008) * G(ax, 0.05, 0.017) * G(y, F.ey - 0.0225 - kid * 0.004, 0.0115);
   d += (0.0014 * (1 - f * 0.65) * (1 - kid)) * G(ax, 0.026, 0.02) * G(y, F.ey + 0.0165, 0.006); // brow
-  d -= 0.0026 * G(ax, 0, 0.02) * G(y, F.ey + 0.004, 0.0085); // the dip at the top of the nose
-  d += (0.0064 + f * 0.0008) * G(ax, 0, 0.0165) * G(y, F.my + 0.0044, 0.005) + 0.0066 * G(ax, 0, 0.0135) * G(y, F.my - 0.006, 0.0048) - 0.0018 * G(ax, 0, 0.016) * G(y, F.my, 0.0016) - 0.0034 * G(ax, 0, 0.017) * G(y, F.my - 0.0148, 0.005); // lips, and the dip between them and the chin
+  d -= 0.0022 * G(ax, 0, 0.012) * G(y, F.ey + 0.004, 0.0085); // the dip at the top of the nose
+  d += (0.0034 + f * 0.0006) * G(ax, 0, 0.0165) * G(y, F.my + 0.0042, 0.0046) + 0.0032 * G(ax, 0, 0.0135) * G(y, F.my - 0.0056, 0.0046) - 0.0012 * G(ax, 0, 0.016) * G(y, F.my, 0.0016) - 0.0032 * G(ax, 0, 0.017) * G(y, F.my - 0.0148, 0.005); // lips, and the dip between them and the chin
   d -= (0.0005 + 0.0013 * q.hol * (1 - kid) + old * 0.0018) * G(ax, 0.041, 0.013) * G(y, F.low(0.048), 0.014); // hollow under the cheekbone
   return d;
 }
@@ -94,7 +94,7 @@ export function sculptHead(h: HeadP, jh: number, jc: number, brow?: (x: number, 
 const neckW = (F: FaceP) => 0.0368 - F.f * 0.0066 - F.kid * 0.0088 + F.st * 0.016;
 /** Two drawn ears: a tilted shell, wide at the top and narrow at the lobe, with the fold and the hollow painted in. */
 function ears(F: FaceP, jh: number): Mesh {
-  const M: Mesh = { p: [], n: [], c: [], w: [], j: [], i: [], s: [] }, eh = (F.ey - F.ny) * 0.64 + 0.0062, em = (F.ey + F.ny) / 2 + 0.0035, ew = skinAt(F, em).w, U = 40, RR = 15, tl = 0.2, ct = Math.cos(tl), sn = Math.sin(tl), zc = -0.0175;
+  const M: Mesh = { p: [], n: [], c: [], w: [], j: [], i: [], s: [] }, eh = (F.ey - F.ny) * 0.64 + 0.0062, em = (F.ey + F.ny) / 2 + 0.003, zc = -0.0355, eq = skinAt(F, em), ew = eq.w * Math.sqrt(Math.max(0, 1 - ((eq.zc - zc) / (eq.zc - eq.zb)) ** 2)) + 0.0004, U = 40, RR = 15, tl = 0.2, ct = Math.cos(tl), sn = Math.sin(tl);
   for (const s of [-1, 1]) { const b0 = M.p.length / 3; for (let i = 0; i <= RR + 1; i++) for (let k = 0; k <= U; k++) { const th = (k / U) * Math.PI * 2, up = Math.cos(th), bk = Math.sin(th), r = i > RR ? 1 : i / RR, back = i > RR, hv = clamp((up + 1) / 1.55), sz = lerp(0.0112, 0.0172, hv * hv * (3 - 2 * hv)) * (bk < 0 ? 0.8 : 1), q = back ? 0.62 : r, y = up * eh * q, z = bk * sz * q;
       const x = back ? ew - 0.006 : ew + 0.0022 + Math.max(-0.0012, (z / 0.017) * 0.0082) + 0.0016 * Math.exp(-(((r - 0.88) / 0.11) ** 2)) - 0.0022 * Math.exp(-((r / 0.5) ** 2)); M.p.push(s * x, em + y * ct + z * sn * 0.4, zc - z * ct - y * sn);
       const nr = back ? 1 : 0.42 * r, l = Math.hypot(1, nr) || 1, ox = back ? 0.35 : 1; M.n.push((s * ox) / l, (up * nr) / l, (-bk * nr) / l); M.c.push(0xffffff); M.j.push(jh, 0, 0, 0); M.w.push(1, 0, 0, 0);

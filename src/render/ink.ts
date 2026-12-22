@@ -87,6 +87,11 @@ const CEL = 'float gLit = 0.;\n' + (THREE.ShaderChunk as any).lights_lambert_par
   if( vFace.z > .98 ){ // a face is lit as one shape, the way it would be painted: no shadow edge ever crosses the eyes, nose or mouth
     float on = smoothstep( -.86, -.74, dot( normalize( vFwd ), directLight.direction ) );
     dotNL = mix( dotNL, on, step( length( vec2( vFace.x/.056, ( vFace.y-.074 )/.082 ) ), 1. ) );
+    // with the light to one side, the far cheek falls into one flat shape of shade, cut in under the cheekbone, and the nose throws a small wedge
+    float ls = dot( normalize( vSide ), directLight.direction ), xs = -sign( ls )*vFace.x, u = ( vFace.y-uFeat.y )/( uFeat.x-uFeat.y );
+    float e = u < 0. ? mix( .0350, .0235, clamp( -u*.62, 0., 1. ) ) : mix( mix( .0350, .0530, smoothstep( .16, .72, u ) ), .0455, smoothstep( 1.25, 2., u ) ); e -= .0065*exp( -pow( ( u-.10 )/.15, 2. ) );
+    float nt = ( vFace.y-uFeat.y+.0022 )/.0195, nw = min( .0112*( 1.-nt ), .013*smoothstep( -.02, .2, nt )+.002 ), sf = max( fwidth( xs ), .0003 );
+    dotNL *= 1.-smoothstep( .16, .34, abs( ls ) )*max( smoothstep( -sf, sf, xs-e ), step( 0., nt )*step( nt, 1. )*smoothstep( -sf, sf, nw-xs )*smoothstep( -sf, sf, xs-.0008 ) );
   }
   float pm = vFace.w-2.*step( 1.5, vFace.w ), pw = clamp( fwidth( vFace.w ), .004, .06 ); dotNL *= .92*(1.-smoothstep( .5-pw, .5+pw, pm ))*(1.-gCr); gLit = max( gLit, dotNL/.92*smoothstep( .02, .2, max( directLight.color.r, directLight.color.g ) ) );`);
 
