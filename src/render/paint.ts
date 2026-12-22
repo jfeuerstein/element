@@ -28,7 +28,7 @@ export function rockTexture(n = 512) {
   const d = new Uint8Array(n * n * 4);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     const u = x / n + 0.022 * noise2((x / n) * 9, (y / n) * 9, 9) + 0.008 * noise2((x / n) * 30, (y / n) * 30, 30), v = y / n + 0.022 * noise2((x / n) * 8 + 50, (y / n) * 8, 8); let a = 9, b = 9, bi = 0; const ci = Math.floor(u * gx), cj = Math.floor(v * gy);
-    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const k = (((cj + j) % gy) + gy) % gy * gx + (((ci + i) % gx) + gx) % gx, p = P[k]; let dx = Math.abs(u - p[0]), dy = Math.abs(v - p[1]); dx = Math.min(dx % 1, 1 - (dx % 1)); dy = Math.min(dy % 1, 1 - (dy % 1)); const q = Math.max(dx * gx * 0.95 + dy * gy * 0.22, dy * gy * 0.8 + dx * gx * 0.2); if (q < a) { b = a; a = q; bi = k; } else if (q < b) b = q; }
+    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const k = (((cj + j) % gy) + gy) % gy * gx + (((ci + i) % gx) + gx) % gx, p = P[k]; const wr = (a: number) => a - Math.round(a), dx = wr(u - p[0]) * gx, dy = wr(v - p[1]) * gy, lean = 0.34 + p[2] * 0.3, X = Math.abs(dx + dy * lean), Y = Math.abs(dy - dx * 0.16); /* leaning shards, not bricks */ const q = 0.55 * Math.hypot(X * 1.05, Y * 0.62) + 0.45 * Math.max(X * 0.95 + Y * 0.2, Y * 0.62 + X * 0.3); if (q < a) { b = a; a = q; bi = k; } else if (q < b) b = q; }
     const p = P[bi], o = (y * n + x) * 4, wd = Math.max(0.0001, 0.085 * clamp(0.42 + 0.95 * noise2((x / n) * 6 + 9, (y / n) * 4, 6))); d[o] = (p[2] * 0.5 + 0.5) * 255; d[o + 1] = (p[3] * 0.5 + 0.5) * 255; d[o + 2] = clamp((1 - (b - a) / wd) * clamp(wd / 0.02)) * 255; d[o + 3] = p[4] * 255;
   }
   return tex(d, n, n);
