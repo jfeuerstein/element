@@ -6,10 +6,10 @@ export interface HeadP { fem: number; age: string; stout: number; face: number }
 /** Five builds. fw temples, ck cheekbones, jw jaw corners, jy jaw corner height, ch chin width, len lower face length, nl nose reach, nw nose width, hol cheek hollow, ew eh et = eye width, height, tilt, fs forehead slope, cd chin depth, nt nose tip height. */
 const BUILD = [
   { fw: 0, ck: 0, jw: 0, jy: 0, ch: 0, len: 1, nl: 0, nw: 0, hol: 0, ew: 1, eh: 1, et: 0, fs: 0, cd: 0, nt: 0 },
-  { fw: 0.001, ck: 0.0035, jw: 0.003, jy: 0.003, ch: 0.003, len: 0.93, nl: -0.0035, nw: 0.0006, hol: -0.6, ew: 1, eh: 1.12, et: -0.0006, fs: 0.002, cd: -0.003, nt: 0.0022 },
-  { fw: -0.002, ck: -0.0025, jw: 0.005, jy: -0.004, ch: 0.0045, len: 1.09, nl: 0.0035, nw: 0.0004, hol: 0.9, ew: 1.02, eh: 0.84, et: 0.0002, fs: -0.0055, cd: 0.003, nt: -0.0018 },
-  { fw: 0, ck: 0.0015, jw: -0.0065, jy: 0.003, ch: -0.004, len: 1.02, nl: 0.0005, nw: -0.0006, hol: 0.35, ew: 1.07, eh: 1, et: 0.003, fs: 0.0005, cd: -0.0012, nt: 0.0012 },
-  { fw: 0.003, ck: 0.004, jw: 0.0088, jy: -0.001, ch: 0.0046, len: 1, nl: 0.001, nw: 0.0026, hol: 0.1, ew: 0.95, eh: 0.86, et: -0.001, fs: -0.002, cd: 0.0042, nt: -0.0006 },
+  { fw: 0.001, ck: 0.0052, jw: 0.0045, jy: 0.0035, ch: 0.0036, len: 0.9, nl: -0.004, nw: 0.0008, hol: -0.7, ew: 1.02, eh: 1.18, et: -0.0006, fs: 0.002, cd: -0.003, nt: 0.0022 },
+  { fw: -0.002, ck: -0.0025, jw: 0.0052, jy: -0.005, ch: 0.0052, len: 1.12, nl: 0.0045, nw: 0.0004, hol: 1, ew: 1.0, eh: 0.78, et: 0.0002, fs: -0.0055, cd: 0.003, nt: -0.0018 },
+  { fw: 0, ck: 0.0015, jw: -0.0085, jy: 0.0035, ch: -0.0052, len: 1.03, nl: 0.0005, nw: -0.0006, hol: 0.35, ew: 1.1, eh: 1.04, et: 0.0036, fs: 0.0005, cd: -0.0012, nt: 0.0012 },
+  { fw: 0.003, ck: 0.004, jw: 0.0112, jy: -0.0012, ch: 0.0064, len: 1, nl: 0.001, nw: 0.0026, hol: 0.1, ew: 0.92, eh: 0.8, et: -0.001, fs: -0.002, cd: 0.0042, nt: -0.0006 },
 ];
 export type FaceP = ReturnType<typeof faceOf>;
 /** Everything the sculpt and the painter must agree on. */
