@@ -61,7 +61,8 @@ export class Geo {
     } return this;
   }
   tube(pts: V3[], r0: number, r1: number, seg: number, col: number, dark = 1) {
-    const rings = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize(), u = Math.abs(d.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0), s = new THREE.Vector3().crossVectors(d, u).normalize(), t = new THREE.Vector3().crossVectors(s, d), r = lerp(r0, r1, i / (pts.length - 1)); return Array.from({ length: seg }, (_, k) => { const an = (k / seg) * TAU, n = s.clone().multiplyScalar(Math.cos(an)).addScaledVector(t, Math.sin(an)); return { p: [p[0] + n.x * r, p[1] + n.y * r, p[2] + n.z * r] as V3, n: [n.x, n.y, n.z] as V3 }; }); });
+    let ps: THREE.Vector3 | null = null; /* the ring's frame is carried along the path: chosen afresh at each point it would flip where the path turns steep, and pinch the tube */
+    const rings = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize(), u = Math.abs(d.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0), s: THREE.Vector3 = ps ? (ps as THREE.Vector3).clone().addScaledVector(d, -d.dot(ps)).normalize() : new THREE.Vector3().crossVectors(d, u).normalize(), t = new THREE.Vector3().crossVectors(s, d), r = lerp(r0, r1, i / (pts.length - 1)); ps = s; return Array.from({ length: seg }, (_, k) => { const an = (k / seg) * TAU, n = s.clone().multiplyScalar(Math.cos(an)).addScaledVector(t, Math.sin(an)); return { p: [p[0] + n.x * r, p[1] + n.y * r, p[2] + n.z * r] as V3, n: [n.x, n.y, n.z] as V3 }; }); });
     for (let i = 0; i < rings.length - 1; i++) for (let k = 0; k < seg; k++) { const a = rings[i][k], b = rings[i][(k + 1) % seg], c = rings[i + 1][(k + 1) % seg], d = rings[i + 1][k], q = lerp(dark, 1, i / rings.length); this.quad(a.p, d.p, c.p, b.p, col, [a.n, d.n, c.n, b.n], [q, q, q, q]); }
     return this;
   }
@@ -113,4 +114,4 @@ export class Geo {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.computeBoundingSphere(); return g;
   }
 }
-const ICO: V3[][] = [0, 1, 2].map(d => { const a = new THREE.IcosahedronGeometry(1, d).attributes.position, o: V3[] = []; for (let i = 0; i < a.count; i++) o.push([+a.getX(i).toFixed(4), +a.getY(i).toFixed(4), +a.getZ(i).toFixed(4)]); return o; });
+const ICO: V3[][] = [0, 1, 2, 4].map(d => { const a = new THREE.IcosahedronGeometry(1, d).attributes.position, o: V3[] = []; for (let i = 0; i < a.count; i++) o.push([+a.getX(i).toFixed(4), +a.getY(i).toFixed(4), +a.getZ(i).toFixed(4)]); return o; });
