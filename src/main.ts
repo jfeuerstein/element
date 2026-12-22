@@ -19,6 +19,6 @@ async function boot() {
   let last = performance.now(); const loop = (t: number) => { const dt = Math.max(0.0005, (t - last) / 1000); last = t; if (!(window as any).__hold) g.frame(dt); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
   (window as any).__step = (n: number, dt = 1 / 30, draw = true) => { const r = w.render; if (!draw) w.render = () => {}; for (let i = 0; i < n; i++) g.frame(dt); w.render = r; };
   tuningPanel(o => { if (o) g.inp.unlock(); else if (g.state === 'play') g.inp.lock(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { g.save(); g.au.suspend(true); if (g.state === 'play') g.pause(); } else g.au.suspend(false); }); addEventListener('pagehide', () => g.save()); w.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); g.save(); location.reload(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { g.save(); g.au.suspend(true); if (g.state === 'play') g.pause(); } else g.au.suspend(false); }); addEventListener('pagehide', () => g.save()); addEventListener('blur', () => setTimeout(() => { if (!document.hasFocus() && g.state === 'play' && !g.inp.padUsed && !(window as any).__hold) g.pause(); }, 60)); w.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); g.save(); location.reload(); });
 }
 boot();

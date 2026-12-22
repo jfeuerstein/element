@@ -8,6 +8,7 @@ An original 3D open-world exploration game. TypeScript, three.js, Vite. Everythi
 - `npm test` runs the unit tests (no browser)
 - `node tools/reach.mjs 0/1` checks that every person, clue and pin can be walked to
 - `node tools/bot.mjs <seed> <ally>` plays the whole story with key presses
+- `node tools/abuse.mjs 0/1` plays out of order, half way and twice, to catch dead ends the bot never meets
 - `npm run shots` renders the review sheet into `shots/`
 
 ## Conventions

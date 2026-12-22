@@ -48,7 +48,7 @@ kbd{font:700 calc(13px*var(--fs))/1 Ale;display:inline-block;min-width:1.75em;te
 .opts button{background:var(--paper);padding:10px 20px 11px 16px;font-size:calc(19px*var(--fs));box-shadow:0 3px 12px #1a141844;border-radius:3px;border-left:5px solid transparent;transition:transform .12s,border-color .12s}.opts button.sel{border-left-color:var(--red);transform:translateX(-10px);background:#fbf4e2}
 .opts i{font:700 calc(14px*var(--fs)) Ale;color:var(--soft);margin-right:.8em}
 /* screens */
-.screen{inset:0;display:none;pointer-events:auto}.screen.show{display:flex}
+.screen{inset:0;display:none;pointer-events:auto;overflow:auto}.screen.show{display:flex}
 .sheet{background:var(--paper) radial-gradient(circle at 20% 10%,#fffaf0aa,transparent 60%);width:100%;height:100%;padding:34px 48px;overflow:auto}
 .title{align-items:flex-end;padding:0 0 8vh 7vw}.title h1{font-size:clamp(54px,8.4vw,124px);line-height:.98;color:#fffaf0;text-shadow:0 3px 6px #1a141877,0 0 40px #1a141866;max-width:9em}
 .title .sub{color:#fffaf0;font:600 clamp(18px,1.7vw,26px) Klee;margin:.7em 0 1.5em;text-shadow:0 1px 4px #1a1418}
