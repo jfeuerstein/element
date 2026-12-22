@@ -1,0 +1,51 @@
+import * as THREE from 'three';
+import { HALF, LAKES } from '../world/layout';
+import type { Terrain } from '../world/terrain';
+import { INK_PARS, U } from './ink';
+
+const frag = `varying vec3 vWP; varying float vFlow; uniform sampler2D uHeight; uniform vec3 uSkyTop,uSkyMid,uSkyLow; ${INK_PARS}
+void main(){
+  vec2 p = vWP.xz; float g = texture2D(uHeight, p/${(HALF * 2).toFixed(1)}+.5).r; if(max(abs(p.x),abs(p.y))>${HALF}.) g=-12.;
+  float dep = vWP.y - g; if(dep < -.02) discard;
+  float t = uTime; vec2 fl = vec2(0.,1.)*vFlow;
+  float n1 = texture2D(uNoise, p/31. + vec2(t*.011, t*.007) - fl*t*.05).r, n2 = texture2D(uNoise, p/9.3 - vec2(t*.021,-t*.013) - fl*t*.12).r, n3 = texture2D(uNoise, p/3.1 + vec2(-t*.03,t*.024)).r;
+  vec3 V = normalize(uCam - vWP); vec3 N = normalize(vec3((n1-.5)*.34+(n2-.5)*.26, 1., (n2-.5)*.3-(n3-.5)*.16));
+  float fr = pow(1.-max(dot(V,N),0.), 4.);
+  vec3 day = mix(vec3(.23,.62,.55), vec3(.045,.27,.36), smoothstep(.15,3.2,dep)); day = mix(day, vec3(.015,.10,.2), smoothstep(3.,11.,dep));
+  float lum = dot(uSunCol,vec3(.33))*(1.-uNight*.82); day *= mix(vec3(1.), uSunCol, .35)*(.35+.75*lum);
+  vec3 R = reflect(-V,N); vec3 sky = mix(uSkyLow,uSkyMid,smoothstep(0.,.25,R.y)); sky = mix(sky,uSkyTop,smoothstep(.2,.8,R.y));
+  vec3 col = mix(day, sky, clamp(.1+fr*.9,0.,.85));
+  float sp = pow(max(dot(R,uSunDir),0.), 90.); col += uSunCol*smoothstep(.25,.5,sp)*(.9-.35*uNight);
+  // brushed wave strokes
+  float dist = distance(uCam,vWP); float w = abs(fract(p.y*.16 + p.x*.02 + n1*1.7 - t*.05) - .5); float stroke = smoothstep(.035,.0,w)*smoothstep(.52,.62,n2)*smoothstep(260.,40.,dist)*(1.-step(.5,abs(vFlow)));
+  col = mix(col, col*1.35+.06, stroke*.8);
+  // foam breathes in and out along the shore
+  float sh = dep + (n2-.5)*.35; float lap = sin(t*.7 + n1*9. - dep*5.5)*.5+.5; float foam = smoothstep(.2,.0,sh) + smoothstep(.72,.86,lap)*smoothstep(.95,.2,sh)*.65; foam = clamp(foam*smoothstep(.3,.55,n3+.12),0.,1.);
+  col = mix(col, vec3(.96,.97,.9)*(.42+.58*lum), foam*.85);
+  // ink reading
+  float rv = revealAt(p); float f = 1.-exp(-pow(dist*uFog*1.35,1.35));
+  float iw = smoothstep(.05,.0,abs(fract(p.y*.11+p.x*.013+n1*1.5-t*.03)-.5))*smoothstep(.48,.6,n2);
+  float bnd = smoothstep(.09,.0,abs(fract(dep*.55-t*.08+n1*.4)-.5))*smoothstep(3.4,.6,dep);
+  vec3 ink = mix(uPaper*.95, uInk, .10+.12*smoothstep(0.,7.,dep)+iw*.42*(1.-f)+bnd*.34*(1.-f)); ink = mix(ink, uPaper*(1.-uNight*.45), clamp(f*1.1,0.,.92)); ink *= 1.-uNight*.3;
+  col = mix(col, uFogCol, clamp(f*.95,0.,.9));
+  float edge = rv*(1.-rv)*4.; vec3 o = mix(ink, col*(1.-edge*.35), rv);
+  float rim = smoothstep(${(HALF - 74).toFixed(1)}, ${(HALF - 6).toFixed(1)}, max(abs(p.x),abs(p.y))+(n1-.5)*46.); o = mix(o, uPaper*(1.-uNight*.5), rim);
+  o = mix(o, vec3(dot(o,vec3(.35,.5,.15)))*vec3(1.16,.98,.74), uSepia);
+  float al = mix(.5+.5*smoothstep(0.,.5,dep), 1., max(smoothstep(.3,2.2,dep), rim)); al = max(al, foam); gl_FragColor = vec4(o, al);
+}`;
+const vert = `varying vec3 vWP; varying float vFlow; attribute float flow; uniform float uTime; void main(){ vec4 w = modelMatrix*vec4(position,1.); vFlow = flow; if(flow<.5) w.y += .05*sin(w.x*.21+uTime*.9)+.05*sin(w.z*.17-uTime*.7); vWP = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`;
+
+export class Water {
+  sea: THREE.Mesh; group = new THREE.Group(); mat: THREE.ShaderMaterial;
+  constructor(t: Terrain) {
+    this.mat = new THREE.ShaderMaterial({ transparent: true, uniforms: { ...U, uForce: { value: 0 } } as any, vertexShader: vert, fragmentShader: frag });
+    const mk = (g: THREE.BufferGeometry, flow: number) => { g.setAttribute('flow', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(flow), 1)); const m = new THREE.Mesh(g, this.mat); m.renderOrder = 2; return m; };
+    const g = new THREE.PlaneGeometry(HALF * 3, HALF * 3, 90, 90); g.rotateX(-Math.PI / 2); this.sea = mk(g, 0); this.sea.frustumCulled = false; this.group.add(this.sea);
+    for (const L of LAKES) { const d = new THREE.CircleGeometry(L.r + 18, 48); d.rotateX(-Math.PI / 2); const m = mk(d, 0); m.position.set(L.x, L.level, L.z); this.group.add(m); }
+    // upper river ribbon, including the falls
+    const r = t.rivers.find(q => q.id === 'upper')!, pos: number[] = [], ix: number[] = [];
+    r.pts.forEach((p, i) => { const a = r.pts[Math.max(0, i - 1)], b = r.pts[Math.min(r.pts.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz), w = p[3] + 3; for (const s of [-1, 0, 1]) pos.push(p[0] - (dz / l) * w * s, p[2], p[1] + (dx / l) * w * s); if (i) { const k = i * 3; for (const o of [0, 1]) ix.push(k + o, k + o + 1, k - 3 + o, k - 3 + o, k + o + 1, k - 2 + o); } });
+    const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); rg.setIndex(ix.reverse()); this.group.add(mk(rg, 1));
+  }
+  update(level: number) { this.sea.position.y = level; U.uTide.value = level; }
+}

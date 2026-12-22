@@ -1,0 +1,77 @@
+import * as THREE from 'three';
+import { RNG, TAU, fbm, smooth } from '../core/math';
+import { Geo } from '../models/geo';
+import { HALF, LAKES, SITES, HARP, FOLD } from '../world/layout';
+import type { Physics } from '../world/physics';
+import type { Terrain } from '../world/terrain';
+import { GROUND, INK_PARS, inkMat, U } from './ink';
+
+type P3 = [number, number, number];
+const BARK = 0x6b4c3b, BARK2 = 0x54443f;
+const G = (f: (g: Geo) => void, seed = 3) => { const g = new Geo(); g.rng = new RNG(seed); f(g); return g.build(); };
+const MODELS: Record<string, { hi: () => THREE.BufferGeometry; lo: () => THREE.BufferGeometry; r?: number; h?: number }> = {
+  mangrove: { r: 0.45, h: 4, hi: () => G(g => { for (let i = 0; i < 7; i++) { const a = (i / 7) * TAU + 0.3, q = 1.5 + (i % 3) * 0.35; g.tube([[Math.cos(a) * q, -0.9, Math.sin(a) * q], [Math.cos(a) * q * 0.75, 0.7, Math.sin(a) * q * 0.75], [Math.cos(a) * 0.3, 1.6, Math.sin(a) * 0.3], [0, 2.2, 0]], 0.09, 0.13, 4, BARK2); } g.tube([[0, 1.5, 0], [0.2, 2.8, 0.1], [-0.1, 4.2, 0.2]], 0.26, 0.14, 6, BARK2); for (const [x, y, z, r, c] of [[0, 4.9, 0, 1.9, 0x3f7d57], [1.5, 4.4, 0.7, 1.35, 0x4e8f5c], [-1.5, 4.5, -0.3, 1.45, 0x377052], [0.2, 4.4, -1.6, 1.3, 0x4e8f5c], [-0.4, 5.6, 0.6, 1.2, 0x67a463]]) g.blob(r, c, x, y, z, 0.55, 0.16, 1, 0.45); }), lo: () => G(g => { g.cyl(0.8, 0.2, 3, 4, BARK2, 0, 0, 0, false); g.blob(2.6, 0x3f7d57, 0, 4.8, 0, 0.5, 0.1, 0, 0.45); }) },
+  pine: { r: 0.4, h: 7, hi: () => G(g => { g.tube([[0, -0.5, 0], [0.3, 1.8, 0], [-0.2, 4, 0.3], [0.4, 6.2, 0.1], [0.3, 7.6, 0]], 0.32, 0.1, 6, 0x7a4f3c); for (const [x, y, z, r] of [[1.6, 3.4, 0.2, 1.5], [-1.7, 4.5, 0.5, 1.6], [0.4, 5.3, -1.5, 1.4], [1.5, 6.2, 0.6, 1.4], [-0.6, 6.9, -0.2, 1.3], [0.4, 8, 0, 1.25]]) { g.blob(r, y > 6 ? 0x4f8a5a : 0x35694f, x, y, z, 0.3, 0.14, 1, 0.5); g.beam([0, y - 0.5, 0], [x * 0.8, y - 0.1, z * 0.8], 0.09, 0x7a4f3c); } }), lo: () => G(g => { g.cyl(0.3, 0.12, 7, 4, 0x7a4f3c, 0, 0, 0, false); g.blob(1.9, 0x35694f, -0.3, 4.6, 0, 0.45, 0.1, 0, 0.5); g.blob(1.6, 0x4f8a5a, 0.4, 7.2, 0, 0.5, 0.1, 0, 0.5); }) },
+  broad: { r: 0.42, h: 5, hi: () => G(g => { g.tube([[0, -0.5, 0], [0.15, 1.5, 0.1], [0, 3.4, 0]], 0.34, 0.22, 6, BARK); g.beam([0, 2.4, 0], [1.4, 4, 0.4], 0.16, BARK); g.beam([0, 2.6, 0], [-1.3, 4.2, -0.5], 0.16, BARK); for (const [x, y, z, r, c] of [[0, 5.4, 0, 2.1, 0x5c9a4a], [1.6, 4.5, 0.6, 1.5, 0x4a8544], [-1.6, 4.7, -0.5, 1.6, 0x528f47], [0.2, 4.4, 1.6, 1.35, 0x6aa850], [-0.2, 4.5, -1.6, 1.4, 0x447c40], [0.4, 6.6, 0.2, 1.3, 0x7fb656]]) g.blob(r, c, x, y, z, 0.86, 0.14, 1, 0.45); }), lo: () => G(g => { g.cyl(0.34, 0.2, 3.5, 4, BARK, 0, 0, 0, false); g.blob(2.7, 0x5c9a4a, 0, 5.2, 0, 0.8, 0.12, 0, 0.45); }) },
+  blossom: { r: 0.36, h: 4, hi: () => G(g => { g.tube([[0, -0.4, 0], [0.5, 1.2, 0.1], [0.1, 2.6, 0.3], [0.7, 3.6, 0]], 0.27, 0.12, 6, 0x5a4248); g.beam([0.2, 2.4, 0.2], [-1.4, 3.6, 0.6], 0.12, 0x5a4248); g.beam([0.2, 2.4, 0.2], [0.6, 3.4, -1.4], 0.11, 0x5a4248); for (const [x, y, z, r, c] of [[0.7, 4.3, 0, 1.5, 0xe8a0a4], [-1.5, 4, 0.7, 1.25, 0xf0b8b4], [0.7, 3.9, -1.5, 1.2, 0xe08f98], [1.7, 3.7, 0.9, 1, 0xf3c6bd], [-0.3, 5, 0.3, 1, 0xf7d6cb]]) g.blob(r, c, x, y, z, 0.7, 0.2, 1, 0.3); }), lo: () => G(g => { g.cyl(0.27, 0.1, 3, 4, 0x5a4248, 0, 0, 0, false); g.blob(2, 0xe8a0a4, 0, 4.1, 0, 0.7, 0.15, 0, 0.3); }) },
+  bamboo: { r: 0.5, h: 5, hi: () => G(g => { for (let i = 0; i < 9; i++) { const a = i * 2.4, q = 0.25 + (i % 4) * 0.22, x = Math.cos(a) * q, z = Math.sin(a) * q, h = 6 + (i % 5) * 0.9, lx = Math.cos(a) * h * 0.16, lz = Math.sin(a) * h * 0.16; g.tube([[x, -0.3, z], [x + lx * 0.3, h * 0.5, z + lz * 0.3], [x + lx, h, z + lz]], 0.075, 0.03, 5, i % 2 ? 0x8fae4e : 0x76993f); for (let k = 0; k < 5; k++) { const t = 0.5 + k * 0.11, b = a + k * 1.9; g.push(x + lx * t * t, h * t, z + lz * t * t, b, 0.5); for (const s of [1, -1]) s > 0 ? g.tri([-0.13, 0, 0.1], [0.13, 0, 0.1], [0, -0.1, 1.15], 0x86b552) : g.tri([0.13, 0, 0.1], [-0.13, 0, 0.1], [0, -0.1, 1.15], 0x5f9444); g.pop(); } } }), lo: () => G(g => { for (let i = 0; i < 3; i++) g.cyl(0.12, 0.05, 6.5, 3, 0x76993f, Math.cos(i * 2) * 0.4, 0, Math.sin(i * 2) * 0.4, false); g.blob(1.3, 0x79a84a, 0, 5.6, 0, 1.2, 0.2, 0, 0.4); }) },
+  reed: { hi: () => G(g => { for (let i = 0; i < 16; i++) { const a = i * 2.4, q = 0.1 + (i % 5) * 0.12, h = 1.1 + (i % 4) * 0.35; g.push(Math.cos(a) * q, -0.2, Math.sin(a) * q, a, 0, 0.1 * ((i % 3) - 1)); for (const s of [1, -1]) s > 0 ? g.tri([-0.05, 0, 0], [0.05, 0, 0], [0.1, h, 0.15], 0xa9b063) : g.tri([0.05, 0, 0], [-0.05, 0, 0], [0.1, h, 0.15], 0x8a9a54); if (i % 3 === 0) g.cyl(0.045, 0.03, 0.3, 4, 0x9a6a42, 0.09, h - 0.1, 0.14); g.pop(); } }), lo: () => G(g => { g.cyl(0.4, 0.1, 1.2, 4, 0x9aa55c, 0, 0, 0, false); }) },
+  bush: { hi: () => G(g => { for (const [x, y, z, r, c] of [[0, 0.5, 0, 0.8, 0x4f8f4a], [0.7, 0.35, 0.2, 0.55, 0x63a350], [-0.6, 0.35, -0.3, 0.6, 0x437f45]]) g.blob(r, c, x, y, z, 0.8, 0.18, 1, 0.4); for (let i = 0; i < 6; i++) g.blob(0.09, 0xf2e6b8, Math.cos(i * 1.7) * 0.7, 0.8 + (i % 3) * 0.15, Math.sin(i * 1.7) * 0.6, 1, 0, 0, 0.1); }), lo: () => G(g => { g.blob(0.9, 0x4f8f4a, 0, 0.4, 0, 0.7, 0.1, 0, 0.4); }) },
+  rock: { r: 1.1, h: 1.2, hi: () => G(g => { g.blob(1.2, 0x9a8f86, 0, 0.25, 0, 0.75, 0.2, 1, 0.35, true); g.blob(0.6, 0x8a807c, 1.1, 0, 0.5, 0.8, 0.2, 0, 0.35, true); }), lo: () => G(g => { g.blob(1.2, 0x9a8f86, 0, 0.25, 0, 0.75, 0.2, 0, 0.35, true); }) },
+  palm: { r: 0.3, h: 6, hi: () => G(g => { g.tube([[0, -0.4, 0], [0.5, 2.4, 0], [1.3, 4.8, 0], [2, 6.4, 0]], 0.24, 0.14, 6, 0x8f7458); for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU; g.push(2, 6.4, 0, a); const pts: P3[] = [[0, 0, 0], [0, 0.6, 1], [0, 0.35, 2.1], [0, -0.6, 3]]; for (let k = 0; k < 3; k++) { const p = pts[k], q = pts[k + 1], w0 = [0.1, 0.42, 0.34][k], w1 = [0.42, 0.34, 0.04][k]; for (const s of [1, -1]) { const cc = s > 0 ? 0x6aa552 : 0x447c40; const A: P3 = [-w0, p[1] - 0.12, p[2]], B: P3 = [0, p[1], p[2]], C: P3 = [w0, p[1] - 0.12, p[2]], D: P3 = [-w1, q[1] - 0.12, q[2]], E: P3 = [0, q[1], q[2]], F: P3 = [w1, q[1] - 0.12, q[2]]; s > 0 ? (g.quad(A, D, E, B, cc), g.quad(B, E, F, C, cc)) : (g.quad(B, E, D, A, cc), g.quad(C, F, E, B, cc)); } } g.pop(); } for (let i = 0; i < 4; i++) g.blob(0.2, 0x9a6a42, 2 + Math.cos(i * 1.6) * 0.25, 6.15, Math.sin(i * 1.6) * 0.25, 1, 0, 0); }), lo: () => G(g => { g.beam([0, 0, 0], [2, 6.4, 0], 0.3, 0x8f7458); g.blob(2.2, 0x5a9448, 2, 6.4, 0, 0.25, 0.2, 0, 0.4); }) },
+};
+export function giantTree(seed: number, canopy: number[], s = 1) {
+  return G(g => { g.push(0, 0, 0, 0, 0, 0, s); for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU + 0.2, q = 4.6 + (i % 3); g.tube([[Math.cos(a) * q, -1.4, Math.sin(a) * q], [Math.cos(a) * q * 0.55, 0.8, Math.sin(a) * q * 0.55], [Math.cos(a) * 1.5, 3.4, Math.sin(a) * 1.5]], 0.5, 0.8, 6, 0x6f5548); } g.tube([[0, -1, 0], [0.4, 4, 0], [-0.3, 9, 0.5], [0.2, 14, 0]], 2.3, 1.1, 10, 0x765a4a); for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU + 0.4, h = 8 + (i % 4) * 1.6, L = 6 + (i % 3) * 1.6; g.tube([[0, h - 1.5, 0], [Math.cos(a) * L * 0.5, h + 1.2, Math.sin(a) * L * 0.5], [Math.cos(a) * L, h + 2, Math.sin(a) * L]], 0.7, 0.24, 6, 0x6f5548); g.blob(3.8 + (i % 3) * 0.5, canopy[i % canopy.length], Math.cos(a) * L, h + 3.2, Math.sin(a) * L, 0.55, 0.14, 2, 0.45); if (i % 2) for (let k = 0; k < 3; k++) g.tube([[Math.cos(a) * (L - k), h + 1.6, Math.sin(a) * (L - k)], [Math.cos(a) * (L - k) + 0.2, h - 3.5 + k, Math.sin(a) * (L - k)]], 0.06, 0.04, 4, 0x8a7460); } for (const [x, y, z, r] of [[0, 16.5, 0, 5], [2.6, 14.6, 2.4, 3.8], [-2.8, 14.8, -1.6, 4]]) g.blob(r, canopy[Math.abs(Math.round(x)) % canopy.length], x, y, z, 0.6, 0.14, 2, 0.45); g.pop(); }, seed);
+}
+interface Cell { x: number; z: number; mesh: THREE.InstancedMesh; hi: THREE.BufferGeometry; lo: THREE.BufferGeometry; near: number }
+
+export class Flora {
+  group = new THREE.Group(); private cells: Cell[] = []; count = 0;
+  constructor(private t: Terrain, ph: Physics) {
+    const R = new RNG(2024), lists: Record<string, Map<string, THREE.Matrix4[]>> = {}; const CS = 160, m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+    const put = (type: string, x: number, z: number, s: number, sink = 0) => { const y = t.height(x, z) - sink; e.set((R.next() - 0.5) * 0.1, R.next() * TAU, (R.next() - 0.5) * 0.1); m.compose(new THREE.Vector3(x, y, z), q.setFromEuler(e), new THREE.Vector3(s, s * R.range(0.88, 1.14), s)); const k = `${Math.floor(x / CS)},${Math.floor(z / CS)}`; const M = (lists[type] ??= new Map()); let a = M.get(k); if (!a) M.set(k, a = []); a.push(m.clone()); this.count++; const D = MODELS[type]; if (D.r) ph.add({ x, z, y0: y - 1, y1: y + D.h! * s, hw: D.r * s, hd: D.r * s, s: 0, c: 1, r: D.r * s, climb: type === 'rock', tag: 'tree' }); };
+    const nearSite = (x: number, z: number, pad: number) => SITES.some(s => Math.hypot(x - s.x, z - s.z) < s.r + pad);
+    const blocked = (x: number, z: number) => ph.near(x, z).some(c => c.tag !== 'tree' && Math.hypot(c.x - x, c.z - z) < Math.max(c.hw, c.hd) + 2.6) || ph.near(x, z).some(c => c.tag === 'tree' && Math.hypot(c.x - x, c.z - z) < 1.8);
+    const step = 7.2;
+    for (let gz = -HALF + 8; gz < HALF - 8; gz += step) for (let gx = -HALF + 8; gx < HALF - 8; gx += step) {
+      const x = gx + R.range(0, step), z = gz + R.range(0, step), h = t.height(x, z), ny = t.normal(x, z)[1], path = t.sample(t.path, x, z), field = t.sample(t.field, x, z), wood = t.sample(t.wood, x, z), sand = t.sample(t.sand, x, z), fr = t.fresh(x, z), r = R.next();
+      if (path > 0.15 || field > 0.2 || fr > h - 0.2 || Math.hypot(x - HARP.x, z - HARP.z) < HARP.r0 + 2) continue;
+      const mang = smooth(0.0, 0.28, fbm(x * 0.012 + 70, z * 0.012, 3) + 0.06);
+      if (h > -0.75 && h < 0.75 && z > 80) { if (r < mang * 0.62 && !blocked(x, z) && !nearSite(x, z, 3)) put('mangrove', x, z, R.range(0.8, 1.35), 0.2); else if (r > 0.75 && h > -0.3) put('reed', x, z, R.range(0.9, 1.5)); continue; }
+      if (h < 0.9) continue;
+      if (nearSite(x, z, -4)) { if (r < 0.05 && !blocked(x, z)) put('bush', x, z, R.range(0.6, 1)); continue; }
+      if (ny < 0.72) { if (r < 0.08 && ny > 0.5 && h > 24) put('pine', x, z, R.range(0.6, 0.95), 0.4); continue; }
+      const inFold = Math.hypot(x - FOLD.x, z - FOLD.z) < 62;
+      if (inFold) { if (r < 0.1 && !blocked(x, z)) put('blossom', x, z, R.range(0.9, 1.3)); else if (r > 0.95) put('bush', x, z, 1); continue; }
+      if (r < 0.06 + wood * 0.66) { if (blocked(x, z)) continue; const k = R.next(), lake = Math.hypot(x - LAKES[0].x, z - LAKES[0].z) < 170; const ty = lake ? (k < 0.55 ? 'broad' : k < 0.86 ? 'bamboo' : 'blossom') : h > 26 ? (k < 0.74 ? 'pine' : 'broad') : z > 170 ? (k < 0.4 ? 'palm' : k < 0.8 ? 'broad' : 'bamboo') : k < 0.4 ? 'broad' : k < 0.7 ? 'bamboo' : k < 0.9 ? 'pine' : 'blossom'; put(ty, x, z, R.range(0.8, 1.35) * (lake ? 1.25 : 1), 0.15); }
+      else if (r > 0.955) put('rock', x, z, R.range(0.5, 1.7)); else if (r > 0.87) put('bush', x, z, R.range(0.7, 1.4)); else if (sand > 0.5 && r > 0.8) put('reed', x, z, R.range(0.8, 1.2));
+    }
+    const mat = inkMat({ vertexColors: true, key: 'flora', wind: 0.012 });
+    for (const [type, M] of Object.entries(lists)) { const hi = MODELS[type].hi(), lo = MODELS[type].lo(); for (const [k, a] of M) { const im = new THREE.InstancedMesh(lo, mat, a.length); a.forEach((mm, i) => im.setMatrixAt(i, mm)); im.geometry = hi; im.computeBoundingSphere(); im.geometry = lo; im.receiveShadow = true; const [cx, cz] = k.split(',').map(Number); this.cells.push({ x: (cx + 0.5) * CS, z: (cz + 0.5) * CS, mesh: im, hi, lo, near: type === 'reed' || type === 'bush' || type === 'rock' ? 300 : 1e9 }); this.group.add(im); } }
+    const add = (g: THREE.BufferGeometry, x: number, z: number, r: number, h: number) => { const me = new THREE.Mesh(g, mat); me.position.set(x, t.height(x, z), z); me.castShadow = me.receiveShadow = true; this.group.add(me); ph.add({ x, z, y0: me.position.y - 2, y1: me.position.y + h, hw: r, hd: r, s: 0, c: 1, r, climb: true, tag: 'giant' }); };
+    add(giantTree(4, [0x4f8f4a, 0x3f7d47, 0x6aa850], 1), -357, 52, 2.4, 13); // Tern banyan
+    add(giantTree(9, [0x2f7a66, 0x3f9a78, 0x57b08a], 1.55), 446, -52, 3.6, 21); // Old Grandmother
+    add(G(g => { g.push(0, 0, 0, 0, 0, 0, 1.7); g.tube([[0, -0.6, 0], [1.2, 1.6, 0], [3.2, 2.8, 0.3], [5.4, 3.4, 0], [7.2, 4.6, 0]], 0.42, 0.14, 7, 0x7a4f3c); for (const [x, y, z, r] of [[2.6, 3.8, 0.8, 1.2], [4.4, 4.3, -0.7, 1.4], [6, 4.8, 0.5, 1.5], [7.6, 5.4, 0, 1.4]]) g.blob(r, 0x3f7d5a, x, y, z, 0.32, 0.12, 1, 0.5); g.pop(); }), HARP.x - 9.5, HARP.z + 1.5, 0.7, 2.4); // Leaning Pine
+  }
+  update(x: number, z: number) { for (const c of this.cells) { const d = Math.max(Math.abs(c.x - x), Math.abs(c.z - z)) - 80; const g = d < 60 ? c.hi : c.lo; if (c.mesh.geometry !== g) c.mesh.geometry = g; c.mesh.castShadow = d < 60; c.mesh.visible = d < c.near; } }
+}
+
+/** Grass blades that follow the camera; presence, colour and height come from the ground itself. */
+export class Grass {
+  mesh: THREE.Mesh; private S = 84;
+  constructor(count: number) {
+    const R = new RNG(99), g = new THREE.InstancedBufferGeometry(), v: number[] = [], up: number[] = []; const W = 0.042; for (const [y0, y1, w0, w1] of [[0, 0.45, 1, 0.75], [0.45, 1, 0.75, 0]]) { v.push(-W * w0, y0, 0, W * w0, y0, 0, W * w1, y1, 0, -W * w0, y0, 0, W * w1, y1, 0, -W * w1, y1, 0); }
+    for (let i = 0; i < v.length / 3; i++) up.push(0, 1, 0); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(up, 3));
+    const o = new Float32Array(count * 4); for (let i = 0; i < count; i++) o.set([R.next() * this.S, R.next() * this.S, R.next() * TAU, R.next()], i * 4); g.setAttribute('aO', new THREE.InstancedBufferAttribute(o, 4)); g.instanceCount = count;
+    const mat = inkMat({
+      key: 'grass', upNormal: true, side: THREE.DoubleSide, uniforms: { uMat: U.uMat, uHeight: U.uHeight, uTide: U.uTide, uCam: U.uCam, uFoot: { value: new THREE.Vector3() } }, vertPars: `attribute vec4 aO; uniform sampler2D uHeight,uNoise; uniform vec3 uCam, uFoot; uniform float uTide; varying vec3 vG; varying float vT; ${GROUND}`,
+      vert: `{ vec2 c = uCam.xz; vec2 w = mod(aO.xy - c, ${this.S.toFixed(1)}) - ${(this.S / 2).toFixed(1)} + c; vec4 hh = texture2D(uHeight, w/${(HALF * 2).toFixed(1)}+.5); vec3 n = vec3(hh.y, sqrt(max(0.,1.-hh.y*hh.y-hh.z*hh.z)), hh.z); float gr; vG = groundColor(w, hh.x, n, uTide, gr);
+        float pn = texture2D(uNoise, w/41.).r; float d = length(w-c); float s = step(.45, gr)*smoothstep(${(this.S / 2).toFixed(1)}, ${(this.S / 2 - 16).toFixed(1)}, d)*(.4+.75*aO.w)*(.35+1.05*smoothstep(.36,.68,pn)); float y = position.y; vT = y;
+        float ca = cos(aO.z), sa = sin(aO.z); vec3 p = vec3(position.x*ca*(1.+d*.035), y*s*.46, position.x*sa*(1.+d*.035)); float gust = texture2D(uNoise, w/60. + uTime*vec2(.035,.02)).r; float bend = (gust-.35)*.55*y*y*s; p.x += bend + sa*.12*y*y*s; p.z += bend*.6 + ca*.12*y*y*s;
+        vec2 fd = w - uFoot.xz; float fl = length(fd); p.xz += normalize(fd+.001)*smoothstep(1.1,.2,fl)*y*.45*s; p.y *= 1.-.6*smoothstep(1.,.2,fl); if(s<.02) p = vec3(0.,-3.,0.); transformed = vec3(w.x, hh.x-.03, w.y) + p; }`,
+      pre: 'varying vec3 vG; varying float vT;', colorFrag: 'diffuseColor.rgb = vG*(.80+.42*vT);',
+    });
+    this.mesh = new THREE.Mesh(g, mat); this.mesh.frustumCulled = false; this.mesh.receiveShadow = true; this.mesh.castShadow = false;
+  }
+}
+export { INK_PARS };

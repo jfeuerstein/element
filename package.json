@@ -1,0 +1,25 @@
+{
+  "name": "unfinished-atlas",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node tools/single.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/",
+    "shots": "node tools/shots.mjs",
+    "bot": "node tools/bot.mjs"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@fontsource/alegreya-sans": "^5.3.1",
+    "@fontsource/klee-one": "^5.3.2",
+    "@fontsource/zen-antique": "^5.3.2",
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

@@ -1,0 +1,197 @@
+import { clamp, fbm, lerp, noise2, ridged, segDist, smooth, spline } from '../core/math';
+import { FLATS, FOLD, HALF, HARP, LAKES, RAMPS, RIVERS, ROADS, SITES, TERN } from './layout';
+
+export const N = 641, CELL = (HALF * 2) / (N - 1);
+const idx = (i: number, j: number) => j * N + i;
+
+/** Baked heightfield plus paint channels. Pure data: no rendering here. */
+export class Terrain {
+  h = new Float32Array(N * N);
+  sand = new Float32Array(N * N); field = new Float32Array(N * N); path = new Float32Array(N * N); wood = new Float32Array(N * N);
+  riverLevel = new Float32Array(N * N).fill(-99);
+  rivers = RIVERS.map(r => ({ id: r.id, depth: r.depth, pts: spline(r.pts, 6) }));
+
+  constructor() { this.base(); this.stamps(); this.rivers_(); this.sites(); this.roads(); this.ramps(); this.trodden(); this.finish(); }
+
+  private each(f: (x: number, z: number, k: number) => void) {
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) f(-HALF + i * CELL, -HALF + j * CELL, idx(i, j));
+  }
+  private near(x: number, z: number, r: number, f: (x: number, z: number, k: number) => void) {
+    const i0 = Math.max(0, Math.floor((x - r + HALF) / CELL)), i1 = Math.min(N - 1, Math.ceil((x + r + HALF) / CELL));
+    const j0 = Math.max(0, Math.floor((z - r + HALF) / CELL)), j1 = Math.min(N - 1, Math.ceil((z + r + HALF) / CELL));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) f(-HALF + i * CELL, -HALF + j * CELL, idx(i, j));
+  }
+
+  private base() {
+    this.each((x, z, k) => {
+      const coast = 446 + 34 * noise2(x * 0.006, 3.3) + 16 * noise2(x * 0.02, 8.1) + 40 * Math.cos((x + 60) * 0.0052);
+      const inland = coast - z;
+      let h: number;
+      if (inland < 0) h = Math.max(-13, -0.7 + inland * 0.075);
+      else {
+        const s = smooth(60, 1050, inland);
+        h = Math.min(1.9, -0.7 + inland * 0.09) + 34 * Math.pow(s, 1.25);
+        const amp = smooth(120, 560, inland);
+        h += amp * (fbm(x * 0.0042 + 5, z * 0.0042 - 2, 5) * 34 + 3);
+        h += smooth(300, 900, inland) * ridged(x * 0.0038 + 9, z * 0.0038, 4) * 20;
+        h += fbm(x * 0.03, z * 0.03, 3) * (1.3 + amp * 2.2) + (1 - amp) * smooth(0.12, 0.42, fbm(x * 0.009 - 9, z * 0.009 + 4, 3)) * 5.5;
+      }
+      this.h[k] = h;
+    });
+  }
+
+  private stamps() {
+    const H = this.h;
+    // East-west Tollgate ridge
+    this.each((x, z, k) => {
+      const dz = z + 296 + 18 * noise2(x * 0.012, 4.7), span = smooth(-250, -150, x) * (1 - smooth(190, 270, x));
+      const w = 30 + 12 * noise2(x * 0.02, 1.2);
+      const r = (1 - smooth(w * 0.32, w, Math.abs(dz))) * span;
+      if (r > 0) H[k] = lerp(H[k], 56 + 10 * noise2(x * 0.03, z * 0.03) + 9 * ridged(x * 0.02, z * 0.02, 3), r);
+    });
+    // Terraced hill
+    this.near(TERN.x, TERN.z, 190, (x, z, k) => {
+      const d = Math.hypot(x - TERN.x, (z - TERN.z) * 1.05), w = 1 - smooth(20, 168, d);
+      if (w <= 0) return;
+      let h = lerp(H[k], 66, w * w * (3 - 2 * w));
+      const a = Math.atan2(z - TERN.z, x - TERN.x), sec = smooth(-1.25, -0.75, a) * (1 - smooth(2.0, 2.5, a)) * smooth(18, 34, d) * (1 - smooth(120, 150, d));
+      const step = 3.4, q = h / step, fl = Math.floor(q), fr = q - fl, th = (fl + smooth(0.72, 1, fr)) * step;
+      h = lerp(h, th, sec);
+      if (sec > 0.6 && fr < 0.7) this.field[k] = clamp((sec - 0.6) * 4) * (1 - smooth(0.6, 0.7, fr));
+      H[k] = h;
+    });
+    // Windharp pinnacle
+    this.near(HARP.x, HARP.z, 150, (x, z, k) => {
+      const wob = 1 + 0.12 * noise2(x * 0.03, z * 0.03) + 0.05 * noise2(x * 0.09, z * 0.09), d = Math.hypot(x - HARP.x, z - HARP.z) / wob;
+      if (d > 140) return;
+      const t = clamp((HARP.r1 - d) / (HARP.r1 - HARP.r0)), prof = HARP.base + (HARP.top - HARP.base) * Math.pow(t, 0.86);
+      const e = 1 - smooth(HARP.r1 - 6, 136, d);
+      H[k] = d < HARP.r1 ? Math.max(lerp(H[k], prof, 1), 0) : lerp(H[k], HARP.base, e);
+    });
+    // Hidden bowl
+    this.near(FOLD.x, FOLD.z, 210, (x, z, k) => {
+      const d = Math.hypot(x - FOLD.x, z - FOLD.z) * (1 + 0.1 * noise2(x * 0.018, z * 0.018));
+      const ring = smooth(58, 88, d) * (1 - smooth(110, 200, d));
+      const crest = 84 + 16 * noise2(x * 0.03, z * 0.03) + 14 * ridged(x * 0.022, z * 0.022, 3);
+      let h = H[k];
+      if (d < 74) h = lerp(34, h, smooth(56, 74, d));
+      h = lerp(h, Math.max(h, crest), ring);
+      H[k] = h;
+      if (d < 62) this.field[k] = Math.max(this.field[k], (x > FOLD.x + 4 && z > FOLD.z - 34 ? 0.55 : 0) * (1 - smooth(46, 56, d)));
+    });
+    // Mirrormere
+    for (const L of LAKES) this.near(L.x, L.z, L.r + 90, (x, z, k) => {
+      const d = Math.hypot(x - L.x, z - L.z) * (1 + 0.13 * noise2(x * 0.02 + 4, z * 0.02));
+      const rim = 1 - smooth(L.r + 12, L.r + 84, d);
+      let h = lerp(H[k], L.level + 2.4 + 3 * noise2(x * 0.03, z * 0.03) + smooth(L.r, L.r + 60, d) * 5, rim);
+      if (d < L.r + 6) h = lerp(L.level - L.depth, h, smooth(L.r * 0.55, L.r + 6, d));
+      const isl = Math.hypot(x - L.x - 6, z - L.z + 4); if (isl < 17) h = lerp(L.level + 1.5, h, smooth(9, 17, isl));
+      H[k] = h; this.wood[k] = Math.max(this.wood[k], 1 - smooth(L.r + 60, L.r + 110, d));
+    });
+    // Tidal flats
+    this.near(FLATS.x, FLATS.z, 220, (x, z, k) => {
+      const e = Math.hypot((x - FLATS.x) / FLATS.rx, (z - FLATS.z) / FLATS.rz) + 0.12 * noise2(x * 0.014, z * 0.014);
+      const w = 1 - smooth(0.78, 1.06, e);
+      if (w <= 0) return;
+      const flat = -0.12 + 0.62 * noise2(x * 0.021, z * 0.021) + 0.2 * noise2(x * 0.07, z * 0.07);
+      H[k] = lerp(H[k], flat, w); this.sand[k] = Math.max(this.sand[k], w);
+    });
+  }
+
+  private rivers_() {
+    for (const r of this.rivers) for (let s = 0; s < r.pts.length - 1; s++) {
+      const [ax, az, al, aw] = r.pts[s], [bx, bz, bl, bw] = r.pts[s + 1], bank = r.id === 'upper' ? 26 : r.id.startsWith('creek') ? 12 : 34, R = Math.max(aw, bw) + bank;
+      this.near((ax + bx) / 2, (az + bz) / 2, R + 6, (x, z, k) => {
+        const [d, t] = segDist(x, z, ax, az, bx, bz), w = lerp(aw, bw, t), lv = lerp(al, bl, t);
+        if (d > w + bank) return;
+        const creek = r.id.startsWith('creek'), bed = lv - r.depth * (1 - Math.pow(clamp(d / (w + 1)), 2.4));
+        if (d < w + 1) { this.h[k] = Math.min(this.h[k], bed); if (r.id === 'upper') this.riverLevel[k] = Math.max(this.riverLevel[k], lv); }
+        else {
+          const u = (d - w - 1) / (bank - 1), lip = lv + 0.5 + u * (r.id === 'upper' ? 4 : 1.8);
+          if (this.h[k] > lip) this.h[k] = lerp(lip, this.h[k], smooth(0, 1, u) ** (r.id === 'upper' ? 0.8 : 1.4)); else if (r.id === 'upper') this.h[k] = lerp(Math.max(this.h[k], lv + 0.5), this.h[k], smooth(0.4, 1, u));
+          if (r.id === 'upper' && d < w + 5) this.riverLevel[k] = Math.max(this.riverLevel[k], lv);
+        }
+        this.sand[k] = Math.max(this.sand[k], (1 - smooth(w, w + 5, d)) * (creek ? 0.9 : 1));
+      });
+    }
+  }
+
+  private sites() {
+    for (const s of SITES) this.near(s.x, s.z, s.r + s.f, (x, z, k) => {
+      const d = Math.hypot(x - s.x, z - s.z), w = 1 - smooth(s.r, s.r + s.f, d + 2 * noise2(x * 0.08, z * 0.08));
+      if (this.h[k] < -1.2 && s.h < 3 && s.id !== 'magpie') return; // keep channels open
+      if (w > 0) this.h[k] = lerp(this.h[k], s.h, w);
+    });
+  }
+
+  /** Ground worn bare by feet: squares, yards and camps. */
+  private trodden() {
+    const T: [number, number, number][] = [[-130, 318, 17], [-150, 326, 9], [-112, 304, 9], [-122, 336, 9], [-96, 334, 9], [84, 298, 9], [258, 268, 11], [150, 546, 8], [-428, 366, 14], [-410, 352, 9], [-316, 100, 13], [-346, 66, 9], [-230, 125, 10], [-244, 178, 6], [-20, -262, 20], [-26, -166, 12], [-92, -240, 7], [-92, -352, 7], [312, 62, 8], [474, 100, 6], [410, -398, 13], [404, -430, 9], [432, -396, 8], [300, -294, 5], [-298, -312, 9]];
+    for (const [tx, tz, r] of T) this.near(tx, tz, r + 6, (x, z, k) => { const d = Math.hypot(x - tx, z - tz) + 4.5 * noise2(x * 0.16, z * 0.16); if (this.sand[k] < 0.4) this.path[k] = Math.max(this.path[k], 1 - smooth(r * 0.72, r + 1.5, d)); });
+  }
+
+  private paintLine(p: number[][], w: number, grade: number) {
+    // p entries: x, z, y. Keep the nearest segment per cell so parallel turns do not fight.
+    const best = new Map<number, [number, number]>();
+    for (let s = 0; s < p.length - 1; s++) {
+      const a = p[s], b = p[s + 1];
+      this.near((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, w + grade + 5, (x, z, k) => {
+        const [d, t] = segDist(x, z, a[0], a[1], b[0], b[1]);
+        if (d > w + grade) return;
+        const c = best.get(k); if (!c || d < c[0]) best.set(k, [d, lerp(a[2], b[2], t)]);
+      });
+    }
+    for (const [k, [d, y]] of best) {
+      this.h[k] = lerp(this.h[k], y, 1 - smooth(w, w + grade, d));
+      this.path[k] = Math.max(this.path[k], 1 - smooth(w * 0.55, w + 0.9, d)); this.field[k] *= smooth(w, w + 2, d);
+    }
+  }
+  private roads() {
+    for (const r of ROADS) {
+      const p = spline(r.pts, 4).map(q => [q[0], q[1], this.rawAt(q[0], q[1])]);
+      const wet = p.map(q => this.rawAt(q[0], q[1]) < 0.9);
+      for (let it = 0; it < 26; it++) for (let i = 1; i < p.length - 1; i++) p[i][2] = (p[i - 1][2] + p[i][2] * 2 + p[i + 1][2]) / 4;
+      // Leave river crossings to bridges: only stamp dry runs
+      let run: number[][] = [];
+      const flush = () => { if (run.length > 1) this.paintLine(run, r.w, 5); run = []; };
+      p.forEach((q, i) => { if (wet[i]) flush(); else run.push([q[0], q[1], Math.max(1.5, q[2])]); }); flush();
+    }
+  }
+  private ramps() { for (const r of RAMPS) this.paintLine(spline(r.pts, 3), r.w, r.id === 'harp-stair' ? 1.6 : 5); }
+
+  private finish() {
+    // World rim eases down so the page edge reads as paper, not as a cliff.
+    this.each((x, z, k) => {
+      const h = this.h[k];
+      const beach = 1 - smooth(1.3, 2.6, h + 0.7 * noise2(x * 0.05, z * 0.05)); this.sand[k] = Math.max(this.sand[k], h < 4 && z > -60 ? beach : 0);
+      const w = smooth(0.05, 0.3, fbm(x * 0.006 + 40, z * 0.006 + 7, 3) + 0.1 * smooth(160, -120, z) - 0.02); this.wood[k] = Math.max(this.wood[k], w * smooth(3, 8, h));
+      if (this.path[k] > 0.2 || this.field[k] > 0.2) this.wood[k] = 0;
+    });
+    for (const s of SITES) this.near(s.x, s.z, s.r + 8, (x, z, k) => { const d = Math.hypot(x - s.x, z - s.z); this.wood[k] *= smooth(s.r - 2, s.r + 8, d); });
+  }
+  private rawAt(x: number, z: number) { return this.height(x, z); }
+
+  height(x: number, z: number): number { return this.sample(this.h, x, z); }
+  sample(a: Float32Array, x: number, z: number): number {
+    const fx = clamp((x + HALF) / CELL, 0, N - 1.001), fz = clamp((z + HALF) / CELL, 0, N - 1.001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = idx(i, j);
+    // match the mesh split (a,c,b)(b,c,d)
+    const A = a[k], B = a[k + 1], C = a[k + N], D = a[k + N + 1];
+    return u + v <= 1 ? A + (B - A) * u + (C - A) * v : D + (C - D) * (1 - u) + (B - D) * (1 - v);
+  }
+  normal(x: number, z: number, e = 1.2): [number, number, number] {
+    const dx = (this.height(x - e, z) - this.height(x + e, z)) / (2 * e), dz = (this.height(x, z - e) - this.height(x, z + e)) / (2 * e), l = 1 / Math.hypot(dx, 1, dz);
+    return [dx * l, l, dz * l];
+  }
+  /** Fresh water level (lakes and the upper river), or -99. The sea is handled by the tide. */
+  fresh(x: number, z: number): number {
+    for (const L of LAKES) if (Math.hypot(x - L.x, z - L.z) < L.r + 16) return L.level;
+    const i = Math.round((x + HALF) / CELL), j = Math.round((z + HALF) / CELL);
+    return i < 0 || j < 0 || i >= N || j >= N ? -99 : this.riverLevel[idx(i, j)];
+  }
+  /** Straight-line visibility against the ground. */
+  clear(ax: number, ay: number, az: number, bx: number, by: number, bz: number, margin = 0.5): boolean {
+    const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 4);
+    for (let i = 1; i < n; i++) { const t = i / n; if (this.height(lerp(ax, bx, t), lerp(az, bz, t)) > lerp(ay, by, t) + margin) return false; }
+    return true;
+  }
+}

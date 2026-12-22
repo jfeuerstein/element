@@ -1,0 +1,56 @@
+import * as THREE from 'three';
+import { HALF } from '../world/layout';
+import { CELL, N, Terrain } from '../world/terrain';
+import { GROUND, inkMat, U } from './ink';
+
+const CH = 10, Q = (N - 1) / CH; // 10x10 chunks of 64 quads
+export function bakeTextures(t: Terrain) {
+  const hd = new Uint16Array(N * N * 4), md = new Uint8Array(N * N * 4), hf = THREE.DataUtils.toHalfFloat;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const k = j * N + i, l = t.h[k - (i ? 1 : 0)], r = t.h[k + (i < N - 1 ? 1 : 0)], u = t.h[k - (j ? N : 0)], d = t.h[k + (j < N - 1 ? N : 0)];
+    let nx = (l - r) / (2 * CELL), nz = (u - d) / (2 * CELL); const q = 1 / Math.hypot(nx, 1, nz); nx *= q; nz *= q;
+    hd[k * 4] = hf(t.h[k]); hd[k * 4 + 1] = hf(nx); hd[k * 4 + 2] = hf(nz); hd[k * 4 + 3] = hf(q);
+    md[k * 4] = t.sand[k] * 255; md[k * 4 + 1] = t.field[k] * 255; md[k * 4 + 2] = t.path[k] * 255; md[k * 4 + 3] = t.wood[k] * 255;
+  }
+  const mk = (d: any, type: THREE.TextureDataType) => { const x = new THREE.DataTexture(d, N, N, THREE.RGBAFormat, type); x.magFilter = x.minFilter = THREE.LinearFilter; x.needsUpdate = true; return x; };
+  U.uHeight.value = mk(hd, THREE.HalfFloatType); U.uMat.value = mk(md, THREE.UnsignedByteType);
+}
+
+export class TerrainMesh {
+  group = new THREE.Group();
+  private chunks: { x: number; z: number; lods: (THREE.BufferGeometry | null)[]; mesh: THREE.Mesh; lod: number }[] = [];
+  constructor(private t: Terrain) {
+    const mat = inkMat({
+      key: 'terrain', uniforms: { uMat: U.uMat, uTide: U.uTide }, pre: `${GROUND}\nuniform float uTide;`,
+      colorFrag: `float gr; vec3 gN = inverseTransformDirection(normalize(vNormal), viewMatrix); diffuseColor.rgb = groundColor(vWP.xz, vWP.y, gN, uTide, gr);`,
+    });
+    for (let cj = 0; cj < CH; cj++) for (let ci = 0; ci < CH; ci++) {
+      const mesh = new THREE.Mesh(this.geo(ci, cj, 4), mat); mesh.receiveShadow = true; mesh.castShadow = false; mesh.matrixAutoUpdate = false;
+      const c = { x: -HALF + (ci + 0.5) * Q * CELL, z: -HALF + (cj + 0.5) * Q * CELL, lods: [null, null, mesh.geometry] as (THREE.BufferGeometry | null)[], mesh, lod: 2 };
+      mesh.userData.c = [ci, cj]; this.chunks.push(c); this.group.add(mesh);
+    }
+  }
+  private geo(ci: number, cj: number, step: number) {
+    const n = Q / step + 1, t = this.t, i0 = ci * Q, j0 = cj * Q, vc = n * n + n * 4, pos = new Float32Array(vc * 3), nor = new Float32Array(vc * 3), ix: number[] = [];
+    const put = (v: number, i: number, j: number, drop: number) => {
+      const k = j * N + i, l = t.h[k - (i ? 1 : 0)], r = t.h[k + (i < N - 1 ? 1 : 0)], u = t.h[k - (j ? N : 0)], d = t.h[k + (j < N - 1 ? N : 0)], nx = (l - r) / (2 * CELL), nz = (u - d) / (2 * CELL), q = 1 / Math.hypot(nx, 1, nz);
+      pos.set([-HALF + i * CELL, t.h[k] - drop, -HALF + j * CELL], v * 3); nor.set([nx * q, q, nz * q], v * 3);
+    };
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) put(j * n + i, i0 + i * step, j0 + j * step, 0);
+    for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i; ix.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
+    let v = n * n; const edge = (f: (k: number) => [number, number], flip: boolean) => {
+      for (let k = 0; k < n; k++) { const [i, j] = f(k); put(v + k, i0 + i * step, j0 + j * step, step * 1.6); if (k < n - 1) { const [p, q] = f(k + 1), a = j * n + i, b = q * n + p, c = v + k, d = v + k + 1; flip ? ix.push(a, b, c, b, d, c) : ix.push(a, c, b, b, c, d); } } v += n;
+    };
+    edge(k => [k, 0], true); edge(k => [k, n - 1], false); edge(k => [0, k], false); edge(k => [n - 1, k], true);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setIndex(ix); g.computeBoundingSphere(); return g;
+  }
+  update(x: number, z: number) {
+    let built = 0;
+    for (const c of this.chunks) {
+      const d = Math.max(Math.abs(c.x - x), Math.abs(c.z - z)) - 64, want = d < 70 ? 0 : d < 230 ? 1 : 2;
+      if (want === c.lod) continue;
+      if (!c.lods[want]) { if (built++ > 1) continue; const [i, j] = c.mesh.userData.c; c.lods[want] = this.geo(i, j, [1, 2, 4][want]); }
+      c.mesh.geometry = c.lods[want]!; c.lod = want;
+    }
+  }
+}

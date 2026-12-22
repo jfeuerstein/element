@@ -1,0 +1,75 @@
+import * as THREE from 'three';
+import { lerp } from '../core/math';
+import { INK_PARS, U } from './ink';
+
+interface Key { h: number; sun: number; si: number; hs: number; hg: number; hi: number; top: number; mid: number; low: number; fog: number; night: number }
+const K: Key[] = [
+  { h: 0, sun: 0xa9c0f2, si: 1.7, hs: 0x6f88c4, hg: 0x3f4668, hi: 2.0, top: 0x0d1530, mid: 0x1d2d55, low: 0x35507a, fog: 0x2a3d63, night: 1 },
+  { h: 4.6, sun: 0xa9c0f2, si: 1.5, hs: 0x7486c0, hg: 0x4a4c70, hi: 1.9, top: 0x141c3c, mid: 0x344270, low: 0x8a6f8c, fog: 0x49557c, night: 0.9 },
+  { h: 5.8, sun: 0xffa36a, si: 1.5, hs: 0x8b8fc0, hg: 0x6b5a5e, hi: 1.25, top: 0x3d5590, mid: 0xc48f97, low: 0xffc27d, fog: 0xc9a5a0, night: 0.25 },
+  { h: 7.4, sun: 0xffd9a0, si: 2.5, hs: 0xa9c4dc, hg: 0x8a7a5e, hi: 1.35, top: 0x4b8ab8, mid: 0xa9cfd2, low: 0xffe2ae, fog: 0xcfd6c4, night: 0 },
+  { h: 12, sun: 0xfff3d6, si: 3.0, hs: 0xb4d4e6, hg: 0x8f8a62, hi: 1.4, top: 0x2f7fae, mid: 0x86c3cf, low: 0xe9ecd2, fog: 0xb9d6d8, night: 0 },
+  { h: 15.5, sun: 0xffe7b0, si: 2.9, hs: 0xb0cbdc, hg: 0x968a62, hi: 1.35, top: 0x357fa6, mid: 0x9cc8c4, low: 0xf7e2b2, fog: 0xc8d4c4, night: 0 },
+  { h: 17.8, sun: 0xffa65c, si: 2.5, hs: 0xa7a3c4, hg: 0x8a6a56, hi: 1.25, top: 0x3e5d94, mid: 0xe0987a, low: 0xffcf7a, fog: 0xdcae92, night: 0 },
+  { h: 19.0, sun: 0xff8f6a, si: 1.5, hs: 0x9a94c8, hg: 0x6a5872, hi: 1.7, top: 0x27325f, mid: 0x93587c, low: 0xf08a5c, fog: 0x8a6480, night: 0.45 },
+  { h: 20.4, sun: 0xa9c0f2, si: 1.5, hs: 0x6f82c0, hg: 0x44486a, hi: 1.95, top: 0x111a38, mid: 0x27386a, low: 0x5a5a88, fog: 0x36466f, night: 0.95 },
+  { h: 24, sun: 0xa9c0f2, si: 1.7, hs: 0x6f88c4, hg: 0x3f4668, hi: 2.0, top: 0x0d1530, mid: 0x1d2d55, low: 0x35507a, fog: 0x2a3d63, night: 1 },
+];
+const A = new THREE.Color(), B = new THREE.Color();
+const mixHex = (o: THREE.Color, a: number, b: number, t: number) => o.copy(A.setHex(a)).lerp(B.setHex(b), t);
+
+export class Sky {
+  sun = new THREE.DirectionalLight(0xffffff, 3); hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1); dome: THREE.Mesh;
+  mat: THREE.ShaderMaterial;
+  constructor(scene: THREE.Scene) {
+    const s = this.sun; s.castShadow = true; s.shadow.mapSize.set(4096, 4096); s.shadow.bias = -0.0004; s.shadow.normalBias = 0.06;
+    const c = s.shadow.camera; c.left = c.bottom = -95; c.right = c.top = 95; c.near = 10; c.far = 520;
+    this.mat = new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, uniforms: { ...U, uForce: { value: 0 }, uMoon: { value: new THREE.Vector3() }, uSkyInk: { value: 1 }, uCloud: { value: 0.5 } },
+      vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.); gl_Position = p.xyww; }',
+      fragmentShader: `varying vec3 vD; uniform vec3 uSkyTop,uSkyMid,uSkyLow,uMoon; uniform float uSkyInk,uCloud; ${INK_PARS}
+      float ridge(float a, float s, float amp){ return amp*(texture2D(uNoise, vec2(a*s, .31*s)).r*.75 + texture2D(uNoise, vec2(a*s*3.1,.7)).r*.25); }
+      void main(){
+        vec3 d = normalize(vD); float y = d.y, az = atan(d.x, -d.z)/6.2831853;
+        float bn = (texture2D(uNoise, vec2(az*3., y*.4)).r-.5)*.05;
+        vec3 col = mix(uSkyLow, uSkyMid, smoothstep(-.02,.2,y+bn)); col = mix(col, uSkyTop, smoothstep(.12,.62,y+bn));
+        // stars
+        // cells on a cube face, so stars stay round everywhere
+        vec3 ad = abs(d); vec2 sp = ad.y>max(ad.x,ad.z) ? d.xz/ad.y : ad.x>ad.z ? d.yz/ad.x+7.3 : d.xy/ad.z+3.7; sp *= 34.; vec2 si = floor(sp);
+        float rnd = fract(sin(dot(si,vec2(127.1,311.7)))*43758.5453), r2 = fract(sin(dot(si,vec2(269.5,183.3)))*43758.5453), r3 = fract(rnd*91.7+r2*13.1);
+        float st = smoothstep(.02+.07*r3*r3,.0,length(fract(sp)-.5-(vec2(rnd,r2)-.5)*.7))*step(.55,r3); col += st*uNight*smoothstep(.0,.25,y)*(.65+.35*sin(uTime*2.+rnd*40.))*1.5;
+        // sun and moon discs with a woodblock ring
+        float sd = dot(d, uSunDir); float day = 1.-uNight; float disc = smoothstep(.9991,.9994,sd); col += uSunCol*day*(disc*1.6 + pow(max(sd,0.),180.)*.5 + pow(max(sd,0.),12.)*.16);
+        float md = dot(d, uMoon); col = mix(col, vec3(1.15,1.12,.96), smoothstep(.9990,.9993,md)*uNight); col += vec3(.35,.42,.6)*pow(max(md,0.),60.)*uNight*.5;
+        // flat strips of cloud, cut like paper
+        float t = uTime*.0016; vec2 cp = d.xz/(abs(y)+.16);
+        float cl = texture2D(uNoise, cp*vec2(.05,.13)+vec2(t,0.)).r*.62 + texture2D(uNoise, cp*vec2(.16,.4)+vec2(t*2.2,.3)).r*.38;
+        float th = .60 - uCloud*.1; float m1 = smoothstep(th,th+.012,cl)*smoothstep(.015,.12,y), m2 = smoothstep(th+.05,th+.062,cl)*smoothstep(.015,.12,y);
+        vec3 cc = mix(uSkyLow, vec3(1.), .45)*(1.-uNight*.72); col = mix(col, mix(uSkyMid,cc,.62), m1*.8); col = mix(col, cc*1.05, m2*.85);
+        // ink reading of the sky
+        float tone = .93 + .07*texture2D(uNoise, vec2(az*2.,y*2.)).r; vec3 ink = uPaper*tone; ink = mix(ink, uPaper*1.06, m1*.7); ink = mix(ink, mix(uPaper, uInk, .32), smoothstep(.1,.9,y)*.55);
+        ink = mix(ink, ink*vec3(.42,.46,.6), uNight*.8); ink += st*uNight*.4; ink = mix(ink, vec3(.78,.24,.16), smoothstep(.9988,.9992,sd)*day);
+        // far mountains to the north, sea haze to the south
+        float north = smoothstep(.1,-.55,d.z);
+        for(int i=0;i<3;i++){ float fi=float(i); float r = north*ridge(az+fi*.37, 1.1+fi*.9, .24-fi*.055)-.035-fi*.012; float k = smoothstep(r+.004,r,y); vec3 mc = mix(uFogCol, uSkyTop*.75, .16+fi*.17); col = mix(col, mc, k*north); ink = mix(ink, mix(uPaper,uInk,.12+fi*.11)*(1.-uNight*.4), k*north*smoothstep(r-.16,r,y)); }
+        col = mix(col, uFogCol, smoothstep(.03,-.05,y));
+        vec3 o = mix(col, ink, uSkyInk); o = mix(o, vec3(dot(o,vec3(.35,.5,.15)))*vec3(1.16,.98,.74), uSepia); gl_FragColor = vec4(o,1.);
+      }`,
+    });
+    this.dome = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), this.mat); this.dome.frustumCulled = false; this.dome.renderOrder = -10;
+    scene.add(s, s.target, this.hemi, this.dome);
+  }
+  /** hour 0-24; focus = shadow centre */
+  set(hour: number, focus: THREE.Vector3, skyInk: number) {
+    let i = 0; while (i < K.length - 2 && K[i + 1].h <= hour) i++;
+    const a = K[i], b = K[i + 1], t = (hour - a.h) / (b.h - a.h);
+    mixHex(this.sun.color, a.sun, b.sun, t); this.sun.intensity = lerp(a.si, b.si, t); mixHex(this.hemi.color, a.hs, b.hs, t); mixHex(this.hemi.groundColor, a.hg, b.hg, t); this.hemi.intensity = lerp(a.hi, b.hi, t);
+    mixHex(U.uSkyTop.value, a.top, b.top, t); mixHex(U.uSkyMid.value, a.mid, b.mid, t); mixHex(U.uSkyLow.value, a.low, b.low, t); mixHex(U.uFogCol.value, a.fog, b.fog, t); U.uNight.value = lerp(a.night, b.night, t); U.uSunCol.value.copy(this.sun.color);
+    const day = ((hour - 5.6) / 13.6) * Math.PI, isDay = hour > 5.4 && hour < 19.5, na = (((hour + 24 - 19.4) % 24) / 10.2) * Math.PI;
+    const dir = isDay ? new THREE.Vector3(Math.cos(day) * 0.86, Math.max(0.1, Math.sin(day)) * 0.9 + 0.06, 0.5) : new THREE.Vector3(Math.cos(na) * 0.8, Math.max(0.16, Math.sin(na)) * 0.8 + 0.1, 0.45);
+    dir.normalize(); U.uSunDir.value.copy(dir); (this.mat.uniforms.uMoon.value as THREE.Vector3).copy(isDay ? dir.clone().negate() : dir); this.mat.uniforms.uSkyInk.value = skyInk;
+    // snap shadow to texels
+    const tx = 190 / 4096, f = focus, L = new THREE.Matrix4().lookAt(dir, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)), inv = L.clone().transpose(), q = f.clone().applyMatrix4(inv); q.x = Math.round(q.x / tx) * tx; q.y = Math.round(q.y / tx) * tx; q.applyMatrix4(L);
+    this.sun.target.position.copy(q); this.sun.position.copy(q).addScaledVector(dir, 260);
+  }
+}
