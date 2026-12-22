@@ -72,7 +72,12 @@ const LAMBERT = (THREE.ShaderChunk as any).lights_lambert_pars_fragment.replace(
 /** Animation-cel light: two flats and a hard terminator. */
 const CEL = (THREE.ShaderChunk as any).lights_lambert_pars_fragment.replace(
   'float dotNL = saturate( dot( geometryNormal, directLight.direction ) );',
-  'float dn = dot( geometryNormal, directLight.direction ); float dotNL = smoothstep( .02, .09, dn )*.92;');
+  `float dn = dot( geometryNormal, directLight.direction ); float dotNL = smoothstep( .02, .09, dn );
+  if( vFace.z > .98 ){ // a face is lit as one shape, the way it would be painted: no shadow edge ever crosses the eyes, nose or mouth
+    float on = smoothstep( -.86, -.74, dot( normalize( vFwd ), directLight.direction ) );
+    dotNL = mix( dotNL, on, step( length( vec2( vFace.x/.055, ( vFace.y-.09 )/.066 ) ), 1. ) ); dotNL *= step( .002, vFace.y );
+  }
+  dotNL *= .92;`);
 
 export interface InkOpts { color?: number; vertexColors?: boolean; side?: THREE.Side; force?: number; wind?: number; emissive?: number; emissiveIntensity?: number; flat?: boolean; transparent?: boolean; opacity?: number; pre?: string; colorFrag?: string; vertPars?: string; vert?: string; uniforms?: Record<string, { value: any }>; key?: string; map?: THREE.Texture; alphaTest?: number; glow?: boolean; upNormal?: boolean; cel?: { value: number } }
 export function inkMat(o: InkOpts = {}) {
@@ -120,7 +125,7 @@ vec3 groundColor(vec2 p, float h, vec3 n, float tide, out float grassy){
   float wet = smoothstep(1.15, .1, h - tide + (b-.5)*.5);
   vec3 sand = mix(${glsl3(0xdcc48c)}, ${glsl3(0xc9aa74)}, smoothstep(.45,.6,b)); sand = mix(sand, ${glsl3(0x7d6a50)}, wet*.8);
   sand *= mix(1., .96, smoothstep(.4,.6,d)); float s = smoothstep(.35,.6,m.r+(b-.5)*.5); g = mix(g, sand, s);
-  vec3 pad = mix(${glsl3(0x8fc08a)}, ${glsl3(0xc3d36a)}, smoothstep(.45,.55,b)); float pd = smoothstep(.3,.5,m.g); g = mix(g, pad, pd);
+  vec3 pad = mix(${glsl3(0xa3b85c)}, ${glsl3(0xbfca68)}, smoothstep(.45,.55,b)); float rw = abs(fract(p.y*.36+a*4.+(d-.5)*.07)-.5)*2.; pad = mix(pad, mix(${glsl3(0x6d8c46)}, ${glsl3(0x8a7850)}, step(.55,d)*.5), smoothstep(.5,.4,rw)*smoothstep(.95,.985,n.y)*(1.-smoothstep(70.,130.,distance(p,uCam.xz))*.7)); float pd = smoothstep(.36,.42,m.g+(d-.5)*.34); g = mix(g, pad, pd);
   float pt = smoothstep(.35,.55,m.b+(d-.5)*.35); g = mix(g, mix(${glsl3(0xd0b283)}, ${glsl3(0xc4a274)}, smoothstep(.35,.65,d)), pt);
   float rk = smoothstep(.80,.70, n.y + (b-.5)*.14 + (d-.5)*.06);
   float band = texture2D(uNoise, vec2(p.x*.004+p.y*.004, h*.045)).r;
