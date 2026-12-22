@@ -25,8 +25,9 @@ export class Post {
         float n = texture2D(uNoise, w.xz*.055+uTime*.006).r, n2 = texture2D(uNoise, w.xz*.21-uTime*.011).r; // the low eye flattens these patches into level strokes
         vec3 r = normalize(vec3(v.x,max(-v.y,.015),v.z)+vec3(sd.x,0.,sd.y)*((n-.5)*.10+(n2-.5)*.05)); float k = .25, hit = 0.; vec2 q = vec2(0.);
         for(int i=0;i<22;i++){ vec4 s = uPV*vec4(w+r*k,1.); if(s.w<=0.) break; q = s.xy/s.w*.5+.5; if(q.x<0.||q.x>1.||q.y>1.||q.y<0.) break; float zs = texture2D(tD,q).r, d = s.w-lin(zs); if(zs<.99999 && d>0. && d<k*.42+.7){ hit = 1.; break; } k *= 1.31; }
+        if(hit>.5){ float a = k/1.31, b = k, d = 0.; for(int i=0;i<5;i++){ float m = (a+b)*.5; vec4 s = uPV*vec4(w+r*m,1.); vec2 q2 = s.xy/s.w*.5+.5; float zs = texture2D(tD,q2).r; d = s.w-lin(zs); if(zs<.99999 && d>0.){ b = m; q = q2; } else a = m; } vec4 s = uPV*vec4(w+r*b,1.); q = s.xy/s.w*.5+.5; if(s.w-lin(texture2D(tD,q).r) > .5+b*.12) hit = 0.; }
         if(hit<.5) return c; vec4 h4 = texture2D(t,q); vec3 h = mix(texture2D(tP,q).rgb, h4.rgb, 1.-smoothstep(.05,.3,h4.a)); float fr = pow(1.-max(-v.y,0.),3.), e = smoothstep(0.,.06,min(min(q.x,1.-q.x),1.-q.y));
-        return mix(c, h*vec3(.80,.90,.93), (.42+.38*fr)*e*(1.-smoothstep(.57,.63,n*.55+n2*.45))*(1.-smoothstep(300.,420.,dist))); }
+        return mix(c, h*vec3(.80,.90,.93), (.42+.38*fr)*e*(1.-smoothstep(.57,.63,n*.55+n2*.45))*(1.-smoothstep(300.,420.,dist))*smoothstep(5.,15.,dist)); }
       vec3 aces(vec3 x){ x*=.86; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
       void main(){
         vec2 uv = vUv; if(uUnder>.5) uv += vec2(sin(uv.y*30.+uTime*2.),cos(uv.x*26.+uTime*1.7))*.0025;
