@@ -6,7 +6,14 @@
 - **Heads drawn as contours.** Blended blobs gave pinched cheeks and flat profiles, so each head is now 22 drawn rows (width, face line, back line) with a nose, brow, lips and jaw laid on top, in five builds that differ in jaw, forehead, chin and nose. Hair is a shell combed to one point with tapered locks. Drawn eyes slide a little with the view so they hold up in profile and from above.
 - **Style reference, not copies.** The show and the fighting game set the drawing rules only: big simple shapes, few lines, hard two-tone shadow, noses and mouths reduced to a mark or two. No face, hair, outfit or colours of theirs are used, and no images of theirs were traced or fed in.
 - **Shadow is painted where light gives noise.** Hair and hats throw a drawn shadow on the forehead, the shade edge is one pixel wide at any distance, and the lines round the nose are dropped when seen from above.
-- **People stand differently.** Five ways of standing, picked per person, with the weight on one leg.
+- **People stand differently.** Nine ways of standing, picked per person and solved on each body so a hand on a hip really lands on it, with the weight on one leg.
 - **Crew colours are their own.** Nobody is colour-coded by their gift; clothes and eyes are picked per person.
 - **No combat system.** One optional bout with an old soldier, skippable in settings. The game is about looking.
 - **The Windharp is a terrace.** Its path was a trench that hid the view, so the peak was rebuilt with the path on the outside.
+- **The world is painted, not lit.** A brush pass (`src/render/paint.ts`) turns surfaces into strokes, each district has its own colour key by time of day (`src/render/keys.ts`), and shade is a second colour rather than a darker one. Skin keeps about three quarters of its lit value in shade, cloth and hair about seven tenths.
+- **Few large shapes.** Cliffs carry three to five tall planes of shade, tree crowns one sunlit mass, tidal flats a few joined pools, the sky a few heaped banks. Every earlier version used finer noise and every review called it camouflage.
+- **Motion is held drawings.** Bodies travel smoothly but poses change about twelve to fifteen times a second (`TU.drawFps`). A strike is two drawings: the wind-up, then the full reach, held.
+- **A fighting style per element.** Stone is a wide square stance pushed from both palms, water a low back stance with one long arm line, fire a deep lunge, wind a high kick. Both feet are placed on the floor and the legs solved back from them (`plant()` in `people.ts`).
+- **Effects are drawn shapes.** Flame, water, wind, dust and stone are flat shapes with a hard edge and one inner tone (`src/game/effects.ts`), thrown from the hand or foot that made them.
+- **Towns are clusters.** Each house gets a smaller neighbour where there is room, and walls join them up. The code skips lanes and anywhere a person stands; run `tools/reach.mjs` after moving a house.
+- **Lift from standing now works.** In earlier builds a lift cast on the ground never left it. Stone, water, wind and fire now raise the player about 7.7, 8.7, 5.6 and 2.2 m.

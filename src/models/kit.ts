@@ -41,7 +41,7 @@ export class Kit {
 export const MATS = {
   solid: inkMat({ vertexColors: true, key: 'solid' }),
   char: inkMat({ vertexColors: true, key: 'char', force: 1 }),
-  lit: inkMat({ vertexColors: true, key: 'lit', force: 1, uniforms: { uLit: { value: 1 } }, colorFrag: 'totalEmissiveRadiance = vColor.rgb*(.55+uNight*2.4)*(.9+.1*sin(uTime*5.+vWP.x*3.+vWP.z*2.));' }),
+  lit: inkMat({ vertexColors: true, key: 'lit', force: 1, uniforms: { uLit: { value: 1 } }, colorFrag: 'totalEmissiveRadiance = vColor.rgb*(.55+uNight*1.45)*(.9+.1*sin(uTime*5.+vWP.x*3.+vWP.z*2.));' }),
   /** Paper windows: dim and cool by day, warm once the lamps are lit. */
   win: inkMat({ vertexColors: true, key: 'win', uniforms: { uLit: { value: 1 } }, colorFrag: 'float wn = smoothstep(.12,.6,uNight); diffuseColor.rgb = mix(vec3(.085,.08,.085) + .05*texture2D(uPaint, vWP.xy*.6+vWP.z*.4).r, vColor.rgb, wn*.4); totalEmissiveRadiance = vColor.rgb*wn*(1.9+.2*sin(uTime*2.+vWP.x+vWP.z));' }),
   cloth: inkMat({ vertexColors: true, key: 'cloth', paint: 0.7, vert: 'transformed.x += .10*sin(uTime*2.4+position.y*1.7+position.x)*uWind; transformed.z += .13*sin(uTime*3.1+position.x*1.9+position.y)*uWind;' }),

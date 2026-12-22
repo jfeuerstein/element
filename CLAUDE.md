@@ -16,5 +16,7 @@ An original 3D open-world exploration game. TypeScript, three.js, Vite. Everythi
 - Every feel and camera constant is in `src/game/tuning.ts`. The backquote key opens a live tuning panel.
 - All setting words live in `src/data/lexicon.ts`; people in `cast.ts`; places and pages in `landmarks.ts`; every line of dialogue in `story.ts`.
 - Heads are built in `src/models/head.ts` (face builds, profile rows), hair, hoods and beards in `src/models/hair.ts`, bodies and painted faces in `people.ts`. Judge changes from all sides: front, 25, 50, 90, 140, 180 degrees, above and below. A mesh that renders near-black has its triangles wound the wrong way.
-- Characters write alpha 0 so the ink-line pass skips them; they have their own outline hull.
+- The scene target's alpha says what a pixel is: 1 world, 0.8 water, 0.35 leaves and grass, 0 characters and effects. The ink-line pass in `post.ts` depends on it. Characters have their own outline hull.
+- Cloth folds are drawn in `src/models/skin.ts` from the `FOLD` sets; poses, standing styles, strikes and jump keys are tables in `people.ts`. Judge motion from frame sequences, never one still.
+- After moving houses, walls or props, run `tools/reach.mjs`. Never edit source while a bot is playing the dev server: a reload breaks its run. Point it at a built copy instead (`node tools/bot.mjs <seed> <ally> <url>`).
 - Names, characters, creatures, places, nations, story and music are original. Keep it that way.

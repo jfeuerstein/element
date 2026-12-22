@@ -12,7 +12,7 @@ const K: Key[] = [
   { h: 12, sun: 0xfff3d6, si: 3.0, hs: 0xb4d0ea, hg: 0x868078, hi: 1.4, top: 0x2478b8, mid: 0x7fc0d8, low: 0xe2eee0, fog: 0xb2d4de, night: 0 },
   { h: 15.5, sun: 0xffe7b8, si: 2.9, hs: 0xaec4e2, hg: 0x8c8074, hi: 1.35, top: 0x2c78b0, mid: 0x92c6cf, low: 0xf4e6c0, fog: 0xbfd4d0, night: 0 },
   { h: 17.8, sun: 0xffb87a, si: 2.35, hs: 0x9aa2d6, hg: 0x776a80, hi: 1.45, top: 0x3e5d94, mid: 0xe0987a, low: 0xffcf7a, fog: 0xdcae92, night: 0 },
-  { h: 19.0, sun: 0xd896b0, si: 0.8, hs: 0x7c86d8, hg: 0x50508c, hi: 1.75, top: 0x1f2a56, mid: 0x6a4774, low: 0xd8745a, fog: 0x68507a, night: 0.55 },
+  { h: 19.0, sun: 0xb99ac6, si: 0.8, hs: 0x7886d6, hg: 0x4c5090, hi: 1.75, top: 0x1c2954, mid: 0x4f4579, low: 0xc97560, fog: 0x574f7d, night: 0.55 },
   { h: 20.4, sun: 0xa9c0f2, si: 1.5, hs: 0x6f82c0, hg: 0x44486a, hi: 1.95, top: 0x111a38, mid: 0x27386a, low: 0x5a5a88, fog: 0x36466f, night: 0.95 },
   { h: 24, sun: 0xa9c0f2, si: 1.7, hs: 0x6f88c4, hg: 0x3f4668, hi: 2.0, top: 0x0d1530, mid: 0x1d2d55, low: 0x35507a, fog: 0x2a3d63, night: 1 },
 ];
@@ -51,8 +51,8 @@ export class Sky {
         for(int i=0;i<3;i++){ float fi = float(i), sc = 1.+fi*.55; vec2 q = vec2(az*(7.+fi*3.), y*(3.1+fi*.9));
           float bulge = texture2D(uCloudTex, vec2(az*(4.+fi)+t*(1.+fi)+fi*.4, y*(1.7+fi*.4)+fi*.3)).r*.7+texture2D(uCloudTex, vec2(az*(9.+fi)+t*(1.+fi), y*(3.6+fi)+.4)).r*.3; float azb = az+(bulge-.55)*.075+(y-.1)*.05*sin(az*31.+fi*2.); float cov = texture2D(uNoise, vec2(azb*(2.+fi) + fi*.31 + t*(1.+fi*.6), .17+fi*.23)).r, base = .035 + fi*.055, top = base + (.26-fi*.045)*smoothstep(.63-uCloud*.10,.78-uCloud*.06,cov+(texture2D(uCloudTex, vec2(az*(5.+fi*2.)+t*(1.4+fi)+fi*.37, .31)).r-.55)*.12);
           vec2 cu = vec2(az*(5.+fi*2.)+t*(1.4+fi), y*(.95+fi*.3)), cb = vec2(az*(2.+fi)+t*(.7+fi*.4)+fi*.19, y*(.4+fi*.13)+fi*.19); float pf = texture2D(uCloudTex, cu+fi*.37).r, pf2 = texture2D(uCloudTex, cu+fi*.37+vec2(.006,.02)).r, fine = texture2D(uCloudTex, vec2(az*(16.+fi*6.)+t*4.+fi*.2, y*(3.+fi))).b;
-          float big = texture2D(uCloudTex, cb).r; float hh = clamp((y-base)/max(top-base,.02),0.,1.4), up = smoothstep(.1,.8,hh); float e = top + ((big-.55)*.27 + (pf-.55)*.07)*(.25+.75*up) + (fine-.5)*.016 - y; e = min(e, (top-base-.095)*.9+(big-.5)*.10+(pf-.5)*.035+(fine-.5)*.008); float mask = smoothstep(0.,.0065+.016*step(1.5,fi),e)*smoothstep(base-.05,base+.055,y+(fine-.5)*.03);
-          float h = clamp((y-base)/max(top-base,.03),0.,1.), bg2 = texture2D(uCloudTex, cb+vec2(.008,.026)).r, sh = h*.52 + (big-bg2)*3.2 + (pf-pf2)*1.5 + (pf-.56)*.35 + (fine-.5)*.16 + .10; vec3 cc = mix(under, body, smoothstep(.10,.30,sh)); cc = mix(cc, lit, smoothstep(.36,.47,sh)); cc = mix(cc, col, .06+.4*(1.-smoothstep(0.,.4,h)));
+          float big = texture2D(uCloudTex, cb).r; float hh = clamp((y-base)/max(top-base,.02),0.,1.4), up = smoothstep(.1,.8,hh); float e = top + ((big-.55)*.30 + (pf-.55)*.05)*(.25+.75*up)*smoothstep(.05, .19, top-base) + (fine-.5)*.016 - y; e = min(e, (top-base-.105)*.9+(pf-.5)*.022+(fine-.5)*.006); float mask = smoothstep(0.,.0065+.016*step(1.5,fi),e)*smoothstep(base-.05,base+.055,y+(fine-.5)*.03);
+          float h = clamp((y-base)/max(top-base,.03),0.,1.), bg2 = texture2D(uCloudTex, cb+vec2(.008,.026)).r, sh = h*.66 + (big-bg2)*2.7 + (pf-pf2)*.5 + (pf-.56)*.14 + (fine-.5)*.05 + .11; body = mix(body, lit, .10); vec3 cc = mix(under, body, smoothstep(.10,.30,sh)); cc = mix(cc, lit, smoothstep(.36,.47,sh)); cc = mix(cc, col, .06+.4*(1.-smoothstep(0.,.4,h)));
           col = mix(col, cc, mask*(.95-fi*.1)); m2 = max(m2, mask); }
         m1 = max(m1, m2);
         // ink reading of the sky
