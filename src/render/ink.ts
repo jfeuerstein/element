@@ -69,12 +69,17 @@ const LAMBERT = (THREE.ShaderChunk as any).lights_lambert_pars_fragment.replace(
   'float dotNL = saturate( dot( geometryNormal, directLight.direction ) );',
   'float dn = dot( geometryNormal, directLight.direction ); float dotNL = mix( smoothstep( -.04, .16, dn )*.62 + smoothstep( .38, .62, dn )*.38, saturate(dn), .25 );');
 
-export interface InkOpts { color?: number; vertexColors?: boolean; side?: THREE.Side; force?: number; wind?: number; emissive?: number; emissiveIntensity?: number; flat?: boolean; transparent?: boolean; opacity?: number; pre?: string; colorFrag?: string; vertPars?: string; vert?: string; uniforms?: Record<string, { value: any }>; key?: string; map?: THREE.Texture; alphaTest?: number; glow?: boolean; upNormal?: boolean }
+/** Animation-cel light: two flats and a hard terminator. */
+const CEL = (THREE.ShaderChunk as any).lights_lambert_pars_fragment.replace(
+  'float dotNL = saturate( dot( geometryNormal, directLight.direction ) );',
+  'float dn = dot( geometryNormal, directLight.direction ); float dotNL = smoothstep( .02, .09, dn )*.92;');
+
+export interface InkOpts { color?: number; vertexColors?: boolean; side?: THREE.Side; force?: number; wind?: number; emissive?: number; emissiveIntensity?: number; flat?: boolean; transparent?: boolean; opacity?: number; pre?: string; colorFrag?: string; vertPars?: string; vert?: string; uniforms?: Record<string, { value: any }>; key?: string; map?: THREE.Texture; alphaTest?: number; glow?: boolean; upNormal?: boolean; cel?: { value: number } }
 export function inkMat(o: InkOpts = {}) {
   const m = new THREE.MeshLambertMaterial({ color: o.color ?? 0xffffff, vertexColors: o.vertexColors ?? false, side: o.side ?? THREE.FrontSide, flatShading: o.flat ?? false, transparent: o.transparent ?? false, opacity: o.opacity ?? 1, emissive: o.emissive ?? 0, emissiveIntensity: o.emissiveIntensity ?? 1, map: o.map ?? null, alphaTest: o.alphaTest ?? 0 });
   const force = { value: o.force ?? 0 }; m.userData.force = force;
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U, { uForce: force }, o.uniforms ?? {});
+    Object.assign(s.uniforms, U, { uForce: force }, o.cel ? { uShade: o.cel } : {}, o.uniforms ?? {});
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP; uniform float uTime, uWind;\n${o.vertPars ?? ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${o.vert ?? ''}${o.wind ? `
         { vec3 ip = vec3(0.);
@@ -89,14 +94,14 @@ export function inkMat(o: InkOpts = {}) {
           w4 = instanceMatrix*w4;
         #endif
           vWP = (modelMatrix*w4).xyz; }`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP;\n${INK_PARS}\n${o.pre ?? ''}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP; ${o.cel ? 'uniform float uShade;' : ''}\n${INK_PARS}\n${o.pre ?? ''}`)
       .replace('#include <normal_fragment_begin>', o.upNormal ? 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal; float faceDirection = 1.;' : '#include <normal_fragment_begin>')
-      .replace('#include <lights_lambert_pars_fragment>', LAMBERT)
-      .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace(/directLight\.color \*= \( directLight\.visible && receiveShadow \) \? (getShadow\( directionalShadowMap[^;]*) : 1\.0;/, 'directLight.color *= ( directLight.visible && receiveShadow ) ? mix( $1, 1., smoothstep( 66., 86., distance( vWP.xz, uCam.xz ) ) ) : 1.0;'))
+      .replace('#include <lights_lambert_pars_fragment>', o.cel ? CEL : LAMBERT)
+      .replace('#include <lights_fragment_begin>', o.cel ? THREE.ShaderChunk.lights_fragment_begin.replace(/directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap[^;]*;/, 'directLight.color *= uShade;') : THREE.ShaderChunk.lights_fragment_begin.replace(/directLight\.color \*= \( directLight\.visible && receiveShadow \) \? (getShadow\( directionalShadowMap[^;]*) : 1\.0;/, 'directLight.color *= ( directLight.visible && receiveShadow ) ? mix( $1, 1., smoothstep( 66., 86., distance( vWP.xz, uCam.xz ) ) ) : 1.0;'))
       .replace('#include <color_fragment>', `#include <color_fragment>\n${o.colorFrag ?? ''}`)
-      .replace('#include <opaque_fragment>', `outgoingLight = inkStage(outgoingLight, vWP, inverseTransformDirection(normal, viewMatrix), uForce);\n${o.glow ? 'outgoingLight += totalEmissiveRadiance*.6;' : ''}\n#include <opaque_fragment>`);
+      .replace('#include <opaque_fragment>', `outgoingLight = inkStage(outgoingLight, vWP, inverseTransformDirection(normal, viewMatrix), uForce);\n${o.glow ? 'outgoingLight += totalEmissiveRadiance*.6;' : ''}\n#include <opaque_fragment>\n${o.cel ? 'gl_FragColor.a = 0.;' : ''}`);
   };
-  m.customProgramCacheKey = () => `ink:${o.key ?? ''}:${o.upNormal ? 'u' : ''}:${o.wind ?? 0}:${o.glow ? 1 : 0}`;
+  m.customProgramCacheKey = () => `ink:${o.key ?? ''}:${o.upNormal ? 'u' : ''}${o.cel ? 'c' : ''}:${o.wind ?? 0}:${o.glow ? 1 : 0}`;
   return m;
 }
 
