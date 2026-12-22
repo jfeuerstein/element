@@ -39,7 +39,7 @@ export class Post {
         float lap = max(abs(a+b-2.*z), abs(d+e-2.*z))/w0; float mn = min(min(a,b),min(d,e));
         float line = smoothstep(.02,.10,lap)*step(z,.99999); line = max(line, step(.99999,z)*smoothstep(.99999,.9999,mn)*.8);
         float m = texture2D(uSurvey, wp.xz/${(HALF * 2).toFixed(1)}+.5).r; float rv = max(smoothstep(.3,.6,m),uColorAll);
-        { vec2 h = o*.5; float am = min(min(min(texture2D(t,uv+vec2(o.x,0.)).a, texture2D(t,uv-vec2(o.x,0.)).a), min(texture2D(t,uv+vec2(0.,o.y)).a, texture2D(t,uv-vec2(0.,o.y)).a)), min(min(texture2D(t,uv+h).a, texture2D(t,uv-h).a), c4.a)); line *= smoothstep(.76,.79,am); } // drawn figures carry their own outline
+        { vec2 h = o*.5; float am = min(min(min(texture2D(t,uv+vec2(o.x,0.)).a, texture2D(t,uv-vec2(o.x,0.)).a), min(texture2D(t,uv+vec2(0.,o.y)).a, texture2D(t,uv-vec2(0.,o.y)).a)), min(min(texture2D(t,uv+h).a, texture2D(t,uv-h).a), c4.a)); line *= max(smoothstep(.93,.985,am), step(abs(c4.a-.8),.008)*step(.79,am)); } // drawn figures carry their own outline
         float fade = mix(exp(-dist*.0034), exp(-pow(dist*.0115,1.6)), rv); float amt = line*fade*mix(.95,.86,rv)*uContrast; vec3 lc = mix(uInk*.8, mix(vec3(.046,.026,.018), c*.42, .45+.3*smoothstep(20.,90.,dist)), rv);
         c = mix(c, lc, clamp(amt,0.,.95)*(1.-uIndoor*.2));
         c += texture2D(tB,uv).rgb*.85;
