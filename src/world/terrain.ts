@@ -67,7 +67,7 @@ export class Terrain {
       // a stair of rock: each turn of the path is a shelf, open to the air on the outside
       const span = HARP.r1 - 4 - HARP.r0 + 6, turn = Math.atan2(z - HARP.z, x - HARP.x) / TAU - 0.14, fr = turn - Math.floor(turn), v = ((HARP.r1 - 4 - r) / span) * HARP.turns - fr, n = Math.floor(v), f = v - n;
       const at = (q: number) => HARP.base + (HARP.top - HARP.base) * clamp((q + fr) / HARP.turns), lo = at(n), hi = at(n + 1), e = clamp((f - 0.13) / 0.73), c = e * e * (3 - 2 * e);
-      H[k] = lerp(lo, hi, c) + (hi > lo ? (noise2(x * 0.11, z * 0.11) * 3.4 + noise2(x * 0.031, z * 0.031) * 5) * Math.sin(Math.PI * e) : 0);
+      H[k] = lerp(HARP.top, lerp(lo, hi, c), smooth(14.5, 17.5, r)) + (hi > lo ? (noise2(x * 0.11, z * 0.11) * 3.4 + noise2(x * 0.031, z * 0.031) * 5) * Math.sin(Math.PI * e) * smooth(15, 20, r) : 0);
     });
     // Hidden bowl
     this.near(FOLD.x, FOLD.z, 210, (x, z, k) => {

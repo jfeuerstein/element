@@ -136,7 +136,7 @@ export const PINS: { id: string; who: string; x: number; z: number; y?: number; 
 /** Things found by looking: these unlock the third way through a page. */
 export const CLUES: { id: string; x: number; z: number; y?: number; text: string[]; label: string }[] = [
   { id: 'breach', x: -472, z: 402, label: 'Look into the gap', text: ['A tear in the hull, seaward, just above the sand. Wide enough for a cart.', 'Warm air comes out of it, and a smell of noodles.', 'So the market has two doors. Only no one has ever drawn the second one.'] },
-  { id: 'shrine', x: -353, z: 58, label: 'Read the shrine', text: ['Names, cut into the root. The oldest have stretched as the tree grew.', '"Osa keeps the third step. Her daughter after. Her daughter after."', 'Every terrace is here. It has been a land register for two hundred years.'] },
+  { id: 'shrine', x: -346.8, z: 48.1, label: 'Read the shrine', text: ['Names, cut into the root. The oldest have stretched as the tree grew.', '"Osa keeps the third step. Her daughter after. Her daughter after."', 'Every terrace is here. It has been a land register for two hundred years.'] },
   { id: 'letters', x: 409.2, z: -376.6, label: 'Look at the tin', text: ['A tin marked FLOUR. It is full of letters. All sealed. All to the same woman, in the same careful hand.', 'You do not open them. You count them. Sixty.'] },
   { id: 'rule', x: 0, z: 0, label: 'Read the stone', text: ['Three lines, worn by hands. The middle one is only legible with your fingers.', '"Come up. Carry something down. Say who told you."'] },
 ];

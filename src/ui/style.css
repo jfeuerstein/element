@@ -77,3 +77,4 @@ kbd{font:700 calc(13px*var(--fs))/1 Ale;display:inline-block;min-width:1.75em;te
 .contrast .obj,.contrast .crew,.contrast .tide,.contrast .prompt{background:#1d1820dd;padding:8px 12px}
 .reduced *{animation:none!important;transition:none!important}
 @media(max-width:900px){.dec .three{grid-template-columns:1fr}.pause .in{grid-template-columns:1fr}.jr{grid-template-columns:1fr}.compass{display:none}}
+.tune{position:fixed;right:0;top:0;bottom:0;width:330px;overflow:auto;background:#fbf5e6f5;color:var(--ink);padding:14px 16px;font:500 14px/1.4 Ale;z-index:90}.tune label{display:grid;grid-template-columns:92px 1fr 48px;gap:8px;align-items:center}.tune b{text-align:right;font-variant-numeric:tabular-nums}.tune button{background:var(--ink);color:#fbf5e6;padding:6px 10px;border-radius:3px}.tune pre{user-select:text;white-space:pre-wrap}

@@ -16,7 +16,7 @@ export const LM: Landmark[] = [
   { id: 'keep', page: 'tollgate', x: -14, z: -262, y: 16, name: 'The Toothless Gate', crown: 'Fort Ascendant', r: 105, note: 'It bit everyone once. Then it lost its gate.' },
   { id: 'bridge', page: 'tollgate', x: 30, z: -246, y: 40.4, name: "Guo's Shame", crown: 'Bridge, destroyed', r: 95, note: 'Somebody broke it on purpose. Nobody agrees who for.' },
   { id: 'falls', page: 'tollgate', x: 70, z: -480, y: 48, name: 'The Long Argument', crown: 'Falls', r: 115, note: 'Stand close and it always has the last word.' },
-  { id: 'pagoda', page: 'mirror', x: 398, z: 10, y: 27, name: 'The Low House', crown: 'Structure, flooded', r: 95, note: 'Its best rooms are under the lake.' },
+  { id: 'pagoda', page: 'mirror', x: 398, z: 10, y: 29.3, name: 'The Low House', crown: 'Structure, flooded', r: 95, note: 'Its best rooms are under the lake.' },
   { id: 'oldgran', page: 'mirror', x: 446, z: -52, y: 14, name: 'Old Grandmother', crown: 'Tree', r: 85, note: 'People tell her things. She has not repeated one yet.' },
   { id: 'listener', page: 'mirror', x: 474, z: 92, y: 6, name: 'Deaf Uncle', crown: 'Stone Head', r: 85, note: 'Hand to his ear for a thousand years. Still waiting for you to speak up.' },
   { id: 'barn', page: 'fold', x: 440, z: -388, y: 5, name: 'Three-Flag Barn', crown: '(not on map)', r: 80, note: 'Three uniforms hang inside. No one here will say whose.' },
