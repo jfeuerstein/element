@@ -37,7 +37,7 @@ export class World implements Env {
   wind(_x: number, y: number, _z: number): [number, number, number] { const b = this.breeze(), k = clamp(y / 90, 0.15, 1); return [b[0] * k, 0, b[1] * k]; }
   setKit(n: string, on: boolean) { const k = this.places.get(n), m = this.mesh.get(n); if (k && m) { k.setOn(m, on); if (m.userData.was !== undefined) { m.userData.was = on; m.visible = false; } } }
   /** Show what the player's choices have done to each place. */
-  consequences(s: Save) { for (const n of this.places.keys()) if (n.includes(':')) { const [p, c] = n.split(':'); this.setKit(n, s.pages[p] === c); } this.setKit('past', false); this.setKit('stakes', s.pages.terns === undefined || s.pages.terns === 'publish'); this.setKit('harbour:war', !s.pages.harbour || s.pages.harbour === 'publish'); }
+  consequences(s: Save) { this.actors?.pages(s.pages); for (const n of this.places.keys()) if (n.includes(':')) { const [p, c] = n.split(':'); this.setKit(n, s.pages[p] === c); } this.setKit('past', false); this.setKit('stakes', s.pages.terns === undefined || s.pages.terns === 'publish'); this.setKit('harbour:war', !s.pages.harbour || s.pages.harbour === 'publish'); }
   /** Distant places are not drawn at all. */
   private cull(x: number, z: number) { for (const [n, k] of this.places) { const g = this.mesh.get(n)!; void k; if (g.children.length) for (const m of g.children) m.visible = n === 'tunnel' ? this.ph.indoor : true; } void x; void z; }
   update(dt: number, me: { x: number; y: number; z: number; speed: number }, talking = '', still = false) {

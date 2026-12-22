@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { clamp, damp, dampAngle, RNG, wrapAngle } from '../core/math';
-import { CREW, CROWD, HERDS, NPCS, Who } from '../data/cast';
+import { CAME, CREW, CROWD, HERDS, NPCS, Who } from '../data/cast';
 import { animBeast, Beast, beast } from '../models/animals';
 import { animate, Look, person, Pose, Rig } from '../models/people';
 import { U } from '../render/ink';
@@ -13,11 +13,13 @@ const S2 = new THREE.Vector3();
 export class Actors {
   group = new THREE.Group(); list: Actor[] = []; crew: Actor[] = []; by = new Map<string, Actor>(); beasts: Critter[] = []; private queue: (() => void)[] = []; private R = new RNG(77); lvl: (x: number, z: number) => number = () => 0; hold = false;
   constructor(public ph: Physics) {
-    for (const w of [...NPCS, ...CREW, ...CROWD]) { const [x, z, yaw, y] = w.at!, a = this.make(w, x, z, yaw ?? 0, y); this.list.push(a); if (CREW.includes(w as any)) this.crew.push(a); }
+    for (const w of [...NPCS, ...CREW, ...CROWD, ...CAME]) { const [x, z, yaw, y] = w.at!, a = this.make(w, x, z, yaw ?? 0, y); this.list.push(a); if (CREW.includes(w as any)) this.crew.push(a); }
     for (const [k, x, z, n, r] of HERDS) for (let i = 0; i < n; i++) { let X = x, Z = z, best = -1; for (let q = 0; q < 24 && best < (k === 'wildgecko' ? 0.6 : 0.95); q++) { const a = this.R.next() * 6.28, d = Math.sqrt(this.R.next()) * r, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d, f = k === 'crane' || k === 'bellowl' ? 1 : this.ph.t.normal(px, pz, 1.6)[1]; if (f > best) { best = f; X = px; Z = pz; } } this.beasts.push({ kind: k, b: null, x: X, y: 0, z: Z, yaw: this.R.next() * 6.28, hx: x, hz: z, r, tx: X, tz: Z, wait: this.R.next() * 6, sp: 0, ph: this.R.next() * 20, fly: k === 'crane', shade: 1, scare: 0 }); }
   }
   make(w: Who, x: number, z: number, yaw: number, y?: number): Actor { const p = { x, y: y ?? Math.max(this.ph.t.height(x, z), 0) + 2.4, z }; if (y === undefined) { p.y = this.ph.ground(x, z, p.y, 0.6).y; for (let i = 0; i < 12; i++) if (!this.ph.resolve(p, 0.36, 1.5, 0.5)) break; p.y = this.ph.ground(p.x, p.z, p.y + 0.4, 0.6).y; } const a: Actor = { who: w, rig: null, x: p.x, y: p.y, z: p.z, yaw, hx: p.x, hz: p.z, hy: p.y, hyaw: yaw, tx: p.x, tz: p.z, wait: 3 + (w.id.length % 5), pose: 'idle', speed: 0, near: 999, shade: 1, shT: 0, hide: false, indoor: y !== undefined && y < -100, barkT: 0, look: 0, aim: null, run: 0 }; this.by.set(w.id, a); return a; }
   extra(id: string, look: Look, x: number, y: number, z: number, yaw = 0): Actor { const a = this.make({ id, name: '', role: '', look }, x, z, yaw, y); a.indoor = false; this.list.push(a); return a; }
+  /** Who is here because of a finished page, and who is not. */
+  pages(p: Record<string, string>) { for (const a of this.list) if (a.who.when) { const [id, c] = a.who.when.split(':'); a.hide = p[id] !== c; if (a.hide && a.rig) a.rig.root.visible = false; } }
   drop(a: Actor) { if (a.rig) this.group.remove(a.rig.root); this.list.splice(this.list.indexOf(a), 1); this.by.delete(a.who.id); }
   ensure(a: Actor) { if (a.rig) return a.rig; const r = person(a.who.look); r.root.position.set(a.x, a.y, a.z); a.rig = r; this.group.add(r.root); return r; }
   /** Build at most one waiting body per frame so walking somewhere new never stalls. */
