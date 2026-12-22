@@ -18,7 +18,7 @@ export class Post {
     // Background art is laid down with a wide brush: each spot takes the calmest neighbouring dab. Figures (alpha 0) are left out so they never smear into it.
     this.brush = M(`varying vec2 vUv; uniform sampler2D t; uniform vec2 px; uniform float uR; void main(){ vec4 c0 = texture2D(t,vUv); vec3 acc = vec3(0.); float wt = 0.; for(int s=0;s<6;s++){ float a0 = float(s)*1.0472+.26; vec3 m = min(c0.rgb,vec3(4.))*step(.2,c0.a), q = m*m; float w = step(.2,c0.a); for(int j=0;j<7;j++){ float r = j<1 ? .8 : j<4 ? 1.75 : 2.7, a = a0 + (j<1 ? 0. : j<4 ? float(j-2)*.42 : float(j-5)*.4); vec4 c = texture2D(t, vUv + vec2(cos(a),sin(a))*r*uR*px); float k = step(.2,c.a); vec3 g = min(c.rgb, vec3(4.)); m += g*k; q += g*g*k; w += k; } if(w<3.) continue; m /= w; q = abs(q/w-m*m); float v = (q.r+q.g+q.b)/(dot(m*m,vec3(.33))+.01), k = 1./(1.+pow(v*90.,3.)); acc += m*k; wt += k; } gl_FragColor = vec4(wt>1e-4 ? acc/wt : c0.rgb, c0.a); }`, { t: { value: null }, px: { value: new THREE.Vector2() }, uR: { value: 1 } });
     this.blur = M('varying vec2 vUv; uniform sampler2D t; uniform vec2 d; void main(){ vec3 c = texture2D(t,vUv).rgb*.227; vec2 o1=d*1.3846, o2=d*3.2308; c += (texture2D(t,vUv+o1).rgb+texture2D(t,vUv-o1).rgb)*.316; c += (texture2D(t,vUv+o2).rgb+texture2D(t,vUv-o2).rgb)*.0703; gl_FragColor = vec4(c,1.); }', { t: { value: null }, d: { value: new THREE.Vector2() } });
-    this.comp = M(`varying vec2 vUv; uniform sampler2D t, tP, tB, tD, uNoise, uSurvey, uPaint; uniform vec2 px; uniform mat4 iPV, uPV; uniform vec2 uNF; uniform vec3 uCam, uPaper, uInk, uTone; uniform float uStage; uniform float uTime, uNight, uColorAll, uFog, uSpy, uAspect, uFade, uUnder, uIndoor, uHurt, uContrast, uSharp; uniform vec3 uFadeCol;
+    this.comp = M(`varying vec2 vUv; uniform sampler2D t, tP, tB, tD, uNoise, uSurvey, uPaint; uniform vec2 px; uniform mat4 iPV, uPV; uniform vec2 uNF; uniform vec3 uCam, uPaper, uInk, uTone; uniform float uStage, uFore; uniform float uTime, uNight, uColorAll, uFog, uSpy, uAspect, uFade, uUnder, uIndoor, uHurt, uContrast, uSharp; uniform vec3 uFadeCol;
       float iz(vec2 u){ return texture2D(tD,u).r; }
       float lin(float z){ return uNF.x*uNF.y/(uNF.y-z*(uNF.y-uNF.x)); }
       vec3 mirror(vec3 c, vec3 w, float dist){
@@ -32,9 +32,9 @@ export class Post {
       vec3 aces(vec3 x){ x*=.86; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
       /** Backgrounds are painted in one quiet hue with lifted darks and held lights, so the only strong colour and the only black on the page belong to the figures. */
       vec3 stage(vec3 c, float nt, float dist, float sky, float glow, float leaf){ float y = dot(c, vec3(.3,.59,.11)); vec3 h = c-y; float s = length(h); float y2 = .180+.64*pow(y,1.24)+.15*smoothstep(.56,1.,y); y2 = mix(y2, y*.94+.035, nt*.8);
-        y2 = mix(y2, .60, (1.-sky)*(1.-nt)*.26*(1.-exp(-max(dist-9.,0.)*.022))); // the air between: what is behind is paler and flatter than what is near
-        y2 = mix(y2, .80, sky*(1.-nt)*.34);
-        vec3 o = y2 + h*mix(mix(.68/(1.+s*2.2), .92/(1.+s*1.5), leaf), .80, sky) + uTone*(.20+.62*y2*(1.-y2)*2.)*(1.-nt*.7)*mix(1., .35, sky)*mix(1., .55, leaf);
+        y2 = mix(y2, .63, (1.-sky)*(1.-nt)*.36*(1.-exp(-max(dist-10.,0.)*.024))); // the air between: what is behind is paler and flatter than what is near
+        y2 = mix(y2, .80, sky*(1.-nt)*.62);
+        vec3 o = y2 + h*mix(mix(.68/(1.+s*2.2), .92/(1.+s*1.5), leaf), .66, sky) + uTone*(.20+.62*y2*(1.-y2)*2.)*(1.-nt*.7)*mix(1., .35, sky)*mix(1., .55, leaf);
         return mix(o, max(o, c), glow); } // light thrown by fire or a lamp keeps its colour
       void main(){
         vec2 uv = vUv; if(uUnder>.5) uv += vec2(sin(uv.y*30.+uTime*2.),cos(uv.x*26.+uTime*1.7))*.0025;
@@ -63,6 +63,9 @@ export class Post {
         vec2 q = (vUv-.5)*vec2(min(uAspect,1.8)*.74,1.); float v = smoothstep(.46,1.02,length(q)+(fb-.5)*.05); c = mix(c, c*vec3(.74,.70,.72), v*.55);
         if(uUnder>.5) c = mix(c, vec3(.05,.3,.36), .45);
         if(uSpy>0.){ vec2 s=(vUv-.5)*vec2(uAspect,1.); float r=length(s); float k=smoothstep(.43,.445,r+(fb-.5)*.012); c = mix(c, vec3(.075,.07,.08)*(.8+.4*fb), k*uSpy); c *= 1.-uSpy*.35*smoothstep(.3,.44,r)*(1.-k); }
+        if(uFore>.004 && vUv.y<.42){ // a stage has something dark and out of focus in front of it: blades at both lower corners
+          float sx = step(.5,vUv.x), ex = uAspect*.5-abs(vUv.x-.5)*uAspect, fa = 0.; for(int i=0;i<7;i++){ float fi = float(i), r1 = fract(sin(fi*37.1+sx*71.7+3.)*917.), r2 = fract(sin(fi*91.3+sx*17.3+1.)*431.), bh = (.25-.026*fi)*(.62+.5*r1), yy = vUv.y/bh, bx = -.03+.058*fi+(r2-.25)*.17*yy*yy+.006*sin(uTime*1.3+fi*2.+sx*3.)*yy*yy; fa = max(fa, smoothstep(.016,-.016, abs(ex-bx)-.036*(1.-yy*yy)*(.6+.8*r2))*smoothstep(1.,.8,yy)); }
+          fa = max(fa, smoothstep(.02,-.02, vUv.y-.055*smoothstep(.62,.0,ex)*(1.+.3*sin(ex*31.+sx*2.))+.012)); c = mix(c, mix(vec3(.062,.050,.040), vec3(.03,.035,.055), uNight), fa*uFore*.93); }
         c = mix(c, vec3(.55,.12,.08), uHurt*smoothstep(.3,.8,length(q))*.6);
         float fm = smoothstep(0.,1., uFade*1.5 - (1.-fb)*.35 - (1.-smoothstep(0.,.9,length(q)))*.15); c = mix(c, uFadeCol*(.94+.1*fb), clamp(uFade>.995?1.:fm,0.,1.));
         gl_FragColor = vec4(c,1.);
