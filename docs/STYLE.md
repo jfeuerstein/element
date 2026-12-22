@@ -21,7 +21,8 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 
 ## Fighting
 - One guard per element (`GUARD` in `people.ts`), one warning (`COIL`: the staff goes up behind the head), one recoil (`REEL`: the body folds round the blow), a wind-up and a full reach held. The face fights too (`FIGHT`): set teeth, a shout, a wince.
-- The bout is watched from the side: both people whole, feet on the floor, close to half the frame high when they stand, a few dark blades out of focus in the lower corners, and a wall, a gateway and tree crowns up to the top edge. While it lasts everything behind them drops to one grey-olive key (`uFore` in `src/render/post.ts`), the seated crowd included. The floor is laid in rings round a carved stone, with pale dust in some seams. `boutRoom`, `boutLow`, `boutFov` and `boutGap` in `tuning.ts` set it.
+- In a bout the drawing is turned over when it would show a back (`faced` in `people.ts`), and each body turns a third of a radian towards the picture, so chests and faces always show. A blow with no hip turn of its own keeps its legs flat to the picture.
+- The bout is watched from the side: both people whole, feet on the floor, close to half the frame high when they stand, a few dark blades out of focus in the lower corners, and a wall, a gateway and tree crowns up to the top edge. While it lasts everything behind them drops to one grey-olive key (`uFore` in `src/render/post.ts`), the seated crowd included, and one pool of light lies on the floor while walls and trees fall away from it; the sky stays bright in the gaps. The floor is laid in rings round a carved stone, with pale dust in some seams. `boutRoom`, `boutLow`, `boutFov` and `boutGap` in `tuning.ts` set it.
 
 ## How to judge a change
 - Put four people in the square at eye height and compare with the goal at the same scale, side by side. Then look at real play, night, indoors and a conversation.
