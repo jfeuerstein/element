@@ -199,10 +199,10 @@ const blend = (o: typeof T, k: Key, w: number) => { for (const n in k) (o as any
 /** How a person stands when nothing is happening: 0 easy, 1 a hand on the hip, 2 arms folded, 3 hands behind, 4 hands clasped in front. */
 export function standOf(l: Look): number { if (l.stand !== undefined) return l.stand; if (l.gear === 'cane' || l.mantle) return 0; const k = Math.floor((l.seed ?? 0) * 7.3) % 3; const w = l.age === 'elder' ? [3, 4, 0][k] : l.age === 'child' ? [0, 3, 1][k] : [1, 0, 2][k]; return w === 3 && l.gear && l.gear !== 'none' ? 0 : w; }
 function stand(o: typeof T, l: Look, tt: number, br: number) {
-  const S = Math.sin, wt = S(tt * 0.33), k = standOf(l), side = Math.floor((l.seed ?? 0) * 3.1) % 2 && l.gear !== 'cane' ? -1 : 1, e = l.age === 'elder' ? 0.55 : 1, h = (0.096 + wt * 0.012) * e;
+  const S = Math.sin, wt = S(tt * 0.33), k = standOf(l), side = Math.floor((l.seed ?? 0) * 3.1) % 2 && l.gear !== 'cane' ? -1 : 1, e = l.age === 'elder' ? 0.55 : 1, h = (0.13 + wt * 0.014) * e;
   // weight on one leg: that hip rides up, the shoulders tip back the other way, the free knee hangs
-  o.hz = h * side; o.px = 0.046 * side * e; o.cz = -h * 1.42 * side; o.cy = S(tt * 0.5) * 0.03 - 0.07 * side; o.hr = S(tt * 0.37) * 0.2; o.lz = 0.05; o.rz = -0.05; o.la = 0.01; o.lb = 0.01; o.ka = o.kb = 0.03;
-  if (side > 0) { o.lb = -0.2 * e; o.kb = 0.36 * e; o.tb = -0.14 * e; o.rz = -0.13; o.yb = -0.42 * e; o.ya = 0.1; } else { o.la = -0.2 * e; o.ka = 0.36 * e; o.ta = -0.14 * e; o.lz = 0.13; o.ya = 0.42 * e; o.yb = -0.1; }
+  o.hz = h * side; o.px = 0.062 * side * e; o.cz = -h * 1.5 * side; o.cy = S(tt * 0.5) * 0.03 - 0.07 * side; o.hr = S(tt * 0.37) * 0.2; o.lz = 0.05; o.rz = -0.05; o.la = 0.01; o.lb = 0.01; o.ka = o.kb = 0.03;
+  if (side > 0) { o.lb = -0.27 * e; o.kb = 0.47 * e; o.tb = -0.19 * e; o.rz = -0.17; o.yb = -0.55 * e; o.ya = 0.1; } else { o.la = -0.27 * e; o.ka = 0.47 * e; o.ta = -0.19 * e; o.lz = 0.17; o.ya = 0.55 * e; o.yb = -0.1; }
   o.ax = 0.05 + br; o.bx = -0.05 + br; o.fa = -0.24; o.fb = -0.34; const wide = Math.max(0, (l.stout ?? 1) - 1) * 0.3 + (l.age === 'child' ? 0.07 : 0), over = 0.15 * e; o.az = 0.07 + wide + (side > 0 ? over : 0); o.bz = -0.07 - wide - (side > 0 ? 0 : over); // hanging arms clear the skirt, more so over the hip that rides out
  
   const arm = (left: boolean, x: number, y: number, z: number, f: number, w = 0) => { if (left) { o.ax = x + br; o.ay = -y; o.az = z; o.fa = f; o.wa = w; } else { o.bx = x + br; o.by = y; o.bz = -z; o.fb = f; o.wb = w; } };
