@@ -13,6 +13,7 @@ export const SITES: Site[] = [
   { id: 'magpie', x: -440, z: 404, r: 60, h: 1.5, f: 40 },
   { id: 'mound', x: -520, z: 292, r: 7, h: 24, f: 52 },
   { id: 'ternVillage', x: -318, z: 96, r: 30, h: 27, f: 26 },
+  { id: 'shrine', x: -351, z: 56, r: 10, h: 60, f: 15 },
   { id: 'claims', x: -230, z: 124, r: 15, h: 11, f: 24 },
   { id: 'tollgate', x: -14, z: -262, r: 26, h: 40, f: 22 },
   { id: 'tollSouth', x: -20, z: -168, r: 16, h: 14.5, f: 22 },
