@@ -20,7 +20,7 @@ export class UI {
     addEventListener('keydown', e => { if (!this.open) return; const L = this.focusables(); const i = L.indexOf(document.activeElement as HTMLElement); const go = (d: number) => { if (L.length) { L[(i + d + L.length) % L.length].focus(); this.onSound('ui'); } e.preventDefault(); }; if (this.waiting) return; if (e.code === 'ArrowDown' || (e.code === 'KeyS' && this.open !== 'map')) go(1); else if (e.code === 'ArrowUp' || (e.code === 'KeyW' && this.open !== 'map')) go(-1); else if (this.open === 'dec' && (e.code === 'ArrowRight' || e.code === 'KeyD')) go(1); else if (this.open === 'dec' && (e.code === 'ArrowLeft' || e.code === 'KeyA')) go(-1); else if ((e.code === 'KeyE' || e.code === 'Space') && i >= 0 && L[i].tagName === 'BUTTON') { L[i].click(); e.preventDefault(); } });
   }
   apply() { const r = document.documentElement; r.style.setProperty('--fs', String(this.set.text)); document.body.classList.toggle('contrast', this.set.contrast); document.body.classList.toggle('reduced', this.set.reduced); }
-  private focusables() { return [...this.screens[this.open].querySelectorAll<HTMLElement>('button:not(:disabled):not(.close),input')]; }
+  private focusables() { return !this.open ? [] : [...this.screens[this.open].querySelectorAll<HTMLElement>('button:not(:disabled):not(.close),input')]; }
   private put(k: string, el: HTMLElement, v: string) { if (this.last[k] !== v) { this.last[k] = v; el.innerHTML = v; } }
   progress(v: number, s?: string) { (this.load.querySelector('i') as HTMLElement).style.width = `${v * 100}%`; if (s) this.load.querySelector('p')!.textContent = s; }
   loaded() { this.load.style.opacity = '0'; setTimeout(() => this.load.remove(), 900); }
@@ -35,7 +35,7 @@ export class UI {
   showInset(sec = 5) { this.inset.style.opacity = '1'; this.insT = sec; }
   toast(t: string, s = '') { const d = E('div', '', `<b>${esc(t)}</b>${esc(s)}`); this.to.append(d); while (this.to.children.length > 4) this.to.firstChild!.remove(); setTimeout(() => { d.className = 'out'; setTimeout(() => d.remove(), 420); }, 5200); }
   place(t: string, s: string, sec = 3.4) { this.pl.innerHTML = `<h2>${esc(t)}</h2><p>${esc(s)}</p>`; this.pl.style.opacity = '1'; setTimeout(() => (this.pl.style.opacity = '0'), sec * 1000); }
-  letterbox(b: boolean) { this.bars.classList.toggle('on', b); this.hud.classList.toggle('off', b); }
+  letterbox(b: boolean) { this.bars.classList.toggle('on', b); this.hud.classList.toggle('off', b); if (b) this.hint(''); }
   say(t: string) { this.cine.style.opacity = t ? '1' : '0'; if (t) this.cine.textContent = t; }
   // ── conversation
   advance = false; private full = ''; private shown = 0; private sel = 0; private opts: string[] = []; private pick: ((i: number) => void) | null = null; done = true; blip = 0;
@@ -50,7 +50,7 @@ export class UI {
   }
   endTalk() { this.talk.style.display = 'none'; this.talk.innerHTML = ''; this.pick = null; }
   // ── screens
-  show(n: string) { for (const k in this.screens) this.screens[k].classList.toggle('show', k === n); this.open = n; if (n) setTimeout(() => { if (n !== 'map') this.focusables()[0]?.focus({ preventScroll: true }); }, 30); else (document.activeElement as HTMLElement)?.blur?.(); }
+  show(n: string) { for (const k in this.screens) this.screens[k].classList.toggle('show', k === n); this.open = n; this.root.classList.toggle('open', !!n && n !== 'title'); if (n) setTimeout(() => { if (n !== 'map') this.focusables()[0]?.focus({ preventScroll: true }); }, 30); else (document.activeElement as HTMLElement)?.blur?.(); }
   private closer(s: HTMLElement) { const b = E('button', 'close', `<kbd>Esc</kbd>Close`); b.onclick = () => this.onClose(); s.append(b); }
   title(save: Save | null, on: { cont(): void; fresh(): void; set(): void }) { const s = this.screens.title; s.innerHTML = `<div><h1>${X.title}</h1><div class="sub">The last blank page in the world, and the people who live on it.</div><div class="menu"></div></div><div class="foot">${X.label}. Best with a mouse or trackpad and headphones.</div>`; const m = s.querySelector('.menu')!; const add = (t: string, f: () => void) => { const b = E('button', '', t); b.onclick = () => { this.onSound('ui'); f(); }; m.append(b); }; if (save) add(`Continue <span style="font:500 17px Ale">${Object.keys(save.pages).length} of 8 pages</span>`, on.cont); add('New atlas', () => { if (!save) on.fresh(); else { m.innerHTML = ''; m.append(E('div', 'sub', 'This replaces your saved atlas.')); add('Start again from a blank page', on.fresh); add('Keep my atlas', () => this.title(save, on)); this.show('title'); } }); add('Settings', on.set); this.show('title'); }
   private waiting = false;

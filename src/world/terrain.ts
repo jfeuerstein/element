@@ -1,4 +1,4 @@
-import { clamp, fbm, lerp, noise2, ridged, segDist, smooth, spline } from '../core/math';
+import { clamp, fbm, lerp, noise2, ridged, segDist, smooth, spline, TAU } from '../core/math';
 import { FLATS, FOLD, HALF, HARP, LAKES, RAMPS, RIVERS, ROADS, SITES, TERN } from './layout';
 
 export const N = 641, CELL = (HALF * 2) / (N - 1);
@@ -62,11 +62,12 @@ export class Terrain {
     });
     // Windharp pinnacle
     this.near(HARP.x, HARP.z, 150, (x, z, k) => {
-      const wob = 1 + 0.12 * noise2(x * 0.03, z * 0.03) + 0.05 * noise2(x * 0.09, z * 0.09), d = Math.hypot(x - HARP.x, z - HARP.z) / wob;
-      if (d > 140) return;
-      const t = clamp((HARP.r1 - d) / (HARP.r1 - HARP.r0)), prof = HARP.base + (HARP.top - HARP.base) * Math.pow(t, 0.86);
-      const e = 1 - smooth(HARP.r1 - 6, 136, d);
-      H[k] = d < HARP.r1 ? Math.max(lerp(H[k], prof, 1), 0) : lerp(H[k], HARP.base, e);
+      const r = Math.hypot(x - HARP.x, z - HARP.z); if (r > 140) return;
+      if (r > HARP.r1 + 6) { H[k] = lerp(H[k], HARP.base, 1 - smooth(HARP.r1 + 6, 138, r)); return; }
+      // a stair of rock: each turn of the path is a shelf, open to the air on the outside
+      const span = HARP.r1 - 4 - HARP.r0 + 6, turn = Math.atan2(z - HARP.z, x - HARP.x) / TAU - 0.14, fr = turn - Math.floor(turn), v = ((HARP.r1 - 4 - r) / span) * HARP.turns - fr, n = Math.floor(v), f = v - n;
+      const at = (q: number) => HARP.base + (HARP.top - HARP.base) * clamp((q + fr) / HARP.turns), lo = at(n), hi = at(n + 1), e = clamp((f - 0.13) / 0.73), c = e * e * (3 - 2 * e);
+      H[k] = lerp(lo, hi, c) + (hi > lo ? (noise2(x * 0.11, z * 0.11) * 3.4 + noise2(x * 0.031, z * 0.031) * 5) * Math.sin(Math.PI * e) : 0);
     });
     // Hidden bowl
     this.near(FOLD.x, FOLD.z, 210, (x, z, k) => {

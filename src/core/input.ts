@@ -18,12 +18,14 @@ export class Input {
     this.prev = this.now; const n = new Set<Action>(this.virtual), K = this.keys; for (const a in K) { const c = K[a as Action]; if (this.held.has(c) || this.taps.has(c)) n.add(a as Action); } const M: [string, Action][] = [['Mouse0', 'strike'], ['Mouse2', 'rise'], ['ShiftRight', 'sprint'], ['Tab', 'map'], ['ArrowUp', 'fwd'], ['ArrowDown', 'back'], ['ArrowLeft', 'left'], ['ArrowRight', 'right'], ['KeyP', 'pause']]; for (const [c, a] of M) if (this.held.has(c) || this.taps.has(c)) n.add(a); this.taps.clear();
     let x = (n.has('right') ? 1 : 0) - (n.has('left') ? 1 : 0) + this.vx, y = (n.has('fwd') ? 1 : 0) - (n.has('back') ? 1 : 0) + this.vy; this.rx = this.ry = 0;
     const p = navigator.getGamepads?.().find(g => g && g.connected && g.mapping === 'standard'); if (p) { const dz = (v: number) => (Math.abs(v) < 0.16 ? 0 : (v - Math.sign(v) * 0.16) / 0.84); const ax = dz(p.axes[0]), ay = dz(p.axes[1]); if (ax || ay) { x = ax; y = -ay; this.padUsed = true; } this.rx = dz(p.axes[2]); this.ry = dz(p.axes[3]); for (const a in PAD) if (p.buttons[PAD[a as Action]!]?.pressed) { n.add(a as Action); this.padUsed = true; } }
-    const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } this.lx = x; this.ly = y; this.now = n; this.lookX = (this.mdx * 0.0023 + this.rx * dt * 3) * this.sens; this.lookY = (this.mdy * 0.0021 + this.ry * dt * 2.1) * this.sens * (this.invert ? -1 : 1); this.mdx = this.mdy = 0; this.wheelNow = this.wheel; this.wheel = 0;
+    const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } this.lx = x; this.ly = y; this.now = n; for (const a of n) if (!this.prev.has(a)) this.edges.add(a); this.lookX = (this.mdx * 0.0023 + this.rx * dt * 3) * this.sens; this.lookY = (this.mdy * 0.0021 + this.ry * dt * 2.1) * this.sens * (this.invert ? -1 : 1); this.mdx = this.mdy = 0; this.wheelNow = this.wheel; this.wheel = 0;
   }
   lookX = 0; lookY = 0; wheelNow = 0;
   down(a: Action) { return this.now.has(a); } hit(a: Action) { return this.now.has(a) && !this.prev.has(a); }
+  /** Presses since the last drawn frame, for code that runs once per frame rather than once per step. */
+  edges = new Set<Action>(); tapped(a: Action) { return this.edges.has(a); }
   /** Forget everything held, e.g. when a menu opens. */
-  flush() { this.prev = new Set([...this.now, ...(Object.keys(this.keys) as Action[])]); this.now = new Set(this.prev); this.mdx = this.mdy = 0; }
+  flush() { this.prev = new Set([...this.now, ...(Object.keys(this.keys) as Action[])]); this.now = new Set(this.prev); this.edges.clear(); this.mdx = this.mdy = 0; }
   label(a: Action) { if (this.padUsed) return ({ 0: 'A', 1: 'B', 2: 'X', 3: 'Y', 4: 'LB', 5: 'RB', 6: 'LT', 7: 'RT', 8: 'View', 9: 'Menu', 10: 'L3', 12: 'D-pad up', 13: 'D-pad down' } as any)[PAD[a] ?? -1] ?? a; return keyName(this.keys[a]); }
 }
 export const keyName = (c: string) => c.replace('Key', '').replace('Digit', '').replace('ShiftLeft', 'Shift').replace('ShiftRight', 'Right Shift').replace('Escape', 'Esc').replace('Arrow', '').replace('Mouse0', 'Click').replace('Mouse2', 'Right click');

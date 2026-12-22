@@ -14,7 +14,7 @@ export const LM: Landmark[] = [
   { id: 'wheel', page: 'terns', x: -240, z: 176, y: 5, name: 'The Grumbling Wheel', crown: 'Mill', r: 80, note: 'It complains on the upstroke.' },
   { id: 'flag', page: 'terns', x: -230, z: 124, y: 7, name: 'The Blue Flag', crown: 'Claims Office', r: 70, note: 'Eight pillars and a queue.' },
   { id: 'keep', page: 'tollgate', x: -14, z: -262, y: 16, name: 'The Toothless Gate', crown: 'Fort Ascendant', r: 105, note: 'It bit everyone once. Then it lost its gate.' },
-  { id: 'bridge', page: 'tollgate', x: 30, z: -246, y: 36, name: "Guo's Shame", crown: 'Bridge, destroyed', r: 95, note: 'Somebody broke it on purpose. Nobody agrees who for.' },
+  { id: 'bridge', page: 'tollgate', x: 30, z: -246, y: 40.4, name: "Guo's Shame", crown: 'Bridge, destroyed', r: 95, note: 'Somebody broke it on purpose. Nobody agrees who for.' },
   { id: 'falls', page: 'tollgate', x: 70, z: -480, y: 48, name: 'The Long Argument', crown: 'Falls', r: 115, note: 'Stand close and it always has the last word.' },
   { id: 'pagoda', page: 'mirror', x: 398, z: 10, y: 27, name: 'The Low House', crown: 'Structure, flooded', r: 95, note: 'Its best rooms are under the lake.' },
   { id: 'oldgran', page: 'mirror', x: 446, z: -52, y: 14, name: 'Old Grandmother', crown: 'Tree', r: 85, note: 'People tell her things. She has not repeated one yet.' },
@@ -27,7 +27,7 @@ export const LM: Landmark[] = [
   { id: 'pine', page: 'windharp', x: -378, z: -404, y: 146, name: 'The Late Student', crown: 'Tree', r: 70, note: 'It leans in as if it has just arrived and hopes no one noticed.' },
 ];
 import { HARP } from '../world/layout';
-{ const l = LM.find(q => q.id === 'landing')!, a = Math.PI * 0.28 + 0.52 * HARP.turns * Math.PI * 2, r = HARP.r1 - 4 + (HARP.r0 - 6 - HARP.r1 + 4) * 0.52; l.x = HARP.x + Math.cos(a) * (r + 7); l.z = HARP.z + Math.sin(a) * (r + 7); }
+{ const l = LM.find(q => q.id === 'landing')!, a = Math.PI * 0.28 + 0.52 * HARP.turns * Math.PI * 2, r = HARP.r1 - 4 + (HARP.r0 - 6 - HARP.r1 + 4) * 0.52; l.x = HARP.x + Math.cos(a) * (r + 7.5); l.z = HARP.z + Math.sin(a) * (r + 7.5); }
 /** Those whose y is absolute rather than above ground. */
 export const ABS = new Set(['bridge', 'falls', 'pagoda', 'harp', 'pine', 'landing']);
 { const l = LM.find(q => q.id === 'landing')!; l.y = HARP.base + (HARP.top - HARP.base) * 0.52 + 4; }

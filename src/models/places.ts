@@ -85,8 +85,8 @@ export function buildPlaces(t: Terrain, ph: Physics): Map<string, Kit> {
     // map table and clutter
     g.box(2.3, 0.1, 1.3, WOOD, -1.7, Y + 0.85, 1.4); for (const [a, b] of [[-1, -0.5], [1, -0.5], [-1, 0.5], [1, 0.5]]) g.box(0.1, 0.85, 0.1, DARK, -1.7 + a, Y, 1.4 + b); g.box(1.7, 0.03, 0.95, CREAM, -1.7, Y + 0.95, 1.4); g.cyl(0.06, 0.06, 0.14, 6, INDIGO, -2.4, Y + 0.95, 1.0); k.col(2.3, 0.95, 1.3, -1.7, Y, 1.4); barrel(k, -2.9, 7.6, Y); crate(k, 2.8, -4.6, 0.9, Y); crate(k, 2.7, -5.6, 0.7, Y); pot(k, -2.8, -5.4, JADE, 1.1, Y); pot(k, -2.3, -6, CORAL, 0.8, Y); g.blob(0.45, 0x5f9a54, -2.8, Y + 1.0, -5.4, 0.8, 0.2, 1); for (const s of [-1, 1]) k.lantern(s * 2.9, Y + 2.35, 3.9, 0.22); k.lantern(0, 5.3, -13.2, 0.28); k.lanternString([0, Y + 6, -2.4], [0, Y + 3.1, 4.2], 6);
     // gangway to the dock
-    k.col(4.4, 0.3, 1.8, 5.4, D + 0.2, 1.0, { surf: 'wood' }); g.beam([3.4, D + 0.5, 1], [7.6, 2.0, 1], 1.7, WOOD, 0.12); for (const z of [0.1, 1.9]) g.beam([3.4, D + 0.6, z], [7.6, 2.1, z], 0.1, DARK);
-    k.at(-59.5, 351, 0, 0); dock(k, 0, 0, 10, 4, 1.9);
+    k.col(4.6, 0.3, 2.7, 5.4, D + 0.2, 1.0, { surf: 'wood' }); g.beam([3.4, D + 0.5, 1], [7.6, 2.0, 1], 2.6, WOOD, 0.12); for (const z of [-0.3, 2.3]) g.beam([3.4, D + 0.6, z], [7.6, 2.1, z], 0.1, DARK);
+    k.at(-59.5, 351, 0, 0); dock(k, 0, 0, 10, 4, 1.9); for (const [x, y] of [[-10.7, 1.52], [-12, 1.2]]) { k.g.box(1.3, 0.3, 7, WOOD, x, y - 0.3, 0); k.col(1.3, 1.4, 7, x, y - 1.4, 0, { surf: 'wood' }); }
   }
   { // ───────── The Long Flats
     const k = K('flats'); k.at(84, 292, 0.6); house(k, { roof: JADE, w: 5, d: 4, stilt: 1.1 }); k.at(76, 300, 0); for (let i = 0; i < 3; i++) post(k, i * 1.4, 0, 1.4); k.at(262, 262, -2.2); house(k, { roof: CORAL, w: 6.4, stilt: 0.8 }); k.at(274, 252, -2.6); house(k, { roof: OCHRE, w: 5, stilt: 0.6 }); k.at(250, 250, -1.8); house(k, { roof: TEAL, w: 4.8, d: 4, stilt: 0.8 });
@@ -144,7 +144,7 @@ export function buildPlaces(t: Terrain, ph: Physics): Map<string, Kit> {
     // stair up the west tower
     for (let i = 0; i < 34; i++) { const u = i / 34, per = u * 1.7 * 4, sd = Math.floor(per) % 4, f = (per % 1) * 7.6 - 3.8, p: [number, number] = sd === 0 ? [f, 4.3] : sd === 1 ? [4.3, -f] : sd === 2 ? [-f, -4.3] : [-4.3, f]; g.box(1.5, 0.22, 1.5, WOOD, -15 + p[0], 0.2 + u * 15, -6 + p[1]); k.col(1.7, 0.5, 1.7, -15 + p[0], u * 15 - 0.08, -6 + p[1], { surf: 'wood' }); }
     // Broken Bridge over the gorge
-    for (const [x, dir] of [[12, 1], [84, -1]] as [number, number][]) { k.at(x, -246, 0); const by = 33 - k.y; for (let i = 0; i < (dir > 0 ? 4 : 3); i++) { const lx = dir * (2 + i * 4); g.push(lx, by, 0, 0, 0, i === 3 ? -0.12 : 0); g.box(4.1, 0.9, 5, STONE); for (const s of [-1, 1]) g.box(4.1, 1, 0.5, S2, 0, 0.9, s * 2.3); g.pop(); k.col(4.1, 0.9, 5, lx, by, 0, { surf: 'stone' }); if (i < 3) { const b = k.gy(lx, 0); g.box(2.2, by - b + 1, 4, S2, lx, b - 1, 0, 0.9); k.col(2.2, by - b, 4, lx, b, 0); } } }
+    for (const [x, dir] of [[12, 1], [84, -1]] as [number, number][]) { k.at(x, -246, 0); const by = 37.35 - k.y; for (let i = 0; i < (dir > 0 ? 4 : 3); i++) { const lx = dir * (2 + i * 4); g.push(lx, by, 0, 0, 0, i === 3 ? -0.12 : 0); g.box(4.1, 0.9, 5, STONE); for (const s of [-1, 1]) g.box(4.1, 1, 0.5, S2, 0, 0.9, s * 2.3); g.pop(); k.col(4.1, 0.9, 5, lx, by, 0, { surf: 'stone' }); if (i < 3) { const b = k.gy(lx, 0); g.box(2.2, by - b + 1, 4, S2, lx, b - 1, 0, 0.9); k.col(2.2, by - b, 4, lx, b, 0); } } }
     // gate lodge and camp, south
     k.at(-20, -168, 0.4); house(k, { roof: 0x54606e, wall: 0xcdb892, w: 6.4 }); k.at(-34, -160, 1.6); house(k, { roof: CORAL, wall: 0xcdb892, w: 5 });
     // tunnel portals
@@ -208,7 +208,7 @@ export function buildPlaces(t: Terrain, ph: Physics): Map<string, Kit> {
     k = K('windharp:amend'); k.at(HARP.x, HARP.z, 0.5, HARP.top); for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU; k.g.cyl(0.05, 0.04, 3, 5, DARK, Math.sin(a) * 11.6, 0, Math.cos(a) * 11.6); k.flag(Math.sin(a) * 11.6, 3, Math.cos(a) * 11.6, 0.9, 0.6, [OCHRE, CREAM, CORAL][i % 3]); } k.g.box(1.6, 0.9, 0.3, 0xd9cdb4, 0, 0.1, 6);
     k = K('windharp:seal'); k.at(-316, -330, 0.9); for (let i = 0; i < 8; i++) k.g.blob(0.7, STONE, -3 + i * 0.85, 0.3 + (i % 2) * 0.7, 0, 0.8, 0.2, 0, 0.3, true); }
   { // A century ago: before the war took the bridge, the towers and the beach
-    const k = K('past'); k.at(48, -246, 0); const by = 33 - k.y; for (let i = 0; i < 20; i++) { const x = -38 + i * 4; k.g.box(4.1, 0.9, 5, STONE, x, by, 0); for (const s of [-1, 1]) k.g.box(4.1, 1, 0.5, 0x8f8a86, x, by + 0.9, s * 2.3); } k.col(80, 0.9, 5, 0, by, 0, { surf: 'stone' }); for (const x of [-24, -8, 8, 24]) { const b = k.gy(x, 0); k.g.box(3, by - b + 1, 4.4, 0x8f8a86, x, b - 1, 0, 0.9); }
+    const k = K('past'); k.at(48, -246, 0); const by = 37.35 - k.y; for (let i = 0; i < 20; i++) { const x = -38 + i * 4; k.g.box(4.1, 0.9, 5, STONE, x, by, 0); for (const s of [-1, 1]) k.g.box(4.1, 1, 0.5, 0x8f8a86, x, by + 0.9, s * 2.3); } k.col(80, 0.9, 5, 0, by, 0, { surf: 'stone' }); for (const x of [-24, -8, 8, 24]) { const b = k.gy(x, 0); k.g.box(3, by - b + 1, 4.4, 0x8f8a86, x, b - 1, 0, 0.9); }
     k.at(-14, -262, 0); k.g.push(9, 0, -8); k.g.roof(9.6, 9.6, 3.4, 0x54606e, 9.6, 0.2, 0.7); k.g.pop(); k.g.push(-15, 0, -6); k.g.roof(9.6, 9.6, 3.4, 0x54606e, 15.4, 0.2, 0.7); k.g.pop(); for (const [x, z] of [[-6, 8], [2, 10]]) { k.g.push(x, 0, z); k.awning(4, 3, 2.4, OCHRE, CREAM); k.g.pop(); }
     k.at(HARP.x + 9, HARP.z + 5, 0, HARP.top); k.g.lathe([[2.62, -0.4], [2.62, 2.6]], 14, 0xd9cdb4); k.g.lathe([[3.4, 2.5], [2.7, 3.5], [1.2, 4.3], [0.1, 4.7]], 14, 0xe0a040); }
   M.get('tollgate')!.g.push(0, 0, 0).pop();

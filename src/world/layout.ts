@@ -58,6 +58,8 @@ export const ROADS: { id: string; w: number; pts: number[][]; fixed?: boolean }[
 export const RAMPS: { id: string; w: number; pts: number[][] }[] = [
   { id: 'fold-slot', w: 3.2, pts: [[322, -326, 38], [340, -346, 34], [356, -352, 33], [368, -370, 33.5], [384, -376, 34], [402, -392, 34]] },
   { id: 'harp-stair', w: 3.4, pts: [] },
+  { id: 'bridge-west', w: 5.4, pts: [[-14, -249, 39.6], [-4, -247, 38.9], [5, -246, 38.2], [13, -246, 38]] },
+  { id: 'bridge-east', w: 5.4, pts: [[80, -246, 38], [90, -246, 38.1], [100, -247, 38.6], [108, -250, 39]] },
 ];
 export const HARP = { x: -396, z: -396, top: 142, base: 34, r0: 20, r1: 88, turns: 2.25 };
 {
