@@ -21,11 +21,12 @@ export class TerrainMesh {
   private chunks: { x: number; z: number; lods: (THREE.BufferGeometry | null)[]; mesh: THREE.Mesh; lod: number }[] = [];
   constructor(private t: Terrain) {
     const mat = inkMat({
-      key: 'terrain', uniforms: { uMat: U.uMat, uTide: U.uTide }, pre: `${GROUND}${CLIFF}\nuniform float uTide; float gRk = 0.; vec4 gCl = vec4(0.);`,
+      paint: 0.5, key: 'terrain', uniforms: { uMat: U.uMat, uTide: U.uTide }, pre: `#define DRAWN
+${GROUND}${CLIFF}\nuniform float uTide; uniform sampler2D uHeight; float gRk = 0.; vec4 gCl = vec4(0.);`,
       colorFrag: `float gr; vec3 gN = inverseTransformDirection(normalize(vNormal), viewMatrix); diffuseColor.rgb = groundColor(vWP.xz, vWP.y, gN, uTide, gr, gRk);
         if( gRk > .01 ){ float cd = distance( uCam, vWP ); vec4 c1 = cliff( vWP, gN, .021 ), c2 = cliff( vWP, gN, .067 ); float fine = 1.-smoothstep( 45., 150., cd ); gCl = vec4( ( c1.xy-.5 )*1.5 + ( c2.xy-.5 )*.75*fine, max( c1.z, c2.z*.7*fine ), c1.w*.65 + c2.w*.35 );
           diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb*mix( vec3( .82, .80, .86 ), vec3( 1.13, 1.09, 1.02 ), gCl.w ), gRk ); diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb*vec3( .44, .38, .42 ), gCl.z*gRk*.8*( 1.-smoothstep( 120., 420., cd )*.7 ) ); }`,
-      normalFrag: `if( gRk > .01 ){ vec3 wn = inverseTransformDirection( normal, viewMatrix ), sd = normalize( vec3( wn.z, .0001, -wn.x ) ); wn = normalize( wn + ( sd*gCl.x*.75 + vec3( 0., 1., 0. )*gCl.y*.6 )*gRk ); normal = normalize( ( viewMatrix*vec4( wn, 0. ) ).xyz ); }`,
+      normalFrag: `if( gRk > .01 ){ vec3 wn = vec3( 0. ); for( int i = 0; i < 4; i++ ){ vec2 of = vec2( i < 2 ? -1. : 1., i == 0 || i == 2 ? -1. : 1. )*3.4; wn += texture2D( uHeight, ( vWP.xz+of )/${(HALF * 2).toFixed(1)}+.5 ).gab*vec3( 1., 1., 1. ); } wn = normalize( mix( inverseTransformDirection( normal, viewMatrix ), normalize( wn.xzy ), gRk*.85 ) ); vec3 sd = normalize( vec3( wn.z, .0001, -wn.x ) ); wn = normalize( wn + ( sd*gCl.x*.75 + vec3( 0., 1., 0. )*gCl.y*.6 )*gRk ); normal = normalize( ( viewMatrix*vec4( wn, 0. ) ).xyz ); }`,
     });
     for (let cj = 0; cj < CH; cj++) for (let ci = 0; ci < CH; ci++) {
       const mesh = new THREE.Mesh(this.geo(ci, cj, 4), mat); mesh.receiveShadow = true; mesh.castShadow = false; mesh.matrixAutoUpdate = false;

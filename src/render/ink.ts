@@ -69,7 +69,7 @@ vec3 inkStage(vec3 col, vec3 wp, vec3 nW, float force){
   c2 = mix(c2, uFogCol, clamp(f*mix(.75,1.,gather),0.,.93)*(1.-uIndoor));
   vec3 outc = mix(ink, c2, rv);
   float rim = smoothstep(${(HALF - 74).toFixed(1)}, ${(HALF - 6).toFixed(1)}, max(abs(wp.x),abs(wp.z)) + (n-.5)*46.)*(1.-uIndoor);
-  outc = mix(outc, uPaper*(1.-uNight*.5), rim);
+  outc = mix(outc, mix(uPaper*(1.-uNight*.5), uFogCol, smoothstep(30.,230.,dist)*rv), rim);
   return mix(outc, vec3(dot(outc, vec3(.35,.5,.15)))*vec3(1.16,.98,.74), uSepia);
 }
 `;
@@ -136,9 +136,14 @@ vec3 groundColor(vec2 p, float h, vec3 n, float tide, out float grassy, out floa
   g = mix(g, ${glsl3(0x505f48)}, smoothstep(.3,.75,m.a+(b-.5)*.4)*.72);
   float wet = smoothstep(1.15, .1, h - tide + (b-.5)*.5);
   vec3 sand = mix(${glsl3(0xdcc79c)}, ${glsl3(0xc7ab80)}, smoothstep(.38,.64,b)); sand = mix(sand, ${glsl3(0x8a7862)}, wet*.75);
-  float s = smoothstep(.32,.62,m.r+(b-.5)*.5+(d-.5)*.2); g = mix(g, sand, s);
+  float e2 = texture2D(uNoise, p/2.1).r-.5; float sv = m.r+(b-.5)*.5+(d-.5)*.26+e2*.10, s = smoothstep(.45,.50,sv); g = mix(g*mix(1.,.80,smoothstep(.36,.45,sv)), sand, s);
   vec3 pad = mix(${glsl3(0x90945c)}, ${glsl3(0xaca26c)}, smoothstep(.42,.58,b)); float rw = abs(fract(p.y*.36+a*4.+(d-.5)*.07)-.5)*2.; pad = mix(pad, mix(${glsl3(0x6f764e)}, ${glsl3(0x8f7f5c)}, smoothstep(.4,.6,d)*.6), smoothstep(.5,.4,rw)*smoothstep(.95,.985,n.y)*(1.-smoothstep(70.,130.,distance(p,uCam.xz))*.7)); float pd = smoothstep(.36,.42,m.g+(d-.5)*.34); g = mix(g, pad, pd);
-  float pt = smoothstep(.3,.62,m.b+(d-.5)*.3+(b-.5)*.2); g = mix(g, mix(${glsl3(0xd2b88c)}, ${glsl3(0xbf9f74)}, smoothstep(.35,.65,d)), pt);
+  float pv = m.b+(d-.5)*.34+(b-.5)*.2+e2*.14, pt = smoothstep(.44,.49,pv); g = mix(g*mix(1.,.78,smoothstep(.34,.44,pv)*(1.-pd)), mix(${glsl3(0xd2b88c)}, ${glsl3(0xbf9f74)}, smoothstep(.35,.65,d)), pt);
+#ifdef DRAWN
+  // drawn, not smeared: broken cracks in bare ground and loose stones with a lit top
+  { float cd = distance(p, uCam.xz), nr = 1.-smoothstep(26.,95.,cd), bare = max(s*(1.-wet), pt)*nr; if(bare > .01){ vec4 k1 = texture2D(uRock, p*vec2(.085,.055)+a*.3), k2 = texture2D(uRock, p.yx*vec2(.19,.12)+.3); float brk = smoothstep(.50,.60,texture2D(uNoise, p/11.+.4).r); g *= 1.-bare*brk*.34*max(smoothstep(.35,.8,k1.b), smoothstep(.45,.9,k2.b)*.6*(1.-smoothstep(18.,40.,cd)));
+      vec2 q = p*.8, ci = floor(q); float h = fract(sin(dot(ci,vec2(12.98,78.23)))*43758.5), h2 = fract(h*71.3), h3 = fract(h*317.7); vec2 l = (fract(q)-.5-(vec2(h2,h3)-.5)*.6)*vec2(1.,1.35); float r0 = (.035+.075*h2*h2)*step(.72,h); float dd = length(l)-r0; g = mix(g, g*.55, smoothstep(.03,.0,length(l-vec2(.02,.03))-r0)*step(.001,r0)*bare*.6); g = mix(g, mix(${glsl3(0x8f8578)}, ${glsl3(0xc9bda6)}, smoothstep(.01,-.02,l.y+l.x*.4)), smoothstep(.008,-.008,dd)*step(.001,r0)*bare); } }
+#endif
   float rk = smoothstep(.80,.68, n.y + (b-.5)*.16 + (d-.5)*.05);
   float band = texture2D(uNoise, vec2(p.x*.004+p.y*.004, h*.03)).r;
   vec3 rock = mix(${glsl3(0xa58c78)}, ${glsl3(0xc6a888)}, smoothstep(.38,.6,band)); rock = mix(rock, ${glsl3(0x8c8283)}, smoothstep(.5,.72,band*.4+b*.6)*.55);

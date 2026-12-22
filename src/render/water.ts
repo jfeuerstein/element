@@ -4,6 +4,7 @@ import type { Terrain } from '../world/terrain';
 import { INK_PARS, U } from './ink';
 
 const frag = `varying vec3 vWP; varying float vFlow; uniform sampler2D uHeight; uniform vec3 uSkyTop,uSkyMid,uSkyLow; ${INK_PARS}
+float land(vec2 q){ return max(abs(q.x),abs(q.y))>${HALF}. ? -12. : texture2D(uHeight, q/${(HALF * 2).toFixed(1)}+.5).r; }
 void main(){
   vec2 p = vWP.xz; float g = texture2D(uHeight, p/${(HALF * 2).toFixed(1)}+.5).r; if(max(abs(p.x),abs(p.y))>${HALF}.) g=-12.;
   float dep = vWP.y - g; if(dep < -.02) discard;
@@ -18,11 +19,15 @@ void main(){
   sky = mix(sky, uSkyMid*.86, .62);
   // reflections come in broken patches; the low angle of the eye flattens them into level strokes
   float dist = distance(uCam,vWP), far = smoothstep(30.,260.,dist); float rs = mix(texture2D(uNoise, p*vec2(.052,.075)+vec2(t*.006,t*.004)).r*.62 + texture2D(uPaint, p*vec2(.022,.04)-vec2(t*.003,0.)).g*.38, texture2D(uNoise, p*vec2(.011,.02)+vec2(t*.003,0.)).r, far);
-  vec3 col = mix(day, sky, clamp((.12+fr*.95)*smoothstep(.44,.54,rs+fr*.3),0.,.88));
+  vec3 col = mix(day, sky, clamp(.05+fr*.62,0.,.66));
+  // the banks and hills stand on their heads in it, broken by the swell
+  { vec3 rd = normalize(vec3(-V.x, max(V.y,.012), -V.z)); float hit = 0., s = 5.; float wob = (n2-.5)*5.+(rs-.5)*7.; for(int i=0;i<9;i++){ vec2 q = p+rd.xz*s; float hq = land(q), top = hq+(hq > vWP.y+.8 ? 5.5 : 0.); if(top > vWP.y+rd.y*s+wob*min(1.,s*.02)){ hit = 1.; break; } s *= 1.55; } if(hit > .5 && vFlow < .5){ float fd = 1.-exp(-pow(s*uFog*1.35,1.35)); vec3 bank = mix(vec3(.115,.150,.070), vec3(.20,.17,.115), smoothstep(40.,160.,s))*(.35+.75*lum)*mix(vec3(1.),uSunCol,.3); col = mix(col, mix(bank, uFogCol, clamp(fd,0.,.8)), (.34+.34*fr)*(1.-smoothstep(.55,.62,rs))); } }
+  // a few level strokes of sky, thinner and closer with distance
+  { float ln = texture2D(uPaint, vec2(p.x*.021+n1*.10, p.y*.055+n2*.03)+vec2(t*.002,-t*.004)).g*.5+texture2D(uNoise, p*vec2(.012,.030)+vec2(t*.003,0.)).r*.5; col = mix(col, mix(sky, vec3(.93,.97,.96)*(.4+.6*lum), .35), smoothstep(.585,.60,ln)*(.18+.5*fr)*(1.-smoothstep(150.,420.,dist))); }
   float sp = pow(max(dot(R,uSunDir),0.), 90.); col = mix(col, vec3(1.,.985,.93)*(.5+.6*lum), smoothstep(.3,.42,sp*(.6+rs*.8))*(.85-.3*uNight));
   // brushed wave strokes
   float w = abs(fract(p.y*.16 + p.x*.02 + n1*1.7 - t*.05) - .5); float stroke = smoothstep(.035,.0,w)*smoothstep(.52,.62,n2)*smoothstep(260.,40.,dist)*(1.-step(.5,abs(vFlow)));
-  float gl = smoothstep(.635,.66,rs+(n3-.5)*.2)*(1.-smoothstep(90.,300.,dist)); col = mix(col, mix(col*1.5+.07, vec3(.93,.97,.96)*(.4+.6*lum), .35), max(stroke*.8, gl*.55));
+  float gl = smoothstep(.70,.72,rs+(n3-.5)*.2)*(1.-smoothstep(90.,300.,dist)); col = mix(col, mix(col*1.5+.07, vec3(.93,.97,.96)*(.4+.6*lum), .35), max(stroke*.8, gl*.55));
   // foam breathes in and out along the shore
   float sh = dep + (n2-.5)*.35; float lap = sin(t*.7 + n1*9. - dep*5.5)*.5+.5; float foam = smoothstep(.2,.0,sh) + smoothstep(.72,.86,lap)*smoothstep(.95,.2,sh)*.65; foam = clamp(foam*smoothstep(.3,.55,n3+.12),0.,1.);
   col = mix(col, vec3(.96,.97,.9)*(.42+.58*lum), foam*.85);
@@ -33,7 +38,7 @@ void main(){
   vec3 ink = mix(uPaper*.95, uInk, .10+.12*smoothstep(0.,7.,dep)+iw*.42*(1.-f)+bnd*.34*(1.-f)); ink = mix(ink, uPaper*(1.-uNight*.45), clamp(f*1.1,0.,.92)); ink *= 1.-uNight*.3;
   col = mix(col, uFogCol, clamp(f*.95,0.,.9));
   float edge = rv*(1.-rv)*4.; vec3 o = mix(ink, col*(1.-edge*.35), rv);
-  float rim = smoothstep(${(HALF - 74).toFixed(1)}, ${(HALF - 6).toFixed(1)}, max(abs(p.x),abs(p.y))+(n1-.5)*46.); o = mix(o, uPaper*(1.-uNight*.5), rim);
+  float rim = smoothstep(${(HALF - 74).toFixed(1)}, ${(HALF - 6).toFixed(1)}, max(abs(p.x),abs(p.y))+(n1-.5)*46.); o = mix(o, mix(uPaper*(1.-uNight*.5), uFogCol, smoothstep(30.,230.,dist)*rv), rim);
   o = mix(o, vec3(dot(o,vec3(.35,.5,.15)))*vec3(1.16,.98,.74), uSepia);
   float al = mix(.5+.5*smoothstep(0.,.5,dep), 1., max(smoothstep(.3,2.2,dep), rim)); al = max(al, foam); gl_FragColor = vec4(o, al);
 }`;

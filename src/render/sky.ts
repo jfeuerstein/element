@@ -43,14 +43,15 @@ export class Sky {
         float sd = dot(d, uSunDir); float day = 1.-uNight; float disc = smoothstep(.9991,.9994,sd); col += uSunCol*day*(disc*1.6 + pow(max(sd,0.),180.)*.5 + pow(max(sd,0.),12.)*.16);
         float md = dot(d, uMoon); col = mix(col, vec3(1.15,1.12,.96), smoothstep(.9990,.9993,md)*uNight); col += vec3(.35,.42,.6)*pow(max(md,0.),60.)*uNight*.5;
         // painted cloud: heaped banks along the horizon, torn streaks overhead
-        float t = uTime*.0011; vec3 lit = mix(uSkyLow, vec3(1.), .5)*(1.-uNight*.74), body = mix(mix(uSkyMid, uSkyLow, .4), vec3(.76,.78,.84), .4)*(1.-uNight*.76), under = mix(uSkyMid, uSkyTop, .3)*vec3(.90,.89,.98)*(1.-uNight*.35);
-        vec2 cp = d.xz/(abs(y)+.2); float st1 = texture2D(uCloudTex, cp*vec2(.055,.11)+vec2(t,0.)).g*.6 + texture2D(uCloudTex, cp*vec2(.021,.05)-vec2(t*.6,.2)).g*.4; float wsp = smoothstep(.55,.8,st1+uCloud*.06)*smoothstep(.12,.4,y); col = mix(col, lit, wsp*.45);
+        float t = uTime*.0011; vec3 lit = mix(uSkyLow, vec3(1.), .5)*(1.-uNight*.74), body = mix(mix(uSkyMid, uSkyLow, .4), vec3(.76,.78,.84), .4)*(1.-uNight*.76), under = mix(mix(uSkyMid, uSkyTop, .25)*vec3(.92,.90,.98), vec3(.60,.63,.74), .5)*(1.-uNight*.6);
+        // high thin cloud: a few long dry strokes, and a great deal of open sky
+        vec2 cp = vec2(az*3.+t, y*1.9+sin(az*12.566)*.12); float st1 = texture2D(uNoise, cp).r + (texture2D(uCloudTex, vec2(az*6.+t, y*4.5)).g-.5)*.24; float wsp = smoothstep(.63,.80,st1)*smoothstep(.16,.32,y)*(1.-smoothstep(.55,.85,y)); col = mix(col, lit, wsp*.5);
         float m1 = wsp, m2 = 0.;
         for(int i=0;i<3;i++){ float fi = float(i), sc = 1.+fi*.55; vec2 q = vec2(az*(7.+fi*3.), y*(3.1+fi*.9));
-          float cov = texture2D(uNoise, vec2(az*(2.+fi) + fi*.31 + t*(1.+fi*.6), .17+fi*.23)).r, base = .035 + fi*.055, top = base + (.30-fi*.045)*smoothstep(.50-uCloud*.08,.76,cov);
+          float cov = texture2D(uNoise, vec2(az*(2.+fi) + fi*.31 + t*(1.+fi*.6), .17+fi*.23)).r, base = .035 + fi*.055, top = base + (.30-fi*.045)*smoothstep(.55-uCloud*.08,.80,cov);
           vec2 cu = vec2(az*(5.+fi*2.)+t*(1.4+fi), y*(.95+fi*.3)), cb = vec2(az*(2.+fi)+t*(.7+fi*.4)+fi*.19, y*(.4+fi*.13)+fi*.19); float pf = texture2D(uCloudTex, cu+fi*.37).r, pf2 = texture2D(uCloudTex, cu+fi*.37+vec2(.006,.02)).r, fine = texture2D(uCloudTex, vec2(az*(16.+fi*6.)+t*4.+fi*.2, y*(3.+fi))).b;
-          float big = texture2D(uCloudTex, cb).r; float e = top + (big-.55)*.34 + (pf-.55)*.13 + (fine-.5)*.016 - y; e = min(e, (top-base-.012)*(.9+pf*1.4)+(fine-.5)*.012-.004); float mask = smoothstep(0.,.0065+.016*step(1.5,fi),e)*smoothstep(base-.05,base+.055,y+(fine-.5)*.03);
-          float h = clamp((y-base)/max(top-base,.03),0.,1.), bg2 = texture2D(uCloudTex, cb+vec2(.008,.026)).r, sh = h*.34 + (big-bg2)*3.4 + (pf-pf2)*2.6 + (pf-.56)*.7 + (fine-.5)*.2 + .13; vec3 cc = mix(under, body, smoothstep(.10,.30,sh)); cc = mix(cc, lit, smoothstep(.36,.47,sh)); cc = mix(cc, col, .06+.4*(1.-smoothstep(0.,.4,h)));
+          float big = texture2D(uCloudTex, cb).r; float hh = clamp((y-base)/max(top-base,.02),0.,1.4), up = smoothstep(.1,.8,hh); float e = top + ((big-.55)*.34 + (pf-.55)*.13)*(.25+.75*up) + (fine-.5)*.016 - y; e = min(e, (top-base-.075)*.9+(big-.5)*.22+(pf-.5)*.12+(fine-.5)*.02); float mask = smoothstep(0.,.0065+.016*step(1.5,fi),e)*smoothstep(base-.05,base+.055,y+(fine-.5)*.03);
+          float h = clamp((y-base)/max(top-base,.03),0.,1.), bg2 = texture2D(uCloudTex, cb+vec2(.008,.026)).r, sh = h*.52 + (big-bg2)*3.2 + (pf-pf2)*1.5 + (pf-.56)*.35 + (fine-.5)*.16 + .10; vec3 cc = mix(under, body, smoothstep(.10,.30,sh)); cc = mix(cc, lit, smoothstep(.36,.47,sh)); cc = mix(cc, col, .06+.4*(1.-smoothstep(0.,.4,h)));
           col = mix(col, cc, mask*(.95-fi*.1)); m2 = max(m2, mask); }
         m1 = max(m1, m2);
         // ink reading of the sky
@@ -58,7 +59,7 @@ export class Sky {
         ink = mix(ink, ink*vec3(.42,.46,.6), uNight*.8); ink += st*uNight*.4; ink = mix(ink, vec3(.78,.24,.16), smoothstep(.9988,.9992,sd)*day);
         // far mountains to the north, sea haze to the south
         float north = smoothstep(.1,-.55,d.z);
-        for(int i=0;i<3;i++){ float fi=float(i); float r = north*ridge(az+fi*.37, 1.1+fi*.9, .24-fi*.055)-.035-fi*.012; float k = smoothstep(r+.004,r,y); float r2 = north*ridge(az+fi*.37+.004, 1.1+fi*.9, .24-fi*.055)-.035-fi*.012; float slope = smoothstep(-.0035,.0035,(r2-r)+(texture2D(uCloudTex, vec2(az*9.,y*6.)).b-.5)*.004); vec3 mc = mix(uFogCol, uSkyTop*.75, .13+fi*.15); mc = mix(mc*vec3(.93,.92,.97), mix(mc, uSkyLow, .22), slope); mc = mix(mc, uFogCol, smoothstep(.0,-.12,y-r)*.55); col = mix(col, mc, k*north); ink = mix(ink, mix(uPaper,uInk,.12+fi*.11)*(1.-uNight*.4), k*north*smoothstep(r-.16,r,y)); }
+        for(int i=0;i<3;i++){ float fi=float(i); float r = north*ridge(az+fi*.37, 1.1+fi*.9, .24-fi*.055)-.035-fi*.012; float k = smoothstep(r+.004,r,y); float r2 = north*ridge(az+fi*.37+.004, 1.1+fi*.9, .24-fi*.055)-.035-fi*.012; float sk = az+(r-y)*.42+(texture2D(uNoise, vec2(az*5.,y*5.)).r-.5)*.02; float slope = smoothstep(-.0016,.0016,ridge(sk+fi*.37+.004, 1.1+fi*.9, .24-fi*.055)-ridge(sk+fi*.37, 1.1+fi*.9, .24-fi*.055)+(texture2D(uCloudTex, vec2(az*9.,y*6.)).b-.5)*.002); vec3 mc = mix(uFogCol, uSkyTop*.75, .13+fi*.15); mc = mix(mc*vec3(.93,.92,.97), mix(mc, uSkyLow, .22), slope); mc = mix(mc, uFogCol, smoothstep(.0,-.12,y-r)*.55); col = mix(col, mc, k*north); ink = mix(ink, mix(uPaper,uInk,.12+fi*.11)*(1.-uNight*.4), k*north*smoothstep(r-.16,r,y)); }
         col = mix(col, uFogCol, smoothstep(.03,-.05,y));
         vec3 o = mix(col, ink, uSkyInk); o = mix(o, vec3(dot(o,vec3(.35,.5,.15)))*vec3(1.16,.98,.74), uSepia); gl_FragColor = vec4(o,1.);
       }`,

@@ -25,7 +25,9 @@ class Tree extends Geo {
   }
   /** A limb that wanders: thick where it leaves, crooked on the way. */
   limb(a: P3, b: P3, r0: number, r1: number, col: number, bend = 0.18) { const m = (t: number, s: number): P3 => { const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) * bend; return [a[0] + (b[0] - a[0]) * t + Math.sin(s * 5.1 + a[1]) * L, a[1] + (b[1] - a[1]) * t + Math.sin(s * 3.3 + b[0]) * L * 0.5, a[2] + (b[2] - a[2]) * t + Math.cos(s * 4.3 + b[2]) * L]; }; this.tube([a, m(0.3, 1), m(0.62, 2), b], r0, r1, 6, col, 0.8); }
-  build() { this.fill(); const g = super.build(); g.setAttribute('aCard', new THREE.Float32BufferAttribute(this.card, 4)); g.setAttribute('aLeaf', new THREE.Float32BufferAttribute(this.leafy, 1)); return g; }
+  build() { this.fill(); const g = super.build();
+    // light falls on the tree as one mass: every clump leans toward the way the whole crown faces there
+    { const P = g.attributes.position as THREE.BufferAttribute, N = g.attributes.normal as THREE.BufferAttribute, L = this.leafy; let x = 0, y = 0, z = 0, k = 0, y0 = 1e9; for (let i = 0; i < P.count; i++) if (L[i]) { x += P.getX(i); y += P.getY(i); z += P.getZ(i); y0 = Math.min(y0, P.getY(i)); k++; } if (k) { x /= k; z /= k; y = y0 + (y / k - y0) * 0.75; for (let i = 0; i < P.count; i++) if (L[i]) { const a = P.getX(i) - x, b = (P.getY(i) - y) * 1.25, c = P.getZ(i) - z, q = Math.hypot(a, b, c) || 1, w = 0.62, nx = N.getX(i) * (1 - w) + (a / q) * w, ny = N.getY(i) * (1 - w) + (b / q) * w, nz = N.getZ(i) * (1 - w) + (c / q) * w, l = Math.hypot(nx, ny, nz) || 1; N.setXYZ(i, nx / l, ny / l, nz / l); } } } g.setAttribute('aCard', new THREE.Float32BufferAttribute(this.card, 4)); g.setAttribute('aLeaf', new THREE.Float32BufferAttribute(this.leafy, 1)); return g; }
 }
 const G = (f: (g: Tree) => void, seed = 3) => { const g = new Tree(); g.rng = new RNG(seed); f(g); return g.build(); };
 const MODELS: Record<string, { hi: () => THREE.BufferGeometry; lo: () => THREE.BufferGeometry; r?: number; h?: number }> = {
@@ -48,7 +50,7 @@ export class Flora {
   group = new THREE.Group(); private cells: Cell[] = []; count = 0;
   constructor(private t: Terrain, ph: Physics) {
     const R = new RNG(2024), lists: Record<string, Map<string, THREE.Matrix4[]>> = {}; const CS = 160, m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
-    const put = (type: string, x: number, z: number, s: number, sink = 0) => { const y = t.height(x, z) - sink; e.set((R.next() - 0.5) * 0.1, R.next() * TAU, (R.next() - 0.5) * 0.1); m.compose(new THREE.Vector3(x, y, z), q.setFromEuler(e), new THREE.Vector3(s, s * R.range(0.88, 1.14), s)); const k = `${Math.floor(x / CS)},${Math.floor(z / CS)}`; const M = (lists[type] ??= new Map()); let a = M.get(k); if (!a) M.set(k, a = []); a.push(m.clone()); this.count++; const D = MODELS[type]; if (D.r) ph.add({ x, z, y0: y - 1, y1: y + D.h! * s, hw: D.r * s, hd: D.r * s, s: 0, c: 1, r: D.r * s, climb: type === 'rock', tag: 'tree' }); };
+    const put = (type: string, x: number, z: number, s: number, sink = 0) => { const y = t.height(x, z) - sink; e.set((R.next() - 0.5) * 0.1, R.next() * TAU, (R.next() - 0.5) * 0.1); m.compose(new THREE.Vector3(x, y, z), q.setFromEuler(e), new THREE.Vector3(s, s * R.range(0.8, 1.28), s)); const k = `${Math.floor(x / CS)},${Math.floor(z / CS)}`; const M = (lists[type] ??= new Map()); let a = M.get(k); if (!a) M.set(k, a = []); a.push(m.clone()); this.count++; const D = MODELS[type]; if (D.r) ph.add({ x, z, y0: y - 1, y1: y + D.h! * s, hw: D.r * s, hd: D.r * s, s: 0, c: 1, r: D.r * s, climb: type === 'rock', tag: 'tree' }); };
     const nearSite = (x: number, z: number, pad: number) => SITES.some(s => Math.hypot(x - s.x, z - s.z) < s.r + pad);
     const blocked = (x: number, z: number) => ph.near(x, z).some(c => c.tag !== 'tree' && Math.hypot(c.x - x, c.z - z) < Math.max(c.hw, c.hd) + 2.6) || ph.near(x, z).some(c => c.tag === 'tree' && Math.hypot(c.x - x, c.z - z) < 1.8);
     const step = 7.2;
@@ -58,7 +60,7 @@ export class Flora {
       const mang = smooth(0.0, 0.28, fbm(x * 0.012 + 70, z * 0.012, 3) + 0.06);
       if (h > -0.75 && h < 0.75 && z > 80) { if (r < mang * 0.62 && !blocked(x, z) && !nearSite(x, z, 3)) put('mangrove', x, z, R.range(0.8, 1.35), 0.2); else if (r > 0.75 && h > -0.3) put('reed', x, z, R.range(0.9, 1.5)); continue; }
       if (h < 0.9) continue;
-      if (nearSite(x, z, -4)) { if (r < 0.05 && !blocked(x, z)) put('bush', x, z, R.range(0.6, 1)); continue; }
+      if (nearSite(x, z, -4)) { if (path > 0.08) continue; if (r < 0.3 && !blocked(x, z)) put('bush', x, z, R.range(0.6, 1.1)); else if (r < 0.36 && !blocked(x, z) && !ph.near(x, z).some(c => Math.hypot(c.x - x, c.z - z) < 5)) put(z > 170 && r < 0.325 ? 'palm' : h > 26 ? 'pine' : 'broad', x, z, R.range(0.65, 0.95), 0.1); continue; }
       if (ny < 0.72) { if (r < 0.08 && ny > 0.5 && h > 24) put('pine', x, z, R.range(0.6, 0.95), 0.4); continue; }
       const inFold = Math.hypot(x - FOLD.x, z - FOLD.z) < 62;
       if (inFold) { if (r < 0.1 && !blocked(x, z)) put('blossom', x, z, R.range(0.9, 1.3)); else if (r > 0.95) put('bush', x, z, 1); continue; }
@@ -98,7 +100,7 @@ function floraMat() {
     colorFrag: `${LEAF_CUT}
       if( vLeaf > .5 ){ gLeaf = .55; vec3 ln = normalize( vLn ); float wv = texture2D( uPaint, vWP.xz*.11 + vWP.y*.07 ).a;
         // three gouaches: shade, body, sun. The leaf drawing decides where one stops and the next begins
-        float lm = dot( ln, uSunDir )*.5 + .5, tn = lm*.72 + ( lt.r-.5 )*.78 + ( wv-.5 )*.22 + ln.y*.1; vec3 bc = diffuseColor.rgb; float vr = fract( sin( dot( vTree.xz, vec2( 12.9898, 78.233 ) ) )*43758.5453 );
+        float lm = dot( ln, uSunDir )*.5 + .5, tn = lm*.86 + ( lt.r-.5 )*.52 + ( wv-.5 )*.20 + ln.y*.16 - .07; vec3 bc = diffuseColor.rgb; float vr = mix( fract( sin( dot( vTree.xz, vec2( 12.9898, 78.233 ) ) )*43758.5453 ), .5, smoothstep( 70., 260., distance( uCam, vWP ) )*.75 );
         bc = mix( vec3( dot( bc, vec3( .3, .5, .2 ) ) ), bc, .86 )*mix( vec3( .90, .96, 1.04 ), vec3( 1.18, .99, .80 ), vr ); vec3 sh = bc*vec3( .40, .47, .58 ), md = bc*vec3( .80, .84, .84 ), hi = bc*vec3( 1.34, 1.27, 1.02 ) + vec3( .018, .014, 0. );
         diffuseColor.rgb = mix( mix( sh, md, smoothstep( .27, .37, tn ) ), hi, smoothstep( .60, .70, tn ) ); }`,
     normalFrag: 'if( vLeaf > .5 ) normal = normalize( ( viewMatrix*vec4( normalize( uSunDir + vec3( 0., .35, 0. ) ), 0. ) ).xyz );',
