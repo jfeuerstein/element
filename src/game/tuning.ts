@@ -8,6 +8,8 @@ export const TU = {
   camDist: 5.4, camHeight: 1.62, camK: 16, fov: 60,
   /** New drawings a second for people and animals; 0 moves them smoothly. */
   drawFps: 14,
+  /** Seconds everything holds still when a blow lands. */
+  hitStop: 0.075,
   /** How far the painted world steps back behind the figures: 0 leaves it as bright as they are, 1 holds it to one quiet hue. */
   stage: 1,
   /** Width of the light along a figure's edge, and of the line round it, in metres. */

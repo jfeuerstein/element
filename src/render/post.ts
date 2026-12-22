@@ -31,11 +31,14 @@ export class Post {
         h *= mix(.5, 1., smoothstep(.5+dist*.01, 3.+dist*.06, bk)); return mix(c, h*vec3(.80,.90,.93), (.42+.38*fr)*e*(1.-smoothstep(.57,.63,n*.55+n2*.45))*(1.-smoothstep(300.,420.,dist))*smoothstep(5.,15.,dist)); }
       vec3 aces(vec3 x){ x*=.86; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
       /** Backgrounds are painted in one quiet hue with lifted darks and held lights, so the only strong colour and the only black on the page belong to the figures. */
-      vec3 stage(vec3 c, float nt){ float y = dot(c, vec3(.3,.59,.11)); vec3 h = c-y; float s = length(h); float y2 = .185+.62*pow(y,1.28)+.12*smoothstep(.72,1.,y); y2 = mix(y2, y*.94+.035, nt*.8);
-        return y2 + h*(.62/(1.+s*2.4)) + uTone*(.20+.62*y2*(1.-y2)*2.)*(1.-nt*.7); }
+      vec3 stage(vec3 c, float nt, float dist, float sky, float glow, float leaf){ float y = dot(c, vec3(.3,.59,.11)); vec3 h = c-y; float s = length(h); float y2 = .180+.64*pow(y,1.24)+.15*smoothstep(.56,1.,y); y2 = mix(y2, y*.94+.035, nt*.8);
+        y2 = mix(y2, .60, (1.-sky)*(1.-nt)*.26*(1.-exp(-max(dist-9.,0.)*.022))); // the air between: what is behind is paler and flatter than what is near
+        y2 = mix(y2, .80, sky*(1.-nt)*.34);
+        vec3 o = y2 + h*mix(mix(.68/(1.+s*2.2), .92/(1.+s*1.5), leaf), .80, sky) + uTone*(.20+.62*y2*(1.-y2)*2.)*(1.-nt*.7)*mix(1., .35, sky)*mix(1., .55, leaf);
+        return mix(o, max(o, c), glow); } // light thrown by fire or a lamp keeps its colour
       void main(){
         vec2 uv = vUv; if(uUnder>.5) uv += vec2(sin(uv.y*30.+uTime*2.),cos(uv.x*26.+uTime*1.7))*.0025;
-        vec4 c4 = texture2D(t,uv); vec4 n4 = vec4(texture2D(t,uv+vec2(px.x,0.)).a, texture2D(t,uv-vec2(px.x,0.)).a, texture2D(t,uv+vec2(0.,px.y)).a, texture2D(t,uv-vec2(0.,px.y)).a); float edge = step(min(min(n4.x,n4.y),min(n4.z,n4.w)), .12)*step(.02,c4.a); /* half figure, half world: keep the mix the sampler made, or every outline turns to stairs */ vec3 c = mix(texture2D(tP,uv).rgb, c4.rgb, max(max(1.-smoothstep(.05,.3,c4.a), edge), uSharp)); float z = iz(uv); // water keeps alpha .8: whatever stands over it is found again by walking the mirrored ray through the depth picture
+        vec4 c4 = texture2D(t,uv); vec4 n4 = vec4(texture2D(t,uv+vec2(px.x,0.)).a, texture2D(t,uv-vec2(px.x,0.)).a, texture2D(t,uv+vec2(0.,px.y)).a, texture2D(t,uv-vec2(0.,px.y)).a); float edge = step(min(min(n4.x,n4.y),min(n4.z,n4.w)), .12)*step(.02,c4.a); /* half figure, half world: keep the mix the sampler made, or every outline turns to stairs */ vec3 c = mix(texture2D(tP,uv).rgb, c4.rgb, max(max(1.-smoothstep(.05,.3,c4.a), edge), uSharp)); { float d0 = dot(c4.rgb, vec3(.3,.59,.11)), d1 = dot(c, vec3(.3,.59,.11)); c = mix(c, c4.rgb*.92, smoothstep(.10,.38,(d1-d0)/(d1+.02))*smoothstep(.93,.97,c4.a)*.9); } /* the wide brush would wipe out every drawn line: seams, joints and lattice go back over the top in pen */ float z = iz(uv); // water keeps alpha .8: whatever stands over it is found again by walking the mirrored ray through the depth picture
         float wet = step(abs(c4.a-.8),.03)*(1.-uUnder);
         vec4 wp = iPV*vec4(uv*2.-1., z*2.-1., 1.); wp /= wp.w; float dist = distance(wp.xyz,uCam); if(wet>.5 && dist<420.) c = mirror(c, wp.xyz, dist);
         // where something stands in water: a dark band at its foot and a broken line of foam
@@ -52,9 +55,9 @@ export class Post {
         { vec2 h = o*.5; float am = min(min(min(texture2D(t,uv+vec2(o.x,0.)).a, texture2D(t,uv-vec2(o.x,0.)).a), min(texture2D(t,uv+vec2(0.,o.y)).a, texture2D(t,uv-vec2(0.,o.y)).a)), min(min(texture2D(t,uv+h).a, texture2D(t,uv-h).a), c4.a)); line *= max(smoothstep(.93,.985,am), step(.79,am)*max(step(.985,c4.a)*step(min(min(abs(texture2D(t,uv+vec2(o.x*1.6,0.)).a-.8),abs(texture2D(t,uv-vec2(o.x*1.6,0.)).a-.8)),min(abs(texture2D(t,uv+vec2(0.,o.y*1.6)).a-.8),abs(texture2D(t,uv-vec2(0.,o.y*1.6)).a-.8))),.006), step(abs(c4.a-.8),.008))); } // drawn figures carry their own outline
         float fade = mix(exp(-dist*.0034), exp(-pow(dist*.0082,1.7)), rv); float amt = line*fade*mix(.95,.86,rv)*uContrast; vec3 lc = mix(uInk*.8, mix(vec3(.066,.033,.021), c*.42, .42+.3*smoothstep(20.,90.,dist)), rv);
         c = mix(c, lc, clamp(amt,0.,.95)*(1.-uIndoor*.2));
-        c += texture2D(tB,uv).rgb*.85;
+        vec3 bl = texture2D(tB,uv).rgb*.95; c += bl;
         c = aces(c);
-        c = pow(c, vec3(1./2.2)); { float bg = edge > .5 ? clamp(c4.a*1.05,0.,1.) : smoothstep(.2,.35,c4.a); c = mix(c, stage(mix(c, c*c*(3.-2.*c), .5), uNight), bg*rv*uStage); }
+        c = pow(c, vec3(1./2.2)); { float bg = edge > .5 ? clamp(c4.a*1.05,0.,1.) : smoothstep(.2,.35,c4.a); c = mix(c, stage(mix(c, c*c*(3.-2.*c), .5), uNight, dist, step(.99999,z), clamp((max(bl.r,max(bl.g,bl.b))-.05)*2.6, 0., .85)*(1.-step(.99999,z)*.7), max(smoothstep(.08,.03,abs(c4.a-.35)), wet*.8)), bg*rv*uStage); }
         // paper grain, vignette
         vec2 pp = gl_FragCoord.xy/px.x*px.x; float fb = texture2D(uNoise, gl_FragCoord.xy/310.).g*.6 + texture2D(uNoise, gl_FragCoord.yx/140.).g*.4; c *= .982+.036*fb;
         vec2 q = (vUv-.5)*vec2(min(uAspect,1.8)*.74,1.); float v = smoothstep(.46,1.02,length(q)+(fb-.5)*.05); c = mix(c, c*vec3(.74,.70,.72), v*.55);
@@ -72,7 +75,7 @@ export class Post {
     const r = this.r; U.uPxM.value = this.rt.height * 0.5 * cam.projectionMatrix.elements[5]; U.uStage.value = TU.stage; U.uRimW.value = TU.rim; U.uLineW.value = TU.line; r.setRenderTarget(this.rt); r.render(scene, cam);
     this.brush.uniforms.t.value = this.rt.texture; this.brush.uniforms.px.value.set(1 / this.pt.width, 1 / this.pt.height); this.brush.uniforms.uR.value = Math.max(0.55, this.pt.height / 540 * 1.05); this.pass(this.brush, this.pt);
     this.bright.uniforms.t.value = this.rt.texture; this.pass(this.bright, this.b1);
-    for (const s of [1, 2.2]) { this.blur.uniforms.t.value = this.b1.texture; this.blur.uniforms.d.value.set(s / this.b1.width, 0); this.pass(this.blur, this.b2); this.blur.uniforms.t.value = this.b2.texture; this.blur.uniforms.d.value.set(0, s / this.b1.height); this.pass(this.blur, this.b1); }
+    for (const s of [1, 2.2, 4.4]) { this.blur.uniforms.t.value = this.b1.texture; this.blur.uniforms.d.value.set(s / this.b1.width, 0); this.pass(this.blur, this.b2); this.blur.uniforms.t.value = this.b2.texture; this.blur.uniforms.d.value.set(0, s / this.b1.height); this.pass(this.blur, this.b1); }
     const u = this.comp.uniforms; u.t.value = this.rt.texture; u.tP.value = this.pt.texture; u.tB.value = this.b1.texture; u.tD.value = this.rt.depthTexture; u.px.value.set(1 / this.rt.width, 1 / this.rt.height); u.uAspect.value = this.rt.width / this.rt.height;
     u.iPV.value.multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse); u.uPV.value.copy(u.iPV.value).invert(); u.uNF.value.set(cam.near, cam.far); this.pass(this.comp, null);
   }

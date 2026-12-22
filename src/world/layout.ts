@@ -11,7 +11,7 @@ export const SITES: Site[] = [
   { id: 'ferryEast', x: 262, z: 262, r: 20, h: 2.6, f: 26 },
   { id: 'stub', x: 150, z: 548, r: 12, h: 5.5, f: 22 },
   { id: 'magpie', x: -440, z: 404, r: 60, h: 1.5, f: 40 },
-  { id: 'mound', x: -520, z: 292, r: 7, h: 24, f: 52 },
+  { id: 'mound', x: -520, z: 292, r: 7, h: 24, f: 52 }, { id: 'ring', x: -510.5, z: 301.5, r: 10.5, h: 23.2, f: 8 },
   { id: 'ternVillage', x: -318, z: 96, r: 30, h: 27, f: 26 },
   { id: 'shrine', x: -351, z: 56, r: 10, h: 60, f: 15 },
   { id: 'claims', x: -230, z: 124, r: 15, h: 11, f: 24 },
@@ -25,6 +25,9 @@ export const SITES: Site[] = [
   { id: 'needle', x: 300, z: -300, r: 11, h: 48, f: 30 },
   { id: 'harpBase', x: -300, z: -318, r: 15, h: 30, f: 22 },
 ];
+
+/** The trampled ring where the sergeant takes on all comers. */
+export const RING = { x: -510.5, z: 301.5 };
 
 /** Rivers: x, z, water level, half width. Level below 0.2 means tidal sea level. */
 export const RIVERS: { id: string; pts: number[][]; depth: number }[] = [
