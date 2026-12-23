@@ -111,8 +111,12 @@ export function faceSet(l: Required<Look>): FaceU {
   };
 }
 /** What a face holds from one drawing to the next. */
-export interface FaceState { mouth: number; mood: number; talk: number; nod: number; lean: number; ex: Row; to: Row; /** a glance: across, up, seconds left */ ga: [number, number, number]; /** set by the review tools: shows one row of the table and nothing else */ fix?: [number, number] }
-export const faceState = (mood: number): FaceState => { const r: Row = new Array(N).fill(0); rowOf(EX[0], r, -1, false); return { mouth: 0, mood, talk: 0, nod: 0, lean: 0, ex: r, to: r.slice(), ga: [0, 0, 1] }; };
+/** Stage directions. A `~x ` in a spoken line sets the face from there on; a capital brings the camera in. The letters are the rows of EX, in order: none, warm, stern, weary, down, joy, oh, wry, question, laugh, fear, guard, shout, h, b, pleased, thinking, content. */
+const DIRECT = 'nwsydjorqlfg!hbptc';
+export interface Cue { at: number; mood: number; near: boolean }
+export function direct(t: string): { text: string; cues: Cue[] } { const cues: Cue[] = []; let text = ''; for (const q of t.split(/(~[a-zA-Z!] )/)) { if (q.length === 3 && q[0] === '~') { const m = DIRECT.indexOf(q[1].toLowerCase()); if (m >= 0) cues.push({ at: text.length, mood: m, near: q[1] !== q[1].toLowerCase() }); } else text += q; } return { text, cues }; }
+export interface FaceState { mouth: number; mood: number; talk: number; nod: number; lean: number; /** counts the lines spoken, so the hands do something new on each */ beat: number; ex: Row; to: Row; /** a glance: across, up, seconds left */ ga: [number, number, number]; /** set by the review tools: shows one row of the table and nothing else */ fix?: [number, number] }
+export const faceState = (mood: number): FaceState => { const r: Row = new Array(N).fill(0); rowOf(EX[0], r, -1, false); return { mouth: 0, mood, talk: 0, nod: 0, lean: 0, beat: 0, ex: r, to: r.slice(), ga: [0, 0, 1] }; };
 const SAY = [0.55, 0.95, 0.12, 0.7, 0.3, 1, 0.45, 0.05, 0.8, 0.35];
 /** One new drawing of the face. Returns how far the jaw hangs. */
 export function drawFace(f: FaceState, u: FaceU, mood: number, tt: number, seed: number, dt: number, snap: boolean): number {
