@@ -24,6 +24,7 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - Open mouths are box shaped with a flat upper edge, teeth as one strip, a tongue as one shape. Bared teeth are tall, with a line between the rows and a few between the teeth. No two people gasp alike (`drawFace`). Behind a beard the mouth has a width limit (`wide`).
 - Grown men have narrow eyes, pressed brows and square jaws; children large round eyes set low. A nose is one line for the bridge and one solid shade under it. A short stroke of shade sits under the lower lip.
 - Skulls are shallower than life (`shallow()` in `head.ts`). From 90 degrees the eye is a wedge drawn longer than it would be seen, back towards the ear, and the ear sits behind the middle with a dark line inside its rim. The side of the head is one clean plane.
+- Wide locks of hair carry two or three tapered pen strokes along them (`EDGE` in `ink.ts`), narrow ones none. The front of the ear runs into the cheek without a line.
 - Every grown person has their own face: `own` in `cast.ts` sets width, length, nose, eyes, cheek, jaw, neck and mouth on top of one of five skulls, and brow weight and eye colour differ too. If two people look related, change the skull before the hair.
 - Hair is a cap with a few big overlapping clumps on it (`CUTS` for whole styles, `FORE` for forelocks, both in `hair.ts`). A clump has a root, a tip, a lift and a width. Spikes added to a smooth cap read as a helmet; clumps that start inside the mass and leave it do not.
 - A neck is pinched under the jaw and runs out into the shoulders, with a cord each side and, on men, one stroke at the throat (`neckF` in `head.ts`).
@@ -58,6 +59,8 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - The outline of a lining is set well back behind the cloth where it is seen at a glance (`hullMat`), or it paints a ragged dark band down the edge of the coat.
 - Shoulders are square and sit high; a cap sleeve lies over the edge of the chest. The forearm is fullest just under the elbow, and a bent elbow has a corner.
 - A coat that is run in streams: the hem trails behind the belt and a wave goes round it with the stride (`DRAPE`). Cloth, ink rows and trim must be moved by the same rule, or the ink row is stretched into a black band.
+- A foot on the ground moves back against the body, never forward. Hips are lowest just after a foot lands and highest between steps (`ride()` in `people.ts`). Swimming is a crawl: one arm over, one arm under, feet fluttering.
+- A bent elbow has a point (the mitre in `DRAPE`), and the top of the arm is shaded as part of the chest (`SHOULDER` in `skin.ts`).
 - A panel slides over the front of a thigh that is opened to the side and gathers there; it never sits on top of the leg, where it is seen edge-on as a spike. The hem line follows the folds above it.
 - A coat worn under a cape does not stream at the back, or it comes out through the cape. The cape keeps clear of the leg by the depth of the skirt under it.
 - The forearm runs on into the palm as one tube (`people.ts`); a hand set on the end of a sleeve looks screwed in.
@@ -86,6 +89,7 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 
 - A thrown element starts where the hand or foot is when it is let go (`HAND` in `effects.ts`, measured from the poses) and is drawn along the line back to that point until it lands. Change a strike pose and that table has to be measured again.
 - Fire is mostly full yellow: about a fifth pale heart, three fifths yellow, one fifth orange, and a wide soft orange glow round it (`fcol` and `blaze` in `effects.ts`). Pale nearly to the edge with a thin even rim read as cream in an outline. Its tail is streaked gold and orange along its length. It comes on in round lobes. Water comes to a point with claws of foam ahead of it; what trails behind a blow that has landed is thinner, so the person struck can be read.
+- A burst of fire ends by being eaten away from inside (`go` in `blaze`): rags with thin curled ends, bright in the middle, burnt orange along each torn edge. Its glow must be cut by the same tear, or an empty outline is left hanging.
 - A burst of water or wind is a fan of tapered strokes out of one point, short and long mixed, with almost no body in the middle (`burst`). A round body with a fringe reads as fur, and any hole in it as an eye. Every stroke thins to a point before the edge of its card.
 - What is held in the hand is part of the figure: `MATS.held` and an outline of its own, so firelight does not turn a staff into a yellow bar.
 - Wind in a bout is one or two broad blades you can see the ring through: a bright solid edge where it leads, one cool tone behind it, nested lines, a clean point at each end. No thin sine lines.
@@ -97,6 +101,8 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - A foot points no further than an ankle can (0.8 rad); past that the ankle stands out of the shoe like a ball.
 - A burst is close to solid whatever is behind it: over a bright sky a clear one shows the fence through its middle. Depth comes from drawn currents inside the body, not from letting the background through.
 - Whoever is caught in a blow stands against its light: their colours sink towards its colour and their edges burn (`GLOW` in `ink.ts`; the light is moved to them in `effects.ts` when it lands). Scraps of fire are pointed at both ends and bright to the edge. The burning edge is a line of a few pixels (`gth`), never a wash across the form.
+- That edge light is about two pixels wide and only on the side that faces the blast.
+- The people watching have soft slate lines, a tone near the wall's, and features pressed harder than anyone else's, because their faces are a few pixels high (`cr` in `post.ts`, `uFlash < 0` in `skin.ts`).
 - Unmapped land is paper: near-white, one thin line to an edge, hatching only in deep shade and only close by (`ink.ts`, `post.ts`). Grey washes under many lines made the people hard to find. Lines on both sides of a thin post make a black bar of it.
 - However hard a brow comes down, a sliver of skin stays between it and the lid.
 - The garrison wears a padded coat with upright channels, one steel plate on the left shoulder and a padded roll on the right.

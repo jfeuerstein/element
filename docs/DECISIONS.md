@@ -80,3 +80,10 @@
 - **The hero's eyes are amber.** Bright green under a brown crop, shouting, put another hero in mind.
 - **One smoothing pass at the very end.** Lines cut from the depth picture had stairs in close-ups. A light edge pass over the finished frame made the biggest single difference to how drawn the people look, for the price of one more full-screen pass.
 - **Fen wears wide sleeves.** The hero, Yun and Fen all had winged shoulders over crossed straps and read as one outfit in three greens.
+- **Everyone had been running backwards.** The foot on the ground went forward with the body, in people and in animals. In stills it looked fine and in motion it slid. A stride is now checked by number: while a foot is on the ground it must move back against the body.
+- **Runs leave the ground.** The hips sink as the front foot takes the weight and rise between steps, with both feet off the floor for a moment (`runLow`, `runBob`). An even bob read as gliding.
+- **Fire is torn, not scattered.** When a burst ended it went to pieces as many small round blobs, which looked like peppers. The body now stays whole and is eaten away from inside, and its light goes with it.
+- **The light on whoever is struck is a line on one side.** All the way round, eight pixels wide, it looked like a peeled sticker. Two pixels where the form faces the blast is enough.
+- **The hero's scarf is saffron with white stripes, and the eyes are a dark plum.** Red scarf, amber eyes and fire together belonged to somebody else. Brakka's red scarf went teal for the same reason, and Ruyen's white topknot and pointed beard became cropped hair and a forked beard.
+- **Outline weight stays.** A review called it too heavy. Measured beside a painted fighting game at the same figure height, it is as thick or a little thinner.
+- **People who watch are drawn in slate.** In black ink they competed with the fighters, and in the wall's own tone they had no faces. Their lines are now a soft slate and their eyes and mouths are pressed harder.
