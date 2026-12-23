@@ -59,5 +59,5 @@
 - **Cliffs are blocks.** Soft streaks and stains read as mush from afar. A face is now a row of upright blocks with a lit side, a shaded side and a crack between (`BLOCKS` in `ink.ts`), and grass lies in flat tones that meet at an edge.
 - **Hair at the back falls one way.** Even petals round the head looked stamped. One wide sweep crosses the back and slivers of odd lengths hang under it; the light on hair is a sliver, a torn band or nothing, by person.
 - **Cliffs go up in steps.** One sheet of upright blocks from foot to rim looked like a curtain. A face is now broken every nineteen metres or so into tiers with their own blocks, a lit lip, shade under it and grass on the ledge.
-- **The bout camera came closer and the line got heavier.** The two people fill more of the height and the outline is a third thicker there than on the road, because the bout is the picture people compare with a drawing.
+- **The bout camera came closer and the line got heavier.** The two people fill more of the height and the outline is close to twice as heavy there as on the road, because the bout is the picture people compare with a drawing.
 - **Hesh gave up the capelet and the green.** A bald elder with a staff in green on green brought another character to mind. He wears a plain dark robe with an undyed front cloth.
