@@ -104,6 +104,8 @@ const CEL = 'float gLit = 0., gDn = .5;\n' + (THREE.ShaderChunk as any).lights_l
     float nt = ( vFace.y-uMu.z+.0022 )/.0195, nw = min( .0112*( 1.-nt ), .013*smoothstep( -.02, .2, nt )+.002 ), sf = max( fwidth( xs ), .0003 );
     dotNL *= 1.-smoothstep( .16, .34, abs( ls ) )*( 1.-step( .62, prof ) )*max( smoothstep( -sf, sf, xs-e ), step( 0., nt )*step( nt, 1. )*smoothstep( -sf, sf, nw-xs )*smoothstep( -sf, sf, xs-.0008 ) );
     if( fz <= 0. ) dotNL = d0;
+    { /* from the side a grown man's cheek breaks into two planes: the lower one, behind a line from the ear down to the corner of the mouth and on to the jaw, stays in shade, or the side of the head is one blank slab */ float s = smoothstep( .66, .90, prof )*( 1.-uAg.z ), z1 = mix( -.03, .0500, s ), za = vFace.z-1., yb = uMu.z-.0055, ye = uEy.y-.0235, ab = clamp( ( za+.004 )/.054, 0., 1. ), dy = mix( ye, yb, ab )+.0016*sin( ab*3.1416 )-vFace.y, dz = z1-( yb-vFace.y )*.50+.0022*sin( clamp( ( yb-vFace.y )/.034, 0., 1. )*3.1416 )-za, dd = min( dy, dz ), dw = max( fwidth( dd ), .0002 );
+      dotNL *= 1.-step( uLf, .5 )*step( .02, s )*step( 0., vFace.x*dot( normalize( vSide ), normalize( vViewPosition ) ) )*smoothstep( -dw, dw, dd ); }
   }
   float pm = vFace.w-2.*step( 1.5, vFace.w ), pw = clamp( fwidth( vFace.w ), .004, .06 ); dotNL *= .92*(1.-smoothstep( .5-pw, .5+pw, pm ))*(1.-gCr); gLit = max( gLit, dotNL/.92*smoothstep( .02, .2, max( directLight.color.r, directLight.color.g )/max( uShade, .02 ) ) );`);
 
