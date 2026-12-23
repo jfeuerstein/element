@@ -33,7 +33,7 @@ vec3 drawEye(vec3 c, vec2 p, int i, float sx, float prf){
   c = mix(c, uLin, band(p.y*nT, (T-.0005)*nT, (T+max(th, gA*.5*step(abs(u), 1.)))*nT)*step(mix(-1.12, -.46, step(.5, prf)), u)*step(u, 1.26));
   c = mix(c, uSof, .85*ln((p.y-T-th-.0030)*nT, .00045)*smoothstep(-.6, -.2, u)*(1.-smoothstep(.85, 1.1, u))*(1.-prf)*smoothstep(.45, .8, mix(L.x, L.y, .6)));
   // marks round the eye
-  c = mix(c, uSof, pen(p, vec2(ex-w*.62, uEy.y-H*.92-.0022), vec2(ex+w*.62, uEy.y-H*.98-.0008), .0008*uMk.y, -.0030));
+  c = mix(c, uSof, pen(p, vec2(ex-w*.62, uEy.y-H*.92-.0022), vec2(ex+w*.62, uEy.y-H*.98-.0008), .0008*uMk.y*(1.-.85*uAg.z) /* a child has no bags under the eyes */, -.0030));
   if(uAg.x > .5){ for(int j=0;j<3;j++){ float fj = float(j)-1.; c = mix(c, uSof, pen(p, vec2(ex+w*1.18, oy-.001+fj*.0032), vec2(ex+w*1.46, oy-.001+fj*.0066), .00075, 0.)); } c = mix(c, uSof, pen(p, vec2(ex-w*.75, uEy.y-H-.0044), vec2(ex+w*.7, uEy.y-H-.0040), .0008, -.0042)); }
   // brow: a wedge, heavy towards the nose and running out to a point, that comes down over the lid when it has to
   float x0 = ex-w*1.0-max(-B.x, 0.)*.42, x1 = ex+w*1.24, sb = (p.x-x0)/(x1-x0), y0 = uBr.x+uBr.w+B.x, y1 = uBr.x+.0004+B.y; { float sc = clamp(sb, 0., 1.), bu = mix(4.*sc*(1.-sc), min(sc/.66, (1.-sc)/.34), .5), yb = mix(y0, y1, sc)+(uBr.z+B.z)*bu, s2 = min(sc+.05, 1.), s1 = max(sc-.05, 0.), sl = (mix(y0, y1, s2)-mix(y0, y1, s1)+(uBr.z+B.z)*(mix(4.*s2*(1.-s2), min(s2/.66, (1.-s2)/.34), .5)-mix(4.*s1*(1.-s1), min(s1/.66, (1.-s1)/.34), .5)))/((s2-s1)*(x1-x0)), nn = inversesqrt(1.+sl*sl), tb = uBr.y*B.w*mix(.30, 1., smoothstep(0., .30, sc))*(1.-.95*smoothstep(.34, 1., sc)), sq = sb+(p.y-yb)*16.;
@@ -59,7 +59,7 @@ vec3 drawMouth(vec3 c, vec2 p){
   c = mix(c, uLin, ln((p.y-Y.x)*n.x, lw*(.50+.50*sqrt(max(k, 0.))))*in1);
   // what the corners do to the cheek
   float t = uMo[2].z; for(int j=0;j<2;j++){ float sg = j < 1 ? 1. : -1.; vec2 a = j < 1 ? vec2(xr, uMu.x+uMo[0].w) : vec2(xl, uMu.x+uMo[0].y); float up = j < 1 ? uMo[0].w : uMo[0].y; if(t > .01) c = mix(c, uLin, pen(p, a+vec2(sg*.0004, .0024), a+vec2(sg*.0014, -.0021), .0008*min(t*(up > max(uMo[0].w, uMo[0].y)-.0012 ? 1. : .55), 1.2), -sg*.0011)); if(t < -.01) c = mix(c, uLin, pen(p, a, a+vec2(sg*.0021, -.0030), -.0009*t, 0.));
-    vec2 na = vec2(sg*(.0118+uMu.w), uMu.z+.0030), nb = vec2(a.x+sg*.0058, max(a.y, uMu.x-.002)-.0008); c = mix(c, uSof, pen(p, na, nb, .0010*max(uMk.z*mix(mix(.62, .25, uAg.z), 1.1, uAg.x), uAg.x*.9), -sg*.0024)); }
+    vec2 na = vec2(sg*(.0118+uMu.w), uMu.z+.0030), nb = vec2(a.x+sg*.0058, max(a.y, uMu.x-.002)-.0008); c = mix(c, uSof, pen(p, na, nb, .0010*max(uMk.z*mix(mix(.62, 0., uAg.z), 1.1, uAg.x), uAg.x*.9), -sg*.0024)); }
   return c;
 }
 /** underside of the nose: one wedge of shade, crisp below, melting into the skin above, with two small nostrils in it */
