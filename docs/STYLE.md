@@ -8,14 +8,14 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 3. **The effects.** The brightest thing on screen, for a few drawings only.
    - Fire: a round head with a pale yellow heart (white only in the very middle of a big ball), a thick ribbon behind it, long smooth licks that peel off backward. No drawn rim: yellow melts through orange into the air. The orange round it is laid over the scene, never added, or pale walls bleach to cream. When it breaks up the pieces hang together in bunches of three or four lobes.
    - Water: one fat, twisting, see-through body in two blues with a dark current through it. Foam is a few thick crescents that hug the crest, widest in the middle, with torn ends trailing back to the hand. The tail thins to nothing at the palm.
-   - Wind: three to five bold ribbons wound round nothing, with clear air between them. No fog.
+   - Wind: a blade you can see through, brightest at the edge that leads, with two or three finer lines nested behind it and leaves and grit carried along. No fog.
    - On a hit all three fan out in two wings behind the person struck (`burst` in `effects.ts`), so they are read against it. Nothing covers a face. They are off their feet, folded round the blow, in their own colours after two white frames.
    - Thrown fire and water light people and the floor (`uGlow` in `src/render/ink.ts`, colours in `GLOWS` in `effects.ts`): a warm or cool edge on the side that faces it, fading across the form. It adds to the cloth's own colour and never replaces it; skin takes the least, blue least of all.
    - The wings behind a struck person are drawn in their own layer (`back` in `effects.ts`), pulled in front of walls and always under people.
    - Dust under a heel: tall see-through tongues that curl over at the top and fade out at the ground.
    - Air: one broad sweep whose head curls over, a thinner one or two beside it, a few slivers; a pale plume where it lands.
    - Ground: a heel or a landing rolls up a few round puffs (`kick()` in `effects.ts`).
-   - Stone: tapered wedges that lean towards the foe, each larger than the last, a light face and a dark face split hard, and an outline of their own (`ownLine` in `kit.ts`), rubble flying ahead of the blow. Nothing comes up under the striker's own feet.
+   - Stone: chipped slabs with a stepped outline that lean towards the foe, broad side to the camera, each larger than the last: a lit top, a middle face and a dark end, split hard, with an outline of their own (`ownLine` in `kit.ts`), rubble flying ahead of the blow. A slab seen edge-on is a spike, so keep the broad side turned out. Nothing comes up under the striker's own feet.
    - A hit: a crossed flare, a thin ring, shards in the colour of the element, and the world stops for `TU.hitStop`.
 
 ## Faces and hair
@@ -47,7 +47,10 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - Bound edges hang straight. A rippled edge seen side on breaks into slivers.
 - A cut panel only ever slides sideways off a raised thigh (the ±0.2 in the fold number, read by `DRAPE` in `skin.ts`). From the side its outline does not change, so the leg comes out from under a whole hem. Pushing cloth off the leg in any other direction tears it.
 - Coats are split up the back, and each tail goes with its own leg and ends in a point. A back in one piece turns into a tub in a wide stance. Where two edges meet in front, leave a gap.
-- A fold is a thin line with one hard wedge of shade on one side of it (`wd()` in `skin.ts`), and no two people crease alike. A line with shade on both sides looks like a seam.
+- A fold is a thin line with one hard wedge of shade on one side of it (`wd()` in `skin.ts`), and no two people crease alike. A line with shade on both sides looks like a seam. On a skirt the wedges are long and straight-edged and rise from the hem (`wk()`).
+- A hem falls in three or four broad waves and shallow pleats. Tight pleats seen side on break the corner of the coat into teeth.
+- The outline of a lining is set well back behind the cloth where it is seen at a glance (`hullMat`), or it paints a ragged dark band down the edge of the coat.
+- Shoulders are square and sit high; a cap sleeve lies over the edge of the chest. The forearm is fullest just under the elbow, and a bent elbow has a corner.
 - A coat that is run in streams: the hem trails behind the belt and a wave goes round it with the stride (`DRAPE`). Cloth, ink rows and trim must be moved by the same rule, or the ink row is stretched into a black band.
 - A cape is kept outside the hips and the belt (`DRAPE`), however the body turns inside it.
 - Trousers are cut close at the knee and full below it, gathered so they hang over the binding; under a long skirt they are narrower. Boots have a sole, a strap at the ankle and one over the instep.
@@ -65,7 +68,8 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - A thrown element starts where the hand or foot is when it is let go (`HAND` in `effects.ts`, measured from the poses) and is drawn along the line back to that point until it lands. Change a strike pose and that table has to be measured again.
 - Fire is orange-red at the rim, gold inside, pale only at the heart; water comes to a point with claws of foam ahead of it; what trails behind a blow that has landed is thinner, so the person struck can be read.
 - What is held in the hand is part of the figure: `MATS.held` and an outline of its own, so firelight does not turn a staff into a yellow bar.
-- Wind is two or three solid blades and bands: pale where it leads, one cool tone behind, a clean point at each end. No thin sine lines, no see-through layers.
+- Wind in a bout is one or two broad blades you can see the ring through: a bright solid edge where it leads, one cool tone behind it, nested lines, a clean point at each end. No thin sine lines.
+- Effects mark their own pixels (`mark()` in `effects.ts`): the colour is drawn first, then a second pass writes the alpha that tells `post.ts` this is an effect. A half-clear effect left unmarked is read as leaves or water and comes out cream with hairlines.
 - However hard a brow comes down, a sliver of skin stays between it and the lid.
 - The garrison wears a padded coat with upright channels, one steel plate on the left shoulder and a padded roll on the right.
 

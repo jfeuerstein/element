@@ -61,3 +61,7 @@
 - **Cliffs go up in steps.** One sheet of upright blocks from foot to rim looked like a curtain. A face is now broken every nineteen metres or so into tiers with their own blocks, a lit lip, shade under it and grass on the ledge.
 - **The bout camera came closer and the line got heavier.** The two people fill more of the height and the outline is close to twice as heavy there as on the road, because the bout is the picture people compare with a drawing.
 - **Hesh gave up the capelet and the green.** A bald elder with a staff in green on green brought another character to mind. He wears a plain dark robe with an undyed front cloth.
+- **Wind is see-through again.** Solid bands kept the colour clean but read as paper. The cream tint that had ruled out clear wind came from the ink pass taking half-clear pixels for leaves; effects now mark their pixels themselves (`mark()`), so the blade can be clear and keep its colour.
+- **Stone is slabs, not spikes.** Tapered wedges read as cones from the bout camera. Chipped slabs with their broad side to the camera say earth at once, and look less like anybody else's.
+- **The harbour people have their own colours.** Three of them wore a teal-blue coat with cream trim, which read as a uniform and as somebody else's. Wick wears olive and plum, Ommi wine and brass, Una terracotta and slate.
+- **Hems lost their tight pleats.** They looked rich from the front and came apart at the corner from the side. Four broad waves hold from every angle.
