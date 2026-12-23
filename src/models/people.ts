@@ -44,7 +44,7 @@ const cache = new Map<string, Mesh>(); const once = (k: string, f: () => Mesh) =
 const HY1 = 0.11, crown = (y: number) => (y > HY1 ? HY1 + (y - HY1) * 0.845 : y);
 function headMesh(l: Required<Look>): Mesh {
   const h: HeadP = { fem: l.fem, age: l.age, stout: l.stout, face: l.face }, o = { style: l.hairStyle, bangs: l.bangs, fem: l.fem, elder: l.age === 'elder', hat: hatKind(l) };
-  const m = once(`head${h.fem.toFixed(1)}${h.age}${h.stout.toFixed(2)}f${h.face}${o.style}${o.bangs}${o.hat}`, () => sculptHead(h, J.head, J.chest, browShade(faceOf(h), o))); return { ...m, c: m.c.map(c => (c === 0xffffff ? l.skin : mix(l.skin, 0x8a3420, 0.3))) };
+  const m = once(`head${h.fem.toFixed(1)}${h.age}${h.stout.toFixed(2)}f${h.face}${o.style}${o.bangs}${o.hat}`, () => sculptHead(h, J.head, J.chest, browShade(faceOf(h), o))); return { ...m, c: m.c.map(c => (c === 0xffffff ? l.skin : c === 0 ? mix(l.skin, 0x8a3420, 0.3) : mix(l.skin, mix(l.skin, 0x4a1a18, 0.72), 1 - (c & 255) / 255) /* the hollow of the ear */)) };
 }
 const hatKind = (l: Required<Look>) => (l.hat === 'none' ? 'none' : l.hat === 'band' ? 'band' : l.hat === 'hood' ? 'hood' : 'on') as 'none' | 'band' | 'hood' | 'on';
 // ───────── moods; the drawing itself is in face.ts
