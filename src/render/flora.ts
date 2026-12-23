@@ -62,7 +62,7 @@ export class Flora {
     const put = (type: string, x: number, z: number, s: number, sink = 0) => { const y = t.height(x, z) - sink; e.set((R.next() - 0.5) * 0.1, R.next() * TAU, (R.next() - 0.5) * 0.1); m.compose(new THREE.Vector3(x, y, z), q.setFromEuler(e), new THREE.Vector3(s, s * R.range(0.8, 1.28), s)); const k = `${Math.floor(x / CS)},${Math.floor(z / CS)}`; const M = (lists[type] ??= new Map()); let a = M.get(k); if (!a) M.set(k, a = []); a.push(m.clone()); this.count++; const D = MODELS[type]; if (D.r) ph.add({ x, z, y0: y - 1, y1: y + D.h! * s, hw: D.r * s, hd: D.r * s, s: 0, c: 1, r: D.r * s, climb: type === 'rock', tag: 'tree' }); };
     const nearSite = (x: number, z: number, pad: number) => SITES.some(s => Math.hypot(x - s.x, z - s.z) < s.r + pad);
     const blocked = (x: number, z: number) => ph.near(x, z).some(c => c.tag !== 'tree' && Math.hypot(c.x - x, c.z - z) < Math.max(c.hw, c.hd) + 2.6) || ph.near(x, z).some(c => c.tag === 'tree' && Math.hypot(c.x - x, c.z - z) < 1.8);
-    const step = 7.2;
+    const step = 7.2, belt: number[][] = [];
     for (let gz = -HALF + 8; gz < HALF - 8; gz += step) for (let gx = -HALF + 8; gx < HALF - 8; gx += step) {
       const x = gx + R.range(0, step), z = gz + R.range(0, step), h = t.height(x, z), ny = t.normal(x, z)[1], path = t.sample(t.path, x, z), field = t.sample(t.field, x, z), wood = t.sample(t.wood, x, z), sand = t.sample(t.sand, x, z), fr = t.fresh(x, z), r = R.next();
       if (path > 0.15 || field > 0.2 || fr > h - 0.2 || Math.hypot(x - HARP.x, z - HARP.z) < HARP.r0 + 2 || Math.hypot(x + 50, z - 356) < 34) continue; // the ship's berth is kept clear, so she is always in view
@@ -75,9 +75,11 @@ export class Flora {
       const inFold = Math.hypot(x - FOLD.x, z - FOLD.z) < 62;
       if (inFold) { if (r < 0.1 && !blocked(x, z)) put('blossom', x, z, R.range(0.9, 1.3)); else if (r > 0.95) put('bush', x, z, 1); continue; }
       const clump = fbm(x * 0.024 + 9, z * 0.024 - 4, 2);
-      if (r < (clump > 0.13 ? 0.62 : clump > 0.08 ? 0.05 : 0.0025) + wood * (Math.hypot(x - LAKES[0].x, z - LAKES[0].z) < 170 || clump > 0 ? 0.8 : clump > -0.05 ? 0.4 : 0.035)) { if (blocked(x, z)) continue; const k = R.next(), lake = Math.hypot(x - LAKES[0].x, z - LAKES[0].z) < 170; const ty = lake ? (k < 0.55 ? 'broad' : k < 0.86 ? 'bamboo' : 'blossom') : h > 26 ? (k < 0.74 ? 'pine' : 'broad') : z > 170 ? (k < 0.34 ? 'palm' : 'broad') : k < 0.4 ? 'broad' : k < 0.7 ? 'bamboo' : k < 0.9 ? 'pine' : 'blossom'; put(ty, x, z, (0.6 + 1.25 * R.next() ** 1.7) * (lake ? 1.25 : 1), 0.15); }
+      if (r < (clump > 0.13 ? 0.62 : clump > 0.08 ? 0.05 : 0.0025) + wood * (Math.hypot(x - LAKES[0].x, z - LAKES[0].z) < 170 || clump > 0 ? 0.8 : clump > -0.05 ? 0.4 : 0.035)) { if (blocked(x, z)) continue; const k = R.next(), lake = Math.hypot(x - LAKES[0].x, z - LAKES[0].z) < 170; const ty = lake ? (k < 0.55 ? 'broad' : k < 0.86 ? 'bamboo' : 'blossom') : h > 26 ? (k < 0.74 ? 'pine' : 'broad') : z > 170 ? (k < 0.34 ? 'palm' : 'broad') : k < 0.4 ? 'broad' : k < 0.7 ? 'bamboo' : k < 0.9 ? 'pine' : 'blossom'; const ts = (0.6 + 1.25 * R.next() ** 1.7) * (lake ? 1.25 : 1); put(ty, x, z, ts, 0.15); if (lake || clump > 0.02) belt.push([x, z, ts]); }
       else if (r > 0.955) put('rock', x, z, R.range(0.5, 1.7)); else if (r > (clump > 0.05 ? 0.76 : 0.9)) put('bush', x, z, R.range(0.7, 1.4)); else if (sand > 0.5 && r > 0.8) put('reed', x, z, R.range(0.8, 1.2));
     }
+    // a belt of trees stands in its own undergrowth: low dark bushes close the gaps between the trunks
+    { const Q3 = new RNG(515); for (const [x, z, s] of belt) for (let i = 0; i < 2; i++) { const a = Q3.next() * TAU, d = Q3.range(1.6, 3.4), k = Q3.range(1.1, 1.8), bx = x + Math.cos(a) * d, bz = z + Math.sin(a) * d; if (Q3.next() < 0.62 && t.sample(t.path, bx, bz) < 0.1 && t.height(bx, bz) > Math.max(0.9, t.fresh(bx, bz) + 0.2) && !nearSite(bx, bz, 2) && !ph.near(bx, bz).some(c => c.tag !== 'tree' && Math.hypot(c.x - bx, c.z - bz) < Math.max(c.hw, c.hd) + 2.6)) put('bush', bx, bz, k * clamp(s, 0.7, 1.3), 0.25); } }
     // shade trees in the town, set by hand between the houses and clear of the lanes
     for (const [x, z, s, k] of [[-152, 335, 0.8, 0], [-108.5, 329.5, 0.8, 0], [-139, 344, 0.72, 0], [-151, 312, 0.78, 1], [-112, 340, 0.7, 1], [-101, 336, 0.75, 0], [-124, 288, 0.8, 0], [-166, 326, 0.7, 0], [-110, 302, 0.7, 1], [-151, 283, 0.95, 0], [-138, 277, 0.9, 0], [-108, 272, 0.95, 0], [-176, 316, 0.85, 0], [-120, 366, 0.85, 0], [-141, 364, 0.8, 0], [-82, 308, 0.8, 0]]) if (!blocked(x, z) && t.sample(t.path, x, z) < 0.4) put(k ? 'blossom' : 'broad', x, z, s, 0.1);
     // crowns behind the wall of the bout ring, so the stage has a painted top to it
@@ -109,7 +111,7 @@ const CARD_OUT = `if( aLeaf > .5 ){ float cs = length( modelMatrix[0].xyz );
   float rl = aCard.w + sin( uTime*1.1 + position.x*2.1 + position.z*1.7 )*.045; vec2 q = mat2( cos( rl ), sin( rl ), -sin( rl ), cos( rl ) )*aCard.xy*aCard.z*cs; mvPosition.xy += q; gl_Position = projectionMatrix*mvPosition; }`;
 let LEAF: THREE.Texture | null = null; const leafTex = () => (LEAF ??= leafTexture());
 /** Coverage thins with distance as the sheet shrinks, so the cut moves with it. */
-const LEAF_CUT = 'vec4 lt = vec4( 1. ); if( vLeaf > .5 ){ lt = texture2D( uLeaf, vLuv ); vec2 lx = fwidth( vLuv )*1024.; float mip = max( 0., log2( max( lx.x, lx.y ) ) ); if( lt.a*( 1.+mip*.22 ) < .5 ) discard; }';
+const LEAF_CUT = 'vec4 lt = vec4( 1. ); if( vLeaf > .5 ){ lt = texture2D( uLeaf, vLuv ); vec2 lx = fwidth( vLuv )*1024.; float mip = max( 0., log2( max( lx.x, lx.y ) ) ); if( lt.a*( 1.+mip*( vLeaf > 3.5 ? .08 : .20 ) ) < .5 ) discard; }';
 function floraMat() {
   const m = inkMat({
     vertexColors: true, key: 'flora', wind: 0.012, side: THREE.DoubleSide, uniforms: { uLeaf: { value: leafTex() } }, vertPars: `${CARD_PARS} varying vec3 vLn; varying vec3 vTree;`,
@@ -125,9 +127,9 @@ function floraMat() {
     colorFrag: `${LEAF_CUT}
       if( vLeaf > .5 ){ gLeaf = .55; vec3 ln = normalize( vLn ); float wv = texture2D( uPaint, vWP.xz*.11 + vWP.y*.07 ).a;
         // three gouaches: shade, body, sun. The leaf drawing decides where one stops and the next begins
-        float lm = dot( ln, uSunDir )*.5 + .5, tn = lm*1.02 + ( lt.r-.5 )*.40 + ( wv-.5 )*.16 + ln.y*.14 - .13; vec3 bc = diffuseColor.rgb; float vr = mix( fract( sin( dot( vTree.xz, vec2( 12.9898, 78.233 ) ) )*43758.5453 ), .5, smoothstep( 70., 260., distance( uCam, vWP ) )*.75 );
+        float lm = dot( ln, uSunDir )*.5 + .5, tn = lt.r + ( lm-.55 )*.62 + ( wv-.5 )*.14 + ln.y*.10; vec3 bc = diffuseColor.rgb; float vr = mix( fract( sin( dot( vTree.xz, vec2( 12.9898, 78.233 ) ) )*43758.5453 ), .5, smoothstep( 70., 260., distance( uCam, vWP ) )*.75 );
         bc = mix( vec3( dot( bc, vec3( .3, .5, .2 ) ) ), bc, .66 )*mix( vec3( .90, .96, 1.04 ), vec3( 1.18, .99, .80 ), vr ); vec3 sh = bc*vec3( .29, .36, .40 ), md = bc*vec3( .51, .58, .54 ), hi = bc*vec3( .73, .75, .60 ) + vec3( .012, .010, .003 );
-        diffuseColor.rgb = mix( mix( sh, md, smoothstep( .43, .50, tn ) ), hi, smoothstep( .84, .89, tn + ( lt.r-.5 )*.26 + ( wv-.5 )*.22 ) ); }`,
+        diffuseColor.rgb = mix( mix( sh, md, smoothstep( .36, .43, tn ) ), hi, smoothstep( .66, .73, tn ) ); }`,
     normalFrag: 'if( vLeaf > .5 ) normal = normalize( ( viewMatrix*vec4( normalize( uSunDir + vec3( 0., .35, 0. ) ), 0. ) ).xyz );',
   });
   const ob = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { ob.call(m, s, r); s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n${CARD_OUT}`); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\nif( vLeaf > .5 || diffuseColor.g > diffuseColor.r*.95 ) gl_FragColor.a = .35;'); };
