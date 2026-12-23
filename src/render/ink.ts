@@ -199,8 +199,8 @@ vec3 groundColor(vec2 p, float h, vec3 n, float tide, out float grassy, out floa
         float la = max(length(fwidth(p))*.7, .004), in5 = smoothstep(1.68,1.76,rk5)*(1.-smoothstep(9.,10.5,rk5)), cir = abs(rk5-5.5+(texture2D(uNoise, p/2.1).r-.5)*.05), je = min(ed, ringed ? ed : cir), cut = smoothstep(.034+la,.034-la,cir)*step(.5,pt);
         g = mix(g, g*vec3(.34,.31,.29), cut*.85);
         float big = texture2D(uNoise, p/6.3+.17).r, sm = texture2D(uNoise, p/.83).r-.5, creep = .17*smoothstep(.30,.0,je), n1 = big+sm*.13+creep, th5 = .040*smoothstep(.44,.60,texture2D(uNoise, p/2.3+.4).r)-.004;
-        float pa = smoothstep(.735-la*.6,.735+la*.6,n1), rim = smoothstep(.715-la,.715+la,n1)-pa, jo = smoothstep(la,-la,je-th5)*step(.001,th5), lm = max(pa, jo)*in5*step(rr+(hs-.5)*.30, 1.08);
-        g *= 1.-.26*max(rim,0.)*in5; g = mix(g, vec3(1.03,1.04,1.0), lm*.94); }  } }
+        float pa = smoothstep(.85-la*.6,.85+la*.6,n1), rim = smoothstep(.83-la,.83+la,n1)-pa, jo = smoothstep(la,-la,je-th5)*step(.001,th5), lm = max(pa, jo)*in5*step(rr+(hs-.5)*.30, 1.08);
+        g *= 1.-.26*max(rim,0.)*in5; g = mix(g, vec3(.98,1.0,.97), lm*.82); }  } }
 #endif
   float rk = smoothstep(.80,.68, n.y + (b-.5)*.16 + (d-.5)*.05);
   float band = texture2D(uNoise, vec2(p.x*.004+p.y*.004, h*.03)).r;
