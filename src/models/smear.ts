@@ -20,10 +20,10 @@ export class Smear {
   /** After: lay the stroke from there to here, bowed round the shoulder or the hip and turned to face the eye. */
   end(hubs: THREE.Object3D[], wide: number) {
     this.root.updateWorldMatrix(true, true); this.root.worldToLocal(vC.copy(U.uCam.value)); this.pos.fill(0);
-    this.ends.forEach((e, k) => {
-      const a = this.from[k], b = this.root.worldToLocal(e.getWorldPosition(vB)), h = this.root.worldToLocal(hubs[k].getWorldPosition(vA)), ra = a.distanceTo(h), rb = b.distanceTo(h);
+    this.ends.forEach((e, k) => { /* a short push leaves no stroke, and a stroke comes to a point at both ends */
+      const a = this.from[k], b = this.root.worldToLocal(e.getWorldPosition(vB)), h = this.root.worldToLocal(hubs[k].getWorldPosition(vA)), ra = a.distanceTo(h), rb = b.distanceTo(h), len = a.distanceTo(b); if (len < 0.42) return; const w = Math.min(wide, len * 0.17);
       const at = (t: number, o: THREE.Vector3) => { o.lerpVectors(a, b, t).sub(h); const l = Math.max(o.length(), 0.04); return o.multiplyScalar((ra + (rb - ra) * t) / l * 0.75 + 0.25).add(h); };
-      for (let i = 0; i <= N; i++) { const t = i / N; at(t, vP); at(Math.min(1, t + 0.04), vT).sub(at(Math.max(0, t - 0.04), vW)); vW.copy(vC).sub(vP).cross(vT).normalize().multiplyScalar(wide * Math.pow(Math.sin(Math.min(1, t * 1.05) * 1.75), 0.8) * (0.35 + 0.65 * t)); const q = (k * (N + 1) + i) * 6; this.pos.set([vP.x + vW.x, vP.y + vW.y, vP.z + vW.z, vP.x - vW.x, vP.y - vW.y, vP.z - vW.z], q); }
+      for (let i = 0; i <= N; i++) { const t = i / N; at(t, vP); at(Math.min(1, t + 0.04), vT).sub(at(Math.max(0, t - 0.04), vW)); vW.copy(vC).sub(vP).cross(vT).normalize().multiplyScalar(w * Math.pow(Math.sin(Math.PI * Math.pow(t, 1.7)), 0.8)); const q = (k * (N + 1) + i) * 6; this.pos.set([vP.x + vW.x, vP.y + vW.y, vP.z + vW.z, vP.x - vW.x, vP.y - vW.y, vP.z - vW.z], q); }
     });
     (this.mesh.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true; this.age = 0; this.mesh.visible = true;
   }
