@@ -209,13 +209,13 @@ const LEAP: Key = { hx: 0.1, cx: -0.12, cy: 0.35, la: -1.75, ka: 1.95, ta: 0.4, 
 /** Struck: the body folds round the blow, and hands, feet and head are left behind in the air. */
 const REEL: Key = { hy: 0.02, hx: 0.1, yw: -0.3, cx: 1.02, cy: 0.14, cz: -0.08, hd: 0.5, la: -1.42, ka: 0.5, ta: 0.55, ya: 0.1, lb: -1.02, kb: 0.62, tb: 0.7, yb: -0.1, lz: 0.1, rz: -0.12, ax: -2.35, az: 0.24, fa: -0.24, wa: 0.7, bx: -2.0, bz: -0.4, fb: -0.4, wb: 0.8, gl: 0.1, gr: 0.2, sk: 0.7 };
 /** Taken by fire: lifted and thrown back, the body closed round it, hands, head and heels still where they were. */
-const REEL_B: Key = { hy: 0.05, hx: -0.46, yw: -0.42, cx: 1.12, cy: 0.3, cz: 0.08, hd: 0.46, hr: -0.15, la: -1.42, ka: 0.42, ta: 0.6, ya: 0.1, lb: -0.86, kb: 1.05, tb: 0.75, yb: -0.15, lz: 0.16, rz: -0.18, ax: -2.2, az: 0.42, fa: -0.3, wa: 0.6, bx: -1.75, bz: -0.7, fb: -0.55, wb: 0.5, gl: 0, gr: 1, sk: 0.9 };
+const REEL_B: Key = { hy: 0.06, hx: -0.42, yw: -0.5, cx: 1.02, cy: 0.42, cz: 0.06, hd: -0.3, hr: -0.2, la: -1.5, ka: 0.16, ta: 0.7, ya: 0.1, lb: -1.36, kb: 0.34, tb: 0.75, yb: -0.15, lz: 0.16, rz: -0.18, ax: -2.3, az: 0.42, fa: -0.2, wa: 0.6, bx: -1.95, bz: -0.7, fb: -0.35, wb: 0.5, gl: 0, gr: 1, sk: 0.9 };
 /** Swept off their feet: flat on the air, heels higher than the head is going to be. */
 const REEL_W: Key = { hy: -0.3, hx: -1.18, yw: -0.4, cx: 0.34, cy: 0.35, cz: 0.12, hd: 0.5, hr: -0.3, la: -0.95, ka: 0.35, ta: 0.7, ya: 0.1, lb: -0.35, kb: 0.95, tb: 0.8, yb: -0.12, lz: 0.2, rz: -0.12, ax: -2.5, az: 0.5, fa: -0.35, wa: 0.5, bx: -1.5, bz: -1.05, fb: -0.5, wb: 0.2, gl: 0, gr: 1, sk: 0.9 };
 /** Taken by wind: bowled over backwards and turned as he goes, one leg and one arm trailing towards whoever threw it. */
 const REEL_A: Key = { hy: 0.12, hx: -0.92, hz: 0.3, yw: -0.7, cx: 0.86, cy: -0.6, cz: 0.24, hd: 0.52, hr: 0.25, la: -0.98, ka: 0.28, ta: 0.75, ya: 0.2, lb: -0.12, kb: 1.35, tb: 0.85, yb: -0.2, lz: 0.26, rz: -0.3, ax: -1.95, az: 0.75, fa: -0.35, wa: 0.6, bx: -0.95, bz: -1.25, fb: -0.7, wb: 0.3, gl: 0, gr: 1, sk: 1.1 };
 /** Folded round a stone: everything but the middle left behind. */
-const REEL_E: Key = { ...REEL, gr: 1, bx: -1.7, bz: -0.62 };
+const REEL_E: Key = { hy: 0.04, hx: 0.02, yw: -0.42, cx: 1.1, cy: 0.38, cz: -0.06, hd: -0.44, hr: -0.14, la: -1.62, ka: 0.14, ta: 0.6, ya: 0.1, lb: -1.5, kb: 0.26, tb: 0.75, yb: -0.1, lz: 0.12, rz: -0.14, ax: -2.4, az: 0.3, fa: -0.16, wa: 0.7, bx: -2.05, bz: -0.55, fb: -0.3, wb: 0.6, gl: 0, gr: 1, sk: 0.8 };
 const TWIN: Record<string, string> = { pa: 'pb', ax: 'bx', ay: 'by', az: 'bz', fa: 'fb', wa: 'wb', la: 'lb', ka: 'kb', ta: 'tb', ya: 'yb', lz: 'rz', gl: 'gr', dl: 'dr' }, ODD = /^(pa|pb|ay|az|by|bz|ya|yb|lz|rz|hz|yw|cy|cz|hr|ht|px)$/, over = new Map<Key, Key>();
 /** The same drawing seen in a mirror. */
 const turned = (k: Key): Key => { let q = over.get(k); if (!q) { const v: any = {}; for (const n in k) { const to = TWIN[n] ?? Object.keys(TWIN).find(a => TWIN[a] === n) ?? n; v[to] = (k as any)[n] * (ODD.test(n) ? -1 : 1); } over.set(k, (q = v as Key)); } return q; };
