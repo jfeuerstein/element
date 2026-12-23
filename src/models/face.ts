@@ -20,10 +20,11 @@ vec3 drawEye(vec3 c, vec2 p, int i, float sx, float prf){
   vec3 L = uLid[i].xyz; vec4 B = uBw[i]; float ex = uEy.x, w = uEy.z, H = uEy.w, u = (p.x-ex)/w, s = clamp(u*.5+.5, .0, 1.), oy = uEy.y+uEz.x; vec3 skin = c;
   if(abs(u) > 1.75 || p.y < uEy.y-H*2.2-.012 || p.y > uBr.x+.030) return c;
   float open = clamp((mix(L.x, L.y, .5)+L.z)*1.6, 0., 1.), e = .035, T = lidT(s, L), Bo = lidB(s, L), dT = (lidT(min(s+e, 1.), L)-lidT(max(s-e, 0.), L))/((min(s+e, 1.)-max(s-e, 0.))*2.*w), dB = (lidB(min(s+e, 1.), L)-lidB(max(s-e, 0.), L))/((min(s+e, 1.)-max(s-e, 0.))*2.*w), nT = inversesqrt(1.+dT*dT), nB = inversesqrt(1.+dB*dB);
-  float th = uEz.z*(.26+.74*smoothstep(-.95, .25, u))*(1.-smoothstep(1.0, 1.26, u))*smoothstep(-1.12, -.94, u)*mix(1.25, 1., open); if(u > 1.) T += (u-1.)*w*uEz.w;
+  if(prf > .01){ /* seen from the side the eye is a wedge: tall at the front, where the ball shows, and drawn in to a point at the back */ float tw = clamp((u+.40)/1.36, 0., 1.); T = mix(T, oy+(lidT(.36, L)-oy)*.90*(1.-pow(tw, 1.5)), prf); Bo = mix(Bo, oy+(lidB(.36, L)-oy)*.86*(1.-pow(tw, 1.15)), prf); nT = mix(nT, .90, prf); nB = mix(nB, .90, prf); }
+  float th = mix(1., 1.35, prf)*uEz.z*(.26+.74*smoothstep(-.95, .25, u))*(1.-smoothstep(1.0, 1.26, u))*smoothstep(-1.12, -.94, u)*mix(1.25, 1., open); if(u > 1.) T += (u-1.)*w*uEz.w;
   if(open > .02){ float yn = (p.y-uEy.y)/H, fro = ex-w*.40+w*.16*yn*yn, inn = min(min((T-p.y)*nT, (p.y-Bo)*nB), (1.-abs(u))*w); if(prf > .01) inn = min(inn, mix(w, 0., prf)+(p.x-fro)); float wh = cov(-inn);
     vec3 k = vec3(.93, .89, .85); k = mix(k, vec3(.50, .43, .50), .62*cov(T-H*.22-p.y)); // the lid throws a shadow on the ball
-    float r = uEz.y*uGz.z; vec2 ce = vec2(ex-.0016+uGz.x*sx*w*.40*(1.-prf)-w*.30*prf, uEy.y+H*.05+uGz.y*H*.42), q = (p-ce)/vec2(r, r*1.13); float ql = length(q);
+    float r = uEz.y*uGz.z; vec2 ce = vec2(ex-.0016+uGz.x*sx*w*.40*(1.-prf)+(r*.40-w*.40)*prf, uEy.y+H*.05+uGz.y*H*.42), q = (p-ce)/vec2(r*mix(1., .64, prf), r*1.13); float ql = length(q);
     vec3 ir = uIris; ir = mix(ir, uIris*.42, cov((.16-q.y)*r)); ir = mix(ir, uIris*1.55+.05, cov((length((q-vec2(0., -.36))/vec2(.60, .36))-1.)*r*.4)*.85); ir = mix(ir, vec3(.012, .008, .012), cov((ql-.40)*r)); ir = mix(ir, uIris*.10+.004, cov((.84-ql)*r));
     k = mix(k, ir, cov((ql-1.)*r)); vec2 h = vec2(q.x*sx, q.y); k = mix(k, vec3(1.), cov((length((h-vec2(-.36, .40))/vec2(.27, .31))-1.)*r*.28)); k = mix(k, vec3(.9), .7*cov((length(h-vec2(.36, -.44))-.13)*r));
     c = mix(c, k, wh);
