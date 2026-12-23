@@ -78,7 +78,7 @@ export class Post {
   resize(w: number, h: number) { this.rt.setSize(w, h); this.pt.setSize(w >> 1, h >> 1); this.b1.setSize(w >> 2, h >> 2); this.b2.setSize(w >> 2, h >> 2); }
   private pass(m: THREE.ShaderMaterial, to: THREE.WebGLRenderTarget | null) { this.q.material = m; this.r.setRenderTarget(to); this.r.render(this.sc, this.cam); }
   render(scene: THREE.Scene, cam: THREE.PerspectiveCamera) {
-    const r = this.r; U.uPxM.value = this.rt.height * 0.5 * cam.projectionMatrix.elements[5]; U.uStage.value = TU.stage; U.uRimW.value = TU.rim; U.uLineW.value = TU.line; r.setRenderTarget(this.rt); r.render(scene, cam);
+    const r = this.r; U.uPxM.value = this.rt.height * 0.5 * cam.projectionMatrix.elements[5]; U.uStage.value = TU.stage; U.uRimW.value = TU.rim; U.uLineW.value = TU.line * (0.74 + 0.26 * U.uFore.value); /* finer when nobody is fighting */ r.setRenderTarget(this.rt); r.render(scene, cam);
     this.brush.uniforms.t.value = this.rt.texture; this.brush.uniforms.px.value.set(1 / this.pt.width, 1 / this.pt.height); this.brush.uniforms.uR.value = Math.max(0.55, this.pt.height / 540 * 1.05); this.pass(this.brush, this.pt);
     this.bright.uniforms.t.value = this.rt.texture; this.pass(this.bright, this.b1);
     for (const s of [1, 2.2, 4.4]) { this.blur.uniforms.t.value = this.b1.texture; this.blur.uniforms.d.value.set(s / this.b1.width, 0); this.pass(this.blur, this.b2); this.blur.uniforms.t.value = this.b2.texture; this.blur.uniforms.d.value.set(0, s / this.b1.height); this.pass(this.blur, this.b1); }
