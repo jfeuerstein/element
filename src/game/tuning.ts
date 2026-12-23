@@ -5,6 +5,8 @@ export const TU = {
   glideFwd: 12.5, glideSink: 1.9, glideTurn: 2.3, glideCost: 2.6, skyTop: 230, swim: 3.4, swimFast: 5.2,
   riseV: 14.5, riseCost: 12, riseCd: 0.55, pillarH: 6.5, pillarLife: 26, pillarT: 0.28, jetV: 11.5, jetCost: 16, grappleRange: 38, grappleV: 24,
   skateV: 13, skateCost: 3.2, mountRun: 13.5, mountClimb: 5.2, mountJump: 9.5,
+  /** In a run: height of the hips over the leg that carries, as a share of their standing height, and how much higher they are between two steps, in metres. */
+  runLow: 0.93, runBob: 0.065,
   camDist: 5.4, camHeight: 1.62, camK: 16, fov: 60,
   /** New drawings a second for people and animals; 0 moves them smoothly. */
   drawFps: 14,
