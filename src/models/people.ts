@@ -273,7 +273,7 @@ function armsOf(r: Rig, k: number, side: number): number[] {
 }
 function stand(o: typeof T, r: Rig, tt: number, br: number, way?: number) {
   const l = r.look, S = Math.sin, wt = S(tt * 0.33), k = way ?? standOf(l), side = Math.floor((l.seed ?? 0) * 3.1) % 2 && l.gear !== 'cane' ? -1 : 1, e = l.age === 'elder' ? 0.62 : l.length === 'long' ? 0.74 : 1, hh = (0.162 + wt * 0.012) * e; let h = hh;
-  const sd = l.seed ?? 0, q1 = (sd * 0.373) % 1, q2 = (sd * 0.619) % 1, air = l.air ?? '', wd = (q1 - 0.35) * 0.09 + (air === 'proud' ? 0.05 : air === 'shy' ? -0.03 : 0); h *= air === 'stiff' ? 0.12 : lerp(0.75, 1.45, q2); // no two people put their feet down alike
+  const sd = l.seed ?? 0, q1 = (sd * 0.373) % 1, q2 = (sd * 0.619) % 1, air = l.air ?? '', wd = (q1 - 0.35) * 0.09 + (air === 'proud' ? 0.05 : air === 'shy' ? -0.03 : 0) - (l.length === 'long' ? 0.045 : 0) /* feet stay inside a long hem */; h *= air === 'stiff' ? 0.12 : lerp(0.75, 1.45, q2); // no two people put their feet down alike
   // weight on one leg: that hip rides up, the shoulders tip back the other way, the free knee hangs, the head levels itself
   o.hz = h * side; o.px = 0.036 * side * e; o.cz = -h * 1.4 * side; o.cy = S(tt * 0.5) * 0.03 - 0.1 * side; o.hr = S(tt * 0.37) * 0.2; o.ht = (h * 0.75 + 0.05 * S((l.seed ?? 0) * 2.3)) * side; const ap = 0.03 * e; o.lz = 0.05 + ap; o.rz = -0.05 - ap; o.la = 0.01; o.lb = 0.01; o.ka = o.kb = 0.03;
   if (side > 0) { o.lb = -0.25 * e; o.kb = 0.43 * e; o.tb = -0.18 * e; o.rz = l.length === 'long' ? -0.08 : -0.15; o.yb = -0.66 * e; o.ya = 0.3; } else { o.la = -0.25 * e; o.ka = 0.43 * e; o.ta = -0.18 * e; o.lz = l.length === 'long' ? 0.08 : 0.15; o.ya = 0.66 * e; o.yb = -0.3; }
