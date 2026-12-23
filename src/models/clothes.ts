@@ -38,21 +38,21 @@ export function skirts(f: Fit) {
   const { l, leg } = f, long = l.length === 'long', c = l.coat, t = l.trim, P = Math.PI;
   if (l.armor) { const pt = (u: number) => 0.34 * clamp(u) ** 2.4; for (const q of [0, P]) { const gap = q ? -0.03 : 0.2; /* in front the two edges stay apart, or seen from the side they shred each other */ hang(f, { a0: q - 0.03, a1: q + HB - gap, len: 0.29, c, trim: t, flare: 0.04, hem: pt, swing: [0, -0.12] }); hang(f, { a0: q + HB + gap, a1: q + P + 0.03, len: 0.29, c, trim: t, flare: 0.04, hem: u => pt(1 - u), swing: [0.12, 0], lift: 0.003 }); } const A = l.armor, N = 6; for (let i = 0; i < N; i++) { const a = HB + (i + 0.5) * (TAU / N); hang(f, { a0: a - 0.46, a1: a + 0.46, len: 0.2, c: A, trim: t, lift: 0.013, flare: 0.035, pleat: 0, stiff: true, band: 0.018, hem: u => -0.12 * Math.abs(u * 2 - 1) }); } return; }
   switch (l.cut) {
-    case 'vest': { const L = long ? 0.6 * leg : 0.43, drop = (u: number) => 0.24 * clamp(u) ** 2.2;
+    case 'vest': { const L = long ? 0.74 * leg : 0.43, drop = (u: number) => (long ? 0.13 : 0.24) * clamp(u) ** 2.2;
       hang(f, { a0: -0.06, a1: HB - 0.17, len: L, c, trim: t, hem: drop, swing: [0, -0.2], lift: 0.005 }); hang(f, { a0: HB + 0.17, a1: P + 0.06, len: L, c, trim: t, hem: u => drop(1 - u), swing: [0.2, 0], lift: 0.005 });
       /* split up the back: each tail goes with its own leg and ends in a point */ hang(f, { a0: P - 0.02, a1: P + HB + 0.05, len: L, c, trim: t, hem: u => drop(u) * 0.9, swing: [0, -0.16], lift: 0.004 }); hang(f, { a0: P + HB - 0.05, a1: TAU + 0.02, len: L, c, trim: t, hem: u => drop(1 - u) * 0.9, swing: [0.16, 0], lift: 0.0065 }); break; }
-    case 'tabard': { const L = long ? 0.62 * leg : 0.5, tip = (u: number) => 0.16 * (1 - Math.abs(u * 2 - 1)) ** 0.9;
+    case 'tabard': { const L = long ? 0.74 * leg : 0.5, tip = (u: number) => 0.16 * (1 - Math.abs(u * 2 - 1)) ** 0.9;
       for (const s of [0, P]) hang(f, { a0: s - 0.95, a1: s + 0.95, len: 0.2, c: dk(c, 0.22), trim: t, flare: 0.03, hem: u => -0.22 * Math.sin(u * P), band: 0.016 });
       hang(f, { a0: P + 0.62, a1: TAU - 0.62, len: L, c, trim: t, hem: tip, lift: 0.0105, flare: 0.036, pleat: 0.5 }); hang(f, { a0: HB - 0.62, a1: HB + 0.62, len: L, c: l.panel || c, trim: t, hem: tip, lift: 0.006, flare: 0.036, pleat: 0.5 }); break; }
     case 'jacket': { const L = 0.15, pt = (u: number) => 0.55 * clamp(u) ** 3;
       hang(f, { a0: P - 0.25, a1: TAU + 0.25, len: L * 1.1, c, trim: t, flare: 0.03, pleat: 0.4, hem: u => 0.16 * Math.sin(u * P) }); hang(f, { a0: -0.02, a1: HB + 0.16, len: L, c, trim: t, flare: 0.03, pleat: 0.4, hem: pt, lift: 0.003 }); hang(f, { a0: HB - 0.12, a1: P + 0.02, len: L, c, trim: t, flare: 0.03, pleat: 0.4, hem: u => pt(1 - u), lift: 0.0065 }); break; }
-    case 'robe': { const L = (long ? 0.72 : 0.56) * leg;
+    case 'robe': { const L = (long ? 0.86 : 0.56) * leg;
       hang(f, { a0: -0.02, a1: HB + 0.5, len: L * 0.98, c: dk(c, 0.1), trim: t, sides: [true, false], flare: 0.058 }); hang(f, { a0: P - 0.02, a1: TAU + 0.04, len: L, c, trim: t, sides: [false, true], flare: 0.062 });
       hang(f, { a0: HB - 0.62, a1: P + 0.02, len: L, c, trim: t, sides: [true, false], flare: 0.062, lift: 0.006, hem: u => -0.3 * (1 - clamp(u * 1.25)) ** 1.7, swing: [0.5, 0] }); break; }
     default: { const L = l.length === 'short' ? 0.2 : 0.37;
       hang(f, { a0: P - 0.04, a1: TAU + 0.04, len: L, c, trim: t, flare: 0.045, sides: [true, true] }); hang(f, { a0: -0.02, a1: HB + 0.3, len: L * 0.97, c, trim: t, flare: 0.045, sides: [true, false] }); hang(f, { a0: HB - 0.24, a1: P + 0.02, len: L, c, trim: t, flare: 0.045, lift: 0.0055, hem: u => -0.16 * (1 - clamp(u * 1.6)) ** 2, swing: [0.12, 0] }); }
   }
-  if (l.panel && l.cut !== 'tabard') hang(f, { a0: HB - 0.44, a1: HB + 0.44, len: l.cut === 'jacket' ? 0.36 : long ? 0.62 * leg : 0.45, c: l.panel, trim: t, lift: l.cut === 'robe' ? 0.021 : 0.0195, flare: l.cut === 'robe' ? 0.08 : 0.068, pleat: 0.2, hem: u => 0.05 * Math.sin(u * Math.PI) });
+  if (l.panel && l.cut !== 'tabard') hang(f, { a0: HB - 0.44, a1: HB + 0.44, len: l.cut === 'jacket' ? 0.36 : long ? 0.7 * leg : 0.45, c: l.panel, trim: t, lift: l.cut === 'robe' ? 0.021 : 0.0195, flare: l.cut === 'robe' ? 0.08 : 0.068, pleat: 0.2, hem: u => 0.05 * Math.sin(u * Math.PI) });
 }
 
 /** The two long bands of an open vest: from the nape over the shoulder and straight down to the sash. Angle from the back, then height. */
