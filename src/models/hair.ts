@@ -1,6 +1,7 @@
 import { clamp, lerp } from '../core/math';
 import { FaceP, MID, napeZ, reach, skinAt, skinPt } from './head';
 import type { Mesh, V3 } from './sdf';
+import { J } from './skin';
 
 export interface HairP { style: string; bangs: string; fem: number; elder: boolean; hat: 'none' | 'band' | 'on' | 'hood'; /** 0 to 4: how this person wears the style */ v: number }
 const PI = Math.PI, sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], unit = (a: V3): V3 => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -192,7 +193,8 @@ export function hoodMesh(jh: number, jc: number): Mesh {
 export function sculptStache(F: FaceP, kind: string, up: boolean, jh: number, M: Mesh) {
   const lock = locker(M, jh), my = F.my, at = (x: number, y: number, off: number): V3 => skinPt(F, my + y, Math.asin(clamp(x / skinAt(F, my + y).w, -0.98, 0.98)), off), thin = kind === 'goatee' || kind === 'long';
   const P: [number, number, number][] = kind === 'moustache' && up ? [[0.0006, 0.0094, 0.0055], [0.0135, 0.0098, 0.0092], [0.0255, -0.003, 0.0062], [0.035, 0.0098, 0.0045]] : kind === 'goatee' ? [[0.0008, 0.0092, 0.005], [0.0115, 0.0098, 0.0072], [0.0225, 0.0058, 0.0052], [0.0325, -0.0015, 0.0032]] : [[0.0004, 0.0098, 0.0058], [0.0135, 0.0114, 0.0098], [0.0235, 0.0036, 0.0078], [0.0275, kind === 'long' ? -0.03 : -0.0165, 0.0075]];
-  for (const s of [-1, 1]) { lock(P.map(([x, y, off]) => at(s * x, y, off)), thin ? 0.0038 : 0.0054, thin ? 0.0034 : 0.0044, { base: 0.6, peak: 0.36, tp: 1.15, turn: s * 0.12 }); if (!thin) lock(P.map(([x, y, off], i) => at(s * (x * 0.94 + 0.0016), y - 0.0008 - i * 0.0012, off - 0.0012)), 0.0036, 0.0032, { base: 0.5, peak: 0.4, tp: 1.1, turn: s * 0.4 }); }
+  for (const s of [-1, 1]) { const n0 = M.p.length / 3; lock(P.map(([x, y, off]) => at(s * x, y, off)), thin ? 0.0038 : 0.0054, thin ? 0.0034 : 0.0044, { base: 0.6, peak: 0.36, tp: 1.15, turn: s * 0.12 }); if (!thin) lock(P.map(([x, y, off], i) => at(s * (x * 0.94 + 0.0016), y - 0.0008 - i * 0.0012, off - 0.0012)), 0.0036, 0.0032, { base: 0.5, peak: 0.4, tp: 1.1, turn: s * 0.4 });
+    /* each half rides on its own corner of the mouth */ for (let k = n0; k < M.p.length / 3; k++) { const t = clamp((Math.abs(M.p[k * 3]) - 0.001) / 0.006); M.w[k * 4] = 1 - t; M.w[k * 4 + 1] = t; M.j[k * 4 + 1] = s > 0 ? J.mL : J.mR; } }
 }
 
 /** A beard is a shell over the jaw: it grows from a drawn upper edge, wraps under the bone and gathers to a point. Over it lie locks, combed the same way, whose edges are inked. */

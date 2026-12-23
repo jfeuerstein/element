@@ -48,3 +48,6 @@
 - **A blow lands on the chest.** The flash used to sit at the hip, and people struck by fire or stone looked seated in the air. Now the back rounds and the arms and legs trail towards whoever threw it.
 - **Three more costumes changed colour.** Jossa in red and gold with a scowl, Bo in green with black hair, Tam in yellow and red: each put a well-known character in mind. They are moss, mauve and rose now.
 - **Each discipline has its own face on guard.** Water is composed, wind is amused, fire shows one side of its teeth, stone scowls.
+- **The bout stage moved once more, away from a tiled court.** A roofed gate and tiled walls in grey-green still put an existing stage in mind. It is a signal mound now: spars, planks, boat sides and brass, in rose and slate violet.
+- **Hanzei carries a mapmaker's glass.** A topknot, a goatee and a high collar made an officer everyone has seen before. He keeps the collar, wears swept-back hair gone grey at the temples and a brass glass on a strap. The garrison gave up plates laced in rows for a padded coat for the same reason.
+- **A close-up's backdrop is painted, not blurred.** A soft lens belongs to a camera. Each spot now takes the calmest patch round it, which leaves flat shapes with an edge.

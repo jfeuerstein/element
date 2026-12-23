@@ -21,4 +21,5 @@ An original 3D open-world exploration game. TypeScript, three.js, Vite. Everythi
 - A spoken line in `story.ts` can carry stage directions: `~x ` sets the face from there on, a capital brings the camera in (letters in `DIRECT`, `face.ts`).
 - Cloth folds are drawn in `src/models/skin.ts` from the `FOLD` sets; poses, standing styles, strikes and jump keys are tables in `people.ts`; the smear behind a blow is `src/models/smear.ts`. Judge motion from frame sequences, never one still.
 - After moving houses, walls or props, run `tools/reach.mjs`. Never edit source while a bot is playing the dev server: a reload breaks its run. Point it at a built copy instead (`node tools/bot.mjs <seed> <ally> <url>`).
+- A person's own face is `own` in `cast.ts`; hair is clumps in `CUTS` and `FORE` (`hair.ts`). After changing a strike pose, measure `HAND` in `effects.ts` again, or blows start beside the fist.
 - Names, characters, creatures, places, nations, story and music are original. Keep it that way.
