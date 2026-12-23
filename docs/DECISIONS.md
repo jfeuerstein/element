@@ -78,3 +78,5 @@
 - **Fire got its yellow back.** Pale fire kept faces readable but looked like cream with an orange outline. Measured against painted fire, three times too much of it was near white. Now the hearts are pale, the bodies yellow, and the orange lies in the air around them, so the person in it still stands clear.
 - **Liang wears ochre and keeps one arm free.** A pale face over a crimson panel with both hands up the sleeves belonged to somebody else. One forearm across the waist says assessor just as well.
 - **The hero's eyes are amber.** Bright green under a brown crop, shouting, put another hero in mind.
+- **One smoothing pass at the very end.** Lines cut from the depth picture had stairs in close-ups. A light edge pass over the finished frame made the biggest single difference to how drawn the people look, for the price of one more full-screen pass.
+- **Fen wears wide sleeves.** The hero, Yun and Fen all had winged shoulders over crossed straps and read as one outfit in three greens.
