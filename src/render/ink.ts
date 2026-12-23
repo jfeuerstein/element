@@ -175,6 +175,8 @@ ${o.key === 'cloth' ? '' : `// plaster and dressed stone are drawn worn: hairlin
 /** Ground colour, shared by the terrain and the grass so blades melt into the hill. Muted, sun-dried greens over ochre. */
 export const GROUND = /* glsl */`
 uniform sampler2D uMat;
+/** The lesson laid into the bout floor: x is how far inland a point is (the sea is below nothing), y how high the land stands there. */
+vec2 coast(vec2 q){ vec2 i = q-vec2(-3.5,-4.3); float a = atan(i.y,i.x), f = q.y-2.7+1.15*sin(q.x*.62+.5)+.50*sin(q.x*1.37+2.1)+.16*sin(q.x*3.4+1.); f = max(f, 1.05+.24*sin(a*3.+1.)+.10*sin(a*7.)-length(i)); return vec2(f, f*.9+.85*sin(q.x*.95+1.2)*sin(q.y*.8-.4)); }
 vec3 groundColor(vec2 p, float h, vec3 n, float tide, out float grassy, out float rocky){
   vec4 m = texture2D(uMat, p/${(HALF * 2).toFixed(1)}+.5);
   float a = texture2D(uNoise, p/173.).r, b = texture2D(uNoise, p/37.).r, d = texture2D(uNoise, p/8.3).r;
@@ -211,9 +213,9 @@ vec3 groundColor(vec2 p, float h, vec3 n, float tide, out float grassy, out floa
       float gap = step(.5,pt)*step(rr+(hs-.5)*.30, 1.0)*(1.-smoothstep(jw,jw+.02,ed))*mix(i == 5 ? .35 : .12,1.,smoothstep(.36,.52,texture2D(uNoise,p/2.9+.2).r)); { vec3 dk = g*mix(vec3(1.),i == 5 ? vec3(.26,.22,.21) : vec3(.66,.61,.58),.35+.65*nr); if(i == 5) dk = mix(dk, vec3(.74,.73,.64), smoothstep(.60,.63,texture2D(uNoise,p/5.3+.4).r)*.8); /* pale dust lies in some of the seams */ g = mix(g, dk, gap); } g = mix(g, st, on*mix(.75,1.,nr)); if(i == 5){ /* old limewash, swept into the joints and lying in a few worn patches that creep along them; one great circle is cut round the whole floor */
         float la = max(length(fwidth(p))*.7, .004), in5 = smoothstep(1.68,1.76,rk5)*(1.-smoothstep(9.,10.5,rk5)), cir = abs(rk5-5.5+(texture2D(uNoise, p/2.1).r-.5)*.05), je = min(ed, ringed ? ed : cir), cut = smoothstep(.034+la,.034-la,cir)*step(.5,pt);
         g = mix(g, g*vec3(.34,.31,.29), cut*.85);
-        float big = texture2D(uNoise, p/6.3+.17).r, sm = texture2D(uNoise, p/.83).r-.5, creep = .17*smoothstep(.30,.0,je), n1 = big+sm*.13+creep, th5 = .046*smoothstep(.50,.72,texture2D(uNoise, p/2.3+.4).r)-.004;
-        float pa = smoothstep(.97-la*.6,.97+la*.6,n1), rim = smoothstep(.95-la,.95+la,n1)-pa, jo = smoothstep(la,-la,je-th5)*step(.001,th5), lm = max(pa, jo)*in5*step(rr+(hs-.5)*.30, 1.08);
-        g *= 1.-.26*max(rim,0.)*in5; g = mix(g, vec3(.98,1.0,.97), lm*.82); }  } }
+        float th5 = .042*smoothstep(.54,.74,texture2D(uNoise, p/2.3+.4).r)-.004;
+        float jo = smoothstep(la,-la,je-th5)*step(.001,th5); /* and the delta is laid into it, as the surveyors taught it: the coast in pale stone, the hills behind it in cut lines, an island, soundings out at sea */ vec2 cg = coast(q), gx = (coast(q+vec2(.02,0.))-cg)/.02, gy = (coast(q+vec2(0.,.02))-cg)/.02; float cs = max(length(vec2(gx.x,gy.x)), .2), ch = max(length(vec2(gx.y,gy.y)), .2), sh = cg.x/cs, wear = smoothstep(.36,.44,texture2D(uNoise, p/1.9+.3).r); float pa = smoothstep(la,-la,abs(sh)-.040)*wear, hl = cg.x > .22 ? abs(fract(cg.y*1.15)-.5)/1.15/ch : 9.; float sd = cg.x < -.5 ? length(fract(q*.9)-.5)/.9-.028 : 9.; float cutl = max(smoothstep(.016+la,.016-la,hl), smoothstep(la,-la,sd)*.8)*wear; g = mix(g, g*vec3(.50,.46,.43), cutl*in5*step(.5,pt)*step(rr+(hs-.5)*.30, 1.)); float lm = max(pa*.9, jo)*in5*step(rr+(hs-.5)*.30, 1.08);
+        g = mix(g, vec3(.93,.94,.88), lm*.80); }  } }
 #endif
   float rk = smoothstep(.70,.55, n.y + (b-.5)*.20 + (d-.5)*.07);
   float band = texture2D(uNoise, vec2(p.x*.004+p.y*.004, h*.03)).r;
