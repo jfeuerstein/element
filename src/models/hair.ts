@@ -117,7 +117,7 @@ export function hoodMesh(jh: number, jc: number): Mesh {
 /** A moustache: two brush strokes from under the nose. `up` turns the ends up. */
 export function sculptStache(F: FaceP, kind: string, up: boolean, jh: number, M: Mesh) {
   const lock = locker(M, jh), my = F.my, at = (x: number, y: number, off: number): V3 => skinPt(F, my + y, Math.asin(clamp(x / skinAt(F, my + y).w, -0.98, 0.98)), off), thin = kind === 'goatee' || kind === 'long';
-  const P: [number, number, number][] = kind === 'moustache' && up ? [[0.0006, 0.0094, 0.0055], [0.0135, 0.0098, 0.0092], [0.0255, -0.003, 0.0062], [0.035, 0.0098, 0.0045]] : kind === 'goatee' ? [[0.0008, 0.0092, 0.005], [0.0115, 0.0098, 0.0072], [0.0205, 0.004, 0.005], [0.0245, -0.009, 0.0035]] : [[0.0004, 0.0098, 0.0058], [0.0135, 0.0114, 0.0098], [0.0235, 0.0036, 0.0078], [0.0275, kind === 'long' ? -0.03 : -0.0165, 0.0075]];
+  const P: [number, number, number][] = kind === 'moustache' && up ? [[0.0006, 0.0094, 0.0055], [0.0135, 0.0098, 0.0092], [0.0255, -0.003, 0.0062], [0.035, 0.0098, 0.0045]] : kind === 'goatee' ? [[0.0008, 0.0092, 0.005], [0.0115, 0.0098, 0.0072], [0.0225, 0.0058, 0.0052], [0.0325, -0.0015, 0.0032]] : [[0.0004, 0.0098, 0.0058], [0.0135, 0.0114, 0.0098], [0.0235, 0.0036, 0.0078], [0.0275, kind === 'long' ? -0.03 : -0.0165, 0.0075]];
   for (const s of [-1, 1]) { lock(P.map(([x, y, off]) => at(s * x, y, off)), thin ? 0.0038 : 0.0054, thin ? 0.0034 : 0.0044, { base: 0.6, peak: 0.36, tp: 1.15, turn: s * 0.12 }); if (!thin) lock(P.map(([x, y, off], i) => at(s * (x * 0.94 + 0.0016), y - 0.0008 - i * 0.0012, off - 0.0012)), 0.0036, 0.0032, { base: 0.5, peak: 0.4, tp: 1.1, turn: s * 0.4 }); }
 }
 
