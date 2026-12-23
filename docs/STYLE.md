@@ -40,6 +40,7 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - Shins are long, waists are narrower than ribs and hips, and a cloth belt lies in the cloth a little instead of on it. Forearm wraps are fuller than the wrist.
 - Hands are drawn (fold set 8): fingers lie in groups with one line between them. A fist folds flat, thumb across.
 - Boots have a low forefoot, a heel and a crease (fold set 7). Each shoe's own sole is measured (`dim.sole`) and the hips are set down by it, so nobody hovers.
+- A planted foot lies flat. `flat()` in `people.ts` levels both soles, brings the hips down to the lower one and solves each leg to the floor; the dark touch under the sole goes with it. A staff passes through the hollow of the fist and the wrist turns to suit.
 
 ## Clothes
 - Garments are cut from panels in `src/models/clothes.ts`: vest, tabard, jacket, robe, tunic. Layers must differ in length, and every person has a dark, a mid and one bright trim.
@@ -53,7 +54,10 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - Shoulders are square and sit high; a cap sleeve lies over the edge of the chest. The forearm is fullest just under the elbow, and a bent elbow has a corner.
 - A coat that is run in streams: the hem trails behind the belt and a wave goes round it with the stride (`DRAPE`). Cloth, ink rows and trim must be moved by the same rule, or the ink row is stretched into a black band.
 - A cape is kept outside the hips and the belt (`DRAPE`), however the body turns inside it.
-- Trousers are cut close at the knee and full below it, gathered so they hang over the binding; under a long skirt they are narrower. Boots have a sole, a strap at the ankle and one over the instep.
+- Trousers are fullest at the thigh, close in a little at the knee and hang over the binding below it. A balloon under the knee makes a leg look like a stocking. Under a long skirt they are narrower. Boots have a sole, a strap at the ankle and one over the instep.
+- Skirts carry a few broad folds (eight to twenty-two round the whole body, `folds()` in `skin.ts`). More of them read as corrugated card.
+- What hangs from the belt over a skirt is placed from the skirt itself (`hung` in `clothes.ts`), has its weights, and streams by its length, or it sinks in as soon as somebody moves. The ends of a sash sit on an outer layer of their own (`aFold.x` over 80) and need a flat last ring: a cap does not go through `DRAPE`.
+- A sleeve seen end on is a bound edge round a dark hole. A light lining looks like a hoop on the arm.
 
 - Lit cloth is not quite flat: a soft swell of light where it faces the key (`ink.ts`). Out of the sun people keep two tones; the dark one goes lower.
 - Free edges never end on the silhouette. Where two pieces of a coat meet at the hip they overlap by a hand's breadth, or a stride opens a hole and a hairline floats beside the leg.
@@ -70,6 +74,9 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - What is held in the hand is part of the figure: `MATS.held` and an outline of its own, so firelight does not turn a staff into a yellow bar.
 - Wind in a bout is one or two broad blades you can see the ring through: a bright solid edge where it leads, one cool tone behind it, nested lines, a clean point at each end. No thin sine lines.
 - Effects mark their own pixels (`mark()` in `effects.ts`): the colour is drawn first, then a second pass writes the alpha that tells `post.ts` this is an effect. A half-clear effect left unmarked is read as leaves or water and comes out cream with hairlines.
+- A burst is close to solid whatever is behind it: over a bright sky a clear one shows the fence through its middle. Depth comes from drawn currents inside the body, not from letting the background through.
+- Whoever is caught in a blow stands against its light: their colours sink towards its colour and their edges burn (`GLOW` in `ink.ts`; the light is moved to them in `effects.ts` when it lands). Scraps of fire are pointed at both ends and bright to the edge.
+- Unmapped land is sketched with a thin, greyer pencil, one line to an edge (`post.ts`). Lines on both sides of a thin post make a black bar of it.
 - However hard a brow comes down, a sliver of skin stays between it and the lid.
 - The garrison wears a padded coat with upright channels, one steel plate on the left shoulder and a padded roll on the right.
 

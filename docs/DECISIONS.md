@@ -65,3 +65,6 @@
 - **Stone is slabs, not spikes.** Tapered wedges read as cones from the bout camera. Chipped slabs with their broad side to the camera say earth at once, and look less like anybody else's.
 - **The harbour people have their own colours.** Three of them wore a teal-blue coat with cream trim, which read as a uniform and as somebody else's. Wick wears olive and plum, Ommi wine and brass, Una terracotta and slate.
 - **Hems lost their tight pleats.** They looked rich from the front and came apart at the corner from the side. Four broad waves hold from every angle.
+- **Brakka lost the fur boots.** Baggy trousers over brown boots with a cream fur roll were somebody else's lower half. She wears canvas gaiters bound with cord.
+- **Bursts are solid.** Seeing into the water was pretty over dark planks and wrong over the sky, where the fence stood in the middle of the splash.
+- **Feet are solved to the floor.** Poses alone left a sole tilted or a hand's breadth in the air. The legs are now corrected after the pose, so a stance can be drawn for its line and still stand.
