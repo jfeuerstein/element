@@ -52,7 +52,7 @@ export function skirts(f: Fit) {
     default: { const L = l.length === 'short' ? 0.2 : 0.37;
       hang(f, { a0: P - 0.04, a1: TAU + 0.04, len: L, c, trim: t, flare: 0.045, sides: [true, true] }); hang(f, { a0: -0.02, a1: HB + 0.3, len: L * 0.97, c, trim: t, flare: 0.045, sides: [true, false] }); hang(f, { a0: HB - 0.24, a1: P + 0.02, len: L, c, trim: t, flare: 0.045, lift: 0.0055, hem: u => -0.16 * (1 - clamp(u * 1.6)) ** 2, swing: [0.12, 0] }); }
   }
-  if (l.panel && l.cut !== 'tabard') hang(f, { a0: HB - 0.44, a1: HB + 0.44, len: l.cut === 'jacket' ? 0.36 : long ? 0.62 * leg : 0.45, c: l.panel, trim: t, lift: l.cut === 'robe' ? 0.017 : 0.0125, flare: l.cut === 'robe' ? 0.074 : 0.054, pleat: 0.35, hem: u => 0.05 * Math.sin(u * Math.PI) });
+  if (l.panel && l.cut !== 'tabard') hang(f, { a0: HB - 0.44, a1: HB + 0.44, len: l.cut === 'jacket' ? 0.36 : long ? 0.62 * leg : 0.45, c: l.panel, trim: t, lift: l.cut === 'robe' ? 0.021 : 0.0195, flare: l.cut === 'robe' ? 0.08 : 0.068, pleat: 0.2, hem: u => 0.05 * Math.sin(u * Math.PI) });
 }
 
 /** The two long bands of an open vest: from the nape over the shoulder and straight down to the sash. Angle from the back, then height. */
