@@ -35,7 +35,7 @@
 - **The back of an armoured skirt is one piece.** Two sheets meeting there were seen edge-on and shredded each other.
 - **One wider lock instead of three thin ones at the temple.** Thin side locks read as sideburns made of wire.
 - **The flame lost its outline.** A dark orange rim made fire look like cut paper. The reference for this kind of drawing has none.
-- **The bout ring became a surveying school.** A statue in a lit niche and patches of pale floor sat too close to a stage in an existing game. The wall now carries a relief map someone stopped carving, and the floor has our own delta laid into it.
+- **The bout ring became a surveying school.** A statue in a lit niche and patches of pale floor sat too close to a stage in an existing game. The wall now carries a relief map someone stopped carving. The round medallion, the arch and the white-filled cracks went too: the floor is a map sheet with a square frame and our own delta in it, and the gate is braced timber.
 - **The bout camera came closer.** Two people at a third of the frame high looked lost in it. They now stand near half, at the cost of some sky.
 - **Dust is cut in flat tones.** Soft, airbrushed clouds belonged to a different picture than hard-edged people. Fire is the one soft thing.
 - **Half the folds in a skirt are filled in.** As thin lines alone they left the side and back of a robe one flat shape.
@@ -43,3 +43,6 @@
 - **Split coat tails are cut square.** Two long points seen edge-on read as a torn hem.
 - **You see through wind.** Only its leading edge is solid; as a white ribbon it looked like cloth.
 - **A jump is four poses, not three.** The way up and the top were nearly the same drawing.
+- **Tavik was redrawn.** Shaved sides, a white fur collar and blue clothes added up to somebody else's character. He has short brushed-up hair, a rust cape and brown trousers. The slim boots lost their curled toes for the same reason.
+- **Folds and hair light are seeded per person.** One pattern for everybody read as a stamp. Some heads have no band of light at all, only strokes along the locks.
+- **A blow lands on the chest.** The flash used to sit at the hip, and people struck by fire or stone looked seated in the air. Now the back rounds and the arms and legs trail towards whoever threw it.
