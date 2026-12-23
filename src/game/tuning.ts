@@ -15,5 +15,5 @@ export const TU = {
   /** How far the painted world steps back behind the figures: 0 leaves it as bright as they are, 1 holds it to one quiet hue. */
   stage: 1,
   /** Width of the light along a figure's edge, and of the line round it, in metres. */
-  rim: 0.0125, line: 0.0035,
+  rim: 0.0125, line: 0.0030,
 };
