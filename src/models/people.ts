@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { clamp, damp, lerp, TAU, smooth } from '../core/math';
 import { Geo } from './geo';
-import { MATS } from './kit';
+import { HELD_LINE, MATS, ownLine } from './kit';
 import { browShade, hoodMesh, sculptBeard, sculptStache, sculptHair } from './hair';
 import { faceOf, HeadP, Own, sculptHead, shallow, skinPt } from './head';
 import { Mesh, Sdf, V3 } from './sdf';
@@ -157,7 +157,7 @@ export function person(L: Look): Rig {
   const geo = sk.build(), mat = celMat(faceSet(l), { hair: [Math.sin(l.seed * 2.3) * 0.5, 0.17 + Math.sin(l.seed * 4.1) * 0.006, 0.66 + 0.12 * Math.sin(l.seed * 6.7)] }), mesh = new THREE.SkinnedMesh(geo, mat), hull = new THREE.SkinnedMesh(geo, hullMat), skel = new THREE.Skeleton(bones); root.add(mesh, hull); mesh.renderOrder = hull.renderOrder = 1; mesh.bind(skel, new THREE.Matrix4()); hull.bind(skel, new THREE.Matrix4()); mesh.castShadow = true; mesh.frustumCulled = hull.frustumCulled = false; lL.rotation.order = lR.rotation.order = 'YXZ'; // a leg turns out from the hip before it bends
   root.scale.setScalar(keep);
   const hand = new THREE.Group(); hand.position.set(-0.012, -0.075, 0.005); hR.add(hand);
-  let cane: THREE.Object3D | undefined; if (l.gear === 'cane') { const g = new Geo(); g.tube([[0, -0.72, 0], [0.01, -0.2, 0.01], [-0.008, 0.3, 0], [0.012, 0.72, 0.01]], 0.013, 0.017, 7, 0x6a4a30); g.blob(0.03, 0xc9a25e, 0.012, 0.74, 0.01, 1, 0, 2); g.blob(0.018, 0x4a3222, 0, -0.722, 0, 1, 0, 2); const c = new THREE.Mesh(g.build(), MATS.char); c.castShadow = true; hand.add(c); cane = c; }
+  let cane: THREE.Object3D | undefined; if (l.gear === 'cane') { const g = new Geo(); g.tube([[0, -0.72, 0], [0.01, -0.2, 0.01], [-0.008, 0.3, 0], [0.012, 0.72, 0.01]], 0.013, 0.017, 7, 0x6a4a30); g.blob(0.03, 0xc9a25e, 0.012, 0.74, 0.01, 1, 0, 2); g.blob(0.018, 0x4a3222, 0, -0.722, 0, 1, 0, 2); const q = g.build(), c = new THREE.Mesh(q, MATS.held); c.castShadow = true; c.add(new THREE.Mesh(ownLine(q), HELD_LINE)); hand.add(c); cane = c; }
   const mo = motion(), spot = new Float32Array([0.08, 0.05, 0, -0.08, 0.05, 0, 0]), feet = spots(root, spot, () => mo.k);
   return { spot, feet, cane, root, hips, chest, head, aL, aR, fL, fR, hL, hR, lL, lR, sL, sR, tL, tR, skirt, tail, gL, gR, kL, kR, uL, uR, jaw, wA, wB, mL, mR, hand, look: l, ph: (l.seed * 1.7) % TAU, sw: 0, hy: HY, u: (mat.userData.u as CelU), hull, mesh, face: Object.assign(faceState(l.rest), l.beard === 'full' || l.beard === 'long' ? { wide: 1.42 } : {}), vy: 0, m: mo, dim: { sole: -deep * 0.94, toe: 0.97 - fem * 0.07, sh, front: tor(0.27).z + tor(0.27).rz, belly: tor(0.16).z + tor(0.16).rz, back: tor(0.1).z - tor(0.1).rz, hip: tor(0.09).rx, hem: [tor(-0.02).rx, tor(-0.02).rz, l.armor ? 0.05 : l.cut === 'jacket' || l.length === 'short' ? 0.03 : 0.045] } };
 }
