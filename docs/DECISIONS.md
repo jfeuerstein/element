@@ -26,3 +26,8 @@
 - **A raised thigh keeps a short coat front.** In a very wide stance the front panels gather towards the hip and the back panel hangs between the legs. A front that kept its full length lay on the thighs like boards.
 - **Tubes carry their frame along the path.** Choosing it afresh at each point flipped it where a curve turned steep and pinched the tube.
 - **Effect sheets pass their seed unblended.** The seed that shapes a splash was interpolated across its sheet, so its last digits differed from patch to patch and cut the drawing along straight lines. It is `flat` now, and the noise uses a hash that rounding cannot upset.
+- **Faces are drawn live.** Painted face textures went soft close up and could only blend between fixed drawings. The face is now a shader fed one row of numbers per expression, so brows and mouths move by themselves and every line stays sharp.
+- **Proportions were measured.** Head heights, shoulder widths, eye lines and jaw widths were read off published character sheets as ratios, then our own people were set to ratios in the same range. The ratios are the only thing taken.
+- **A scarf needs two bones.** With one it was a board. The hero's trails on two springs (`wA`, `wB` in `skin.ts`).
+- **A blow smears in the colour of the sleeve.** White smears read as petals at the wrist.
+- **No sharp pen lines in a blurred background.** The blur kept a little of the sharp picture and drew hairlines round soft shapes. It now keeps almost none.
