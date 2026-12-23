@@ -17,7 +17,7 @@ float pen(vec2 p, vec2 a, vec2 b, float w, float bow){ vec2 d = b-a; float l = l
 float lidT(float s, vec3 L){ float k = max(4.*s*(1.-s), 0.); return mix(uEy.y-.0020, uEy.y+uEz.x, s) + uEy.w*mix(L.x, L.y, s)*pow(k, .60)*(1.1-.12*s); }
 float lidB(float s, vec3 L){ float k = max(4.*s*(1.-s), 0.); return mix(uEy.y-.0020, uEy.y+uEz.x, s) - uEy.w*L.z*pow(k, .72)*(.94+.1*s); }
 vec3 drawEye(vec3 c, vec2 p, int i, float sx, float prf){
-  vec3 L = uLid[i].xyz; vec4 B = uBw[i]; float ex = uEy.x, w = uEy.z, H = uEy.w, u = (p.x-ex)/w, s = clamp(u*.5+.5, .0, 1.), oy = uEy.y+uEz.x; vec3 skin = c;
+  vec3 L = uLid[i].xyz; vec4 B = uBw[i]; float ex = uEy.x, w = uEy.z, H = uEy.w; /* from the side it is drawn longer than it would be seen, back towards the ear */ p.x = mix(p.x, ex-w*.42+(p.x-ex+w*.42)/1.42, prf); float u = (p.x-ex)/w, s = clamp(u*.5+.5, .0, 1.), oy = uEy.y+uEz.x; vec3 skin = c;
   if(abs(u) > 1.75 || p.y < uEy.y-H*2.2-.012 || p.y > uBr.x+.030) return c;
   float open = clamp((mix(L.x, L.y, .5)+L.z)*1.6, 0., 1.), e = .035, T = lidT(s, L), Bo = lidB(s, L), dT = (lidT(min(s+e, 1.), L)-lidT(max(s-e, 0.), L))/((min(s+e, 1.)-max(s-e, 0.))*2.*w), dB = (lidB(min(s+e, 1.), L)-lidB(max(s-e, 0.), L))/((min(s+e, 1.)-max(s-e, 0.))*2.*w), nT = inversesqrt(1.+dT*dT), nB = inversesqrt(1.+dB*dB);
   if(prf > .01){ /* seen from the side the eye is a wedge: tall at the front, where the ball shows, and drawn in to a point at the back */ float tw = clamp((u+.40)/1.36, 0., 1.); T = mix(T, oy+(lidT(.36, L)-oy)*.90*(1.-pow(tw, 1.5)), prf); Bo = mix(Bo, oy+(lidB(.36, L)-oy)*.86*(1.-pow(tw, 1.15)), prf); nT = mix(nT, .90, prf); nB = mix(nB, .90, prf); }
@@ -63,8 +63,8 @@ vec3 drawMouth(vec3 c, vec2 p){
   return c;
 }
 /** underside of the nose: one wedge of shade, crisp below, melting into the skin above, with two small nostrils in it */
-vec3 drawNose(vec3 c, vec2 p){
-  float ny = uMu.z, nx = uMu.w, kd = uAg.z, mn = (1.-uLf)*(1.-kd), W = (.0090+.0012*mn+nx)*(1.-.24*kd); vec2 q = vec2(abs(p.x), p.y); float u = q.x/W, lo = ny-.0034*(1.-.3*kd)+.0050*pow(clamp(u, 0., 1.), 1.35), top = ny+.0052-.0040*u*u-.0010*mn; float w = smoothstep(-gA, gA, q.y-lo)*smoothstep(top+gA, top-gA-.0005, q.y)*smoothstep(gA, -gA, q.x-W); c = mix(c, mix(uSof, uLin, .16*(1.-kd)), w*mix(.96, .50, kd));
+vec3 drawNose(vec3 c, vec2 p, float prf){
+  float ny = uMu.z, nx = uMu.w, kd = uAg.z, mn = (1.-uLf)*(1.-kd), W = (.0090+.0012*mn+nx)*(1.-.24*kd)*(1.+.42*prf); vec2 q = vec2(abs(p.x), p.y); float u = q.x/W, lo = ny-.0034*(1.-.3*kd)+.0050*pow(clamp(u, 0., 1.), 1.35), top = ny+.0052-.0040*u*u-.0010*mn; float w = smoothstep(-gA, gA, q.y-lo)*smoothstep(top+gA, top-gA-.0005, q.y)*smoothstep(gA, -gA, q.x-W); c = mix(c, mix(uSof, uLin, .16*(1.-kd)), w*mix(.96, .50, kd));
   c = mix(c, uLin, pen(q, vec2(.0024, ny-.0004), vec2(.0058+nx*.7, ny+.0014), .0012*(1.-.2*kd), -.0007)); c = mix(c, uSof, .9*pen(q, vec2(W-.0002, ny+.0014), vec2(W+.0004, ny+.0050), .0008*(1.-kd), -.0010));
   return c;
 }
