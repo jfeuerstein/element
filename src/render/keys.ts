@@ -19,5 +19,5 @@ export function colourKeys() {
   const p = U.uCam.value as THREE.Vector3, A = [0, 0, 0], B = [0, 0, 0]; let w = 0.06, mix = 0; A.fill(w); B.fill(w); F.setRGB(0, 0, 0); const T = [0.6 * w, 0.565 * w, 0.44 * w];
   for (const d of DISTRICTS) { const k = KEYS[d.id], q = Math.exp(-((d.x - p.x) ** 2 + (d.z - p.z) ** 2) / 34000); if (!k) continue; w += q; mix += q * k[3]; C.setHex(k[2]); F.r += C.r * q; F.g += C.g * q; F.b += C.b * q; for (let i = 0; i < 3; i++) { A[i] += k[0][i] * q; B[i] += k[1][i] * q; T[i] += (((k[4] >> (16 - i * 8)) & 255) / 255) * q; } }
   (U.uKeyA.value as THREE.Color).setRGB(A[0] / w, A[1] / w, A[2] / w); (U.uKeyB.value as THREE.Color).setRGB(B[0] / w, B[1] / w, B[2] / w); mix /= w; { const y = (T[0] * 0.3 + T[1] * 0.59 + T[2] * 0.11) / w; (U.uTone.value as THREE.Vector3).set(T[0] / w - y, T[1] / w - y, T[2] / w - y); } const lf = lum(F) || 1;
-  for (const [u, k] of [[U.uFogCol, 1], [U.uSkyLow, 0.7], [U.uSkyMid, 0.38]] as [{ value: THREE.Color }, number][]) { const l = lum(u.value) / lf; u.value.lerp(C.setRGB(F.r * l, F.g * l, F.b * l), mix * k); }
+  for (const [u, k] of [[U.uFogCol, 1], [U.uSkyLow, 0.7], [U.uSkyMid, 0.38]] as [{ value: THREE.Color }, number][]) { const l = lum(u.value) / lf; u.value.lerp(C.setRGB(F.r * l, F.g * l, F.b * l), mix * k * 0.55); }
 }

@@ -8,9 +8,9 @@ const K: Key[] = [
   { h: 0, sun: 0xa9c0f2, si: 1.7, hs: 0x6f88c4, hg: 0x3f4668, hi: 2.0, top: 0x0d1530, mid: 0x1d2d55, low: 0x35507a, fog: 0x2a3d63, night: 1 },
   { h: 4.6, sun: 0xa9c0f2, si: 1.5, hs: 0x7486c0, hg: 0x4a4c70, hi: 1.9, top: 0x141c3c, mid: 0x344270, low: 0x8a6f8c, fog: 0x49557c, night: 0.9 },
   { h: 5.8, sun: 0xffa36a, si: 1.5, hs: 0x8b8fc0, hg: 0x6b5a5e, hi: 1.25, top: 0x3d5590, mid: 0xc48f97, low: 0xffc27d, fog: 0xc9a5a0, night: 0.25 },
-  { h: 7.4, sun: 0xffdcaa, si: 2.5, hs: 0xa8bee2, hg: 0x82746e, hi: 1.35, top: 0x3f86c0, mid: 0xa0cddb, low: 0xfde6ba, fog: 0xc5d6d0, night: 0 },
-  { h: 12, sun: 0xfff3d6, si: 3.0, hs: 0xb4d0ea, hg: 0x868078, hi: 1.4, top: 0x2478b8, mid: 0x7fc0d8, low: 0xe2eee0, fog: 0xb2d4de, night: 0 },
-  { h: 15.5, sun: 0xffe7b8, si: 2.9, hs: 0xaec4e2, hg: 0x8c8074, hi: 1.35, top: 0x2c78b0, mid: 0x92c6cf, low: 0xf4e6c0, fog: 0xbfd4d0, night: 0 },
+  { h: 7.4, sun: 0xffdcaa, si: 2.5, hs: 0xa8bee2, hg: 0x82746e, hi: 1.35, top: 0x3f86c0, mid: 0xa0cddb, low: 0xf6e6c4, fog: 0xb3c8cc, night: 0 },
+  { h: 12, sun: 0xfff3d6, si: 3.0, hs: 0xb4d0ea, hg: 0x868078, hi: 1.4, top: 0x2478b8, mid: 0x7fc0d8, low: 0xdcecec, fog: 0x9fbecb, night: 0 },
+  { h: 15.5, sun: 0xffe7b8, si: 2.9, hs: 0xaec4e2, hg: 0x8c8074, hi: 1.35, top: 0x2c78b0, mid: 0x92c6cf, low: 0xeee8cc, fog: 0xa9c2c8, night: 0 },
   { h: 17.8, sun: 0xffb87a, si: 2.35, hs: 0x9aa2d6, hg: 0x776a80, hi: 1.45, top: 0x3e5d94, mid: 0xe0987a, low: 0xffcf7a, fog: 0xdcae92, night: 0 },
   { h: 19.0, sun: 0xb99ac6, si: 0.8, hs: 0x7886d6, hg: 0x4c5090, hi: 1.75, top: 0x1c2954, mid: 0x4f4579, low: 0xc97560, fog: 0x574f7d, night: 0.55 },
   { h: 20.4, sun: 0xa9c0f2, si: 1.5, hs: 0x6f82c0, hg: 0x44486a, hi: 1.95, top: 0x111a38, mid: 0x27386a, low: 0x5a5a88, fog: 0x36466f, night: 0.95 },
@@ -59,8 +59,8 @@ export class Sky {
         float tone = .93 + .07*texture2D(uNoise, vec2(az*2.,y*2.)).r; vec3 ink = uPaper*tone; ink = mix(ink, uPaper*1.06, m1*.7); ink = mix(ink, mix(uPaper, uInk, .32), smoothstep(.1,.9,y)*.55);
         ink = mix(ink, ink*vec3(.42,.46,.6), uNight*.8); ink += st*uNight*.4; ink = mix(ink, vec3(.78,.24,.16), smoothstep(.9988,.9992,sd)*day);
         // far mountains to the north, sea haze to the south
-        float north = smoothstep(.1,-.55,d.z);
-        for(int i=0;i<3;i++){ float fi=float(i); float r = north*ridge(az+fi*.37, 1.1+fi*.9, .24-fi*.055)-.035-fi*.012; float k = smoothstep(r+.004,r,y); float r2 = north*ridge(az+fi*.37+.004, 1.1+fi*.9, .24-fi*.055)-.035-fi*.012; float sk = az+(r-y)*.42+(texture2D(uNoise, vec2(az*5.,y*5.)).r-.5)*.02; float slope = smoothstep(-.0016,.0016,ridge(sk+fi*.37+.004, 1.1+fi*.9, .24-fi*.055)-ridge(sk+fi*.37, 1.1+fi*.9, .24-fi*.055)+(texture2D(uCloudTex, vec2(az*9.,y*6.)).b-.5)*.002); vec3 mc = mix(uFogCol, uSkyTop*.75, .13+fi*.15); mc = mix(mc*vec3(.93,.92,.97), mix(mc, uSkyLow, .22), slope); mc = mix(mc, uFogCol, smoothstep(.0,-.12,y-r)*.55); col = mix(col, mc, k*north); ink = mix(ink, mix(uPaper,uInk,.12+fi*.11)*(1.-uNight*.4), k*north*smoothstep(r-.16,r,y)); }
+        float north = smoothstep(.35,-.35,d.z);
+        for(int i=0;i<3;i++){ float fi=float(i); float r = north*ridge(az+fi*.37, 1.1+fi*.9, .24-fi*.055)-.035-fi*.012; float k = smoothstep(r+.004,r,y); float r2 = north*ridge(az+fi*.37+.004, 1.1+fi*.9, .24-fi*.055)-.035-fi*.012; float sk = az+(r-y)*.42+(texture2D(uNoise, vec2(az*5.,y*5.)).r-.5)*.02; float slope = smoothstep(-.0016,.0016,ridge(sk+fi*.37+.004, 1.1+fi*.9, .24-fi*.055)-ridge(sk+fi*.37, 1.1+fi*.9, .24-fi*.055)+(texture2D(uCloudTex, vec2(az*9.,y*6.)).b-.5)*.002); vec3 mc = mix(uFogCol, uSkyTop*vec3(.80,.72,.62), .22+fi*.15); mc = mix(mc*vec3(.93,.92,.97), mix(mc, uSkyLow, .22), slope); mc = mix(mc, uFogCol, smoothstep(.0,-.12,y-r)*.55); col = mix(col, mc, k*north); ink = mix(ink, mix(uPaper,uInk,.12+fi*.11)*(1.-uNight*.4), k*north*smoothstep(r-.16,r,y)); }
         col = mix(col, uFogCol, smoothstep(.03,-.05,y));
         vec3 o = mix(col, ink, uSkyInk); o = mix(o, vec3(dot(o,vec3(.35,.5,.15)))*vec3(1.16,.98,.74), uSepia); gl_FragColor = vec4(o,1.);
       }`,
