@@ -31,3 +31,7 @@
 - **A scarf needs two bones.** With one it was a board. The hero's trails on two springs (`wA`, `wB` in `skin.ts`).
 - **A blow smears in the colour of the sleeve.** White smears read as petals at the wrist.
 - **No sharp pen lines in a blurred background.** The blur kept a little of the sharp picture and drew hairlines round soft shapes. It now keeps almost none.
+- **A blow is acted.** Struck people used to tuck the chin, which hid the face at the moment it matters. They now fold round the blow with the head up and the mouth open.
+- **The back of an armoured skirt is one piece.** Two sheets meeting there were seen edge-on and shredded each other.
+- **One wider lock instead of three thin ones at the temple.** Thin side locks read as sideburns made of wire.
+- **The flame lost its outline.** A dark orange rim made fire look like cut paper. The reference for this kind of drawing has none.

@@ -6,7 +6,7 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 1. **The stage.** Each district keeps to one quiet hue (`KEYS` in `src/render/keys.ts`, last value). Colour strength behind people stays well below theirs. Tone runs from 0.22 to 0.90 with the middle near 0.45. Distance lifts everything towards the sky in steps. Drawn seams (paving, roof ribs, lattice, rock cracks) are put back over the brushwork in pen.
 2. **The people.** The only strong colours and the only true blacks. An outline one to two pixels wide at any distance, one hard shade whose edge runs into the folds in points (upright on skirts and capes, on the slant elsewhere), very few folds. A figure is lit as a drawing is, from above and one side of the page whatever the sun does (`CEL` in `src/render/ink.ts`), so each form carries one large shape of shade, and the far arm and leg fall into it whole. An edge light only from low sun, lamps or at night. Hair is one near-black mass with one clean grey sheen on top, toothed at its lower edge, and pointed locks that break the outline.
 3. **The effects.** The brightest thing on screen, for a few drawings only.
-   - Fire: a round head with a white-yellow heart, a thick ribbon behind it, long smooth licks that peel off backward, one soft deep orange rim and no line inside it. It runs from the fist to its nose as one drawing. When it breaks up the pieces are whole drops.
+   - Fire: a round head with a pale yellow heart (white only in the very middle of a big ball), a thick ribbon behind it, long smooth licks that peel off backward. No drawn rim: yellow melts through orange into the air. The orange round it is laid over the scene, never added, or pale walls bleach to cream. When it breaks up the pieces hang together in bunches of three or four lobes.
    - Water: one fat, twisting, see-through body in two blues with a dark current through it. Foam is a few thick crescents that hug the crest, widest in the middle, with torn ends trailing back to the hand. The tail thins to nothing at the palm.
    - Wind: three to five bold ribbons wound round nothing, with clear air between them. No fog.
    - On a hit all three fan out in two wings behind the person struck (`burst` in `effects.ts`), so they are read against it. Nothing covers a face. They are off their feet, folded round the blow, in their own colours after two white frames.
@@ -14,21 +14,23 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
    - The wings behind a struck person are drawn in their own layer (`back` in `effects.ts`), pulled in front of walls and always under people.
    - Dust under a heel: tall see-through tongues that curl over at the top and fade out at the ground.
    - Air: many thin tapering streaks and a few crescents; a pale plume where it lands.
-   - Ground: a heel or a landing throws up curling tongues with a drawn edge (`SH.kick`).
+   - Ground: a heel or a landing rolls up a few round puffs (`kick()` in `effects.ts`).
    - Stone: a light face and a dark face split hard, tapered cracks, rubble flying ahead of the blow.
    - A hit: a crossed flare, a thin ring, shards in the colour of the element, and the world stops for `TU.hitStop`.
 
 ## Faces and hair
 - The face is drawn, not modelled: `src/models/face.ts` paints brows, eyes, nose and mouth in a shader on a plain skull, so a line is as sharp close up as far away. One row of `EX` is one expression. The two brows, eyes and mouth corners never do quite the same thing.
 - Told apart at a glance, even the quiet ones: weary drops the lids to under half and tips the head forward; a question lifts one brow well clear of the other and rolls the head; thinking looks away.
-- Open mouths are box shaped with a flat upper edge, teeth as one strip, a tongue as one shape. Behind a beard the mouth has a width limit (`wide`).
+- Open mouths are box shaped with a flat upper edge, teeth as one strip, a tongue as one shape. Bared teeth are tall, with a line between the rows and a few between the teeth. No two people gasp alike (`drawFace`). Behind a beard the mouth has a width limit (`wide`).
 - Grown men have narrow eyes, pressed brows and square jaws; children large round eyes set low. A nose is one line for the bridge and one solid shade under it. A short stroke of shade sits under the lower lip.
-- Skull depth is real: from 90 degrees the eye is a wedge at the front edge and the ear sits behind the middle. The side of the head is one clean plane.
+- Skulls are shallower than life (`shallow()` in `head.ts`). From 90 degrees the eye is a wedge drawn longer than it would be seen, back towards the ear, and the ear sits behind the middle with a dark line inside its rim. The side of the head is one clean plane.
+- The light on hair is one band placed by height on the head, so it runs on from lock to lock, with a combed lower edge (`ink.ts`). One swept lock hangs at each temple. Every lock thins to a point from the side as well as from in front.
 - Hair has volume over the crown (`rise` in `hair.ts`) with a dip at the parting, a few combed strokes for the shine, and loose strands on tied hair. Black hair is lifted so it still has a light and a dark side; white hair parts in grey.
-- Speakers are staged for the camera: turned a little, off centre, with the background out of focus and no pen lines in it.
+- Speakers are staged for the camera: turned a little, off centre, with the background out of focus and no pen lines in it. Whatever stands between the camera and the speaker goes soft too; people never do.
 
 ## Bodies
 - Six builds (`BODY` in `people.ts`), each with its own shoulder, waist, arm and hand size. Five ways to plant the feet (`feet`), twenty-five ways to stand (`stand`), and an attitude (`air`). The weight is on one leg, hip and shoulder lines tilt against each other, and no two neighbours in the line-up stand alike.
+- Shins are long, waists are narrower than ribs and hips, and a cloth belt lies in the cloth a little instead of on it. Forearm wraps are fuller than the wrist.
 - Hands are drawn (fold set 8): fingers lie in groups with one line between them. A fist folds flat, thumb across.
 - Boots have a low forefoot, a heel and a crease (fold set 7).
 
@@ -40,8 +42,12 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - A cape is kept outside the hips and the belt (`DRAPE`), however the body turns inside it.
 - Trousers are cut close at the knee and full below it, gathered so they hang over the binding; under a long skirt they are narrower. Boots have a sole, a strap at the ankle and one over the instep.
 
+- Lit cloth is not quite flat: a soft swell of light where it faces the key (`ink.ts`). Out of the sun people keep two tones; the dark one goes lower.
+- Free edges never end on the silhouette. Where two pieces of a coat meet at the hip they overlap by a hand's breadth, or a stride opens a hole and a hairline floats beside the leg.
+- Hanging cloth is weighed a little nearer the eye (`vertEnd` in `skin.ts`), so a thigh just under it never shows through.
+
 ## Fighting
-- One guard per element (`GUARD` in `people.ts`): wind high on close feet, water sat back on the rear leg, fire and stone low and leaning in; anyone with a tool changes between two. One warning (`COIL`), a recoil per element (`REEL` and its siblings: folded, lifted and thrown, laid flat, bowled over), chin tucked, hands and heels left behind; a wind-up and a full reach held. The face fights too (`FIGHT`): set teeth, a shout, a wince.
+- One guard per element (`GUARD` in `people.ts`): wind high on close feet, water sat back on the rear leg, fire and stone low and leaning in; anyone with a tool changes between two. One warning (`COIL`), a recoil per element (`REEL` and its siblings: folded, lifted and thrown, laid flat, bowled over), face up and shouting, hands and heels left behind; a wind-up and a full reach held. The face fights too (`FIGHT`): set teeth, a shout, a wince.
 - In a bout the drawing is turned over when it would show a back (`faced` in `people.ts`), and each body turns a third of a radian towards the picture, so chests and faces always show. A blow with no hip turn of its own keeps its legs flat to the picture.
 - The ring is a built place (`src/models/places.ts`): a curved gate with a carved disc, an arched shrine with a stone heron, a gallery, banners with a rubbed-off mark, one fallen bay. The people watching each have their own attitude, and none sits where a fighter stands.
 - The bout is watched from the side: both people whole, feet on the floor, close to half the frame high when they stand, a few dark blades out of focus in the lower corners, and a wall, a gateway and tree crowns up to the top edge. While it lasts everything behind them drops to one grey-olive key (`uFore` in `src/render/post.ts`), the seated crowd included, and one pool of light lies on the floor while walls and trees fall away from it; the sky stays bright in the gaps. The floor is laid in narrow courses round a carved stone, brushed along the course like planks, with lime lying along the joints in a few long slivers that taper out. Evenly scattered patches read as camouflage. Plaster has come away from brick on the walls. Each layer behind the last is paler: nothing back there is ever black. Light falls in slants. A dry, pale brush runs along every edge that sticks out. `boutRoom`, `boutLow`, `boutFov` and `boutGap` in `tuning.ts` set it.
