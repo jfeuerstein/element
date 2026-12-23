@@ -6,10 +6,10 @@ export interface HeadP { fem: number; age: string; stout: number; face: number }
 /** Five builds. wd whole width, fw temples, ck cheekbones, jw jaw corners, jy jaw corner height, ch chin width, len lower face length, nl nose reach, nw nose width, hol cheek hollow, ew eh et = eye width, height, tilt, fs forehead slope, cd chin depth, nt nose tip height. */
 const BUILD = [
   { fw: 0, ck: 0, jw: 0, jy: 0, ch: 0, len: 1, nl: 0, nw: 0, wd: 0.905, hol: 0, ew: 1, eh: 1, et: 0, fs: 0, cd: 0, nt: 0 },
-  { fw: 0.001, ck: 0.0052, jw: 0.0045, jy: 0.0035, ch: 0.0036, len: 0.9, nl: -0.004, nw: 0.0008, wd: 0.93, hol: -0.7, ew: 1.02, eh: 1.18, et: -0.0006, fs: 0.002, cd: -0.003, nt: 0.0022 },
-  { fw: -0.002, ck: -0.0025, jw: 0.0048, jy: -0.005, ch: 0.0046, len: 1.07, nl: 0.0045, nw: 0.0004, wd: 0.865, hol: 1, ew: 1.0, eh: 0.78, et: 0.0002, fs: -0.0055, cd: 0.003, nt: -0.0018 },
+  { fw: 0.001, ck: 0.0052, jw: 0.0022, jy: 0.0035, ch: 0.0018, len: 0.9, nl: -0.004, nw: 0.0008, wd: 0.93, hol: -0.7, ew: 1.02, eh: 1.18, et: -0.0006, fs: 0.002, cd: -0.003, nt: 0.0022 },
+  { fw: -0.002, ck: -0.0025, jw: 0.0012, jy: -0.005, ch: 0.0036, len: 1.07, nl: 0.0045, nw: 0.0004, wd: 0.865, hol: 1, ew: 1.0, eh: 0.78, et: 0.0002, fs: -0.0055, cd: 0.003, nt: -0.0018 },
   { fw: 0, ck: 0.0015, jw: -0.0066, jy: 0.0035, ch: -0.0044, len: 1.02, nl: 0.0005, nw: -0.0006, wd: 0.9, hol: 0.35, ew: 1.1, eh: 1.04, et: 0.0036, fs: 0.0005, cd: -0.0012, nt: 0.0012 },
-  { fw: 0.003, ck: 0.004, jw: 0.0112, jy: -0.0012, ch: 0.0064, len: 1, nl: 0.001, nw: 0.0026, wd: 0.915, hol: 0.1, ew: 0.92, eh: 0.8, et: -0.001, fs: -0.002, cd: 0.0042, nt: -0.0006 },
+  { fw: 0.003, ck: 0.004, jw: 0.0092, jy: 0.0002, ch: 0.0064, len: 1, nl: 0.001, nw: 0.0026, wd: 0.915, hol: 0.1, ew: 0.92, eh: 0.8, et: -0.001, fs: -0.002, cd: 0.0042, nt: -0.0006 },
 ];
 export type FaceP = ReturnType<typeof faceOf>;
 /** Everything the sculpt and the painter must agree on. */
@@ -48,7 +48,7 @@ const G = (x: number, m: number, s: number) => Math.exp(-(((x - m) / s) ** 2));
 export function rowsOf(F: FaceP): number[][] {
   const { kid, old, f, st, q, g } = F; return ROWS.map(r => {
     let [y, w, zf, zb, zc, nf, nb] = r; const k = Math.min(1, w / 0.02); w *= q.wd + kid * 0.045;
-    w += k * (q.fw * G(y, 0.125, 0.04) + (q.ck + kid * 0.0026 - f * 0.0002) * G(y, 0.074, 0.019) + kid * 0.0062 * G(y, 0.044, 0.02) + (q.jw * g * 0.72 - f * 0.0056 - (1 - f) * (1 - kid) * 0.0012 - kid * 0.0005 + st * 0.022) * G(y, 0.034 + q.jy, 0.019) + (q.ch * g * 0.6 - f * 0.0044 + kid * 0.0034 - (1 - f) * (1 - kid) * 0.0016) * G(y, 0.0125, 0.0115) + st * 0.012 * G(y, 0.06, 0.03));
+    w += k * (q.fw * G(y, 0.125, 0.04) + (q.ck + kid * 0.0026 - f * 0.0002) * G(y, 0.074, 0.019) + kid * 0.0062 * G(y, 0.044, 0.02) + (q.jw * g * 0.72 - f * 0.0056 - (1 - f) * (1 - kid) * 0.0012 - kid * 0.0005 + st * 0.022) * G(y, 0.034 + q.jy, 0.019) + (q.ch * g * 0.6 - f * 0.0044 + kid * 0.0034 - (1 - f) * (1 - kid) * 0.0016) * G(y, 0.0125, 0.0115) + st * 0.012 * G(y, 0.06, 0.03)); w *= 1 - (0.135 - (q.jw > 0.005 ? 0.045 * (1 - f) : 0) - clamp(st) * 0.2) * G(y, 0.0205, 0.0125) - kid * 0.05 * G(y, 0.036, 0.016); /* from the jaw corner to the chin a drawn face runs nearly straight; it is not a bowl */
     zf += -(kid * 0.0045 + f * (1 - kid) * 0.0046) * G(y, 0.009, 0.015) + (1 - f) * (1 - kid) * 0.0016 * G(y, 0.014, 0.01) + kid * 0.002 * G(y, 0.13, 0.03) - old * 0.0015 * G(y, 0.047, 0.012) + (1 - kid * 0.6) * (q.fs * clamp((y - 0.112) / 0.05) * clamp((0.2 - y) / 0.03) + q.cd * G(y, 0.011, 0.014)); zb += st * -0.004 * G(y, 0.05, 0.03) + (f * 0.0065 * (1 - kid) - kid * 0.003 - (1 - f) * (1 - kid) * 0.004) * G(y, 0.02, 0.011); const up = y > 0.0925; return [up ? F.ey + (y - 0.0925) * (1 + kid * 0.1) : F.low(y), w, zf, zb, zc, 2 + (nf - 2) * (1 - f * 0.22 - kid * 0.3) + st * 0.2 * G(y, 0.05, 0.03), nb]; /* the front of a drawn face is nearly flat across the eyes and turns at the temple, so the far eye stays whole in a three-quarter view */
   });
 }

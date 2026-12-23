@@ -60,10 +60,10 @@ vec3 drawMouth(vec3 c, vec2 p){
     vec2 na = vec2(sg*(.0118+uMu.w), uMu.z+.0030), nb = vec2(a.x+sg*.0058, max(a.y, uMu.x-.002)-.0008); c = mix(c, uSof, pen(p, na, nb, .0010*max(uMk.z*mix(mix(.62, .25, uAg.z), 1.1, uAg.x), uAg.x*.9), -sg*.0024)); }
   return c;
 }
-/** underside of the nose: a patch of shade, a nostril and the edge of the wing */
+/** underside of the nose: one wedge of shade, crisp below, melting into the skin above, with two small nostrils in it */
 vec3 drawNose(vec3 c, vec2 p){
-  float ny = uMu.z, nx = uMu.w; vec2 q = vec2(abs(p.x), p.y); float u = clamp(q.x/(.0082+nx), 0., 1.), lo = ny-.0026+.0046*u*u*u, hi = ny+.0016-.0012*sin(u*3.1416)+.0006*u; c = mix(c, mix(c, uSof, .58), band(q.y, lo, max(hi, lo))*step(u, .999));
-  c = mix(c, uSof, pen(q, vec2(.0074+nx, ny-.0002), vec2(.0088+nx, ny+.0042), .0008, -.0012)); c = mix(c, uLin, pen(q, vec2(.0030, ny+.0001), vec2(.0068+nx*.8, ny+.0010), .0011, -.0008)); return c;
+  float ny = uMu.z, nx = uMu.w, kd = uAg.z, W = (.0086+nx)*(1.-.24*kd); vec2 q = vec2(abs(p.x), p.y); float u = q.x/W, lo = ny-.0034*(1.-.3*kd)+.0050*pow(clamp(u, 0., 1.), 1.35), top = ny+.0072-.0036*u*u; float w = smoothstep(-gA, gA, q.y-lo)*smoothstep(top, ny+.0018, q.y)*smoothstep(gA, -gA, q.x-W); c = mix(c, uSof, w*mix(.88, .46, kd));
+  c = mix(c, uLin, pen(q, vec2(.0024, ny-.0004), vec2(.0058+nx*.7, ny+.0014), .0012*(1.-.2*kd), -.0007)); c = mix(c, uSof, .8*pen(q, vec2(W-.0002, ny+.0014), vec2(W+.0004, ny+.0046), .0007*(1.-kd), -.0010)); return c;
 }
 `;
 
