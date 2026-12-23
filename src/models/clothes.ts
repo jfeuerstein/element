@@ -48,11 +48,11 @@ export function skirts(f: Fit) {
       hang(f, { a0: P - 0.25, a1: TAU + 0.25, len: L * 1.1, c, trim: t, flare: 0.03, pleat: 0.4, hem: u => 0.16 * Math.sin(u * P) }); hang(f, { a0: -0.02, a1: HB + 0.16, len: L, c, trim: t, flare: 0.03, pleat: 0.4, hem: pt, lift: 0.003 }); hang(f, { a0: HB - 0.12, a1: P + 0.02, len: L, c, trim: t, flare: 0.03, pleat: 0.4, hem: u => pt(1 - u), lift: 0.0065 }); break; }
     case 'robe': { const L = (long ? 0.86 : 0.56) * leg;
       hang(f, { a0: -0.02, a1: HB + 0.5, len: L * 0.98, c: dk(c, 0.1), trim: t, sides: [true, false], flare: 0.058 }); hang(f, { a0: P - 0.02, a1: TAU + 0.04, len: L, c, trim: t, sides: [false, true], flare: 0.062 });
-      hang(f, { a0: HB - 0.62, a1: P + 0.02, len: L, c, trim: t, sides: [true, false], flare: 0.062, lift: 0.006, hem: u => -0.3 * (1 - clamp(u * 1.25)) ** 1.7, swing: [0.5, 0] }); break; }
+      hang(f, { a0: HB - 0.62, a1: P + 0.02, len: L, c, trim: t, sides: [true, false], flare: 0.074, lift: 0.011, hem: u => -0.3 * (1 - clamp(u * 1.25)) ** 1.7, swing: [0.5, 0] }); break; }
     default: { const L = l.length === 'short' ? 0.2 : 0.37;
       hang(f, { a0: P - 0.04, a1: TAU + 0.04, len: L, c, trim: t, flare: 0.045, sides: [true, true] }); hang(f, { a0: -0.02, a1: HB + 0.3, len: L * 0.97, c, trim: t, flare: 0.045, sides: [true, false] }); hang(f, { a0: HB - 0.24, a1: P + 0.02, len: L, c, trim: t, flare: 0.045, lift: 0.0055, hem: u => -0.16 * (1 - clamp(u * 1.6)) ** 2, swing: [0.12, 0] }); }
   }
-  if (l.panel && l.cut !== 'tabard') hang(f, { a0: HB - 0.44, a1: HB + 0.44, len: l.cut === 'jacket' ? 0.36 : long ? 0.7 * leg : 0.45, c: l.panel, trim: t, lift: l.cut === 'robe' ? 0.021 : 0.0195, flare: l.cut === 'robe' ? 0.08 : 0.068, pleat: 0.2, hem: u => 0.05 * Math.sin(u * Math.PI) });
+  if (l.panel && l.cut !== 'tabard') hang(f, { a0: HB - 0.44, a1: HB + 0.44, len: l.cut === 'jacket' ? 0.36 : long ? 0.7 * leg : 0.45, c: l.panel, trim: t, lift: l.cut === 'robe' ? 0.026 : 0.0195, flare: l.cut === 'robe' ? 0.1 : 0.068, pleat: 0.2, hem: u => 0.05 * Math.sin(u * Math.PI) });
 }
 
 /** The two long bands of an open vest: from the nape over the shoulder and straight down to the sash. Angle from the back, then height. */
