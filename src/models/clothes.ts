@@ -61,7 +61,7 @@ export function skirts(f: Fit) {
 /** The two long bands of an open vest: from the nape over the shoulder and straight down to the sash. Angle from the back, then height. */
 const OPEN: [number, number][] = [[0, 0.5195], [HB * 0.62, 0.5165], [HB * 1.12, 0.509], [Math.PI - 1.02, 0.487], [Math.PI - 0.8, 0.43], [Math.PI - 0.66, 0.35], [Math.PI - 0.54, 0.25], [Math.PI - 0.42, 0.112]];
 /** The closing line of a high collar: from the throat across to the armpit and down the side. Angle round the body, then height. */
-const SIDE: [number, number][] = [[HB, 0.5], [HB - 0.42, 0.482], [HB - 0.86, 0.44], [HB - 1.12, 0.375], [HB - 1.22, 0.29], [HB - 1.22, 0.2], [HB - 1.2, 0.112]];
+const SIDE: [number, number][] = [[HB, 0.5], [HB - 0.42, 0.482], [HB - 0.86, 0.44], [HB - 1.2, 0.38], [HB - 1.52, 0.315] /* under the arm it goes on down the side seam: any further forward and it lies along the edge of the figure as a red sliver */, [HB - 1.74, 0.21], [HB - 1.74, 0.112]];
 const along = (K: [number, number][], t: number): [number, number] => { const u = clamp(t) * (K.length - 1), i = Math.min(K.length - 2, Math.floor(u)), f = u - i, P = (q: number, c: number) => K[Math.max(0, Math.min(K.length - 1, q))][c], C = (c: number) => { const a = P(i - 1, c), b = P(i, c), d = P(i + 1, c), e = P(i + 2, c); return 0.5 * (2 * b + (d - a) * f + (2 * a - 5 * b + 4 * d - e) * f * f + (3 * b - a - 3 * d + e) * f * f * f); }; return [C(0), C(1)]; };
 /** Half the width of the gap an open vest leaves down the front, as an angle, at each height. */
 export const gapOf = (y: number) => { let lo = 0, hi = 1; for (let i = 0; i < 16; i++) { const t = (lo + hi) / 2; along(OPEN, t)[1] > y ? (lo = t) : (hi = t); } return Math.max(0, Math.PI - along(OPEN, lo)[0]); };
