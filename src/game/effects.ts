@@ -24,7 +24,7 @@ float lick(vec2 p, vec2 a, vec2 b, float bow, float w, float m){ vec2 e = b-a; f
 vec4 wave(vec2 p, float fire, float st, float sd, float tq){
   float x = p.x, h = (1.-p.y)*st, L = 2.*st, u = h/L, aa = max(fwidth(p.x), .004), T = tq, sc = min(1.,st/2.5);
   float grow = smoothstep(1.2, 2.4, st), am = (fire > .5 ? .24 : .36)*grow, slim = fire > .5 ? 1. : mix(1., .80, grow);
-#define CX(q) (am*smoothstep(.06,.34,(q)/L)*(1.-.75*smoothstep(.70,1.,(q)/L))*sin((q)*1.55-T*12.+sd*20.))
+#define CX(q) (am*smoothstep(.06,.34,(q)/L)*(1.-smoothstep(.62,.97,(q)/L)) /* back at the hand it lies still, or it leaves from beside the fist */*sin((q)*1.55-T*12.+sd*20.))
 #define HD(q) (fire < .5 ? pow(clamp((q)/1.15,0.,1.), .74) : sqrt(max(0.,1.-pow(clamp(1.-(q)/.62,0.,1.),2.)))) /* water comes to a point, as a thrown thing does; fire and wind are round in front */
 #define WW(q) (.44*slim*HD(q)*(1.-.16*exp(-pow(((q)-1.05)/.34,2.)))*(1.+.20*exp(-pow(((q)/L-.40)/.15,2.)))*mix(1.,fire > .5 ? .09 : .17,smoothstep(fire > .5 ? .50 : .34,fire > .5 ? .93 : .82,(q)/L))*(1.+.05*sin((q)*4.1-T*17.)))
   float cx = CX(h), end = smoothstep(0.,.7,L-h);
@@ -60,7 +60,7 @@ vec4 wave(vec2 p, float fire, float st, float sd, float tq){
   // fire: a white-hot head, two or three bulbs grown together, and torn streamers dragged back toward the hand
   float drag = smoothstep(.55,2.,h), hx = cx*.6+.05*sin(T*11.); vec2 fl = vec2(vn(vec2(x*3.4+sd*9., h*1.7-T*9.)), vn(vec2(x*3.4+sd*9.+7., h*1.7-T*9.)))-.5, qq = vec2(x+fl.x*(.05+.30*drag), h+fl.y*(.06+.40*drag));
   float D = length((qq-vec2(hx, .72))*vec2(1.,.93))-.44; D = smin(D, length(qq-vec2(hx+.24*sin(T*5.+sd*6.), 1.02))-.36, .07); D = smin(D, length(qq-vec2(hx-.30*sin(T*5.+sd*6.+.5), .90))-.27, .05);
-  float w2 = .29*smoothstep(.2,.9,h)*mix(1.,.16,smoothstep(.25,.95,u))*(1.+.30*sin(h*2.9-T*16.+sd*8.)+.22*sin(h*7.3-T*21.+sd*3.))*end; D = smin(D, max(abs(qq.x-cx)-w2, .6-h), .12);
+  float w2 = .29*smoothstep(.2,.9,h)*mix(1.,.16,smoothstep(.25,.95,u))*(1.+(.30*sin(h*2.9-T*16.+sd*8.)+.22*sin(h*7.3-T*21.+sd*3.))*smoothstep(.92,.62,u))*end; /* the last of the tail runs evenly to the fist: a waist there leaves a fishtail in the hand */ D = smin(D, max(abs(qq.x-cx)-w2, .6-h), .12);
   for(int i=0;i<8;i++){ float f = float(i), v0 = -.98+.28*f, hh = h2(vec2(f,floor(T*3.)+sd)), h3 = h2(vec2(f+4.,sd)), hb = min((1.75+1.7*h3+.5*hh)*sc, L-.12), sg = v0 < 0. ? -1. : 1.; vec2 A = vec2(hx+v0*.40, .62+.10*hh), B = vec2(CX(hb)+v0*(.50-.36*hb/L), hb); D = smin(D, lick(qq, A, B, .11*sg*sin(T*7.+f*1.7)+.05*sg, .085+.065*h3, .20), .045); }
   float D0 = D, in1 = -D, S1 = 9.; vec3 o = fcol(in1*mix(2.35, 3.1, drag)+.12-.20*drag+.26*drag*(vn(vec2(x*9.+sd*7., h*1.3-T*8.))-.5)*2.+.03*sin(h*5.-T*15.+x*4.)); /* the tail is streaked: gold and orange run side by side along it */ // creases where the bulbs meet, brushed the way it goes
   { vec2 q2 = vec2(x+fl.x*.14, h); vec2 A = vec2(hx+.10, .34), B = vec2(hx-.10*sin(T*5.+sd*6.), 1.25); S1 = lick(q2, A, B, .30*(sd > .5 ? 1. : -1.), .016, .5); for(int i=0;i<5;i++){ float f = float(i), h3 = h2(vec2(f+5.,sd)), hh = h2(vec2(f,floor(T*4.)+sd)), v0 = -.56+.28*f, h0 = (.95+.5*hh)*sc; vec2 A2 = vec2(CX(h0)*.7+v0*.7, h0), B2 = vec2(CX(min(h0+1.1+1.2*h3,L-.2))+v0*.2, min(h0+1.1+1.2*h3,L-.2)); S1 = min(S1, lick(q2, A2, B2, .10*sign(v0), .022+.040*h3, .4)); } o = mix(o, vec3(1.74,.40,.008), .86*smoothstep(.040,-.012,S1)*smoothstep(.0,.07,in1)); }
