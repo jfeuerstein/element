@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 import { HALF } from '../world/layout';
 import { TU } from '../game/tuning';
 import { U } from './ink';
@@ -8,11 +9,12 @@ const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position
 export class Post {
   rt: THREE.WebGLRenderTarget; pt: THREE.WebGLRenderTarget; b1: THREE.WebGLRenderTarget; b2: THREE.WebGLRenderTarget;
   private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); private q: THREE.Mesh; private sc = new THREE.Scene();
+  private out: THREE.WebGLRenderTarget; /** the last pass: the pen is laid on after the picture has been smoothed, so its own edges come out in steps. This walks along each edge and evens it */ private even: THREE.ShaderMaterial;
   bright: THREE.ShaderMaterial; brush: THREE.ShaderMaterial; blur: THREE.ShaderMaterial; comp: THREE.ShaderMaterial;
   constructor(private r: THREE.WebGLRenderer, w: number, h: number, samples = 4) {
     const o = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
     this.rt = new THREE.WebGLRenderTarget(w, h, { ...o, samples }); this.rt.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
-    this.pt = new THREE.WebGLRenderTarget(w >> 1, h >> 1, o); this.b1 = new THREE.WebGLRenderTarget(w >> 2, h >> 2, o); this.b2 = this.b1.clone();
+    this.pt = new THREE.WebGLRenderTarget(w >> 1, h >> 1, o); this.b1 = new THREE.WebGLRenderTarget(w >> 2, h >> 2, o); this.b2 = this.b1.clone(); this.out = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
     const M = (fs: string, u: any) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false });
     this.bright = M('varying vec2 vUv; uniform sampler2D t; void main(){ vec3 c = min(texture2D(t,vUv).rgb, vec3(6.)); float l = max(c.r,max(c.g,c.b)); gl_FragColor = vec4(c*smoothstep(1.02,1.7,l),1.); }', { t: { value: null } });
     // Background art is laid down with a wide brush: each spot takes the calmest neighbouring dab. Figures (alpha 0) are left out so they never smear into it.
@@ -85,10 +87,11 @@ export class Post {
         float fm = smoothstep(0.,1., uFade*1.5 - (1.-fb)*.35 - (1.-smoothstep(0.,.9,length(q)))*.15); c = mix(c, uFadeCol*(.94+.1*fb), clamp(uFade>.995?1.:fm,0.,1.));
         gl_FragColor = vec4(c,1.);
       }`, { ...U, t: { value: null }, tP: { value: null }, uSharp: { value: 0 }, tB: { value: null }, tD: { value: null }, px: { value: new THREE.Vector2() }, iPV: { value: new THREE.Matrix4() }, uPV: { value: new THREE.Matrix4() }, uNF: { value: new THREE.Vector2(0.1, 1000) }, uSpy: { value: 0 }, uAspect: { value: 1 }, uFade: { value: 0 }, uFadeCol: { value: new THREE.Vector3(0.93, 0.89, 0.8) }, uUnder: { value: 0 }, uHurt: { value: 0 }, uContrast: { value: 1 }, uPen: { value: new THREE.Vector2() } });
+    this.even = M(FXAAShader.fragmentShader.replace('_ContrastThreshold = 0.0312', '_ContrastThreshold = 0.060').replace('_RelativeThreshold = 0.063', '_RelativeThreshold = 0.110').replace('_SubpixelBlending = 1.0', '_SubpixelBlending = 0.45') /* the grain of the paper stays as it is */, { tDiffuse: { value: null }, resolution: { value: new THREE.Vector2() } });
     this.q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.comp); this.q.frustumCulled = false; this.sc.add(this.q);
   }
   /** 1 while the camera is on somebody's face. */ close = 0;
-  resize(w: number, h: number) { this.rt.setSize(w, h); this.pt.setSize(w >> 1, h >> 1); this.b1.setSize(w >> 2, h >> 2); this.b2.setSize(w >> 2, h >> 2); }
+  resize(w: number, h: number) { this.rt.setSize(w, h); this.pt.setSize(w >> 1, h >> 1); this.b1.setSize(w >> 2, h >> 2); this.b2.setSize(w >> 2, h >> 2); this.out.setSize(w, h); }
   private pass(m: THREE.ShaderMaterial, to: THREE.WebGLRenderTarget | null) { this.q.material = m; this.r.setRenderTarget(to); this.r.render(this.sc, this.cam); }
   render(scene: THREE.Scene, cam: THREE.PerspectiveCamera) {
     const r = this.r; U.uPxM.value = this.rt.height * 0.5 * cam.projectionMatrix.elements[5]; U.uStage.value = TU.stage; U.uRimW.value = TU.rim; U.uLineW.value = TU.line * (0.66 + 0.62 * U.uFore.value + TU.lineClose * this.close); /* finer when nobody is fighting, and full in a close-up */ (this.comp.uniforms.uPen.value as THREE.Vector2).set(U.uPxM.value, U.uLineW.value); r.setRenderTarget(this.rt); r.render(scene, cam);
@@ -96,6 +99,7 @@ export class Post {
     this.bright.uniforms.t.value = this.rt.texture; this.pass(this.bright, this.b1);
     for (const s of [1, 2.2, 4.4]) { this.blur.uniforms.t.value = this.b1.texture; this.blur.uniforms.d.value.set(s / this.b1.width, 0); this.pass(this.blur, this.b2); this.blur.uniforms.t.value = this.b2.texture; this.blur.uniforms.d.value.set(0, s / this.b1.height); this.pass(this.blur, this.b1); }
     const u = this.comp.uniforms; u.t.value = this.rt.texture; u.tP.value = this.pt.texture; u.tB.value = this.b1.texture; u.tD.value = this.rt.depthTexture; u.px.value.set(1 / this.rt.width, 1 / this.rt.height); u.uAspect.value = this.rt.width / this.rt.height;
-    u.iPV.value.multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse); u.uPV.value.copy(u.iPV.value).invert(); u.uNF.value.set(cam.near, cam.far); this.pass(this.comp, null);
+    u.iPV.value.multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse); u.uPV.value.copy(u.iPV.value).invert(); u.uNF.value.set(cam.near, cam.far); this.pass(this.comp, this.out);
+    this.even.uniforms.tDiffuse.value = this.out.texture; this.even.uniforms.resolution.value.set(1 / this.out.width, 1 / this.out.height); this.pass(this.even, null);
   }
 }
