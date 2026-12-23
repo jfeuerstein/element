@@ -148,7 +148,7 @@ export function person(L: Look): Rig {
   const hand = new THREE.Group(); hand.position.set(-0.012, -0.075, 0.005); hR.add(hand);
   let cane: THREE.Object3D | undefined; if (l.gear === 'cane') { const g = new Geo(); g.tube([[0, -0.72, 0], [0.01, -0.2, 0.01], [-0.008, 0.3, 0], [0.012, 0.72, 0.01]], 0.013, 0.017, 7, 0x6a4a30); g.blob(0.03, 0xc9a25e, 0.012, 0.74, 0.01, 1, 0, 2); g.blob(0.018, 0x4a3222, 0, -0.722, 0, 1, 0, 2); const c = new THREE.Mesh(g.build(), MATS.char); c.castShadow = true; hand.add(c); cane = c; }
   const mo = motion(), spot = new Float32Array([0.08, 0.05, 0, -0.08, 0.05, 0, 0]), feet = spots(root, spot, () => mo.k);
-  return { spot, feet, cane, root, hips, chest, head, aL, aR, fL, fR, hL, hR, lL, lR, sL, sR, tL, tR, skirt, tail, gL, gR, kL, kR, uL, uR, jaw, wA, wB, hand, look: l, ph: (l.seed * 1.7) % TAU, sw: 0, hy: HY, u: (mat.userData.u as CelU), hull, mesh, face: faceState(l.rest), vy: 0, m: mo, dim: { sh, front: tor(0.27).z + tor(0.27).rz, belly: tor(0.16).z + tor(0.16).rz, back: tor(0.1).z - tor(0.1).rz, hip: tor(0.09).rx } };
+  return { spot, feet, cane, root, hips, chest, head, aL, aR, fL, fR, hL, hR, lL, lR, sL, sR, tL, tR, skirt, tail, gL, gR, kL, kR, uL, uR, jaw, wA, wB, hand, look: l, ph: (l.seed * 1.7) % TAU, sw: 0, hy: HY, u: (mat.userData.u as CelU), hull, mesh, face: Object.assign(faceState(l.rest), l.beard === 'full' || l.beard === 'long' ? { wide: 1.42 } : {}), vy: 0, m: mo, dim: { sh, front: tor(0.27).z + tor(0.27).rz, belly: tor(0.16).z + tor(0.16).rz, back: tor(0.1).z - tor(0.1).rz, hip: tor(0.09).rx } };
 }
 /** Folding wing: opens above the shoulders. */
 /** Where the glider hangs over whoever holds it, and where each hand closes on its bar. */
