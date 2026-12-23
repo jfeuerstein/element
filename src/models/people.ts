@@ -3,7 +3,7 @@ import { clamp, damp, lerp, TAU, smooth } from '../core/math';
 import { Geo } from './geo';
 import { MATS } from './kit';
 import { browShade, hoodMesh, sculptBeard, sculptStache, sculptHair } from './hair';
-import { faceOf, HeadP, sculptHead, skinPt } from './head';
+import { faceOf, HeadP, sculptHead, shallow, skinPt } from './head';
 import { Mesh, Sdf, V3 } from './sdf'; import { inkMat } from '../render/ink';
 import { TU } from '../game/tuning';
 import { belt, caps, Cut, Fit, gapOf, Neck, neck, skirts } from './clothes';
@@ -44,7 +44,7 @@ const cache = new Map<string, Mesh>(); const once = (k: string, f: () => Mesh) =
 const HY1 = 0.11, crown = (y: number) => (y > HY1 ? HY1 + (y - HY1) * 0.845 : y);
 function headMesh(l: Required<Look>): Mesh {
   const h: HeadP = { fem: l.fem, age: l.age, stout: l.stout, face: l.face }, o = { style: l.hairStyle, bangs: l.bangs, fem: l.fem, elder: l.age === 'elder', hat: hatKind(l) };
-  const m = once(`head${h.fem.toFixed(1)}${h.age}${h.stout.toFixed(2)}f${h.face}${o.style}${o.bangs}${o.hat}`, () => sculptHead(h, J.head, J.chest, browShade(faceOf(h), o))); return { ...m, c: m.c.map(c => (c === 0xffffff ? l.skin : c === 0 ? mix(l.skin, 0x8a3420, 0.3) : mix(l.skin, mix(l.skin, 0x4a1a18, 0.72), 1 - (c & 255) / 255) /* the hollow of the ear */)) };
+  const m = once(`head${h.fem.toFixed(1)}${h.age}${h.stout.toFixed(2)}f${h.face}${o.style}${o.bangs}${o.hat}`, () => shallow(sculptHead(h, J.head, J.chest, browShade(faceOf(h), o)))); return { ...m, c: m.c.map(c => (c === 0xffffff ? l.skin : c === 0 ? mix(l.skin, 0x8a3420, 0.3) : mix(l.skin, mix(l.skin, 0x351212, 0.84), 1 - (c & 255) / 255) /* the hollow of the ear */)) }; 
 }
 const hatKind = (l: Required<Look>) => (l.hat === 'none' ? 'none' : l.hat === 'band' ? 'band' : l.hat === 'hood' ? 'hood' : 'on') as 'none' | 'band' | 'hood' | 'on';
 // ───────── moods; the drawing itself is in face.ts
@@ -52,7 +52,7 @@ const hatKind = (l: Required<Look>) => (l.hat === 'none' ? 'none' : l.hat === 'b
 function hairMesh(l: Required<Look>): Mesh | null {
   const st = l.hairStyle, F = faceOf({ fem: l.fem, age: l.age, stout: l.stout, face: l.face }); if (st === 'bald' && l.beard === 'none') return null;
   return once(`hair${st}${l.bangs}${l.fem > 0.5}${l.age}${l.beard}${l.beard === 'moustache' ? l.seed % 2 : ''}${l.stout.toFixed(2)}f${l.face}${l.hat === 'none' ? 0 : l.hat === 'band' ? 1 : l.hat === 'hood' ? 3 : 2}`, () => {
-    const M: Mesh = st === 'bald' ? { p: [], n: [], c: [], w: [], j: [], i: [] } : sculptHair(F, { style: st, bangs: l.bangs, fem: l.fem, elder: l.age === 'elder', hat: hatKind(l), v: l.face % 5 }, J.head, J.tail);
+    const M: Mesh = st === 'bald' ? { p: [], n: [], c: [], w: [], j: [], i: [] } : shallow(sculptHair(F, { style: st, bangs: l.bangs, fem: l.fem, elder: l.age === 'elder', hat: hatKind(l), v: l.face % 5 }, J.head, J.tail));
     if (l.beard === 'none') return M; sculptStache(F, l.beard, l.seed % 2 === 0, J.head, M); if (l.beard === 'moustache') return M; const o = sculptBeard(F, l.beard, J.head), n = M.p.length / 3; for (const k of ['p', 'n', 'c', 'w', 'j'] as const) M[k].push(...o[k]); for (const q of o.i) M.i.push(q + n); return M;
   });
 }
