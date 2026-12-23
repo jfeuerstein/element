@@ -59,10 +59,10 @@ vec3 folds(vec3 c){ gCr = 0.; gFl = 0.; float k = floor(vFold.z+.5), a = vFold.x
  else if(k < 3.5){ if(front){ wd(p, vec2(.05, -.004), vec2(.026, .098), .0092); wd(p, vec2(.098, -.004), vec2(.122, .152), .0135); wd(p, vec2(.164, .268), vec2(.07, .176), .0132); wd(p, vec2(.166, .222), vec2(.104, .096), .0102); } else { wd(p, vec2(.02, -.004), vec2(.036, .15), .0115); wd(p, vec2(.1, -.004), vec2(.126, .142), .0135); wd(p, vec2(.162, .262), vec2(.044, .15), .0148); wd(p, vec2(.03, .335), vec2(.01, .19), .0082); } }
  else if(k < 4.5){ /* a skirt or an apron: each fold starts under the belt or at the hem and comes to a point, no two of a length, and the shade runs into them */
   float L = vFold.w, pn = step(25., abs(a)), N = mix(14., 32., pn), s = a*N/6.28318+fh(pn*3.), cw = 6.28318/N*mix(.18, .34, pn); for(int j=-1;j<2;j++){ /* a long one can bow over into the next strip */ float i = floor(s)+float(j), h = fh(i+pn*31.), h2 = fh(i+7.), h3 = fh(i+19.), g = (s-i-.5)*cw;
-  if(h > .22) wd(vec2(g, v), vec2((h2-.5)*.012, L+.01), vec2((h2-.5)*.034, L*(1.-.26-.42*h)), .0072+.0062*h3*h3);
-  if(j == 0 && h2 > .34) wd(vec2(g, v), vec2((h3-.5)*.02, -.004), vec2((h3-.5)*.034+.004, min(L, .55)*(.24+.42*h3)), .0056+.004*h); } gCr = min(1., gCr*1.3); }
+  if(h > .22) wd(vec2(g, v), vec2((h2-.5)*.012, L+.01), vec2((h2-.5)*.034, L*(1.-.26-.42*h)), h3 > .42 ? min(.030+.026*h, L*.16) : .0085); /* about half of them are filled in as wedges of shade, the rest are a line */
+  if(j == 0 && h2 > .34) wd(vec2(g, v), vec2((h3-.5)*.02, -.004), vec2((h3-.5)*.034+.004, min(L, .55)*(.24+.42*h3)), fh(i+23.) > .5 ? min(.034+.022*h3, L*.16) : .0070); } gCr = min(1., gCr*1.3); }
  else { float s = a*7./6.28318+.3*sin(a*1.7+.6), i = floor(s), h = fh(i+2.), q = fh(i+11.), o = (q-.5)*.055; vec2 e = vec2((fract(s)-.5)*.15, v); if(h > .22) wd(e, vec2(o, .2), vec2(o+(q-.5)*.07, .17-.15*h), .005+.011*h); if(q > .5) wd(e, vec2(o+.028, -.002), vec2(o+.045, .05+.05*h), .0062); }
- gCr *= 1.-smoothstep(.004, .010, gFa)*.7; gFl *= 1.-smoothstep(.0016, .004, gFa); return c*(1.-.80*gFl); }
+ gCr *= 1.-smoothstep(.004, .010, gFa)*.7; gFl *= 1.-smoothstep(.0016, .004, gFa); return c*(1.-.80*gFl)*(k > 3.5 && k < 4.5 ? mix(vec3(1.), vec3(.84,.85,.90), gCr) : vec3(1.)); /* they show in the shade as well, one step down */ }
 `;
 export interface CelU extends Partial<FaceU> { uShade: { value: number }; uFlash: { value: number } }
 export function celMat(face: FaceU | null, o: { glow?: number; hair?: V3 } = {}) {
