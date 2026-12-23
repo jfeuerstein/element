@@ -58,7 +58,12 @@ function hairMesh(l: Required<Look>): Mesh | null {
 }
 // ───────── hands and shoes
 /** Relaxed: the little finger curls most. */
-const handMesh = () => once('hand', () => { const S = new Sdf().set({ c: 0xffffff, j: 0, k: 0.007 }); S.cap([0, 0.012, 0], [0, -0.02, 0], 0.021, 0.022).ell([0, -0.052, 0.001], [0.0155, 0.037, 0.034], { k: 0.012 }); for (let i = 0; i < 4; i++) { const z = [0.0262, 0.0088, -0.0072, -0.0232][i], fan = [0.0085, 0.0005, -0.0008, -0.0085][i], L = [1.03, 1.17, 1.1, 0.86][i], y = -0.081 + Math.abs(i - 1.2) * 0.0028; const q = [0.3, 0.78, 0.92, 1.12][i]; S.path([[0, y, z], [-0.004 - 0.004 * q, y - 0.028 * L, z + fan * 0.6], [-0.012 - 0.015 * q, y - (0.056 - 0.01 * q) * L, z + fan], [-0.021 - 0.024 * q, y - (0.075 - 0.028 * q) * L, z + fan * 0.9]], 0.0082, 0.0054, { k: 0.0016, j: 1 }); } S.path([[-0.002, -0.022, 0.022], [-0.008, -0.043, 0.047], [-0.015, -0.068, 0.0585], [-0.02, -0.081, 0.059]], 0.0116, 0.0062, { k: 0.005 }); return S.mesh(0.0045); });
+const handMesh = () => once('hand', () => { const S = new Sdf().set({ c: 0xffffff, j: 0, k: 0.007 });
+  // wrist, then a palm that is a flat wedge: thick at the thumb's root and the heel, thin at the knuckles
+  S.cap([0, 0.012, 0], [0, -0.018, 0], 0.0195, 0.0205).ell([-0.0005, -0.050, 0.001], [0.0140, 0.036, 0.0325], { k: 0.012 }).ell([-0.006, -0.038, 0.016], [0.0125, 0.024, 0.0135], { k: 0.010 });
+  for (let i = 0; i < 4; i++) { const z = [0.0252, 0.0085, -0.0075, -0.0225][i], fan = [0.0105, 0.0015, -0.0030, -0.0105][i], L = [1.10, 1.30, 1.20, 0.92][i], y = -0.079 + [0.0015, -0.002, 0, 0.005][i], q = [0.22, 0.62, 0.80, 1.00][i];
+    S.path([[0.001, y, z], [-0.003 - 0.004 * q, y - 0.029 * L, z + fan * 0.55], [-0.010 - 0.015 * q, y - (0.057 - 0.010 * q) * L, z + fan], [-0.018 - 0.025 * q, y - (0.077 - 0.027 * q) * L, z + fan * 1.05]], 0.0074, 0.0040, { k: 0.0012, j: 1 }); }
+  S.path([[-0.003, -0.022, 0.020], [-0.009, -0.042, 0.044], [-0.015, -0.066, 0.0575], [-0.018, -0.083, 0.0600]], 0.0112, 0.0046, { k: 0.005 }); return S.mesh(0.0034); });
 /** Three cuts of boot: a plain one, a heavy one with a thick sole and a blunt toe, a slim one whose toe turns up. */
 const bootMesh = (cut: 0 | 1 | 2 | 3 = 0) => once('boot' + cut, () => { const S = new Sdf().set({ c: 0xffffff, j: 0, k: 0.02 }), a = [1, 1.2, 0.88, 1][cut];
   if (cut === 3) { // a bare foot on a straw sandal: heel, arch, a big toe set apart from the rest, two straps
@@ -216,8 +221,8 @@ function armsOf(r: Rig, k: number, side: number): number[] {
   const hip = (s: number) => put(s, [s * (D.hip + 0.052), 0.012, 0.028], [s, 0.05, -0.42], 0.55), f = D.front, b = D.belly;
   if (k === 0 || cane) put(-1, [-(D.sh + 0.075), 0.0, D.front + 0.15], [-1, -0.7, -0.4], 0.1);
   if (k === 1) hip(-side); else if (k === 5) { hip(-side); if (r.look.age === 'child') hip(side); else if (Math.floor((r.look.seed ?? 0) * 5.3) % 2) put(side, [side * D.hip * 0.86, -0.012, b * 0.62 + 0.045], [side, -0.1, -0.5], 0.3); /* the other hangs, or hooks a thumb in the belt */ }
-  else if (k === 2) { const x = Math.min(D.sh - 0.085, 0.29 - D.sh); /* each hand rests on the other arm; none reaches right across a very broad chest */ put(-1, [x, 0.158, f + 0.03], [-1, -0.55, 0.1], 0.1); put(1, [-x - 0.012, 0.206, f + 0.082], [1, -0.6, 0.16], -0.15); }
-  else if (k === 3) { put(1, [-0.02, -0.03, D.back - 0.05], [1, 0, -0.5]); put(-1, [0.03, -0.01, D.back - 0.075], [-1, 0, -0.5]); }
+  else if (k === 2) { const x = Math.min(D.sh - 0.085, 0.29 - D.sh); /* each hand rests on the other arm; none reaches right across a very broad chest */ const wd = r.look.sleeve === 'wide' ? 0.03 : 0; put(-1, [x - wd * 1.6, 0.158, f + 0.03 + wd], [-1, -0.55, 0.1], 0.1); put(1, [-x - 0.012 + wd * 1.6, 0.206, f + 0.082 + wd], [1, -0.6, 0.16], -0.15); }
+  else if (k === 3) { put(1, [0.03, -0.035, D.back - 0.05], [1, 0, -0.5], -0.3); put(-1, [-0.02, -0.015, D.back - 0.075], [-1, 0, -0.5], -0.3); }
   else if (k === 4) { put(1, [0.05, 0.0, b + 0.075], [1, -0.35, -0.3], 0.5); put(-1, [-0.03, 0.012, b + 0.1], [-1, -0.35, -0.3], 0.5); }
   else if (k === 6) { put(side, [side * -0.07, 0.085, b + 0.062], [side, -0.7, 0], 0); put(-side, [side * -0.035, 0.315, f + 0.105], [-side * 0.4, -1, 0.35], -0.5); }
   else if (k === 7) put(-side, [-side * 0.075, 0.45, -0.115], [-side, 0.35, 0.25], -0.7);
@@ -237,6 +242,7 @@ function stand(o: typeof T, r: Rig, tt: number, br: number, way?: number) {
   if (side > 0) { o.lb = -0.19 * e; o.kb = 0.3 * e; o.tb = -0.11 * e; o.rz = l.length === 'long' ? -0.08 : -0.15; o.yb = -0.66 * e; o.ya = 0.3; } else { o.la = -0.19 * e; o.ka = 0.3 * e; o.ta = -0.11 * e; o.lz = l.length === 'long' ? 0.08 : 0.15; o.ya = 0.66 * e; o.yb = -0.3; }
   o.ax = 0.05 + br; o.bx = -0.05 + br; o.fa = -0.24; o.fb = -0.34; const wide = Math.max(0, (l.build === 'barrel' ? l.stout ?? 1 : 1) - 1) * 0.3 + BODY[l.build ?? 'plain'].out + (l.age === 'child' ? 0.07 : 0) + (l.length === 'short' || l.slant ? 0.08 : l.length === 'long' ? 0.075 : 0), over = 0.07 * e; o.az = 0.05 + wide + (side > 0 ? over : 0); o.bz = -0.05 - wide - (side > 0 ? 0 : over); // hanging arms clear the skirt, more so over the hip that rides out
   if (k === 5) { o.cx -= 0.05; o.hd += 0.02; } else if (k === 6) { o.cx += 0.07; o.hd += 0.1; } else if (k === 7) { o.ht -= 0.12 * side; o.hd += 0.05; } else if (k === 2) o.cx -= 0.03;
+  if (k === 3) o.gl = o.gr = 0.85; else if (k === 4) o.gl = o.gr = 0.55; else if (k === 2) o.gl = o.gr = 0.45; else if (k === 5) o[side > 0 ? 'gl' : 'gr'] = 0.45; // one hand holds the other
   if (k || l.gear === 'cane') { const v = armsOf(r, k, side); if (k === 1 || k === 5) { if (v[0] === v[0]) o.dl = 0.02; if (v[5] === v[5]) o.dr = 0.02; } if (v[0] === v[0]) { o.ax = v[0] + br * 0.6; o.ay = v[1]; o.az = v[2]; o.fa = v[3]; o.wa = v[4]; } if (v[5] === v[5]) { o.bx = v[5] + br * 0.6; o.by = v[6]; o.bz = v[7]; o.fb = v[8]; o.wb = v[9]; } o.pa = v[10]; o.pb = v[11]; }
 }
 /** The dark touch of paint under each boot. A cast shadow is thin at noon and soft at dusk; this is what says a figure stands on the ground. It multiplies what is there and shrinks as the foot lifts. */
