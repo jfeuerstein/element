@@ -4,7 +4,7 @@ export interface PO { c?: number; j?: number; k?: number; neg?: boolean; rot?: V
 interface Prim { t: 0 | 1; a: V3; b: V3; ra: number; rb: number; s: V3; m: number[] | null; c: number; j: number; k: number; neg: boolean; lo: V3; hi: V3 }
 const rotM = (r: V3) => { const [x, y, z] = r, cx = Math.cos(x), sx = Math.sin(x), cy = Math.cos(y), sy = Math.sin(y), cz = Math.cos(z), sz = Math.sin(z); // R = Ry*Rx*Rz, returned transposed (world→local)
   const m = [cy * cz + sy * sx * sz, -cy * sz + sy * sx * cz, sy * cx, cx * sz, cx * cz, -sx, -sy * cz + cy * sx * sz, sy * sz + cy * sx * cz, cy * cx]; return [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]]; };
-export interface Mesh { p: number[]; n: number[]; c: number[]; w: number[]; j: number[]; i: number[]; /** 1 where the drawing always keeps a shadow: under the jaw, inside the ear */ s?: number[] }
+export interface Mesh { p: number[]; n: number[]; c: number[]; w: number[]; j: number[]; i: number[]; /** 1 where the drawing always keeps a shadow: under the jaw, inside the ear */ s?: number[]; /** 1 on a left ear, -1 on a right one: the far ear is drawn in when a head is seen from below */ ear?: number[] }
 
 export class Sdf {
   P: Prim[] = []; private col = 0xffffff; private joint = 0; private kk = 0.02;
