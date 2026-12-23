@@ -46,3 +46,5 @@
 - **Tavik was redrawn.** Shaved sides, a white fur collar and blue clothes added up to somebody else's character. He has short brushed-up hair, a rust cape and brown trousers. The slim boots lost their curled toes for the same reason.
 - **Folds and hair light are seeded per person.** One pattern for everybody read as a stamp. Some heads have no band of light at all, only strokes along the locks.
 - **A blow lands on the chest.** The flash used to sit at the hip, and people struck by fire or stone looked seated in the air. Now the back rounds and the arms and legs trail towards whoever threw it.
+- **Three more costumes changed colour.** Jossa in red and gold with a scowl, Bo in green with black hair, Tam in yellow and red: each put a well-known character in mind. They are moss, mauve and rose now.
+- **Each discipline has its own face on guard.** Water is composed, wind is amused, fire shows one side of its teeth, stone scowls.
