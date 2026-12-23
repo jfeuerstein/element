@@ -8,7 +8,7 @@ import { Post } from '../render/post';
 import { Sky } from '../render/sky';
 import { bakeTextures, TerrainMesh } from '../render/terrainMesh';
 import { Water } from '../render/water';
-import { HARP } from '../world/layout';
+import { HARP, RING } from '../world/layout';
 import { Physics } from '../world/physics';
 import { Terrain } from '../world/terrain';
 import { Actors } from './actors';
@@ -24,7 +24,7 @@ export class World implements Env {
     this.r = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', stencil: false }); this.canvas = this.r.domElement; this.canvas.className = 'view'; this.canvas.tabIndex = 0; document.body.prepend(this.canvas); this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap; this.r.outputColorSpace = THREE.LinearSRGBColorSpace; this.r.info.autoReset = false; this.cam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.12, 2400);
   }
   *build(): Generator<[number, string]> {
-    yield [0.08, 'Pressing the hills flat, then not']; mixPaint(); bakeTextures(this.t); this.ph = new Physics(this.t); yield [0.2, 'Raising the towns']; this.places = buildPlaces(this.t, this.ph); for (const [n, k] of this.places) { const m = k.mesh(); this.mesh.set(n, m); this.sc.add(m); for (const [x, y, z, r] of k.lamps) if (!n.includes(':') && n !== 'past') this.lamps.push({ x, y, z, r }); }
+    yield [0.08, 'Pressing the hills flat, then not']; mixPaint(); bakeTextures(this.t); this.ph = new Physics(this.t); U.uRingY.value = this.t.height(RING.x, RING.z); yield [0.2, 'Raising the towns']; this.places = buildPlaces(this.t, this.ph); for (const [n, k] of this.places) { const m = k.mesh(); this.mesh.set(n, m); this.sc.add(m); for (const [x, y, z, r] of k.lamps) if (!n.includes(':') && n !== 'past') this.lamps.push({ x, y, z, r }); }
     yield [0.42, 'Planting']; this.flora = new Flora(this.t, this.ph); this.grass = new Grass(70000); this.sc.add(this.flora.group, this.grass.mesh); yield [0.58, 'Filling the river']; this.ground = new TerrainMesh(this.t); this.sky = new Sky(this.sc); this.water = new Water(this.t); this.sc.add(this.ground.group, this.water.group); this.post = new Post(this.r, 640, 360, 4);
     yield [0.7, 'Waking everyone up']; this.fx = new Effects(this.ph); this.actors = new Actors(this.ph); this.actors.lvl = (x, z) => this.level(x, z); this.sc.add(this.fx.group, this.actors.group); for (let i = 0; i < 3; i++) { const l = new THREE.PointLight(0xffa95a, 0, 17, 1.6); this.pool.push(l); this.sc.add(l); } this.hand = new THREE.PointLight(0xffc27a, 0, 20, 1.5); this.sc.add(this.hand);
     for (const [x, z] of FIRES) this.fx.statics.push({ x, z, y: this.t.height(x, z), r: 2.6, h: 30, life: 1e9, k: 7.5 }); this.fx.statics.push({ x: 412, z: -380, y: this.t.height(412, -380) + 10, r: 5, h: 60, life: 1e9, k: 10 }, { x: -520, z: 292, y: this.t.height(-520, 292), r: 5, h: 70, life: 1e9, k: 10 }, { x: 30, z: -214, y: 17, r: 9, h: 62, life: 1e9, k: 10 }, { x: 78, z: -446, y: 33, r: 9, h: 70, life: 1e9, k: 10 }); for (let i = 0; i < 6; i++) { const a = 0.5 + i * 1.25, R = 104 - i * 9; this.fx.statics.push({ x: HARP.x + Math.cos(a) * R, z: HARP.z + Math.sin(a) * R, y: 34 + i * 14, r: 8, h: 56, life: 1e9, k: 10 }); }
