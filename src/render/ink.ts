@@ -130,7 +130,7 @@ const GLOW = `if( uGlow.w > .01 ){ vec3 gd = uGlow.xyz-vWP; float gl = length( g
 /** People far from the eye belong to the background and take on its quiet. */
 const FAR = `{ float fd = smoothstep( 13., 34., distance( uCam, vWP ) )*uStage*( 1.-uNight*.5 ); float fy = dot( outgoingLight, vec3( .25, .6, .15 ) ); outgoingLight = mix( outgoingLight, mix( vec3( fy ), outgoingLight, .42 )*( 1.+uTone*1.6 )*.9+.022, fd*.8 ); }
 `;
-export interface InkOpts { color?: number; vertexColors?: boolean; side?: THREE.Side; force?: number; wind?: number; emissive?: number; emissiveIntensity?: number; flat?: boolean; transparent?: boolean; opacity?: number; pre?: string; colorFrag?: string; vertPars?: string; /** runs after the bones have moved a point */ vertPost?: string; vert?: string; uniforms?: Record<string, { value: any }>; key?: string; map?: THREE.Texture; alphaTest?: number; glow?: boolean; upNormal?: boolean; cel?: { value: number }; paint?: number; normalFrag?: string; ink?: number }
+export interface InkOpts { color?: number; vertexColors?: boolean; side?: THREE.Side; force?: number; wind?: number; emissive?: number; emissiveIntensity?: number; flat?: boolean; transparent?: boolean; opacity?: number; pre?: string; colorFrag?: string; vertPars?: string; /** runs after the bones have moved a point */ vertPost?: string; /** runs once the point has its place on the screen */ vertEnd?: string; vert?: string; uniforms?: Record<string, { value: any }>; key?: string; map?: THREE.Texture; alphaTest?: number; glow?: boolean; upNormal?: boolean; cel?: { value: number }; paint?: number; normalFrag?: string; ink?: number }
 export function inkMat(o: InkOpts = {}) {
   const m = new THREE.MeshLambertMaterial({ color: o.color ?? 0xffffff, vertexColors: o.vertexColors ?? false, side: o.side ?? THREE.FrontSide, flatShading: o.flat ?? false, transparent: o.transparent ?? false, opacity: o.opacity ?? 1, emissive: o.emissive ?? 0, emissiveIntensity: o.emissiveIntensity ?? 1, map: o.map ?? null, alphaTest: o.alphaTest ?? 0 });
   const paint = o.paint ?? (o.force ? 0 : 1);
@@ -141,6 +141,7 @@ export function inkMat(o: InkOpts = {}) {
     Object.assign(s.uniforms, U, { uForce: force }, o.cel ? { uShade: o.cel } : {}, o.uniforms ?? {});
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP; uniform float uTime, uWind;\n${o.vertPars ?? ''}`)
       .replace('#include <skinning_vertex>', `#include <skinning_vertex>\n${o.vertPost ?? ''}`)
+      .replace('#include <project_vertex>', `#include <project_vertex>\n${o.vertEnd ?? ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${o.vert ?? ''}${o.wind ? `
         { vec3 ip = vec3(0.);
         #ifdef USE_INSTANCING
