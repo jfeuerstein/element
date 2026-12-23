@@ -16,26 +16,26 @@ float band(float y, float lo, float hi){ return clamp((hi-y)/gA+.5, 0., 1.)-clam
 float pen(vec2 p, vec2 a, vec2 b, float w, float bow){ vec2 d = b-a; float l = length(d), t = clamp(dot(p-a, d)/(l*l), 0., 1.); vec2 n = vec2(-d.y, d.x)/l; float q = length(p-a-d*t-n*sin(t*3.1416)*bow); return ln(q, w*sin(.3+t*2.6))*min(1., w*3.4/gA); }
 float lidT(float s, vec3 L){ float k = max(4.*s*(1.-s), 0.); return mix(uEy.y-.0020, uEy.y+uEz.x, s) + uEy.w*mix(L.x, L.y, s)*pow(k, .60)*(1.1-.12*s); }
 float lidB(float s, vec3 L){ float k = max(4.*s*(1.-s), 0.); return mix(uEy.y-.0020, uEy.y+uEz.x, s) - uEy.w*L.z*pow(k, .72)*(.94+.1*s); }
-vec3 drawEye(vec3 c, vec2 p, int i, float sx){
+vec3 drawEye(vec3 c, vec2 p, int i, float sx, float prf){
   vec3 L = uLid[i].xyz; vec4 B = uBw[i]; float ex = uEy.x, w = uEy.z, H = uEy.w, u = (p.x-ex)/w, s = clamp(u*.5+.5, .0, 1.), oy = uEy.y+uEz.x; vec3 skin = c;
   if(abs(u) > 1.75 || p.y < uEy.y-H*2.2-.012 || p.y > uBr.x+.030) return c;
   float open = clamp((mix(L.x, L.y, .5)+L.z)*1.6, 0., 1.), e = .035, T = lidT(s, L), Bo = lidB(s, L), dT = (lidT(min(s+e, 1.), L)-lidT(max(s-e, 0.), L))/((min(s+e, 1.)-max(s-e, 0.))*2.*w), dB = (lidB(min(s+e, 1.), L)-lidB(max(s-e, 0.), L))/((min(s+e, 1.)-max(s-e, 0.))*2.*w), nT = inversesqrt(1.+dT*dT), nB = inversesqrt(1.+dB*dB);
   float th = uEz.z*(.26+.74*smoothstep(-.95, .25, u))*(1.-smoothstep(1.0, 1.26, u))*smoothstep(-1.12, -.94, u)*mix(1.25, 1., open); if(u > 1.) T += (u-1.)*w*uEz.w;
-  if(open > .02){ float inn = min(min((T-p.y)*nT, (p.y-Bo)*nB), (1.-abs(u))*w), wh = cov(-inn);
+  if(open > .02){ float yn = (p.y-uEy.y)/H, fro = ex-w*.40+w*.16*yn*yn, inn = min(min((T-p.y)*nT, (p.y-Bo)*nB), (1.-abs(u))*w); if(prf > .01) inn = min(inn, mix(w, 0., prf)+(p.x-fro)); float wh = cov(-inn);
     vec3 k = vec3(.93, .89, .85); k = mix(k, vec3(.50, .43, .50), .62*cov(T-H*.22-p.y)); // the lid throws a shadow on the ball
-    float r = uEz.y*uGz.z; vec2 ce = vec2(ex-.0004+uGz.x*sx*w*.40, uEy.y+H*.05+uGz.y*H*.42), q = (p-ce)/vec2(r, r*1.13); float ql = length(q);
+    float r = uEz.y*uGz.z; vec2 ce = vec2(ex-.0004+uGz.x*sx*w*.40*(1.-prf)-w*.30*prf, uEy.y+H*.05+uGz.y*H*.42), q = (p-ce)/vec2(r, r*1.13); float ql = length(q);
     vec3 ir = uIris; ir = mix(ir, uIris*.42, cov((.16-q.y)*r)); ir = mix(ir, uIris*1.55+.05, cov((length((q-vec2(0., -.36))/vec2(.60, .36))-1.)*r*.4)*.85); ir = mix(ir, vec3(.012, .008, .012), cov((ql-.40)*r)); ir = mix(ir, uIris*.10+.004, cov((.84-ql)*r));
     k = mix(k, ir, cov((ql-1.)*r)); vec2 h = vec2(q.x*sx, q.y); k = mix(k, vec3(1.), cov((length((h-vec2(-.36, .40))/vec2(.27, .31))-1.)*r*.28)); k = mix(k, vec3(.9), .7*cov((length(h-vec2(.36, -.44))-.13)*r));
     c = mix(c, k, wh);
     c = mix(c, uLin, .8*ln((p.y-Bo)*nB, .00050)*smoothstep(-.35, .35, u)*(1.-step(1.02, u))*step(-1., u)); // the lower lash only lies along the outer half
-    c = mix(c, uLin, pen(p, vec2(ex+w*1.05, oy+.0004), vec2(ex+w*.84, mix(oy, uEy.y-H*L.z, .62)), .0011, .0004)*step(.35, open)); }
-  c = mix(c, uLin, band(p.y*nT, (T-.0005)*nT, (T+max(th, gA*.5*step(abs(u), 1.)))*nT)*step(-1.12, u)*step(u, 1.26));
-  c = mix(c, uSof, .85*ln((p.y-T-th-.0030)*nT, .00045)*smoothstep(-.6, -.2, u)*(1.-smoothstep(.85, 1.1, u))*smoothstep(.45, .8, mix(L.x, L.y, .6)));
+    if(prf > .5) c = mix(c, uLin, .8*ln(p.x-fro, .0007)*step(Bo, p.y)*step(p.y, T)); c = mix(c, uLin, pen(p, vec2(ex+w*1.05, oy+.0004), vec2(ex+w*.84, mix(oy, uEy.y-H*L.z, .62)), .0011, .0004)*step(.35, open)); }
+  c = mix(c, uLin, band(p.y*nT, (T-.0005)*nT, (T+max(th, gA*.5*step(abs(u), 1.)))*nT)*step(mix(-1.12, -.46, step(.5, prf)), u)*step(u, 1.26));
+  c = mix(c, uSof, .85*ln((p.y-T-th-.0030)*nT, .00045)*smoothstep(-.6, -.2, u)*(1.-smoothstep(.85, 1.1, u))*(1.-prf)*smoothstep(.45, .8, mix(L.x, L.y, .6)));
   // marks round the eye
   c = mix(c, uSof, pen(p, vec2(ex-w*.62, uEy.y-H*.92-.0022), vec2(ex+w*.62, uEy.y-H*.98-.0008), .0008*uMk.y, -.0030));
   if(uAg.x > .5){ for(int j=0;j<3;j++){ float fj = float(j)-1.; c = mix(c, uSof, pen(p, vec2(ex+w*1.18, oy-.001+fj*.0032), vec2(ex+w*1.46, oy-.001+fj*.0066), .00075, 0.)); } c = mix(c, uSof, pen(p, vec2(ex-w*.75, uEy.y-H-.0044), vec2(ex+w*.7, uEy.y-H-.0040), .0008, -.0042)); }
   // brow: a wedge, heavy towards the nose and running out to a point, that comes down over the lid when it has to
-  float x0 = ex-w*1.0-max(-B.x, 0.)*.42, x1 = ex+w*1.24, sb = (p.x-x0)/(x1-x0), y0 = uBr.x+uBr.w+B.x, y1 = uBr.x+.0004+B.y; { float sc = clamp(sb, 0., 1.), bu = mix(4.*sc*(1.-sc), min(sc/.66, (1.-sc)/.34), .5), yb = mix(y0, y1, sc)+(uBr.z+B.z)*bu, s2 = min(sc+.05, 1.), s1 = max(sc-.05, 0.), sl = (mix(y0, y1, s2)-mix(y0, y1, s1)+(uBr.z+B.z)*(mix(4.*s2*(1.-s2), min(s2/.66, (1.-s2)/.34), .5)-mix(4.*s1*(1.-s1), min(s1/.66, (1.-s1)/.34), .5)))/((s2-s1)*(x1-x0)), nn = inversesqrt(1.+sl*sl), tb = uBr.y*B.w*mix(.74, 1., smoothstep(0., .2, sc))*(1.-.93*smoothstep(.38, 1., sc)), sq = sb+(p.y-yb)*9.;
+  float x0 = ex-w*1.0-max(-B.x, 0.)*.42, x1 = ex+w*1.24, sb = (p.x-x0)/(x1-x0), y0 = uBr.x+uBr.w+B.x, y1 = uBr.x+.0004+B.y; { float sc = clamp(sb, 0., 1.), bu = mix(4.*sc*(1.-sc), min(sc/.66, (1.-sc)/.34), .5), yb = mix(y0, y1, sc)+(uBr.z+B.z)*bu, s2 = min(sc+.05, 1.), s1 = max(sc-.05, 0.), sl = (mix(y0, y1, s2)-mix(y0, y1, s1)+(uBr.z+B.z)*(mix(4.*s2*(1.-s2), min(s2/.66, (1.-s2)/.34), .5)-mix(4.*s1*(1.-s1), min(s1/.66, (1.-s1)/.34), .5)))/((s2-s1)*(x1-x0)), nn = inversesqrt(1.+sl*sl), tb = uBr.y*B.w*mix(.50, 1., smoothstep(0., .26, sc))*(1.-.93*smoothstep(.38, 1., sc)), sq = sb+(p.y-yb)*16.;
     c = mix(c, uBrC, band((p.y-yb)*nn, -max(tb, gA*.35), max(tb, gA*.35))*cov(-sq*(x1-x0))*cov((sb-1.)*(x1-x0)));
     c = mix(c, uLin, pen(p, vec2(x0+.0004, y0+uBr.y*.9), vec2(x0-.0030, y0+uBr.y+.0072), .00085*min(uMk.x, 1.), -.0008)); // the furrow it pushes up
     c = mix(c, uSof, pen(p, vec2(.0048, uMu.z+.0255), vec2(.0098, uMu.z+.0310), .0009*max(uMk.x-1., 0.), .001)); }
@@ -56,7 +56,7 @@ vec3 drawMouth(vec3 c, vec2 p){
   c = mix(c, uLin, ln((p.y-Y.x)*n.x, lw*(.50+.50*sqrt(max(k, 0.))))*in1);
   // what the corners do to the cheek
   float t = uMo[2].z; for(int j=0;j<2;j++){ float sg = j < 1 ? 1. : -1.; vec2 a = j < 1 ? vec2(xr, uMu.x+uMo[0].w) : vec2(xl, uMu.x+uMo[0].y); float up = j < 1 ? uMo[0].w : uMo[0].y; if(t > .01) c = mix(c, uLin, pen(p, a+vec2(sg*.0004, .0024), a+vec2(sg*.0014, -.0021), .0008*min(t*(up > max(uMo[0].w, uMo[0].y)-.0012 ? 1. : .55), 1.2), -sg*.0011)); if(t < -.01) c = mix(c, uLin, pen(p, a, a+vec2(sg*.0021, -.0030), -.0009*t, 0.));
-    vec2 na = vec2(sg*(.0118+uMu.w), uMu.z+.0030), nb = vec2(a.x+sg*.0058, max(a.y, uMu.x-.002)-.0008); c = mix(c, uSof, pen(p, na, nb, .0010*max(uMk.z, uAg.x*.9), -sg*.0024)); }
+    vec2 na = vec2(sg*(.0118+uMu.w), uMu.z+.0030), nb = vec2(a.x+sg*.0058, max(a.y, uMu.x-.002)-.0008); c = mix(c, uSof, pen(p, na, nb, .0010*max(uMk.z*mix(mix(.62, .25, uAg.z), 1.1, uAg.x), uAg.x*.9), -sg*.0024)); }
   return c;
 }
 /** underside of the nose: a patch of shade, a nostril and the edge of the wing */
@@ -77,11 +77,11 @@ export const EX: Exp[] = [
   { l: [0.34, 0.90, 0.82], b: [-10.4, 2.6, -1.8, 1.4], b2: [-9.2, 1.8, -1.4, 1.36], g: [0, 0.05, 0.94], m: [[-1.06, -2.4, 0.98, -3.2], [2.6, 2.6, 0.9, -0.05]], mt: [0, 0, -1, 1.15], o: [[-1.02, -2.4, 1.0, -1.2], [2.6, -8.6, 0.5, 0.06]], ot: [1, 0.3, -0.7, 1.1], k: [1, 0, 0.35, 0] },
   { l: [0.52, 0.40, 0.86], l2: [0.60, 0.46, 0.86], b: [2.2, -3.4, 0.6, 0.95], b2: [3.4, -2.8, 0.8, 0.95], g: [0.1, -0.35, 0.95], m: [[-0.72, -0.6, 0.98, -1.8], [1, 1, 1, 0.1]], mt: [0, 0, -0.5, 1], o: [[-0.7, -0.4, 0.84, -1], [1.6, -6.4, 0.7, 0.05]], ot: [0, 0.3, 0, 1], k: [0, 1, 0.3, 0] },
   { l: [1.02, 0.58, 0.9], b: [9.8, -5.2, 0.4, 0.95], b2: [8.6, -4.6, 0.2, 0.95], g: [-0.16, -0.3, 1], m: [[-0.86, -2.4, 0.78, -1.6], [2, 2, 1, -0.08]], mt: [0, 0, -0.8, 1], o: [[-0.86, -2.6, 0.8, -1.8], [2.4, -6.8, 0.7, -0.05]], ot: [0, 0.35, -0.6, 1], k: [0.5, 0.6, 0, 0.7] },
-  { l: [1.18, 1.12, 0.62], b: [6.6, 2.6, 3, 1], b2: [7.8, 3.2, 3.4, 1], g: [0, 0.05, 1], m: [[-1.4, 4.2, 1.5, 5.4], [-4.6, -4.6, 0.8, 0]], mt: [0, 0, 1, 1.05], o: [[-1.42, 4.6, 1.6, 6.2], [-2.0, -18, 0.46, 0.03]], ot: [1, 0.5, 1, 1.1], r: 0.85, k: [0, 0, 0.6, 0], jaw: 0.6 },
+  { l: [1.18, 1.12, 0.62], b: [6.6, 2.6, 3, 1], b2: [7.8, 3.2, 3.4, 1], g: [0, 0.05, 1], m: [[-1.4, 4.2, 1.5, 5.4], [-4.6, -4.6, 0.8, 0]], mt: [0, 0, 1, 1.05], o: [[-1.56, 5.4, 1.72, 7.2], [-2.4, -19, 0.46, 0.03]], ot: [1, 0.5, 1, 1.1], r: 0.85, k: [0, 0, 0.6, 0], jaw: 0.6 },
   { l: [1.42, 1.34, 1.22], b: [8.4, 5.6, 4, 0.95], b2: [10.6, 6.6, 4.4, 0.95], g: [0, 0, 0.62], m: [[-0.5, -0.6, 0.62, -0.2], [1, -1.8, 0.7, 0]], o: [[-0.62, -0.8, 0.74, -0.4], [3.6, -10.6, 0.48, 0.02]], ot: [0, 0.3, 0, 1], r: 0.62, k: [0, 0, 0, 0.8], jaw: 0.6 },
   { l: [0.52, 0.50, 0.72], l2: [0.80, 0.76, 0.80], b: [-3.4, 1.2, -1.4, 1.1], b2: [5.4, 6.2, 3.6, 1.05], g: [0.42, 0.02, 0.98], m: [[-0.94, -0.6, 1.46, 5.8], [-2.2, -2.2, 0.9, 0.16]], mt: [0, 0, 1, 1.05], o: [[-0.66, 0, 1.44, 5.2], [0.2, -8.6, 0.6, 0.12]], ot: [1, 0.3, 1, 1], k: [0.35, 0, 0.35, 0] },
   { l: [1.12, 1.08, 0.94], b: [2.4, 1.2, 1.2, 1], b2: [9.2, 5.8, 3.6, 1], g: [0, 0.08, 0.95], m: [[-0.74, -0.4, 0.86, 1.4], [0.4, 0.4, 1, 0.08]], o: [[-0.72, 0, 0.84, 1.2], [2, -8.4, 0.58, 0.05]], ot: TA, r: 0.2, k: [0, 0, 0, 0.5] },
-  { l: [0.66, 0.58, -0.62], b: [5.4, 1.2, 3.4, 1], b2: [6.8, 1.8, 3.8, 1], m: [[-1.4, 4.6, 1.5, 5.6], [-4.8, -4.8, 0.8, 0]], mt: [0, 0, 1, 1.05], o: [[-1.38, 5.4, 1.52, 6.6], [-1.2, -21, 0.42, 0.02]], ot: [1, 0.52, 1, 1.1], r: 1, k: [0, 0.7, 0.8, 0], jaw: 0.8 },
+  { l: [0.66, 0.58, -0.62], b: [5.4, 1.2, 3.4, 1], b2: [6.8, 1.8, 3.8, 1], m: [[-1.4, 4.6, 1.5, 5.6], [-4.8, -4.8, 0.8, 0]], mt: [0, 0, 1, 1.05], o: [[-1.52, 6.2, 1.66, 7.4], [-1.4, -22, 0.42, 0.02]], ot: [1, 0.52, 1, 1.1], r: 1, k: [0, 0.7, 0.8, 0], jaw: 0.8 },
   { l: [1.32, 1.12, 1.1], b: [10.6, -2.6, 0.8, 1], b2: [12, -1.4, 1.2, 1], g: [0.05, 0, 0.62], m: [[-1.32, -2.2, 1.28, -3.2], [2.6, -4.8, 0.5, 0]], mt: [3, 0, -0.8, 1], o: [[-1.3, -2.4, 1.3, -3], [3.4, -10.4, 0.45, 0]], ot: [3, 0, -0.8, 1], k: [0.6, 0.7, 0.5, 1] },
   { l: [0.36, 0.98, 0.90], b: [-10.8, 3.4, -1.8, 1.42], b2: [-9.6, 2.8, -1.2, 1.36], g: [0, 0.02, 0.96], m: [[-1.04, -1.6, 1.12, 0.4], [0.8, 0.8, 1, 0.04]], mt: [0, 0, -0.7, 1.2], k: [1, 0, 0, 0] },
   { l: [0.20, 0.86, 0.66], b: [-12, 4.6, -2, 1.55], b2: [-11, 3.8, -1.6, 1.5], g: [0, 0.05, 0.9], m: [[-1.4, 1, 1.6, 2.4], [2.4, -13, 0.42, -0.05]], o: [[-1.42, 1.4, 1.64, 3], [2.6, -19, 0.40, -0.06]], ot: [2, 0.4, 1, 1.2], r: 1, k: [1.9, 0, 1.1, 0], jaw: 0.9 },
@@ -102,12 +102,12 @@ export interface FaceU { uEy: { value: THREE.Vector4 }; uEz: { value: THREE.Vect
 /** The measures and colours of one person's face. */
 export function faceSet(l: Required<Look>): FaceU {
   const F = faceOf({ fem: l.fem, age: l.age, stout: l.stout, face: l.face }), V = (a = 0, b = 0, c = 0, d = 0) => new THREE.Vector4(a, b, c, d), own = Math.sin(l.seed * 2.7), elder = l.age === 'elder', C = (h: number) => ({ value: new THREE.Color(h) });
-  const w = (0.0188 + l.fem * 0.001 + F.kid * 0.0022 - F.old * 0.0012) * F.q.ew, H = (0.0118 + l.fem * 0.0014 + F.kid * 0.0042 - F.old * 0.0024) * (1 + (F.q.eh - 1) * (1 - F.kid * 0.6)) * (1 + 0.09 * Math.sin(l.seed * 5.7)), by = F.ey + H + 0.0062 - F.kid * 0.001 + own * 0.0008;
+  const w = (0.0197 + l.fem * 0.0012 + F.kid * 0.0018 - F.old * 0.0012) * F.q.ew, H = (0.0118 + l.fem * 0.0014 + F.kid * 0.0042 - F.old * 0.0024) * (1 + (F.q.eh - 1) * (1 - F.kid * 0.6)) * (1 + 0.09 * Math.sin(l.seed * 5.7)), by = F.ey + H + 0.0062 - F.kid * 0.001 + own * 0.0008;
   return {
     uEy: { value: V(F.ex + Math.sin(l.seed * 3.1) * 0.0014, F.ey, w, H) }, uEz: { value: V(0.0012 + l.fem * 0.0008 + F.q.et, 0.0101 + F.kid * 0.0026 + l.fem * 0.0007 - F.old * 0.001, 0.0036 + l.fem * 0.001 - F.old * 0.0008, l.fem > 0.5 ? 0.42 : -0.12) },
-    uBr: { value: V(by, 0.0029 + l.brow * 0.0030 - l.fem * 0.001, 0.0040 + Math.sin(l.seed * 4.3) * 0.0016, elder ? 0.0008 : -0.0012 + F.kid * 0.003 + l.fem * 0.0008 + own * 0.0022) }, uMu: { value: V(F.my, (0.0138 + (1 - l.fem) * 0.0022 - F.kid * 0.0024) * (1 + 0.13 * Math.sin(l.seed * 1.3)), F.ny, F.q.nw * 0.9) }, uAg: { value: V(elder ? 1 : 0, l.freckles ? 1 : 0, F.kid, (l.seed * 0.37) % 1) },
+    uBr: { value: V(by, 0.0029 + l.brow * 0.0030 - l.fem * 0.001, 0.0040 + Math.sin(l.seed * 4.3) * 0.0016, elder ? 0.0008 : -0.0012 + F.kid * 0.003 + l.fem * 0.0008 + own * 0.0022) }, uMu: { value: V(F.my, (0.0160 + (1 - l.fem) * 0.0022 - F.kid * 0.0024) * (1 + 0.13 * Math.sin(l.seed * 1.3)), F.ny, F.q.nw * 0.9) }, uAg: { value: V(elder ? 1 : 0, l.freckles ? 1 : 0, F.kid, (l.seed * 0.37) % 1) },
     uLid: { value: [V(1, 1, 0.9), V(1, 1, 0.9)] }, uBw: { value: [V(0, 0, 0, 1), V(0, 0, 0, 1)] }, uMo: { value: [V(-1, 0, 1, 0), V(0, 0, 1, 0), V(0, 0, 0, 1)] }, uMk: { value: V() }, uGz: { value: new THREE.Vector3(0, 0, 1) },
-    uIris: C(l.eye), uBrC: C(elder && l.hair > 0xaaaaaa ? mix(l.hair, 0x6a6468, 0.35) : mix(l.hair, 0x120810, 0.45)), uLin: C(mix(l.skin, 0x1c080a, 0.9)), uSof: C(mix(l.skin, 0x6a2018, 0.5)), uMth: C(mix(l.skin, 0x3a0c0e, 0.9)), uLip: C(mix(l.skin, mix(0x8a3420, 0xb03a3a, l.fem), 0.42 + l.fem * 0.14)),
+    uIris: C(l.eye), uBrC: C(elder && l.hair > 0xaaaaaa ? mix(l.hair, 0x6a6468, 0.35) : mix(l.hair, 0x120810, 0.45)), uLin: C(mix(l.skin, 0x1c080a, 0.9)), uSof: C(mix(l.skin, 0x4a1c14, 0.5)), uMth: C(mix(l.skin, 0x3a0c0e, 0.9)), uLip: C(mix(l.skin, mix(0x8a3420, 0xb03a3a, l.fem), 0.42 + l.fem * 0.14)),
   };
 }
 /** What a face holds from one drawing to the next. */
