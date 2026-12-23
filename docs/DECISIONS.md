@@ -72,3 +72,6 @@
 - **Fire went pale.** A solid orange body hid the fist, the folds and the person struck. Fire is now a light shape with a coloured edge.
 - **Rilla wears clay and indigo.** Two shades of blue were tried first and put a well-known palette in mind.
 - **Grey hair has a warm shade.** The general shade is cool, and on pale hair it read as blue dye.
+- **Dao wears a road builder's apron, Tavik a rope.** Dao's bracers and wrapped shins, and Tavik's fur collar, each belonged to a well-known silhouette. A leather apron with work gloves and a coil of ice rope say what the two of them do instead.
+- **The burst no longer sits behind the person.** It had been moved back so the face stayed readable, and then looked like a painted card. One lobe in front of the hip puts them inside it, and the face is still clear.
+- **Ink over soft backdrops is faint.** In conversations the pen went back over the painted distance at nearly full strength and left loose black dashes in the grass.

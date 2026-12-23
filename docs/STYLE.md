@@ -59,9 +59,14 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - A cape is kept outside the hips and the belt (`DRAPE`), however the body turns inside it.
 - Trousers are fullest at the thigh, close in a little at the knee and hang over the binding below it. A balloon under the knee makes a leg look like a stocking. Under a long skirt they are narrower. Boots have a sole, a strap at the ankle and one over the instep.
 - Skirts carry a few broad folds (eight to twenty-two round the whole body, `folds()` in `skin.ts`). More of them read as corrugated card.
-- What hangs from the belt over a skirt is placed from the skirt itself (`hung` in `clothes.ts`), has its weights, and streams by its length, or it sinks in as soon as somebody moves. The ends of a sash sit on an outer layer of their own (`aFold.x` over 80) and need a flat last ring: a cap does not go through `DRAPE`.
+- What hangs from the belt over a skirt is placed from the skirt itself (`hung` in `clothes.ts`), has its weights, and streams by its length, or it sinks in as soon as somebody moves. The ends of a sash sit on an outer layer of their own (`aFold.x` over 80) and need a flat last ring: a cap does not go through `DRAPE`. They hang from the hips alone; a raised thigh only pushes them forward. Given to the legs, they were pulled into a yellow blob in every wide stance.
 - A sleeve seen end on is a bound edge round a dark hole. A light lining looks like a hoop on the arm.
 
+- Inside a figure there is a second pen (`uPen` in `post.ts`): one line wherever an arm, a hand, a shoulder piece or a collar crosses what lies behind it, on the far side of the edge only. It reads the figure's own alpha (body 0, hair .006, face .010, outline .016, effects .018), so it never inks an effect and never doubles the outline. It fades out between eight and eleven metres.
+- In a close-up the outline is almost twice as heavy (`lineClose` in `tuning.ts`). Seams, wrappings and quilting stay thin: three weights of line, never one.
+- A chest is planes, not a balloon: one straight shade edge with a corner at the breastbone (`ink.ts`), and one or two straight pulls from the armpit. Body and face take their shade from the same side, the head's.
+- Partings and grooves in hair are tapered pen strokes. The hair gains its thickness over a smoothed hairline: a sideburn that begins at full depth shows its outline as a black bar.
+- Shut lips on a turned head slide to the near side and shorten on the far half, as open ones do.
 - Lit cloth is not quite flat: a soft swell of light where it faces the key (`ink.ts`). Out of the sun people keep two tones; the dark one goes lower.
 - Free edges never end on the silhouette. Where two pieces of a coat meet at the hip they overlap by a hand's breadth, or a stride opens a hole and a hairline floats beside the leg.
 - Hanging cloth is weighed a little nearer the eye (`vertEnd` in `skin.ts`), so a thigh just under it never shows through.
@@ -77,6 +82,11 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - What is held in the hand is part of the figure: `MATS.held` and an outline of its own, so firelight does not turn a staff into a yellow bar.
 - Wind in a bout is one or two broad blades you can see the ring through: a bright solid edge where it leads, one cool tone behind it, nested lines, a clean point at each end. No thin sine lines.
 - Effects mark their own pixels (`mark()` in `effects.ts`): the colour is drawn first, then a second pass writes the alpha that tells `post.ts` this is an effect. A half-clear effect left unmarked is read as leaves or water and comes out cream with hairlines.
+- A burst comes round the person it lands on: most of it opens behind them, one lobe passes in front of the hip and hangs together with the rest, and none of it crosses the face. Small separate splashes in front looked like stickers.
+- Stone comes up in three shapes (a column snapped off square, a slab chipped in steps, a wedge), with a cut edge that runs from a hair to a hand wide. The tallest meets the ribs and stands a little behind the person, so no foot comes through it.
+- The strokes inside a gust are uneven: one broad, one hair-thin that gives out early, one that starts late. Evenly spaced lines look ruled.
+- Where timber meets leaves the marks in the alpha mix. Such pixels count as background unless a figure touches them (`edge` in `post.ts`), or a brown thread is left along every post.
+- A foot points no further than an ankle can (0.8 rad); past that the ankle stands out of the shoe like a ball.
 - A burst is close to solid whatever is behind it: over a bright sky a clear one shows the fence through its middle. Depth comes from drawn currents inside the body, not from letting the background through.
 - Whoever is caught in a blow stands against its light: their colours sink towards its colour and their edges burn (`GLOW` in `ink.ts`; the light is moved to them in `effects.ts` when it lands). Scraps of fire are pointed at both ends and bright to the edge. The burning edge is a line of a few pixels (`gth`), never a wash across the form.
 - Unmapped land is paper: near-white, one thin line to an edge, hatching only in deep shade and only close by (`ink.ts`, `post.ts`). Grey washes under many lines made the people hard to find. Lines on both sides of a thin post make a black bar of it.
