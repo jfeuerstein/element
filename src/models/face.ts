@@ -49,6 +49,7 @@ vec3 drawMouth(vec3 c, vec2 p){
   float xl = uMo[0].x*uMu.y, xr = uMo[0].z*uMu.y, wd = xr-xl, s0 = (p.x-xl)/wd, s = clamp(s0, 0., 1.), e = .03, gap = uMo[1].x-uMo[1].y; vec2 Y = lips(s), D = (lips(min(s+e, 1.))-lips(max(s-e, 0.)))/((min(s+e, 1.)-max(s-e, 0.))*wd), n = inversesqrt(1.+D*D); float k = 4.*s*(1.-s), lw = .00105*uMo[2].w, in1 = cov(-s0*wd)*cov((s0-1.)*wd);
   // the lower lip is only a patch of shade
   { float mid = (xl+xr)*.5, ly = lips(.5).y-.0046-.0010*step(.003, gap), hx = (p.x-mid)/(uMu.y*.50); c = mix(c, mix(c, uLip, .62*(1.-uLf)), band(p.y, ly-.0019*max(1.-hx*hx, 0.), ly+.0002)*step(abs(hx), 1.)); }
+  { /* and a short stroke of shade under it, where the chin begins */ float mid = (xl+xr)*.5, ly = min(lips(.5).y, uMu.x)-mix(.0098, .0086, uLf); c = mix(c, uSof, (1.-.8*uAg.z)*.86*pen(p, vec2(mid-uMu.y*.40, ly), vec2(mid+uMu.y*.40, ly), .0011, -.0012)*(1.-smoothstep(.020, .034, gap))); }
   if(gap > .0012){ float inn = min((Y.x-p.y)*n.x, (p.y-Y.y)*n.y), a = cov(-inn)*in1; vec3 m = uMth; float te = uMo[2].x, H = Y.x-Y.y;
     if(uMo[2].y > .01){ float tx = (s-.5)/.40; m = mix(m, vec3(.50, .105, .085), cov((p.y-Y.y-uMo[2].y*gap*max(1.-tx*tx, 0.))*.8)); }
     if(te > .5){ vec3 tw = vec3(.94, .90, .84); float hU = te > 2.5 ? 1. : te > 1.5 ? .34 : .37; float top = Y.x-gap*hU*pow(max(k, 0.), .35); if(te > 2.5) m = tw; else m = mix(m, tw, cov(top-p.y)); if(te > 1.5 && te < 2.5) m = mix(m, tw, cov(p.y-Y.y-gap*.17*pow(max(k, 0.), .5))*cov(p.y-uMu.x-uMo[1].y-gap*.27)); // the lower row stops where the lip turns up
@@ -63,7 +64,7 @@ vec3 drawMouth(vec3 c, vec2 p){
 }
 /** underside of the nose: one wedge of shade, crisp below, melting into the skin above, with two small nostrils in it */
 vec3 drawNose(vec3 c, vec2 p){
-  float ny = uMu.z, nx = uMu.w, kd = uAg.z, mn = (1.-uLf)*(1.-kd), W = (.0086+nx)*(1.-.24*kd); vec2 q = vec2(abs(p.x), p.y); float u = q.x/W, lo = ny-.0034*(1.-.3*kd)+.0050*pow(clamp(u, 0., 1.), 1.35), top = ny+.0052-.0040*u*u-.0010*mn; float w = smoothstep(-gA, gA, q.y-lo)*smoothstep(top+gA, top-gA-.0005, q.y)*smoothstep(gA, -gA, q.x-W); c = mix(c, uSof, w*mix(.92, .46, kd));
+  float ny = uMu.z, nx = uMu.w, kd = uAg.z, mn = (1.-uLf)*(1.-kd), W = (.0090+.0012*mn+nx)*(1.-.24*kd); vec2 q = vec2(abs(p.x), p.y); float u = q.x/W, lo = ny-.0034*(1.-.3*kd)+.0050*pow(clamp(u, 0., 1.), 1.35), top = ny+.0052-.0040*u*u-.0010*mn; float w = smoothstep(-gA, gA, q.y-lo)*smoothstep(top+gA, top-gA-.0005, q.y)*smoothstep(gA, -gA, q.x-W); c = mix(c, mix(uSof, uLin, .16*(1.-kd)), w*mix(.96, .50, kd));
   c = mix(c, uLin, pen(q, vec2(.0024, ny-.0004), vec2(.0058+nx*.7, ny+.0014), .0012*(1.-.2*kd), -.0007)); c = mix(c, uSof, .9*pen(q, vec2(W-.0002, ny+.0014), vec2(W+.0004, ny+.0050), .0008*(1.-kd), -.0010));
   return c;
 }

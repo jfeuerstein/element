@@ -62,7 +62,7 @@ vec3 folds(vec3 c){ gCr = 0.; gFl = 0.; float k = floor(vFold.z+.5), a = vFold.x
   if(h > .22) wd(vec2(g, v), vec2((h2-.5)*.012, L+.01), vec2((h2-.5)*.034, L*(1.-.26-.42*h)), .0072+.0062*h3*h3);
   if(j == 0 && h2 > .34) wd(vec2(g, v), vec2((h3-.5)*.02, -.004), vec2((h3-.5)*.034+.004, min(L, .55)*(.24+.42*h3)), .0056+.004*h); } gCr = min(1., gCr*1.3); }
  else { float s = a*7./6.28318+.3*sin(a*1.7+.6), i = floor(s), h = fh(i+2.), q = fh(i+11.), o = (q-.5)*.055; vec2 e = vec2((fract(s)-.5)*.15, v); if(h > .22) wd(e, vec2(o, .2), vec2(o+(q-.5)*.07, .17-.15*h), .005+.011*h); if(q > .5) wd(e, vec2(o+.028, -.002), vec2(o+.045, .05+.05*h), .0062); }
- gCr *= 1.-smoothstep(.004, .010, gFa)*.7; gFl *= 1.-smoothstep(.0016, .004, gFa); return c*(1.-.10*gCr)*(1.-.80*gFl); }
+ gCr *= 1.-smoothstep(.004, .010, gFa)*.7; gFl *= 1.-smoothstep(.0016, .004, gFa); return c*(1.-.80*gFl); }
 `;
 export interface CelU extends Partial<FaceU> { uShade: { value: number }; uFlash: { value: number } }
 export function celMat(face: FaceU | null, o: { glow?: number; hair?: V3 } = {}) {
