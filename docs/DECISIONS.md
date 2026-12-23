@@ -75,3 +75,6 @@
 - **Dao wears a road builder's apron, Tavik a rope.** Dao's bracers and wrapped shins, and Tavik's fur collar, each belonged to a well-known silhouette. A leather apron with work gloves and a coil of ice rope say what the two of them do instead.
 - **The burst no longer sits behind the person.** It had been moved back so the face stayed readable, and then looked like a painted card. One lobe in front of the hip puts them inside it, and the face is still clear.
 - **Ink over soft backdrops is faint.** In conversations the pen went back over the painted distance at nearly full strength and left loose black dashes in the grass.
+- **Fire got its yellow back.** Pale fire kept faces readable but looked like cream with an orange outline. Measured against painted fire, three times too much of it was near white. Now the hearts are pale, the bodies yellow, and the orange lies in the air around them, so the person in it still stands clear.
+- **Liang wears ochre and keeps one arm free.** A pale face over a crimson panel with both hands up the sleeves belonged to somebody else. One forearm across the waist says assessor just as well.
+- **The hero's eyes are amber.** Bright green under a brown crop, shouting, put another hero in mind.
