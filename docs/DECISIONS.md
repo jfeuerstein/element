@@ -6,7 +6,7 @@
 - **Heads drawn as contours.** Blended blobs gave pinched cheeks and flat profiles, so each head is now 22 drawn rows (width, face line, back line) with a nose, brow, lips and jaw laid on top, in five builds that differ in jaw, forehead, chin and nose. Hair is a shell combed to one point with tapered locks. Drawn eyes slide a little with the view so they hold up in profile and from above.
 - **Style reference, not copies.** The show and the fighting game set the drawing rules only: big simple shapes, few lines, hard two-tone shadow, noses and mouths reduced to a mark or two. No face, hair, outfit or colours of theirs are used, and no images of theirs were traced or fed in.
 - **Shadow is painted where light gives noise.** Hair and hats throw a drawn shadow on the forehead, the shade edge is one pixel wide at any distance, and the lines round the nose are dropped when seen from above.
-- **People stand differently.** Nine ways of standing, picked per person and solved on each body so a hand on a hip really lands on it, with the weight on one leg.
+- **People stand differently.** Twenty-five ways of standing and seven ways to plant the feet, picked per person and solved on each body so a hand on a hip really lands on it, with the weight on one leg.
 - **Crew colours are their own.** Nobody is colour-coded by their gift; clothes and eyes are picked per person.
 - **No combat system.** One optional bout with an old soldier, skippable in settings. The game is about looking.
 - **The Windharp is a terrace.** Its path was a trench that hid the view, so the peak was rebuilt with the path on the outside.
@@ -35,3 +35,11 @@
 - **The back of an armoured skirt is one piece.** Two sheets meeting there were seen edge-on and shredded each other.
 - **One wider lock instead of three thin ones at the temple.** Thin side locks read as sideburns made of wire.
 - **The flame lost its outline.** A dark orange rim made fire look like cut paper. The reference for this kind of drawing has none.
+- **The bout ring became a surveying school.** A statue in a lit niche and patches of pale floor sat too close to a stage in an existing game. The wall now carries a relief map someone stopped carving, and the floor has our own delta laid into it.
+- **The bout camera came closer.** Two people at a third of the frame high looked lost in it. They now stand near half, at the cost of some sky.
+- **Dust is cut in flat tones.** Soft, airbrushed clouds belonged to a different picture than hard-edged people. Fire is the one soft thing.
+- **Half the folds in a skirt are filled in.** As thin lines alone they left the side and back of a robe one flat shape.
+- **Warm, wry and sly were one smile.** Told apart only by the mouth they could not be told apart at all. Now the lids and brows differ as much as the mouth: open and level, one brow down, both lids low.
+- **Split coat tails are cut square.** Two long points seen edge-on read as a torn hem.
+- **You see through wind.** Only its leading edge is solid; as a white ribbon it looked like cloth.
+- **A jump is four poses, not three.** The way up and the top were nearly the same drawing.
