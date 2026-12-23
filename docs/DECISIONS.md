@@ -68,3 +68,7 @@
 - **Brakka lost the fur boots.** Baggy trousers over brown boots with a cream fur roll were somebody else's lower half. She wears canvas gaiters bound with cord.
 - **Bursts are solid.** Seeing into the water was pretty over dark planks and wrong over the sky, where the fence stood in the middle of the splash.
 - **Feet are solved to the floor.** Poses alone left a sole tilted or a hand's breadth in the air. The legs are now corrected after the pose, so a stance can be drawn for its line and still stand.
+- **Unmapped land is nearly white.** As grey hatching it was the darkest thing on the screen and hid the runner. As paper with a few clean lines it says "not drawn yet", which is what the story means by it.
+- **Fire went pale.** A solid orange body hid the fist, the folds and the person struck. Fire is now a light shape with a coloured edge.
+- **Rilla wears clay and indigo.** Two shades of blue were tried first and put a well-known palette in mind.
+- **Grey hair has a warm shade.** The general shade is cool, and on pale hair it read as blue dye.
