@@ -13,9 +13,9 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
    - Thrown fire and water light people and the floor (`uGlow` in `src/render/ink.ts`, colours in `GLOWS` in `effects.ts`): a warm or cool edge on the side that faces it, fading across the form. It adds to the cloth's own colour and never replaces it; skin takes the least, blue least of all.
    - The wings behind a struck person are drawn in their own layer (`back` in `effects.ts`), pulled in front of walls and always under people.
    - Dust under a heel: tall see-through tongues that curl over at the top and fade out at the ground.
-   - Air: many thin tapering streaks and a few crescents; a pale plume where it lands.
+   - Air: one broad sweep whose head curls over, a thinner one or two beside it, a few slivers; a pale plume where it lands.
    - Ground: a heel or a landing rolls up a few round puffs (`kick()` in `effects.ts`).
-   - Stone: a light face and a dark face split hard, tapered cracks, rubble flying ahead of the blow.
+   - Stone: tapered wedges that lean towards the foe, each larger than the last, a light face and a dark face split hard, and an outline of their own (`ownLine` in `kit.ts`), rubble flying ahead of the blow. Nothing comes up under the striker's own feet.
    - A hit: a crossed flare, a thin ring, shards in the colour of the element, and the world stops for `TU.hitStop`.
 
 ## Faces and hair
@@ -31,6 +31,7 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - A shout drops the jaw. In a high collar, or behind a big beard, part of that is done by tipping the head back, so the chin never goes into the coat.
 - Each half of a moustache rides on its corner of the mouth (`mL`, `mR`), a little further than the lip goes.
 - The light on hair is one leaf shape and a short one beside it (`ink.ts`), and about a third of heads have none. One swept lock hangs at each temple. Every lock thins to a point from the side as well as from in front.
+- Every lock carries its own hard wedge of shade and its own dash of shine (`Mesh.lk`: which lock, how far along, how far across). Grey at the temples is a cut shape, never a gradient.
 - Hair has volume over the crown (`rise` in `hair.ts`) with a dip at the parting. Tied hair is six or seven big lifted masses over a thin cap, with loose ends; under a hood the masses lie flat. Black hair is lifted so it still has a light and a dark side; white hair parts in grey.
 - Speakers are staged for the camera: turned a little, off centre, with the background painted flat (`uSoft` in `post.ts`): each spot takes the calmest patch round it, so shapes keep an edge and lose their texture; pen lines come back near by and the colours are pulled together. Whatever stands between the camera and the speaker goes soft too; people never do.
 
@@ -46,6 +47,8 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - Bound edges hang straight. A rippled edge seen side on breaks into slivers.
 - A cut panel only ever slides sideways off a raised thigh (the ±0.2 in the fold number, read by `DRAPE` in `skin.ts`). From the side its outline does not change, so the leg comes out from under a whole hem. Pushing cloth off the leg in any other direction tears it.
 - Coats are split up the back, and each tail goes with its own leg and ends in a point. A back in one piece turns into a tub in a wide stance. Where two edges meet in front, leave a gap.
+- A fold is a thin line with one hard wedge of shade on one side of it (`wd()` in `skin.ts`), and no two people crease alike. A line with shade on both sides looks like a seam.
+- A coat that is run in streams: the hem trails behind the belt and a wave goes round it with the stride (`DRAPE`). Cloth, ink rows and trim must be moved by the same rule, or the ink row is stretched into a black band.
 - A cape is kept outside the hips and the belt (`DRAPE`), however the body turns inside it.
 - Trousers are cut close at the knee and full below it, gathered so they hang over the binding; under a long skirt they are narrower. Boots have a sole, a strap at the ankle and one over the instep.
 
@@ -61,6 +64,7 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 
 - A thrown element starts where the hand or foot is when it is let go (`HAND` in `effects.ts`, measured from the poses) and is drawn along the line back to that point until it lands. Change a strike pose and that table has to be measured again.
 - Fire is orange-red at the rim, gold inside, pale only at the heart; water comes to a point with claws of foam ahead of it; what trails behind a blow that has landed is thinner, so the person struck can be read.
+- What is held in the hand is part of the figure: `MATS.held` and an outline of its own, so firelight does not turn a staff into a yellow bar.
 - Wind is two or three solid blades and bands: pale where it leads, one cool tone behind, a clean point at each end. No thin sine lines, no see-through layers.
 - However hard a brow comes down, a sliver of skin stays between it and the lid.
 - The garrison wears a padded coat with upright channels, one steel plate on the left shoulder and a padded roll on the right.
