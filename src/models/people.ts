@@ -56,7 +56,7 @@ function hairMesh(l: Required<Look>): Mesh | null {
   const st = l.hairStyle, F = faceOf(l); if (st === 'bald' && l.beard === 'none') return null;
   return once(`hair${st}${l.bangs}${l.fem > 0.5}${l.age}${l.beard}${l.beard === 'moustache' ? l.seed % 2 : ''}${l.stout.toFixed(2)}f${l.face}${ownKey(l)}${l.hat === 'none' ? 0 : l.hat === 'band' ? 1 : l.hat === 'hood' ? 3 : 2}`, () => {
     const M: Mesh = st === 'bald' ? { p: [], n: [], c: [], w: [], j: [], i: [] } : shallow(sculptHair(F, { style: st, bangs: l.bangs, fem: l.fem, elder: l.age === 'elder', hat: hatKind(l), v: l.face % 5 }, J.head, J.tail));
-    if (l.beard === 'none') return M; sculptStache(F, l.beard, l.seed % 2 === 0, J.head, M); if (l.beard === 'moustache') return M; const o = sculptBeard(F, l.beard, J.head), n = M.p.length / 3; for (const k of ['p', 'n', 'c', 'w', 'j'] as const) M[k].push(...o[k]); for (const q of o.i) M.i.push(q + n); return M;
+    if (l.beard === 'none') return M; sculptStache(F, l.beard, l.seed % 2 === 0, J.head, M); if (l.beard === 'moustache') return M; const o = sculptBeard(F, l.beard, J.head), n = M.p.length / 3; for (const k of ['p', 'n', 'c', 'w', 'j'] as const) M[k].push(...o[k]); for (const q of o.i) M.i.push(q + n); o.lk?.forEach((v, i) => { (M.lk ??= [])[n * 2 + i] = v; }); return M;
   });
 }
 // ───────── hands and shoes
