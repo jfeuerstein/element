@@ -39,8 +39,8 @@ kbd{font:700 calc(13px*var(--fs))/1 Ale;display:inline-block;min-width:1.75em;te
 .goal{position:absolute;transform:translate(-50%,-100%);color:#fffaf0;text-align:center;font-weight:700;font-size:calc(14px*var(--fs));text-shadow:0 1px 3px #1a1418}.goal:after{content:'';display:block;width:11px;height:11px;margin:4px auto 0;background:#ffd27a;border:2px solid var(--ink);transform:rotate(45deg)}
 .inset{right:28px;bottom:86px;width:250px;height:250px;box-shadow:0 4px 18px #1a141866;transform:rotate(1.2deg);opacity:0;transition:opacity .35s}
 /* talk */
-.talk{left:50%;bottom:5.5%;transform:translateX(-50%);width:min(880px,88vw);display:none}
-.talk .box{position:relative;border:30px solid transparent;border-image:var(--frame) 30 fill;padding:8px 14px 2px;min-height:calc(148px*var(--fs));filter:drop-shadow(0 6px 14px #1a141866);pointer-events:auto;cursor:pointer}
+.talk{left:50%;bottom:5.5%;transform:translateX(-50%);width:min(800px,78vw);display:none}
+.talk .box{position:relative;border:30px solid transparent;border-image:var(--frame) 30 fill;padding:2px 12px 0;min-height:calc(124px*var(--fs));filter:drop-shadow(0 6px 14px #1a141866);pointer-events:auto;cursor:pointer}
 .talk h3{font-size:calc(23px*var(--fs));line-height:1.15;color:#f3d489;width:fit-content;margin:calc(-54px*var(--fs)) 0 .5em -14px;padding:.38em 1.5em .42em 1.2em;background:#241f29;clip-path:polygon(0 0,100% 0,calc(100% - .7em) 50%,100% 100%,0 100%);box-shadow:inset 0 2px 0 #d9b062,inset 0 -2px 0 #d9b062}.talk h3:empty{display:none}.talk h3 small{font:500 calc(15px*var(--fs)) Ale;color:#d8cbb4;margin-left:.7em}
 .talk p{margin:.35em 0 0;font-size:calc(21px*var(--fs));line-height:1.42;min-height:2.8em;text-wrap:pretty}.talk.nar p{font-family:Klee;font-size:calc(20px*var(--fs));color:#4a3f48}
 .talk .more{position:absolute;right:26px;bottom:14px;color:var(--soft);font-size:calc(14px*var(--fs))}
