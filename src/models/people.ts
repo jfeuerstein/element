@@ -269,6 +269,7 @@ function armsOf(r: Rig, k: number, side: number): number[] {
   else if (k === 21) { put(side, [side * (D.sh + 0.06), 0.125, f + 0.16], [side * 0.55, -1, -0.35], 0.3); v[side > 0 ? 10 : 11] = side * 1.3; put(-side, [side * 0.02, 0.055, b + 0.05], [-side, -0.4, -0.1], 0.1); } // an open palm put out, the other hand on the belly: have a look, no charge for looking
   else if (k === 22) put(-side, [side * (D.sh - 0.075), 0.03, D.back - 0.05], [-side, 0, -0.5], -0.2); // one arm hangs, the other holds it from behind the back
   else if (k === 23) put(-side, [-side * (D.hip * 0.98), -0.018, b * 0.62 + 0.05], [-side, -0.12, -0.5], 0.4); // one thumb in the belt, the other arm loose
+  else if (k === 25) put(side, [side * 0.015, 0.052, b + 0.105], [side, -0.42, -0.2], 0.12); // one forearm carried across the waist with the wide sleeve hanging from it, the other arm down
   r.arms = { k: key, v }; return v;
 }
 function stand(o: typeof T, r: Rig, tt: number, br: number, way?: number) {
