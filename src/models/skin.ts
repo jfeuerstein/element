@@ -5,7 +5,7 @@ import type { Mesh, V3 } from './sdf';
 
 export type W = [number, number][];
 /** Bones by number. */
-export const J = { hips: 0, chest: 1, head: 2, aL: 3, fL: 4, hL: 5, aR: 6, fR: 7, hR: 8, lL: 9, sL: 10, tL: 11, lR: 12, sR: 13, tR: 14, skirt: 15, tail: 16, gL: 17, gR: 18, jaw: 19, /* second finger joint, thumb */ kL: 20, kR: 21, uL: 22, uR: 23 };
+export const J = { hips: 0, chest: 1, head: 2, aL: 3, fL: 4, hL: 5, aR: 6, fR: 7, hR: 8, lL: 9, sL: 10, tL: 11, lR: 12, sR: 13, tR: 14, skirt: 15, tail: 16, gL: 17, gR: 18, jaw: 19, /* second finger joint, thumb */ kL: 20, kR: 21, uL: 22, uR: 23, /* the loose end of a scarf, in two lengths */ wA: 24, wB: 25 };
 const DOWN = new THREE.Vector3(0, -1, 0);
 export interface Ring { /** bends the angle, to open a slit; k counts columns */ aw?: (a: number, k?: number) => number; /** lifts or drops each column, for a cut hem */ dy?: (k: number, a?: number) => number; /** the colour of each column */ ck?: (k: number) => number | null; o: V3; u: V3; v: V3; c: number; w: W | ((a: number, p: V3) => W); f?: (a: number) => number; n?: number; col?: (a: number) => number | null }
 const C = new THREE.Color(), cc = new Map<number, V3>(); const rgb = (h: number): V3 => { let v = cc.get(h); if (!v) { C.setHex(h); cc.set(h, v = [C.r, C.g, C.b]); } return v; };
