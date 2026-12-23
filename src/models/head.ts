@@ -2,7 +2,9 @@ import { clamp, lerp } from '../core/math';
 import { Mesh, Sdf, V3 } from './sdf';
 
 /** Who the head belongs to. `face`: 0 oval, 1 round, 2 long and square, 3 pointed, 4 broad. */
-export interface HeadP { fem: number; age: string; stout: number; face: number }
+export interface HeadP { fem: number; age: string; stout: number; face: number; own?: Own }
+/** What one person has that the build does not give them. Everything adds to the build: see BUILD for the first names. np how scooped the nose is, hump a bridge that stands out, ex eyes further apart, mw a wider mouth, my a higher one, by higher brows, ba brows more arched, bt inner ends lower, nk a thicker neck, er bigger ears, lip fuller lips, mid the first lines of middle age. */
+export type Own = Partial<Record<'fw' | 'ck' | 'jw' | 'jy' | 'ch' | 'len' | 'nl' | 'nw' | 'wd' | 'hol' | 'ew' | 'eh' | 'et' | 'fs' | 'cd' | 'nt' | 'np' | 'hump' | 'ex' | 'mw' | 'my' | 'by' | 'ba' | 'bt' | 'nk' | 'er' | 'lip' | 'mid', number>>;
 /** Five builds. wd whole width, fw temples, ck cheekbones, jw jaw corners, jy jaw corner height, ch chin width, len lower face length, nl nose reach, nw nose width, hol cheek hollow, ew eh et = eye width, height, tilt, fs forehead slope, cd chin depth, nt nose tip height. */
 const BUILD = [
   { fw: 0, ck: 0, jw: 0, jy: 0, ch: 0, len: 1, nl: 0, nw: 0, wd: 0.905, hol: 0, ew: 1, eh: 1, et: 0, fs: 0, cd: 0, nt: 0 },
@@ -14,9 +16,9 @@ const BUILD = [
 export type FaceP = ReturnType<typeof faceOf>;
 /** Everything the sculpt and the painter must agree on. */
 export function faceOf(h: HeadP) {
-  const kid = h.age === 'child' ? 1 : h.age === 'teen' ? 0.4 : 0, old = h.age === 'elder' ? 1 : 0, f = h.fem, st = (h.stout - 1) * 0.5, b0 = BUILD[h.face % 5], q = { ...b0, ew: Math.max(b0.ew, lerp(b0.ew, 1.06, f)), eh: Math.max(b0.eh, lerp(b0.eh, 1.0, f)), jw: b0.jw * (1 - 0.35 * f) }, g = 1 - 0.3 * f - 0.4 * kid;
+  const kid = h.age === 'child' ? 1 : h.age === 'teen' ? 0.4 : 0, old = h.age === 'elder' ? 1 : 0, f = h.fem, st = (h.stout - 1) * 0.5, b0 = BUILD[h.face % 5], q = { ...b0, ew: Math.max(b0.ew, lerp(b0.ew, 1.06, f)), eh: Math.max(b0.eh, lerp(b0.eh, 1.0, f)), jw: b0.jw * (1 - 0.35 * f), np: 0, hump: 0, ex: 0, mw: 0, my: 0, by: 0, ba: 0, bt: 0, nk: 0, er: 0, lip: 0, mid: 0 }, g = 1 - 0.3 * f - 0.4 * kid; for (const [k, v] of Object.entries(h.own ?? {})) q[k as keyof typeof q] += v as number;
   const ey = 0.0925 - kid * 0.001, len = lerp(q.len, 1, kid * 0.5) * (1 - kid * 0.095 - f * 0.025), low = (y: number) => ey - (0.0925 - y) * len;
-  return { kid, old, f, st, q, g, ey, len, low, ex: 0.0318 + kid * 0.0012 + q.fw * 0.2, my: low(0.0388), ny: low(0.0540), cy: low(0.004) };
+  return { kid, old, f, st, q, g, ey, len, low, ex: (0.0318 + kid * 0.0012 + q.fw * 0.2) * (q.wd / 0.905) ** 0.7 + q.ex, my: low(0.0388 + q.my), ny: low(0.0540), cy: low(0.004) };
 }
 /** Rows from chin to crown: height, half width, face line, back line, depth of the widest point, squareness in front, squareness behind. */
 const ROWS: number[][] = [
@@ -61,7 +63,7 @@ export function skinPt(F: FaceP, y: number, a: number, off = 0): V3 { const q = 
 function relief(F: FaceP, x: number, y: number) {
   const { kid, old, f, q } = F, ax = Math.abs(x); let d = 0;
   // nose: a wedge that leaves the brow, reaches its tip, and turns back under quickly
-  const top = F.ey + 0.008, tip = F.ny + 0.0052 + q.nt + kid * 0.001 + f * 0.0006 - old * 0.001, base = F.ny - 0.0044, H = 0.0178 + q.nl * 0.8 - f * 0.0018 - kid * 0.0050 + old * 0.0012; if (y < top && y > base - 0.004) { const u = clamp((top - y) / (top - tip)), side = (v: number) => (v > tip ? lerp(0.0008, H, clamp((top - v) / (top - tip)) ** (1.25 + f * 0.2 + kid * 0.45)) : H * Math.sqrt(clamp((v - base) / (tip - base)))), h = (side(y - 0.004) + 2 * side(y - 0.002) + 2 * side(y) + 2 * side(y + 0.002) + side(y + 0.004)) / 8; /* a soft tip, not a spike */ const wd = lerp(0.0062, 0.0088 + q.nw - f * 0.0009 - kid * 0.0004, u); d += h * Math.exp(-((ax / wd) ** 2.5) * 0.95); }
+  const top = F.ey + 0.008, tip = F.ny + 0.0052 + q.nt + kid * 0.001 + f * 0.0006 - old * 0.001, base = F.ny - 0.0044, H = 0.0178 + q.nl * 0.8 - f * 0.0018 - kid * 0.0050 + old * 0.0012; if (y < top && y > base - 0.004) { const u = clamp((top - y) / (top - tip)), side = (v: number) => (v > tip ? lerp(0.0008, H, clamp((top - v) / (top - tip)) ** (1.25 + f * 0.2 + kid * 0.45 + q.np)) + q.hump * 0.0052 * G((top - v) / (top - tip), 0.42, 0.26) : H * Math.sqrt(clamp((v - base) / (tip - base)))), h = (side(y - 0.004) + 2 * side(y - 0.002) + 2 * side(y) + 2 * side(y + 0.002) + side(y + 0.004)) / 8; /* a soft tip, not a spike */ const wd = lerp(0.0062, 0.0088 + q.nw - f * 0.0009 - kid * 0.0004, u); d += h * Math.exp(-((ax / wd) ** 2.5) * 0.95); }
   d += (0.0042 + q.nw * 0.5) * G(ax, 0.0082 + q.nw, 0.0036) * G(y, F.ny + 0.0022, 0.0042) * (1 - kid * 0.45); // wings
   d -= (0.0062 - kid * 0.0022) * G(ax, F.ex - 0.002, 0.017) * G(y, F.ey - 0.0005, 0.0115); // sockets
   // the outline of a turned face: in at the eye, out at the cheekbone, in beside the mouth
@@ -91,12 +93,12 @@ export function sculptHead(h: HeadP, jh: number, jc: number, brow?: (x: number, 
   const b0 = M.p.length / 3; V.forEach(row => row.forEach((p, k) => { const a = (k / N) * Math.PI * 2, w = clamp((p[1] + 0.05) / 0.065), edge = F.cy - 0.0065 - Math.cos(a) * 0.0065 + Math.sin(a) * 0.004; M.p.push(...p); M.n.push(Math.sin(a), 0, Math.cos(a)); M.c.push(0xffffff); M.j.push(jh, jc, 0, 0); M.w.push(w, 1 - w, 0, 0); M.s!.push(clamp(0.5 + (p[1] - edge) / 0.024)); })); for (let i = 0; i < L; i++) for (let k = 0; k < N; k++) { const a = b0 + i * (N + 1) + k, b = a + 1, c = a + N + 1, d = c + 1; M.i.push(a, b, d, a, d, c); }
   return M;
 }
-const neckW = (F: FaceP) => 0.0412 - F.f * 0.0078 - F.kid * 0.0098 + F.st * 0.022;
+const neckW = (F: FaceP) => F.q.nk + 0.0412 - F.f * 0.0078 - F.kid * 0.0098 + F.st * 0.022;
 /** A drawn head is not as deep as a round one: everything behind the ears, hair and all, is drawn in a little. */
 export function shallow(M: Mesh): Mesh { for (let i = 0; i < M.p.length; i += 3) { const z = M.p[i + 2], k = clamp((M.p[i + 1] - 0.035) / 0.05); if (z < -0.03) M.p[i + 2] = -0.03 + (z + 0.03) * (1 - 0.15 * k * k * (3 - 2 * k)); } return M; }
 /** Two drawn ears: a tilted shell, wide at the top and narrow at the lobe, with the fold and the hollow painted in. */
 function ears(F: FaceP, jh: number): Mesh {
-  const M: Mesh = { p: [], n: [], c: [], w: [], j: [], i: [], s: [] }, eh = (F.ey - F.ny) * 0.58 + 0.0066, em = (F.ey + F.ny) / 2 + 0.0085, zc = -0.0335, eq = skinAt(F, em), ew = eq.w * Math.sqrt(Math.max(0, 1 - ((eq.zc - zc) / (eq.zc - eq.zb)) ** 2)) + 0.0004, U = 48, RR = 20, tl = 0.2, ct = Math.cos(tl), sn = Math.sin(tl);
+  const M: Mesh = { p: [], n: [], c: [], w: [], j: [], i: [], s: [] }, eh = ((F.ey - F.ny) * 0.58 + 0.0066) * (1 + F.q.er), em = (F.ey + F.ny) / 2 + 0.0085, zc = -0.0335, eq = skinAt(F, em), ew = eq.w * Math.sqrt(Math.max(0, 1 - ((eq.zc - zc) / (eq.zc - eq.zb)) ** 2)) + 0.0004, U = 48, RR = 20, tl = 0.2, ct = Math.cos(tl), sn = Math.sin(tl);
   for (const s of [-1, 1]) { const b0 = M.p.length / 3; for (let i = 0; i <= RR + 2; i++) for (let k = 0; k <= U; k++) { const th = (k / U) * Math.PI * 2, up = Math.cos(th), bk = Math.sin(th), r = i > RR ? 1 : i / RR, back = i > RR, turn = i === RR + 1 /* just behind the rim, where the skin colour starts again */, hv = clamp((up + 1) / 1.55), sz = lerp(0.0118, 0.0192, hv * hv * (3 - 2 * hv)) * (bk < 0 ? 0.8 : 1), q = turn ? 0.985 : back ? 0.62 : r, y = up * eh * q, z = bk * sz * q;
       const x = back && !turn ? ew - 0.006 : (turn ? -0.0007 : 0) + ew + 0.0022 + Math.max(-0.0012, (z / 0.017) * 0.0142) + 0.0016 * Math.exp(-(((r - 0.88) / 0.11) ** 2)) - 0.0022 * Math.exp(-((r / 0.5) ** 2)); M.p.push(s * x, em + y * ct + z * sn * 0.4, zc - z * ct - y * sn);
       const nr = back ? 1 : 0.42 * r, l = Math.hypot(1, nr) || 1, ox = back ? 0.35 : 1; M.n.push((s * ox) / l, (up * nr) / l, (-bk * nr) / l); M.j.push(jh, 0, 0, 0); M.w.push(1, 0, 0, 0);
