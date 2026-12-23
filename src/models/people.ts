@@ -204,6 +204,12 @@ const LEAP: Key = { hx: 0.1, cx: -0.12, cy: 0.35, la: -1.75, ka: 1.95, ta: 0.4, 
 const REEL: Key = { hy: 0.02, hx: 0.1, yw: -0.3, cx: 1.02, cy: 0.14, cz: -0.08, hd: 0.5, la: -1.42, ka: 0.5, ta: 0.55, ya: 0.1, lb: -1.02, kb: 0.62, tb: 0.7, yb: -0.1, lz: 0.1, rz: -0.12, ax: -2.35, az: 0.24, fa: -0.24, wa: 0.7, bx: -2.0, bz: -0.4, fb: -0.4, wb: 0.8, gl: 0.1, gr: 0.2, sk: 0.7 };
 /** The same, taken high: the chest thrown open, the head whipped back, one leg swept from under them. */
 const REEL_B: Key = { hy: -0.02, hx: -0.55, yw: -0.35, cx: -0.2, cy: 0.3, cz: 0.1, hd: 0.42, hr: -0.35, la: -1.35, ka: 0.95, ta: 0.6, ya: 0.1, lb: -0.25, kb: 1.25, tb: 0.8, yb: -0.15, lz: 0.16, rz: -0.16, ax: -1.75, az: 0.75, fa: -0.55, wa: 0.5, bx: -1.15, bz: -0.95, fb: -0.75, wb: 0.2, gl: 0, gr: 1, sk: 0.8 };
+/** Swept off their feet: flat on the air, heels higher than the head is going to be. */
+const REEL_W: Key = { hy: -0.3, hx: -1.18, yw: -0.4, cx: 0.34, cy: 0.35, cz: 0.12, hd: 0.5, hr: -0.3, la: -0.95, ka: 0.35, ta: 0.7, ya: 0.1, lb: -0.35, kb: 0.95, tb: 0.8, yb: -0.12, lz: 0.2, rz: -0.12, ax: -2.5, az: 0.5, fa: -0.35, wa: 0.5, bx: -1.5, bz: -1.05, fb: -0.5, wb: 0.2, gl: 0, gr: 1, sk: 0.9 };
+/** Spun by the wind: twisted at the waist, both arms flung wide, one heel kicked up behind. */
+const REEL_A: Key = { hy: 0.0, hx: 0.16, hz: 0.2, yw: -1.0, cx: 0.06, cy: -0.85, cz: 0.22, hd: 0.1, hr: 0.5, la: -0.55, ka: 0.5, ta: 0.75, ya: 0.2, lb: 0.75, kb: 1.45, tb: 0.85, yb: -0.2, lz: 0.22, rz: -0.24, ax: -0.75, az: 1.35, fa: -0.55, wa: 0.6, bx: 0.35, bz: -1.45, fb: -0.35, wb: 0.2, gl: 0, gr: 1, sk: 1.1 };
+/** Folded round a stone: everything but the middle left behind. */
+const REEL_E: Key = { ...REEL, gr: 1, bx: -1.7, bz: -0.62 };
 const TWIN: Record<string, string> = { pa: 'pb', ax: 'bx', ay: 'by', az: 'bz', fa: 'fb', wa: 'wb', la: 'lb', ka: 'kb', ta: 'tb', ya: 'yb', lz: 'rz', gl: 'gr', dl: 'dr' }, ODD = /^(pa|pb|ay|az|by|bz|ya|yb|lz|rz|hz|yw|cy|cz|hr|ht|px)$/, over = new Map<Key, Key>();
 /** The same drawing seen in a mirror. */
 const turned = (k: Key): Key => { let q = over.get(k); if (!q) { const v: any = {}; for (const n in k) { const to = TWIN[n] ?? Object.keys(TWIN).find(a => TWIN[a] === n) ?? n; v[to] = (k as any)[n] * (ODD.test(n) ? -1 : 1); } over.set(k, (q = v as Key)); } return q; };
@@ -295,7 +301,7 @@ export function animate(r: Rig, p: Pose, t: number, dt: number) {
       const q = S(tt * 1.3), q2 = S(tt * 1.3 + 1.3), w = soft ? 0.13 : 0.035; o.ax += q * w; o.az += q2 * w; o.wa += q2 * w * 1.4; o.bx += q2 * w; o.bz -= q * w; o.wb += q * w * 1.4;
       if (st > 0) { const u = Math.max(0, S(c * 1.4)) * st, v = Math.max(0, -S(c * 1.4)) * st; o.la -= u * 0.3; o.ka += u * 0.5; o.lb -= v * 0.24; o.kb += v * 0.5; o.hy += (u + v) * 0.012; } break; } // shuffling round, one foot and then the other, and never crossed
     case 'coil': { blend(o, faced(COIL, COIL, p.cam), 1); o.hx += S(tt * 34) * 0.008; break; }
-    case 'reel': { { const K = r.cane ? REEL_B : REEL; blend(o, faced(K, K, p.cam), 1); } break; }
+    case 'reel': { { const K = p.disc === 'earth' ? REEL_E : p.disc === 'water' ? REEL_W : p.disc === 'air' ? REEL_A : r.cane || p.disc === 'fire' ? REEL_B : REEL; blend(o, faced(K, K, p.cam), 1); } break; }
     case 'sitlean': /* elbows on the knees, not missing a thing */ o.hy = -0.93 * 0.52; o.la = -1.5; o.lb = -1.5; o.ka = 1.45; o.kb = 1.55; o.lz = 0.34; o.rz = -0.34; o.hx = 0.12; o.cx = 0.62 + br; o.hd = -0.55; o.ax = -0.62; o.az = 0.1; o.fa = -1.25; o.bx = -0.55; o.bz = -0.1; o.fb = -1.4; o.gl = 0.7; o.gr = 0.7; o.sk = 1.1; break;
     case 'sitfold': /* arms folded, one boot on the other knee */ { o.hy = -0.93 * 0.52; o.la = -1.5; o.ka = 1.5; o.lz = 0.1; o.lb = -1.62; o.kb = 1.45; o.rz = -0.5; o.yb = -0.95; o.hx = -0.08; o.cx = -0.06 + br; o.hr = 0.16; o.ht = 0.1; o.sk = 1.1; const v = armsOf(r, 2, 1); o.ax = v[0]; o.ay = v[1]; o.az = v[2]; o.fa = v[3]; o.wa = v[4]; o.bx = v[5]; o.by = v[6]; o.bz = v[7]; o.fb = v[8]; o.wb = v[9]; break; }
     case 'cheer': { const u = Math.max(0, S(tt * 5.2)); o.hy = -0.03 + u * 0.05; o.la = -0.2; o.ka = 0.3 - u * 0.2; o.lb = 0.05; o.kb = 0.22 - u * 0.15; o.lz = 0.16; o.rz = -0.18; o.cx = -0.12; o.cy = 0.3; o.hd = -0.12; o.ax = -2.75 - u * 0.2; o.az = 0.3; o.fa = -0.35 - u * 0.3; o.bx = -0.7; o.bz = -0.35; o.fb = -1.9; o.gl = 1; o.gr = 1; o.sk = 0.3; break; }
