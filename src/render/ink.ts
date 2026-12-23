@@ -111,9 +111,9 @@ const EDGE = `{ vec3 ev = normalize( vViewPosition ); float nv = max( dot( norma
   if( vFace.z > .2 && vFace.z < .3 ) rim *= .25*smoothstep( .1, .5, up ); // leather takes a glint on the toe, never along the sole
   float day = max( uSunCol.r, uSunCol.g )*mix( 1., .42, uNight )*mix( .35, 1., uShade ); float rl = dot( diffuseColor.rgb, vec3( .3, .55, .15 ) ); vec3 rc = mix( diffuseColor.rgb*( hr ? 1.5 : 1.75 )+.012, vec3( .82, .90, .95 ), hr ? .06 : .06+.16*smoothstep( .01, .12, rl ) )*( .55+.45*day ); // the darker the cloth, the more of its own colour in the light
   if( hr ){ // hair is a flat colour with one lighter band laid across it, cut hard like paper: its edges run to points where the clumps part, and it stops on the far side from the light
-    float cl = vFace.x*7.5+.45*sin( normal.y*6. ), ci = floor( cl ), rr = fract( sin( ci*12.9898+4.1 )*43758.5 ), tri = 1.-abs( fract( cl )-.5 )*2., ls = sl.x < 0. ? -1. : 1.;
-    float hi = normal.y-.10*normal.x*ls, bot = .50+.16*rr-.22*tri*( .4+.6*rr ), top = .73-.10*tri*( 1.-rr ), ew = max( fwidth( hi )*.8, .006 );
-    float sh = smoothstep( bot-ew, bot+ew, hi )*( 1.-smoothstep( top-ew, top+ew, hi ) )*smoothstep( -.42, -.38, normal.x*ls-.18*rr )*smoothstep( .28, .34, nv )*smoothstep( .2, .8, gLit )*step( .16, rr );
+    float cl = vFace.x*10.5+.45*sin( normal.y*6. ), ci = floor( cl ), rr = fract( sin( ci*12.9898+4.1 )*43758.5 ), r2 = fract( rr*37.7 ), ls = sl.x < 0. ? -1. : 1., hi = normal.y-.10*normal.x*ls;
+    /* a few long strokes that follow the comb, each coming to a point at both ends, thick beside thin, and bare hair between */ float s0 = ( hi-.44-.16*rr )/( .24+.12*r2 ), wd = ( .20+.60*r2*r2 )*sin( 3.1416*clamp( s0, 0., 1. ) ), dd = abs( fract( cl )-.5-.12*sin( ci*5. ) )*2., ew = max( fwidth( cl )*1.6, .05 );
+    float sh = smoothstep( wd+ew*.5, wd-ew*.5, dd )*step( .02, wd )*smoothstep( -.42, -.38, normal.x*ls-.18*rr )*smoothstep( .28, .34, nv )*smoothstep( .2, .8, gLit )*step( .38, fract( rr*11.3 ) );
     vec3 lit = outgoingLight*1.34+vec3( .020, .022, .027 )*day*( 1.-smoothstep( .10, .35, diffuseColor.g ) ); outgoingLight = mix( outgoingLight, lit, sh*smoothstep( 40., 120., pm ) ); rim *= .35; }
   outgoingLight = mix( outgoingLight, rc, rim*mix( .16, .9, max( uNight, 1.-smoothstep( .1, .35, uSunDir.y ) ) )*smoothstep( .8, 2.2, rw*1.6 )*smoothstep( 26., 72., pm ) ); } // a figure a thumb high is two flat tones and no more
 `;
