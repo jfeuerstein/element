@@ -35,7 +35,7 @@ export class Post {
         y2 = mix(y2, .63, (1.-sky)*(1.-nt)*.36*(1.-exp(-max(dist-10.,0.)*.024))); // the air between: what is behind is paler and flatter than what is near
         y2 = mix(y2, .80, sky*(1.-nt)*.62);
         vec3 o = y2 + h*mix(mix(.68/(1.+s*2.2), .92/(1.+s*1.5), leaf), .66, sky) + uTone*(.20+.62*y2*(1.-y2)*2.)*(1.-nt*.7)*mix(1., .35, sky)*mix(1., .55, leaf);
-        { /* out in the world there is no fight to frame: full darks, clean colour, and only the far land goes pale and blue */ float y3 = mix(y, y*y*(3.-2.*y), .30)*.985+.012; vec3 w = y3+h*mix(1.06/(1.+s*.35), 1.02, sky)+uTone*.22*(1.-nt*.7)*(1.-sky)*(1.-leaf*.6)*4.*y3*(1.-y3); o = mix(w, o, uFore); }
+        { /* out in the world there is no fight to frame: full darks, clean colour, and only the far land goes pale and blue */ float y3 = mix(mix(y, y*y*(3.-2.*y), .12)*.90+.070, y*.985+.012, max(sky, nt*.8)); vec3 w = y3+h*mix(.96/(1.+s*.95), 1.02, sky)+uTone*.20*(1.-nt*.7)*(1.-sky)*(1.-leaf*.6)*4.*y3*(1.-y3); /* gouache, not dye: greens and earths carry some blue in them and the shadows stay open */ float lack = max(0., min(w.r,w.g)-w.b)*(1.-sky), red = max(0., w.r-w.g)*(1.-sky); w += vec3(-.05,-.045,.40)*lack+vec3(-.10,.09,.09)*red; o = mix(w, o, uFore); }
         return mix(o, max(o, c), glow); } // light thrown by fire or a lamp keeps its colour
       void main(){
         vec2 uv = vUv; if(uUnder>.5) uv += vec2(sin(uv.y*30.+uTime*2.),cos(uv.x*26.+uTime*1.7))*.0025;
