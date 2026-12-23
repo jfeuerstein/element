@@ -63,8 +63,9 @@ vec3 drawMouth(vec3 c, vec2 p){
 }
 /** underside of the nose: one wedge of shade, crisp below, melting into the skin above, with two small nostrils in it */
 vec3 drawNose(vec3 c, vec2 p){
-  float ny = uMu.z, nx = uMu.w, kd = uAg.z, W = (.0086+nx)*(1.-.24*kd); vec2 q = vec2(abs(p.x), p.y); float u = q.x/W, lo = ny-.0034*(1.-.3*kd)+.0050*pow(clamp(u, 0., 1.), 1.35), top = ny+.0072-.0036*u*u; float w = smoothstep(-gA, gA, q.y-lo)*smoothstep(top, ny+.0018, q.y)*smoothstep(gA, -gA, q.x-W); c = mix(c, uSof, w*mix(.88, .46, kd));
-  c = mix(c, uLin, pen(q, vec2(.0024, ny-.0004), vec2(.0058+nx*.7, ny+.0014), .0012*(1.-.2*kd), -.0007)); c = mix(c, uSof, .8*pen(q, vec2(W-.0002, ny+.0014), vec2(W+.0004, ny+.0046), .0007*(1.-kd), -.0010)); return c;
+  float ny = uMu.z, nx = uMu.w, kd = uAg.z, mn = (1.-uLf)*(1.-kd), W = (.0086+nx)*(1.-.24*kd); vec2 q = vec2(abs(p.x), p.y); float u = q.x/W, lo = ny-.0034*(1.-.3*kd)+.0050*pow(clamp(u, 0., 1.), 1.35), top = ny+.0052-.0040*u*u-.0010*mn; float w = smoothstep(-gA, gA, q.y-lo)*smoothstep(top+gA, top-gA-.0005, q.y)*smoothstep(gA, -gA, q.x-W); c = mix(c, uSof, w*mix(.92, .46, kd));
+  c = mix(c, uLin, pen(q, vec2(.0024, ny-.0004), vec2(.0058+nx*.7, ny+.0014), .0012*(1.-.2*kd), -.0007)); c = mix(c, uSof, .9*pen(q, vec2(W-.0002, ny+.0014), vec2(W+.0004, ny+.0050), .0008*(1.-kd), -.0010));
+  return c;
 }
 `;
 
@@ -103,11 +104,11 @@ function rowOf(e: Exp, o: Row, open: number, flip: boolean) {
 export interface FaceU { uEy: { value: THREE.Vector4 }; uEz: { value: THREE.Vector4 }; uBr: { value: THREE.Vector4 }; uMu: { value: THREE.Vector4 }; uAg: { value: THREE.Vector4 }; uLid: { value: THREE.Vector4[] }; uBw: { value: THREE.Vector4[] }; uMo: { value: THREE.Vector4[] }; uMk: { value: THREE.Vector4 }; uGz: { value: THREE.Vector3 }; uLf: { value: number }; uIris: { value: THREE.Color }; uBrC: { value: THREE.Color }; uLin: { value: THREE.Color }; uSof: { value: THREE.Color }; uMth: { value: THREE.Color }; uLip: { value: THREE.Color } }
 /** The measures and colours of one person's face. */
 export function faceSet(l: Required<Look>): FaceU {
-  const F = faceOf({ fem: l.fem, age: l.age, stout: l.stout, face: l.face }), V = (a = 0, b = 0, c = 0, d = 0) => new THREE.Vector4(a, b, c, d), own = Math.sin(l.seed * 2.7), elder = l.age === 'elder', C = (h: number) => ({ value: new THREE.Color(h) });
-  const w = (0.0166 + l.fem * 0.0012 + F.kid * 0.0018 - F.old * 0.0010) * F.q.ew, H = (0.0118 + l.fem * 0.0014 + F.kid * 0.0042 - F.old * 0.0024) * (1 + (F.q.eh - 1) * (1 - F.kid * 0.6)) * (1 + 0.09 * Math.sin(l.seed * 5.7)), by = F.ey + H + 0.0062 - F.kid * 0.001 + own * 0.0008;
+  const F = faceOf({ fem: l.fem, age: l.age, stout: l.stout, face: l.face }), V = (a = 0, b = 0, c = 0, d = 0) => new THREE.Vector4(a, b, c, d), own = Math.sin(l.seed * 2.7), /** a grown man's eye is a narrow one with the brow pressed down on it */ man = (1 - l.fem) * (1 - F.kid), elder = l.age === 'elder', C = (h: number) => ({ value: new THREE.Color(h) });
+  const w = (0.0166 + l.fem * 0.0012 + F.kid * 0.0018 - F.old * 0.0010 - man * 0.0008) * F.q.ew, H = (0.0118 + l.fem * 0.0014 + F.kid * 0.0042 - F.old * 0.0024) * (1 + (F.q.eh - 1) * (1 - F.kid * 0.6)) * (1 + 0.09 * Math.sin(l.seed * 5.7)) * (1 - man * (0.35 - F.old * 0.12)), by = F.ey + H + 0.0062 - man * 0.0016 - F.kid * 0.001 + own * 0.0008;
   return {
-    uEy: { value: V(F.ex + 0.0022 + Math.sin(l.seed * 3.1) * 0.0012, F.ey, w, H) }, uEz: { value: V(0.0012 + l.fem * 0.0008 + F.q.et, 0.0096 + F.kid * 0.0024 + l.fem * 0.0005 - F.old * 0.001, 0.0036 + l.fem * 0.001 - F.old * 0.0008, l.fem > 0.5 ? 0.42 : -0.12) },
-    uBr: { value: V(by, 0.0026 + l.brow * 0.0026 - l.fem * 0.0011, 0.0040 + Math.sin(l.seed * 4.3) * 0.0016, elder ? 0.0008 : -0.0012 + F.kid * 0.003 + l.fem * 0.0008 + own * 0.0022) }, uMu: { value: V(F.my, (0.0160 + (1 - l.fem) * 0.0022 - F.kid * 0.0024) * (1 + 0.13 * Math.sin(l.seed * 1.3)), F.ny, F.q.nw * 0.9) }, uAg: { value: V(elder ? 1 : 0, l.freckles ? 1 : 0, F.kid, (l.seed * 0.37) % 1) },
+    uEy: { value: V(F.ex + 0.0022 + Math.sin(l.seed * 3.1) * 0.0012, F.ey, w, H) }, uEz: { value: V(0.0012 + l.fem * 0.0008 + F.q.et, 0.0096 + F.kid * 0.0024 + l.fem * 0.0005 - F.old * 0.001 - man * 0.0017, 0.0036 + l.fem * 0.001 - F.old * 0.0008, l.fem > 0.5 ? 0.42 : -0.12) },
+    uBr: { value: V(by, 0.0026 + l.brow * 0.0026 - l.fem * 0.0011 + man * 0.0004, 0.0040 + Math.sin(l.seed * 4.3) * 0.0016, elder ? 0.0008 : -0.0012 + F.kid * 0.003 + l.fem * 0.0008 + own * 0.0022) }, uMu: { value: V(F.my, (0.0160 + (1 - l.fem) * 0.0022 - F.kid * 0.0024) * (1 + 0.13 * Math.sin(l.seed * 1.3)), F.ny, F.q.nw * 0.9) }, uAg: { value: V(elder ? 1 : 0, l.freckles ? 1 : 0, F.kid, (l.seed * 0.37) % 1) },
     uLid: { value: [V(1, 1, 0.9), V(1, 1, 0.9)] }, uBw: { value: [V(0, 0, 0, 1), V(0, 0, 0, 1)] }, uMo: { value: [V(-1, 0, 1, 0), V(0, 0, 1, 0), V(0, 0, 0, 1)] }, uMk: { value: V() }, uGz: { value: new THREE.Vector3(0, 0, 1) },
     uLf: { value: elder ? 0 : clampf(l.fem * 1.25 - 0.25) }, uIris: C(l.eye), uBrC: C(elder && l.hair > 0xaaaaaa ? mix(l.hair, 0x6a6468, 0.35) : mix(l.hair, 0x120810, 0.45)), uLin: C(mix(l.skin, 0x1c080a, 0.9)), uSof: C(mix(l.skin, 0x4a1c14, 0.5)), uMth: C(mix(l.skin, 0x3a0c0e, 0.9)), uLip: C(mix(l.skin, mix(0x8a3420, 0xb03a3a, l.fem), 0.42 + l.fem * 0.24)),
   };
