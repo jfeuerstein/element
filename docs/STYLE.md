@@ -61,6 +61,8 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 
 - A thrown element starts where the hand or foot is when it is let go (`HAND` in `effects.ts`, measured from the poses) and is drawn along the line back to that point until it lands. Change a strike pose and that table has to be measured again.
 - Fire is orange-red at the rim, gold inside, pale only at the heart; water comes to a point with claws of foam ahead of it; what trails behind a blow that has landed is thinner, so the person struck can be read.
+- Wind is two or three solid blades and bands: pale where it leads, one cool tone behind, a clean point at each end. No thin sine lines, no see-through layers.
+- However hard a brow comes down, a sliver of skin stays between it and the lid.
 - The garrison wears a padded coat with upright channels, one steel plate on the left shoulder and a padded roll on the right.
 
 ## How to judge a change

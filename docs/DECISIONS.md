@@ -41,11 +41,11 @@
 - **Half the folds in a skirt are filled in.** As thin lines alone they left the side and back of a robe one flat shape.
 - **Warm, wry and sly were one smile.** Told apart only by the mouth they could not be told apart at all. Now the lids and brows differ as much as the mouth: open and level, one brow down, both lids low.
 - **Split coat tails are cut square.** Two long points seen edge-on read as a torn hem.
-- **You see through wind.** Only its leading edge is solid; as a white ribbon it looked like cloth.
+- **Wind is solid after all.** Drawn see-through with one bright edge it read as dirty glass. It is now a few broad bands and blades in two pale tones, each run out to a point.
 - **A jump is four poses, not three.** The way up and the top were nearly the same drawing.
 - **Tavik was redrawn.** Shaved sides, a white fur collar and blue clothes added up to somebody else's character. He has short brushed-up hair, a rust cape and brown trousers. The slim boots lost their curled toes for the same reason.
 - **Folds and hair light are seeded per person.** One pattern for everybody read as a stamp. Some heads have no band of light at all, only strokes along the locks.
-- **A blow lands on the chest.** The flash used to sit at the hip, and people struck by fire or stone looked seated in the air. Now the back rounds and the arms and legs trail towards whoever threw it.
+- **A blow lands on the chest.** The flash used to sit at the hip, and people struck by fire or stone looked seated in the air. Struck by fire they fold round it; struck by stone, water or wind the chest opens to the picture, the head goes back and heel to crown is one curve, because a rounded back hid the body behind the head.
 - **Three more costumes changed colour.** Jossa in red and gold with a scowl, Bo in green with black hair, Tam in yellow and red: each put a well-known character in mind. They are moss, mauve and rose now.
 - **Each discipline has its own face on guard.** Water is composed, wind is amused, fire shows one side of its teeth, stone scowls.
 - **The bout stage moved once more, away from a tiled court.** A roofed gate and tiled walls in grey-green still put an existing stage in mind. It is a signal mound now: spars, planks, boat sides and brass, in rose and slate violet.
@@ -54,3 +54,7 @@
 - **Everyone was wearing the same coat.** Thirty people with bright edging on every seam, wrapped forearms and the same boots looked like one costume in thirty colours. Edging, forearms, trousers and shoes are now chosen per person.
 - **Sool and Jossa changed again.** Sool in plum and gold with dark looped hair, and Jossa in green and gold with a scowl, still pointed at other people's characters. Sool wears ivory and coral with a rolled front, a low bun and a coral comb; Jossa wears slate and rust with short hair swept to one side.
 - **The bout stage is four flat planes.** As one mauve-grey value in many small pieces it swallowed the fighters. The pieces are still there; the grade gathers them into one dark mass, one pale one, sky and floor.
+- **Four more costumes changed.** The hero's red scarf over short black hair, Hanzei's winged shoulders and piped tabard, and Noro and Liang in blue with white trim each pointed at somebody else's design. The hero has chestnut hair and a raspberry scarf, Hanzei a plain drab jacket, Noro ochre, Liang lilac and plum.
+- **A close-up's backdrop keeps its lines.** The broad brush wiped out roofs and trunks. It is half as wide now, only what is darker than both its sides is drawn as a line, and depth is three steps of paler air. The camera picks the side with a landmark or a skyline over a bare slope, and Brakka was given a camp to stand in front of.
+- **Cliffs are blocks.** Soft streaks and stains read as mush from afar. A face is now a row of upright blocks with a lit side, a shaded side and a crack between (`BLOCKS` in `ink.ts`), and grass lies in flat tones that meet at an edge.
+- **Hair at the back falls one way.** Even petals round the head looked stamped. One wide sweep crosses the back and slivers of odd lengths hang under it; the light on hair is a sliver, a torn band or nothing, by person.
