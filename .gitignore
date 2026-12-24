@@ -4,3 +4,4 @@ shots
 *.log
 tools/blender/hero/work
 __pycache__
+tools/blender/cast/work

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { person, animate, type Rig, type Look } from '../../src/models/people';
 import { CREW, NPCS, CROWD, PLAYER } from '../../src/data/cast';
 import { U } from '../../src/render/ink';
+import { faceOf, rowsOf } from '../../src/models/head';
 import { TU } from '../../src/game/tuning';
 const looks = new Map<string, Look>([['player', { id: 'player', ...PLAYER } as Look], ...[...CREW, ...NPCS, ...CROWD].map(w => [w.id, w.look] as [string, Look])]);
 const R = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); R.outputColorSpace = THREE.LinearSRGBColorSpace; document.body.append(R.domElement);
@@ -16,6 +17,11 @@ export interface Shot { id: string; an: number; el?: number; /** half height of 
   ids: [...looks.keys()], look: (id: string) => looks.get(id),
   forget: () => { for (const r of rigs.values()) sc.remove(r.root); rigs.clear(); },
   rig: (id: string) => { let r = rigs.get(id); if (!r) { r = person(looks.get(id)!); r.u.uShade.value = 1; sc.add(r.root); rigs.set(id, r); } return r; },
+  /** a figure as plain numbers, for the Blender scripts: mesh, joints at rest, and the measures its face is drawn with */
+  dump(id: string) { const r = this.rig(id), geo = r.mesh.geometry, sk = r.mesh.skeleton, F = faceOf(r.look as any), attrs: any = {};
+    const b64 = (a: any) => { const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };
+    for (const k in geo.attributes) { const a = geo.attributes[k] as THREE.BufferAttribute; attrs[k] = { size: a.itemSize, type: a.array.constructor.name, data: b64(a.array) }; }
+    return { bones: sk.boneInverses.map((m, i) => ({ i, parent: sk.bones.indexOf(sk.bones[i].parent as THREE.Bone), m: m.clone().invert().elements.slice(), s: sk.bones[i].scale.toArray() })), attrs, index: { type: geo.index!.array.constructor.name, data: b64(geo.index!.array) }, look: r.look, dim: r.dim, keep: r.root.scale.x, face: F, rows: rowsOf(F) }; },
   /** draws a sheet: one cell per shot */
   sheet(shots: Shot[], cols: number, cw: number, ch: number, ss = 2) {
     const rows = Math.ceil(shots.length / cols), W = cols * cw, H = rows * ch; R.setSize(W, H, false); R.autoClear = false; R.clear();
