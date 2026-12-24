@@ -93,6 +93,11 @@
 - **Wind has no body.** As a burst it was the water's shape in white, and read as ice or feathers. It is now crescents of clear air turning round the person struck, each with one bright edge.
 - **The glow round a flame has no width.** It is strongest at the flame and fades to nothing on a curve. An even band looked like a sticker's border.
 - **Wide eyes keep a wide iris.** A small iris in a round white eye is a pair of goggles. In shock the iris shrinks only a little, sits high against a heavy lid, and the lower lid stays flat.
-- **Jossa wears slate blue.** A green high-collared tunic under short black hair pointed at somebody else.
+- **Jossa wears aubergine with a mustard sash.** A green high-collared tunic under short black hair pointed at somebody else, and so did a blue one. Undyed wool vanished into the valley behind it.
 - **A gesture has to fit the frame.** Fists under the chin cover the mouth of anyone in gauntlets, so Zhan does something else; hands behind the back stay behind the back.
 - **Far grass is marked with a brush.** Beyond the real blades a hillside was flat patches of green. Small fans of strokes stand on it now, in loose groups, and turn towards whoever looks (`tufts` in `ink.ts`).
+- **A burst of fire is one mass.** Many round lobes read as a bunch of balloons. It is now three big swellings grown together, one soft crease where they overlap, and a few torn licks.
+- **Whoever is thrown keeps hold of the staff behind them.** Across the legs it looked ridden, across the face it hid the face.
+- **An open mouth stays inside the cheek.** On a turned head the far corner used to reach the contour. It is moved and shortened with the turn. In a beard the mouth opens less and the tongue stands higher, because the beard hides the lower lip.
+- **Grass tones lie along the slope.** Round dabs of dark and light green looked like camouflage. They are stretched level across a hill now, closer in value, and every terrace has a lit lip with a pen line under it.
+- **Nobody in wide sleeves puts a hand behind the neck.** The sleeve hides the shoulder, so the arm grew out of the lapel.
