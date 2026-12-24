@@ -183,6 +183,13 @@ export const GROUND = /* glsl */`
 uniform sampler2D uMat;
 /** The lesson laid into the bout floor: x is how far inland a point is (the sea is below nothing), y how high the land stands there. */
 vec2 coast(vec2 q){ vec2 i = q-vec2(-3.5,-4.3); float a = atan(i.y,i.x), f = q.y-2.7+1.15*sin(q.x*.62+.5)+.50*sin(q.x*1.37+2.1)+.16*sin(q.x*3.4+1.); f = max(f, 1.05+.24*sin(a*3.+1.)+.10*sin(a*7.)-length(i)); return vec2(f, f*.9+.85*sin(q.x*.95+1.2)*sin(q.y*.8-.4)); }
+/** Grass marked the way a background painter does it: a fan of quick strokes here and there, in loose groups, standing up towards whoever looks. S is the size of a cell in metres, sp how far down one looks on it. x: dark strokes, y: the pale ones beside them. */
+vec2 tufts(vec2 p, float S, float sp){
+  vec2 c = floor(p/S), k = vec2(fract(sin(dot(c,vec2(12.98,78.23)))*43758.5), fract(sin(dot(c,vec2(39.35,11.14)))*24634.6)); float hv = fract(k.x*57.3+k.y*13.7); vec2 o = (c+.5+(k-.5)*.46)*S; float grp = texture2D(uNoise, o/61.+.27).r; if(hv > smoothstep(.38,.60,grp)*.85+.08) return vec2(0.);
+  vec2 dr = normalize(o-uCam.xz), l = p-o; float ht = S*min(.30*sp+.02, .22)*(.7+.6*k.y), x = dot(l, vec2(-dr.y,dr.x)), y = dot(l, dr)*sp+ht*.45, t = y/ht; if(t < -.04 || t > 1.) return vec2(0.); t = max(t, 0.);
+  float aa = length(fwidth(p))*.55*max(sp,.4), D = 9., L = 9.; for(int j=0;j<6;j++){ float f = float(j)-2.5, b = fract(k.x*(17.+f*3.7)); float tp = 1.-.11*abs(f)-.28*b; if(t > tp) continue; float u = t/tp, dd = abs(x-S*(f*.030+(f*.040+(b-.5)*.06)*u*u))-S*.0175*(1.-u*.95); if(mod(float(j),3.) < .5) L = min(L, dd); else D = min(D, dd); }
+  return vec2(smoothstep(aa,-aa*.4,D), smoothstep(aa,-aa*.4,L));
+}
 vec3 groundColor(vec2 p, float h, vec3 n, float tide, out float grassy, out float rocky){
   vec4 m = texture2D(uMat, p/${(HALF * 2).toFixed(1)}+.5);
   float a = texture2D(uNoise, p/173.).r, b = texture2D(uNoise, p/37.).r, d = texture2D(uNoise, p/8.3).r;
@@ -204,6 +211,7 @@ vec3 groundColor(vec2 p, float h, vec3 n, float tide, out float grassy, out floa
     float dk = smoothstep(.40,.385,v1), lt = smoothstep(.635,.65,v1), dk2 = smoothstep(.36,.345,v2)*(1.-smoothstep(30.,80.,gd)), lt2 = smoothstep(.67,.685,v2)*(1.-smoothstep(30.,80.,gd));
     g = mix(g, g*vec3(.76,.84,.86), dk*gz*kp*.8); g = mix(g, g*vec3(1.15,1.10,.96), lt*gz*kp*.8); g = mix(g, g*vec3(.80,.87,.86), dk2*gz*.7); g = mix(g, g*vec3(1.12,1.09,.98), lt2*gz*.7);
     float v3 = texture2D(uPaint, p*vec2(.021,.034)+.17).r; g = mix(g, g*vec3(.89,.86,.85), smoothstep(.40,.38,v3)*bz*kp); g = mix(g, g*vec3(1.07,1.06,1.03), smoothstep(.61,.63,v3)*bz*kp); }
+  { float td = distance(p, uCam.xz), gz = (1.-s)*(1.-pd)*(1.-pt)*smoothstep(.72,.84,n.y), sp = clamp((uCam.y-h)/max(td,1.), .12, 1.), nz = smoothstep(16.,30.,td)*(1.-smoothstep(95.,140.,td)), fz = smoothstep(70.,110.,td)*(1.-smoothstep(300.,430.,td)); if(gz > .5){ vec2 tu = vec2(0.); if(nz > .01) tu = tufts(p, 3.7, sp)*nz; if(fz > .01) tu = max(tu, tufts(p+31., 9.5, sp)*fz); g = mix(g, g*vec3(.40,.50,.54), tu.x*.90); g = mix(g, g*vec3(1.24,1.18,.98), tu.y*.7); } }
   // drawn, not smeared: broken cracks in bare ground and loose stones with a lit top
   { float cd = distance(p, uCam.xz), nr = 1.-smoothstep(26.,95.,cd), bare = max(s*(1.-wet), pt)*nr; if(bare > .01){ vec4 k1 = texture2D(uRock, p*vec2(.085,.055)+a*.3), k2 = texture2D(uRock, p.yx*vec2(.19,.12)+.3); float brk = smoothstep(.60,.68,texture2D(uNoise, p/11.+.4).r); g *= 1.-bare*brk*.26*max(smoothstep(.35,.8,k1.b), smoothstep(.45,.9,k2.b)*.6*(1.-smoothstep(18.,40.,cd)));
       vec2 q = p*.8, ci = floor(q); float h = fract(sin(dot(ci,vec2(12.98,78.23)))*43758.5), h2 = fract(h*71.3), h3 = fract(h*317.7); vec2 l = (fract(q)-.5-(vec2(h2,h3)-.5)*.6)*vec2(1.,1.35); float r0 = (.035+.075*h2*h2)*step(.80,h); float dd = length(l)-r0; g = mix(g, g*.55, smoothstep(.03,.0,length(l-vec2(.02,.03))-r0)*step(.001,r0)*bare*.6); g = mix(g, mix(${glsl3(0x8f8578)}, ${glsl3(0xc9bda6)}, smoothstep(.01,-.02,l.y+l.x*.4)), smoothstep(.008,-.008,dd)*step(.001,r0)*bare); } }

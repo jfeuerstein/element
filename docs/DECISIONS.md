@@ -87,3 +87,12 @@
 - **The hero's scarf is saffron with white stripes, and the eyes are a dark plum.** Red scarf, amber eyes and fire together belonged to somebody else. Brakka's red scarf went teal for the same reason, and Ruyen's white topknot and pointed beard became cropped hair and a forked beard.
 - **Outline weight stays.** A review called it too heavy. Measured beside a painted fighting game at the same figure height, it is as thick or a little thinner.
 - **People who watch are drawn in slate.** In black ink they competed with the fighters, and in the wall's own tone they had no faces. Their lines are now a soft slate and their eyes and mouths are pressed harder.
+- **An elbow is one corner.** Bent sleeves had been rounded off, then pinched, and still looked like hoses. The outer lines of the upper arm and the forearm now run on until they meet, and each half keeps its own light up to that corner.
+- **A foot that carries weight stays where it is.** The lift in a run now begins only when no foot is on the ground, so the planted foot no longer rises with the hips.
+- **Light in a bout stays off the wall.** The glow of a fire blast bleached the wall and the people watching to cream. It is held back there, and watchers near a blast go darker, not paler, so the flame keeps an orange edge.
+- **Wind has no body.** As a burst it was the water's shape in white, and read as ice or feathers. It is now crescents of clear air turning round the person struck, each with one bright edge.
+- **The glow round a flame has no width.** It is strongest at the flame and fades to nothing on a curve. An even band looked like a sticker's border.
+- **Wide eyes keep a wide iris.** A small iris in a round white eye is a pair of goggles. In shock the iris shrinks only a little, sits high against a heavy lid, and the lower lid stays flat.
+- **Jossa wears slate blue.** A green high-collared tunic under short black hair pointed at somebody else.
+- **A gesture has to fit the frame.** Fists under the chin cover the mouth of anyone in gauntlets, so Zhan does something else; hands behind the back stay behind the back.
+- **Far grass is marked with a brush.** Beyond the real blades a hillside was flat patches of green. Small fans of strokes stand on it now, in loose groups, and turn towards whoever looks (`tufts` in `ink.ts`).
