@@ -10,7 +10,7 @@ With `npm run dev` running and `HERO_BASE` set to the hero's `work/base.blend` (
 
 `bash tools/blender/cast/body/build.sh pao` builds, checks and packs one person in about fifteen seconds. Add `MEASURE=1` the first time and after any change to that person's row in `cast.ts`: it saves joints and widths to `rigs/<id>.json`.
 
-`node tools/blender/cast/body/sheet.mjs out.png body pao dao` draws a sheet on a bare stage without starting the game. Kinds: `body`, `close`, `neck` (the head turned, bent and tilted over its collar), `top`, `sit`, `low`, `fight`, `move`, `hands`.
+`node tools/blender/cast/body/sheet.mjs out.png body pao dao` draws a sheet on a bare stage without starting the game. Kinds: `body`, `close`, `neck` (the head turned, bent and tilted over its collar), `top`, `sit`, `seats`, `low`, `fight`, `move`, `hands`.
 
 | File | Holds |
 | --- | --- |

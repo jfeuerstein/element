@@ -65,7 +65,7 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - Bound edges hang straight. A rippled edge seen side on breaks into slivers.
 - A cut panel only ever slides sideways off a raised thigh (the ±0.2 in the fold number, read by `DRAPE` in `skin.ts`). From the side its outline does not change, so the leg comes out from under a whole hem. Pushing cloth off the leg in any other direction tears it.
 - Cloth on a raised thigh is unrolled from where each point sits on the body (front, side or back), not from one seam (`DRAPE`), or it tears into teeth there. A cape is only ever pushed further back by a leg. Plates move with the coat below them and slide as far as it does; the coat under them keeps closer to the leg. A shoulder cape is lifted off the upper arm.
-- Sitting is not a raised thigh: with the shin upright below it, a skirt keeps its length over the lap and falls from the knee (`st` in `DRAPE`), and the legs stand a little apart.
+- Sitting is not a raised thigh: with the shin upright below it, a skirt keeps its length over the lap and falls from the knee (`st` and `lv` in `DRAPE`), and the legs stand a little apart.
 - Coats are split up the back, and each tail goes with its own leg and ends in a point. A back in one piece turns into a tub in a wide stance. Where two edges meet in front, leave a gap.
 - A fold is a thin line with one hard wedge of shade on one side of it (`wd()` in `skin.ts`), and no two people crease alike. A line with shade on both sides looks like a seam. On a skirt the wedges are long and straight-edged and rise from the hem (`wk()`).
 - The corners of a coat front are cut square for the last inch. A sharp point seen edge-on is a row of splinters.

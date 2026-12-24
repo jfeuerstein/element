@@ -1,5 +1,5 @@
 // Pictures of people on the bare stage (stage.ts), many views on one sheet.
-// node sheet.mjs out.png <body|close|neck|top|sit|low|fight|move|hands> ids...      PORT=5199 OUT=folder CW CH QUERY=?hero=old AN=0,45,..
+// node sheet.mjs out.png <body|close|neck|top|sit|seats|low|fight|move|hands> ids...      PORT=5199 OUT=folder CW CH QUERY=?hero=old AN=0,45,..
 import { mkdirSync } from 'node:fs'; import { open } from '../../../browser.mjs';
 const [out, what = 'body', ...ids] = process.argv.slice(2), cw = +(process.env.CW ?? 260), ch = +(process.env.CH ?? 460), dir = (process.env.OUT ?? 'shots').replace(/\/?$/, '/'); mkdirSync(dir, { recursive: true });
 const { b, p, errs } = await open(`http://127.0.0.1:${process.env.PORT ?? 5199}/tools/blender/cast/body/stage.html${process.env.QUERY ?? ''}`, cw, ch); await p.waitForFunction(() => window.ready, null, { timeout: 120000 }).catch(e => { console.log(errs.join('\n')); throw e; });
@@ -12,6 +12,7 @@ const AN = (process.env.AN ?? '0,45,90,135,180,270').split(',').map(Number), DIS
   fight: DISC.flatMap(d => [{ an: 90, y: 0.8, span: 2.1, pose: { mode: 'guard', disc: d, cam: 1 } }, { an: 0, y: 0.8, span: 2.1, pose: { mode: 'guard', disc: d, cam: 1 } }, { an: 90, y: 0.8, span: 2.2, at: 0.1, pose: { mode: 'guard', disc: d, cam: 1, castKind: 'strike' } }, { an: 200, y: 0.8, span: 2.2, at: 0.1, pose: { mode: 'guard', disc: d, cam: 1, castKind: 'strike' } }]),
   low: DISC.flatMap(d => [-40, 45, 135, 215].map(an => ({ an, y: 0.75, span: 1.5, pose: { mode: 'guard', disc: d, cam: 1 } }))),
   move: [...[0, 0.12, 0.24, 0.36].map(w => ({ an: 60, warm: 1 + w, pose: { mode: 'walk', speed: 7 } })), ...[0, 0.2].map(w => ({ an: 180, warm: 1 + w, pose: { mode: 'walk', speed: 7 } })), { an: 60, pose: { mode: 'air', vy: 4 } }, { an: 60, pose: { mode: 'air', vy: 0 } }, { an: 60, pose: { mode: 'air', vy: -5 } }, { an: 100, warm: 0.9, pose: { mode: 'walk', speed: 1.6 } }, { an: 45, pose: { mode: 'sit' } }, { an: 40, pose: { mode: 'reel' } }],
+  seats: ['sit', 'sitlean', 'sitfold'].flatMap(mode => [[20, 4], [100, 4], [200, 4], [60, -25]].map(([an, el]) => ({ an, el, y: 0.7, span: 1.6, pose: { mode } }))),
   hands: [{ on: 'hL', an: 40 }, { on: 'hL', an: 130 }, { on: 'hR', an: -40 }, { on: 'hR', an: -130 }, { on: 'hL', an: 40, pose: { mode: 'guard', disc: 'earth' } }, { on: 'hR', an: -40, pose: { mode: 'guard', disc: 'earth' } }].map(s => ({ ...s, y: -0.04, span: 0.42 })),
 }, shots = [];
 for (const id of ids) for (const s of SETS[what]) { await p.evaluate(s => window.stage(s), { id, w: cw, h: ch, ...s }); shots.push(await p.screenshot({ type: 'png' })); }
