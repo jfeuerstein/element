@@ -6,7 +6,7 @@ import { part } from '../models/parts';
 import { HALF, LAKES, SITES, HARP, FOLD, RING } from '../world/layout';
 import type { Physics } from '../world/physics';
 import type { Terrain } from '../world/terrain';
-import { GROUND, INK_PARS, inkMat, U } from './ink';
+import { BLOCKS, CLIFF, GROUND, INK_PARS, inkMat, U } from './ink';
 import { leafTexture } from './paint';
 
 type P3 = [number, number, number];
@@ -38,8 +38,8 @@ const grown = (wood: string, sy: number, tile: number, size: number, C: number[]
 const G = (f: (g: Tree) => void, seed = 3) => { const g = new Tree(); g.rng = new RNG(seed); f(g); return g.build(); };
 /** A fan of broad blades, each a bent triangle seen from both sides. */
 const blades = (g: Tree, n: number, x: number, z: number, h: number, c: number[], seed = 0) => { for (let i = 0; i < n; i++) { const a = i * 2.4 + seed, q = 0.03 + (i % 4) * 0.035, H = h * (0.6 + ((i * 7 + 3) % 5) * 0.12), o = 0.16 + ((i * 3) % 4) * 0.07, S = Math.sin(a), C2 = Math.cos(a), P = (r: number, y: number, w: number): [number, number, number] => [x + S * r + C2 * w, y, z + C2 * r - S * w], col = c[i % c.length], A = P(q, -0.05, -0.05), B = P(q, -0.05, 0.05), D = P(q + o * H * 0.8, H * 0.55, 0.062), E = P(q + o * H * 0.8, H * 0.55, -0.062), T = P(q + o * H * 2.2, H, 0); g.quad(A, B, D, E, col); g.quad(B, A, E, D, col); g.tri(E, D, T, col); g.tri(D, E, T, col); } };
-/** A block of a cliff's facing (crags.ts); far off it is a plain one. */
-const ledge = (name: string, w: number, h: number, c: number) => ({ hi: () => G(g => { g.part(name); g.bark(-2); }), lo: () => G(g => { g.push(0, 0, -0.62 * h * 0.5); g.box(w, h / 2, 1.9, c, 0, 0, h * 0.31 - 0.5, 0.94); g.box(w * 0.68, h / 2, 1.9, c, 0, h / 2, -0.5, 0.94); g.pop(); g.bark(-2); }) });
+/** Wedges of a cliff (crags.ts). They are cut from so few planes that the same model does for far off. */
+const crag = (name: string) => { const f = () => G(g => { g.part(name); g.bark(-2); }); return { hi: f, lo: f }; };
 const MODELS: Record<string, { hi: () => THREE.BufferGeometry; lo: () => THREE.BufferGeometry; r?: number; h?: number }> = {
   mangrove: { r: 0.45, h: 4, ...grown('mangrove', 0.5, 0, 0.6, [[0, 5.25, 0, 1.75, 0x5a7a58, 12, 3], [1.85, 4.25, 0.75, 1.3, 0x668a5c, 10, 2], [-1.9, 4.3, -0.35, 1.35, 0x4d6c54, 10, 2], [0.2, 4.3, -1.85, 1.2, 0x5a7a58, 9, 2], [-0.55, 4.35, 1.8, 1.2, 0x6d8c5a, 9, 2]]) },
   pine: { r: 0.4, h: 7, ...grown('pine', 0.3, 1, 0.78, [[2.05, 3.55, 0.45, 1.45, 0x4c6d58, 11, 3], [-2.15, 4.6, 0.65, 1.6, 0x4c6d58, 11, 3], [0.55, 5.35, -1.95, 1.35, 0x527360, 10, 2], [1.8, 6.2, 0.85, 1.35, 0x5f7f5c, 10, 3], [-0.95, 6.95, -0.45, 1.25, 0x66855e, 10, 2], [0.35, 7.95, 0, 1.2, 0x6c8a60, 10, 3]]) },
@@ -53,7 +53,7 @@ const MODELS: Record<string, { hi: () => THREE.BufferGeometry; lo: () => THREE.B
   bush: { hi: () => G(g => { for (const [x, y, z, r, c] of [[0, 0.5, 0, 0.85, 0x64824f], [0.75, 0.35, 0.2, 0.6, 0x768f57], [-0.65, 0.35, -0.3, 0.65, 0x58764c]]) g.crown(x, y, z, r, 0.8, c, 0, 8, 0.7); }), lo: () => G(g => { g.crown(0, 0.45, 0, 0.95, 0.7, 0x64824f, 0, 4, 0.85); }) },
   rock: { r: 1.1, h: 1.2, hi: () => G(g => { g.part('rockA'); g.bark(-2); }), lo: () => G(g => { g.blob(1.2, 0xa99583, 0, 0.25, 0, 0.75, 0.2, 0, 0.35, true); }) },
   crag: { r: 1.1, h: 1.4, hi: () => G(g => { g.part('rockB'); g.bark(-2); }), lo: () => G(g => { g.blob(1.1, 0xa08d7d, 0, 0.35, 0, 0.95, 0.2, 0, 0.35, true); }) },
-  cliffA: ledge('cliffA', 6, 3.9, 0xb0937a), cliffB: ledge('cliffB', 4.2, 2.5, 0xb4967c), cliffC: ledge('cliffC', 2.9, 1.9, 0xae917a), scree: { hi: () => G(g => { g.part('scree'); }), lo: () => G(g => { g.blob(0.3, 0xb0937a, 0, 0, 0, 0.6, 0, 0, 0.2, true); }) },
+  cliffA: crag('cliffA'), cliffB: crag('cliffB'), cliffC: crag('cliffC'), scree: crag('scree'),
   palm: { r: 0.3, h: 6, hi: () => G(g => { g.tube([[0, -0.4, 0], [0.35, 1.4, 0], [0.8, 3.2, 0], [1.4, 5, 0], [2, 6.4, 0]], 0.26, 0.14, 7, 0x947a60, 0.85); for (let i = 1; i < 9; i++) { const t = i / 9; g.cyl(0.25 - t * 0.09, 0.27 - t * 0.09, 0.07, 7, 0x7c6450, 2 * t ** 1.25, 6.2 * t, 0); } for (let i = 0; i < 11; i++) { const a = (i / 11) * TAU; g.push(2, 6.4, 0, a, (i % 2) * 0.22); const pts: P3[] = [[0, 0, 0], [0, 0.6, 1], [0, 0.35, 2.1], [0, -0.7, 3.1]]; for (let k = 0; k < 3; k++) for (let f = 0; f < 5; f++) { const u = f / 5, v = u + 0.16, A = pts[k], B = pts[k + 1], y = A[1] + (B[1] - A[1]) * u, z = A[2] + (B[2] - A[2]) * u, y2 = A[1] + (B[1] - A[1]) * v, z2 = A[2] + (B[2] - A[2]) * v, w = 0.62 * Math.sin(((k + u) / 3) * 2.75 + 0.36); for (const s of [1, -1]) for (const q of [1, -1]) { const c = s * q > 0 ? 0x7d9a5c : 0x5f7f50; q > 0 === s > 0 ? g.tri([0, y, z], [s * w, y - 0.26, z2 + 0.3], [0, y2, z2], c) : g.tri([0, y, z], [0, y2, z2], [s * w, y - 0.26, z2 + 0.3], c); } } g.pop(); } for (let i = 0; i < 4; i++) g.blob(0.2, 0x8f6a4a, 2 + Math.cos(i * 1.6) * 0.25, 6.15, Math.sin(i * 1.6) * 0.25, 1, 0, 1); }), lo: () => G(g => { g.beam([0, 0, 0], [2, 6.4, 0], 0.3, 0x947a60); for (let i = 0; i < 6; i++) { const a = i * 1.05; g.leafCard(2 + Math.cos(a) * 1.2, 6.2, Math.sin(a) * 1.2, [Math.cos(a), 0.6, Math.sin(a)], 1.3, 3, 0x6f8d57); } }) },
 };
 /** How far out from an upright line through (x, z) the skin of a part lies, at a height and towards an angle. */
@@ -106,6 +106,7 @@ export class Flora {
     const mat = floraMat(), shade = floraDepth();
     for (const [type, M] of Object.entries(lists)) { const hi = MODELS[type].hi(), lo = MODELS[type].lo(); for (const [k, a] of M) { const im = new THREE.InstancedMesh(lo, mat, a.length); a.forEach((mm, i) => im.setMatrixAt(i, mm)); im.geometry = hi; im.computeBoundingSphere(); im.boundingSphere!.radius += 4; im.geometry = lo; im.receiveShadow = true; im.customDepthMaterial = shade; const [cx, cz] = k.split(',').map(Number); this.cells.push({ x: (cx + 0.5) * CS, z: (cz + 0.5) * CS, mesh: im, hi, lo, near: type.startsWith('cliff') ? 260 : type === 'scree' ? 110 : type === 'reed' || type === 'bush' || type === 'rock' || type === 'crag' ? 300 : type === 'tuft' || type === 'flower' || type === 'drift' ? 110 : 1e9 }); this.group.add(im); } }
     const add = (g: THREE.BufferGeometry, x: number, z: number, r: number, h: number) => { const me = new THREE.Mesh(g, mat); me.position.set(x, t.height(x, z), z); me.castShadow = me.receiveShadow = true; me.customDepthMaterial = shade; this.group.add(me); ph.add({ x, z, y0: me.position.y - 2, y1: me.position.y + h, hw: r, hd: r, s: 0, c: 1, r, climb: true, tag: 'giant' }); };
+    { const me = new THREE.Mesh(G(g => { g.part('needle'); g.bark(-2); }), mat); me.position.set(300, t.height(300, -300), -300); me.rotation.y = 0.7; me.castShadow = me.receiveShadow = true; me.customDepthMaterial = shade; this.group.add(me); } // the Needle's Eye; what one stands on there is set down in places.ts
     add(giantTree(4, [0x66854f, 0x557550, 0x7b955a], 1), -357, 52, 2.4, 13); // Tern banyan
     add(giantTree(9, [0x4c7566, 0x5d8a72, 0x74a080], 1.55), 446, -52, 3.6, 21); // Old Grandmother
     add(G(g => { g.push(0, 0, 0, 0, 0, 0, 1.7); g.part('leanpine'); g.bark(); for (const [x, y, z, r] of [[2.6, 3.8, 0.8, 1.2], [4.4, 4.3, -0.7, 1.4], [6, 4.8, 0.5, 1.5], [7.6, 5.4, 0, 1.4]]) g.crown(x, y, z, r, 0.36, 0x55765c, 1, 13, 0.75); g.pop(); }), HARP.x - 9.5, HARP.z + 1.5, 0.7, 2.4); // Leaning Pine
@@ -135,11 +136,14 @@ function floraMat() {
         vLn = mat3( instanceMatrix )*vLn; vTree = instanceMatrix[3].xyz;
       #endif
       vLn = normalize( mat3( modelMatrix )*vLn );`,
-    pre: 'uniform sampler2D uLeaf; varying vec2 vLuv; varying float vLeaf; varying vec3 vLn; varying vec3 vTree; float gBk = 1.;',
+    pre: CLIFF + BLOCKS + 'uniform sampler2D uLeaf; varying vec2 vLuv; varying float vLeaf; varying vec3 vLn; varying vec3 vTree; float gBk = 1.;',
     colorFrag: `${LEAF_CUT}
-      if( vLeaf < -1.5 ){ // stone: level strokes along its beds, and a pen line that breaks off here and there
-        vec3 wa = abs( inverseTransformDirection( normalize( vNormal ), viewMatrix ) ); float wu = wa.x > wa.z ? vWP.z : vWP.x, wd = distance( uCam, vWP ), hy = vWP.y + wu*.05 + ( texture2D( uNoise, vec2( wu/9., vWP.y/9. ) ).r-.5 )*.5, nr = ( 1.-smoothstep( 20., 55., wd ) )*( 1.-smoothstep( .55, .8, wa.y ) ), w1 = texture2D( uPaint, vec2( wu*.07, hy*.36 ) ).g, fy = abs( fract( hy*1.9 )-.5 )/1.9, px = max( fwidth( hy ), .003 );
-        gBk = 1. + nr*( .13*smoothstep( .59, .62, w1 ) - .20*smoothstep( .41, .385, w1 ) ) - nr*( 1.-smoothstep( 9., 26., wd ) )*.42*smoothstep( .014+px, .014, fy )*smoothstep( .55, .60, texture2D( uNoise, vec2( wu/3.3+floor( hy*1.9+.5 )*.37, floor( hy*1.9+.5 )*.19 ) ).r ); }
+      if( vLeaf < -1.5 ){ // stone is the stone of the cliffs, and is drawn the way terrainMesh.ts draws those: the same large stains run on from the wall behind it, and its cracks stand upright and lean, never level
+        vec3 gN = inverseTransformDirection( normalize( vNormal ), viewMatrix ); float wd = distance( uCam, vWP ), rk = 1.-smoothstep( .82, .94, gN.y ), sn = abs( gN.x ) > abs( gN.z ) ? uSunDir.z : uSunDir.x; vec4 c0 = cliff( vWP, gN, .0072 ), c1 = cliff( vWP, gN, .021 ), c2 = cliff( vWP, gN, .067 ), b1 = blocks( vWP, gN, 4.6, sn < 0. ? -1. : 1. );
+        vec3 d = mix( vec3( .82, .75, .79 ), vec3( 1.26, 1.17, 1.02 ), smoothstep( .16, .84, c0.w*.42+c1.w*.36+c2.w*.22 ) ); float bs = texture2D( uNoise, vec2( ( vWP.x*.8+vWP.z*.6 )/150.+vWP.y/240., vWP.y/310.+.13 ) ).r*.80+c0.x*.16+c1.x*.055; d *= mix( vec3( 1. ), vec3( .75, .70, .76 ), smoothstep( .475, .492, bs )*smoothstep( .60, .585, bs )*( 1.-uNight*.5 ) );
+        float fr = 1.-smoothstep( 60., 170., wd ), br = smoothstep( .40, .47, texture2D( uNoise, vWP.xz/9.+vWP.y/13. ).r ); d *= mix( vec3( 1. ), mix( vec3( .76, .71, .78 ), vec3( 1.06, 1.05, 1.02 ), b1.x*.5+.5 )*( .94+.12*b1.z ), fr*.8 ); d *= mix( vec3( 1. ), vec3( .40, .34, .37 ), b1.y*br*fr*.75 );
+        float nr = 1.-smoothstep( 10., 34., wd ); if( nr > .01 ){ vec4 c3 = cliff( vWP, gN, .23 ); d *= mix( vec3( .92, .90, .93 ), vec3( 1.06, 1.05, 1.02 ), smoothstep( .3, .7, mix( .5, c3.w, nr ) ) ); d *= mix( vec3( 1. ), vec3( .42, .36, .40 ), smoothstep( .50, .80, c3.z )*nr*smoothstep( .48, .58, texture2D( uNoise, vWP.xz/3.1-vWP.y/4.7 ).r )*.75 ); }
+        diffuseColor.rgb *= mix( vec3( 1. ), d, rk ); }
       else if( vLeaf < -.5 ){ // bark: strokes of the brush that run up the trunk and out along the limbs, dark in the furrows, pale on the ridges. They are laid on after the light, so shade does not swallow them
         vec3 wa = abs( inverseTransformDirection( normalize( vNormal ), viewMatrix ) ); float wu = wa.x > wa.z ? vWP.z : vWP.x, wd = distance( uCam, vWP ), w1 = texture2D( uPaint, vec2( vWP.y*.10+wu*.03, wu*.62 ) ).g, w2 = texture2D( uPaint, vec2( vWP.y*.27+.4, wu*1.7 ) ).g, nr = 1.-smoothstep( 22., 60., wd );
         gBk = 1. + nr*( .20*smoothstep( .58, .62, w1 ) - .30*smoothstep( .42, .385, w1 ) ) - nr*( 1.-smoothstep( 7., 20., wd ) )*.26*smoothstep( .37, .34, w2 ); gBk *= 1.-.12*wa.y*step( .0, -inverseTransformDirection( normalize( vNormal ), viewMatrix ).y ); }

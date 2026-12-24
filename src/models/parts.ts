@@ -3,18 +3,30 @@ import * as THREE from 'three';
 import { unzlibSync } from 'three/examples/jsm/libs/fflate.module.js';
 import type { Geo } from './geo';
 import { PARTS_HEAD, PARTS_Z } from './parts.data';
-interface Part { p: Float32Array; n: Float32Array; c: Uint8Array; s: Uint8Array; i: Uint16Array; /** corners of each kind: solid, lit, window, cloth */ m: number[]; pal: (number | [string, number])[] }
+interface Part { p: Float32Array; n: Float32Array; c: Uint8Array; s: Uint8Array; i: Uint16Array; /** triangles of each kind: solid, lit, window, cloth */ m: number[]; pal: (number | [string, number])[] }
 let all: Map<string, Part> | null = null;
-function open() {
-  const b = unzlibSync(Uint8Array.from(atob(PARTS_Z), c => c.charCodeAt(0))), M = new Map<string, Part>(); let at = 0;
-  const take = (rows: number, bytes: number) => { const o = new Uint8Array(rows * bytes); for (let k = 0; k < bytes; k++) for (let i = 0; i < rows; i++) o[i * bytes + k] = b[at++]; return o; };
-  for (const [name, [n, m, lo, hi, pal]] of Object.entries(PARTS_HEAD)) {
-    const P = new Uint16Array(take(n, 6).buffer), p = new Float32Array(n * 3), O = take(n, 2), nn = new Float32Array(n * 3), t = m.reduce((a, q) => a + q, 0) * 3; for (let i = 3; i < P.length; i++) P[i] += P[i - 3]; for (let i = 0; i < p.length; i++) p[i] = lo[i % 3] + (P[i] / 4095) * (hi[i % 3] - lo[i % 3]);
-    for (let i = 0; i < n; i++) { let x = O[i * 2] / 127 - 1, y = O[i * 2 + 1] / 127 - 1; const w = 1 - Math.abs(x) - Math.abs(y); if (w < 0) { const u = x; x = (1 - Math.abs(y)) * (x < 0 ? -1 : 1); y = (1 - Math.abs(u)) * (y < 0 ? -1 : 1); } nn[i * 3] = x; nn[i * 3 + 1] = y; nn[i * 3 + 2] = w; }
-    const c = take(n, 1), s = take(n, 1), i = new Uint16Array(take(t, 2).buffer); for (let q = 1; q < t; q++) i[q] += i[q - 1]; M.set(name, { p, n: nn, c, s, i, m, pal });
+/** The file holds each place once, the triangles, and a colour, a rounding angle and the shade. Which way every corner looks is worked out here, by the same sums as in pack.py. */
+export function unpack() {
+  const b = unzlibSync(Uint8Array.from(atob(PARTS_Z), c => c.charCodeAt(0))), M = new Map<string, Part>(), H = Object.entries(PARTS_HEAD), cos = Array.from({ length: 181 }, (_, a) => Math.round(Math.cos((a * Math.PI) / 180) * 1000) / 1000);
+  let nv = 0, nt = 0, ns = 0; for (const [, [v, m, s]] of H) { nv += v; nt += m[0] + m[1] + m[2] + m[3]; ns += s; }
+  const oi = nv * 6, os = oi + nt * 6, oc = os + ns, oa = oc + nt, zz = (o: number, n: number, i: number) => { const u = b[o + i] | (b[o + n + i] << 8); return u & 1 ? -((u + 1) >> 1) : u >> 1; }; let v0 = 0, t0 = 0, s0 = 0;
+  for (const [name, [V, m, shades, step, lo, pal]] of H) {
+    const T = m[0] + m[1] + m[2] + m[3], Q = [0, 1, 2].map(k => { const a = new Int32Array(V); for (let i = 0, q = 0; i < V; i++) a[i] = q += zz(k * nv * 2, nv, v0 + i); return a; }), [X, Y, Z] = Q, c = new Uint16Array(T * 3), A = b.subarray(oa + t0, oa + t0 + T), C = b.subarray(oc + t0, oc + t0 + T);
+    for (let i = 0, top = -1; i < T * 3; i++) { c[i] = top + 1 - (b[oi + t0 * 3 + i] | (b[oi + nt * 3 + t0 * 3 + i] << 8)); if (c[i] > top) top = c[i]; }
+    const F = new Float64Array(T * 3), L = new Float64Array(T), at = new Uint32Array(V + 1), by = new Uint16Array(T * 3), fill = new Uint32Array(V);
+    for (let t = 0; t < T; t++) { const a = c[t * 3], d = c[t * 3 + 1], e = c[t * 3 + 2], ax = X[d] - X[a], ay = Y[d] - Y[a], az = Z[d] - Z[a], bx = X[e] - X[a], by_ = Y[e] - Y[a], bz = Z[e] - Z[a], x = (F[t * 3] = ay * bz - az * by_), y = (F[t * 3 + 1] = az * bx - ax * bz), z = (F[t * 3 + 2] = ax * by_ - ay * bx); L[t] = Math.sqrt(x * x + y * y + z * z); at[a + 1]++; at[d + 1]++; at[e + 1]++; }
+    for (let i = 0; i < V; i++) at[i + 1] += at[i]; for (let i = 0; i < T * 3; i++) by[at[c[i]] + fill[c[i]]++] = (i / 3) | 0;
+    // a corner is a place, the sum of the sides that round into it, and a colour; those that agree in the first two share their shade
+    const p: number[] = [], n: number[] = [], cc: number[] = [], ss: number[] = [], ix = new Uint16Array(T * 3), last = new Int32Array(V).fill(-1), prev: number[] = [], sum: number[] = [], sh: number[] = []; let used = 0;
+    for (let i = 0; i < T * 3; i++) {
+      const t = (i / 3) | 0, v = c[i], k = cos[A[t]] * L[t]; let x = 0, y = 0, z = 0; for (let q = at[v]; q < at[v + 1]; q++) { const j = by[q]; if (j === t || F[t * 3] * F[j * 3] + F[t * 3 + 1] * F[j * 3 + 1] + F[t * 3 + 2] * F[j * 3 + 2] > k * L[j]) { x += F[j * 3]; y += F[j * 3 + 1]; z += F[j * 3 + 2]; } }
+      let w = -1, g = last[v]; for (; g >= 0; g = prev[g]) if (sum[g * 3] === x && sum[g * 3 + 1] === y && sum[g * 3 + 2] === z) { w = sh[g]; if (cc[g] === C[t]) break; }
+      if (g < 0) { g = cc.length; if (w < 0) w = used++; sum.push(x, y, z); sh.push(w); prev.push(last[v]); last[v] = g; const l = Math.sqrt(x * x + y * y + z * z) || 1; p.push(lo[0] + X[v] * step, lo[1] + Y[v] * step, lo[2] + Z[v] * step); n.push(x / l, y / l, z / l); cc.push(C[t]); ss.push(b[os + s0 + w] * 8); } ix[i] = g;
+    }
+    if (used !== shades) console.warn('part', name, 'has', used, 'shades, not', shades); v0 += V; t0 += T; s0 += shades; M.set(name, { p: new Float32Array(p), n: new Float32Array(n), c: new Uint8Array(cc), s: new Uint8Array(ss), i: ix, m, pal });
   } return M;
 }
-export const part = (name: string) => { const q = (all ??= open()).get(name); if (!q) throw new Error('no part called ' + name); return q; };
+export const part = (name: string) => { const q = (all ??= unpack()).get(name); if (!q) throw new Error('no part called ' + name); return q; };
 const V = new THREE.Vector3(), N = new THREE.Vector3(), C = new THREE.Color(), PX = new Float32Array(65536 * 3), NX = new Float32Array(65536 * 3), CX = new Float32Array(65536 * 3);
 /** Writes a part into up to four builders, one for each kind of surface. T0, T1.. in a part's palette take the colours in `tint`. */
 export function stamp(to: (Geo | null)[], name: string, M: THREE.Matrix4, NM: THREE.Matrix3, tint: number[] = []) {

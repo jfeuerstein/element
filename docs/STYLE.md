@@ -116,12 +116,12 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - A tree is a twisted trunk that opens into four or five limbs, and one flat-bottomed mass of leaves on the tip of each, with air between. The far tree has the same masses in the same places, so nothing changes shape as you come near.
 - A big thing made from smooth tubes (bones, an arch of rock, the harp) needs joints, ledges and bindings, or it looks like bent pipe.
 - Small things give way to plain ones 62 m off (`FAR` in `src/models/parts.ts`). A part that is new and small belongs in that table.
-- Shade is a cool mid-tone of the same colour, never black (`SHADE` in `ink.ts`). Bark, beds and planks are drawn in it: their strokes go on after the light, or the shade swallows them. Leaves keep a green shade and glow against the sun.
+- Shade is a deep tone of the same colour, never black and never mist (`SHADE` in `ink.ts`): a picture made small and grey must show three clear steps, sky, lit and shade. What the paint keeps apart the shade keeps apart too, so a pale wall stays pale under a dark roof. Bark is warm brown in the light and a warm violet-brown out of it, never grey. Strokes on bark go on after the light, or the shade swallows them. Leaves keep a green shade and glow against the sun.
 - The shade painted into nooks is a tone, not a hole. It must not be raised to a power on its way to the screen.
 - A tower shows single stones: courses of uneven height, longer pale ones at the corners, a moulding where a storey ends. An opening has depth, and dark behind it. A stair has something to rest on. The core of a wall is always kept, since it shows through the joints.
 - Paper in a window is pale by day. Only at night does it glow.
-- Rock lies in thick beds that share their corners, so planes and cracks run up through them; many thin beds look like a pile of plates. Every other bed stands out or draws in.
-- The foot of a near cliff is modelled (`crags.ts`): ledges that stand level, in the colour of the painted rock, in groups with bare wall between. They are only drawn, so the way up is the same.
+- Rock is cut, not stacked (`hewn` and `weld` in `m_rock.py`): a few big slabs that lean the way the cliffs lean, welded into one stone, then holes and flakes cut out of it. Broad flat sides, breaks that run upright and aslant, a broken top. Level courses and rounded blocks read as loaves of bread.
+- Stone in `flora.ts` (the Needle's Eye, the wedges at the foot of a cliff, boulders) is painted by the same rules as the cliffs, from the same place in the world, so stains run on from the wall into it. At the foot of a near cliff stand a few big wedges, half in the ground and half in the hill (`crags.ts`), with bare wall between. They are only drawn, so the way up is the same.
 - `tools/props/look.mjs` photographs one thing from any side on an empty stage. Judge a prop there first, then in its place with `tools/props/tour.mjs`, which looks for a free spot on each of eight sides.
 
 ## Fighting
