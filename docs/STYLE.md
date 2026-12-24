@@ -39,6 +39,8 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 ## Bodies
 - Six builds (`BODY` in `people.ts`), each with its own shoulder, waist, arm and hand size. Seven ways to plant the feet (`feet`), twenty-five ways to stand (`stand`), and an attitude (`air`). The weight is on one leg, hip and shoulder lines tilt against each other, and no two neighbours in the line-up stand alike.
 - Shins are long, waists are a little narrower than ribs and hips (seven tenths of the hips in cloth, never less, or the figure is an hourglass), and a cloth belt lies in the cloth a little instead of on it. Forearm wraps are fuller than the wrist.
+- A grown person's jacket hangs nearly straight from the chest to the belt, and its skirt falls straight on from there; only a stride opens it. A slim waist is about .85 of the chest, a broad one as wide as it. Shoulders slope from the neck, and an arm is one tapering line with no ball at the elbow.
+- The edge of the shade on a back follows the shoulder blades and the spine. A ruled line down the middle makes a figure a post.
 - Hands are drawn (fold set 8): fingers lie in groups with one line between them. A fist folds flat, thumb across, and the hollow in it is filled by a small pad that is only there when the hand is shut (`pL`, `pR`).
 - Boots have a low forefoot, a heel and a crease (fold set 7). Each shoe's own sole is measured (`dim.sole`) and the hips are set down by it, so nobody hovers.
 - The shaft of a boot goes with the shin and only the foot with the ankle, so a leg is one line down to the heel in a wide stance.
@@ -52,6 +54,7 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - Bound edges hang straight. A rippled edge seen side on breaks into slivers.
 - A cut panel only ever slides sideways off a raised thigh (the ±0.2 in the fold number, read by `DRAPE` in `skin.ts`). From the side its outline does not change, so the leg comes out from under a whole hem. Pushing cloth off the leg in any other direction tears it.
 - Cloth on a raised thigh is unrolled from where each point sits on the body (front, side or back), not from one seam (`DRAPE`), or it tears into teeth there. A cape is only ever pushed further back by a leg. Plates move with the coat below them and slide as far as it does; the coat under them keeps closer to the leg. A shoulder cape is lifted off the upper arm.
+- Sitting is not a raised thigh: with the shin upright below it, a skirt keeps its length over the lap and falls from the knee (`st` in `DRAPE`), and the legs stand a little apart.
 - Coats are split up the back, and each tail goes with its own leg and ends in a point. A back in one piece turns into a tub in a wide stance. Where two edges meet in front, leave a gap.
 - A fold is a thin line with one hard wedge of shade on one side of it (`wd()` in `skin.ts`), and no two people crease alike. A line with shade on both sides looks like a seam. On a skirt the wedges are long and straight-edged and rise from the hem (`wk()`).
 - The corners of a coat front are cut square for the last inch. A sharp point seen edge-on is a row of splinters.

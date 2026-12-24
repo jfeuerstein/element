@@ -2,4 +2,9 @@
 import os, sys, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 import figure, hang, people, pack, wear
-sp = people.CAST[ID]; t0 = time.time(); wear.start(figure.make(sp)); print('body', round(time.time() - t0, 1)); sp['wear'](); wear.marks(); print('clothes', round(time.time() - t0, 1)); pack.pack(sp); print('done', round(time.time() - t0, 1))
+sp = people.CAST[ID]; t0 = time.time(); wear.start(figure.make(sp)); print('body', round(time.time() - t0, 1)); sp['wear'](); wear.marks()
+for n in ('coat', 'jack', 'shirt'):
+    if n in PARTS: wear.crumbs(n); n != 'shirt' and wear.back(n)
+o = people.PARTSURF('jack') if 'jack' in PARTS else wear.SHELL['coat']; at = lambda a, h: float(o.ray(B(0, h, 0), B2(np.cos(a), 0, np.sin(a)), .5) or .12); q = np.concatenate([d['P'] for n, d in PARTS.items() if n[:5] in ('skirt', 'sideL', 'sideR', 'trous')]); q = np.abs(q[np.abs(q[:, 2] - HY + .02) < .015]).max(0)
+sp['dim'] = dict(front=at(np.pi / 2, .27), belly=at(np.pi / 2, .16), back=-at(-np.pi / 2, .10), hip=at(0, .09), hem=[float(q[0]), float(q[1]), RIGD['dim']['hem'][2]], **sp.get('dim', {})); print('dim', {k: np.round(v, 3).tolist() for k, v in sp['dim'].items()})
+print('clothes', round(time.time() - t0, 1)); pack.pack(sp); print('done', round(time.time() - t0, 1))

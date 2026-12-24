@@ -8,7 +8,7 @@ def jack(name, surf, col, trim, n=14, gap=.012, puff=.0075, low=.085, neck=.415,
     for i in range(n):                                                  # each channel: a seam as wide as a pen line, then seven rounds
         a0, a1 = (i + phase) / n * 2 * PI, (i + 1 + phase) / n * 2 * PI; w = .0014 / .15; cols += [(a0 - w, 'seam'), (a0 + w, 'cloth')] + [(a0 + (a1 - a0) * t, 'cloth') for t in (.10, .26, .42, .58, .74, .90)]
     k = len(cols) // n; ang = np.array([c[0] for c in cols]); fr = lambda a: np.arccos(np.clip(np.cos(a - PI / 2), -1, 1)); bk = lambda a: np.arccos(np.clip(np.cos(a + PI / 2), -1, 1))
-    top = lambda a: max(np.interp(fr(a), [0, .28, .52, .74, .90, 1.0, 1.12, 1.25, 1.6], [neck, neck + .005, neck + .019, neck + .034, neck + .036, neck + .018, .372, pit + .012, pit]), np.interp(bk(a), [0, .5, .86, 1.0, 1.12, 1.25, 1.6], [neck + .045, neck + .045, neck + .038, neck + .018, .372, pit + .012, pit])); rows = np.concatenate([np.linspace(0, 1, 20)]); hs = np.linspace(.08, .46, 39); R = np.array([[reach(surf, a, h) for a in ang] for h in hs]); R = np.array([cyc(r, 4, 2) for r in R]); R = smooth_rows(R, 3)
+    top = lambda a: max(np.interp(fr(a), [0, .28, .52, .74, .90, 1.0, 1.12, 1.25, 1.6], [neck, neck + .005, neck + .019, neck + .034, neck + .036, neck + .018, .372, pit + .012, pit]), np.interp(bk(a), [0, .48, .66, .80, .92, 1.08, 1.25, 1.6], [neck + .045, neck + .045, neck + .038, neck + .018, .386, .350, pit + .010, pit])); rows = np.concatenate([np.linspace(0, 1, 20)]); hs = np.linspace(.08, .46, 39); R = np.array([[reach(surf, a, h) for a in ang] for h in hs]); R = np.array([cyc(r, 4, 2) for r in R]); R = smooth_rows(R, 3)
     def rad(j, h): return np.interp(h, hs, R[:, j])
     G = []; kinds = []
     for q in [-2, -1] + list(range(20)) + [26, 27, 28, 29]:
@@ -23,9 +23,9 @@ def jack(name, surf, col, trim, n=14, gap=.012, puff=.0075, low=.085, neck=.415,
             if q == 29: h, e = tp - .001, gap - .009
             r = rad(j, h) + e; row.append(B(np.cos(a) * r, h, np.sin(a) * r))
         G.append(row)
-    G = np.array(G); P, F = grid(G); F = outward(P, F, P * [0, 0, 1]); rf = np.repeat(np.arange(len(G) - 1), len(ang)); cf = np.tile(np.arange(len(ang)), len(G) - 1); C = np.where(rf >= 22, PAL[trim], np.where(cf % k == 0, PAL['line'], PAL[col])); C = np.where(rf < 2, PAL[col + ':50'], C); C = np.where((rf == 21), PAL['line'], C); W = surf.weights(P); a_ = armw(W); W[:, 1] += a_ * .55
+    G = np.array(G); P, F = grid(G); F = outward(P, F, P * [0, 0, 1]); rf = np.repeat(np.arange(len(G) - 1), len(ang)); cf = np.tile(np.arange(len(ang)), len(G) - 1); C = np.where(rf >= 22, PAL[trim], np.where(cf % k == 0, PAL['line'], PAL[col])); C = np.where(rf < 2, PAL[col + ':50'], C); C = np.where((rf == 21), PAL['line'], C); W = surf.weights(P); a_ = armw(W); W[:, 1] += a_ * .75
     for x in 'afhgku':
-        for s in 'LR': W[:, J[x + s]] *= .45
+        for s in 'LR': W[:, J[x + s]] *= .25
     add(name, P, F, C, W, N=calm_normals(P, F, 8, .82), L=np.where(np.tile(np.isin(np.arange(len(ang)) % k, (0, 1)), len(G)), .1, 1.) ); return Surf(P, F, W)
 def smooth_rows(R, it):
     for _ in range(it): R = np.concatenate([R[:1], (R[:-2] + R[1:-1] * 2 + R[2:]) / 4, R[-1:]])
@@ -73,7 +73,7 @@ def tails(name, p, col, L, out=None, z=.452):
 # ---- cloth that hangs from the belt
 def hang(name, surf, a0, a1, hem, col, trim=None, flare=(.074, .076), flutes=(), front=True, lay=0., over=None, swing=(0, 0), sides=(True, True), band=.0135, h0=.085, gather=0., legs=None, stiff=False, length=None, lining=None, tw=None, wide=None, clear=.014, hipshare=None, wave=1., keep=0.):
     """One piece of a skirt from angle a0 to a1, hem(u) its lower edge above the hip joint. It falls from the widest part of the hips and opens into flutes (angle, width, how deep, where it starts). lay: how far outside its neighbours it lies."""
-    e = env(surf, id(surf)); tw = tw or band; arc = abs(a1 - a0); na = max(6, int(arc / (.10 if stiff else .072))); Rm = .17; ew = min(tw / (Rm * arc), .2); eg = np.array([0, .004 / tw * ew, ew - .0016 / tw * ew, ew]); u = np.concatenate([eg, np.linspace(ew * 1.6, 1 - ew * 1.6, na), 1 - eg[::-1]]); t = np.linspace(0, 1, max(8, int(((h0 + .01) - min(hem(0), hem(.5), hem(1))) / (.026 if stiff else .022)))); nr = len(t) + 4; nc = len(u); G = np.zeros((nr, nc, 3)); R = np.zeros((nr, nc)); HL = np.zeros((nr, nc)); ANG = np.zeros((nr, nc)); YY = np.zeros((nr, nc)); LG = np.zeros((nr, nc)); Lx = []
+    e = env(surf, id(surf)); tw = tw or band; arc = abs(a1 - a0); na = max(6, int(arc / (.10 if stiff else .072))); Rm = .17; ew = min(tw / (Rm * arc), .2); eg = np.array([0, .004 / tw * ew, ew - .0016 / tw * ew, ew]); u = np.concatenate([eg, np.linspace(ew * 1.6, 1 - ew * 1.6, na), 1 - eg[::-1]]); Lm = h0 + .01 - min(hem(0), hem(.5), hem(1)); t = np.linspace(0, 1, max(8, int(Lm / (.026 if stiff else max(.022, .037 * Lm))))); nr = len(t) + 4; nc = len(u); G = np.zeros((nr, nc, 3)); R = np.zeros((nr, nc)); HL = np.zeros((nr, nc)); ANG = np.zeros((nr, nc)); YY = np.zeros((nr, nc)); LG = np.zeros((nr, nc)); Lx = []
     for j in range(nc):
         L = h0 + .010 - hem(u[j]); td = np.concatenate([t * (1 - tw * 1.7 / L), 1 - np.array([tw, tw - .0016, .004, 0]) / L])
         for i, s in enumerate(td):

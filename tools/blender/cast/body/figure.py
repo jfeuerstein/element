@@ -35,6 +35,9 @@ def make(sp):
         P += w[:, i:i + 1] * o
     g = lambda k: w[:, rs[k]]; trunk = g('hips') + g('chest') + g('lL') * .4 + g('lR') * .4; h = P[:, 2] - HY                                  # the build: the trunk wider or deeper height by height, arms and legs thicker along their length
     if 'trunk' in b: r = np.array(b['trunk']); sx, sf, sb = [np.interp(h, r[:, 0], r[:, k]) for k in (1, 2, 3)]; front = sstep(.03, -.03, P[:, 1] - .004); sz = sf * front + sb * (1 - front); P[:, 0] *= 1 + (sx - 1) * trunk; P[:, 1] = .004 + (P[:, 1] - .004) * (1 + (sz - 1) * trunk)
+    if 'waist' in b:      # how wide the waist is, measured against the chest: the sculpt is an hourglass, and most grown people are not
+        hc = g('hips') + g('chest') + g('lL') + g('lR'); q = np.where(hc > .8, np.abs(P[:, 0]), .01); hb = np.arange(-.06, .40, .02); wb = np.array([q[np.abs(h - x) < .013].max() for x in hb]); wb[1:-1] = (wb[:-2] + wb[1:-1] * 2 + wb[2:]) / 4; wc = np.interp(.31, hb, wb)
+        sx = np.interp(h, hb, np.clip(np.interp(hb, [-.04, .02, .09, .31], [wb[1], max(wb[4], min(wb[4] * 1.12, wc * b['waist'] * .97)), wc * b['waist'], wc]) / wb, 1, 1.7)); P[:, 0] *= 1 + (sx - 1) * trunk; P[:, 1] = .004 + (P[:, 1] - .004) * (1 + (sx - 1) * .35 * trunk)
     for s, sg in (('L', 1), ('R', -1)):
         ax = AX[s]; e = (P - JP['a' + s]) @ ax; m = np.clip(g('a' + s) + g('f' + s) + g('h' + s) * .5, 0, 1); k = np.interp(e, *zip(*b.get('armline', [(0, 1)]))); q = JP['a' + s] + np.outer(e, ax); P = q + (P - q) * (1 + (k - 1) * m)[:, None]
         hh = (P - JP['h' + s]) @ ax; far = P[:, 0] * sg > SH + .22; P[far] = JP['h' + s] + (P[far] - JP['h' + s]) * (1 - .06 * sstep(-.012, .03, hh[far]))[:, None]

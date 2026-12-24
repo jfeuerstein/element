@@ -3,7 +3,14 @@ from hang import *
 def round_path(surf, o, n, m=44, far=.16, ref=(0, -1., 0)):
     """The line where a plane cuts a cloth, once round, seen from the point o in it."""
     n = np.array(n, float) / np.linalg.norm(n); u = np.cross(n, ref); u /= np.linalg.norm(u); v = np.cross(n, u); R = np.array([surf.ray(o, u * np.cos(a) + v * np.sin(a), far) or np.nan for a in np.arange(m) / m * 2 * PI]); g = ~np.isnan(R); R = np.interp(np.arange(m), np.where(g)[0], R[g], period=m); R = cyc(R, 1, 2); a = np.arange(m + 1) / m * 2 * PI; return np.array([o + (u * np.cos(x) + v * np.sin(x)) * R[i % m] for i, x in enumerate(a)])
-def neckline(name, r=.076, n=44): surf = Surf(PARTS[name]['P'], PARTS[name]['F']); return [np.array([x, y, .7 + HY - (surf.ray(np.array([x, y, .7 + HY]), np.array([0, 0, -1.]), .4) or .215)]) for a in np.arange(n + 1) / n * 2 * PI for x, y in [(np.cos(a) * r, .012 - np.sin(a) * r)]]
+def neckedge(name, out=.005):
+    """How wide the neck of a finished garment really is, all round: a binding laid beside its edge leaves a strip of cloth inside."""
+    q = PARTS[name]; f = tris4(q['F']); e = {}
+    for t in f:
+        for i in range(len(t)): k = (min(t[i], t[(i + 1) % len(t)]), max(t[i], t[(i + 1) % len(t)])); e[k] = e.get(k, 0) + 1
+    p = q['P'][sorted({i for k, c in e.items() if c == 1 for i in k})]; x, y = p[:, 0], .012 - p[:, 1]; R = np.hypot(x, y); m = (R < .11) & (p[:, 2] > HY + .44); a = np.arctan2(y, x)[m]; R = R[m]
+    return lambda t: (lambda w: float((w * R).sum() / w.sum()) + out)(np.exp(-(np.angle(np.exp(1j * (a - t))) / .16) ** 2) + 1e-9)
+def neckline(name, r=.076, n=44, a0=0, a1=2 * PI): surf = Surf(PARTS[name]['P'], PARTS[name]['F']); return [np.array([x, y, .7 + HY - (surf.ray(np.array([x, y, .7 + HY]), np.array([0, 0, -1.]), .4) or .215)]) for a in np.linspace(a0, a1, n + 1) for q in [r(a) if callable(r) else r] for x, y in [(np.cos(a) * q, .012 - np.sin(a) * q)]]
 def armhole(name, surf, k, bare, col, w=.0055, th=.003):
     ax = AX[k]; n = hole_dir(k); return band(name + k, round_path(surf, JP['a' + k] + ax * bare - n * w * .8, n), surf, w, th, col, n=44)
 def lapel(name, surf, s, end, col, w=.0145, th=.0045, lift=0., neck=.499, start=-1.57):
@@ -29,6 +36,16 @@ def jacket_skirt(surf, legs, hem, col='coat', trim='th', flare=(.046, .046), fl=
     hang(names + 'L', surf, -side, PI / 2 + split, ed, col, trim, flutes=F(1), legs=legs, flare=flare, h0=h0, band=band, over=over, length=L, sides=(False, sides[1]), clear=clear, lay=lay, lining=lining); hang(names + 'R', surf, PI + side, PI / 2 + split * .55, ed, col, trim, flutes=F(-1), legs=legs, flare=flare, h0=h0, band=band, over=over, length=L, sides=(False, sides[1]), lay=lay - .003, clear=clear, lining=lining)
     hang(names + 'B', surf, PI - .30, 2 * PI + .30, lambda u: hem - .004 + back * np.cos((u - .5) * PI), col, trim, flutes=[(PI + a, w, g * fl, s) for a, w, g, s in ((.5, .30, .012, .05), (1.25, .28, .015, .0), (1.95, .30, .013, .08), (2.7, .26, .011, .04))], front=False, legs=legs, flare=flare, h0=h0, band=band, sides=(False, False), lay=lay - .006, over=over, length=L * (3 if cape else 1), clear=clear, lining=lining)
 def tied(surf, col, h, L, x=.012, r=.0050, z=.452, out=None): cord('tie', surf, col, h, r); p = knot('tieknot', surf, col, x, h, r=(.0115, .0125, .0100), ears=1); tails('ties', p, col, L, out=out, z=z)
+def strap(name, path, surf, w, th, col, over=0., n=52):
+    """A band of folded cloth with a thickness of its own: it bends with what it lies on, and goes flat under other cloth at both ends. over: how far it rises where it crosses another, half way."""
+    c = curve(path, n); q = []; nn = []
+    for p in c: a, m, _, _ = surf.near(p); q.append(a); nn.append(m)
+    q, nn = np.array(q), np.array(nn)
+    for _ in range(4): nn[1:-1] = (nn[:-2] + nn[1:-1] * 2 + nn[2:]) / 4; q[1:-1] = (q[:-2] + q[1:-1] * 2 + q[2:]) / 4
+    nn /= np.linalg.norm(nn, axis=1, keepdims=True); t = np.linspace(0, 1, n); X = np.cross(nn, np.gradient(q, axis=0)); X /= np.linalg.norm(X, axis=1, keepdims=True); k = sstep(.05, .16, t); G = np.zeros((n, 9, 3)); sec = [(-1, -.35), (-1.02, .45), (-.84, .90), (-.42, 1.0), (0, 1.06), (.42, 1.0), (.84, .90), (1.02, .45), (1, -.35)]
+    for i in range(n):
+        for j, (u, h) in enumerate(sec): a, _, _, _ = surf.near(q[i] + X[i] * u * w); G[i, j] = a + nn[i] * ((h * th + over * np.exp(-((t[i] - .5) / .13) ** 2)) * k[i] + .0008 - .0035 * (1 - k[i]))
+    P, F = grid(G, False); F = F if (normals(P, F) * np.repeat(nn, 9, 0)).sum() > 0 else F[:, ::-1]; cf = np.tile(np.arange(8), n - 1); return add(name, P, F, np.where((cf == 0) | (cf == 7), PAL[col + ':45'], PAL[col]), surf.weights(P), N=calm_normals(P, F, 1, .3), L=np.full(len(P), .8))
 def calves(t0, t1=3, name='calves', tags=(256, 257, 288, 316, 317, 318, 319, 320, 321, 322)):
     P, F, W = D_['P'], D_['F'], D_['W']; c = P[F].mean(1)[:, 2]; ok = np.isin(D_['tag'], tags) & (c < ty(t0)) & (c > ty(t1)); F = F[ok]; u = np.unique(F); r = np.full(len(P), -1); r[u] = np.arange(len(u)); q = P[u].copy(); q[:, 2] = np.maximum(q[:, 2], .010); return add(name, q, r[F], 'skin', W[u], K=np.ones(len(u), int))
 def sandals(col='boot', strap=None, sole='sole', th=.013):

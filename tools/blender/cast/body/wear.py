@@ -6,7 +6,7 @@ def start(fig):
 def patch(tags): f = D_['F'][np.isin(D_['tag'], tags)]; u = np.unique(f); r = np.full(len(D_['P']), -1); r[u] = np.arange(len(u)); return D_['P'][u], r[f], D_['W'][u]
 armw = lambda W: W[:, [J[x + s] for x in 'afhgku' for s in 'LR']].sum(1)
 def along(P): return np.where(P[:, 0] > 0, (P - JP['aL']) @ AX['L'], (P - JP['aR']) @ AX['R'])
-def shell(name, gap, it=60, hold=.72, tags=(6, 258, 259, 260, 263, 262, 256), fill=60, slope=True, drop=0., trap=0.):
+def shell(name, gap, it=60, hold=.72, tags=(6, 258, 259, 260, 263, 262, 256), fill=60, slope=True, drop=0., trap=0., ball=None):
     """The trunk and arms in cloth: a calmed copy of the body's own surface. Hollows are bridged, and it stands gap(points, metres along the arm, share of arm) off the skin everywhere."""
     P0, F0, W0_ = patch(tags); P, F, W = subdivided(P0, F0, W0_); E = edges(F); aw = np.clip(armw(W), 0, 1); hh = P[:, 2] - HY; keep = np.maximum(aw * hold, 1 - np.clip((.545 - hh) / .05, 0, 1)); q = smooth_field(P, E, len(P), it, .5, keep); g = np.broadcast_to(gap(P, along(P), aw), (len(P),)); q = q + normals(q, F) * g[:, None]; q = D_['body'].clear(q, 0) ; bd = D_['body']
     for k, p in enumerate(q):
@@ -14,6 +14,8 @@ def shell(name, gap, it=60, hold=.72, tags=(6, 258, 259, 260, 263, 262, 256), fi
         if e < g[k] * .8: q[k] = p + n * (g[k] * .8 - e)
     up = sstep(.36, .43, hh) * sstep(.515, .49, hh) * (1 - .75 * aw) * sstep(.070, .095, np.abs(P[:, 0]))      # cloth spans the dip between neck and shoulder
     for _ in range(fill): N = normals(q, F); d = ((smooth_field(q, E, len(q), 2, .5) - q) * N).sum(1); q = q + N * (np.maximum(d, 0) * up)[:, None]
+    if ball:      # an arm swung back turns the front of the shoulder up: as big as the cloth stands off the joint, so high it becomes
+        for k in 'LR': s = (q - JP['a' + k]) @ AX[k]; o = JP['a' + k] + AX[k] * np.maximum(s, 0)[:, None]; d = q - o; R = np.linalg.norm(d, axis=1); m = np.clip(aw * 1.6, 0, 1) * sstep(.13, .05, s) * (P[:, 0] * JP['a' + k][0] > 0); m = smooth_field(m, E, len(m), 3, .5); q = o + d * (1 - m * (1 - np.minimum(1, ball / R)))[:, None]
     rad = lambda p: np.hypot(p[:, 0], p[:, 1] - .012); n = {}
     for f in tris4(F):
         for i in range(len(f)): a, b = f[i], f[(i + 1) % len(f)]; n[(min(a, b), max(a, b))] = n.get((min(a, b), max(a, b)), 0) + 1
@@ -33,13 +35,26 @@ def env(surf, key, z0=0.):
     hs, R, an = ENV[key]
     def f(a, h): j = (a % (2 * PI)) / (2 * PI) * 96; j0 = int(j) % 96; u = j - int(j); i = np.clip((.16 - h) / .01, 0, 20); i0 = min(int(i), 19); v = i - i0; g = lambda q: R[q, j0] * (1 - u) + R[q, (j0 + 1) % 96] * u; return g(i0) * (1 - v) + g(i0 + 1) * v
     return f
-def settle(name, over, deep=.005):
+def settle(name, over, deep=.005, arm=.8):
     """What lies under another garment stays under it, and moves with it."""
-    q = PARTS[name]; o = Surf(PARTS[over]['P'], PARTS[over]['F'], PARTS[over]['W']); N = normals(q['P'], q['F']); m = np.zeros(len(N))
+    q = PARTS[name]; o = Surf(PARTS[over]['P'], PARTS[over]['F'], PARTS[over]['W']); N = normals(q['P'], q['F']); m = np.zeros(len(N)); W_ = armw(q['W'])
     for i, (p, n) in enumerate(zip(q['P'].copy(), N)):
         h = o.t.ray_cast(Vector(p - n * .014), Vector(n), .044)
-        if h[0] is not None and np.array(h[1]) @ n > .3: m[i] = 1; q['P'][i] = p - n * max(0, deep - (h[3] - .014))
-    m = smooth_field(m, edges(q['F']), len(m), 5, .6)[:, None]; q['W'] = q['W'] * (1 - m) + o.weights(q['P']) * m
+        if h[0] is not None and np.array(h[1]) @ n > .3 and W_[i] < arm: m[i] = 1; q['P'][i] = p - n * max(0, deep - (h[3] - .014))
+    m = (smooth_field(m, edges(q['F']), len(m), 5, .6) * sstep(arm, arm * .7, armw(q['W'])))[:, None]; q['W'] = q['W'] * (1 - m) + o.weights(q['P']) * m
+def crumbs(name, least=60):
+    """Cuts leave specks behind: pieces of a few faces that hang on nothing."""
+    q = PARTS[name]; f = q['F']; up = np.arange(len(q['P']))
+    for _ in range(400):
+        v = up[np.where(f >= 0, f, f[:, :1])]; lo = v.min(1); w = up.copy()
+        for k in range(f.shape[1]): np.minimum.at(w, np.where(f >= 0, f, f[:, :1])[:, k], lo)
+        if (w == up).all(): break
+        up = w
+    c = up[f[:, 0]]; n = np.bincount(c, minlength=len(up))[c]; ok = n >= least; print(name, 'crumbs', (~ok).sum()); q['F'] = f[ok]; q['C'] = q['C'][ok]
+def back(name, blade=.026, spine=.006):
+    """Shoulder blades and the furrow of the spine, for the light only: on a plain round back the edge of the shade is a ruled line."""
+    q = PARTS[name]; P = q['P']; k = SH / .15; x, h = P[:, 0], P[:, 2] - HY; f = lambda x, h: blade * np.exp(-((np.abs(x) - .070 * k) / (.040 * k)) ** 2 - ((h - .330 + .10 * (np.abs(x) - .07 * k)) / .072) ** 2) - spine * np.exp(-(x / (.017 * k)) ** 2) * sstep(.05, .14, h) * sstep(.47, .40, h); e = .001
+    w = sstep(.01, .05, P[:, 1]) * sstep(SH + .02, SH - .03, np.abs(x)); N = smooth_field(np.array(q['N'], float), edges(q['F']), len(P), 14, .5, 1 - w); N[:, 2] *= 1 - .75 * w * sstep(.32, .20, h); N[:, 0] -= w * (f(x + e, h) - f(x - e, h)) / (2 * e); N[:, 2] -= w * (f(x, h + e) - f(x, h - e)) / (2 * e); q['N'] = N / np.linalg.norm(N, axis=1, keepdims=True)
 # ---- places on cloth, so that a fold is drawn where it lies on every body: T round the trunk, U on an arm, V on a leg
 def T(surf, *q): return [B2(np.cos(a) * r, HY + h, np.sin(a) * r) for a, h in q for r in [reach(surf, a, h)]]
 def U(surf, k, *q):
