@@ -23,7 +23,7 @@ vec3 mimic(vec3 q, bool skin){ float a = atan(abs(q.x), q.z+.012); if(a > ${f(MI
 /** Runs once the bones have moved a point, before the cloth is hung. */
 export const MIMIC = `if(aFace.z > .9 && aFace.w > 1.5 && aFace.z < 1.2 || aFace.z > .42 && aFace.z < .56 && skinIndex.x > 1.5){ bool sk = aFace.z > .8; float hz = sk ? aFace.z-1. : (aFace.z-.5)/.3; vec3 q = vec3(aFace.x, sk ? aFace.y : aFace.y+max(0., -hz)*.12, hz), md = mimic(q, sk);
   if(!sk) md *= 1.-.75*smoothstep(uEy.y-.010, uEy.y+.012, q.y); /* a fringe hangs in front of the brow, it does not ride on it */
-  if(uLp.x > .5 && q.z > 0. && abs(q.x) < .072 && q.y > uMimA.y-.032 && q.y < uMu.x+.028){ /* the lips and all the flesh round them; what hangs on the neck as well goes with them only as far as it hangs on the head */ float hs = 0.; for(int i=0;i<4;i++) if(abs(skinIndex[i]-2.) < .5 || abs(skinIndex[i]-19.) < .5) hs += skinWeight[i]; if(hs > .01) transformed += lipMove(q, sk && aFold.w > -.5 ? aFold.x-1. : -1.)*hs; }
+  if(uLp.x > .5 && q.z > 0. && abs(q.x) < .072 && q.y > uMimA.y-.034 && q.y < uMu.x+.028){ /* the lips and all the flesh round them; what hangs on the neck as well goes with them only as far as it hangs on the head */ float hs = 0.; for(int i=0;i<4;i++) if(abs(skinIndex[i]-2.) < .5 || abs(skinIndex[i]-19.) < .5) hs += skinWeight[i]; if(hs > .01) transformed += lipMove(q, sk && aFold.w > -.5 ? aFold.x-1. : -1.)*hs; }
   transformed += mat3(skinMatrix)*(md*uMimA.x); }
 `;
 const c1 = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));

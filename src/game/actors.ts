@@ -7,7 +7,7 @@ import { U } from '../render/ink';
 import type { Physics } from '../world/physics';
 
 /** How much room an animal wants round it, in metres. */
-const ROOM: Record<string, number> = { mosstortoise: 3.4, paddyox: 3, mothdeer: 2, wildgecko: 2.4, heronseal: 1.9, tidehare: 1.1, foxhen: 0.9, lanterncrab: 1.2 };
+const ROOM: Record<string, number> = { mosstortoise: 3.4, paddyox: 3, mothdeer: 2, wildgecko: 2.4, heronseal: 1.9, tidehare: 1.1, foxhen: 0.9, lanterncrab: 1.2, bellowl: 0.85 };
 /** How fast it can turn round, in radians a second. What is heavy takes its time. */
 const TURN: Record<string, number> = { mosstortoise: 0.35, paddyox: 0.8, heronseal: 1, lanterncrab: 1.6, mothdeer: 1.8, wildgecko: 2.2, foxhen: 4, tidehare: 5 };
 export interface Actor { who: Who; rig: Rig | null; x: number; y: number; z: number; yaw: number; hx: number; hz: number; hy: number; hyaw: number; tx: number; tz: number; wait: number; pose: Pose['mode']; speed: number; near: number; shade: number; shT: number; hide: boolean; indoor: boolean; barkT: number; look: number; aim: { x: number; z: number } | null; run: number; /** in a bout: which art, how far through a blow, how fast the feet shuffle */ disc?: string; cast?: number; step?: number; cam?: number; /** a turn of the drawing towards the picture */ turn?: number; /** thrown off their feet, this high */ hop?: number }

@@ -16,9 +16,9 @@ def make():
     # feathers: a short row over a long one on the arm, then the open hand with its dark fingers
     N = A3([0, 1, .0]); top = lambda x: .034 + .045 * math.sin(min(1, x / .62) * 1.7)
     def quill(x, z, a, L, w, c, y=0., j='w1', tip=None, th=.13, line=1.): d = A3([math.sin(a), -.035 * math.cos(a), -math.cos(a)]); return tuft(S, (x, top(x) + y, z), d, L, w, c, bend=(0, -.02, 0), j=j, n=(0, 1, 0), th=th, pk=.55, base=.62, tip=tip, calm=.75, sink=0, clear=0, rows=5, line=line, two=True)
-    for i in range(7): x = .075 + i * .062; A.add(quill(x, .085 + .03 * math.sin(x * 5), .02 + i * .045, .250 - .008 * abs(i - 2), .042, 'base' if i % 2 else 'soft', -.010, 'w1' if x < .30 else 'w1b', 'soft' if i < 2 else 'tip'))
+    for i in range(7): x = .075 + i * .062; A.add(quill(x, .085 + .03 * math.sin(x * 5), .02 + i * .045, .268 - .013 * i, .042, 'base' if i % 2 else 'soft', -.010, 'w1' if x < .30 else 'w1b', 'soft' if i < 2 else 'tip'))
     for i in range(5): x = .095 + i * .078; A.add(quill(x, .098 + .03 * math.sin(x * 5), .05 + i * .05, .125, .050, 'base', .009, 'w1' if x < .30 else 'w1b', th=.10, line=.7))
-    for i in range(8): t = i / 7; a = .42 + t * 1.12; A.add(quill(.475 + .062 * t ** .7, .118 - .020 * t, a, .315 + .135 * math.sin(t * 2.3), .0265, 'base', -.004 - .002 * i, 'w1c', 'tip', th=.14))
+    for i in range(8): t = i / 7; a = .42 + t * .96; A.add(quill(.475 + .062 * t ** .7, .118 - .020 * t, a, .290 + .200 * math.sin(t * 1.9), .0265, 'base', -.004 - .002 * i, 'w1c', 'tip', th=.14))
     # the tail: two long fins that wave behind it, with rays
     for s, mir in ((1, True),):
         Q = ring_([(0, .022), (.10, .040), (.24, .062), (.40, .088), (.56, .118), (.50, .060), (.60, .028), (.46, .008), (.30, -.012), (.12, -.016)], 5); 
