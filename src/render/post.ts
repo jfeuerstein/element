@@ -3,6 +3,7 @@ import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 import { HALF } from '../world/layout';
 import { TU } from '../game/tuning';
 import { U } from './ink';
+import { MARK_GLSL, MARK_U } from './surface';
 
 const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy,0.,1.); }';
 /** Scene goes to an HDR target; this adds brush outlines, glow, paper and grade. */
@@ -21,6 +22,7 @@ export class Post {
     this.brush = M(`varying vec2 vUv; uniform sampler2D t; uniform vec2 px; uniform float uR; void main(){ vec4 c0 = texture2D(t,vUv); vec3 acc = vec3(0.); float wt = 0.; for(int s=0;s<6;s++){ float a0 = float(s)*1.0472+.26; vec3 m = min(c0.rgb,vec3(4.))*step(.2,c0.a), q = m*m; float w = step(.2,c0.a); for(int j=0;j<7;j++){ float r = j<1 ? .8 : j<4 ? 1.75 : 2.7, a = a0 + (j<1 ? 0. : j<4 ? float(j-2)*.42 : float(j-5)*.4); vec4 c = texture2D(t, vUv + vec2(cos(a),sin(a))*r*uR*px); float k = step(.2,c.a); vec3 g = min(c.rgb, vec3(4.)); m += g*k; q += g*g*k; w += k; } if(w<3.) continue; m /= w; q = abs(q/w-m*m); float v = (q.r+q.g+q.b)/(dot(m*m,vec3(.33))+.01), k = 1./(1.+pow(v*90.,3.)); acc += m*k; wt += k; } gl_FragColor = vec4(wt>1e-4 ? acc/wt : c0.rgb, c0.a); }`, { t: { value: null }, px: { value: new THREE.Vector2() }, uR: { value: 1 } });
     this.blur = M('varying vec2 vUv; uniform sampler2D t; uniform vec2 d; void main(){ vec3 c = texture2D(t,vUv).rgb*.227; vec2 o1=d*1.3846, o2=d*3.2308; c += (texture2D(t,vUv+o1).rgb+texture2D(t,vUv-o1).rgb)*.316; c += (texture2D(t,vUv+o2).rgb+texture2D(t,vUv-o2).rgb)*.0703; gl_FragColor = vec4(c,1.); }', { t: { value: null }, d: { value: new THREE.Vector2() } });
     this.comp = M(`varying vec2 vUv; uniform sampler2D t, tP, tB, tD, uNoise, uSurvey, uPaint; uniform vec2 px; uniform mat4 iPV, uPV; uniform vec2 uNF; uniform vec3 uCam, uPaper, uInk, uTone, uFogCol; uniform float uStage, uFore, uSoft; uniform vec3 uPen; uniform vec4 uRing; uniform float uTime, uNight, uColorAll, uFog, uSpy, uAspect, uFade, uUnder, uIndoor, uHurt, uContrast, uSharp; uniform vec3 uFadeCol;
+      ${MARK_GLSL}
       float iz(vec2 u){ return texture2D(tD,u).r; }
       float lin(float z){ return uNF.x*uNF.y/(uNF.y-z*(uNF.y-uNF.x)); }
       vec3 mirror(vec3 c, vec3 w, float dist){
@@ -52,6 +54,7 @@ export class Post {
         if(wet>.5 && dist<90. && soft<.3){ vec4 s1 = uPV*vec4(wp.xyz+vec3(0.,.34,0.),1.), s2 = uPV*vec4(wp.xyz+vec3(0.,.11,0.),1.); vec2 q1 = s1.xy/s1.w*.5+.5, q2 = s2.xy/s2.w*.5+.5; float w0 = texture2D(uNoise, wp.xz*.35+uTime*.03).r; for(int i=0;i<2;i++){ vec2 q = i<1 ? q1 : q2; float qa = texture2D(t,q).a; if(abs(qa-.8) < .04 || qa < .9) continue; vec4 b = iPV*vec4(q*2.-1., iz(q)*2.-1., 1.); b /= b.w; if(abs(distance(b.xyz,uCam)-dist) > .8+dist*.012 || b.y < wp.y-.1) continue; c = i<1 ? c*mix(vec3(1.),vec3(.50,.55,.62),smoothstep(.36,.42,w0)*.8) : mix(c, vec3(.80,.86,.84)*(1.-.6*uNight)*max(.35,dot(c,vec3(.33))*2.2), smoothstep(.47,.52,w0)*.75); } }
         // the brush drags a little bare water over whatever overlaps it; give those pixels the reflection their neighbours have, or every trunk and reed wears a pale halo
         if(wet<.5 && c4.a>.2 && z<.99999 && uUnder<.5 && soft<.3){ vec2 nq = vec2(0.); float nf = 0.; for(int i=0;i<4;i++){ vec2 d2 = i<1 ? vec2(1.,0.) : i<2 ? vec2(-1.,0.) : i<3 ? vec2(0.,1.) : vec2(0.,-1.); vec2 q = uv+d2*px*2.; if(abs(texture2D(t,q).a-.8)<.02){ nq = q; nf = 1.; } } if(nf>.5){ vec4 nw = iPV*vec4(nq*2.-1., iz(nq)*2.-1., 1.); nw /= nw.w; float nd = distance(nw.xyz,uCam); if(nd<420. && nd>dist+.5) c = min(c, mirror(texture2D(tP,nq).rgb, nw.xyz, nd)); } }
+        if(uMkN > 0 && z < .99999) c = marks(c, wp.xyz, smoothstep(.93,.98,c4.a)+.35*leafF); // wet, burnt or chipped by a throw
         // second difference of depth is zero on any plane, so only silhouettes and creases ink up
         float wob = texture2D(uNoise, wp.xz/6.+wp.y*.1).r; float m = texture2D(uSurvey, wp.xz/${(HALF * 2).toFixed(1)}+.5).r; float rv = max(smoothstep(.3,.6,m),uColorAll); vec2 o = px*mix(1.55,.8,smoothstep(20.,200.,dist))*(.65+wob*.75)*mix(.62,1.,rv); /* the unmapped land is sketched with a hard, thin pencil */
         float a = iz(uv+vec2(o.x,0.)), b = iz(uv-vec2(o.x,0.)), d = iz(uv+vec2(0.,o.y)), e = iz(uv-vec2(0.,o.y)); float w0 = max(1.-z,1e-6);
@@ -86,7 +89,7 @@ export class Post {
         c = mix(c, vec3(.55,.12,.08), uHurt*smoothstep(.3,.8,length(q))*.6);
         float fm = smoothstep(0.,1., uFade*1.5 - (1.-fb)*.35 - (1.-smoothstep(0.,.9,length(q)))*.15); c = mix(c, uFadeCol*(.94+.1*fb), clamp(uFade>.995?1.:fm,0.,1.));
         gl_FragColor = vec4(c,1.);
-      }`, { ...U, t: { value: null }, tP: { value: null }, uSharp: { value: 0 }, tB: { value: null }, tD: { value: null }, px: { value: new THREE.Vector2() }, iPV: { value: new THREE.Matrix4() }, uPV: { value: new THREE.Matrix4() }, uNF: { value: new THREE.Vector2(0.1, 1000) }, uSpy: { value: 0 }, uAspect: { value: 1 }, uFade: { value: 0 }, uFadeCol: { value: new THREE.Vector3(0.93, 0.89, 0.8) }, uUnder: { value: 0 }, uHurt: { value: 0 }, uContrast: { value: 1 }, uPen: { value: new THREE.Vector3() } });
+      }`, { ...U, ...MARK_U, t: { value: null }, tP: { value: null }, uSharp: { value: 0 }, tB: { value: null }, tD: { value: null }, px: { value: new THREE.Vector2() }, iPV: { value: new THREE.Matrix4() }, uPV: { value: new THREE.Matrix4() }, uNF: { value: new THREE.Vector2(0.1, 1000) }, uSpy: { value: 0 }, uAspect: { value: 1 }, uFade: { value: 0 }, uFadeCol: { value: new THREE.Vector3(0.93, 0.89, 0.8) }, uUnder: { value: 0 }, uHurt: { value: 0 }, uContrast: { value: 1 }, uPen: { value: new THREE.Vector3() } });
     this.even = M(FXAAShader.fragmentShader.replace('_ContrastThreshold = 0.0312', '_ContrastThreshold = 0.060').replace('_RelativeThreshold = 0.063', '_RelativeThreshold = 0.110').replace('_SubpixelBlending = 1.0', '_SubpixelBlending = 0.45') /* the grain of the paper stays as it is */, { tDiffuse: { value: null }, resolution: { value: new THREE.Vector2() } });
     this.q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.comp); this.q.frustumCulled = false; this.sc.add(this.q);
   }

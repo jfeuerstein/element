@@ -38,4 +38,14 @@ export class Physics {
     for (let d = step; d < max; d += step) { const x = ox + dx * d, y = oy + dy * d, z = oz + dz * d; if (!this.indoor && y < this.t.height(x, z)) return d; for (const c of this.near(x, z)) if (!c.off && c.solid !== false && y > c.y0 && y < this.topAt(c, x, z) && this.inside(c, x, z, pad)) return d; if (d > 30) step = 1; }
     return max;
   }
+  /** Where a straight line first meets ground or something solid: the point on its surface, and which way that surface faces there. */
+  strike(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, max: number): { x: number; y: number; z: number; n: [number, number, number]; col: Col | null } | null {
+    const at = (d: number): Col | true | null => { const x = ox + dx * d, y = oy + dy * d, z = oz + dz * d; if (!this.indoor && y < this.t.height(x, z)) return true; for (const c of this.near(x, z)) if (!c.off && c.solid !== false && y > c.y0 && y < this.topAt(c, x, z) && this.inside(c, x, z, 0)) return c; return null; };
+    let a = 0, b = 0, hit = at(0); while (!hit) { if (b >= max) return null; a = b; b = Math.min(max, b + 0.08); hit = at(b); }
+    for (let i = 0; i < 10 && b > a; i++) { const m = (a + b) / 2, h = at(m); if (h) { b = m; hit = h; } else a = m; }
+    const x = ox + dx * b, y = oy + dy * b, z = oz + dz * b; if (hit === true) return { x, y, z, n: this.t.normal(x, z, 0.7), col: null };
+    const c = hit, up = c.ramp === undefined ? 0 : (c.y1 - c.ramp) / (2 * c.hd), top = Math.hypot(1, up), sides: [number, [number, number, number]][] = [[(y - this.topAt(c, x, z)) / top, [up * c.s / top, 1 / top, up * c.c / top]], [c.y0 - y, [0, -1, 0]]];
+    if (c.r !== undefined) { const l = Math.hypot(x - c.x, z - c.z) || 1; sides.push([l - c.r, [(x - c.x) / l, 0, (z - c.z) / l]]); } else { const [lx, lz] = this.local(c, x, z), sx = Math.sign(lx) || 1, sz = Math.sign(lz) || 1; sides.push([Math.abs(lx) - c.hw, [sx * c.c, 0, -sx * c.s]], [Math.abs(lz) - c.hd, [sz * c.s, 0, sz * c.c]]); }
+    let n: [number, number, number] = [-dx, -dy, -dz], best = -1e9; for (const [q, m] of sides) if (q > best && m[0] * dx + m[1] * dy + m[2] * dz < 0) { best = q; n = m; } /* the side it lies nearest to, of those that face the throw */ return { x, y, z, n, col: c };
+  }
 }
