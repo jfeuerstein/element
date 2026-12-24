@@ -111,3 +111,6 @@
 - **The hero keeps the old joints, face and outline.** Only the surface changed. The two versions can be compared by adding `?hero=old`, and every pose made before still fits.
 - **Fold shadows are shapes.** Painted shade on a coarse mesh had ragged edges. A thin leaf of dark cloth laid beside each big fold is as clean as a pen line.
 - **The side slits of the coat have no trim.** Two pieces of cloth slide through each other there in a run, and a yellow edge flickered.
+- **Props and pieces of building are modelled in Blender too** (`tools/blender/props`), from nothing, by script. They are packed once and stamped into the same buffers as the coded ones, so material, pen line and collision did not change. The places are still put together in `places.ts`, and every footprint is the old one.
+- **A town is cut into squares of ground** when its mesh is made (`mesh()` in `kit.ts`). As one mesh it was drawn whole, twice, whenever a corner of it showed.
+- **Dry-stone walls were full of holes** because each stone was refused for standing near the one before. A wall now knows its own stones.
