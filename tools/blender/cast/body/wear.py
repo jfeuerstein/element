@@ -128,11 +128,10 @@ def coat(name, surf, col, end=.36, hem=.06, neck=.497, tilt=-.16, S=None, bare=N
     bv = np.zeros(len(P)); bv[[i for e, c in Eb.items() if c == 1 for i in e]] = 1; ring = (bv > 0) & (nr(P) < hole + .016); k = hole / np.maximum(nr(P), 1e-6); P[ring, :2] = (P[ring, :2] - [0, .012]) * k[ring, None] + [0, .012]; soft_ = np.clip(1 - smooth_field(bv, edges(F), len(P), 3, .7) * 2.0, 0, 1); S = pulls(surf, end if bare is None else 0) if S is None else S; P, v = folded(P, F, S, soft_, col=col if marks_ else None, W=W); P = over.clear(P, .0025) if over else P; c = P[np.maximum(F, 0)].mean(1); C = np.array([PAL[colour(q)] for q in c]) if colour else np.full(len(F), PAL[col]); return rimmed(P, F, C, W, normals(P, F), v, depth, name, soft)
 def neck_():
     """The neck of this person's modelled head (src/models/heads), as wide as it is at a height above the hips and an angle round (x, z): a collar must clear it. Nothing if there is no such head."""
-    import base64, re, zlib
+    sys.path.append(os.path.join(HERE, '..', '..')); import figure_pack
     f = os.path.join(HERE, '..', '..', '..', '..', 'src', 'models', 'heads', ID + '.ts')
     if not os.path.exists(f): return lambda h, a, z: 0.
-    s = open(f).read(); n = int(re.search(r'n: (\d+)', s)[1]); lo, hi = (np.array([float(x) for x in re.search(k + r': \[(.*?)\]', s)[1].split(',')]) for k in ('lo', 'hi')); q = zlib.decompress(base64.b64decode(re.search(r"z: '(.*?)'", s)[1])); u = np.frombuffer(q[:n * 6], np.uint8).reshape(6, n).astype(np.int64); d = np.stack([u[k * 2] | u[k * 2 + 1] << 8 for k in range(3)], 1)
-    p = (np.cumsum(d, 0) & 0xffff) / 65535 * (hi - lo) + lo; skin = np.frombuffer(q[n * 14:n * 15], np.uint8) == 0; p = g2b(p) * RIG['bind'][RIG['names'].index('head')][0] + JP['head']; h = p[:, 2] - HY; p = p[skin & (h > .44) & (h < .56) & (np.hypot(p[:, 0], p[:, 1]) < .09)]; h = p[:, 2] - HY; x, y = p[:, 0], -p[:, 1]
+    p, c = figure_pack.points(f); skin = c == 0; p = g2b(p) * RIG['bind'][RIG['names'].index('head')][0] + JP['head']; h = p[:, 2] - HY; p = p[skin & (h > .44) & (h < .56) & (np.hypot(p[:, 0], p[:, 1]) < .09)]; h = p[:, 2] - HY; x, y = p[:, 0], -p[:, 1]
     def at(H, a, z):
         r = np.hypot(x, y - z); m = (np.abs(h - H) < .010) & (np.abs(np.angle(np.exp(1j * (np.arctan2(y - z, x) - a)))) < .22); return float(np.quantile(r[m], .9)) if m.sum() > 2 else 0.
     return at

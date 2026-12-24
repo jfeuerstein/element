@@ -34,12 +34,15 @@ export class UI {
   hint(t: string, sec = 6) { this.hi.innerHTML = t; this.hi.style.opacity = t ? '1' : '0'; this.hintT = sec; }
   showInset(sec = 5) { this.inset.style.opacity = '1'; this.insT = sec; }
   toast(t: string, s = '') { const d = E('div', '', `<b>${esc(t)}</b>${esc(s)}`); this.to.append(d); while (this.to.children.length > 4) this.to.firstChild!.remove(); setTimeout(() => { d.className = 'out'; setTimeout(() => d.remove(), 420); }, 5200); }
-  place(t: string, s: string, sec = 3.4) { this.pl.innerHTML = `<h2>${esc(t)}</h2><p>${esc(s)}</p>`; this.pl.style.opacity = '1'; setTimeout(() => (this.pl.style.opacity = '0'), sec * 1000); }
-  letterbox(b: boolean) { this.bars.classList.toggle('on', b); this.hud.classList.toggle('off', b); if (b) this.hint(''); }
+  // A place's title never lies over the face of somebody speaking: it waits until they are done.
+  private plT = 0; private wait: [string, string, number] | null = null; private speaking = false;
+  place(t: string, s: string, sec = 3.4) { clearTimeout(this.plT); if (this.speaking) { this.wait = [t, s, sec]; return; } this.pl.innerHTML = `<h2>${esc(t)}</h2><p>${esc(s)}</p>`; this.pl.style.opacity = '1'; this.wait = [t, s, sec]; this.plT = window.setTimeout(() => { this.pl.style.opacity = '0'; this.wait = null; }, sec * 1000); }
+  private speak(b: boolean) { this.speaking = b; clearTimeout(this.plT); if (b) this.pl.style.opacity = '0'; else if (this.wait) this.plT = window.setTimeout(() => { if (this.wait && !this.speaking) this.place(...this.wait); }, 500); }
+  letterbox(b: boolean) { this.bars.classList.toggle('on', b); this.root.classList.toggle('boxed', b); this.hud.classList.toggle('off', b); if (b) this.hint(''); }
   say(t: string) { this.cine.style.opacity = t ? '1' : '0'; if (t) this.cine.textContent = t; }
   // ── conversation
   advance = false; private full = ''; private shown = 0; private sel = 0; private opts: string[] = []; private pick: ((i: number) => void) | null = null; done = true; blip = 0;
-  line(name: string, role: string, text: string, nar = false) { this.talk.style.display = 'block'; this.talk.className = 'talk' + (nar ? ' nar' : ''); this.talk.innerHTML = `<div class="box">${nar ? '' : `<h3>${esc(name)}${role ? `<small>${esc(role)}</small>` : ''}</h3>`}<p></p><div class="more"></div></div>`; this.full = text; this.shown = 0; this.done = false; this.opts = []; this.advance = false; }
+  line(name: string, role: string, text: string, nar = false) { if (!nar) this.speak(true); this.talk.style.display = 'block'; this.talk.className = 'talk' + (nar ? ' nar' : ''); this.talk.innerHTML = `<div class="box">${nar ? '' : `<h3>${esc(name)}${role ? `<small>${esc(role)}</small>` : ''}</h3>`}<p></p><div class="more"></div></div>`; this.full = text; this.shown = 0; this.done = false; this.opts = []; this.advance = false; }
   choose(opts: string[], cb: (i: number) => void) { this.talk.style.display = 'block'; this.opts = opts; this.pick = cb; this.sel = 0; const d = E('div', 'opts'); opts.forEach((o, i) => { const b = E('button', i ? '' : 'sel', `<i>${i + 1}</i>${esc(o)}`); b.onmouseenter = () => this.setSel(i); b.onclick = () => this.choice(i); d.append(b); }); this.talk.prepend(d); this.talk.querySelector('.more')!.innerHTML = ''; }
   private setSel(i: number) { this.sel = i; this.talk.querySelectorAll('.opts button').forEach((b, k) => b.classList.toggle('sel', k === i)); }
   choice(i: number) { if (!this.pick || i >= this.opts.length) return; const p = this.pick; this.pick = null; this.opts = []; this.talk.querySelector('.opts')?.remove(); this.onSound('ui'); p(i); }
@@ -49,7 +52,9 @@ export class UI {
     const p = this.talk.querySelector('p'); if (!p) return false; const I = this.inp, go = I.hit('use') || I.hit('jump') || this.advance; this.advance = false; if (!this.done) { const was = Math.floor(this.shown); this.shown += dt * 52; if (go) this.shown = 1e9; if (Math.floor(this.shown) !== was) { const n = Math.min(this.full.length, Math.floor(this.shown)); p.innerHTML = esc(this.full.slice(0, n)) + `<span style="opacity:0">${esc(this.full.slice(n))}</span>`; if (n % 3 === 0 && /\w/.test(this.full[n] ?? '')) this.blip++; } if (this.shown >= this.full.length) { this.done = true; this.talk.querySelector('.more')!.innerHTML = this.pick ? '' : `<kbd>${I.label('use')}</kbd>`; } return false; }
     if (this.pick) { if (I.hit('fwd')) { this.setSel((this.sel + this.opts.length - 1) % this.opts.length); this.onSound('ui'); } if (I.hit('back')) { this.setSel((this.sel + 1) % this.opts.length); this.onSound('ui'); } for (let i = 0; i < 4; i++) if (I.held.has('Digit' + (i + 1))) { this.choice(i); return false; } if (go) this.choice(this.sel); return false; } return go;
   }
-  endTalk() { this.talk.style.display = 'none'; this.talk.innerHTML = ''; this.pick = null; }
+  /** Answers stand on the side of the picture that the speaker does not. */
+  optsLeft(b: boolean) { this.root.classList.toggle('optl', b); }
+  endTalk() { if (this.speaking) this.speak(false); this.talk.style.display = 'none'; this.talk.innerHTML = ''; this.pick = null; }
   // ── screens
   private openedAt = 0; private cancelKey: (() => void) | null = null;
   show(n: string) { this.cancelKey?.(); this.openedAt = performance.now(); for (const k in this.screens) this.screens[k].classList.toggle('show', k === n); this.open = n; this.root.classList.toggle('open', !!n && n !== 'title'); if (n) setTimeout(() => { if (this.open === n && n !== 'map' && n !== 'dec') this.focusables()[0]?.focus({ preventScroll: true }); }, 30); else (document.activeElement as HTMLElement)?.blur?.(); if (n === 'dec') (document.activeElement as HTMLElement)?.blur?.(); }

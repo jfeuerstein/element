@@ -24,6 +24,7 @@ With `npm run dev` running and `HERO_BASE` set to the hero's `work/base.blend` (
 
 ## Worth knowing
 
+- **The packing itself is shared** with the hero and the heads: `../../figure_pack.py`, see the hero's README.
 - **Nobody is packed undressed.** `pack.py` stops when a garment in `need` is missing or skin lies anywhere but on the arms, shins and feet a person's row allows. Nothing before the dressed figure is saved or drawn.
 - **Places are given on cloth, not in space.** Heights count from the hip joint, places on a leg from 0 (hip) over 1 (knee) to 2 (ankle), on an arm in metres from the shoulder. The same line then fits a boy and a sergeant.
 - **Skirts start under the belt**, and the belt stands out over them. A belt cut to the hips is hidden by its own skirt.

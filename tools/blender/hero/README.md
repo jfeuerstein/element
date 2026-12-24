@@ -36,7 +36,7 @@ Body, head, hands and ears start from the two stylised bodies in **Human Base Me
 `tools/blender/cast` makes head, ears, neck, hair and beard of the 29 named people. With the dev server running (`PORT`):
 
 1. `node tools/blender/cast/dump.mjs all` saves each figure as the game builds it. Do it again after changing `own` in `cast.ts` or the rows in `head.ts`.
-2. `bash tools/blender/cast/run.sh head dao yun` fits a skull to the measures of each face.
+2. `bash tools/blender/cast/run.sh head dao yun` fits a skull to the measures of each face. `muzzle.py` lays the mouth (two lip edges and the folded inside) and the plane under the nose; its last function does the same for the hero, from `p_extra.py`. What it measures goes into the pack as `m` and from there to `src/models/lips.ts`.
 3. `bash tools/blender/cast/run.sh hair dao yun` builds the hair from `designs.py`: one function per person. This is the file to change.
 4. `python3 tools/blender/cast/pack.py dao yun` writes `src/models/heads/<id>.ts`. Never change those by hand.
 
@@ -44,6 +44,7 @@ Body, head, hands and ears start from the two stylised bodies in **Human Base Me
 
 ## Worth knowing
 
+- **One way of packing for everybody.** `../figure_pack.py` writes hero, heads and bodies, `src/models/figure.ts` reads them; the two change together, and `npm test` compares them. A step that needs the places from a finished pack asks `figure_pack.points(path)` and does not take the string apart itself. `python3 tools/blender/convert_packs.py` turns packs of the older form into this one without Blender and leaves the others alone.
 - **Only what shows is packed.** Skin under cloth is left out, and `s9_export` refuses to pack a figure that is not dressed.
 - **Normals are chosen, not computed.** Each point has two: a calm one for the light, so shade falls in large shapes, and the true one for the outline.
 - **Line weight is stored per point.** It is thin in folds and full on the contour.
