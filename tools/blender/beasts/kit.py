@@ -318,7 +318,7 @@ class Animal:
     def add(s, *p): s.parts += [q for x in p for q in (x if isinstance(x, (list, tuple)) else [x])]; return s
     def save(s):
         """One set of arrays: first what is turned over for the other side, then what is not."""
-        cols = list(s.pal); out = {k: [] for k in 'PNUCLWIB'}; base = 0; half = 0; halft = 0
+        cols = list(s.pal); out = {k: [] for k in 'PNUCLWIB'}; base = 0; half = 0; halft = 0; big = sorted(((len(p.F), str(p.C[0]), len(p.P)) for p in s.parts), reverse=True); print('  biggest parts:', ', '.join(f'{c} {t}' for t, c, _ in big[:6]), f'and {len(big) - 6} more with', sum(b[0] for b in big[6:]))
         for mir in (True, False):
             for p in (q for q in s.parts if q.mir == mir):
                 U = p.U if p.U is not None else vnorm_mid(p); n = len(p.P)
@@ -337,7 +337,7 @@ class Animal:
                         idx.append(key[(v, c)])
                 vi = np.array(vi); v = vi[:, 0]; [out[k].append(x) for k, x in zip('PNUCLWI', (p.P[v], N[v], U[v], vi[:, 1], L[v], W[v], np.array(idx) + base))]; base += len(v)
             if mir: half = base; halft = sum(len(i) for i in out['I']) // 3
-        A = {k: np.concatenate(v) for k, v in out.items() if v}; np.savez(os.path.join(WORK, s.name + '.npz'), half=half, halft=halft, **A); import json; json.dump(dict(name=s.name, bones=s.bones, pal=[s.pal[c] for c in cols], **s.meta), open(os.path.join(WORK, s.name + '.json'), 'w')); print(f'{s.name}: {base} points ({half} mirrored), {len(A["I"]) // 3} triangles packed, {(halft + len(A["I"]) // 3)} drawn')
+        A = {k: np.concatenate(v) for k, v in out.items() if v}; np.savez(os.path.join(WORK, s.name + '.npz'), half=half, halft=halft, **A); import json; lit = s.meta.pop('lit', None); s.meta.update(lit=[lit.get(c, 0) for c in cols]) if lit else None; json.dump(dict(name=s.name, bones=s.bones, pal=[s.pal[c] for c in cols], **s.meta), open(os.path.join(WORK, s.name + '.json'), 'w')); print(f'{s.name}: {base} points ({half} mirrored), {len(A["I"]) // 3} triangles packed, {(halft + len(A["I"]) // 3)} drawn')
 def vnorm_mid(p):
     N = vnorm(p.P, p.F)
     if p.mid is not None: N[p.mid, 0] = 0; N = unit(N)
