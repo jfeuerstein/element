@@ -5,6 +5,7 @@ import type { Terrain } from '../world/terrain';
 import { inkMat, U } from '../render/ink';
 import { Geo } from './geo';
 import { FAR, stamp } from './parts';
+import { gableOver, hipOver, type Over } from './rooftop';
 
 /** the side of a square of ground that is drawn, or left out, as one */ const CELL = 34;
 /** Local-space builder that also registers collision. One Kit = one toggleable group. */
@@ -17,6 +18,10 @@ export class Kit {
   gy(lx: number, lz: number) { const [x, z] = this.w(lx, lz); return this.t.height(x, z) - this.y; }
   col(w: number, h: number, d: number, lx = 0, ly = 0, lz = 0, o: Partial<Col> = {}, ry = 0) { const [x, z] = this.w(lx, lz), a = this.ry + ry; const c: Col = { x, z, y0: this.y + ly, y1: this.y + ly + h, hw: w / 2, hd: d / 2, s: Math.sin(a), c: Math.cos(a), climb: true, group: this.name, ...o }; if (o.ramp !== undefined) c.ramp = this.y + o.ramp; this.cols.push(this.ph.add(c)); return this; }
   colCyl(r: number, h: number, lx = 0, ly = 0, lz = 0, o: Partial<Col> = {}) { const [x, z] = this.w(lx, lz); this.cols.push(this.ph.add({ x, z, y0: this.y + ly, y1: this.y + ly + h, hw: r, hd: r, s: 0, c: 1, r, climb: true, group: this.name, ...o })); return this; }
+  /** A tiled roof that can be stood on just where its tiles are. */
+  roof(w: number, d: number, h: number, c: number, y: number, ridge = 0.5, lift = 0.35, trim?: number) { this.g.roof(w, d, h, c, y, ridge, lift, trim); return this.tiled(w, d, h + lift, y, hipOver(w, d, h, ridge, lift)); }
+  gable(w: number, d: number, h: number, c: number, y: number, wall: number, over = 0.7) { this.g.gable(w, d, h, c, y, wall, over); return this.tiled(w + over * 2, d + over * 2, h, y, gableOver(d, h, over)); }
+  private tiled(w: number, d: number, h: number, y: number, over: Over) { const e = this.g.m.elements, p = new THREE.Vector3(0, y, 0).applyMatrix4(this.g.m), a = Math.atan2(e[8], e[0]); this.cols.push(this.ph.add({ x: p.x, z: p.z, y0: p.y, y1: p.y + h, hw: w / 2, hd: d / 2, s: Math.sin(a), c: Math.cos(a), solid: false, surf: 'stone', group: this.name, over: e[1] || e[9] ? /* it leans with its tower */ (x, z) => over(x, z) * e[5] + x * e[1] + z * e[9] : over })); return this; }
   /** Solid visible box with collision. */
   solid(w: number, h: number, d: number, c: number, x = 0, y = 0, z = 0, o: Partial<Col> = {}, top?: number) { this.g.box(w, h, d, c, x, y, z, 1, top); return this.col(w, h, d, x, y, z, o); }
   /** Sets down a part modelled in Blender (`parts.ts`), in the space `g` is in at the moment. */

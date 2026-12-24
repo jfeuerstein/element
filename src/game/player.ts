@@ -1,4 +1,5 @@
 import { stepLen } from '../models/gait';
+import { eave, lean, pull, type Haul } from './eave';
 import * as THREE from 'three';
 import { clamp, damp, dampAngle, lerp, wrapAngle } from '../core/math';
 import type { Input } from '../core/input';
@@ -15,7 +16,7 @@ export interface Env { level(x: number, z: number): number; updraft(x: number, y
 /** Kinematic surveyor. Pure simulation: takes input and a world, returns motion. */
 export class Player {
   p = new THREE.Vector3(); prev = new THREE.Vector3(); v = new THREE.Vector3(); yaw = 0; mode: Mode = 'ground'; stamina = TU.stamina; maxStamina = TU.stamina; disc: Discipline = 'earth'; ground: Col | null = null; speed = 0;
-  coyote = 0; buffer = 0; riseCd = 0; cast = 0; castKind = ''; castT = 0; climbN = new THREE.Vector3(); climbWall = false; tired = false; hook = new THREE.Vector3(); jets = 2; airTime = 0; skating = false; stun = 0; wet = 0; steps = 0; fallV = 0; mounted = false; frozen = false; surf = 'grass'; riseUp = 1; glideK = 1; m = { climb: 1, sprint: 1, swim: 1, regen: 1, jump: 1 }; apex = 0; safe = new THREE.Vector3(); private safeT = 0; dodge = 0; lastFloe = 0; noGlide = false; submerged = 0; /** How far the rock being climbed leans back from upright. */ slope = 0;
+  /** on the way round the edge of a roof */ haul: Haul | null = null; coyote = 0; buffer = 0; riseCd = 0; cast = 0; castKind = ''; castT = 0; climbN = new THREE.Vector3(); climbWall = false; tired = false; hook = new THREE.Vector3(); jets = 2; airTime = 0; skating = false; stun = 0; wet = 0; steps = 0; fallV = 0; mounted = false; frozen = false; surf = 'grass'; riseUp = 1; glideK = 1; m = { climb: 1, sprint: 1, swim: 1, regen: 1, jump: 1 }; apex = 0; safe = new THREE.Vector3(); private safeT = 0; dodge = 0; lastFloe = 0; noGlide = false; submerged = 0; /** How far the rock being climbed leans back from upright. */ slope = 0;
   constructor(public ph: Physics, public fx: FX, public env: Env) {}
   place(x: number, y: number, z: number, yaw = this.yaw) { this.p.set(x, y, z); this.prev.copy(this.p); this.v.set(0, 0, 0); this.yaw = yaw; this.mode = this.mounted ? 'mount' : 'ground'; this.airTime = 0; this.ride = null; this.apex = y; this.safe.copy(this.p); }
   get dodging() { return this.dodge > 0; }
@@ -23,7 +24,7 @@ export class Player {
   get onFoot() { return this.mode === 'ground'; }
 
   update(dt: number, inp: Input | null, camYaw: number, camPitch: number, aim: THREE.Vector3) {
-    const p = this.p, v = this.v, fx = this.fx, ph = this.ph; this.prev.copy(p); if (this.mode !== 'air') this.ride = null; if (this.cast > 0) this.cast = Math.max(0, this.cast - dt / this.castT); this.riseCd -= dt; this.stun -= dt; this.dodge -= dt; this.wet = Math.max(0, this.wet - dt * 0.2);
+    const p = this.p, v = this.v, fx = this.fx, ph = this.ph; this.prev.copy(p); if (this.mode !== 'air') this.ride = null; if (this.mode !== 'climb') this.haul = null; if (this.cast > 0) this.cast = Math.max(0, this.cast - dt / this.castT); this.riseCd -= dt; this.stun -= dt; this.dodge -= dt; this.wet = Math.max(0, this.wet - dt * 0.2);
     const can = inp && !this.frozen && this.stun <= 0; let ix = can ? inp.lx : 0, iy = can ? inp.ly : 0; const mag = Math.hypot(ix, iy), sin = Math.sin(camYaw), cos = Math.cos(camYaw);
     // camera looks along -z at yaw 0
     let wx = ix * cos - iy * sin, wz = -ix * sin - iy * cos; const hit = (a: any) => !!can && inp.hit(a), down = (a: any) => !!can && inp.down(a);
@@ -43,6 +44,8 @@ export class Player {
     }
     if (this.mode === 'climb') {
       this.speed = mag * TU.climbUp; const tired = this.tired; this.spend((mag > 0.1 ? TU.climbCost : 1.2) * this.m.climb, dt); let f = -(wx * this.climbN.x + wz * this.climbN.z), side = wx * -this.climbN.z + wz * this.climbN.x; if (Math.abs(f) < 0.05 && mag > 0.1 && Math.abs(side) < 0.2) f = iy; const up = clamp(f, -1, 1) * TU.climbUp * (tired ? 0.25 : 1);
+      if (this.climbWall && !this.haul && up > 0) this.haul = eave(ph, p, this.climbN);
+      if (this.haul) { this.slope = lean(this.haul); this.yaw = dampAngle(this.yaw, Math.atan2(-this.climbN.x, -this.climbN.z), 12, dt); if (pull(this.haul, p, v, dt)) { this.haul = null; this.mode = 'ground'; v.set(-this.climbN.x * 2, 0, -this.climbN.z * 2); } return; }
       if (this.climbWall) { this.slope = 0; v.set(side * -this.climbN.z * 2, up, side * this.climbN.x * 2); v.x -= this.climbN.x * 1.5; v.z -= this.climbN.z * 1.5; this.yaw = dampAngle(this.yaw, Math.atan2(-this.climbN.x, -this.climbN.z), 12, dt); p.addScaledVector(v, dt); const h = ph.resolve(p, 0.34, 1.5, 0.12); if (h) this.climbN.set(h.nx, 0, h.nz); else { p.x -= this.climbN.x * 0.55; p.z -= this.climbN.z * 0.55; const g = ph.ground(p.x, p.z, p.y + 0.6, 0.7); if (g.y > p.y - 0.5 && g.y <= p.y + 1.3) { p.y = g.y; v.set(-this.climbN.x * 2, 0, -this.climbN.z * 2); this.mode = 'ground'; } else { this.mode = 'air'; v.set(-this.climbN.x * 2.4, 3.6, -this.climbN.z * 2.4); } return; } const g = ph.ground(p.x, p.z, p.y, 0.1); if (p.y <= g.y + 0.02 && up <= 0) { p.y = g.y; this.mode = 'ground'; } }
       else { const n = ph.t.normal(p.x, p.z, 0.9), hl = Math.hypot(n[0], n[2]) || 1e-3, gx = n[0] / hl, gz = n[2] / hl; const uf = -(wx * gx + wz * gz), sd = wx * -gz + wz * gx, rate = TU.climbUp * (tired ? 0.25 : 1), sl = Math.max(0.35, n[1]); const hx = -gx * uf * rate * sl + -gz * sd * 2.2, hz = -gz * uf * rate * sl + gx * sd * 2.2; p.x += hx * dt; p.z += hz * dt; ph.resolve(p, 0.34, 1.5); const y = ph.t.height(p.x, p.z), dy = y - p.y; p.y = Math.abs(dy) > rate * dt * 1.6 ? p.y + Math.sign(dy) * rate * dt * 1.6 : y; if (p.y < y) p.y = Math.min(y, p.y); this.climbN.set(gx, 0, gz); this.slope = Math.asin(clamp(n[1], 0, 0.8)); this.yaw = dampAngle(this.yaw, Math.atan2(-gx, -gz), 12, dt); v.set(hx, uf * rate, hz); if (n[1] > TU.steep + 0.06) { p.y = y; this.mode = 'ground'; } }
       if (hit('down') || this.stamina <= 0) { this.mode = 'air'; this.airTime = 0; v.set(this.climbN.x * 3, 0.5, this.climbN.z * 3); this.riseCd = 0.3; }
