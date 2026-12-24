@@ -3,7 +3,7 @@ import { HALF, LAKES } from '../world/layout';
 import type { Terrain } from '../world/terrain';
 import { INK_PARS, U } from './ink';
 
-const frag = `varying vec3 vWP; varying float vFlow; uniform sampler2D uHeight; uniform vec3 uSkyTop,uSkyMid,uSkyLow; ${INK_PARS}
+const frag = `varying vec3 vWP; varying float vFlow; uniform sampler2D uHeight; uniform vec3 uMe,uSkyTop,uSkyMid,uSkyLow; ${INK_PARS}
 float land(vec2 q){ return max(abs(q.x),abs(q.y))>${HALF}. ? -12. : texture2D(uHeight, q/${(HALF * 2).toFixed(1)}+.5).r; }
 /** Everything on the water is a shape with an edge: one pixel soft, at any distance. */
 float cut(float e, float x){ float w = clamp(fwidth(x)*.8, .0015, .12); return smoothstep(e-w, e+w, x); }
@@ -31,6 +31,7 @@ void main(){
   float ds = dep/max(length(H.gb)/max(H.a,.2), .045), n3 = texture2D(uNoise, p/3.7+vec2(-t*.016,t*.012)).r, br = sin(t*.55+n1*11.)*.5+.5, thin = dist*.0011;
   col = mix(col, col*vec3(.62,.72,.78), 1.-cut(1.05+.5*n2, ds));
   float foam = (1.-cut(.16+.34*br+(n3-.5)*.7+thin, ds))*cut(.40,n3+.30*br); foam = max(foam, (1.-cut(.055+thin, abs(ds-1.0-1.5*br-(n2-.5)*1.6)))*cut(.50,n3)*(1.-smoothstep(70.,150.,dist))); foam = max(foam, .7*(1.-cut(.035+thin, abs(ds-3.1-1.2*br-(n1-.5)*3.)))*cut(.56,n2)*(1.-smoothstep(40.,90.,dist))); foam *= still;
+  { /* round whoever wades or swims: a line that breaks and gives, and a wider one going out from it */ float in1 = vWP.y-uMe.y, me = distance(p,uMe.xz); if(me < 3. && in1 > .12 && in1 < 2.2){ float R0 = mix(.36,.62,smoothstep(.7,1.2,in1)), pu = fract(t*.42), wv = (n3-.5)*.42; foam = max(foam, (1.-cut(.030,abs(me-R0-wv)))*cut(.43,n3+.10*sin(t*1.7))); foam = max(foam, .8*(1.-pu)*(1.-cut(.026*(1.-pu)+.006,abs(me-R0-.15-1.35*pu-wv*1.6)))*cut(.47,n2)); } }
   if(still < .5) foam = clamp((smoothstep(.2,.0,dep+(n2-.5)*.35)+cut(.60,n2)*.5)*smoothstep(.3,.5,n3+.12), 0., 1.);
   col = mix(col, min(vec3(.90,.95,.92)*(.40+.52*lum), mix(max(uSkyLow,uSkyMid)*1.04+.03, vec3(.29,.41,.50), uNight))*mix(vec3(1.), uSunCol, .3*(1.-uNight)), foam*.92);
   // ink reading
@@ -51,7 +52,7 @@ export class Water {
   /** While a burst stands behind somebody the water is painted before both: it is see-through and comes last otherwise, and went straight across the burst in a pale band. */
   under(b: boolean) { if (b === !this.mat.transparent) return; this.mat.transparent = !b; for (const m of this.group.children) m.renderOrder = b ? 0.3 : 2; }
   constructor(t: Terrain) {
-    this.mat = new THREE.ShaderMaterial({ transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.ConstantAlphaFactor, blendAlpha: 0.8, uniforms: { ...U, uForce: { value: 0 } } as any, vertexShader: vert, fragmentShader: frag });
+    this.mat = new THREE.ShaderMaterial({ transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.ConstantAlphaFactor, blendAlpha: 0.8, uniforms: { ...U, uForce: { value: 0 }, uMe: { value: new THREE.Vector3(0, -99, 0) } } as any, vertexShader: vert, fragmentShader: frag });
     const mk = (g: THREE.BufferGeometry, flow: number) => { g.setAttribute('flow', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(flow), 1)); const m = new THREE.Mesh(g, this.mat); m.renderOrder = 2; return m; };
     const g = new THREE.PlaneGeometry(HALF * 3, HALF * 3, 90, 90); g.rotateX(-Math.PI / 2); this.sea = mk(g, 0); this.sea.frustumCulled = false; this.group.add(this.sea);
     for (const L of LAKES) { const d = new THREE.CircleGeometry(L.r + 18, 48); d.rotateX(-Math.PI / 2); const m = mk(d, 0.1 /* a pond: calmer than the sea */); m.position.set(L.x, L.level, L.z); this.group.add(m); }
@@ -60,5 +61,5 @@ export class Water {
     r.pts.forEach((p, i) => { const a = r.pts[Math.max(0, i - 1)], b = r.pts[Math.min(r.pts.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz), w = p[3] + 3; for (const s of [-1, 0, 1]) pos.push(p[0] - (dz / l) * w * s, p[2], p[1] + (dx / l) * w * s); if (i) { const k = i * 3; for (const o of [0, 1]) ix.push(k + o, k + o + 1, k - 3 + o, k - 3 + o, k + o + 1, k - 2 + o); } });
     const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); rg.setIndex(ix.reverse()); this.group.add(mk(rg, 1));
   }
-  update(level: number) { this.sea.position.y = level; U.uTide.value = level; }
+  update(level: number, me?: { x: number; y: number; z: number }) { this.sea.position.y = level; U.uTide.value = level; me && (this.mat.uniforms.uMe.value as THREE.Vector3).set(me.x, me.y, me.z); }
 }
