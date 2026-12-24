@@ -15,6 +15,7 @@ import { WATER_RUNS } from './fx.water_runs.data';
 import { WATER_WALL } from './fx.water_wall.data';
 import * as L from './looks';
 import { BURNT, REACH, WET, type Face, type Surface } from '../render/surface';
+import { FLARE_U } from '../render/flare';
 import { U } from '../render/ink';
 type V3 = [number, number, number]; type Kind = 'fire' | 'water';
 interface Shot { o: THREE.Vector3; p: THREE.Vector3; v: THREE.Vector3; t: number; kind: string; mine: boolean; sd: number; /** the side it swings out to on its way: that of the fist it left */ side?: number }
@@ -24,18 +25,17 @@ interface Hit { side: number; kind: Kind; p: THREE.Vector3; o: THREE.Vector3; d:
 const BODY = { fire: { s: 0.95, head: 0.75, len: 2.45, far: 5 }, water: { s: 0.95, head: 0.75, len: 2.45, far: 5 } };
 /** how many drawings a burst has, on a person and on anything else */ const LAST = { fire: 7, water: 8 }, FLATS = { fire: 9, water: 8 };
 const COOL = [0, 0, 0.06, 0.18, 0.34, 0.48, 0.6, 0.6], /** on a wall: how cool, and how far it has gone to smoke */ FLAT = [0.18, 0.20, 0.24, 0.29, 0.36, 0.46, 0.54, 0.58, 0.6], SOOT = [0, 0, 0, 0, 0, 0.18, 0.42, 0.70, 0.92];
-/** The wide soft light round fire. It is painted after the world and before the people, so it warms what is behind them and never washes over anybody. */
+/** The light round fire: up to four at a time, read by the last picture. */
 class Glow {
-  private m: THREE.Mesh[] = []; private n = 0;
-  constructor(g: THREE.Group, slots: number) { const ball = new THREE.SphereGeometry(1, 24, 16); for (let i = 0; i < slots; i++) { const m = new THREE.Mesh(ball, new THREE.ShaderMaterial({ blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, depthWrite: false, uniforms: { uR: { value: 1 }, uK: { value: 0 } }, vertexShader: L.GLOW.vert, fragmentShader: L.GLOW.frag })); m.renderOrder = 0.48; m.visible = false; m.frustumCulled = false; g.add(m); this.m.push(m); } }
+  private n = 0;
   begin() { this.n = 0; }
-  put(x: number, y: number, z: number, r: number, k: number) { k *= 1 - 0.35 * U.uNight.value; const m = this.m[this.n++]; if (!m) return; m.position.set(x, y, z); m.scale.setScalar(r); const u = (m.material as THREE.ShaderMaterial).uniforms; u.uR.value = r; u.uK.value = k; m.visible = true; }
-  end() { for (let i = this.n; i < this.m.length; i++) this.m[i].visible = false; }
+  put(x: number, y: number, z: number, r: number, k: number) { if (this.n > 3) return; k *= 1 - 0.25 * U.uNight.value; FLARE_U.uFlare.value[this.n].set(x, y, z, r); FLARE_U.uFlareK.value.setComponent(this.n++, k); }
+  end() { for (let i = this.n; i < 4; i++) FLARE_U.uFlareK.value.setComponent(i, 0); }
 }
 export class Breath {
   /** a burst stands behind somebody, or its light does: the sea has to be painted first */ backed = false; /** out in the world the camera stands further off than in a bout, and everything is a size larger */ private big = 1; /** the two hands of whoever plays; the one further along the throw holds the end of it */ hands: THREE.Object3D[] = [];
-  private hits: Hit[] = []; private glow: Glow; private f: Record<Kind, { go: Flip; trail: Flip; back: Flip; wrap?: Flip; wall: Flip; ground: Flip; runs?: Flip }>;
-  constructor(g: THREE.Group, private surface: Surface) { this.glow = new Glow(g, 6);
+  private hits: Hit[] = []; private glow = new Glow(); private f: Record<Kind, { go: Flip; trail: Flip; back: Flip; wrap?: Flip; wall: Flip; ground: Flip; runs?: Flip }>;
+  constructor(g: THREE.Group, private surface: Surface) {
     const on = { bend: L.HUG, back: -0.12 /* a little nearer than it is, or rough stone comes through it */ }, fire = { frag: L.FIRE, halo: L.FIRE_HALO, wide: 0.2 }, F = { go: new Flip(g, FIRE, { ...fire, bend: L.TRAIL }, 4), trail: new Flip(g, FIRE_TRAIL, { ...fire, bend: L.TRAIL, back: 0.6 }, 3), back: new Flip(g, FIRE_BURST, { ...fire, behind: true }, 2), wall: new Flip(g, FIRE_WALL, { ...fire, ...on }, 3), ground: new Flip(g, FIRE_GROUND, { ...fire, ...on }, 3) };
     const water = { frag: L.WATER, clear: true };
     this.f = { fire: F, water: { go: new Flip(g, WATER, { ...water, bend: L.TRAIL }, 4), trail: new Flip(g, WATER_TRAIL, { ...water, bend: L.TRAIL, back: 0.6 }, 3), back: new Flip(g, WATER_BURST, { ...water, behind: true }, 2), wall: new Flip(g, WATER_WALL, { ...water, ...on }, 3), ground: new Flip(g, WATER_GROUND, { ...water, ...on }, 3), runs: new Flip(g, WATER_RUNS, { ...water, ...on }, 3), wrap: new Flip(g, WATER_WRAP, water, 2) } };
