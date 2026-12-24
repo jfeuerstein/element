@@ -113,7 +113,13 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - A tree is a twisted trunk that opens into four or five limbs, and one flat-bottomed mass of leaves on the tip of each, with air between. The far tree has the same masses in the same places, so nothing changes shape as you come near.
 - A big thing made from smooth tubes (bones, an arch of rock, the harp) needs joints, ledges and bindings, or it looks like bent pipe.
 - Small things give way to plain ones 62 m off (`FAR` in `src/models/parts.ts`). A part that is new and small belongs in that table.
-- `tools/props/look.mjs` photographs one thing from any side on an empty stage. Judge a prop there first, then in its place.
+- Shade is a cool mid-tone of the same colour, never black (`SHADE` in `ink.ts`). Bark, beds and planks are drawn in it: their strokes go on after the light, or the shade swallows them. Leaves keep a green shade and glow against the sun.
+- The shade painted into nooks is a tone, not a hole. It must not be raised to a power on its way to the screen.
+- A tower shows single stones: courses of uneven height, longer pale ones at the corners, a moulding where a storey ends. An opening has depth, and dark behind it. A stair has something to rest on. The core of a wall is always kept, since it shows through the joints.
+- Paper in a window is pale by day. Only at night does it glow.
+- Rock lies in thick beds that share their corners, so planes and cracks run up through them; many thin beds look like a pile of plates. Every other bed stands out or draws in.
+- The foot of a near cliff is modelled (`crags.ts`): ledges that stand level, in the colour of the painted rock, in groups with bare wall between. They are only drawn, so the way up is the same.
+- `tools/props/look.mjs` photographs one thing from any side on an empty stage. Judge a prop there first, then in its place with `tools/props/tour.mjs`, which looks for a free spot on each of eight sides.
 
 ## Fighting
 - Every fighting pose is a drawing set out in the round in `src/models/moves.ts`: where the hips are over the ground, which way hips, chest and head are turned, where each hand is from its shoulder, where each foot stands. `solve` finds the joints for each body, so a tall person and a heavy one hold the same line, and a planted sole is exactly on the floor. Change a pose there, never joint by joint. A heavy body stays higher and stands wider in the same drawing (`solve` sees to it): sunk as deep as a slim one it is a heap of coat.
