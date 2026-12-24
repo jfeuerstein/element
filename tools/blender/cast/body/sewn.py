@@ -14,15 +14,17 @@ def neckline(name, r=.076, n=44, a0=0, a1=2 * PI): surf = Surf(PARTS[name]['P'],
 def post(edge=None, z=-.012, n=44, low=.476):
     """The neck below the head pack's own, which draws in soon after the jaw: from a little inside that neck down into the coat, or, with an open neck, on into the slope of the shoulders as far as the neckline `edge` (points all round). It turns with the head as much as the neck above it does."""
     nk = neck_(); s = RIG['bind'][RIG['names'].index('head')][0]; jh = JP['head'][2] - HY; A = np.arange(n) / n * 2 * PI; rows = []; ys = (.006, -.002, -.009, -.015)
-    R = [np.array([nk(jh + y * s, a, z) for a in A]) for y in ys]; R = [cyc(np.interp(A, A[q > 0], q[q > 0], period=2 * PI), 2, 2) for q in R]; at = lambda r, h: np.array([B(np.cos(a) * q, h, z + np.sin(a) * q) for a, q in zip(A, r)])
+    R = [np.array([nk(jh + y * s, a, z) for a in A]) for y in ys]; R = [cyc(np.interp(A, A[q > 0], q[q > 0], period=2 * PI), 2, 2) for q in R]; R = [np.minimum(q, R[-1] + .0010) for q in R]; at = lambda r, h: np.array([B(np.cos(a) * q, h, z + np.sin(a) * q) for a, q in zip(A, r)])
     for y, r, d in zip(ys, R, (.0040, .0022, .0008, -.0002)): rows.append(at(r - d, jh + y * s))
     r, h = R[-1] + .0002, jh + ys[-1] * s
     if edge is None:
         for t in np.linspace(.15, 1, 6): rows.append(at(r + .12 * (h - low) * t, h + (low - h) * t))
     else:
-        e = np.array(edge); ae = np.arctan2(-e[:, 1] - z, e[:, 0]) % (2 * PI); o = np.argsort(ae); E = np.stack([np.interp(A, ae[o], e[o, k], period=2 * PI) for k in range(3)], 1); P0 = rows[-1]; out = (E - np.array([0, -z, 0])) * [1, 1, 0]; out /= np.linalg.norm(out, axis=1)[:, None]; H = (P0[:, 2] - E[:, 2])[:, None]; D = np.linalg.norm((E - P0)[:, :2], axis=1)[:, None]
+        e = np.array(edge); bk = sstep(.012, .045, e[:, 1]); e[:, :2] *= (1 - .30 * bk)[:, None]; e[:, 2] = e[:, 2] * (1 - bk) + (HY + .448) * bk; ae = np.arctan2(-e[:, 1] - z, e[:, 0]) % (2 * PI); o = np.argsort(ae); E = np.stack([np.interp(A, ae[o], e[o, k], period=2 * PI) for k in range(3)], 1); P0 = rows[-1]; out = (E - np.array([0, -z, 0])) * [1, 1, 0]; out /= np.linalg.norm(out, axis=1)[:, None]; H = (P0[:, 2] - E[:, 2])[:, None]; D = np.linalg.norm((E - P0)[:, :2], axis=1)[:, None]
         for t in np.linspace(.12, 1, 9): b = 1 - t; rows.append(P0 * b ** 3 + (P0 - [0, 0, 1] * H * .55) * 3 * b * b * t + (E - out * D * .5 + [0, 0, 1] * H * .12) * 3 * b * t * t + E * t ** 3)
-    P, F = grid(np.array(rows)); F = outward(P, F, np.array([0, -z, 0]) + P * [0, 0, 1]); y = (P[:, 2] - HY - jh) / s; W = W0(len(P)); W[:, J['head']] = np.clip((y + .050) / .069, 0, 1); W[:, 1] = 1 - W[:, J['head']]; k = np.repeat(np.arange(len(rows)), n); return add('neck', P, F, 'skin', W, N=calm_normals(P, F, 6, .5), K=np.ones(len(P)), L=np.where(k < 4, 0, 1.) * (1 if edge is not None else 1))
+    P, F = grid(np.array(rows)); F = outward(P, F, np.array([0, -z, 0]) + P * [0, 0, 1]); y = (P[:, 2] - HY - jh) / s; W = W0(len(P)); W[:, J['head']] = np.clip((y + .050) / .069, 0, 1); W[:, 1] = 1 - W[:, J['head']]; k = np.repeat(np.arange(len(rows)), n); a = np.tile(A, len(rows))
+    N = calm_normals(P, F, 6, .5); m = (.7 * np.clip((y + .055) / .03, 0, 1))[:, None]; N = N * (1 - m) + np.stack([np.cos(a), -np.sin(a), 0 * a], 1) * m; N /= np.linalg.norm(N, axis=1)[:, None]      # lit as one post, like the neck above
+    return add('neck', P, F, 'skin', W, N=N, K=np.ones(len(P)), L=np.where(k < 4, 0, 1.), S=np.clip(.5 + (y - nk.chin + .012 + .036 * (1 - np.sin(a)) ** 1.15) / .020, 0, 1))      # the shade the jaw throws ends in one curve that runs round the neck
 def throat(surf, r, col):
     """The inside of an open neck: without it one looks past the neck into nothing."""
     p = np.array(neckline(surf, r, a1=2 * PI * 43 / 44, n=43)); c = np.array([0, .012]); rows = []
@@ -33,10 +35,10 @@ def armhole(name, surf, k, bare, col, w=.0055, th=.003):
 def lapel(name, surf, s, end, col, w=.0145, th=.0045, lift=0., neck=.499, start=-1.57):
     """A collar that comes round the back of the neck, over the shoulder beside it, and crosses to the belt at angle `end`."""
     m = lambda a: a if s > 0 else PI - a; e = end; return band(name, [B(np.cos(m(a)) * q, neck + h, np.sin(m(a)) * q * .95 - .012) for a, q, h in ((start, .070, .005), (-.7, .070, .005), (.1, .069, .004), (.66, .072, -.010))] + T(surf, (m(1.0), neck - .058), (m(PI / 2 - (PI / 2 - .98) * .42), neck - .145), (m(PI / 2 + (e - PI / 2) * .42), neck - .245), (m(e), .118)), surf, w, th, col, n=64, lift=lift, L=.7)
-def closing(surf, col, S=((1.40, .486), (1.18, .458), (.80, .425), (.52, .37), (.42, .29), (.43, .20), (.46, .115)), w=.0062, toggles=3, knob=None, name='closing'):
+def closing(surf, col, S=((1.39, .478), (1.18, .455), (.80, .425), (.52, .37), (.42, .29), (.43, .20), (.46, .115)), w=.0062, toggles=3, knob=None, name='closing'):
     """How a jacket is done up: over the chest to one side and down, held by a few toggles."""
     p = T(surf, *S); band(name, p, surf, w, .0032, col, n=56, lift=.0024, smooth=12); c = curve(p, 60); out = []
-    for i in np.linspace(9, 48, toggles).astype(int): a, n, _, _ = surf.near(c[i]); t = c[i + 1] - c[i]; t /= np.linalg.norm(t); x = np.cross(n, t); q, f = rope([a + n * .0050 - x * .013, a + n * .0068, a + n * .0050 + x * .013], [.0030] * 6 + [.0044] * 4 + [.0030] * 6, n=16, m=7); out.append((q, f, PAL[knob or col]))
+    for i in np.linspace(13, 48, toggles).astype(int): a, n, _, _ = surf.near(c[i]); t = c[i + 1] - c[i]; t /= np.linalg.norm(t); x = np.cross(n, t); q, f = rope([a + n * .0050 - x * .013, a + n * .0068, a + n * .0050 + x * .013], [.0030] * 6 + [.0044] * 4 + [.0030] * 6, n=16, m=7); out.append((q, f, PAL[knob or col]))
     if out: P, F, C = join(*out); add(name + 'T', P, F, C, surf.weights(P), N=calm_normals(P, F, 1, .3), L=np.full(len(P), .6))
 def yoke(P): return .010 * np.exp(-((np.abs(P[:, 0]) - .066) / .034) ** 2) * sstep(.40, .47, P[:, 2] - HY)      # the muscle that runs from the neck to the shoulder
 def fitted(gap=.0065, elbow=.0028, sleeve=.004, tuck=None, flare=None, w=1.):
