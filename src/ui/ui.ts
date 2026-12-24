@@ -52,6 +52,8 @@ export class UI {
     const p = this.talk.querySelector('p'); if (!p) return false; const I = this.inp, go = I.hit('use') || I.hit('jump') || this.advance; this.advance = false; if (!this.done) { const was = Math.floor(this.shown); this.shown += dt * 52; if (go) this.shown = 1e9; if (Math.floor(this.shown) !== was) { const n = Math.min(this.full.length, Math.floor(this.shown)); p.innerHTML = esc(this.full.slice(0, n)) + `<span style="opacity:0">${esc(this.full.slice(n))}</span>`; if (n % 3 === 0 && /\w/.test(this.full[n] ?? '')) this.blip++; } if (this.shown >= this.full.length) { this.done = true; this.talk.querySelector('.more')!.innerHTML = this.pick ? '' : `<kbd>${I.label('use')}</kbd>`; } return false; }
     if (this.pick) { if (I.hit('fwd')) { this.setSel((this.sel + this.opts.length - 1) % this.opts.length); this.onSound('ui'); } if (I.hit('back')) { this.setSel((this.sel + 1) % this.opts.length); this.onSound('ui'); } for (let i = 0; i < 4; i++) if (I.held.has('Digit' + (i + 1))) { this.choice(i); return false; } if (go) this.choice(this.sel); return false; } return go;
   }
+  /** Answers stand on the side of the picture that the speaker does not. */
+  optsLeft(b: boolean) { this.root.classList.toggle('optl', b); }
   endTalk() { if (this.speaking) this.speak(false); this.talk.style.display = 'none'; this.talk.innerHTML = ''; this.pick = null; }
   // ── screens
   private openedAt = 0; private cancelKey: (() => void) | null = null;
