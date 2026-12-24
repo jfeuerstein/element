@@ -104,6 +104,35 @@ class Do:
     def slab(s, pts, w, th=.007, **k):
         """A big part of the whole: a broad, nearly flat lock with a crisp edge, shaded as one with the head. Two or three unequal ones make a head of hair; rows of round ones make a pumpkin."""
         return s.lock(pts, w, **{**dict(th=th, n=16, m=11, ridge=5., seat=.7, rad=.80, belly=.45), **k})
+    # ---- hair that is one surface: a bob, a bowl, a wave. Cut in unequal parts by thin grooves, never into a row of equal ones
+    def lay(s, cuts, fn, n=14, step=6., th=.007, groove=.0022, rad=.80, sway=0., L=.85, lift=0.):
+        """fn(angle, t, u, i) gives the outer point at t of the way down (0..1), u of the way across (-1..1) part i. Closed below and behind, th thick."""
+        for i, (a0, a1) in enumerate(zip(cuts[:-1], cuts[1:])):
+            s.num += 1; m = max(5, int(np.ceil((a1 - a0) / step)) + 1); us = np.linspace(-1, 1, m); T = np.linspace(0, 1, n); G = np.zeros((n, 2 * m, 3))
+            for r, tt in enumerate(T):
+                for j, u in enumerate(us):
+                    q = np.array(fn(lerp(a0, a1, (u + 1) / 2), tt, u, i), float); c, d, _, _ = s.foot(q); k = abs(u) ** 7 * min(1, .3 + tt * 2.5); G[r, j] = q + d * (lift * (1 - u * u) - groove * k); G[r, 2 * m - 1 - j] = q - d * th * min(1, .25 + 1.5 * (1 - tt) + .35)
+            P, F = grid(G); M = 2 * m; F = [list(x) for x in F]; w = [[r0 + j, r0 + j + 1, r0 + M - 2 - j, r0 + M - 1 - j] for r0 in (0, (n - 1) * M) for j in range(m - 1)]; F = F + [x[::-1] for x in w[:m - 1]] + w[m - 1:]; N = normals(P, np.array(F)); o = P.reshape(n, M, 3)[:, :m] - P.reshape(n, M, 3)[:, m:][:, ::-1]
+            if (N.reshape(n, M, 3)[1:-1, 1:m - 1] * o[1:-1, 1:-1]).sum() < 0: F = [x[::-1] for x in F]
+            t2 = np.repeat(T, M); uu = np.tile(np.concatenate([us, us[::-1]]), n); G4 = np.zeros((len(P), 4)); G4[:, 0] = t2; G4[:, 1] = s.num * 4 + uu * .98; s.add(P, F, HAIR, G=G4, sway=sway * t2 ** 1.4, rad=rad, L=L)
+            e = P.reshape(n, M, 3)[-1, :m]; az = np.degrees(np.arctan2(e[:, 0], e[:, 2] - CZ))
+            if e[:, 2].max() > .035 and .060 + s.dy < e[:, 1].min() < .152: s.cast.append((e, np.tile([0, 1., 0], (m, 1)), np.full(m, .004)))
+    def sheet(s, cuts, top, hem, off, notch=.005, hang=None, tuck=.10, **k):
+        """Hair combed straight down from the crown to one cut edge. top and hem heights (hem(angle, part)), off how far it stands from the skin: (t, off) pairs or a function of angle and t, notch how far the edge steps up where two parts meet, hang the height from which it falls free."""
+        arc = lambda y: y - CY0 if y < CY0 else RT * float(np.arcsin(min(1, (y - CY0) / RT))); inv = lambda g: CY0 + g if g < 0 else CY0 + RT * float(np.sin(min(np.pi / 2, g / RT)))
+        def fn(a, t, u, i):
+            y = inv(lerp(arc(top(a)), arc(hem(a, i) + notch * abs(u) ** 9), t)); o = off(a, t) if callable(off) else float(np.interp(t, *zip(*off)))
+            if hang is None or y >= hang: return s.at(a, y, o)
+            q = np.array(s.at(a, hang, o)); k = 1 - tuck * ((hang - y) / .08) ** 2; return np.array([q[0] * k, y, CZ + (q[2] - CZ) * k])
+        s.lay(cuts, fn, **k)
+    def wave(s, cuts, line, full, prof, lean=0., **k):
+        """One roll from temple to temple. prof: (way back from the hairline along the skull, height) as parts of full(angle), a curve through them; lean how many degrees it is drawn over to one side on its way back."""
+        arc = lambda y: y - CY0 if y < CY0 else RT * float(np.arcsin(min(1, (y - CY0) / RT)))
+        def at(a, g, o): return s.at(a, CY0 + g, o) if g < 0 else s.at(a, CY0 + RT * float(np.sin(min(np.pi / 2, g / RT))), o)
+        n = k.get('n', 14); C = curve([np.array([x, y, 0.]) for x, y in prof], n); T = np.linspace(0, 1, n)
+        def fn(a, t, u, i):
+            L_, H_ = full(a); x, y = np.interp(t, T, C[:, 0]), np.interp(t, T, C[:, 1]); return at(a + lean * max(0, x), min(arc(line(a)) + L_ * x, RT * np.pi / 2 - .004), H_ * y - .002 * (t < .01))
+        s.lay(cuts, fn, **k)
     # ---- hair in the air: a tail, a plait, a coil, a band
     def tail(s, pts, w, th=None, prof=((0, .6), (.35, 1), (1, 0)), n=18, m=10, c=HAIR, sway=.0, sway0=0., up=(0, 0, -1), rad=.25, twist=0., to='parts', lk=True, cen=None, L=.85, caps=True):
         """A mass along a free line: w half width, th half thickness (seen from `up`), prof its fullness along the way."""
