@@ -1,0 +1,42 @@
+// Broken stone, modelled in Blender (tools/blender/fx/stone.py) and coloured as a drawing is: three flat tones a face takes from the way it looks on the page, whatever way the sun stands, and a pen line of its own.
+import * as THREE from 'three';
+import { unzlibSync } from 'three/examples/jsm/libs/fflate.module.js';
+import { U } from '../render/ink';
+export interface StoneData { n: number; t: number; pc: number[][]; z: string }
+/** 0-3 stone, 4 a fresh break, 5 crack, 6 worn paving, 7 its raw side, 8 bare ground, 9 a line in the floor, 10-13 ice. The last value: 1 takes light, 0 is one flat dark. */
+const PAL: [number, number][] = [[0xa89c86, 1], [0x9b917e, 1], [0xb2a68e, 1], [0x908674, 1], [0xc6baa0, 1], [0x2f2523, 0], [0xdacaaa, 1], [0x877b6e, 1], [0x3a2c2a, 0], [0x4a3a36, 0], [0xb4dcea, 1], [0x92c6de, 1], [0xe6f7fa, 1], [0x6aa9c6, 0]];
+const hash = (x: number, y: number, z: number) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
+/** Flat-sided mesh with, for every point, the piece it belongs to (`aPc`: the way it comes up times how far, and how late) and the way its outline goes (`aOut`, and how heavy the pen is there). */
+export function stoneGeo(d: StoneData): THREE.BufferGeometry {
+  const b = unzlibSync(Uint8Array.from(atob(d.z), c => c.charCodeAt(0))), { n, t } = d; let at = 0;
+  const take = (rows: number, bytes: number) => { const o = new Uint8Array(rows * bytes); for (let k = 0; k < bytes; k++) for (let i = 0; i < rows; i++) o[i * bytes + k] = b[at++]; return o; };
+  const q = new Int16Array(take(n, 6).buffer); for (let i = 3; i < q.length; i++) q[i] += q[i - 3]; const ix = new Uint16Array(take(t * 3, 2).buffer); for (let i = 1; i < ix.length; i++) ix[i] += ix[i - 1]; const col = b.subarray(at, at + t), pc = b.subarray(at + t, at + 2 * t);
+  const P = new Float32Array(t * 9), N = new Float32Array(t * 9), C = new Float32Array(t * 12), A = new Float32Array(t * 12), O = new Float32Array(t * 12), c = new THREE.Color(), va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3(), sum = new Map<number, THREE.Vector3>();
+  for (let i = 0; i < t; i++) { const v = [0, 1, 2].map(k => ix[i * 3 + k]), g = (o: THREE.Vector3, k: number) => o.set(q[v[k] * 3] / 1000, q[v[k] * 3 + 1] / 1000, q[v[k] * 3 + 2] / 1000); g(va, 0); g(vb, 1).sub(va); g(vc, 2).sub(va); vb.cross(vc).normalize(); const [h, lit] = PAL[col[i]], a = d.pc[pc[i]]; c.setHex(h);
+    for (let k = 0; k < 3; k++) { const o = i * 3 + k; g(va, k).toArray(P, o * 3); vb.toArray(N, o * 3); C.set([c.r, c.g, c.b, lit], o * 4); A.set([a[0] * a[3], a[1] * a[3], a[2] * a[3], a[4]], o * 4); if (lit) { const key = v[k] * 256 + pc[i], s = sum.get(key); if (!s) sum.set(key, vb.clone()); else if (s.clone().normalize().dot(vb) < 0.999) s.add(vb); } } }
+  for (let i = 0; i < t; i++) for (let k = 0; k < 3; k++) { const o = i * 3 + k, s = sum.get(ix[o] * 256 + pc[i]); if (!s || !PAL[col[i]][1]) continue; va.copy(s).normalize().toArray(O, o * 4); O[o * 4 + 3] = 0.55 + 1.0 * hash(q[ix[o] * 3], q[ix[o] * 3 + 1], q[ix[o] * 3 + 2]); }
+  const g = new THREE.BufferGeometry(), F = (s: string, a: Float32Array, k: number) => g.setAttribute(s, new THREE.BufferAttribute(a, k)); F('position', P, 3); F('normal', N, 3); F('color', C, 4); F('aPc', A, 4); F('aOut', O, 4); return g;
+}
+/** What both the stone and its line do to a point: every piece shoots up along its own axis a moment after the one before it, a little too far, and settles; later it sinks back in the same order. */
+const MOVE = `attribute vec4 aPc, aOut; uniform float uT, uLast; mat4 inst(){
+#ifdef USE_INSTANCING
+ return instanceMatrix;
+#else
+ return mat4(1.);
+#endif
+} vec3 heave(vec3 p){ if(uT > 90.) return p; float x = clamp((uT-aPc.w)/.12, 0., 1.)-1., e = 1.+2.4*x*x*x+1.4*x*x, d = clamp((uT-uLast-aPc.w*1.6)/.42, 0., 1.); return p+aPc.xyz*(e-1.)-vec3(0., 1., 0.)*(length(aPc.xyz)+.25)*d*d; }`;
+const VERT = `attribute vec4 color; varying vec3 vN, vO; varying vec4 vC; ${MOVE} void main(){ mat4 I = inst(); vC = color; vO = position; vN = normalize(normalMatrix*(mat3(I)*normal)); vec4 mv = modelViewMatrix*(I*vec4(heave(position), 1.)); if(length(aPc.xyz) < .001 && color.a < .5) mv.xyz *= .994; /* what is drawn on the floor lies on top of it */ gl_Position = projectionMatrix*mv; }`;
+const FRAG = `varying vec3 vN, vO; varying vec4 vC; uniform vec3 uSunDir, uSunCol; uniform float uNight; uniform sampler2D uPaint; void main(){ vec3 n = normalize(vN), c = vC.rgb;
+ if(vC.a > .5){ vec3 sl = (viewMatrix*vec4(uSunDir, 0.)).xyz, kd = normalize(vec3(clamp(sl.x*2.4, -.80, .80), .50, .34)); float up = dot(n, viewMatrix[1].xyz), dn = dot(n, kd); /* the top takes the light, one side is in the middle, the other in shade: three tones and no fourth */
+  float hi = max(step(.62, up), step(.80, dn)), md = step(.30, dn); vec3 o = mix(c*vec3(.27,.24,.31), c*vec3(.72,.67,.66), md); o = mix(o, c*vec3(1.52,1.44,1.32), hi);
+  vec2 q = vec2(vO.x*1.1+vO.z*1.7, vO.y*3.6-vO.x*.5); float br = texture2D(uPaint, q*.21).r; o *= mix(.955, 1.035, smoothstep(.42,.58,br)); /* the brush goes along the layers of the stone */ o *= mix(vec3(.72,.66,.66), vec3(1.), smoothstep(-.02, .34, vO.y+(br-.5)*.5)); c = o; }
+ c *= mix(vec3(1.), vec3(.42,.46,.60), uNight); gl_FragColor = vec4(c, .018);
+}`;
+const LINE = `${MOVE} uniform float uPxM, uLineW; void main(){ mat4 I = inst(); vec4 mv = modelViewMatrix*(I*vec4(heave(position), 1.)); vec3 o = normalMatrix*(mat3(I)*aOut.xyz); mv.xyz += normalize(o+vec3(0., 0., 1e-4))*max(uLineW*1.25, 1.35*-mv.z/uPxM)*aOut.w; gl_Position = aOut.w < .01 ? vec4(3., 3., 3., 1.) : projectionMatrix*mv; }`;
+/** What someone stands on: a pillar one unit high, or a floe. It stays for a while, so it belongs to this world: lit by its sun, inked and brushed with everything else. */
+export function standGeo(d: StoneData, h = 1) { const g = stoneGeo(d), c = g.getAttribute('color'), n = g.getAttribute('normal'), C = new Float32Array(c.count * 3); for (let i = 0; i < c.count; i++) { C[i * 3] = c.getX(i); C[i * 3 + 1] = c.getY(i); C[i * 3 + 2] = c.getZ(i); } g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.deleteAttribute('aPc'); g.deleteAttribute('aOut'); g.scale(1, 1 / h, 1); return g; }
+export interface Stone { m: THREE.Mesh; /** seconds since it broke through; 99 for stone that just lies there */ t: { value: number }; /** when it begins to sink */ last: { value: number } }
+const mats = (still: boolean) => { const t = { value: still ? 99 : 0 }, last = { value: 1.05 }, un = { ...U, uT: t, uLast: last } as any; return { t, last, a: new THREE.ShaderMaterial({ uniforms: un, vertexShader: VERT, fragmentShader: FRAG }), b: new THREE.ShaderMaterial({ uniforms: un, vertexShader: LINE, fragmentShader: 'uniform float uNight; void main(){ gl_FragColor = vec4(vec3(.022,.013,.011)*(1.-.5*uNight), .016); }', side: THREE.BackSide }) }; };
+export function stone(g: THREE.BufferGeometry, still = false): Stone { const q = mats(still), m = new THREE.Mesh(g, q.a), l = new THREE.Mesh(g, q.b); m.frustumCulled = l.frustumCulled = false; m.add(l); return { m, t: q.t, last: q.last }; }
+/** Many of one stone, each with its own place: [stone, line]. They share the places. */
+export function stones(g: THREE.BufferGeometry, n: number): [THREE.InstancedMesh, THREE.InstancedMesh] { const q = mats(true), a = new THREE.InstancedMesh(g, q.a, n), b = new THREE.InstancedMesh(g, q.b, n); b.instanceMatrix = a.instanceMatrix; a.frustumCulled = b.frustumCulled = false; return [a, b]; }

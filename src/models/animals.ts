@@ -3,6 +3,8 @@ import { clamp, noise2 } from '../core/math';
 import { Mesh, Sdf, V3 } from './sdf';
 import { TU } from '../game/tuning';
 import { celMat, CelU, hullMat, mix, Ring, Skin } from './skin';
+import { isMade, madeBeast, Rigged } from './beastmade';
+import { moveBeast } from './beastmove';
 
 /** Hybrids played straight: two real animals, one believable skeleton. */
 export interface Beast { root: THREE.Group; body: THREE.Object3D; neck: THREE.Object3D; head: THREE.Object3D; legs: { u: THREE.Object3D; l: THREE.Object3D }[]; tail: THREE.Object3D[]; wings: THREE.Object3D[]; kind: string; u: CelU; hull: THREE.SkinnedMesh; y0: number; drawn?: number }
@@ -109,6 +111,7 @@ function eyeball(sk: Skin, c: V3, d: V3, r: number, iris: number, j: number, sli
 
 const cache = new Map<string, { g: THREE.BufferGeometry; m: THREE.Material }>();
 export function beast(kind: string): Beast {
+  if (isMade(kind)) return madeBeast(kind); // modelled in Blender
   const D = DEFS[kind], bones: THREE.Bone[] = [], ix = new Map<string, number>(), root = new THREE.Group(), pos: V3[] = []; D.bones.forEach(([n, p, w]) => { const b = new THREE.Bone(), pi = p ? ix.get(p)! : -1; b.name = n; b.position.set(...(pi < 0 ? w : (w.map((v, k) => v - pos[pi][k]) as V3))); (pi < 0 ? root : bones[pi]).add(b); ix.set(n, bones.length); bones.push(b); pos.push(w); }); root.updateMatrixWorld(true);
   const J = (n: string) => ix.get(n)!; let c = cache.get(kind); if (!c) { const S = new Sdf(), sk = new Skin(); D.build(S, J, sk); sk.sculpt(S.mesh(D.h, D.paint, D.soft ?? 0.05) as Mesh, I); const h = ix.get('head') ?? 0; for (const [p, d, r, col, slit] of D.eyes ?? []) for (const s of [1, -1]) { const [gw, lid] = LID[kind] ?? [1, undefined], R = r * gw, q = (R - r) * 0.45; eyeball(sk, [p[0] * s - d[0] * s * q, p[1] - d[1] * q, p[2] - d[2] * q], [d[0] * s, d[1], d[2]], R, col, h, slit ?? 1, lid); } D.extra?.(sk, J); cache.set(kind, c = { g: sk.build(), m: celMat(null) }); }
   const mesh = new THREE.SkinnedMesh(c.g, c.m), hull = new THREE.SkinnedMesh(c.g, hullMat), sk = new THREE.Skeleton(bones); mesh.bind(sk, new THREE.Matrix4()); hull.bind(sk, new THREE.Matrix4()); mesh.castShadow = true; mesh.frustumCulled = hull.frustumCulled = false; root.add(mesh, hull);
@@ -116,6 +119,7 @@ export function beast(kind: string): Beast {
   return { root, body: B('body'), neck: has('neck') ? B('neck') : new THREE.Object3D(), head: has('head') ? B('head') : new THREE.Object3D(), legs: lg, tail: [0, 1, 2, 3, 4, 5, 6].filter(i => has('t' + i)).map(i => B('t' + i)), wings: ['w1', 'w2', 'w1b', 'w2b'].filter(has).map(B), kind, u: c.m.userData.u, hull, y0: B('body').position.y };
 }
 export function animBeast(b: Beast, t: number, sp: number, ph = 0) {
+  if ('limbs' in b) return moveBeast(b as Rigged, t, sp, ph);
   // held drawings, like the people; each animal changes on its own beat
   if (TU.drawFps > 0) { const f = TU.drawFps * (sp > 4 ? 1.15 : 0.86), n = Math.floor((t + ph * 0.37) * f); if (n === b.drawn) return; b.drawn = n; t = n / f - ph * 0.37; }
   const S = Math.sin, q = t + ph, k = b.kind, small = k === 'foxhen' || k === 'tidehare' || k === 'lanterncrab', c = q * (small ? 7 + sp * 3 : 3.2 + sp * (k === 'paddyox' || k === 'mosstortoise' ? 2.6 : 1.25)), m = clamp(sp / 1.1), fast = clamp((sp - 5) / 5);
