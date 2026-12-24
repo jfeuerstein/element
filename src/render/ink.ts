@@ -183,6 +183,7 @@ export const GROUND = /* glsl */`
 uniform sampler2D uMat;
 /** The lesson laid into the bout floor: x is how far inland a point is (the sea is below nothing), y how high the land stands there. */
 vec2 coast(vec2 q){ vec2 i = q-vec2(-3.5,-4.3); float a = atan(i.y,i.x), f = q.y-2.7+1.15*sin(q.x*.62+.5)+.50*sin(q.x*1.37+2.1)+.16*sin(q.x*3.4+1.); f = max(f, 1.05+.24*sin(a*3.+1.)+.10*sin(a*7.)-length(i)); return vec2(f, f*.9+.85*sin(q.x*.95+1.2)*sin(q.y*.8-.4)); }
+#ifdef DRAWN
 /** Grass marked the way a background painter does it: a fan of quick strokes here and there, in loose groups, standing up towards whoever looks. S is the size of a cell in metres, sp how far down one looks on it. x: dark strokes, y: the pale ones beside them. */
 vec2 tufts(vec2 p, float S, float sp){
   vec2 c = floor(p/S), k = vec2(fract(sin(dot(c,vec2(12.98,78.23)))*43758.5), fract(sin(dot(c,vec2(39.35,11.14)))*24634.6)); float hv = fract(k.x*57.3+k.y*13.7); vec2 o = (c+.5+(k-.5)*.46)*S; float grp = texture2D(uNoise, o/61.+.27).r; if(hv > smoothstep(.38,.60,grp)*.85+.08) return vec2(0.);
@@ -190,6 +191,7 @@ vec2 tufts(vec2 p, float S, float sp){
   float aa = length(fwidth(p))*.55*max(sp,.4), D = 9., L = 9.; for(int j=0;j<6;j++){ float f = float(j)-2.5, b = fract(k.x*(17.+f*3.7)); float tp = 1.-.11*abs(f)-.28*b; if(t > tp) continue; float u = t/tp, dd = abs(x-S*(f*.030+(f*.040+(b-.5)*.06)*u*u))-S*.0175*(1.-u*.95); if(mod(float(j),3.) < .5) L = min(L, dd); else D = min(D, dd); }
   return vec2(smoothstep(aa,-aa*.4,D), smoothstep(aa,-aa*.4,L));
 }
+#endif
 vec3 groundColor(vec2 p, float h, vec3 n, float tide, out float grassy, out float rocky){
   vec4 m = texture2D(uMat, p/${(HALF * 2).toFixed(1)}+.5);
   float a = texture2D(uNoise, p/173.).r, b = texture2D(uNoise, p/37.).r, d = texture2D(uNoise, p/8.3).r;
@@ -203,11 +205,15 @@ vec3 groundColor(vec2 p, float h, vec3 n, float tide, out float grassy, out floa
   float wet = smoothstep(1.15, .1, h - tide + (b-.5)*.5);
   vec3 sand = mix(${glsl3(0xc9bfaa)}, ${glsl3(0xb1a690)}, smoothstep(.38,.64,b)); sand = mix(sand, ${glsl3(0x8a7862)}, wet*.75);
   float e2 = texture2D(uNoise, p/2.1).r-.5; float sv = m.r+(b-.5)*.5+(d-.5)*.26+e2*.10, tf = (texture2D(uNoise, p*vec2(.93,.61)).r-.5)*.30+(texture2D(uNoise, p*vec2(2.3,1.4)).r-.5)*.16, s = smoothstep(.485,.515,sv+tf*.42); sand = mix(sand, ${glsl3(0xbfad8d)}, smoothstep(1.2,3.6,h-tide)*.6); g = mix(g, mix(g, ${glsl3(0xaca578)}, .72), smoothstep(.405,.43,sv+tf*.5)); g = mix(g, sand, s);
-  vec3 pad = mix(${glsl3(0x90945c)}, ${glsl3(0xaca26c)}, smoothstep(.42,.58,b)); float rf = fract(p.y*.36+a*4.+(d-.5)*.07), rw = abs(rf-.5)*2.; pad = mix(pad, mix(${glsl3(0x6f764e)}, ${glsl3(0x8f7f5c)}, smoothstep(.4,.6,d)*.6), smoothstep(.5,.4,rw)*smoothstep(.95,.985,n.y)*(1.-smoothstep(70.,130.,distance(p,uCam.xz))*.7)); { /* each step is drawn: a lit lip, and under it a pen line that breaks off here and there */ float ra = clamp(length(fwidth(p))*.36, .004, .12), lv = smoothstep(.95,.985,n.y)*(1.-smoothstep(110.,190.,distance(p,uCam.xz))); pad *= 1.+.17*lv*smoothstep(.13-ra,.13+ra,rf)*smoothstep(.262+ra,.262-ra,rf); pad *= 1.-.52*lv*smoothstep(.020+ra,.020,abs(rf-.272))*min(1.,.034/ra)*smoothstep(.36,.42,texture2D(uNoise, p*vec2(.055,.12)+.4).r); } float pd = smoothstep(.36,.42,m.g+(d-.5)*.05+(b-.5)*.24)*smoothstep(.84,.92,n.y+(d-.5)*.02); g = mix(g, pad, pd);
+  vec3 pad = mix(${glsl3(0x90945c)}, ${glsl3(0xaca26c)}, smoothstep(.42,.58,b)); float rf = fract(p.y*.36+a*4.+(d-.5)*.07), rw = abs(rf-.5)*2.; pad = mix(pad, mix(${glsl3(0x6f764e)}, ${glsl3(0x8f7f5c)}, smoothstep(.4,.6,d)*.6), smoothstep(.5,.4,rw)*smoothstep(.95,.985,n.y)*(1.-smoothstep(70.,130.,distance(p,uCam.xz))*.7));
+#ifdef DRAWN
+ { /* each step is drawn: a lit lip, and under it a pen line that breaks off here and there */ float ra = clamp(length(fwidth(p))*.36, .004, .12), lv = smoothstep(.95,.985,n.y)*(1.-smoothstep(110.,190.,distance(p,uCam.xz))); pad *= 1.+.17*lv*smoothstep(.13-ra,.13+ra,rf)*smoothstep(.262+ra,.262-ra,rf); pad *= 1.-.52*lv*smoothstep(.020+ra,.020,abs(rf-.272))*min(1.,.034/ra)*smoothstep(.36,.42,texture2D(uNoise, p*vec2(.055,.12)+.4).r); }
+#endif
+ float pd = smoothstep(.36,.42,m.g+(d-.5)*.05+(b-.5)*.24)*smoothstep(.84,.92,n.y+(d-.5)*.02); g = mix(g, pad, pd);
   float pv = m.b+(d-.5)*.34+(b-.5)*.2+e2*.14, pt = smoothstep(.485,.515,pv+tf*.42); g = mix(g, mix(g, ${glsl3(0xae9b62)}, .7), smoothstep(.40,.425,pv+tf*.5)*(1.-pd)); g = mix(g, mix(${glsl3(0xc1b59f)}, ${glsl3(0xac9f89)}, smoothstep(.40,.60,b*.6+d*.4)), pt);
 #ifdef DRAWN
   // hard-edged dabs: a darker and a lighter green over the wash, long level sweeps over sand and dust
-  { float gd = distance(p, uCam.xz), kp = 1.-.65*smoothstep(50.,220.,gd), gz = (1.-s)*(1.-pd)*(1.-pt); /* the dabs lie along the slope, long and level: round ones look like camouflage */ vec2 lie = vec2((p.x-p.y)*.71, (p.x+p.y)*.71*(1.-.55*smoothstep(.0,.35,1.-n.y))+h*2.4); float v1 = texture2D(uPaint, lie*vec2(.015,.042)+d*.012).g, v2 = texture2D(uPaint, lie*vec2(.034,.094)+.31).g, bz = max(s,pt);
+  { float gd = distance(p, uCam.xz), kp = 1.-.65*smoothstep(50.,220.,gd), gz = (1.-s)*(1.-pd)*(1.-pt); /* the dabs lie along the slope, long and level: round ones look like camouflage */ vec2 lie = vec2((p.x-p.y)*.71, (p.x+p.y)*.71+h*.55); /* no more of the height than this: on a steep bank the paint is drawn out into hairs, and they bend at every triangle */ float v1 = texture2D(uPaint, lie*vec2(.018,.040)+d*.012).g, v2 = texture2D(uPaint, lie*vec2(.044,.090)+.31).g, bz = max(s,pt);
     float dk = smoothstep(.40,.385,v1), lt = smoothstep(.635,.65,v1), dk2 = smoothstep(.36,.345,v2)*(1.-smoothstep(30.,80.,gd)), lt2 = smoothstep(.67,.685,v2)*(1.-smoothstep(30.,80.,gd));
     g = mix(g, g*vec3(.82,.88,.89), dk*gz*kp*.8); g = mix(g, g*vec3(1.12,1.08,.97), lt*gz*kp*.8); g = mix(g, g*vec3(.86,.91,.90), dk2*gz*.7); g = mix(g, g*vec3(1.12,1.09,.98), lt2*gz*.7);
     float v3 = texture2D(uPaint, p*vec2(.021,.034)+.17).r; g = mix(g, g*vec3(.89,.86,.85), smoothstep(.40,.38,v3)*bz*kp); g = mix(g, g*vec3(1.07,1.06,1.03), smoothstep(.61,.63,v3)*bz*kp); }

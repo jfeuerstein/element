@@ -101,3 +101,4 @@
 - **An open mouth stays inside the cheek.** On a turned head the far corner used to reach the contour. It is moved and shortened with the turn. In a beard the mouth opens less and the tongue stands higher, because the beard hides the lower lip.
 - **Grass tones lie along the slope.** Round dabs of dark and light green looked like camouflage. They are stretched level across a hill now, closer in value, and every terrace has a lit lip with a pen line under it.
 - **Nobody in wide sleeves puts a hand behind the neck.** The sleeve hides the shoulder, so the arm grew out of the lapel.
+- **Ground colour runs twice.** `GROUND` is used per pixel by the terrain and per vertex by the grass, where `fwidth` does not exist. Brushed far grass broke that, and for a while no near blades were drawn at all. Whatever needs a derivative stands inside `#ifdef DRAWN`, and a unit test looks for it.
