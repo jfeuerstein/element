@@ -256,7 +256,7 @@ def _(p):
                 elif arch((a + b) / 2, ym, .75): continue
                 if b - a > .2: stone(p, lambda x, y, o: (s * x, y, s * (t / 2 + o)), a, b, Y[k], Y[k + 1], SL[int(p.r.random() * 5)], .05 * (.5 + p.r.random() * .9), .045)
     for s in (-1, 1): p.box(w / 2 - G - .4, 6.6, t - .06, 0x6d665e, s * (w / 2 + G + .4) / 2, -1.5, 0, bev=0)
-    p.box(w, 1.05, t - .06, 0x6d665e, 0, 4.05, 0, bev=0)
+    p.box(w, 1.05, t - .06, 0x6d665e, 0, 4.05, 0, bev=0); p.box(2 * G + .9, 4.6, .2, 0x3a3538, 0, -.4, 0, bev=0); p.ch[-1][5] = True      # nothing but dark between the two pairs of leaves
     for z in (-1, 1):
         p.push(0, 0, 0, 0, 0 if z > 0 else math.pi)
         for q in (-1, 1): [p.box(.62 + .18 * (i % 2), .60, .92, PALE[i % 2], q * (G + .28 + .09 * (i % 2)), -.2 + i * .6, t / 2 - .32, bev=.05, wob=.6) for i in range(4)]; p.box(1.0, .34, 1.02, 0xb3aa9a, q * (G + .30), -.36, t / 2 - .28, bev=.06)
@@ -274,9 +274,23 @@ def _(p):
         x = -7.6 + i * 2
         if i % 4 == 2: p.box(.8, .24, .46, SL[i % 5], x + .1, 5.42, -1.12, rz=.12, ry=.2, bev=.07, wob=1); continue
         p.box(1.0, .84, .5, SL[(i * 2) % 5], x, 5.42, -1.1, bev=.05, wob=.6); p.box(1.14, .15, .64, 0xb3aa9a, x, 6.24, -1.1, bev=.045)
+@part('fortramp', seed=143, reach=.7, gutter=1, ao=.85)                      # the sides of the stone stair up to the wall walk: 2 wide, from (z 8, y 0) to (z -4.6, y 5.5); the steps are laid by the game
+def _(p):
+    top = lambda z: 5.5 * (8 - z) / 12.6 - .20; Y = rows(p, -.9, 5.3, .62)
+    for s in (-1, 1):
+        for k in range(len(Y) - 1):
+            y0, y1 = Y[k], Y[k + 1]; z1 = min(8.0, 8 - (y0 + .20) * 12.6 / 5.5); L = z1 + 4.6
+            if L < .25: continue
+            n = max(1, round(L / 1.15)); cut = [-4.6] + [-4.6 + L * (i + p.j(.2)) / n for i in range(1, n)] + [z1]
+            for i in range(n):
+                a, b = cut[i] + .012, cut[i + 1] - .012; ya, yb = min(y1 - .012, top(a)), min(y1 - .012, top(b)); c = SL[int(p.r.random() * 5)]; o = .06 * p.r.random()       # the last stone of a course is cut to the slope
+                P = [(a, y0), (b, y0)] + ([(b, yb)] if yb > y0 + .03 else []) + ([((8 - (ya + .20) * 12.6 / 5.5), ya)] if yb < ya - .05 and a < 8 - (ya + .20) * 12.6 / 5.5 < b else []) + [(a, ya)]
+                p.slab([(-q[0], q[1]) for q in P][::-1], .42, c, s * (.80 + o), 0, 0, ry=math.pi / 2, bev=.045)
+        for i in range(12): a, b = lerp(8.1, -4.55, i / 12), lerp(8.1, -4.55, (i + 1) / 12); p.beam([s * 1.02, top(a) + .10, a], [s * 1.02, top(b) + .10, b + .02], .40, [0xb3aa9a, 0xa8a096][i % 2], h=.26, bev=.05)
+    for i in range(18): t = (i + .5) / 18; p.box(1.42, .55, .74, SL[(i * 3) % 5], 0, 5.5 * (1 - t) - .62, -4.6 + 12.6 * t - .04, bev=.03)      # a riser below every tread
 # ------------------------------------------------------------------ the lake pagoda, without its tiled roofs: four storeys of 2.7, each 3.5 above the last
-LQ, LD, PB = 0x64807a, 0x557069, 0xe0d9be
-@part('pagoda', seed=138, reach=.6, gutter=1, ao=.85)
+LQ, LD, PB = 0x71897f, 0x5f776f, 0xeee6cc
+@part('pagoda', seed=138, reach=.35, gutter=1, ao=.5)
 def _(p):
     cols = [0x8a8f86, 0x7f857c, 0x949a90, 0x868b7f]
     wall4(p, lambda y: 9.0, -2.4, .34, .55, 1.2, cols, q=.7, quoin=[0x9ba096, 0x939889], back=0x646a62)
@@ -285,7 +299,7 @@ def _(p):
     storeys(p, (0, 1))
 def storeys(p, which):
     for i in which:
-        w, y, h = 7 - i * 1.2, .6 + i * 3.5, 2.7; f = w / 2; p.box(w - .22, h, w - .22, PB if i % 2 == 0 else 0xd0c8a8, 0, y, 0, bev=0)
+        w, y, h = 7 - i * 1.2, .6 + i * 3.5, 2.7; f = w / 2; p.box(w - .22, h, w - .22, PB if i % 2 == 0 else 0xe6dec2, 0, y, 0, bev=0)
         if i:                                                               # a balcony stands on the roof below
             p.box(w + .92, .10, w + .92, 0x8a7760, 0, y - .02, 0, bev=.02)
             for s in range(4): p.push(0, 0, 0, 0, s * math.pi / 2); [p.box(.13, .15, .60, LD, lerp(-f, f, q / 5), y - .17, f + .28, bev=.02) for q in range(6)]; b = f + .40; rail(p, [(lerp(-b, b, q / 6), y + .08, b) for q in range(7)], .56, LQ, .07, .075, mid=False); p.box(2 * b, .05, .05, LQ, 0, y + .32, b, bev=.01); [p.box(.035, .26, .035, LQ, lerp(-b, b, (q + .5) / 18), y + .35, b, bev=0) for q in range(18)]; p.pop()
@@ -300,7 +314,8 @@ def storeys(p, which):
                     for e in (-1, 1): lw = bw / 2 - .14; cx = e * bw / 4; [p.box(lw, hh, .07, 0x7a4238, cx, y + yy, f - .02, bev=.012) for yy, hh in ((.24, .12), (.95, .10), (2.06, .12))]; p.box(lw - .02, .62, .05, 0x8a5043, cx, y + .34, f - .045, bev=.01); p.add([[cx - lw / 2, y + 1.05, f - .05], [cx + lw / 2, y + 1.05, f - .05], [cx + lw / 2, y + 2.06, f - .05], [cx - lw / 2, y + 2.06, f - .05]], [[0, 1, 2, 3]], 0xf0dfa8, mat=2, keep=True); [p.box(.03, 1.0, .03, 0x7a4238, cx + (k - 1.5) * lw / 4, y + 1.05, f - .03, bev=0) for k in range(4)]; [p.box(lw, .03, .03, 0x7a4238, cx, y + 1.05 + k * .25, f - .025, bev=0) for k in range(1, 4)]
                     p.box(bw + .5, .18, .62, 0xa3a89c, 0, y - .02, f + .24, bev=.04); [p.lathe([(0, 0), (.05, 0), (.05, .02), (0, .03)], 8, 0xb8924e) for k in range(0)]
                 else:
-                    wy, wh = y + .78, 1.10; ww = bw - .16; p.box(bw - .02, .46, .07, 0x9fae9a if i % 2 == 0 else 0x8fa39a, x, y + .28, f - .10, bev=.015); p.box(bw - .22, .26, .05, dim(0x9fae9a, .9), x, y + .38, f - .06, bev=.02)
+                    wy, wh = y + .78 + (.08 if i else 0), 1.10 - (.16 if i else 0); ww = (bw - .16) * (.62 if i else .84);      # pale wall is left to see round every window
+                    p.box(bw - .02, .46, .07, 0xe6ddc0 if i % 2 == 0 else 0xdcd3b4, x, y + .28, f - .10, bev=.015); p.box(bw - .22, .26, .05, 0xcfc7a8, x, y + .38, f - .06, bev=.02)
                     p.box(ww, wh, .04, 0x343c3a, x, wy, f - .11, bev=0); p.add([[x - ww / 2, wy, f - .075], [x + ww / 2, wy, f - .075], [x + ww / 2, wy + wh, f - .075], [x - ww / 2, wy + wh, f - .075]], [[0, 1, 2, 3]], 0xf0dfa8, mat=2, keep=True); [p.box(.08, wh + .1, .13, LQ, x + e * ww / 2, wy - .05, f - .04, bev=.015) for e in (-1, 1)]; [p.box(ww + .1, .08, .13 if e else .24, LQ, x, wy + (wh if e else -.07), f - .04 + (0 if e else .04), bev=.015) for e in (0, 1)]
                     k = (i + q + s) % 2
                     for e in range(1, 5): p.box(.03, wh, .035, LQ, x - ww / 2 + ww * e / 5, wy, f - .055, bev=0)
@@ -309,7 +324,7 @@ def storeys(p, which):
             p.pop()
         for a in (-1, 1):
             for b in (-1, 1): p.push(a * f, y, b * f); p.cyl(.22, .20, .14, 10, 0xa3a89c, 0, -.02, 0, bev=.03); p.cyl(.155, .14, h - .1, 10, LQ, 0, .1, 0, bev=.01); [p.lathe([(.16, e), (.175, e + .02), (.175, e + .08), (.16, e + .1)], 10, 0xb8924e) for e in (.34, h - .66)]; p.pop()
-@part('pagodaB', seed=142, reach=.6, gutter=1, ao=.85, ground=False)
+@part('pagodaB', seed=142, reach=.35, gutter=1, ao=.5, ground=False)
 def _(p):
     storeys(p, (2, 3))
     p.lathe([(.55, 16.55), (.62, 16.72), (.48, 16.95), (.22, 17.05), (.16, 17.2)], 12, 0xb8924e, ang=40); [p.lathe([(.07, 17.24 + e * .30), (.34 - e * .045, 17.28 + e * .30), (.36 - e * .045, 17.34 + e * .30), (.07, 17.40 + e * .30)], 12, [OCHRE, 0xb8924e][e % 2], ang=40) for e in range(5)]; p.lathe([(.08, 16.9), (.06, 19.2), (.13, 19.32), (.10, 19.5), (0, 19.8)], 8, OCHRE)

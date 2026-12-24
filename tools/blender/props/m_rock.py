@@ -2,7 +2,7 @@
 import math
 import numpy as np
 from kit import *
-ROCK = [0xa38f80, 0x978577, 0xad9988, 0x9d8a7f, 0xa8927c]; SOFT = [0x877769, 0x7f7065]; TURF = [0x8a9462, 0x7f8a58]
+ROCK = [0xb0957d, 0xa48a77, 0xba9f85, 0xa98e7b, 0xb2957c]; SOFT = [0x8f7867, 0x866f60]; TURF = [0x8a9462, 0x7f8a58]
 def bed(p, ring, y, h, dip, col, top=None, bev=.10, bulge=.05, lip=0., skew=None):
     """One bed of rock: a ring of (x, z) seen from above, y to y + h, the whole tilted by dip(x, z). Its edge is broken by a bevel, its side bellies a little."""
     n = len(ring); c = np.mean(ring, axis=0); R = np.array(ring, float); O = R - c; L = np.linalg.norm(O, axis=1)[:, None]; U = O / np.maximum(L, 1e-6)

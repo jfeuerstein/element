@@ -290,7 +290,7 @@ continue; }
   { // ───────── Tollgate
     const k = K('tollgate'); k.at(-14, -262, 0); const g = k.g, S2 = 0x8f8a86;
     const tower = (x: number, z: number, h: number, br: number) => { k.part(br < 1 ? 'fortA' : 'fortB', x, 0, z); k.col(6.8, h, 6.8, x, -1.5, z, { surf: 'stone' }); };
-    tower(-15, -6, 17, 0); tower(9, -8, 11, 1); k.part('fortwall', -3, 0, -7); k.col(17.6, 7, 2.6, -3, -1.5, -7, { surf: 'stone' }); k.ramp(2, -9.8, 8, 0, -4.6, 5.5, STONE);
+    tower(-15, -6, 17, 0); tower(9, -8, 11, 1); k.part('fortwall', -3, 0, -7); k.col(17.6, 7, 2.6, -3, -1.5, -7, { surf: 'stone' }); k.ramp(2, -9.8, 8, 0, -4.6, 5.5, STONE); k.part('fortramp', -9.8, 0, 0);
     g.push(-15, 0, -6); g.roof(9.6, 9.6, 3.4, 0x54606e, 18.9, 0.2, 0.7); g.pop(); g.beam([-11.75, 4.1, -5.4], [-10.8, 4.1, -5.4], 0.1, DARK); k.lantern(-11, 3.4, -5.4, 0.3, 0xffb45a, 0.7); 
     for (let i = 0; i < 14; i++) { const x = -20 + R.next() * 40, z = R.next() * 16; k.part(i % 2 ? 'rockA' : 'rockB', x, k.gy(x, z) - 0.05, z, i * 1.9, 0.3 + R.next() * 0.5); }
     // stair up the west tower
