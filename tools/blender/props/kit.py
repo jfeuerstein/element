@@ -125,7 +125,7 @@ class Part:
             see[i] = lit > (.03 if not s.ground else .02)
         see |= keep; S = 1 - s.ao * (1 - np.clip(S, 0, 1)); S = np.clip(S, .34, 1); down = np.clip(-N[:, :, 1], 0, 1); S *= 1 - .22 * down                                   # undersides sink
         if s.gutter < 1 and s.ground: y = (V[T][:, :, 1] - G) / .3; S *= lerp(s.gutter, 1, np.clip(y, 0, 1) ** .6)                                                       # and so does the foot
-        return dict(V=V, T=T[see], N=N[see], S=S[see], C=[c for c, k in zip(col, see) if k], M=mat[see], cut=int((~see).sum()))
+        return dict(V=V, T=T[see], N=N[see], S=S[see], C=[c for c, k in zip(col, see) if k], M=mat[see], A=ang[see], cut=int((~see).sum()))
 PARTS = []
 def part(name, **k):
     """@part('jar') def f(p): ... registers a prop."""
