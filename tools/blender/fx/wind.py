@@ -3,9 +3,9 @@ Each point carries how far across the blade it lies (0 at the back, 1 on the edg
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 def unit(v): return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
-def blade(path, face, w, th, lead=1., n=26, m=6, fat=.62):
+def blade(path, face, w, th, lead=1., n=26, m=6, fat=.62, sharp=1.35):
     """A blade along `path(t)`; `face(t)` is the way its broad side looks, w its half width, th its thickness. It is a lens in section, comes to a point at both ends and is widest at a share `fat` of its length."""
-    t = np.linspace(0, 1, n); P = np.array([path(q) for q in t]); T = unit(np.gradient(P, axis=0)); F = np.array([face(q) for q in t]); F = unit(F - (F * T).sum(1, keepdims=True) * T); B = np.cross(T, F) * lead; k = np.sin(np.pi * t ** (math.log(.5) / math.log(fat))) ** .8; k = np.maximum(k, .004)
+    t = np.linspace(0, 1, n); P = np.array([path(q) for q in t]); T = unit(np.gradient(P, axis=0)); F = np.array([face(q) for q in t]); F = unit(F - (F * T).sum(1, keepdims=True) * T); B = np.cross(T, F) * lead; k = np.sin(np.pi * t ** (math.log(.5) / math.log(fat))) ** sharp; k = np.maximum(k, .003)
     V, N, A, I = [], [], [], []; vs = np.linspace(-1, 1, m)
     for side in (1, -1):
         base = len(V) // 1
@@ -21,22 +21,24 @@ def join(bl):
     for v, n, i, a in bl: V.append(v); N.append(n); I.append(i + o); A.append(a); o += len(v)
     V, N, I, A = map(np.concatenate, (V, N, I, A)); q = np.round(V, 4); u, ix, inv = np.unique(np.concatenate([q, np.round(N, 1), np.round(A, 2)], 1), axis=0, return_index=True, return_inverse=True); inv = inv.ravel(); I = inv[I]; I = I[(I[:, 0] != I[:, 1]) & (I[:, 1] != I[:, 2]) & (I[:, 0] != I[:, 2])]; V, N, A = V[ix], N[ix], A[ix]
     c = np.cross(V[I[:, 1]] - V[I[:, 0]], V[I[:, 2]] - V[I[:, 0]]); I = I[np.linalg.norm(c, axis=1) > 1e-9]; c = np.cross(V[I[:, 1]] - V[I[:, 0]], V[I[:, 2]] - V[I[:, 0]]); bad = (c * N[I].mean(1)).sum(1) < 0; I[bad] = I[bad][:, ::-1]; return V, N, I, A
-def coil(z0, z1, r0, r1, a0, turns, w, th=.022, fat=.62, lean=.0, lift=0., sq=1., n=26, tilt=.0):
+def coil(z0, z1, r0, r1, a0, turns, w, th=.022, fat=.62, lean=.0, lift=0., sq=1., n=26, tilt=.0, sharp=1.35):
     """A blade wound round z from z0 to z1, its broad side looking outward, tipped by `tilt` so its leading edge stands off like the lip of a shell."""
     def path(t): r = r0 + (r1 - r0) * t ** .8; a = a0 + turns * 6.2832 * t; return np.array([math.cos(a) * r, math.sin(a) * r * sq + lift * t, z0 + (z1 - z0) * t + lean * math.sin(a) * r])
     def face(t): a = a0 + turns * 6.2832 * t; return np.array([math.cos(a), math.sin(a) * sq, tilt])
-    return blade(path, face, w, th, 1., n, 6, fat)
+    return blade(path, face, w, th, 1., n, 6, fat, sharp)
 def fly(f, n=6):
     """In flight, two metres long with its nose at z 0: two blades wound round one another that open like a lily at the front, a thin one inside, slivers outside. It turns as it goes and the film runs round."""
     a = f / n * 6.2832; R = lambda k: h(k, 3)
-    return join([coil(-1.95, -.02, .055, .34, a, 1.05, .150, .022, .74, tilt=-.55), coil(-1.70, -.12, .050, .26, a + 3.3, 1.0, .110, .020, .72, tilt=-.5), coil(-1.35, .06, .03, .15, a * 1 + 1.7, 1.25, .055, .014, .66, tilt=-.3)] + [coil(-1.5 + .42 * i, -.95 + .42 * i, .36 + .05 * R(i), .42 + .06 * R(i + 9), a + 1.9 * i, .16, .020, .008, .5, n=9) for i in range(3)])
+    return join([coil(-1.95, -.02, .055, .34, a, 1.05, .092, .020, .74, tilt=-.55), coil(-1.62, -.16, .075, .40, a + .52, .86, .046, .014, .70, tilt=-.55), coil(-1.70, -.12, .050, .26, a + 3.3, 1.0, .074, .018, .72, tilt=-.5), coil(-1.40, -.22, .065, .33, a + 3.8, .78, .036, .012, .70, tilt=-.5), coil(-1.35, .06, .03, .15, a * 1 + 1.7, 1.25, .055, .014, .66, tilt=-.3)] + [coil(-1.5 + .42 * i, -.95 + .42 * i, .36 + .05 * R(i), .42 + .06 * R(i + 9), a + 1.9 * i, .16, .020, .008, .5, n=9) for i in range(3)])
 def hit(f, n=9):
     """On somebody: shells of air that open round an upright body, the way of the blow along z. Broad at first, then thin crescents flung outward."""
     s = f / (n - 1); e = 1 - (1 - min(1, s * 1.6 + .34)) ** 3; thin = (1 - s) ** .9; B = []
-    # x, y, z -> wound round the upright: made round z and stood up
-    for i, (y0, y1, r, a0, tn, w) in enumerate(((-.62, .30, .62, 2.6, .70, .150), (-.30, .66, .56, 5.6, .66, .130), (-.70, -.10, .44, .6, .62, .085), (.10, .62, .74, 1.2, .34, .060), (-.42, -.02, .84, 4.2, .30, .050))):
-        a = a0 + 2.6 * s + .4 * i; k = (.40 + .62 * e + .22 * s) * r / .62 * .62; V, N, I, A = coil(y0 * (.5 + .55 * e), y1 * (.5 + .55 * e), k * .86, k * (1.02 + .22 * s), a, tn * (1 - .25 * s), w * (.35 + .75 * thin) * (.6 + .4 * e), .024 * (.3 + .7 * thin), .60, lean=.10 * (-1) ** i, tilt=.45 * (-1) ** i)
-        V = np.stack([V[:, 0], V[:, 2], -V[:, 1]], 1); N = np.stack([N[:, 0], N[:, 2], -N[:, 1]], 1); V[:, 2] = V[:, 2] * 1.05 + .10 + .30 * s; B.append((V, N, I, A))
+    # wound round the upright: made round z and stood up. Each shell is a skein of three strands, one of them broad, that start and end apart: a single blade that wide hangs under whoever is struck like a feather
+    for i, (y0, y1, r, a0, tn, w) in enumerate(((-.62, .30, .62, 2.6, .70, .150), (-.30, .66, .56, 5.6, .66, .130), (-.70, -.10, .44, .6, .50, .060), (.10, .62, .74, 1.2, .34, .050), (-.42, -.02, .84, 4.2, .30, .042))):
+        a = a0 + 2.6 * s + .4 * i; k = (.40 + .62 * e + .22 * s) * r
+        for j, (dy, da, tl, ww) in enumerate(((0, 0, 1., .46), (.98, .34, .78, .24), (-.86, -.30, .66, .17)) if i < 2 else ((0, 0, 1., 1.),)):
+            dy = dy * w * (.75 + .9 * s); V, N, I, A = coil(y0 * (.5 + .55 * e) + dy, y1 * (.5 + .55 * e) + dy * 1.5, k * (.86 + .03 * j), k * (1.02 + .22 * s + .07 * j), a + da, tn * tl * (1 - .25 * s), w * ww * (.40 + .75 * thin) * (.6 + .4 * e), .022 * (.3 + .7 * thin), .58, lean=.10 * (-1) ** i, tilt=.45 * (-1) ** i, n=22)
+            V = np.stack([V[:, 0], V[:, 2], -V[:, 1]], 1); N = np.stack([N[:, 0], N[:, 2], -N[:, 1]], 1); V[:, 2] = V[:, 2] * 1.05 + .10 + .30 * s; B.append((V, N, I, A))
     for i in range(7):                                       # slivers that have come loose, bent the way it turns, further out behind than in front
         a = i * .898 + .4 * h(i, 1); R = (.62 + .26 * h(i, 2)) * e + .42 * s; y = (h(i, 3) - .45) * 1.15 * e; L = .30 + .26 * h(i, 4); q = a + 1.3 * s
         def path(t, a=q, R=R, y=y, L=L): b = a + (t - .5) * L; r = R * (1 + .18 * t); return np.array([math.sin(b) * r, y + .16 * (t - .5), math.cos(b) * r * 1.05 + .16 + .2 * s])

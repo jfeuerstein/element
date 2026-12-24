@@ -44,17 +44,17 @@ def box(c, r, yaw, lean, roll, kind=1):
     for f in bm.faces: f[lay] = kind
     bm.transform(Matrix.Translation(c) @ rot(yaw, lean, roll)); bmesh.ops.triangulate(bm, faces=bm.faces); return bm
 def copy(bm): return bm.copy()
-def tooth(pk, x, z, w, d, H, yaw, lean, roll, delay, col=0, side=1, skin='', steps=1, cr=1, base=.45):
+def tooth(pk, x, z, w, d, H, yaw, lean, roll, delay, col=0, side=1, skin='', steps=1, cr=1, base=.45, lead=False):
     """A piece torn out of the ground: broad at the root, narrower and thinner upward, its peak off the middle (toward -side), the long slope on the other hand. Every broad side is two planes that meet in a ridge, so it never has one flat tone.
     skin: where the old surface of the ground still lies on it, 'top' on the long slope of the crest, 'back' on the side that has come to look up."""
     M = Matrix.Translation((x, 0, z)) @ rot(yaw, lean, roll); pc = pk.piece(M.to_3x3() @ V((0, 1, 0)), H + .3, delay); j = lambda k: rnd(-k, k); bm = cube((-w * 2, -1.4, -d * 3), (w * 2, H * 1.3, d * 3)); y0 = H * .10
     cut(bm, (side * w, y0, 0), (side, base * rnd(.9, 1.3) * w / H * 1.5, j(.25)), 0); cut(bm, (-side * w, y0, 0), (-side, base * rnd(.3, .6) * w / H * 1.5, j(.25)), 0)
-    px = -side * w * rnd(.10, .30)                                    # the ridge down each broad side
+    px = -side * w * (rnd(.40, .52) if lead else rnd(.10, .30))                                    # the ridge down each broad side
     for sz in (-1, 1):
         t = d * base * rnd(.9, 1.4) / H
         if sz < 0 and skin == 'back': cut(bm, (0, y0, -d), (j(.05), t * .4, -1), 3); continue
-        cut(bm, (px, y0, sz * d), (rnd(.16, .34), t, sz), 0); cut(bm, (px, y0, sz * d), (-rnd(.16, .34), t * rnd(.4, 1.2), sz), 0)
-    cut(bm, (0, -.45, 0), (0, -1, 0), 0); cut(bm, (px, H, 0), (side * rnd(.42, .72), 1, rnd(-.30, -.10)), 3 if skin == 'top' else 1); cut(bm, (px, H, 0), (-side * rnd(1.0, 1.6), 1, rnd(-.2, .5)), 1)
+        a, b = (rnd(.10, .20), rnd(.85, 1.25)) if lead else (rnd(.16, .34), rnd(.30, .55)); cut(bm, (px, y0, sz * d), (side * a, t, sz), 0); cut(bm, (px, y0, sz * d), (-side * b, t * rnd(.4, 1.2), sz), 0)
+    cut(bm, (0, -.45, 0), (0, -1, 0), 0); cut(bm, (px, H, 0), (side * (rnd(.62, .80) if lead else rnd(.42, .72)), 1, rnd(-.30, -.10)), 3 if skin == 'top' else 1); cut(bm, (px, H, 0), (-side * (rnd(2.6, 3.6) if lead else rnd(1.0, 1.6)), 1, rnd(-.2, .5)), 1)
     for sx, sz in ((1, 1), (1, -1), (-1, 1), (-1, -1)):              # one or two long edges knocked off, wide at one end and nothing at the other
         if R.random() < .5: b = rnd(.10, .24) * w; cut(bm, (sx * (w - b), rnd(.05, .3) * H, sz * d), (sx, rnd(.05, .30), sz * rnd(.5, 1.1)), 0)
     bm.normal_update(); lay = bm.faces.layers.int[KIND]; c1 = col % 4; cap = None; sk = [f for f in bm.faces if f[lay] == 3]
@@ -68,7 +68,8 @@ def tooth(pk, x, z, w, d, H, yaw, lean, roll, delay, col=0, side=1, skin='', ste
     cs = []; at = H * rnd(.52, .62)
     for i in range(steps):                                            # the steep side has broken away in steps
         big = w; dw = w * [.30, .20][i] * rnd(.85, 1.15); half = w * (1 - base * at / H); cs.append(box((-side * (half - dw + big), at + H * .6, 0), (big, H * .6, d * 3), j(.35), j(.15), -side * rnd(.10, .22))); at -= H * rnd(.24, .32)
-    if steps and R.random() < .8: cs.append(box((side * w * .98, H * rnd(.22, .42), R.choice((-1, 1)) * d), (w * rnd(.16, .26), H * rnd(.05, .10), d * rnd(.7, 1.2)), j(.6), j(.4), j(.6)))
+    if lead: cs.append(box((side * w * .92, H * .46, 0), (w * .30, H * .075, d * 3), .1, 0, side * .55))                # and a wedge is gone out of the other side: no two sides of it are alike
+    elif steps and R.random() < .8: cs.append(box((side * w * .98, H * rnd(.22, .42), R.choice((-1, 1)) * d), (w * rnd(.16, .26), H * rnd(.05, .10), d * rnd(.7, 1.2)), j(.6), j(.4), j(.6)))
     if cs: bm = bite(bm, cs)
     if cr: crack(pk, bm, M, pc, min(1.2, H * .68), .012 + .009 * min(H, 1.8), 2)
     pk.add(bm, M, pc, lambda k, nn: {0: c1, 1: 14, 2: CR}.get(k, c1))
@@ -115,14 +116,14 @@ def heave(v):
     floor(pk, [(0, -.35, .92, 1.02), (.05, .40, .62, .5)], [(a + rnd(-.2, .2), rnd(.75, .95), rnd(.7, 1.35), rnd(.020, .036)) for a in (.25, 1.0, 1.75, 2.6, 3.6, 4.4, 5.2, 5.9)], v)
     # x, z, half width, half depth, length, yaw, lean, roll
     if v == 0:
-        tooth(pk, .40, -.52, .56, .32, 1.98, .34, .40, -.15, t(-.2), 0, 1, 'top', 1, 1, .32)
-        tooth(pk, -.32, -.74, .44, .24, 1.02, -.42, .66, .26, t(-.6), 3, -1, 'top', 1, 1); tooth(pk, .00, -.26, .42, .15, .86, .10, .92, .06, t(-.2), 1, 1, 'back', 0, 0, .28)
-        tooth(pk, .92, -.36, .34, .20, 1.02, 1.02, .72, -.05, t(-.3), 2, -1, 'back', 1, 0, .35); tooth(pk, .10, -1.18, .50, .15, .74, -.14, .88, .04, t(-1.2), 2, -1, 'back', 0, 0, .25)
+        tooth(pk, .40, -.52, .56, .32, 1.98, .34, .40, -.24, t(-.2), 0, 1, 'top', 1, 1, .34, True)
+        tooth(pk, -.32, -.74, .44, .24, 1.02, -.42, .66, .26, t(-.6), 3, -1, 'top', 1, 1); tooth(pk, .00, -.26, .46, .26, .72, .10, .92, .06, t(-.2), 1, 1, 'back', 0, 0, .55)
+        tooth(pk, .92, -.36, .40, .28, .82, 1.02, .72, -.05, t(-.3), 2, -1, 'back', 1, 0, .55); tooth(pk, .10, -1.18, .50, .24, .64, -.14, .88, .04, t(-1.2), 2, -1, 'back', 0, 0, .50)
     else:
-        tooth(pk, .46, -.44, .54, .32, 1.80, .06, .50, -.22, t(-.2), 3, -1, 'top', 1, 1, .34); tooth(pk, .06, -.82, .40, .24, 1.26, .50, .44, .10, t(-.6), 0, 1, 'top', 1, 1)
-        tooth(pk, -.48, -.48, .40, .15, .82, -.62, .90, .10, t(-.3), 1, 1, 'back', 0, 0, .30); tooth(pk, .10, -.16, .36, .14, .70, -.16, 1.0, .02, t(-.1), 2, -1, 'back', 0, 0, .28); tooth(pk, -.20, -1.22, .46, .15, .66, .22, .90, -.05, t(-1.2), 2, 1, 'back', 0, 0, .25)
-    tooth(pk, -.92, -.30, .28, .12, .56, -1.25, .86, .05, t(-.3), 0, 1, 'back', 0, 0, .3); tooth(pk, .56, .40, .28, .11, .52, .80, .98, 0, t(.15), 1, -1, 'back', 0, 0, .3)
-    for a, r, w, d in ((.05, 1.02, .30, .22), (-.72, 1.14, .30, .20), (1.45, 1.36, .26, .22), (2.45, 1.46, .28, .20), (-2.2, 1.42, .24, .22)): a += rnd(-.15, .15); plate(pk, math.sin(a) * r, math.cos(a) * r - .1, w, d, .09, a + rnd(-.35, .35), rnd(-.62, -.26), .05 + r * .02, .06)
+        tooth(pk, .46, -.44, .54, .32, 1.80, .06, .50, -.22, t(-.2), 3, -1, 'top', 1, 1, .34, True); tooth(pk, .06, -.82, .40, .24, 1.26, .50, .44, .10, t(-.6), 0, 1, 'top', 1, 1)
+        tooth(pk, -.48, -.48, .44, .26, .68, -.62, .90, .10, t(-.3), 1, 1, 'back', 0, 0, .55); tooth(pk, .10, -.16, .40, .24, .60, -.16, 1.0, .02, t(-.1), 2, -1, 'back', 0, 0, .55); tooth(pk, -.20, -1.22, .46, .24, .58, .22, .90, -.05, t(-1.2), 2, 1, 'back', 0, 0, .50)
+    tooth(pk, -.92, -.30, .32, .21, .46, -1.25, .86, .05, t(-.3), 0, 1, 'back', 0, 0, .55); tooth(pk, .56, .40, .31, .20, .42, .80, .98, 0, t(.15), 1, -1, 'back', 0, 0, .55)
+    for a, r, w, d in ((.05, 1.02, .27, .25), (-.72, 1.14, .25, .24), (1.45, 1.36, .25, .22), (2.45, 1.46, .24, .23), (-2.2, 1.42, .23, .22)): a += rnd(-.15, .15); plate(pk, math.sin(a) * r, math.cos(a) * r - .1, w, d, .09, a + rnd(-.35, .35), rnd(-.62, -.26), .05 + r * .02, .06)
     for i in range(12): a = i * 2.39 + rnd(-.4, .4); r = rnd(1.0, 1.85); rr = [.17, .075, .05, .10][i % 4] * rnd(.85, 1.2); rubble(pk, math.sin(a) * r, math.cos(a) * r - .15, rr, .05 + r * .03)
     return pk
 def boulder():
