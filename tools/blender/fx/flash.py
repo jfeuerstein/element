@@ -1,37 +1,105 @@
-"""The flash where a blow lands. 0 and 1 are a hard star with a body, so it is a star from every side, one long lance along the blow (z); it is at its strongest there. 2 is a handful of long needles that have left the middle,
-3 only their ends. 4 is a thin broken ring round z that opens with 2 and 3; the game turns it to the eye. Writes src/models/fx.flash.data.ts."""
+"""The mark a blow leaves at the moment it lands: four drawings for each kind, gone in a quarter of a second. Nobody shares it, so one knows what has struck before one has seen the rest.
+0-3 stone: it cracks. Jagged forks that run out from a broken star, and chips with flat sides. 4-7 fire: flames that burst away from the spot and bend upward, no two of a size. 8-11 water: a crown thrown back toward whoever threw it, beads on its tips. 12-15 wind: one sheet bent round the spot, and a small one. 16-19 anything else (a stone from a sling): a small hard star.
+All of them have a body, so they are the same thing from every side; z is the way of the blow. Painted: how thick the skin of colour round it is, and the tone: 0 white, a half the light colour, 1 the full one. Writes src/models/fx.flash.data.ts."""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
-def unit(v): return v / max(np.linalg.norm(v), 1e-9)
-def spike(o, a, b, w, m, tw=0., k=4):
-    """A splinter from a to b, widest (w) at a share m of the way, pointed at both ends, k flat sides."""
-    a, b = np.array(a, float), np.array(b, float); d = unit(b - a); s = unit(np.cross(d, (0, 1, 0) if abs(d[1]) < .9 else (1, 0, 0))); t = np.cross(d, s); c = a + (b - a) * m; R = [c + (s * math.cos(q) + t * math.sin(q) * .72) * w for q in (np.arange(k) / k * 6.2832 + tw)]
-    j = len(o[0]); o[0].extend(R + [b, a]); o[1].extend([unit(p - c) for p in R] + [d, -d]); o[3].extend([(1., 0.)] * k + [(.35, 0.)] * 2)
-    for i in range(k): q = (i + 1) % k; o[2].extend([(j + i, j + q, j + k), (j + q, j + i, j + k + 1)])
-def ways(n, seed):
+import wind
+UP = np.array((0., 1., 0.)); Zd = np.array((0., 0., 1.))
+def unit(v): v = np.array(v, float); return v / max(np.linalg.norm(v), 1e-9)
+def side(d): return unit(np.cross(d, UP if abs(d[1]) < .9 else (1, 0, 0)))
+def ways(n, seed, wob=.3):
     """Directions spread over the ball, none level with another."""
     out = []
-    for i in range(n): y = 1 - 2 * (i + .5) / n; a = i * 2.39996 + seed; r = math.sqrt(1 - y * y); out.append(unit(np.array([math.cos(a) * r, y + .3 * (h(i, seed) - .5), math.sin(a) * r])))
+    for i in range(n): y = 1 - 2 * (i + .5) / n; a = i * 2.39996 + seed; r = math.sqrt(1 - y * y); out.append(unit((math.cos(a) * r, y + wob * (h(i, seed) - .5), math.sin(a) * r)))
     return out
-def star(f):
-    o = ([], [], [], []); W = ways(13, 1.7); z = np.array([0, .10, 1.])
-    if f == 0:
-        spike(o, -z * .70, z * 1.15, .150, .40, .3); spike(o, z * .42, -z * .42, .24, .5, .9, 6)
-        for i, d in enumerate(W): L = (.26 + .52 * h(i, 5) ** 1.6) * (1 - .25 * abs(d[2])); spike(o, -d * .07, d * L, .105 + .050 * h(i, 6), .22, h(i, 7) * 3)
-    elif f == 1:
-        spike(o, -z * .95, z * 1.60, .120, .36, .3); spike(o, z * .34, -z * .34, .20, .5, .9, 6)
-        for i, d in enumerate(W): L = (.34 + .80 * h(i, 5) ** 1.6) * (1 - .25 * abs(d[2])); spike(o, d * .02, d * L, .085 + .045 * h(i, 6), .24, h(i, 7) * 3)
-    elif f == 2:
-        for i, d in enumerate([z, -z * .8] + [W[k] for k in (1, 3, 4, 6, 8, 9, 11)]): r = .42 + .20 * h(i, 5); spike(o, d * r, d * (r + .62 + .50 * h(i, 9)), .030 + .014 * h(i, 6), .30, h(i, 7) * 3)
-    elif f == 3:
-        for i, d in enumerate([z, -z * .8] + [W[k] for k in (3, 4, 8, 11)]): r = 1.05 + .30 * h(i, 5); spike(o, d * r, d * (r + .20 + .18 * h(i, 9)), .016, .35, h(i, 7) * 3)
+class Heap:
+    def __init__(s): s.V, s.N, s.I, s.A = [], [], [], []
+    def spike(s, a, b, w, m, tw=0., k=4, t0=0., t1=.5):
+        """A splinter from a to b, widest (w) at a share m of the way, pointed at both ends, k flat sides."""
+        a, b = np.array(a, float), np.array(b, float); d = unit(b - a); u = side(d); t = np.cross(d, u); c = a + (b - a) * m; R = [c + (u * math.cos(q) + t * math.sin(q) * .72) * w for q in (np.arange(k) / k * 6.2832 + tw)]
+        j = len(s.V); s.V.extend(R + [b, a]); s.N.extend([unit(p - c) for p in R] + [d, -d]); s.A.extend([(1., t0)] * k + [(.35, t1), (.35, t0)])
+        for i in range(k): q = (i + 1) % k; s.I.extend([(j + i, j + q, j + k), (j + q, j + i, j + k + 1)])
+    def tube(s, P, R, tone, k=6, flat=.62, up=None):
+        """A body along the points P, R thick, its ends closed; `flat` thinner one way than the other. tone: one for each point."""
+        P = np.array(P, float); n = len(P); j = len(s.V); T = np.gradient(P, axis=0); u = side(unit(T[0])) if up is None else unit(up)
+        for i in range(n):
+            t = unit(T[i]); u = unit(u - t * (u @ t)); v = np.cross(t, u)
+            for q in range(k): a = q / k * 6.2832; o = u * math.cos(a) + v * math.sin(a) * flat; s.V.append(P[i] + o * R[i]); s.N.append(unit(u * math.cos(a) + v * math.sin(a) / flat)); s.A.append((min(1., R[i] / .05), tone[i]))
+        for i in range(n - 1):
+            for q in range(k): a, b, c, d = j + i * k + q, j + i * k + (q + 1) % k, j + (i + 1) * k + (q + 1) % k, j + (i + 1) * k + q; s.I.extend([(a, b, c), (a, c, d)])
+        for e, i in ((0, 0), (1, n - 1)):
+            c = len(s.V); s.V.append(P[i]); s.N.append(unit(T[i]) * (1 if e else -1)); s.A.append((.3, tone[i]))
+            for q in range(k): a, b = j + i * k + q, j + i * k + (q + 1) % k; s.I.append((a, b, c) if e else (b, a, c))
+    def chip(s, c, r, seed, tone=.5):
+        """A bit of rock: a box with no square corner, every side its own flat tone."""
+        c = np.array(c, float); B = [np.array((x, y * .62, z * .85)) * (.72 + .5 * h(seed, i)) for i, (x, y, z) in enumerate((x, y, z) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1))]; a, b = h(seed, 21) * 6.28, h(seed, 22) * 6.28; M = np.array(((math.cos(a), 0, math.sin(a)), (0, 1, 0), (-math.sin(a), 0, math.cos(a)))) @ np.array(((1, 0, 0), (0, math.cos(b), -math.sin(b)), (0, math.sin(b), math.cos(b)))); B = [c + M @ p * r for p in B]
+        for f in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
+            p = [B[i] for i in f]; n = unit(np.cross(p[1] - p[0], p[2] - p[0])); m = sum(p) / 4; p = p if n @ (m - c) > 0 else p[::-1]; n = n if n @ (m - c) > 0 else -n; j = len(s.V); s.V.extend(p); s.N.extend([n] * 4); s.A.extend([(.5, tone)] * 4); s.I.extend([(j, j + 1, j + 2), (j, j + 2, j + 3)])
+    def out(s): return np.array(s.V, float), np.array([unit(n) for n in s.N]), np.array(s.I, int), np.array(s.A, float)
+def fork(o, d, r0, L, w, seed, t0=0., steps=5):
+    """A crack: a jagged bar that goes left and right as it runs out, thinner at every corner, with a short branch."""
+    d = unit(d); u = side(d); v = np.cross(d, u); a = h(seed, 1) * 6.28; e = u * math.cos(a) + v * math.sin(a); P, R = [], []
+    for i in range(steps + 1): t = i / steps; P.append(d * (r0 + L * t) + e * ((1 if i % 2 else -1) * (.11 + .06 * h(seed, i + 3)) * L * (0 if i == 0 else 1) * (1 - .35 * t)) + np.cross(d, e) * (h(seed, i + 9) - .5) * .16 * L * t); R.append(w * (1 - t) ** .8 + .004)
+    for i in range(steps): x, y = P[i], P[i + 1]; q = unit(y - x); o.tube([x - q * R[i] * .5, y + q * R[i + 1] * .4], [R[i], R[i + 1]], [t0 + .5 * i / steps, t0 + .5 * (i + 1) / steps], 4, .7, e)
+    o.spike(P[2], P[2] + unit(d + e * (1.1 if h(seed, 2) > .5 else -1.1)) * L * .34, w * .42, .12, 0, 4, .2, .7)
+def stone(f):
+    o = Heap(); W = ways(7, .8, .2)
+    if f < 2:
+        g = (.74, 1.)[f]
+        for i, d in enumerate(W): o.spike(-d * .05, d * (.17 + .15 * h(i, 5)), .10 + .04 * h(i, 6), .34, h(i, 7) * 3, 3, 0., .1)
+        for i in (0, 2, 3, 4, 6): fork(o, W[i] * np.array((1, 1, .8)) + Zd * .25, .06, (.55 + .62 * h(i, 15)) * g, .080 - .008 * f, 31 + i, .22, 4)
+        for i, d in enumerate(ways(8, 2.9)): o.chip(d * (.46 + .34 * h(i, 25)) * (.8 + .5 * f), .055 + .075 * h(i, 26) ** 1.5, 51 + i, .96)
     else:
-        for a0, ln in ((.2, 1.5), (2.1, 1.9), (4.4, 1.3)):
-            n = 11; P = [(np.array((math.cos(a0 + ln * k / (n - 1)), math.sin(a0 + ln * k / (n - 1)), 0.)), max(.0015, .034 * math.sin(math.pi * k / (n - 1)) ** .8)) for k in range(n)]
-            for k in range(n - 1):
-                b = len(o[0]); (p, r), (q, w) = P[k], P[k + 1]
-                for d, v in ((p, r), (q, w)):
-                    for g in ((d, 1.), (np.array((0, 0, 1.)), .7), (-d, 1.), (np.array((0, 0, -1.)), .7)): o[0].append(d + g[0] * v * g[1]); o[1].append(g[0]); o[3].append((.35, 0.))
-                for g in range(4): e = (g + 1) % 4; o[2].extend([(b + g, b + 4 + e, b + e), (b + g, b + 4 + g, b + 4 + e)])
-    V, N, I, A = (np.array(q, float) for q in o); return V, N, I.astype(int), A
-if __name__ == '__main__': pack('flash', [star(f) for f in range(5)])
+        for i, d in enumerate(ways(11 if f == 2 else 7, 2.9)): r = (.80 + .45 * h(i, 25)) * (1 if f == 2 else 1.35); o.chip(d * r + Zd * .2 * r, (.060 + .075 * h(i, 26) ** 1.5) * (1 if f == 2 else .72), 51 + i, .96)
+        if f == 2:
+            for i in (2, 4, 6): fork(o, W[i] + Zd * .25, .62, .46, .030, 31 + i, .3, 3)
+    return o.out()
+def flame(o, d, r0, L, w, seed, bend=.42, t0=0., n=8, bite=0.):
+    """One lick: full near its root, drawn out to a curled tip, always turning upward."""
+    d = unit(d); e = side(d) * (1 if h(seed, 1) > .5 else -1); P, R, A = [], [], []
+    for i in range(n): t = i / (n - 1); P.append(d * (r0 + L * t) + UP * (bend * L * t * t) + e * (L * (.16 * math.sin(3.6 * t) + .10 * t * t))); R.append(w * max(.03, math.sin(math.pi * min(1, .16 + .84 * t ** .62)) ** .75) * (1 - .25 * t)); A.append(min(1., t0 + .95 * t ** 1.3))
+    if bite: R[0] = R[1] = w * .10
+    o.tube(P, R, A, 6, .60)
+LICKS = (((.30, 1., .2), 1.10, .150), ((-.85, .55, .1), .62, .120), ((.90, .10, .3), .80, .130), ((-.35, -.55, .5), .46, .105), ((.55, -.60, -.2), .38, .095), ((-.55, .80, -.45), .84, .110), ((.10, .30, 1.), .70, .140), ((.15, .20, -1.), .52, .110))      # which way, how long, how thick: one tall, one low, the rest between; a ball of equal ones is a flower
+def fire(f):
+    o = Heap()
+    if f < 2:
+        g = (.62, 1.)[f]; o.chip((0, 0, 0), .16 * g, 5, 0.)
+        for i, (d, L, w) in enumerate(LICKS): flame(o, d, .02 + .05 * f, L * g, w * (.7 + .3 * g), 61 + i, .46, 0. if f == 0 else .06)
+    else:
+        for i, (d, L, w) in enumerate(LICKS):
+            if f == 3 and i % 2: continue
+            r = .30 + L * (.55 if f == 2 else .95); flame(o, d, r, L * (.55 if f == 2 else .30), w * (.62 if f == 2 else .36), 61 + i, .75, .36, 7, 1.)
+    return o.out()
+def water(f):
+    """A crown stands on a slanted ring: thrown back the way the water came and a little up."""
+    o = Heap(); ax = unit(-Zd + UP * .30); u = side(ax); v = np.cross(ax, u); n = 7; g = (.60, 1., 1., .8)[f]; r0 = (.18, .26, .40, .54)[f]
+    for i in range(n):
+        a = (i + .55 * (h(i, 41) - .5)) / n * 6.283; d = u * math.cos(a) + v * math.sin(a); L = (.48 + .62 * h(i, 42)) * g; w = .125 + .035 * h(i, 43); out = .50 + .30 * h(i, 44)
+        at = lambda t: d * (r0 + out * L * t ** 1.4) + ax * (L * (1.15 * t - .28 * t * t)) + Zd * .05
+        if f < 2: T = np.linspace(-.12, 1, 8); o.tube([at(max(t, 0.)) + ax * min(t, 0.) * .5 for t in T], [w * ((1 - max(t, 0)) ** .8 + .10 + .26 * math.exp(-((t - .92) / .08) ** 2)) if t < .99 else w * .10 for t in T], [.98 - 1.05 * max(0, t) ** 1.1 for t in T], 6, .42, np.cross(ax, d))
+        elif f == 2: T = np.linspace(.52, 1.12, 6); o.tube([at(t) for t in T], [w * k for k in (.06, .26, .22, .34, .60, .10)], [.8, .6, .45, .2, .0, .0], 6, .8)
+        else:
+            if i % 3 == 2: continue
+            c = at(1.32) - UP * .10; q = unit(at(1.35) - at(1.25)); o.tube([c - q * .10, c - q * .02, c + q * .035, c + q * .06], [w * .06, w * .32, w * .42, w * .08], [.7, .3, 0., 0.], 6, 1.)
+    if f < 2:                                                # the film at its foot, out of which the tongues grow
+        m = 18; j = len(o.V); hgt = .30 * g
+        for i in range(m):
+            a = i / m * 6.283; d = u * math.cos(a) + v * math.sin(a)
+            for r, z, t in ((r0 * .50, -.05, 1.), (r0 * 1.02, hgt * .45, .9), (r0 * 1.22, hgt, .45)): o.V.append(d * r + ax * z); o.N.append(unit(d - ax * .5)); o.A.append((.5, t))
+        for i in range(m):
+            for k in range(2): a, b, c, e = j + i * 3 + k, j + ((i + 1) % m) * 3 + k, j + ((i + 1) % m) * 3 + k + 1, j + i * 3 + k + 1; o.I.extend([(a, b, c), (a, c, e), (a, c, b), (a, e, c)])
+    return o.out()
+def air(f):
+    """A sheet bent over the spot it has struck, open toward where it came from; it opens, parts from the small one and is only an edge."""
+    R, W, a, b = ((.42, .26, 1.5, 1.5), (.60, .28, 1.5, 1.8), (.82, .16, .7, 1.9), (1.0, .06, -.2, 1.7))[f]
+    V, N, I, A = wind.moon((.12, .0, .10 + .13 * f), .80, R, -a, b, W, .6, th=.07, n=24, us=wind.THIN); return V, N, I, np.stack([np.full(len(A), .7), np.clip(A[:, 0] * 1.10, 0, 1)], 1)
+def star(f):
+    o = Heap(); W = ways(9, 1.7); z = unit((0, .10, 1.))
+    if f < 2:
+        g = (.70, 1.)[f]; o.spike(-z * .55 * g, z * 1.0 * g, .12, .38, .3)
+        for i, d in enumerate(W): o.spike(-d * .05, d * (.24 + .52 * h(i, 5) ** 1.6) * g, .10 + .04 * h(i, 6), .22, h(i, 7) * 3)
+    else:
+        for i, d in enumerate([z, -z * .8] + [W[k] for k in (1, 3, 5, 7)][:4 if f == 2 else 2]): r = (.45 + .15 * h(i, 5)) * (1 if f == 2 else 1.7); o.spike(d * r, d * (r + (.40 if f == 2 else .16)), .024 if f == 2 else .014, .3, h(i, 7) * 3)
+    return o.out()
+if __name__ == '__main__': pack('flash', [fn(f) for fn in (stone, fire, water, air, star) for f in range(4)])
