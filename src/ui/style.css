@@ -45,6 +45,7 @@ kbd{font:700 calc(13px*var(--fs))/1 Ale;display:inline-block;min-width:1.75em;te
 .talk p{margin:.35em 0 0;font-size:calc(21px*var(--fs));line-height:1.42;min-height:2.8em;text-wrap:pretty}.talk.nar p{font-family:Klee;font-size:calc(20px*var(--fs));color:#4a3f48}
 .talk .more{position:absolute;right:26px;bottom:14px;color:var(--soft);font-size:calc(14px*var(--fs))}
 .opts{display:flex;flex-direction:column;gap:8px;margin:0 0 12px auto;width:fit-content;max-width:100%;pointer-events:auto}
+.optl .opts{margin-left:0;margin-right:auto}.optl .opts button{clip-path:polygon(0 0,calc(100% - .7em) 0,100% 50%,calc(100% - .7em) 100%,0 100%);padding:10px 30px 11px 20px}.optl .opts button.sel{transform:translateX(12px)}
 .opts button{background:#241f29ee;color:#f1e7d0;padding:10px 26px 11px 20px;font-size:calc(19px*var(--fs));clip-path:polygon(.7em 0,100% 0,100% 100%,.7em 100%,0 50%);transition:transform .12s,background .12s;box-shadow:inset 0 1.5px 0 #d9b06288,inset 0 -1.5px 0 #d9b06288}.opts button.sel{transform:translateX(-12px);background:#8c3222;color:#fff6e2;box-shadow:inset 0 2px 0 #f0c878,inset 0 -2px 0 #f0c878}
 .opts i{font:700 calc(14px*var(--fs)) Ale;color:#d9b062;margin-right:.8em}
 /* screens */

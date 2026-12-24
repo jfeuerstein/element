@@ -15,8 +15,8 @@ import { TU } from '../game/tuning';
 import { belt, caps, Cut, Fit, gapOf, Neck, neck, skirts } from './clothes';
 import { drawFace, faceSet, lipsOf, FaceState, faceState } from './face'; import { Smear } from './smear'; import { blowOf, coilOf, Draw, guardOf, LAND, liftOf, reelOf, RISE_T, riseOf, solve, strikers } from './moves'; import { fighterOf } from './fighters';
 export { direct } from './face'; export type { Cue } from './face';
-import { heroGeo, MADE, heroNose } from './made'; import { bodyDim, bodyGeo, clearSkin, hasBody } from './bodies';
-import { hasHead, headGeo, joinGeo, noseOf } from './heads';
+import { heroGeo, MADE, heroNose } from './made'; import { bodyDim, bodyGeo, bodyReady, clearSkin, hasBody, restSkin } from './bodies';
+import { hasHead, headGeo, headReady, joinGeo, noseOf } from './heads';
 import { lipsFit } from './lips';
 import { celMat, CelU, FOLD, hullFor, J, LINE, mix, Ring, Skin, W } from './skin';
 
@@ -88,12 +88,14 @@ function fill(L: Look) {
 }
 /** The slow part of making someone is sculpting the head and hair. These jobs do it ahead of time, one small piece each. */
 export function shapeJobs(looks: Look[]): (() => void)[] { return looks.flatMap(q => { const l = fill(q); return hasHead(l) ? [] : [() => void headMesh(l), () => void hairMesh(l)]; }); }
+/** What can be got ready before a modelled person is put together, in pieces short enough for one frame each. */
+export const readyJobs = (l: Look): (() => void)[] => [...(hasHead(l) ? [() => headReady(l)] : []), ...(hasBody(l) ? [() => bodyReady(l)] : [])];
 export function person(L: Look): Rig {
   const l = fill(L), made = l.made && !MADE.off, dressed = hasBody(l) /* clothes modelled in Blender: bodies.ts */; const vw = l.seed % 3 ? 0.66 : 0.5;
   const pre = PRE[l.age], fem = l.fem, B0 = BODY[l.build], wf = l.build === 'wedge' ? clamp(fem) : 0, /* a strong woman is broad, not a barn door: two heads across, with a waist */ BB: Body = { ...B0, sh: B0.sh - 0.2 * wf, wa: B0.wa - 0.37 * wf, deep: B0.deep - 0.07 * wf, arm: B0.arm - 0.24 * wf, hand: B0.hand - 0.14 * wf, out: B0.out - 0.07 * wf }, st = BB.st ?? l.stout, root = new THREE.Group(), B = (p: Part, x: number, y: number, z: number) => { const b = new THREE.Bone(); b.position.set(x, y, z); p.add(b); return b; }; root.scale.setScalar(pre.s * l.scale);
   const kid = l.age === 'child' ? 1 : l.age === 'teen' ? 0.4 : 0, bs0 = 0.152 - fem * 0.0185 - kid * 0.027, bs = BB.sh * (1 + 0.045 * Math.sin(l.seed * 5.1 + 0.4) * (1 - kid * 0.5)), bw = BB.wa * (1 + 0.05 * Math.sin(l.seed * 3.3 + 1)), sh = bs0 * (1 + (st - 1) * 0.5) * bs, leg = (0.965 - kid * 0.085) * BB.len, HY = 0.08 + (0.42 + 0.4) * leg + 0.03;
   const hips = B(root, 0, HY, 0), chest = B(hips, 0, 0.12, 0), head = B(chest, 0, 0.433 - (kid === 1 ? 0.03 : 0.0095 - 0.004 * fem - 0.004 * kid) - Math.max(0, BB.wa - 1.1) * 0.05, 0.01), aL = B(chest, sh, SHY, -0.008), fL = B(aL, 0, -0.262, 0), hL = B(fL, 0, -0.238, 0), aR = B(chest, -sh, SHY, -0.008), fR = B(aR, 0, -0.262, 0), hR = B(fR, 0, -0.238, 0), lL = B(hips, 0.078, -0.03, 0), sL = B(lL, 0, -0.42 * leg, 0), tL = B(sL, 0, -0.4 * leg, 0), lR = B(hips, -0.078, -0.03, 0), sR = B(lR, 0, -0.42 * leg, 0), tR = B(sR, 0, -0.4 * leg, 0), skirt = B(hips, 0, 0.08, 0), tail = B(head, 0, 0.15, -0.09), gL = B(hL, 0, -0.081, 0), gR = B(hR, 0, -0.081, 0), kL = B(gL, -0.003, -0.041, 0), kR = B(gR, 0.003, -0.041, 0), uL = B(hL, -0.007, -0.035, 0.030), uR = B(hR, 0.007, -0.035, 0.030), jaw = B(head, 0, 0.092, -0.012), wA = B(chest, 0, 0.37, -0.082), wB = B(wA, 0, -0.19, -0.012), mY = faceOf(l).my + 0.0095, mL = B(head, 0.003, mY, 0.09), mR = B(head, -0.003, mY, 0.09); mL.userData.y = mR.userData.y = mY; const bones = [hips, chest, head, aL, fL, hL, aR, fR, hR, lL, sL, tL, lR, sR, tR, skirt, tail, gL, gR, jaw, kL, kR, uL, uR, wA, wB, mL, mR, B(hL, -0.022, -0.074, 0), B(hR, 0.022, -0.074, 0)];
-  const keep = root.scale.x; root.scale.setScalar(1); aL.rotation.z = 0.72; aR.rotation.z = -0.72; head.scale.setScalar(pre.head * BB.head); root.updateMatrixWorld(true); const m = bones.map(b => b.matrixWorld.clone()), sk = new Skin(), hipM = m[J.hips]; sk.skin = l.skin;
+  const keep = root.scale.x; root.scale.setScalar(1); aL.rotation.z = 0.72; aR.rotation.z = -0.72; head.scale.setScalar(pre.head * BB.head); root.updateMatrixWorld(true); const m = bones.map(b => b.matrixWorld.clone()), sk = new Skin(), hipM = m[J.hips]; sk.skin = l.skin; if (dressed) restSkin(sk);
   const dk = (c: number, t = 0.3) => mix(c, 0x1c1020, t);
   const shoe = bootMesh(l.legs === 'bare' || l.foot === 'sandal' ? 3 : l.foot === 'slipper' ? 2 : l.build === 'wedge' || l.build === 'round' || l.build === 'barrel' || l.armor ? 1 : l.length === 'long' || l.sleeve === 'wide' ? 2 : 0); let deep = 0; for (let i = 1; i < shoe.p.length; i += 3) deep = Math.min(deep, shoe.p[i]); // how far under the ankle this shoe's sole lies
   // torso, given in hips space
@@ -169,17 +171,8 @@ export function person(L: Look): Rig {
   const mo = motion(), spot = new Float32Array([0.08, 0.05, 0, -0.08, 0.05, 0, 0]), feet = spots(root, spot, () => mo.k);
   return { spot, feet, cane, root, hips, chest, head, aL, aR, fL, fR, hL, hR, lL, lR, sL, sR, tL, tR, skirt, tail, gL, gR, kL, kR, uL, uR, jaw, wA, wB, mL, mR, pL: bones[J.pL], pR: bones[J.pR], hand, look: l, ph: (l.seed * 1.7) % TAU, sw: 0, hy: HY, u: (mat.userData.u as CelU), hull, mesh, face: Object.assign(faceState(l.rest), { lips: lipsOf(l) }, l.beard === 'full' || (l.beard === 'long' || l.beard === 'fork') ? { wide: 1.42 } : {}), vy: 0, m: mo, dim: { sole: -deep * 0.94, toe: 0.97 - fem * 0.07, sh, front: tor(0.27).z + tor(0.27).rz, belly: tor(0.16).z + tor(0.16).rz, back: tor(0.1).z - tor(0.1).rz, hip: tor(0.09).rx, hem: [tor(-0.02).rx, tor(-0.02).rz, l.armor ? 0.05 : l.cut === 'jacket' || l.length === 'short' ? 0.03 : 0.045], ...(dressed ? bodyDim(l) : {}) } };
 }
-/** Folding wing: opens above the shoulders. */
 /** Where the glider hangs over whoever holds it, and where each hand closes on its bar. */
-export const GLIDER: V3 = [0, 2.03, 0.44]; const GRIP: V3 = [0.27, 1.44, 0.68];
-/** Sailcloth lets the sky through: its underside glows with its own colour instead of going black. */
-const SAIL = inkMat({ vertexColors: true, key: 'sail', force: 1, normalFrag: 'if( normal.y < .3 && inverseTransformDirection( normal, viewMatrix ).y < 0. ) diffuseColor.rgb = pow( diffuseColor.rgb, vec3( .82 ) )*2.1;' });
-export function gliderMesh(c: number, c2: number) {
-  const o = new THREE.Group(), g = new Geo(); const rib = (x: number): [number, number, number][] => { const u = Math.abs(x) / 2.5, s = 1 - u * 0.45; return [[x, 0.1 - u * u * 0.5, 0.85 * s - u * 0.35], [x, 0.34 - u * u * 0.6, 0.1 * s - u * 0.35], [x, 0.12 - u * u * 0.6, -0.9 * s - u * 0.35]]; };
-  for (let i = 0; i < 10; i++) { const a = rib(-2.5 + i * 0.5), b = rib(-2 + i * 0.5), k0 = i === 0 || i === 9 || i === 4 || i === 5 ? c2 : c, un = mix(k0, 0xffc890, 0.3); for (let k = 0; k < 2; k++) { g.quad(a[k], b[k], b[k + 1], a[k + 1], k0); g.quad(a[k + 1], b[k + 1], b[k], a[k], un); } }
-  for (let i = 0; i <= 10; i += 2) { const r = rib(-2.5 + i * 0.5); g.beam(r[0], r[1], 0.03, 0x5a4334); g.beam(r[1], r[2], 0.03, 0x5a4334); } const [gx, gy, gz] = [GRIP[0], GRIP[1] - GLIDER[1], GRIP[2] - GLIDER[2]]; g.beam([-gx - 0.2, gy, gz], [gx + 0.2, gy, gz], 0.034, 0x6a4a34); for (const s of [-1, 1]) { g.beam([s * (gx + 0.16), gy, gz], [s * 1.0, 0.02, 0.56], 0.026, 0x5a4334); g.beam([s * (gx + 0.16), gy, gz], [s * 1.0, 0.24, -0.06], 0.022, 0x5a4334); g.beam([s * (gx - 0.07), gy, gz], [s * (gx + 0.07), gy, gz], 0.046, 0xe0d2b0); } for (const s of [-1, 1]) { g.beam([0, 0.1, 0.86], [s * 1.25, -0.02, 0.49], 0.036, 0x6a4a34); g.beam([s * 1.25, -0.02, 0.49], [s * 2.5, -0.4, 0.12], 0.034, 0x6a4a34); }
-  const m = new THREE.Mesh(g.build(), SAIL); m.castShadow = true; o.add(m); return o;
-}
+export const GLIDER: V3 = [0, 2.03, 0.44]; export const GRIP: V3 = [0.27, 1.44, 0.68];
 export interface Pose { mode: 'idle' | 'walk' | 'air' | 'glide' | 'climb' | 'swim' | 'ride' | 'sit' | 'talk' | 'point' | 'spy' | 'write' | 'skate' | 'fall' | 'lean' | 'sweep' | 'down' | 'guard' | 'coil' | 'dash' | 'reel' | 'sitlean' | 'sitfold' | 'cheer' | /** knocked down for good */ 'floor'; disc?: string; /** in a bout: which side the picture is taken from, 1 their left, -1 their right. The drawing is turned over so the chest always shows */ cam?: number; speed?: number; turn?: number; cast?: number; castKind?: string; vy?: number; look?: number; lookP?: number }
 /** Shoulder joint height above the chest joint. */
 /** height of the shoulder joint above the chest joint */

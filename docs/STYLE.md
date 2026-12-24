@@ -113,6 +113,7 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - Animals of a kind keep their distance from each other (`ROOM` in `actors.ts`): two big ones in one place look like one broken one.
 
 ## Houses, props and trees
+- The glider (`src/models/glider.ts`) is a folded survey map on a bamboo frame, drawn from the height of the land itself: coast, rivers, contour lines, north to the front. Its folds make the outline, so it is told apart from any other wing. Keep paper cream, sea pale and the binding dark blue; paper glows from below, bamboo does not.
 - The player walks round everything, so a thing is done when its back, its underside and its top are done. The back of a house has shutters propped on sticks, a rail of tools, a ladder; the back of a stall is its shelves.
 - Every timber and stone has its edges taken off and is a little out of true (`box` in `tools/blender/props/kit.py`). The bevel is what catches the pen: a sharp corner gets one hard line, a taken-off one gets a line and a lit edge.
 - Nooks, undersides and the foot of a thing are painted darker, and this is stored in the part itself. It is what makes boards lie on each other.
