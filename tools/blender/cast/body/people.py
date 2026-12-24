@@ -12,10 +12,11 @@ def garrison(legs, trap=.012, belly=.016, n=14, wide=1., cape_=None, top=.352):
     hang('skirtL', jk, -.42, 1.42, lambda u: -.200 - .030 * u ** 2.4, 'coat', 'trim', flutes=fl, sides=(False, False), legs=lg, flare=(.020, .022), h0=.058, over=-62.83, band=.014, length=.30)
     hang('skirtR', jk, PI + .42, PI - 1.42, lambda u: -.200 - .030 * u ** 2.4, 'coat', 'trim', flutes=[(PI - c, w, g, s) for c, w, g, s in fl], sides=(False, False), legs=lg, flare=(.020, .022), h0=.058, over=-62.83, band=.014, length=.30, lay=-.003)
     hang('skirtB', jk, PI - .30, 2 * PI + .30, lambda u: -.205 + .012 * np.cos((u - .5) * PI), 'coat', 'trim', flutes=[(PI + .5, .3, .012, .05), (PI + 1.3, .3, .014, .0), (PI + 2.1, .3, .012, .1), (PI + 2.8, .25, .010, .05)], front=False, over=-62.83, legs=lg, flare=(.020, .022), h0=.058, sides=(False, False), lay=-.006, length=.90 if cape_ else .48)
-    for i in range(6): a = PI / 2 + (i + .5) * PI / 3; hang(f'tasset{i}', jk, a - .47, a + .47, lambda u: -.115 + .022 * abs(u * 2 - 1) ** 1.6, 'armor', 'trim', flare=(.026, .028), h0=.058, stiff=True, legs=lg, clear=.024, lay=.012 + .003 * (i % 2), hipshare=.62, band=.012, length=.30)
+    for i in range(6): a = PI / 2 + (i + .5) * PI / 3; hang(f'tasset{i}', jk, a - .47, a + .47, lambda u: -.112 + .012 * abs(u * 2 - 1) ** 2.6, 'armor', 'trim', flare=(.026, .028), h0=.058, stiff=True, legs=lg, clear=.024, lay=.012 + .003 * (i % 2), hipshare=.62, band=.012, length=.30)
+    hang('flap', jk, PI / 2 - .23, PI / 2 + .23, lambda u: -.232 + .010 * abs(2 * u - 1) ** 2, 'coat', 'trim', flutes=[(PI / 2 - .10, .16, .007, .06)], swing=(-.06, .06), legs=lg, flare=(.026, .028), h0=.058, clear=.024, lay=.028, band=.012); loose('flap') # in a wide stance the plates part over cloth, never over the trousers
 G_ = lambda P, s, a: .0085 + .003 * a * np.exp(-((s - .262) / .05) ** 2) + .004 * a * sstep(.02, .12, s) - .0085 * a * sstep(.310, .328, s) + .013 * np.exp(-((np.abs(P[:, 0]) - .070) / .036) ** 2) * sstep(.40, .47, P[:, 2] - HY)
-def LG_WRAP(): r = trousers('trousers', 'pants', 'gather', size=.0152, full=1.08); shins(); shoes('boots', 'boot', 'heavy', wide=1.06, trim='boot:30'); return r
-def LG_TALL(): r = trousers('trousers', 'pants', 'gather', size=.0152, full=1.16); shoes('boots', 'boot', 'heavy', top=1.27, trim='trim', band=.022, wide=1.08, shaft=[(a, b * 1.12, c * 1.10) for a, b, c in TALL]); return r
+def LG_WRAP(): r = trousers('trousers', 'pants', 'gather', size=.0160, full=1.08); shins(); shoes('boots', 'boot', 'heavy', wide=1.06, trim='boot:30'); return r
+def LG_TALL(): r = trousers('trousers', 'pants', 'gather', size=.0160, full=1.16); shoes('boots', 'boot', 'heavy', top=1.27, trim='trim', band=.022, wide=1.08, shaft=[(a, b * 1.12, c * 1.10) for a, b, c in TALL]); return r
 LEGS = dict(wrap=LG_WRAP, tall=LG_TALL)
 def pao(): garrison('wrap', cape_=True)
 def zhan(): garrison('tall', trap=.018, belly=.012, n=16)
