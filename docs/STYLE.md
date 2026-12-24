@@ -112,6 +112,15 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - Light inside a thing (the crab's thin shell) is a colour that shines by night, `lit` in `kit.py`, with one weak lamp that goes along on the ground. No windows, no lines of light.
 - Animals of a kind keep their distance from each other (`ROOM` in `actors.ts`): two big ones in one place look like one broken one.
 
+## Light in the world
+- By day the sun stands no higher than 45 degrees (`set` in `sky.ts`), except near the bout ring, whose stage is painted for a high one. Under a high sun every wall lies in the shade of its own eaves.
+- A house is three tones from every side: a dark roof (40 to 60 on a scale of 255), dark timber, and walls that are the light part: 140 to 160 in the sun, 90 to 105 out of it, paper windows as pale as the plaster. The boards at the foot take a quarter of the wall, no more. A wall looks for its shadow half a metre in front of itself (`uEave`), so eaves shade only its top.
+- A low sun has a direction or it is a colour filter. While `uLow` is up, what stands towards the sun burns orange with a hard edge, 40 to 60 lighter than the shade; level ground takes a third of it; violet lives in the shade only. The sky is warm on the sun's side alone, and so is the air. The sun is drawn as an orange ball, not added to the sky, or it is a moon.
+- A crown in low light has one lit side cut by the drawing of its leaves; out of the light it loses its green. People take the warmth but are not dyed by it.
+- Sun and moon change places while neither throws a shadow (5.4 and 19.5 in the table of `sky.ts`).
+- At night moonlight keeps its blue on everything a lamp does not reach, and green goes grey-blue, or midnight hills are as green as noon.
+- In a bout the low sun is switched off: orange patches on the palisade are read as fire.
+
 ## Houses, props and trees
 - The glider (`src/models/glider.ts`) is a folded survey map on a bamboo frame, drawn from the height of the land itself: coast, rivers, contour lines, north to the front. Its folds make the outline, so it is told apart from any other wing. Keep paper cream, sea pale and the binding dark blue; paper glows from below, bamboo does not.
 - The player walks round everything, so a thing is done when its back, its underside and its top are done. The back of a house has shutters propped on sticks, a rail of tools, a ladder; the back of a stall is its shelves.
