@@ -23,7 +23,7 @@ interface Hit { side: number; kind: Kind; p: THREE.Vector3; o: THREE.Vector3; d:
 /** size of the thrown body; where its head ends and how long it is, as sculpted; how far it is drawn out at most, in metres */
 const BODY = { fire: { s: 0.95, head: 0.75, len: 2.45, far: 5 }, water: { s: 0.95, head: 0.75, len: 2.45, far: 5 } };
 /** how many drawings a burst has, on a person and on anything else */ const LAST = { fire: 7, water: 8 }, FLATS = { fire: 9, water: 8 };
-const COOL = [0, 0, 0.06, 0.18, 0.34, 0.48, 0.6, 0.6], /** on a wall: how cool, and how far it has gone to smoke */ FLAT = [0.10, 0.14, 0.20, 0.27, 0.36, 0.46, 0.54, 0.58, 0.6], SOOT = [0, 0, 0, 0, 0, 0.18, 0.42, 0.70, 0.92];
+const COOL = [0, 0, 0.06, 0.18, 0.34, 0.48, 0.6, 0.6], /** on a wall: how cool, and how far it has gone to smoke */ FLAT = [0.18, 0.20, 0.24, 0.29, 0.36, 0.46, 0.54, 0.58, 0.6], SOOT = [0, 0, 0, 0, 0, 0.18, 0.42, 0.70, 0.92];
 /** The wide soft light round fire. It is painted after the world and before the people, so it warms what is behind them and never washes over anybody. */
 class Glow {
   private m: THREE.Mesh[] = []; private n = 0;
