@@ -170,7 +170,8 @@ class Do:
             G.append(c)
         G = np.array(G).transpose(1, 0, 2); m = len(A); P = G.reshape(-1, 3); F = [[i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j] for i in range(n - 1) for j in range(m - 1)]; N = normals(P, np.array(F)); F = F if (N * (P - np.array([0, .02, .02]))).sum() > 0 else [f[::-1] for f in F]; s.num += 1; s.under = (top, end, chin); tt = np.repeat(np.linspace(0, 1, n), m); G4 = np.zeros((len(P), 4)); s.add(P, F, HAIR, G=G4, to='beard', rad=.35, cen=np.array([0, .04, .01]))
     def stache(s, pts, r, flat=.62, L=.8):
-        """Both halves of a moustache: points (x, height over the mouth, off the face), r their half height along the way."""
+        """Both halves of a moustache: points (x, height over the mouth, off the face), r their half height along the way. It follows the lip all the way, not only where a point is given."""
+        if all(len(q) < 4 for q in pts): t = np.linspace(0, 1, len(pts)); u = np.linspace(0, 1, 3 * len(pts) - 2); r = np.interp(u, t, r); pts = [(x, y, o + .0018) for x, y, o in curve(pts, len(u))]
         for sg in (1, -1):
             P = [s.face(q[0] * sg, s.p.my + q[1], q[2]) if len(q) < 4 else X(q[0] * sg, s.p.my + q[1], q[3]) for q in pts]; rr = np.array(r, float); w = rr.max(); s.tail([np.array(q) for q in P], w, w * flat, prof=[(i / (len(rr) - 1), v / w) for i, v in enumerate(rr)], n=14, m=8, up=(0, 0, 1), to='stache', cen=np.array([0, s.p.my + .01, .03]), L=L, rad=.35)
     # ---- shade that hair throws on the forehead: cut as shapes on the skin, or its edge is ragged

@@ -29,7 +29,10 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - Every grown person has their own face: `own` in `cast.ts` sets width, length, nose, eyes, cheek, jaw, neck and mouth on top of one of five skulls, and brow weight and eye colour differ too. If two people look related, change the skull before the hair.
 - Hair is a cap with a few big overlapping clumps on it (`CUTS` for whole styles, `FORE` for forelocks, both in `hair.ts`). A clump has a root, a tip, a lift and a width. Spikes added to a smooth cap read as a helmet; clumps that start inside the mass and leave it do not.
 - A neck is pinched under the jaw and runs out into the shoulders, with a cord each side and, on men, one stroke at the throat (`neckF` in `head.ts`).
-- Seen from the side a mouth gets shorter and stays on the front of the face (`cQ` in `skin.ts`), and a grown man's lower cheek is one plane of shade (`ink.ts`).
+- Seen from the side a mouth gets shorter and stays on the front of the face (`cQ` in `skin.ts`, only on the heads built in code), and a grown man's lower cheek is one plane of shade (`ink.ts`).
+- **Each mark of a sculpted face is made once.** Either the form makes it or the pen does, and what the pen draws hangs on points of the mesh, never on numbers measured on another skull. The mouth is cut into the mesh as two lip edges and a strip folded shut between them (`tools/blender/cast/muzzle.py`), and `src/models/lips.ts` moves those edges by the numbers that draw a mouth, so line, lip colour, outline and form are one mouth from every side. The nose is one plane of shade on its underside with two small nostrils on it, the same in every light; its bridge is the outline and nothing else.
+- From nose to chin a profile has four steps and no more: upper lip, the crease, lower lip, chin. The dip under the lip is shallow and has one short shade in it.
+- Inside a face the outline lies a little further back than the skin (`hullFor`), so it draws an edge with air behind it and never pricks through a crease. The far eye is drawn or it is not; nothing on a face fades with the angle.
 - A shout drops the jaw. In a high collar, or behind a big beard, part of that is done by tipping the head back, so the chin never goes into the coat.
 - Each half of a moustache rides on its corner of the mouth (`mL`, `mR`), a little further than the lip goes.
 - The light on hair is one leaf shape and a short one beside it (`ink.ts`), and about a third of heads have none. One swept lock hangs at each temple. Every lock thins to a point from the side as well as from in front.
@@ -50,6 +53,9 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - Whoever speaks leans from the feet, not from the belt: `FEEL` in `stance.ts` moves weight, hips, chest and shoulders for each mood, and with every line the weight goes somewhere else.
 - Whoever works holds the thing they work with (`src/models/work.ts`): both hands on the handle, the foot of the tool on the ground, the eyes on it.
 - Shins are long, waists are a little narrower than ribs and hips (seven tenths of the hips in cloth, never less, or the figure is an hourglass), and a cloth belt lies in the cloth a little instead of on it. Forearm wraps are fuller than the wrist.
+- A grown person's jacket hangs nearly straight from the chest to the belt, and its skirt falls straight on from there; only a stride opens it. Where a coat is open in front, a flap of it hangs from the belt over the gap (`loose` in `hang.py`), so that a wide stance never bares the seat of the trousers. A slim waist is about .85 of the chest, a broad one as wide as it. Shoulders slope from the neck, and an arm is one tapering line with no ball at the elbow.
+- The edge of the shade on a back follows the shoulder blades and the spine. A ruled line down the middle makes a figure a post.
+- Look into every collar from the side and from above, with the head turned, bent and tilted: the neck stays inside the cloth and the gap shows a plain lining, dark in a standing collar, the shirt's own shade in an open one. A glove is cloth: hand and cuff are one colour, so it is not marked as skin.
 - Hands are drawn (fold set 8): fingers lie in groups with one line between them. A fist folds flat, thumb across, and the hollow in it is filled by a small pad that is only there when the hand is shut (`pL`, `pR`).
 - Boots have a low forefoot, a heel and a crease (fold set 7). Each shoe's own sole is measured (`dim.sole`) and the hips are set down by it, so nobody hovers.
 - The shaft of a boot goes with the shin and only the foot with the ankle, so a leg is one line down to the heel in a wide stance.
@@ -63,6 +69,7 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - Bound edges hang straight. A rippled edge seen side on breaks into slivers.
 - A cut panel only ever slides sideways off a raised thigh (the ±0.2 in the fold number, read by `DRAPE` in `skin.ts`). From the side its outline does not change, so the leg comes out from under a whole hem. Pushing cloth off the leg in any other direction tears it.
 - Cloth on a raised thigh is unrolled from where each point sits on the body (front, side or back), not from one seam (`DRAPE`), or it tears into teeth there. A cape is only ever pushed further back by a leg. Plates move with the coat below them and slide as far as it does; the coat under them keeps closer to the leg. A shoulder cape is lifted off the upper arm.
+- Sitting is not a raised thigh: with the shin upright below it, a skirt keeps its length over the lap and falls from the knee (`st` and `lv` in `DRAPE`), and the legs stand a little apart.
 - Coats are split up the back, and each tail goes with its own leg and ends in a point. A back in one piece turns into a tub in a wide stance. Where two edges meet in front, leave a gap.
 - A fold is a thin line with one hard wedge of shade on one side of it (`wd()` in `skin.ts`), and no two people crease alike. A line with shade on both sides looks like a seam. On a skirt the wedges are long and straight-edged and rise from the hem (`wk()`).
 - The corners of a coat front are cut square for the last inch. A sharp point seen edge-on is a row of splinters.
@@ -181,6 +188,8 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - Unmapped land is paper: near-white, one thin line to an edge, hatching only in deep shade and only close by (`ink.ts`, `post.ts`). Grey washes under many lines made the people hard to find. Lines on both sides of a thin post make a black bar of it.
 - However hard a brow comes down, a sliver of skin stays between it and the lid.
 - The garrison wears a padded coat with upright channels, one steel plate on the left shoulder and a padded roll on the right.
+- People differ first in build: shoulder width, depth of chest, thickness of forearm and calf. Clothes follow the build and have few folds, each where cloth is pulled: armpit, inside of the elbow, above the belt, back of the knee.
+- A belt stands out over the skirt below it.
 
 ## How to judge a change
 - Put four people in the square at eye height and compare with the goal at the same scale, side by side. Then look at real play, night, indoors and a conversation.

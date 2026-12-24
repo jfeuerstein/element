@@ -19,6 +19,7 @@ for id in sys.argv[1:]:
         fn = os.path.join(HERE, 'work', id, name + '.npz')
         if not os.path.exists(fn): continue
         d = np.load(fn); P, F = d['H'], d['F']
+        if name == 'head': M = d['M']
         if not len(F): continue
         n = len(P); N0 = normals(P, F); C = d['C']; N, U = (d[k] if k in d else N0 for k in 'NU'); L = d['L'] if 'L' in d else np.ones(n); S = d['S'] if 'S' in d else np.zeros(n); K = d['K'] if 'K' in d else np.zeros(n, int); G = d['G'] if 'G' in d else np.zeros((n, 4)); W = d['W']; key = {}; vi = []; idx = []
         for f, c in zip(tris4(F), C):
@@ -36,5 +37,5 @@ for id in sys.argv[1:]:
     G = np.round(A['G'] * 512) / 512
     parts = [delta(np.round((p - lo) / (hi - lo) * 65535 / 4) * 4), step(oct(A['N']), 16).astype('<u2'), step(oct(A['U']), 16).astype('<u2'), A['C'].astype(np.uint8)[:, None], np.clip(np.round(A['L'] * 100), 0, 255).astype(np.uint8)[:, None], np.clip(np.round(A['S'] * 255), 0, 255).astype(np.uint8)[:, None], A['K'].astype(np.uint8)[:, None], G.astype('<f4'), jj.astype(np.uint8), q.astype(np.uint8), (np.diff(A['I'].ravel().astype(np.int64), prepend=0) & 0xffffffff).astype('<u4')[:, None]]
     b = base64.b64encode(zlib.compress(b''.join(planes(a) for a in parts), 9)).decode(); dst = os.path.join(HERE, '..', '..', '..', 'src', 'models', 'heads', id + '.ts'); os.makedirs(os.path.dirname(dst), exist_ok=True)
-    open(dst, 'w').write(f"// Made by tools/blender/cast (see its README). Do not edit by hand. The skull starts from the CC0 stylised heads of Blender Studio's Human Base Meshes, by Julien Kaspar.\nexport const HEAD = {{ n: {n}, t: {tris}, lo: {[round(float(x), 2) for x in lo]}, hi: {[round(float(x), 2) for x in hi]}, z: '{b}' }};\n"); total += len(b); print(f'{id:8s} {len(b) / 1024:6.0f} KB  points {n} triangles {tris}  ' + ', '.join(say))
+    open(dst, 'w').write(f"// Made by tools/blender/cast (see its README). Do not edit by hand. The skull starts from the CC0 stylised heads of Blender Studio's Human Base Meshes, by Julien Kaspar.\nexport const HEAD = {{ n: {n}, t: {tris}, lo: {[round(float(x), 2) for x in lo]}, hi: {[round(float(x), 2) for x in hi]}, m: {[float(x) for x in M]}, z: '{b}' }};\n"); total += len(b); print(f'{id:8s} {len(b) / 1024:6.0f} KB  points {n} triangles {tris}  ' + ', '.join(say))
 if len(sys.argv) > 2: print('all', round(total / 1024), 'KB')

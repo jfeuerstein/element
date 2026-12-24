@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { unzlibSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { HERO } from './hero.data';
-export type Pack = typeof HERO;
+export type Pack = typeof HERO & { /** the nose as measured by tools/blender/cast/muzzle.py, see lips.ts */ m?: number[] };
 /** `?hero=old` in the address shows the hero built in code instead, to compare the two. */
 export const MADE = { off: typeof location !== 'undefined' && /[?&]hero=old/.test(location.search) };
 /** `kind` is what a point belongs to: 0 cloth, 1 skin, 2 the face and skull, 3 hair. */
@@ -21,6 +21,8 @@ export function unpack(h: Pack): Raw {
   for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { si[i * 4 + k] = j3[i * 3 + k]; sw[i * 4 + k] = w3[i * 3 + k] / 255; }
   return { n, t: h.t, p, no, hu: hu.map((v, i) => v * Math.max(0.01, lw[(i / 3) | 0] / 100)), col, sh, kind, fold, si, sw, ix };
 }
+/** The hero's nose, as measured on the mesh. */
+export const heroNose = () => (HERO as Pack).m;
 /** The hero, in the colours of a look. `pal` lists the colours in the order of `PAL` in tools/blender/hero/common.py; `head` is where the head joint rests and how large the head is. */
 export function heroGeo(pal: number[], head: THREE.Matrix4) {
   const r = (raw ??= unpack(HERO)), n = r.n, g = new THREE.BufferGeometry(), c = new Float32Array(n * 3), f = new Float32Array(n * 4), C = pal.map(h => new THREE.Color(h)), inv = head.clone().invert(), v = new THREE.Vector3();
