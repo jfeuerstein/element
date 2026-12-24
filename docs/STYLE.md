@@ -51,7 +51,7 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - Shins are long, waists are a little narrower than ribs and hips (seven tenths of the hips in cloth, never less, or the figure is an hourglass), and a cloth belt lies in the cloth a little instead of on it. Forearm wraps are fuller than the wrist.
 - A grown person's jacket hangs nearly straight from the chest to the belt, and its skirt falls straight on from there; only a stride opens it. A slim waist is about .85 of the chest, a broad one as wide as it. Shoulders slope from the neck, and an arm is one tapering line with no ball at the elbow.
 - The edge of the shade on a back follows the shoulder blades and the spine. A ruled line down the middle makes a figure a post.
-- Look into every collar from the side and from above, with the head turned, bent and tilted: the neck stays inside the cloth and the gap shows a plain dark lining.
+- Look into every collar from the side and from above, with the head turned, bent and tilted: the neck stays inside the cloth and the gap shows a plain lining, dark in a standing collar, the shirt's own shade in an open one. A glove is cloth: hand and cuff are one colour, so it is not marked as skin.
 - Hands are drawn (fold set 8): fingers lie in groups with one line between them. A fist folds flat, thumb across, and the hollow in it is filled by a small pad that is only there when the hand is shut (`pL`, `pR`).
 - Boots have a low forefoot, a heel and a crease (fold set 7). Each shoe's own sole is measured (`dim.sole`) and the hips are set down by it, so nobody hovers.
 - The shaft of a boot goes with the shin and only the foot with the ankle, so a leg is one line down to the heel in a wide stance.

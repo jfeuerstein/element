@@ -32,6 +32,6 @@ With `npm run dev` running and `HERO_BASE` set to the hero's `work/base.blend` (
 - **`ball` is how far cloth stands off the shoulder joint** (`shell`). An arm swung back turns the front of the shoulder up, and whatever stood out in front becomes a hump.
 - **Lay a binding on the edge that is there** (`neckedge`), not on a circle: beside the edge it leaves a strip of torn-looking cloth inside.
 - **The shade on a back is drawn by normals** (`back` in `wear.py`): two shoulder blades and the furrow of the spine. The surface itself stays plain.
-- **A collar is cut to the neck it will hold.** `stand` reads the person's modelled head (`src/models/heads/<id>.ts`) and clears its neck on every side, so build the head first. Its lining closes round the neck, as `throat` does under an open one: from above one sees cloth, never the inside of a coat.
+- **A collar is cut to the neck it will hold.** `stand` reads the person's modelled head (`src/models/heads/<id>.ts`) and clears its neck on every side, so build the head first. Its lining closes round the neck, as `throat` does under an open one: from above one sees cloth, never the inside of a coat. A head's neck ends higher at the nape than in front: behind an open collar `root` carries it down.
 - **An armhole stands nearly upright.** Cut square to the arm, it runs into the side of the chest.
 - **Colours are names from the person's row**: `coat`, `coat:50` (half way to the dark), `coat+30` (towards white). A change of colour in `cast.ts` needs no new build.

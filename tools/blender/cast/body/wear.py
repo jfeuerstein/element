@@ -149,8 +149,9 @@ def cuff(name, surf, k, s0, s1, col, gap=.004, flare=.004, fold=.0035, lining=No
     def at(i, j): s, e = rows[i]; u = (s - s0) / (s1 - s0); r = np.interp(u, [0, .5, 1], R[:, j]) * .5 + R.mean(0)[j] * .5 + gap + flare * u + e; return JP['a' + k] + ax * s + (o * np.cos(An[j]) + f * np.sin(An[j])) * r
     G, P, F = lathe(at, range(len(rows)), range(n)); c = JP['a' + k] + np.outer((P - JP['a' + k]) @ ax, ax); m = slice(n * 2, n * 4); F = F if (normals(P, F)[m] * (P - c)[m]).sum() > 0 else F[:, ::-1]; ri = np.repeat(np.arange(len(rows) - 1), n); C = np.where(ri < 1, PAL['line'], np.where(ri < 5, PAL[col], PAL[lining or col + ':50'])); return add(name + k, P, F, C, surf.weights(P) if s1 < .43 else fore_w(P, k), N=calm_normals(P, F, 1, .4), S=np.repeat([0, 0, 0, 0, 0, 0, 1, 1], n).astype(float))
 def fore_w(P, k): W = W0(len(P)); s = (P - JP['a' + k]) @ AX[k]; hh = np.interp(s - .5, [-.05, -.022, 0, .013], [0, .12, .5, .8]) * .6; W[:, J['f' + k]] = 1 - hh; W[:, J['h' + k]] = hh; return W
-def hands(col='skin', s0=.44, fat=0., name='hand', kind=1, arm=None):
-    """The hands (and as much arm as shows, from s0 on). In gloves they are the same hands a little thicker."""
+def hands(col='skin', s0=.44, fat=0., name='hand', kind=None, arm=None):
+    """The hands (and as much arm as shows, from s0 on). In gloves they are the same hands a little thicker, and cloth: marked as skin, warm light would turn them another colour than their cuffs."""
+    kind = int(col == 'skin') if kind is None else kind
     P, F, W = D_['P'], D_['F'], D_['W']; c = P[F].mean(1); s = np.where(c[:, 0] > 0, (c - JP['aL']) @ AX['L'], (c - JP['aR']) @ AX['R']); lim = s0 if np.isscalar(s0) else np.where(c[:, 0] > 0, s0[0], s0[1]); t = D_['tag']; ok = (s > lim) & (np.isin(t, [260, 262, 263, 273, 359]) | (t >= 272) & (t <= 286)) & (np.abs(c[:, 0]) > SH * .8); F = F[ok]; u = np.unique(F); r = np.full(len(P), -1); r[u] = np.arange(len(u)); q = P + normals(P, D_['F']) * fat; return add(name, q[u], r[F], col, W[u], K=np.full(len(u), kind))
 def gauntlet(name, k, s0, s1, col, flare=.012, gap=.0035, edge=None, n=36):
     """A long glove's shaft: close at the wrist, wide at the open end, with a turned edge and two creases above the wrist."""

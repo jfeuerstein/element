@@ -11,11 +11,15 @@ def neckedge(name, out=.005):
     p = q['P'][sorted({i for k, c in e.items() if c == 1 for i in k})]; x, y = p[:, 0], .012 - p[:, 1]; R = np.hypot(x, y); m = (R < .11) & (p[:, 2] > HY + .44); a = np.arctan2(y, x)[m]; R = R[m]
     return lambda t: (lambda w: float((w * R).sum() / w.sum()) + out)(np.exp(-(np.angle(np.exp(1j * (a - t))) / .16) ** 2) + 1e-9)
 def neckline(name, r=.076, n=44, a0=0, a1=2 * PI): surf = Surf(PARTS[name]['P'], PARTS[name]['F']) if isinstance(name, str) else name; return [np.array([x, y, .7 + HY - (surf.ray(np.array([x, y, .7 + HY]), np.array([0, 0, -1.]), .4) or .215)]) for a in np.linspace(a0, a1, n + 1) for q in [r(a) if callable(r) else r] for x, y in [(np.cos(a) * q, .012 - np.sin(a) * q)]]
+def root(surf, h0=.466, h1=.504, z=-.016, n=30):
+    """A head pack's neck ends higher at the nape than an open collar: this carries it down behind the cloth, or one looks in under its edge."""
+    nk = neck_(); A = np.linspace(PI - .35, 2 * PI + .35, n); R = np.array([nk(h1 - .002, a, z) for a in A]); R = np.interp(A, A[R > 0], R[R > 0]); R = np.convolve(np.pad(R, 2, 'edge'), np.ones(5) / 5, 'valid') - .0014
+    P, F = grid(np.array([[B(np.cos(a) * (r - d), h, z + np.sin(a) * (r - d)) for a, r in zip(A, R)] for h, d in ((h1 + .016, .008), (h1 + .007, .003), (h1, 0), (h1 - .014, 0), (h0, 0))]), False); F = outward(P, F, np.array([0, .016, 0]) + P * [0, 0, 1]); return add('root', P, F, 'skin', surf.weights(P), K=np.ones(len(P)), L=np.zeros(len(P)))
 def throat(surf, r, col):
     """The inside of an open neck: without it one looks past the neck into nothing."""
     p = np.array(neckline(surf, r, a1=2 * PI * 43 / 44, n=43)); c = np.array([0, .012]); rows = []
     for k, d in ((1.02, -.0016), (.95, .001), (.84, .012), (.62, .034)): q = p.copy(); q[:, :2] = c + (p[:, :2] - c) * k; q[:, 2] -= d; rows.append(q)
-    P, F = grid(np.array(rows)); F = F if normals(P, F)[44:88, 2].mean() > 0 else F[:, ::-1]; return add('throat', P, F, col, surf.weights(P), S=np.ones(len(P)))
+    P, F = grid(np.array(rows)); F = F if normals(P, F)[44:88, 2].mean() > 0 else F[:, ::-1]; return add('throat', P, F, col, surf.weights(P), S=np.ones(len(P)), L=np.zeros(len(P)))
 def armhole(name, surf, k, bare, col, w=.0055, th=.003):
     ax = AX[k]; n = hole_dir(k); return band(name + k, round_path(surf, JP['a' + k] + ax * bare - n * w * .8, n), surf, w, th, col, n=44)
 def lapel(name, surf, s, end, col, w=.0145, th=.0045, lift=0., neck=.499, start=-1.57):
