@@ -106,7 +106,7 @@
 - **Nobody in wide sleeves puts a hand behind the neck.** The sleeve hides the shoulder, so the arm grew out of the lapel.
 - **Ground colour runs twice.** `GROUND` is used per pixel by the terrain and per vertex by the grass, where `fwidth` does not exist. Brushed far grass broke that, and for a while no near blades were drawn at all. Whatever needs a derivative stands inside `#ifdef DRAWN`, and a unit test looks for it.
 - **Fire lost its border.** The orange air round a flame was drawn strong enough to have an outer edge. Without it the flame itself is drawn better: orange rim, orange brush seams, torn tongues. What is left is a faint glow.
-- **A hit of water is one wave.** Fans of spray read as feathers or ice from any distance.
+- **A hit of water is one wave.** Fans of spray read as feathers or ice from any distance. It breaks into three arcs that lean along the blow, because a single band was a pillar from the side.
 - **Cracks start where a piece broke off.** A dark bar in the middle of a rock face looked like a stick glued to it.
 - **Liang wears a chestnut bob.** Long straight black hair, a pale face and no smile pointed at somebody else.
 - **Armour plates were tried stiff, hinged on the thigh.** The coat under them is wrapped wider round the leg and swallowed them. They move with the coat instead.
@@ -141,3 +141,4 @@
 - **The heads of the 29 named people are modelled in Blender, the crowd's are not.** One build makes them all from two CC0 skulls and one design each, fitted to the measures the game draws their faces with, so expressions, jaws and poses did not change. About 4 MB of the one-file game. `?hero=old` shows the coded heads.
 - **The pen lost its mouth and nose to the mesh.** On the sculpted heads the old drawing lay on top of the sculpt: two shades on a nose, two sets of nostrils, a mouth line under the lip instead of between the lips. Sliding the drawing about per angle never fixed it. Now the mouth is a real slit moved by the numbers of the drawing, and the crowd's coded heads alone keep the painted one.
 - **A throw that hits a wall takes the shape of the wall.** The burst made for a person stood in front of the stone and touched nothing. The point it strikes is now found on the real surface, a small picture of how far that surface stands out is taken straight on (80 by 80 points, once per throw), and the flat sheet of fire or water is bent over it. The marks it leaves are painted in the last pass on whatever the eye sees there, so they cannot float or poke through.
+- **Fire is drawn in flat tones, also when it is very bright.** Its colours used to run into each other and its own glow was laid over it, so close by it was a white patch with no shape. The glow now falls only on what is round it.
