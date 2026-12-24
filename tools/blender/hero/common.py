@@ -4,7 +4,7 @@ import bpy, json, os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORK = os.environ.get('HERO_WORK', os.path.join(HERE, 'work'))
-RIG = json.load(open(os.path.join(HERE, 'rig.json')))
+RIG = json.load(open(os.environ.get('HERO_RIG', os.path.join(HERE, 'rig.json'))))
 NAMES = RIG['names']; J = {n: i for i, n in enumerate(NAMES)}
 BIND = [np.array(m).reshape(4, 4).T for m in RIG['bind']]            # game space, column vectors
 g2b = lambda p: np.stack([p[..., 0], -p[..., 2], p[..., 1]], -1)
