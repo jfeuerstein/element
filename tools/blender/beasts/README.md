@@ -15,4 +15,9 @@ Blender 5.2 or later as `blender`, or set `BLENDER=/path/to/blender`. Then `bash
 - A leg needs its bend at rest, or the walk does not know which way the knee goes.
 - `small=1` for animals under knee height, or the shade meant for a far leg darkens half of them.
 - Marks are cut with `cut` or `dots`, never painted on points, so their edges stay clean. A lock or feather lies on the surface (`clear`), never in it, or only its tip shows as a loose speck.
-- One animal packs to at most about 120 KB. Coat and markings cost the most; ask for a coarser edge (`res`) first.
+- One animal packs to at most 150 KB. Coat and markings cost the most; ask for a coarser edge (`res`) first.
+- `lit=dict(colour=strength)` makes a colour shine in the dark. `meta` can also carry `feet` (where a crab's legs stand) and `big` (a joint made larger after binding).
+
+## Looking
+
+With `npm run dev` running: `node tools/beasts/look.mjs out.png sides geckogoat paddyox` gives five sides each, `... out.png climb,jump,turn geckogoat` rows over time, `... x feet geckogoat:1.5 geckogoat:3.5` the creep of planted feet in centimetres.

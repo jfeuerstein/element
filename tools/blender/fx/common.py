@@ -12,7 +12,8 @@ def h(*k):
 class Field:
     def __init__(s, lo, hi, vox):
         s.lo = np.array(lo, float); s.vox = vox; s.n = np.ceil((np.array(hi, float) - s.lo) / vox).astype(int) + 1
-        s.ax = [(s.lo[k] + vox * np.arange(s.n[k])).astype(F32) for k in range(3)]; s.d = np.full(s.n, 9., F32); s.warp = None
+        s.ax = [(s.lo[k] + vox * np.arange(s.n[k])).astype(F32) for k in range(3)]; s.d = np.full(s.n, 9., F32); s.warp = None; s.one = s.two = None # with seams(): how near the nearest shape is, and the next
+    def seams(s): s.one = np.full(s.n, 9., F32); s.two = np.full(s.n, 9., F32)
     def box(s, a, b):
         i0 = [max(0, int((a[k] - s.lo[k]) / s.vox)) for k in range(3)]; i1 = [min(s.n[k], int((b[k] - s.lo[k]) / s.vox) + 2) for k in range(3)]
         sl = tuple(slice(i0[k], max(i0[k], i1[k])) for k in range(3)); return sl
@@ -22,6 +23,7 @@ class Field:
         return X, Y, Z
     def put(s, sl, v, k=0., cut=False):
         o = s.d[sl]
+        if s.one is not None and not cut: a, b = s.one[sl], s.two[sl]; s.two[sl] = np.minimum(b, np.maximum(a, v)); s.one[sl] = np.minimum(a, v)
         if cut: o = -o
         if k > 0: q = np.clip(.5 + .5 * (o - v) / k, 0, 1); r = o + (v - o) * q - k * q * (1 - q)
         else: r = np.minimum(o, v)
@@ -47,6 +49,10 @@ class Field:
         t = np.linspace(0, 1, n)[:, None]; a, b, c = (np.asarray(q, float) for q in (a, b, c)); P = (1 - t) ** 2 * a + 2 * t * (1 - t) * b + t * t * c; u = t[:, 0]
         up = np.sqrt(np.clip(1 - (1 - np.clip(u / m, 0, 1)) ** 2, 0, 1)); r0 = root if root is not None else tip / w
         R = w * np.where(u < m, r0 + (1 - r0) * up, 1 - np.clip((u - m) / (1 - m), 0, 1) ** 1.55); s.tube(P, np.maximum(R, tip), k, flat, side, cut)
+    def hook(s, a, d, side, l, w, curl, k=.04, m=.25, root=.85, flat=1., pw=1.5, lift=(0, 0, 0), n=20, tip=.004, end=1.4, sway=0.):
+        """One flame or finger of water that sets out from a along d and curls over towards `side` by `curl` radians, more and more as it goes. lift: how far its end is carried off. sway: it bends the other way first. Gives back its line."""
+        a, d, side, lift = (np.asarray(q, float) for q in (a, d, side, lift)); d = d / np.linalg.norm(d); side = side - d * (side @ d); side /= max(np.linalg.norm(side), 1e-9); u = np.linspace(0, 1, n); th = curl * u ** pw - sway * np.sin(np.pi * u) * np.sign(curl); v = d[None] * np.cos(th)[:, None] + side[None] * np.sin(th)[:, None]
+        P = a + np.concatenate([np.zeros((1, 3)), np.cumsum((v[1:] + v[:-1]) / 2, 0)]) * l / (n - 1) + lift[None] * (u * u)[:, None]; up = np.sqrt(np.clip(1 - (1 - np.clip(u / m, 0, 1)) ** 2, 0, 1)); R = w * np.where(u < m, root + (1 - root) * up, 1 - np.clip((u - m) / (1 - m), 0, 1) ** end); s.tube(P, np.maximum(R, tip), k, flat, np.cross(d, side)); return P
 def noise(F, f, seed, off=(0, 0, 0)):
     """Smooth noise from -1 to 1 on the grid of F; f = how many lumps to a metre, one number or one for each axis."""
     f = np.broadcast_to(np.asarray(f, float), 3); rs = np.random.RandomState(int(seed * 977) % 100003); tab = rs.rand(32, 32, 32).astype(F32) * 2 - 1; ix = []
@@ -100,6 +106,8 @@ def mesh(F, count, soft=.05, thick=.16, paint=None, small=.0004):
     fn = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); M = np.zeros_like(P)
     for k in range(3): np.add.at(M, T[:, k], fn)
     M /= np.maximum(np.linalg.norm(M, axis=1, keepdims=True), 1e-12); q = (N * M).sum(1, keepdims=True); w = np.clip(.85 - q, 0, .6); N = N * (1 - w) + M * w; N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
+    F.crease = np.clip((at(F, soften((F.d < 0).astype(F32), .055 / F.vox), P) - .545) / .16, 0, 1) # 1 in the groove where two shapes meet, 0 on anything flat or round
+    F.seam = np.clip(1 - at(F, F.two - F.one, P) / .055, 0, 1) if F.one is not None else 0 * F.crease # 1 on the line where one shape ends and the next begins
     ins = soften((F.d < 0).astype(F32), thick / F.vox); th = np.clip(at(F, ins, P) / .38, 0, 1); A = np.stack([th, th * 0], 1) if paint is None else np.clip(np.stack(paint(P, N, th), 1), 0, 1)
     return P, N, T, A
 def order(T, n):
@@ -133,8 +141,9 @@ def pack(name, frames, note=''):
             for v in t:
                 if new[v] < 0: new[v] = len(seq); seq.append(v); ix.append(0)
                 else: ix.append(len(seq) - new[v])
-        seq = np.array(seq); q = np.round((P[seq] - lo) / (hi - lo) * 4095).astype(np.int64); Ps.append(np.diff(q, axis=0, prepend=np.zeros((1, 3), np.int64)) & 4095); Is.append(np.array(ix)); m = N[seq] / np.abs(N[seq]).sum(1, keepdims=True); x, y, z = m.T; f = z < 0
-        X = np.where(f, (1 - np.abs(y)) * np.where(x < 0, -1, 1), x); Y = np.where(f, (1 - np.abs(x)) * np.where(y < 0, -1, 1), y); Ns.append(np.clip(np.round((np.stack([X, Y], 1) * .5 + .5) * 255), 0, 255)); As.append(np.round(A[seq] * 255)); F.append([len(seq), len(T)]); assert len(seq) < 65000
+        seq = np.array(seq); q = np.round((P[seq] - lo) / (hi - lo) * 1023).astype(np.int64) * 4 # ten bits are enough for a flame and pack a good deal smaller
+        q = np.minimum(q, 4095); Ps.append(np.diff(q, axis=0, prepend=np.zeros((1, 3), np.int64)) & 4095); Is.append(np.array(ix)); m = N[seq] / np.abs(N[seq]).sum(1, keepdims=True); x, y, z = m.T; f = z < 0
+        X = np.where(f, (1 - np.abs(y)) * np.where(x < 0, -1, 1), x); Y = np.where(f, (1 - np.abs(x)) * np.where(y < 0, -1, 1), y); Ns.append(np.clip(np.round((np.stack([X, Y], 1) * .5 + .5) * 85) * 3, 0, 255)); As.append(np.round(A[seq] * 85) * 3); F.append([len(seq), len(T)]); assert len(seq) < 65000
     Pq = np.concatenate(Ps); I = np.concatenate(Is); two = lambda a: (a & 255).astype(np.uint8).tobytes() + (a >> 8).astype(np.uint8).tobytes()
     raw = b''.join([two(Pq[:, k]) for k in range(3)] + [two(I)] + [np.concatenate(Ns)[:, k].astype(np.uint8).tobytes() for k in (0, 1)] + [np.concatenate(As)[:, k].astype(np.uint8).tobytes() for k in (0, 1)]); z = base64.b64encode(zlib.compress(raw, 9)).decode()
     r = lambda a: [round(float(q), 4) for q in a]; dst = os.path.join(HERE, '..', '..', '..', 'src', 'models', f'fx.{name}.data.ts')

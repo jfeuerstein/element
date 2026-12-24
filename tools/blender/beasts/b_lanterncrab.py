@@ -1,30 +1,63 @@
-"""The lantern crab: a round red crab that has moved into a tall ribbed shell and keeps a light burning behind its little windows."""
+"""The lantern crab: a hermit crab that carries a tall old sea shell, worn so thin that the light inside comes through the whorls, and out at every hole."""
 from kit import *
-EYE = A3([.074, .425, .262]); OUT = (.32, .04, .95)
+ST = {'s1': (A3([.062, .285, .200]), A3([.085, .395, .262])), 's2': (A3([-.054, .285, .205]), A3([-.090, .372, .275]))}            # the two eye stalks: foot and bead
+U = unit(A3([-.40, .50, -.77])); D_ = A3([.10, -1, .45]); E2 = -unit(D_ - (D_ @ U) * U); E1 = np.cross(E2, U); Q0 = .715; C0 = A3([.012, .345, -.075]) - E1 * .098; TURNS = 4.35          # the tower points back and to one side; its mouth looks down on the crab's loins
+def coil(t):
+    """The middle of the winding tube t turns up from the mouth, how thick it is there, and how far along the tower."""
+    k = Q0 ** t; a = t * 2 * np.pi; return C0 + U * .60 * (1 - k) + (E1 * math.cos(a) + E2 * math.sin(a)) * .098 * k, .121 * k
+LEGS = dict(a1=((.115, .205, .150), (.300, .318, .262), (.418, .006, .392)), d1=((.130, .200, .055), (.345, .335, .075), (.505, .006, .110)), a2=((-.110, .205, .155), (-.262, .300, .292), (-.352, .006, .430)), d2=((-.128, .200, .060), (-.330, .318, .100), (-.470, .006, .165)))      # hip, knee, tip: no two alike
 def make():
-    S = Sculpt('base', soft=.022, k=.04); S.ell((0, .230, .045), (.205, .074, .170), n=2.3).ell((0, .215, .165), (.130, .056, .080), k=.05).ell((.105, .245, .130), (.070, .052, .070), k=.05, m=1)
-    S.set(k=.012).tube([(.052, .260, .205), (.064, .330, .235), (.073, .395, .252)], [.020, .0155, .019], j='s1', m=1).ell(EYE - A3([.001, .001, .008]), (.0385, .0410, .0385), col='white', j='s1', k=.004, m=1)
-    S.set(col='base', k=.016).tube([(.140, .205, .170), (.215, .190, .245), (.262, .212, .325)], [.036, .041, .034], j='w1', m=1).ell((.258, .236, .395), (.066, .054, .092), rot=(0, -10, 14), j='w1', m=1, k=.022)
-    S.tube([(.262, .222, .450), (.274, .216, .525), (.236, .216, .590)], [(.036, .032), (.027, .025), (.004, .004)], j='w1', col='tip', k=.016, m=1).tube([(.212, .262, .440), (.188, .270, .510), (.206, .258, .572)], [(.029, .029), (.022, .022), (.004, .004)], j='w1b', col='tip', k=.010, m=1)
-    for n, z, a, L in (('a1', .115, .42, 1.), ('d1', .015, -.08, 1.06), ('g1', -.080, -.58, .96)):
-        d = A3([math.cos(a), 0, math.sin(a)]); b = A3([.150, .205, z]); k = b + d * .175 * L + [0, .110, 0]; m = b + d * .265 * L + [0, .015, 0]; f = b + d * .315 * L; f[1] = .004
-        S.set(col='base', k=.010).tube([b, b + d * .09 * L + [0, .075, 0], k], [.033, .030, .0265], j=n, m=1).tube([k, m, f], [.0270, .0215, .0045], j=n + 'l', m=1).ell(k, (.029, .029, .029), j=n, m=1, k=.006)
-    p = S.part(.0062, 4200, e=.012, res=.024, dens=lambda P: .4 * sstep(.33, .36, P[:, 1]) + .4 * sstep(.36, .42, P[:, 2]))
-    p.cut(lambda P, N: P[:, 1] - (.196 + .02 * np.sin(np.arctan2(P[:, 0], P[:, 2]) * 7)) + 9 * ((P[:, 0] > .24) | (P[:, 2] > .26)), 'pale', ['base']); p.cut(lambda P, N: np.maximum(P[:, 1] - .085 - .012 * np.sin(np.arctan2(N[:, 2], N[:, 0]) * 3), .28 - P[:, 0]), 'dark', ['base'])
-    p.cut(lambda P, N: np.min([np.sqrt((P[:, 0] - x) ** 2 + (P[:, 1] - y) ** 2 + (P[:, 2] - z) ** 2) - r for x, y, z, r in [(.150, .285, .125, .016), (.118, .292, .165, .010), (.180, .262, .085, .012), (.262, .290, .385, .017), (.290, .270, .345, .012), (.300, .268, .415, .010), (.060, .275, .195, .009)]], 0), 'spot', ['base']); p.cut(lambda P, N: np.maximum(.2620 + .10 * np.abs(P[:, 0]) - P[:, 2] + 1.2 * np.maximum(0, P[:, 1] - .215) + .6 * np.maximum(0, .215 - P[:, 1]), P[:, 0] - .10) * 0 + 1, 'pale', ['base'])
-    # the shell: one tube wound up into a tower, each turn a rib of a paper lantern
-    T = Sculpt('shell', soft=.03, k=.012); n = 34; t = np.linspace(0, 1, n); a = -t * 2 * np.pi * 3.05 + 2.4; R = .098 * (1 - t) ** 1.0; r = .152 * (1 - t) ** .92 + .014; y = .345 + .515 * t ** .86; lean = -.060 * t; T.tube([(R[i] * math.sin(a[i]), y[i], -.070 + R[i] * math.cos(a[i]) + lean[i]) for i in range(n)], [(q, q * .92) for q in r], sub=3)
-    T.ell((0, .300, -.045), (.150, .085, .150), k=.05); q = T.part(.0075, 2400, e=.018, res=.026, whole=True); at = lambda P: np.arctan2(P[:, 0], P[:, 2] + .070)
-    CL = spline([(R[i] * math.sin(a[i]), y[i], -.070 + R[i] * math.cos(a[i]) + lean[i]) for i in range(n)], 4); rl = np.interp(np.linspace(0, n - 1, len(CL)), np.arange(n), r)
-    def rib(P, N, at=((.42, .085), (-.12, .085))): d = np.linalg.norm(P[:, None] - CL[None], axis=2) / rl; k = d.argmin(1); u = (P[:, 1] - CL[k, 1]) / rl[k]; return np.maximum(np.min([np.abs(u - c) - w for c, w in at], 0) * rl[k], P[:, 1] - .80)
-    q.cut(rib, 'shell2', ['shell']); q.cut(lambda P, N: P[:, 1] - .335 - .012 * np.sin(at(P) * 9), 'rim', ['shell', 'shell2'])
-    A = Animal('lanterncrab', rig(('body', '', (0, .24, 0)), ('k1', 's1', tuple(EYE - A3(OUT) * .022)), ('s1', 'body', (.055, .265, .205)), ('w1', 'body', (.140, .205, .170)), ('w1b', 'w1', (.226, .250, .400)), *[(n, 'body', (.150, .205, z)) for n, z in (('a1', .115), ('d1', .015), ('g1', -.080))], *[(n + 'l', n, (.150 + math.cos(a) * .175 * L, .315, z + math.sin(a) * .175 * L)) for n, z, a, L in (('a1', .115, .42, 1.), ('d1', .015, -.08, 1.06), ('g1', -.080, -.58, .96))]),
-        dict(base=0xd4543a, pale=0xf1c39a, dark=0x8a2f2a, spot=0xf0b08a, tip=0xf6dcb4, shell=0xf6b04e, shell2=0xd98a35, rim=0x7a4630, glow=0xfff0a8, frame=0x5a3022, ink=0x2a1517, light=0xffffff, white=0xfdf6e6, iris=0x3a2024, iris2=0x241318), small=1)
-    A.add(p, q, eye(S, EYE, OUT, .0290, ('iris', 'iris2'), ry=.0310, white=None, pupil='round', lid=.0, look=(0, 0), lidj='k1', lidc='base', lift=.0009, rim=.02, glint=1.35, lash=.0001, j='s1'))
-    for (x, y, z), D, rr in (((.120, .455, .055), (.70, .12, .72), .048), ((-.135, .470, .010), (-.90, .10, .42), .043), ((.060, .485, -.250), (.25, .15, -1), .046), ((-.020, .640, .030), (-.10, .25, 1), .032)):
-        arch = np.array([(-1, -1), (-.45, -1.04), (0, -1.05), (.45, -1.04), (1, -1), (1.04, -.4), (1.02, .25), (.80, .80), (.42, 1.12), (0, 1.22), (-.42, 1.12), (-.80, .80), (-1.02, .25), (-1.04, -.4)]) * rr * .82; c = (x, y, z)
-        A.add(decal(T, c, D, (0, 1, 0), arch * 1.24, 'frame', .0016, 2, mir=False, j='body'), decal(T, c, D, (0, 1, 0), arch, 'glow', .0030, 2, mir=False, j='body', N=(0, 1, .1)))
-        w = rr * .075; A.add(decal(T, c, D, (0, 1, 0), [(-w, -rr * .85), (w, -rr * .85), (w, rr * .98), (-w, rr * .98)], 'frame', .0046, 1, mir=False, j='body'), decal(T, c, D, (0, 1, 0), [(-rr * .84, -w), (0, -w), (rr * .84, -w), (rr * .84, w), (0, w), (-rr * .84, w)], 'frame', .0046, 1, mir=False, j='body'))
-    A.add(stroke(S, [(.0, .204, .250), (.030, .206, .245), (.055, .216, .230)], .0070, ends=(.9, .1), lift=.0012, j='body')); 
-    for dx, L in ((.026, .15), (.016, .11)): A.add(sweep([(dx, .262, .225), (dx * 1.6, .300, .290), (dx * 3.0, .330, .290 + L * .8), (dx * 4.4, .322, .290 + L * 1.5)], [.0050, .0035, .0024, .0006], seg=5, sub=3, col='dark', j='body', line=.6))
+    S = Sculpt('base', soft=.020, k=.035); S.ell((.004, .238, .110), (.118, .070, .135), n=2.3).ell((.004, .255, .175), (.096, .056, .060), k=.03).tube([(0, .240, .03), (.006, .285, -.045), (.012, .350, -.075)], [(.098, .072), (.080, .066), (.060, .055)], k=.04, col='soft')
+    for n, (f, e) in ST.items(): S.set(k=.008).tube([tuple(f), tuple((f + e) / 2 + A3([.004, .004, .006])), tuple(e - unit(e - f) * .012)], [.0135, .0105, .0165], j=n, col='base').ell(tuple(e), (.0205, .0225, .0205), j=n, col='bead', k=.002)
+    # the great claw, held like a door in front of the shell
+    S.set(col='base', k=.016).tube([(.100, .215, .165), (.175, .175, .235), (.205, .205, .315)], [.036, .046, .042], j='w1').ell((.176, .216, .405), (.082, .066, .108), rot=(6, -20, 16), j='w1', k=.024)
+    S.tube([(.150, .196, .475), (.108, .182, .560), (.040, .200, .622)], [(.052, .042), (.040, .034), (.007, .007)], j='w1', col='tip', k=.020).tube([(.108, .256, .450), (.062, .262, .535), (.022, .232, .596)], [(.037, .036), (.030, .028), (.006, .006)], j='w1b', col='tip', k=.010)
+    for x, y, z, r in ((.200, .278, .372, .020), (.150, .284, .420, .018), (.235, .262, .430, .017), (.178, .270, .470, .015), (.222, .246, .345, .014)): S.ell((x, y, z), r, j='w1', col='knob', k=.010)
+    for q in (.30, .55, .78): S.ell((.150 - q * .095, .222, .478 + q * .125), (.012, .012, .013), j='w1', col='tip', k=.010)
+    # the small one, for picking things up
+    S.set(col='base', k=.012).tube([(-.095, .205, .165), (-.150, .150, .220), (-.158, .128, .290)], [.024, .028, .024], j='w2').ell((-.142, .126, .340), (.030, .026, .054), rot=(8, 16, 0), j='w2', k=.014).tube([(-.146, .116, .380), (-.130, .102, .425), (-.104, .096, .456)], [.016, .012, .003], j='w2', col='tip', k=.008).tube([(-.122, .136, .374), (-.106, .122, .420), (-.092, .104, .450)], [.013, .010, .003], j='w2b', col='tip', k=.004)
+    for n, (h, k, f) in LEGS.items():
+        h, k, f = A3(h), A3(k), A3(f); m = k + (f - k) * .46 + [0, .030, 0] + unit((f - k) * [1, 0, 1]) * .020; S.set(col='base', k=.010).tube([h, h + (k - h) * .5 + [0, .012, 0], k], [(.027, .032), (.026, .034), (.020, .024)], j=n).tube([k, m], [(.021, .025), (.0165, .020)], j=n + 'l').tube([m, m + (f - m) * .55 + [0, .010, 0], f], [(.0165, .019), (.012, .013), (.0025, .0025)], j=n + 'l', col='tip', k=.006).ell(k, .0235, j=n, k=.006)
+    p = S.part(.0062, 4300, e=.012, res=.040, whole=True, dens=lambda P: .45 * sstep(.30, .33, P[:, 1]) * sstep(.15, .18, P[:, 2]) + .35 * sstep(.36, .42, P[:, 2]))
+    on = ['base']; p.cut(lambda P, N: np.maximum(P[:, 1] - (.202 + .016 * np.sin(np.arctan2(P[:, 0], P[:, 2]) * 7)), np.hypot(P[:, 0], P[:, 2] - .11) - .15), 'soft', on)
+    def bands(P, N):
+        o = np.full(len(P), 9.)
+        for h, k, f in LEGS.values(): h, k, f = A3(h), A3(k), A3(f); e = k - h; t = ((P - h) @ e) / (e @ e); d = np.linalg.norm(P - h - np.clip(t, 0, 1)[:, None] * e, axis=1); o = np.minimum(o, np.maximum(np.abs(t - .60) - .13, (d - .055) * 5)); e = f - k; t = ((P - k) @ e) / (e @ e); d = np.linalg.norm(P - k - np.clip(t, 0, 1)[:, None] * e, axis=1); o = np.minimum(o, np.maximum(np.abs(t - .22) - .07, (d - .055) * 5))
+        return o
+    p.cut(bands, 'dark', on); p.cut(dots(S, [(.030, .310, .150, .013), (-.040, .306, .120, .016), (.055, .300, .095, .011), (-.012, .312, .188, .009), (.205, .250, .300, .010)]), 'knob', on, res=.012); p.cut(lambda P, N: np.maximum(np.maximum(.150 - P[:, 1] * 1., P[:, 1] - .206), np.maximum(.330 - P[:, 2], .06 - P[:, 0])), 'soft', ['base'])
+    # the shell: one tube wound up into a tower, lying on its side, its mouth to the front
+    T = Sculpt('shell', k=.010); t = np.linspace(-.13, TURNS, 74); K = [coil(x) for x in t]; pts, r = [tuple(a) for a, _ in K], [b * (1 + .16 * sstep(.02, -.13, x)) for x, (_, b) in zip(t, K)]; T.tube(pts, [(q, q * .94) for q in r], side=tuple(U), sub=1); CL = np.array([coil(x)[0] for x in np.linspace(0, TURNS, 400)]); TL = np.linspace(0, TURNS, 400)
+    def where(P):
+        """For points of the shell: how many turns up they are, how far across the whorl (-1 at the lower seam, 1 at the upper), and round the axis."""
+        o = np.empty(len(P)); 
+        for a in range(0, len(P), 4000): o[a:a + 4000] = ((P[a:a + 4000, None] - CL[None]) ** 2).sum(2).argmin(1)
+        i = o.astype(int); rr = .121 * Q0 ** TL[i]; return TL[i], ((P - CL[i]) @ U) / rr, rr
+    T0 = Sculpt('shell', k=.010); T0.P = list(T.P); out = lambda t, v: unit((E1 * math.cos(t * 2 * np.pi) + E2 * math.sin(t * 2 * np.pi)) * math.sqrt(1 - v * v) + U * v)
+    for i in range(24): tt = .16 + i / 7.6; c, rr = coil(tt); o = out(tt, .52); T.ell(tuple(c + o * rr * .93), (rr * .23, rr * .23, rr * .27), k=rr * .20)          # a row of blunt knobs round each turn
+    for v, d in ((-.42, .0050), (.10, .0040)): T.groove([tuple(coil(x)[0] + out(x, v) * coil(x)[1]) for x in np.linspace(-.02, 3.4, 60)], .0085, d, sub=1)          # two old growth lines
+    m0, mr = coil(-.13); fw = unit(coil(-.13)[0] - coil(-.05)[0]); T.ell(tuple(m0 + fw * .040), (mr * .86, mr * .86, mr * .86), op='s', k=.012, col='bed')
+    top, tr = coil(TURNS); T.ell(tuple(top + U * .020 + E1 * .010), (.036, .030, .036), op='s', k=.004); lipd = unit(E1 * .8 + U * .4); T.ell(tuple(m0 + lipd * mr * 1.08 + fw * .01), .036, op='s', k=.006).ell(tuple(m0 + unit(U - E1 * .4) * mr * 1.12 + fw * .012), .026, op='s', k=.006)
+    HOLES = []
+    for tt, v, s, w in ((.36, .15, .040, .9), (.64, .55, .030, 1.4), (.88, -.1, .036, 1.), (1.28, .2, .034, 1.2), (1.62, .35, .027, .8), (1.93, .05, .024, 1.3), (2.30, .3, .021, 1.), (2.72, .1, .017, 1.), (3.25, .2, .013, 1.)):
+        c, rr = coil(tt); a = tt * 2 * np.pi; o = unit((E1 * math.cos(a) + E2 * math.sin(a)) * math.sqrt(max(0, 1 - v * v)) + U * v); tg = unit(np.cross(U, o)); q = c + o * rr * 1.03; M = np.stack([tg, np.cross(o, tg), o]); HOLES.append((q, o, s, w)); T._add([Ell(q, (s * w, s / math.sqrt(w), s * .62), M=M), Ell(q + tg * s * w * .75 + np.cross(o, tg) * s * .35, (s * .55, s * .42, s * .5), M=M)], op='s', k=.004)
+    q = T.part(.0072, 3300, e=.012, res=.034, whole=True); q.N = None
+    def hole(P, N):
+        o = np.full(len(P), 9.)
+        for c, d, s, w in HOLES: k = P - c; o = np.minimum(o, np.where(np.linalg.norm(k, axis=1) < s * 1.9, T0.field(P) + .0075 + .0 * s, 9.))
+        return np.minimum(o, np.where(np.linalg.norm(P - top, axis=1) < .05, T0.field(P) + .006, 9.))
+    q.cut(hole, 'glow'); q.cut(lambda P, N: np.where((np.linalg.norm(P - m0 - fw * .04, axis=1) < mr * 1.1) & ((P - m0) @ fw > -.03), T0.field(P) + .010, 9.), 'bed', ['shell'])
+    def thin(P, N): tt, v, rr = where(P); return np.maximum.reduce([np.abs(v - .02 + .16 * np.sin(tt * 9.7) + .08 * np.sin(tt * 23)) - (.34 + .20 * np.sin(tt * 5.3 + 1)), .10 - tt, tt * 0 - 1]) * rr
+    q.cut(thin, 'thin', ['shell']); q.cut(lambda P, N: (lambda w: np.maximum(np.abs(w[1] + .90) - .13, .15 - w[0]) * w[2])(where(P)), 'seam', ['shell', 'thin'], res=.02); q.cut(lambda P, N: (lambda w: np.maximum(w[0] - .035 - .02 * np.sin(P[:, 0] * 60), np.abs(w[1]) - 9) * .1)(where(P)), 'lip', ['shell', 'thin'])
+    q.cut(lambda P, N: P[:, 1] - .110 - .014 * np.sin(np.arctan2(P[:, 0], P[:, 2] + .2) * 6), 'weed', ['shell', 'thin', 'seam', 'lip'])
+    J = [('body', '', (0, .24, 0)), ('w1', 'body', (.100, .215, .165)), ('w1b', 'w1', (.118, .246, .430)), ('w2', 'body', (-.095, .205, .165)), ('w2b', 'w2', (-.126, .130, .365)), ('s1', 'body', tuple(ST['s1'][0])), ('s2', 'body', tuple(ST['s2'][0])), ('q1', 'body', (.028, .268, .232)), ('q2', 'body', (-.024, .268, .232))] + [x for n, (h, k, f) in LEGS.items() for x in ((n, 'body', h), (n + 'l', n, k))]
+    D = {n: (n, p, w) for n, p, w in J}; no = lambda i: (f'_{i}', 'body', (0, .24, 0)); L = list(D.values()); bones = [L[0], L[1], L[2], no(3), L[3], no(5), no(6), no(7)] + L[4:]                       # places 3 and 6 stay empty (see `rig`)
+    A = Animal('lanterncrab', bones, dict(base=0xb05a42, soft=0xe3b691, dark=0x7c3630, knob=0xe7a27c, tip=0xecd9b8, bead=0x231619, shell=0xa8967d, thin=0xc79a62, seam=0x7f6c5c, lip=0xd9cdb4, weed=0x7d7a5e, bed=0x55382c, glow=0xffb347, ink=0x2a1517, light=0xffffff), small=1, lit=dict(glow=2.2, thin=.75, bed=.5), feet={n: list(f) for n, (h, k, f) in LEGS.items()})
+    A.add(p, q)
+    for n, (f, e) in ST.items(): g = unit(A3([.45 * np.sign(e[0]), .5, .75])); A.add(decal(S, tuple(e + g * .021), g, (0, 1, 0), oval(.0050, .0058, 8), 'light', .0012, 1, mir=False, j=n), stroke(S, [tuple(e + A3([.0185 * math.cos(a), -.016, .0185 * math.sin(a)])) for a in np.linspace(-.6, 3.7, 7)], .0065, 'soft', lift=.0010, sub=2, ends=(.6, .6), mir=False, j=n))
+    # feelers: two long whips and a short pair
+    for n, x, L in (('q1', .028, .34), ('q2', -.024, .30)): s = math.copysign(1, x); A.add(sweep([(x, .262, .228), (x + s * .030, .300, .300), (x + s * .100, .352, .300 + L * .55), (x + s * .215, .340, .300 + L * .95)], [.0062, .0045, .0030, .0007], seg=5, sub=4, col='dark', j=n, line=.6, mir=False), sweep([(x * .5, .262, .232), (x * .7, .290, .285), (x * 1.1, .282, .330)], [.0045, .0036, .0010], seg=4, sub=2, col='knob', j='body', line=.6, mir=False))
+    # bristles on the shins and the hand
+    for n, (h, k, f) in LEGS.items():
+        h, k, f = A3(h), A3(k), A3(f); o = unit((f - h) * [1, 0, 1])
+        for i, u in enumerate((.16, .34, .52)): c = k + (f - k) * u + [0, .030 * math.sin(u * 3), 0] + o * .012; A.add(tuft(S, tuple(c), tuple(o * .8 + A3([0, .55, (.5, -.5, .3)[i]])), .040, .0060, 'dark', j=n + 'l', th=.5, rows=2, sink=.3, clear=0, mir=False, line=.6))
     A.save()
