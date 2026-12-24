@@ -9,9 +9,9 @@ def normals(P, F):
     for k in range(3): np.add.at(N, t[:, k], c)
     return N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12), t
 names = sys.argv[sys.argv.index('--') + 1:]; assert {'shirt', 'coat', 'trousers', 'skirtL', 'skirtR', 'skirtB', 'shoes'} <= set(names), 'the figure is only ever packed dressed'
-out = {k: [] for k in 'PNUCLSKGWI'}; base = 0; tris = 0
+out = {k: [] for k in 'PNUCLSKGWI'}; base = 0; tris = 0; M = []
 for name in names:
-    d = np.load(work(name + '.npz')); P, F = d['P'], d['F']; n = len(P); N0, _ = normals(P, F); C = d['C'] if 'C' in d else np.zeros(len(F), int); N = d['N'] if 'N' in d else N0; U = d['U'] if 'U' in d else N0
+    d = np.load(work(name + '.npz')); P, F = d['P'], d['F']; M = d['M'] if 'M' in d else M; n = len(P); N0, _ = normals(P, F); C = d['C'] if 'C' in d else np.zeros(len(F), int); N = d['N'] if 'N' in d else N0; U = d['U'] if 'U' in d else N0
     L = d['L'] if 'L' in d else np.ones(n); S = d['S'] if 'S' in d else np.zeros(n); K = d['K'] if 'K' in d else np.zeros(n, int); G = d['G'] if 'G' in d else np.zeros((n, 4)); W = d['W']
     key = {}; vi = []; idx = []                                          # a point on the edge of two colours is there twice
     for f, c in zip(tris4(F), C):
@@ -33,5 +33,5 @@ def delta(a): a = a.astype(np.int64); d = np.diff(a, axis=0, prepend=a[:1] * 0);
 parts = [delta(np.round((p - lo) / (hi - lo) * 65535)), oct(A['N']).astype('<u2'), oct(A['U']).astype('<u2'), A['C'].astype(np.uint8)[:, None], np.clip(np.round(A['L'] * 100), 0, 255).astype(np.uint8)[:, None], np.clip(np.round(A['S'] * 255), 0, 255).astype(np.uint8)[:, None], A['K'].astype(np.uint8)[:, None], G.astype('<f4'), jj.astype(np.uint8), q.astype(np.uint8), (np.diff(A['I'].ravel().astype(np.int64), prepend=0) & 0xffffffff).astype('<u4')[:, None]]
 raw = b''.join(planes(a) for a in parts); z = zlib.compress(raw, 9); b = base64.b64encode(z).decode()
 dst = os.path.join(HERE, '..', '..', '..', 'src', 'models', 'hero.data.ts')
-open(dst, 'w').write(f"// Made by tools/blender/hero (see its README). Do not edit by hand.\n// The body, head, hands and ears start from the CC0 stylised sculpts of Blender Studio's Human Base Meshes, by Julien Kaspar.\nexport const HERO = {{ n: {n}, t: {tris}, lo: {lo.tolist()}, hi: {hi.tolist()}, z: '{b}' }};\n")
+open(dst, 'w').write(f"// Made by tools/blender/hero (see its README). Do not edit by hand.\n// The body, head, hands and ears start from the CC0 stylised sculpts of Blender Studio's Human Base Meshes, by Julien Kaspar.\nexport const HERO = {{ n: {n}, t: {tris}, lo: {lo.tolist()}, hi: {hi.tolist()}, m: {[float(x) for x in M]}, z: '{b}' }};\n")
 print('points', n, 'triangles', tris, 'raw', len(raw), 'packed', len(b))

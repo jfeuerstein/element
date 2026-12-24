@@ -1,0 +1,37 @@
+# Bodies and clothes of the main cast
+
+The hero has steps of its own (`../../hero`). Everyone else with a modelled figure is made here, from one body, one box of garments and a few lines each. The result is one packed file for each person, `src/models/bodies/<id>.ts`, which `src/models/bodies.ts` puts on the joints that person already has. Scarves, rope, hats and gear on the back stay coded.
+
+`?hero=old` in the address shows everybody as the code builds them, to compare.
+
+## Building
+
+With `npm run dev` running and `HERO_BASE` set to the hero's `work/base.blend` (step `s0_base` there):
+
+`bash tools/blender/cast/body/build.sh pao` builds, checks and packs one person in about fifteen seconds. Add `MEASURE=1` the first time and after any change to that person's row in `cast.ts`: it saves joints and widths to `rigs/<id>.json`.
+
+`node tools/blender/cast/body/sheet.mjs out.png body pao dao` draws a sheet on a bare stage without starting the game. Kinds: `stand`, `walk`, `guard`, `blow` (eight sides, above and below; `DISC=fire` picks the art), `body`, `close`, `neck` (the head turned, bent and tilted over its collar), `top`, `sit`, `seats`, `low`, `fight`, `move`, `hands`.
+
+| File | Holds |
+| --- | --- |
+| `people.py` | who wears what, and the build of each body: the only file to change for a new person |
+| `figure.py` | the body, fitted to the joints; it exists in memory only |
+| `wear.py` | cloth that lies on the body: coats, stand collars, cuffs, gloves, folds |
+| `sewn.py` | armholes, lapels, closings, short skirts, sandals |
+| `hang.py` | padded jack, shoulder pieces, belts, sashes, hanging cloth, capes, trousers, shin wraps, boots |
+| `kit.py` | measures, palette, small shapes |
+| `pack.py` | checks and packs |
+
+## Worth knowing
+
+- **Nobody is packed undressed.** `pack.py` stops when a garment in `need` is missing or skin lies anywhere but on the arms, shins and feet a person's row allows. Nothing before the dressed figure is saved or drawn.
+- **Places are given on cloth, not in space.** Heights count from the hip joint, places on a leg from 0 (hip) over 1 (knee) to 2 (ankle), on an arm in metres from the shoulder. The same line then fits a boy and a sergeant.
+- **Skirts start under the belt**, and the belt stands out over them. A belt cut to the hips is hidden by its own skirt.
+- **What is always covered goes** (`under`): a coat below a jack costs triangles and bites through it in a deep stance.
+- **`waist` says how straight a person is**: the waist measured against the chest, .80 to .90 for the slim, 1 and more for the broad. The sculpt below is an hourglass, and a jacket cut on it hangs like a dress.
+- **`ball` is how far cloth stands off the shoulder joint** (`shell`). An arm swung back turns the front of the shoulder up, and whatever stood out in front becomes a hump.
+- **Lay a binding on the edge that is there** (`neckedge`), not on a circle: beside the edge it leaves a strip of torn-looking cloth inside.
+- **The shade on a back is drawn by normals** (`back` in `wear.py`): two shoulder blades and the furrow of the spine. The surface itself stays plain.
+- **A collar is cut to the neck it will hold.** `stand` reads the person's modelled head (`src/models/heads/<id>.ts`) and clears its neck on every side, so build the head first. Its lining closes round the neck, as `throat` does under an open one: from above one sees cloth, never the inside of a coat. A head's neck ends higher at the nape than in front: behind an open collar `root` carries it down.
+- **An armhole stands nearly upright.** Cut square to the arm, it runs into the side of the chest.
+- **Colours are names from the person's row**: `coat`, `coat:50` (half way to the dark), `coat+30` (towards white). A change of colour in `cast.ts` needs no new build.
