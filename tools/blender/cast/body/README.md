@@ -10,7 +10,7 @@ With `npm run dev` running and `HERO_BASE` set to the hero's `work/base.blend` (
 
 `bash tools/blender/cast/body/build.sh pao` builds, checks and packs one person in about fifteen seconds. Add `MEASURE=1` the first time and after any change to that person's row in `cast.ts`: it saves joints and widths to `rigs/<id>.json`.
 
-`node tools/blender/cast/body/sheet.mjs out.png body pao dao` draws a sheet on a bare stage without starting the game. Kinds: `body`, `close`, `top`, `sit`, `low`, `fight`, `move`, `hands`.
+`node tools/blender/cast/body/sheet.mjs out.png body pao dao` draws a sheet on a bare stage without starting the game. Kinds: `body`, `close`, `neck` (the head turned, bent and tilted over its collar), `top`, `sit`, `low`, `fight`, `move`, `hands`.
 
 | File | Holds |
 | --- | --- |
@@ -32,5 +32,6 @@ With `npm run dev` running and `HERO_BASE` set to the hero's `work/base.blend` (
 - **`ball` is how far cloth stands off the shoulder joint** (`shell`). An arm swung back turns the front of the shoulder up, and whatever stood out in front becomes a hump.
 - **Lay a binding on the edge that is there** (`neckedge`), not on a circle: beside the edge it leaves a strip of torn-looking cloth inside.
 - **The shade on a back is drawn by normals** (`back` in `wear.py`): two shoulder blades and the furrow of the spine. The surface itself stays plain.
+- **A collar is cut to the neck it will hold.** `stand` reads the person's modelled head (`src/models/heads/<id>.ts`) and clears its neck on every side, so build the head first. Its lining closes round the neck, as `throat` does under an open one: from above one sees cloth, never the inside of a coat.
 - **An armhole stands nearly upright.** Cut square to the arm, it runs into the side of the chest.
 - **Colours are names from the person's row**: `coat`, `coat:50` (half way to the dark), `coat+30` (towards white). A change of colour in `cast.ts` needs no new build.
