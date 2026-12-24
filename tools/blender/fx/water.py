@@ -44,48 +44,68 @@ def trail(n):
             z0 = -.05 - (abs(end) - 1.0) * i / 4; L = .8 + .4 * h(i, 2, n)
             def path(u, z0=z0, L=L, i=i): z = max(end, z0 - L * u); c = cen(z); return polar(rad(np.float64(z)) * 1.12 + .03 + .10 * u * u, (z * 3.4 - p) / 2 + math.pi * i + .4 * u, z, c)
             crescent(foam, path, (.060 + .025 * h(i, 4)) * [1, .95, .8, .6][n], side=polar(1, z0 * 1.7 - p / 2 + math.pi * i, 0))
-    if n >= 3:
-        for i in range([0, 0, 0, 3, 5, 4][n]): # rags of it, no two alike: a bent body with foam along its back, some long and some hardly more than drops
-            z = end * (i + .25 + .5 * h(i, 25)) / [1, 1, 1, 4, 5, 4][n]; c = cen(z); big = .5 + 1.1 * h(i, 21); q = [0, 0, 0, .085, .080, .050][n] * big; L = (.12 + .20 * h(i, 22)) * (1.2 if big > 1 else .7); b1 = (h(i, 23) - .5) * .30; b2 = (h(i, 24) - .5) * .30; A = np.array((c[0] + .16 * math.cos(i * 2.4), c[1] + .13 * math.sin(i * 1.7), z)); F.lick(A + (0, 0, L), A + (b1, b2, 0), A + (b1 * .3, b2 * .2 - .05, -L * 1.5), q, .05, .3, root=.6); foam.lick(A + (0, q * .7, L * .8), A + (b1, b2 + q * 1.5, 0), A + (b1 * .4, b2 * .2 + q * .5, -L * 1.7), q * .42, .02, .35)
-    for i in range(12): z = end * h(i, 31); c = cen(z); a = i * GA; foam.ball((c[0] + (.22 + .16 * h(i, 32)) * math.cos(a), c[1] + (.22 + .16 * h(i, 32)) * math.sin(a) - sag * .5, z), (.018 + .020 * h(i, 33)) * (1.1 - .1 * n), 0, (1, 1, 1.6))
+    if n >= 3: # it does not go to beads: two or three strands of very different length, each with foam along its back, sinking as they run in
+        for i, (z, x, L, w, c) in enumerate(((-.15, -.10, 1.15, .085, 1.1), (-.75, .16, .80, .052, -1.5), (-1.10, -.16, .42, .034, 1.7))):
+            if i > [0, 0, 0, 2, 1, 0][n]: continue
+            g = [0, 0, 0, 1.0, .85, .52][n]; A = np.array((x, -sag * (.5 + .4 * i) + .05, z - .05 * (n - 3))); D = np.array((.12 * (1 - 2 * (i % 2)), -.10, -1.)); sd = np.array((.5 * (1 - 2 * (i % 2)), 1., 0)); P = F.hook(A, D, sd, L * g, w * g, c, .03, .30, .15, .85, 1.9, (0, -.30 * L * g, 0), sway=.5); foam.tube(P[3:-1] + np.array(sd) * w * g * .65, w * g * (.18 + .36 * np.sin(np.linspace(0, 3.1, len(P) - 4))), .02, .7, tuple(sd))
+        for i, (z, y, r) in enumerate(((-.35, .22, .050), (-1.15, .10, .028), (-.80, -.24, .018))): F.lick((.10 - .16 * i, y - sag, z + r), (.10 - .16 * i, y - sag, z), (.12 - .16 * i, y - sag + r * 1.5, z - r * 3.6), r, .02, .3, root=.6)
+    for i in range([12, 12, 9, 6, 4, 2][n]): z = end * h(i, 31); c = cen(z); a = i * GA; foam.ball((c[0] + (.22 + .16 * h(i, 32)) * math.cos(a), c[1] + (.22 + .16 * h(i, 32)) * math.sin(a) - sag * .5, z), (.018 + .020 * h(i, 33)) * (1.1 - .1 * n), 0, (1, 1, 1.6))
     return done(F, foam, [1700, 1700, 1600, 1500, 1000, 600][n], lambda P: twist(P, p))
+def crown(F, foam, g, hh, w, y0=-1.12, c=(0, .42)):
+    """Where it comes down: one low wall of water all in one piece, thrown on along the blow. High in two or three places, a mere lip in others, gone on the side the blow came from. Not a ring of points."""
+    X, Y, Z = np.meshgrid(*F.ax, indexing='ij'); X = X - c[0]; Z = Z - c[1]; a = np.arctan2(Z, X); r = np.hypot(X, Z)
+    bump = lambda a, m, s: np.exp(-(((a - m + math.pi) % TAU - math.pi) / s) ** 2); top = lambda a: .10 + 1.00 * bump(a, 1.95, .30) + .62 * bump(a, .95, .20) + .80 * bump(a, 2.95, .36) + .42 * bump(a, .15, .22) + .30 * bump(a, -2.55, .18) + .12 * np.sin(a * 5 + 1)
+    ring = lambda a: g * (1 + .20 * np.sin(a + .3) + .10 * np.sin(2 * a + 1.3) + .06 * np.sin(5 * a)); here = lambda a: np.clip((np.sin(a - .15) + .62) / .5, 0, 1)
+    H = hh * np.maximum(top(a), .05); q = (Y - y0) / H; T = w * here(a) * np.clip(1.05 - q, 0, 1) ** .70 * (1 + .25 * np.sin(a * 7 + Y * 9)); R = ring(a) + .55 * (Y - y0) + .9 * np.maximum(0, Y - y0 - .10) ** 2; d = np.abs(r - R) * .85 - T + np.maximum(0, y0 - Y) + np.maximum(0, q - 1.05) * H * .7 + .004; F.d = np.minimum(F.d, d.astype(F32))
+    at2 = lambda a, q: (lambda y: np.array((c[0] + math.cos(a) * (ring(a) + .55 * y + .9 * max(0, y - .10) ** 2), y0 + y, c[1] + math.sin(a) * (ring(a) + .55 * y + .9 * max(0, y - .10) ** 2))))(q * hh * max(float(top(a)), .05))
+    for a0, a1, k in ((2.55, 1.45, 1.), (1.25, .55, .8), (3.55, 2.70, .9), (.40, -.25, .6)): foam.tube([at2(a0 + (a1 - a0) * u, .97) for u in np.linspace(0, 1, 16)], w * k * (.08 + .52 * np.sin(np.pi * np.linspace(0, 1, 16)) ** 1.2), .03)
+    for a0, L, k in ((1.98, .55, 1.), (.93, .34, .7), (2.80, .40, .85), (2.2, .24, .5), (.18, .20, .45)): A = at2(a0, .92); o = np.array((math.cos(a0), 0, math.sin(a0))); foam.hook(A, o * .8 + (0, 1., 0), o * .6 + (0, -1., 0), L * hh * 2.2, w * .85 * k, 1.9, .03, .2, .9, .8)
 def burst(n):
-    """One wave, not a spray of arms: it comes from under and behind the one it strikes (they stand at the origin, the blow goes along z), stands up over them like a cupped hand, curls over at the crest, and falls."""
-    F, foam = pair([-1.75, -1.25, -1.30], [1.85, 1.60, 1.65], .040); X, Y, Z = np.meshgrid(*F.ax, indexing='ij'); q = [0, .55, .85, 1, 1.08, 1.1, 1.1, 1.1][n]
-    nz = [noise(F, 2.4, 31 + k, (0, -.25 * n, 0)) for k in range(3)]; Xw, Yw, Zw = X + .07 * nz[0], Y + .07 * nz[1], Z + .06 * nz[2]
-    if n < 6:
-        cy, cz = [.0, .05, .08, .06, -.06, -.34][n], [.22, .20, .22, .26, .30, .34][n]; top = [1.0, 1.55, 2.10, 2.45, 2.65, 2.2][n]; R0 = [.42, .78, .92, .98, .98, .90][n]; T0 = [.27, .25, .225, .19, .135, .08][n]; Wd = [.50, .92, 1.12, 1.18, 1.18, 1.10][n]
-        rag = lambda x: .20 * np.sin(x * 4.1 + .6) + .13 * np.sin(x * 9.3 + 2.1) + .50 * x - .42 * x * x        # the crest is uneven and runs ahead on one side
-        lean = lambda f: .22 * np.clip(f + .6, 0, 4) - .10                                                      # and the whole of it leans that way
-        def par(x, y, z):
-            y = y - cy; z = z - cz; f = np.arctan2(y, z); f = np.where(f < -2.2, f + TAU, f); x = x - lean(f); r = np.sqrt(y * y + z * z + .34 * x * x); edge = top + rag(x); wd = Wd * (.36 + .64 * np.clip((f + 1.35) / 2.3, 0, 1) ** .8); R = R0 * (1 - .24 * np.clip((f - 1.45) / 1.3, 0, 2) ** 1.6) * (1 + .10 * np.clip(-f, 0, 1.3)); return f, r, edge, wd, R, x
-        f, r, edge, wd, R, xx = par(Xw, Yw, Zw); s = np.clip(1 - (xx / wd) ** 2, 0, 1); u = np.clip((edge - f) / .50, 0, 1); T = T0 * s ** .55 * np.clip(u, 0, 1) ** .5 * (1 + .30 * np.exp(-((edge - f - .26) / .18) ** 2)) * np.clip((f + 1.45) / .5, 0, 1) ** .6
+    """One wave, not a spray of arms: it comes from under and behind the one it strikes (they stand at the origin, the blow goes along z), stands up over them like a cupped hand, winds over to one side at the crest, and falls: torn to a few long ribbons, then a low splash."""
+    F, foam = pair([-1.70, -1.25, -1.10], [2.00, 1.60, 1.80], .040); X, Y, Z = np.meshgrid(*F.ax, indexing='ij'); q = [0, .55, .85, 1, 1.08, 1.1, 1.1, 1.1, 1.1][n]
+    nz = [noise(F, 2.4, 31 + k, (0, -.25 * n, 0)) for k in range(3)]; Xw, Yw, Zw = X + .07 * nz[0], Y + .07 * nz[1], Z + .06 * nz[2]; m = min(n, 5); band = None
+    cy, cz = [.0, .05, .08, .06, -.04, -.30][m], [.22, .20, .22, .26, .30, .34][m]; top = [1.0, 1.55, 2.05, 2.40, 2.60, 2.6][m]; R0 = [.42, .78, .92, .98, .98, .96][m]; T0 = [.27, .25, .225, .20, .15, .10][m]; Wd = [.50, .86, 1.02, 1.08, 1.08, 1.05][m]; tw = [.3, .7, 1., 1.15, 1.2, 1.2][m]
+    rag = lambda x: .20 * np.sin(x * 4.1 + .6) + .13 * np.sin(x * 9.3 + 2.1) + .62 * x - .46 * x * x        # the crest is uneven and runs ahead on one side
+    lean = lambda f: tw * (.40 * np.sin((f - .15) * .92) + .12 * np.clip(f - 1.2, 0, 2))                     # the whole of it winds over from one side to the other as it rises
+    def par(x, y, z):
+        y = y - cy; z = z - cz; f = np.arctan2(y, z); f = np.where(f < -2.2, f + TAU, f); x = x - lean(f); r = np.sqrt(y * y + z * z + .34 * x * x); edge = top + rag(x); wd = Wd * (.36 + .64 * np.clip((f + 1.35) / 2.3, 0, 1) ** .8) * (1 - .22 * np.clip(f - 1.2, 0, 1.3)); R = R0 * (1 - .24 * np.clip((f - 1.45) / 1.3, 0, 2) ** 1.6) * (1 + .10 * np.clip(-f, 0, 1.3)); return f, r, edge, wd, R, x
+    rope = lambda x, wd, f: 1.5 * x / wd - .62 * f                                                          # three thick strands lie side by side in it and wind the same way
+    def inv(x, fi, k=1.): R = float(par(np.float64(lean(fi)), np.float64(cy + math.sin(fi)), np.float64(cz + math.cos(fi)))[4]) * k; q = math.sqrt(max(.02, R * R - .34 * x * x)); return np.array((x + float(lean(fi)), cy + math.sin(fi) * q, cz + math.cos(fi) * q))
+    if n < 5:
+        f, r, edge, wd, R, xx = par(Xw, Yw, Zw); s = np.clip(1 - (xx / wd) ** 2, 0, 1); u = np.clip((edge - f) / .50, 0, 1); T = T0 * s ** .55 * np.clip(u, 0, 1) ** .5 * (1 + .30 * np.exp(-((edge - f - .26) / .18) ** 2)) * np.clip((f + 1.45) / .5, 0, 1) ** .6 * (1 + .40 * np.cos(TAU * rope(xx, wd, f)) * np.clip((f + 1.0) / .6, 0, 1))
         o = np.maximum(0, np.abs(xx) - wd) + np.maximum(0, f - edge) * .6 + np.maximum(0, -1.45 - f) * .6; F.d = (np.abs(r - R) - T + o + .006).astype(F32) * .85
-        if n >= 4: # it wears through from the middle
-            a = np.stack([(.80 * Xw + .60 * Yw + .16 * nz[1] + .3 * n) * 2.3, (-.52 * Xw + .69 * Yw + .50 * Zw + .16 * nz[2]) * 1.8, (.30 * Xw - .40 * Yw + .87 * Zw + .16 * nz[0]) * 2.3], -1).reshape(-1, 3) # turned and bent, or the holes come out square
-            hole = (flow(a, 1., 57) + .30 * flow(a * 2.3, 1., 58) - .65).reshape(X.shape) * 2; F.d = np.maximum(F.d, (hole - [0, 0, 0, 0, .28, -.06][n]) * .30).astype(F32)
-        def inv(x, fi, k=1.): R = float(par(np.float64(lean(fi)), np.float64(cy + math.sin(fi)), np.float64(cz + math.cos(fi)))[4]) * k; q = math.sqrt(max(.02, R * R - .34 * x * x)); return np.array((x + float(lean(fi)), cy + math.sin(fi) * q, cz + math.cos(fi) * q))
-        for i, (x0, L, w, up) in enumerate(((-.80, .45, .070, 1.0), (-.52, .30, .060, .95), (-.26, .62, .095, 1.0), (.02, .34, .070, .94), (.24, .50, .080, 1.02), (.50, .85, .110, 1.0), (.74, .55, .085, 1.05), (.92, .40, .06, 1.0))): # the crest breaks into fingers, no two of a length, that go on the way it turns
-            x = x0 * Wd * .92; e = top + float(rag(x)); L *= [.5, .85, 1, 1.1, 1.0, .7][n]; w *= [.8, 1.05, 1.1, 1, .8, .5][n]; A = inv(x, e - .34); foam.lick(A, inv(x * 1.05, e + L * .40, 1.05 * up), inv(x * 1.12 + .06, e + L, 1.0 * up), w, .06, .25, root=.85, flat=.7, side=tuple(A - (0, cy, cz)))
-        for i in range(10): # and both sides throw rags outward
-            sd = 1 if i % 2 else -1; e = -.55 + 2.1 * (i // 2) / 4 + .25 * h(i, 15); e = min(e, top - .5); wd1 = Wd * (.36 + .64 * min(1, max(0, (e + 1.35) / 2.3)) ** .8); L = (.22 + .42 * h(i, 16)) * [.4, .9, 1.1, 1.1, .9, .5][n]; A = inv(sd * wd1 * .80, e); B = inv(sd * (wd1 + L * .5), e + .12); C = inv(sd * (wd1 + L * .85), e + .42 * L / .4); foam.lick(A, B, C, (.055 + .04 * h(i, 17)) * [.8, 1, 1, .9, .7, .5][n], .06, .25, root=.9, flat=.7, side=tuple(A - (0, cy, cz)))
-        for i in range(6): # rags of foam that run down its back and its hollow
-            x = (h(i, 7) - .5) * 1.1 * Wd; e = top - .60 - .30 * i; crescent(foam, lambda v, x=x, e=e, i=i: inv(x * (1 - .35 * v), e - (.75 + .3 * h(i, 9)) * v, 1.0 + (1 if i % 2 else -1) * T0 * .72 / R0), .060 * [1, 1, 1, .9, .7, .4][n], side=(0, 0, 1))
-        band = lambda P: (lambda f, r, edge, wd, R, x: np.clip(.5 + (.13 + .20 * (flow(np.stack([x * 7, f * 1.6, r], 1), 1., 12) - .5) * 2 - np.minimum((edge - f) * R0, (wd - np.abs(x)) * 1.1 + .07)) / .07 * .5, 0, 1) * np.clip((f + .9) / .4, 0, 1) * np.clip((T0 + .10 - np.abs(r - R)) / .05, 0, 1))(*par(P[:, 0], P[:, 1], P[:, 2]))
-        strokes = lambda P: (lambda f, r, edge, wd, R, x: flow(np.stack([x * 4.4 / wd + .5 * f, f * .50, r * 1.2], 1), 1., 9))(*par(P[:, 0], P[:, 1], P[:, 2]))
-    else: band = None; strokes = lambda P: flow(P, (3, 1, 3), 9)
+        if n == 4: # it tears along its own strands: long slits, no two alike, from the crest down and from the foot up
+            for x0, a, b2, w in ((.16, 2.5, .55, .085), (-.40, 1.9, .10, .070), (.62, 2.2, 1.0, .060), (-.12, -.9, .50, .065), (.42, -.8, .35, .050)): U = np.linspace(0, 1, 18); F.tube([inv(x0 * Wd + .10 * math.sin(v * 4 + x0 * 9), a + (b2 - a) * v) for v in U], w * (.35 + 1.0 * np.sin(np.pi * U ** .7)) * 1.75, .03, cut=True)
+        # the horn: on the side it winds to, the crest goes on over and rolls in on itself
+        e = [0, .72, .95, 1.05, 1.05][n]; c0 = np.array((.10, cy, cz)); H = np.array([(.15, .50, .62), (.62, .92, .56), (1.12, 1.02, .42), (1.42, .72, .26), (1.36, .36, .20), (1.08, .24, .24), (.94, .44, .30)]) * e + c0; U = np.linspace(0, 1, 26); P = np.stack([np.interp(U * 6, range(7), H[:, k]) for k in range(3)], 1)
+        for _ in range(4): P[1:-1] = (P[:-2] + 2 * P[1:-1] + P[2:]) / 4
+        RH = np.interp(U, (0, .3, .55, .8, 1), (.24, .22, .16, .085, .015)) * [0, .9, 1, .92, .62][n]; F.tube(P, RH, .10, .8, (0, 0, 1)); mid = P[12:].mean(0); inn = mid - P; inn /= np.linalg.norm(inn, axis=1, keepdims=True); foam.tube(P[7:] + inn[7:] * RH[7:, None] * .72, RH[7:] * .50 + .012, .03)
+        for i, L in ((9, .34), (13, .46), (17, .26)): foam.hook(P[i] - inn[i] * RH[i] * .5, P[i + 1] - P[i - 1] - inn[i] * .06, -inn[i], L * e, .050 * [0, .9, 1, 1, .7][n], -1.4, .03, .2, .9, .7)
+        for i, (x0, L, w, up) in enumerate(((-.80, .45, .070, 1.0), (-.52, .30, .060, .95), (-.26, .62, .095, 1.0), (.02, .34, .070, .94), (.24, .50, .080, 1.02), (.50, .85, .110, 1.0), (.74, .55, .085, 1.05))): # the crest breaks into fingers, no two of a length, that go on the way it turns
+            x = x0 * Wd * .92; e2 = top + float(rag(x)); L *= [.5, .85, 1, 1.1, 1.0][n]; w *= [.8, 1.05, 1.1, 1, .8][n]; A = inv(x, e2 - .34); foam.lick(A, inv(x * 1.05, e2 + L * .40, 1.05 * up), inv(x * 1.12 + .06, e2 + L, 1.0 * up), w, .06, .25, root=.85, flat=.7, side=tuple(A - (0, cy, cz)))
+        for i in range(7): # and both sides throw rags outward
+            sd = 1 if i % 3 == 1 else -1; e2 = min(-.45 + 1.9 * i / 6 + .25 * h(i, 15), top - .5); wd1 = Wd * (.36 + .64 * min(1, max(0, (e2 + 1.35) / 2.3)) ** .8); L = (.16 + .50 * h(i, 16)) * [.4, .9, 1.1, 1.1, .9][n]; A = inv(sd * wd1 * .80, e2); foam.lick(A, inv(sd * (wd1 + L * .5), e2 + .12), inv(sd * (wd1 + L * .85), e2 + .42 * L / .4), (.040 + .06 * h(i, 17)) * [.8, 1, 1, .9, .7][n], .06, .25, root=.9, flat=.7, side=tuple(A - (0, cy, cz)))
+        for i in range(5): # foam that runs down its back and its hollow, along the strands
+            x = (h(i, 7) - .5) * 1.2 * Wd; e2 = top - .60 - .34 * i; crescent(foam, lambda v, x=x, e2=e2, i=i: inv(x - .42 * Wd * v * .9, e2 - (.75 + .4 * h(i, 9)) * v, 1.0 + (1 if i % 2 else -1) * T0 * .80 / R0), .060 * [1, 1, 1, .9, .7][n], side=(0, 0, 1))
+        band = lambda P: (lambda f, r, edge, wd, R, x: np.clip(.5 + (.12 + .20 * (flow(np.stack([x * 7, f * 1.6, r], 1), 1., 12) - .5) * 2 - np.minimum((edge - f) * R0, (wd - np.abs(x)) * 1.1 + .07)) / .07 * .5, 0, 1) * np.clip((f + .9) / .4, 0, 1) * np.clip((T0 + .10 - np.abs(r - R)) / .05, 0, 1))(*par(P[:, 0], P[:, 1], P[:, 2])) * np.clip((P[:, 2] + .30) / .1, 0, 1)
+        strokes = lambda P: (lambda f, r, edge, wd, R, x: flow(np.stack([rope(x, wd, f) * 2.7, f * .40, r * 1.2], 1), 1., 9))(*par(P[:, 0], P[:, 1], P[:, 2]))
+    else: strokes = lambda P: flow(P * (1, .35, 1) + np.stack([.5 * P[:, 1], 0 * P[:, 1], .3 * P[:, 1]], 1), (3.4, 1., 3.4), 9)
     if n <= 2: # the blow itself, still arriving under it
         F.lick((0, -.05, -.55), (.1, -.35, -.05), (.0, -.75, .75), [.24, .22, .17][n], .10, .4, root=.8)
-    if n >= 4: # what falls: heavy drops, long while they fall and flat where they land
-        for i in range([0, 0, 0, 0, 7, 11, 10, 6][n]):
-            a = i * GA + .3; rr = .80 + .45 * h(i, 41); y = [0, 0, 0, 0, .1, -.35, -.80, -1.02][n] + .45 * (h(i, 42) - .5) * (1 if n < 7 else .1); c = np.array((math.cos(a) * rr, y, .35 + math.sin(a) * rr * .8)); w = (.05 + .07 * h(i, 43)) * [0, 0, 0, 0, .8, 1, .95, .6][n]
-            if y - w < -1.02: F.ball((c[0], -1.05, c[2]), w * 1.7, .06, (1, .45, 1)); foam.ball((c[0] + w * .4, -1.03, c[2] - w * .5), w * 1.1, .03, (1, .42, .6))
-            else: F.lick(c + (0, -w * 1.2, 0), c, c + (.05, w * 3.2, 0), w, .05, .3, root=.6); i % 3 or foam.lick(c + (w * .6, -w * .3, 0), c + (w * .9, w * .8, 0), c + (.05, w * 3.6, 0), w * .42, .02, .3)
-    if n >= 5: # a low crown where it hits the ground
-        g = [0, 0, 0, 0, 0, .55, 1.0, 1.25][n]; hh = [0, 0, 0, 0, 0, .30, .26, .08][n]; w = [0, 0, 0, 0, 0, .07, .06, .035][n]
-        for i in range(13): a = i / 13 * TAU + .3 * h(i, 51); d = np.array((math.cos(a), 0, math.sin(a) * .85)); B = np.array((0, -1.12, .35)) + d * g * (.62 + .15 * h(i, 52)); k = hh * (.4 + 1.1 * h(i, 53)); F.lick(B - d * .16, B + (0, .02, 0), B + d * .16 + (0, k, 0), w * 1.5, .08, .3, root=.9); foam.lick(B + d * .06 + (0, k * .45, 0), B + d * .14 + (0, k * .8, 0), B + d * .30 + (0, k * 1.2, 0), w * .8, .02, .35)
-    for i in range([8, 14, 18, 18, 18, 14, 8, 4][n]): a = i * GA; b = 1.9 * h(i, 61) - .3; rr = (.55 + .62 * q * (.7 + .5 * h(i, 62))); foam.ball((math.cos(a) * rr * math.cos(b), .1 + math.sin(b) * rr - .07 * max(0, n - 2) ** 1.6, .25 + math.sin(a) * rr * math.cos(b)), (.018 + .026 * h(i, 63)), 0, (1, 1.4, 1))
-    return done(F, foam, [1700, 2300, 2600, 2700, 2600, 2200, 1500, 700][n], strokes, band)
+    if n in (5, 6): # what is left of the sheet: long ribbons of very different width that hang over from where the crest was and come down with it
+        k = n - 5; U = np.linspace(0, 1, 24)
+        for i, (x0, a, b2, w, dr) in enumerate(((.02, 2.55, -.55, .235, .02), (.58, 2.10, .10, .150, .10), (-.62, 1.60, -.95, .165, .00), (.98, 1.55, .55, .070, .22), (-.30, 2.75, 1.45, .060, .16))):
+            if k and i in (1, 4): continue
+            hi = a - .85 * k * (.8 + .3 * h(i, 81)); P = np.array([inv(x0 * Wd + .13 * math.sin(v * 5 + i * 2.1), hi + (b2 - hi) * v) for v in U]); P[:, 1] = np.maximum(P[:, 1] - dr - .34 * k - (.10 + .22 * k) * (1 - U) ** 2, -1.08); wv = w * (1 - .36 * k) * np.sin(np.pi * np.clip(U * .92 + .03, 0, 1) ** .62) ** .7 * (1 + .30 * np.sin(U * 13 + i * 1.7)) + .006; A = P[10] - (0, cy, cz); F.tube(P, wv, .05, .46, tuple(A)); foam.tube(P[:14] + np.array((.55, .15, 0)) * wv[:14, None], wv[:14] * .30 * (1 - .5 * U[:14]) + .004, .02, .7, tuple(A)); foam.lick(P[2], P[1] + (P[1] - P[4]) * .6, P[0] + (P[0] - P[4]) * 1.3 + (0, -.10, 0), wv[3] * .8, .03, .25, root=.9, flat=.7, side=tuple(A))
+    if n >= 5: crown(F, foam, [.52, .80, 1.02, 1.16][n - 5], [.34, .60, .44, .12][n - 5], [.095, .115, .095, .060][n - 5])
+    if n >= 4: # a few heavy drops, from a fist to a thumbnail: the big one still joined to a small one
+        for i, (x, y, z, r, vx, vy, vz) in enumerate(((.62, .62, 1.12, .125, .5, .7, .9), (-.72, .30, .98, .075, -.7, .5, .6), (.95, .02, .40, .050, .9, .4, .1), (-.35, .95, .72, .036, -.2, .9, .5), (.12, .48, 1.35, .024, .1, .5, 1.))):
+            t = (n - 4) * .13; v = np.array((vx, vy * .6 - 8. * t, vz)); p2 = np.array((x + vx * t * 1.3, y - .10 + vy * t * .6 - 5.6 * t * t, z + vz * t * .7)); v /= np.linalg.norm(v); g = 1 - .10 * (n - 4)
+            if p2[1] < -1.0: F.ball((p2[0], -1.10, p2[2]), r * 1.9, .05, (1, .30, .8)); continue
+            F.lick(p2 + v * r * .9, p2, p2 - v * r * (2.4 + 1.6 * h(i, 91)) + (0, r * .5, 0), r * g, .03, .34, root=.75); foam.lick(p2 + np.array((.5, .5, 0)) * r * g, p2 + (r * .55, r * .5, 0) - v * r, p2 - v * r * 2.6 + (0, r * .6, 0), r * .40, .02, .3)
+            if i == 0: F.ball(p2 - v * r * 2.1 + (.05, .03, 0), r * .46, .06)
+    for i in range([6, 10, 12, 10, 8, 5, 4, 3, 0][n]): a = i * GA; b2 = 1.9 * h(i, 61) - .3; rr = (.55 + .62 * q * (.7 + .5 * h(i, 62))); foam.ball((math.cos(a) * rr * math.cos(b2), .1 + math.sin(b2) * rr - .07 * max(0, n - 2) ** 1.6, .25 + math.sin(a) * rr * math.cos(b2)), .012 + .034 * h(i, 63) ** 2, 0, (1, 1.4, 1))
+    F.d = np.maximum(F.d, (-1.16 - Y).astype(F32)); foam.d = np.maximum(foam.d, (-1.16 - Y).astype(F32)); return done(F, foam, [1700, 2300, 2600, 2700, 2700, 2300, 1900, 1300, 700][n], strokes, band)
 def wrap(n):
     """Round the hips of the one it strikes, true to its depth: from every side half of it passes in front of them and half behind, and never higher than the ribs."""
     F, foam = pair([-1.0, -1.1, -1.0], [1.0, .30, 1.0], .030); a0 = [2.6, 2.3, 1.7, .9, .2, -.5][n]; span = [1.6, 3.2, 4.4, 4.2, 3.2, 2.0][n]; w = [.12, .145, .135, .11, .08, .05][n]; R = [.42, .48, .55, .62, .70, .78][n]; y0 = [-.25, -.30, -.34, -.40, -.52, -.72][n]
@@ -95,5 +115,5 @@ def wrap(n):
     return done(F, foam, [700, 1100, 1300, 1200, 900, 500][n], lambda P: flow(np.stack([P[:, 1] * 6, np.arctan2(P[:, 0], P[:, 2]) * .8, np.hypot(P[:, 0], P[:, 2]) * 4], 1), 1., 6))
 if want('throw'): pack('water', [throw(i / 6) for i in range(6)])
 if want('trail'): pack('water_trail', [trail(i) for i in range(6)])
-if want('burst'): pack('water_burst', [burst(i) for i in range(1, 8)]) # nought is only the way up: the first drawing on the screen is already open
+if want('burst'): pack('water_burst', [burst(i) for i in range(1, 9)]) # nought is only the way up: the first drawing on the screen is already open
 if want('wrap'): pack('water_wrap', [wrap(i) for i in range(6)])

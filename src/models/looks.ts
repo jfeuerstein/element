@@ -2,12 +2,15 @@
 /** Fire: airbrushed bands from a pale heart to an orange edge, then a halo that dies away. uA: cooled 0-1, streaks 0-1, stretch behind the head, where the head ends. */
 export const FIRE = `
 vec3 fcol(float g){ vec3 q = mix(vec3(1.30,.075,.004), vec3(1.66,.22,.005), smoothstep(-.10,.10,g)); q = mix(q, vec3(1.82,.50,.010), smoothstep(.12,.34,g)); q = mix(q, vec3(1.92,.98,.030), smoothstep(.32,.60,g)); q = mix(q, vec3(1.97,1.40,.095), smoothstep(.56,.94,g)); q = mix(q, vec3(1.99,1.72,.46), smoothstep(.90,1.14,g)); return mix(q, vec3(2.0,1.93,1.28), smoothstep(1.12,1.42,g)); }
-vec4 look(){ float nv = clamp(dot(normalize(vN), normalize(vE)), 0., 1.), th = vT.x, g = nv*nv*(.62+.66*th*th)+.16*nv+.08*th-.04-uA.x*.55;
-  float w = .5+.5*sin(vT.y*40.+dot(vP, vec3(3.1,2.3,1.7))); g -= (.30*smoothstep(.055*w+.012, .0, abs(vT.y-.5))+.16*smoothstep(.46, .36, vT.y))*smoothstep(.25,.6,nv)*uA.y; /* a few strokes of gold the way it flies, thick and thin */
+vec4 look(){ float nv = clamp(dot(normalize(vN), normalize(vE)), 0., 1.), th = vT.x, g = (.06+1.40*th)*(.40+.60*nv*nv)-uA.x*.50; /* th is how hot it is there: white in the heart, orange in the grooves */
+  float t = vT.y-.5, k = uA.y*smoothstep(.15,.5,nv); g += (.16*smoothstep(.0,.025,t)*smoothstep(.20,.05,t)-.52*smoothstep(-.17,-.012,t)*smoothstep(.012,-.004,t))*k*(1.-.45*smoothstep(.85,1.2,g)); /* one flame lies over the next: a clean bright edge, and behind it the airbrush falls off into orange */
   return vec4(fcol(max(g, .01)), 1.); }`;
 export const FIRE_HALO = `vec4 halo(float f){ f = min(1., f/mix(.96, .62, vT.x)); float a = pow(f, 3.6)*.74*(1.-uA.x*.5); return vec4(mix(vec3(.84,.17,.012), vec3(1.60,.30,.010), smoothstep(.35,1.,f)), a); }`;
-/** What happens to the tail of a thrown body: behind the head it is drawn out to uA.z times its length, and its end is led to the fist (uB.xyz, as sculpted). */
-export const TRAIL = `{ float b = -p.z-uA.w; if(b > 0.){ p.z = -uA.w-b*uA.z; n = normalize(vec3(n.xy, n.z/max(uA.z,.2))); float q = clamp(b/max(uB.w,.01), 0., 1.2); p += uB.xyz*q*q*(3.-2.*min(q,1.)); } }`;
+/** What happens to a thrown body: behind the head (uA.w) it is drawn out to uA.z times its length, its end is led to the fist (uB.xyz, as sculpted; uB.w how long it is), and on the way it swings out in an arc by uC.xy, so that it shows past whoever threw it. */
+export const TRAIL = `{ float b = -p.z-uA.w; if(b > 0.){ p.z = -uA.w-b*uA.z; n = normalize(vec3(n.xy, n.z/max(uA.z,.2))); float q = clamp(b/max(uB.w,.01), 0., 1.2); p += uB.xyz*q*q*(3.-2.*min(q,1.)); } { float L = uA.w+uB.w*uA.z, a = clamp(-p.z/max(L,.01), 0., 1.), s = sin(3.14159*a); p.xy += uC.xy*s*s; n.z += dot(uC.xy, n.xy)*3.14159*sin(6.28318*a)/max(L,.01); n = normalize(n); } }`;
+/** The wide soft light round a burst or a ball: a round body that is clear at its edge, so it looks the same from every side. */
+export const GLOW = { vert: `varying vec3 vN, vE; uniform float uR; void main(){ vec4 w = modelMatrix*vec4(position,1.), e = viewMatrix*w, c = viewMatrix*modelMatrix*vec4(0.,0.,0.,1.); vN = mat3(modelMatrix)*normal; vE = cameraPosition-w.xyz; gl_Position = projectionMatrix*e; vec4 f = projectionMatrix*vec4(e.xy, min(c.z+uR, -.2), 1.); gl_Position.z = f.z/f.w*gl_Position.w; }`,
+  frag: `varying vec3 vN, vE; uniform float uK; void main(){ float f = clamp(dot(normalize(vN), normalize(vE)), 0., 1.), a = uK*f*f*(.35+.65*f*f); if(a < .004) discard; gl_FragColor = vec4(mix(vec3(1.10,.20,.012), vec3(1.75,.46,.03), f*f), a); }` };
 export const WATER = `
 float h3i(vec2 p){ vec2 q = fract(floor(p+.5)*vec2(.1031,.1130)); q += dot(q, q.yx+3.33); return fract((q.x+q.y)*q.x*7.); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h3i(i),h3i(i+vec2(1.,0.)),f.x), mix(h3i(i+vec2(0.,1.)),h3i(i+1.),f.x), f.y); }
