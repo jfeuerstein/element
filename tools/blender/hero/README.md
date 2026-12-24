@@ -23,13 +23,24 @@ Body, head, hands and ears start from the two stylised bodies in **Human Base Me
 | `s3_weights` | how much each joint moves each point, in the bands the game's poses were made for |
 | `p_torso` | shirt, collar, coat, sleeves, shoulder pieces |
 | `p_legs` | trousers, wound cloth on the shins, shoes |
-| `p_hair` | the hair, lock by lock |
+| `p_hair` | the hair, designed and built with the tools for the rest of the cast (below); needs `node tools/blender/cast/dump.mjs player` once |
 | `p_waist` | sash, cord, hanging ends, skirt of the coat |
 | `p_extra` | scarf, wound cloth on the arms, map tube, strap, and the skin that shows |
 | `p_marks` | fold shadows cut as shapes |
 | `s9_export` | packs all parts |
 
 `common.py` and `cloth.py` hold the tools; `view.py` renders clay views.
+
+## The heads of the cast
+
+`tools/blender/cast` makes head, ears, neck, hair and beard of the 29 named people. With the dev server running (`PORT`):
+
+1. `node tools/blender/cast/dump.mjs all` saves each figure as the game builds it. Do it again after changing `own` in `cast.ts` or the rows in `head.ts`.
+2. `bash tools/blender/cast/run.sh head dao yun` fits a skull to the measures of each face.
+3. `bash tools/blender/cast/run.sh hair dao yun` builds the hair from `designs.py`: one function per person. This is the file to change.
+4. `python3 tools/blender/cast/pack.py dao yun` writes `src/models/heads/<id>.ts`. Never change those by hand.
+
+`node tools/studio/shot.mjs heads out.png dao yun` draws them from all sides in seconds, without the world; `Q='?hero=old'` shows the coded ones.
 
 ## Worth knowing
 
