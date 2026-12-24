@@ -102,3 +102,8 @@
 - **Grass tones lie along the slope.** Round dabs of dark and light green looked like camouflage. They are stretched level across a hill now, closer in value, and every terrace has a lit lip with a pen line under it.
 - **Nobody in wide sleeves puts a hand behind the neck.** The sleeve hides the shoulder, so the arm grew out of the lapel.
 - **Ground colour runs twice.** `GROUND` is used per pixel by the terrain and per vertex by the grass, where `fwidth` does not exist. Brushed far grass broke that, and for a while no near blades were drawn at all. Whatever needs a derivative stands inside `#ifdef DRAWN`, and a unit test looks for it.
+- **Fire lost its border.** The orange air round a flame was drawn strong enough to have an outer edge. Without it the flame itself is drawn better: orange rim, orange brush seams, torn tongues. What is left is a faint glow.
+- **A hit of water is one wave.** Fans of spray read as feathers or ice from any distance.
+- **Cracks start where a piece broke off.** A dark bar in the middle of a rock face looked like a stick glued to it.
+- **Liang wears a chestnut bob.** Long straight black hair, a pale face and no smile pointed at somebody else.
+- **Armour plates were tried stiff, hinged on the thigh.** The coat under them is wrapped wider round the leg and swallowed them. They move with the coat instead.
