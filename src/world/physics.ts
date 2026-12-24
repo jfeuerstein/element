@@ -16,11 +16,11 @@ export class Physics {
   local(c: Col, x: number, z: number): [number, number] { const dx = x - c.x, dz = z - c.z; return [dx * c.c - dz * c.s, dx * c.s + dz * c.c]; }
   topAt(c: Col, x: number, z: number) { if (c.over) { const [lx, lz] = this.local(c, x, z); return c.y0 + c.over(lx, lz); } if (c.ramp === undefined) return c.y1; const [, lz] = this.local(c, x, z); return c.y1 + (c.ramp - c.y1) * clamp((lz + c.hd) / (2 * c.hd)); }
   private inside(c: Col, x: number, z: number, pad: number) { if (c.r !== undefined) return Math.hypot(x - c.x, z - c.z) < c.r + pad; const [lx, lz] = this.local(c, x, z); return Math.abs(lx) < c.hw + pad && Math.abs(lz) < c.hd + pad; }
-  /** Highest surface at or below `y + step`. */
-  ground(x: number, z: number, y: number, step = 0.55): { y: number; col: Col | null } {
+  /** Highest surface at or below `y + step`. Without `roofs` when something is set down from above: what belongs under a roof is not put on it. */
+  ground(x: number, z: number, y: number, step = 0.55, roofs = true): { y: number; col: Col | null } {
     let best = this.indoor ? -999 : this.t.height(x, z), col: Col | null = null;
     for (const c of this.near(x, z)) { if (c.off || !this.inside(c, x, z, 0.12)) continue; const t = this.topAt(c, x, z); if (t <= y + step && t > best) { best = t; col = c; } }
-    for (const c of this.tops.get(this.key(Math.floor(x / G), Math.floor(z / G))) ?? []) { if (c.off) continue; const [lx, lz] = this.local(c, x, z); if (Math.abs(lx) > c.hw || Math.abs(lz) > c.hd) continue; const t = c.y0 + c.over!(lx, lz); if (t <= y + step && t > best) { best = t; col = c; } }
+    if (roofs) for (const c of this.tops.get(this.key(Math.floor(x / G), Math.floor(z / G))) ?? []) { if (c.off) continue; const [lx, lz] = this.local(c, x, z); if (Math.abs(lx) > c.hw || Math.abs(lz) > c.hd) continue; const t = c.y0 + c.over!(lx, lz); if (t <= y + step && t > best) { best = t; col = c; } }
     return { y: best, col };
   }
   /** The lowest roof over a place whose eaves lie between two heights. */
