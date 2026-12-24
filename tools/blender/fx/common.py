@@ -22,7 +22,7 @@ class Field:
         return X, Y, Z
     def put(s, sl, v, k=0., cut=False):
         o = s.d[sl]
-        if cut: v = -v; o = -o
+        if cut: o = -o
         if k > 0: q = np.clip(.5 + .5 * (o - v) / k, 0, 1); r = o + (v - o) * q - k * q * (1 - q)
         else: r = np.minimum(o, v)
         s.d[sl] = -r if cut else r
@@ -54,6 +54,13 @@ def noise(F, f, seed, off=(0, 0, 0)):
     (x0, x1, tx), (y0, y1, ty), (z0, z1, tz) = ix; g = lambda a, b, c: tab[np.ix_(a, b, c)]; tx, ty, tz = tx[:, None, None], ty[None, :, None], tz[None, None, :]
     a = g(x0, y0, z0) * (1 - tx) + g(x1, y0, z0) * tx; b = g(x0, y1, z0) * (1 - tx) + g(x1, y1, z0) * tx; c = g(x0, y0, z1) * (1 - tx) + g(x1, y0, z1) * tx; d = g(x0, y1, z1) * (1 - tx) + g(x1, y1, z1) * tx
     return (a * (1 - ty) + b * ty) * (1 - tz) + (c * (1 - ty) + d * ty) * tz
+def flow(P, f, seed):
+    """The same kind of noise at the points P, 0 to 1: painted into a drawing, its middle line gives strokes that run whichever way f is small."""
+    rs = np.random.RandomState(int(seed * 977) % 100003); tab = rs.rand(32, 32, 32) * 2 - 1; q = P * np.asarray(f, float) + 40; i = np.floor(q).astype(int); t = q - i; t = t * t * (3 - 2 * t); o = 0
+    for x in (0, 1):
+        for y in (0, 1):
+            for z in (0, 1): o = o + tab[(i[:, 0] + x) % 32, (i[:, 1] + y) % 32, (i[:, 2] + z) % 32] * (t[:, 0] if x else 1 - t[:, 0]) * (t[:, 1] if y else 1 - t[:, 1]) * (t[:, 2] if z else 1 - t[:, 2])
+    return .5 + .5 * o
 def soften(a, r):
     """Blur by about r cells, three boxes in a row."""
     w = max(1, int(round(r)))
@@ -93,7 +100,7 @@ def mesh(F, count, soft=.05, thick=.16, paint=None, small=.0004):
     fn = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); M = np.zeros_like(P)
     for k in range(3): np.add.at(M, T[:, k], fn)
     M /= np.maximum(np.linalg.norm(M, axis=1, keepdims=True), 1e-12); q = (N * M).sum(1, keepdims=True); w = np.clip(.85 - q, 0, .6); N = N * (1 - w) + M * w; N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
-    ins = soften((F.d < 0).astype(F32), thick / F.vox); th = np.clip(at(F, ins, P) / .5, 0, 1); A = np.stack([th, th * 0], 1) if paint is None else np.clip(np.stack(paint(P, N, th), 1), 0, 1)
+    ins = soften((F.d < 0).astype(F32), thick / F.vox); th = np.clip(at(F, ins, P) / .38, 0, 1); A = np.stack([th, th * 0], 1) if paint is None else np.clip(np.stack(paint(P, N, th), 1), 0, 1)
     return P, N, T, A
 def order(T, n):
     """Neighbours one after the other, so that the list packs small."""

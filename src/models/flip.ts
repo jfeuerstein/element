@@ -7,7 +7,7 @@ import { U } from '../render/ink';
 /** `f` lists the points and triangles of each drawing, `lo` and `hi` the box they lie in. */
 export interface FlipPack { f: number[][]; lo: number[]; hi: number[]; z: string }
 const DONE = new Map<FlipPack, THREE.BufferGeometry[]>();
-/** The drawings of a pack, unpacked the first time they are asked for. */
+/** The drawings of a pack, unpacked once however many ask for them. */
 export function flipFrames(h: FlipPack): THREE.BufferGeometry[] {
   const had = DONE.get(h); if (had) return had;
   const b = unzlibSync(Uint8Array.from(atob(h.z), c => c.charCodeAt(0))); let N = 0, T = 0; for (const [n, t] of h.f) { N += n; T += t; }
@@ -31,32 +31,34 @@ export interface FlipLook {
   /** see-through: `look().a` is laid over what is behind, but never over its own far side */ clear?: boolean;
   /** when it is drawn: 4.7 goes over people and sea, true to its depth */ order?: number;
   /** drawn after the world but before the people: whoever it breaks on is read against it, from every side. The sea must be drawn before it (`Effects.backed`) */ behind?: boolean;
+  /** true to its depth but that many metres further off: a leg kicked into it is drawn in front, not swallowed with the boot left over */ back?: number;
   /** more code for the points: may move `p` and turn `n`, both as sculpted */ bend?: string;
 }
 export interface FlipPut { /** turned round the way it flies */ roll?: number; a?: [number, number, number, number]; b?: [number, number, number, number] }
-const VERT = (bend: string) => `attribute vec2 aT; varying vec3 vN, vE, vP; varying vec2 vT; uniform vec4 uA, uB; uniform float uWide, uPull, uTime; void main(){ vec3 p = position, n = normal; vT = aT; vP = position; ${bend} p += n*uWide; vec4 w = modelMatrix*vec4(p,1.); vN = normalize(mat3(modelMatrix)*n); vE = cameraPosition-w.xyz; vec4 e = viewMatrix*w; gl_Position = projectionMatrix*e; if(uPull != 0.){ vec4 f = projectionMatrix*vec4(e.xy, min(e.z+uPull, -.2), 1.); gl_Position.z = f.z/f.w*gl_Position.w; } }`;
+const VERT = (bend: string) => `attribute vec2 aT; varying vec3 vN, vE, vP; varying vec2 vT; uniform vec4 uA, uB; uniform float uWide, uPull, uTime; void main(){ vec3 p = position, n = normal; vT = aT; vP = position; ${bend} p += n*uWide*mix(.45, 1., aT.x); vec4 w = modelMatrix*vec4(p,1.); vN = normalize(mat3(modelMatrix)*n); vE = cameraPosition-w.xyz; vec4 e = viewMatrix*w; gl_Position = projectionMatrix*e; if(uPull != 0.){ vec4 f = projectionMatrix*vec4(e.xy, min(e.z+uPull, -.2), 1.); gl_Position.z = f.z/f.w*gl_Position.w; } }`;
 const HEAD = 'varying vec3 vN, vE, vP; varying vec2 vT; uniform vec4 uA, uB; uniform float uTime, uNight; ';
 interface Slot { m: THREE.Mesh[]; a: THREE.Vector4; b: THREE.Vector4 }
 /** One kind of effect and a few places to show it at once. Every place is a handful of meshes that share the drawing: the colour round it, the body, and the mark that tells `post.ts` this is an effect. */
 export class Flip {
-  private s: Slot[] = []; private n = 0; private g: THREE.BufferGeometry[] | null = null;
-  constructor(group: THREE.Group, private pack: FlipPack, look: FlipLook, slots = 4) {
+  private s: Slot[] = []; private n = 0; private g: THREE.BufferGeometry[];
+  constructor(group: THREE.Group, pack: FlipPack, look: FlipLook, slots = 4) {
+    this.g = flipFrames(pack); // while the game loads: unpacked at the first blow it would hold that blow up
     const od = look.order ?? (look.behind ? 0.5 : 4.7), tr = !look.behind, base = { transparent: tr, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor } as const, vertexShader = VERT(look.bend ?? '');
     for (let i = 0; i < slots; i++) {
-      const a = new THREE.Vector4(), b = new THREE.Vector4(), uni = (wide: number, pull: number) => ({ uA: { value: a }, uB: { value: b }, uWide: { value: wide }, uPull: { value: pull }, uTime: U.uTime, uNight: U.uNight }), ms: THREE.ShaderMaterial[] = [], near = look.behind ? 0.45 : 0;
+      const a = new THREE.Vector4(), b = new THREE.Vector4(), uni = (wide: number, pull: number) => ({ uA: { value: a }, uB: { value: b }, uWide: { value: wide }, uPull: { value: pull }, uTime: U.uTime, uNight: U.uNight }), ms: THREE.ShaderMaterial[] = [], near = look.behind ? 0.45 : -(look.back ?? 0);
       if (look.halo) ms.push(new THREE.ShaderMaterial({ ...base, blendDstAlpha: THREE.OneFactor, depthWrite: false, uniforms: uni(look.wide ?? 0.1, near), vertexShader, fragmentShader: HEAD + look.halo + ' void main(){ vec4 o = halo(clamp(dot(normalize(vN), normalize(vE)),0.,1.)); if(o.a < .01) discard; gl_FragColor = o; }' }));
       const cut = look.clear ? 'if(o.a < .02) discard;' : 'if(o.a < .5) discard; o.a = 1.;', body = HEAD + look.frag;
       if (look.clear) ms.push(new THREE.ShaderMaterial({ ...base, colorWrite: false, uniforms: uni(0, near), vertexShader, fragmentShader: body + ` void main(){ vec4 o = look(); ${cut} gl_FragColor = o; }` })); // its near side first, into the depth alone
       ms.push(new THREE.ShaderMaterial({ ...base, blendDstAlpha: THREE.OneMinusSrcAlphaFactor, uniforms: uni(0, near), vertexShader, fragmentShader: body + ` void main(){ vec4 o = look(); ${cut} gl_FragColor = o; }` }));
       // the mark: nothing in the colour, .018 in the alpha. Behind people it also moves the depth back, so that anyone standing inside the burst is drawn in front of it
-      ms.push(new THREE.ShaderMaterial({ ...base, blendSrc: THREE.ZeroFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.ZeroFactor, depthFunc: look.behind ? THREE.AlwaysDepth : THREE.LessEqualDepth, uniforms: uni(0, look.behind ? -2.4 : 0), vertexShader, fragmentShader: body + ` void main(){ vec4 o = look(); ${cut} gl_FragColor = vec4(0.,0.,0.,.018); }` }));
+      ms.push(new THREE.ShaderMaterial({ ...base, blendSrc: THREE.ZeroFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.ZeroFactor, depthFunc: look.behind ? THREE.AlwaysDepth : THREE.LessEqualDepth, uniforms: uni(0, look.behind ? -2.4 : near), vertexShader, fragmentShader: body + ` void main(){ vec4 o = look(); ${cut} gl_FragColor = vec4(0.,0.,0.,.018); }` }));
       const m = ms.map((k, j) => { const q = new THREE.Mesh(undefined, k); q.frustumCulled = false; q.matrixAutoUpdate = false; q.visible = false; q.renderOrder = od + (j - (look.halo ? 1 : 0)) * 0.01; group.add(q); return q; }); this.s.push({ m, a, b });
     }
   }
   begin() { this.n = 0; }
   /** Shows drawing `f` with its origin at x, y, z, flying along dx, dy, dz. False if every place is taken. */
   put(f: number, x: number, y: number, z: number, dx: number, dy: number, dz: number, size: number, o: FlipPut = {}) {
-    const s = this.s[this.n]; if (!s) return false; this.n++; const g = (this.g ??= flipFrames(this.pack)), k = ((Math.floor(f) % g.length) + g.length) % g.length;
+    const s = this.s[this.n]; if (!s) return false; this.n++; const g = this.g, k = ((Math.floor(f) % g.length) + g.length) % g.length;
     Z.set(dx, dy, dz).normalize(); X.set(Z.z, 0, -Z.x); if (X.lengthSq() < 1e-6) X.set(1, 0, 0); X.normalize(); Y.crossVectors(Z, X); if (o.roll) { const c = Math.cos(o.roll), w = Math.sin(o.roll); V.copy(X); X.multiplyScalar(c).addScaledVector(Y, w); Y.multiplyScalar(c).addScaledVector(V, -w); } M.makeBasis(X, Y, Z).scale(V.set(size, size, size)).setPosition(x, y, z);
     s.a.set(...(o.a ?? NIL)); s.b.set(...(o.b ?? NIL)); for (const m of s.m) { m.geometry = g[k]; m.matrix.copy(M); m.matrixWorldNeedsUpdate = true; m.visible = true; } return true;
   }

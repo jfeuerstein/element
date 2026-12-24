@@ -5,7 +5,7 @@ def unit(v): return v / max(np.linalg.norm(v), 1e-9)
 def spike(o, a, b, w, m, tw=0., k=4):
     """A splinter from a to b, widest (w) at a share m of the way, pointed at both ends, k flat sides."""
     a, b = np.array(a, float), np.array(b, float); d = unit(b - a); s = unit(np.cross(d, (0, 1, 0) if abs(d[1]) < .9 else (1, 0, 0))); t = np.cross(d, s); c = a + (b - a) * m; R = [c + (s * math.cos(q) + t * math.sin(q) * .72) * w for q in (np.arange(k) / k * 6.2832 + tw)]
-    j = len(o[0]); o[0].extend(R + [b, a]); o[1].extend([unit(p - c) for p in R] + [d, -d]); o[3].extend([(0., 0.)] * k + [(1., 0.)] * 2)
+    j = len(o[0]); o[0].extend(R + [b, a]); o[1].extend([unit(p - c) for p in R] + [d, -d]); o[3].extend([(1., 0.)] * k + [(.35, 0.)] * 2)
     for i in range(k): q = (i + 1) % k; o[2].extend([(j + i, j + q, j + k), (j + q, j + i, j + k + 1)])
 def ways(n, seed):
     """Directions spread over the ball, none level with another."""
