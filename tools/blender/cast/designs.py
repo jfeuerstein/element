@@ -149,6 +149,7 @@ def ruyen(h):
     for sg, L in ((1, .128), (-1, .118)):
         for a, e, w in ((21, L, .0125), (34, L * .72, .0105), (9, L * .84, .0095)):
             low = h.at(a * sg, h.p.cy + .004, .010); c = h.p.cy; h.lock([(a * sg, m - .014, .006), X(*low), X((.013 + .0004 * a) * sg, c - e * .5, .074), X((.0225 + .0002 * a) * sg, c - e * .86, .070), X((.030 + .0001 * a) * sg, c - e, .078)], w, base=.25, belly=.4, th=.009, tp=1.3, seat=.15, to='beard', free=True, n=13)
+        low = h.at(5 * sg, h.p.cy + .004, .010); h.lock([(5 * sg, m - .014, .006), X(*low), X(.0085 * sg, h.p.cy - .034, .075), X(.0140 * sg, h.p.cy - .062, .076)], .0088, base=.4, belly=.35, th=.009, tp=1.2, seat=.15, to='beard', free=True, n=11)     # the parting of the two points runs up to a sharp notch under the chin
     h.stache([(.0008, .0092, .003), (.012, .0094, .005), (.0235, .0005, .006), (.0300, -.016, .008), (.0315, -.034, .010)], [.0040, .0068, .0060, .0042, .0005], flat=.7)
 
 @who('liang')
