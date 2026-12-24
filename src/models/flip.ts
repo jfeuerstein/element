@@ -7,7 +7,7 @@ import { U } from '../render/ink';
 /** `f` lists the points and triangles of each drawing, `lo` and `hi` the box they lie in. */
 export interface FlipPack { f: number[][]; lo: number[]; hi: number[]; z: string }
 const DONE = new Map<FlipPack, THREE.BufferGeometry[]>();
-/** The drawings of a pack, unpacked the first time they are asked for. */
+/** The drawings of a pack, unpacked once however many ask for them. */
 export function flipFrames(h: FlipPack): THREE.BufferGeometry[] {
   const had = DONE.get(h); if (had) return had;
   const b = unzlibSync(Uint8Array.from(atob(h.z), c => c.charCodeAt(0))); let N = 0, T = 0; for (const [n, t] of h.f) { N += n; T += t; }
@@ -40,8 +40,9 @@ const HEAD = 'varying vec3 vN, vE, vP; varying vec2 vT; uniform vec4 uA, uB; uni
 interface Slot { m: THREE.Mesh[]; a: THREE.Vector4; b: THREE.Vector4 }
 /** One kind of effect and a few places to show it at once. Every place is a handful of meshes that share the drawing: the colour round it, the body, and the mark that tells `post.ts` this is an effect. */
 export class Flip {
-  private s: Slot[] = []; private n = 0; private g: THREE.BufferGeometry[] | null = null;
-  constructor(group: THREE.Group, private pack: FlipPack, look: FlipLook, slots = 4) {
+  private s: Slot[] = []; private n = 0; private g: THREE.BufferGeometry[];
+  constructor(group: THREE.Group, pack: FlipPack, look: FlipLook, slots = 4) {
+    this.g = flipFrames(pack); // while the game loads: unpacked at the first blow it would hold that blow up
     const od = look.order ?? (look.behind ? 0.5 : 4.7), tr = !look.behind, base = { transparent: tr, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor } as const, vertexShader = VERT(look.bend ?? '');
     for (let i = 0; i < slots; i++) {
       const a = new THREE.Vector4(), b = new THREE.Vector4(), uni = (wide: number, pull: number) => ({ uA: { value: a }, uB: { value: b }, uWide: { value: wide }, uPull: { value: pull }, uTime: U.uTime, uNight: U.uNight }), ms: THREE.ShaderMaterial[] = [], near = look.behind ? 0.45 : -(look.back ?? 0);
@@ -57,7 +58,7 @@ export class Flip {
   begin() { this.n = 0; }
   /** Shows drawing `f` with its origin at x, y, z, flying along dx, dy, dz. False if every place is taken. */
   put(f: number, x: number, y: number, z: number, dx: number, dy: number, dz: number, size: number, o: FlipPut = {}) {
-    const s = this.s[this.n]; if (!s) return false; this.n++; const g = (this.g ??= flipFrames(this.pack)), k = ((Math.floor(f) % g.length) + g.length) % g.length;
+    const s = this.s[this.n]; if (!s) return false; this.n++; const g = this.g, k = ((Math.floor(f) % g.length) + g.length) % g.length;
     Z.set(dx, dy, dz).normalize(); X.set(Z.z, 0, -Z.x); if (X.lengthSq() < 1e-6) X.set(1, 0, 0); X.normalize(); Y.crossVectors(Z, X); if (o.roll) { const c = Math.cos(o.roll), w = Math.sin(o.roll); V.copy(X); X.multiplyScalar(c).addScaledVector(Y, w); Y.multiplyScalar(c).addScaledVector(V, -w); } M.makeBasis(X, Y, Z).scale(V.set(size, size, size)).setPosition(x, y, z);
     s.a.set(...(o.a ?? NIL)); s.b.set(...(o.b ?? NIL)); for (const m of s.m) { m.geometry = g[k]; m.matrix.copy(M); m.matrixWorldNeedsUpdate = true; m.visible = true; } return true;
   }
