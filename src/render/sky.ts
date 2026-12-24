@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { colourKeys } from './keys';
-import { lerp } from '../core/math';
+import { lerp, smooth } from '../core/math';
+import { RING } from '../world/layout';
 import { INK_PARS, U } from './ink';
 
 interface Key { h: number; sun: number; si: number; hs: number; hg: number; hi: number; top: number; mid: number; low: number; fog: number; night: number }
@@ -77,7 +78,10 @@ export class Sky {
     mixHex(this.sun.color, a.sun, b.sun, t); this.sun.intensity = lerp(a.si, b.si, t); mixHex(this.hemi.color, a.hs, b.hs, t); mixHex(this.hemi.groundColor, a.hg, b.hg, t); this.hemi.intensity = lerp(a.hi, b.hi, t);
     mixHex(U.uSkyTop.value, a.top, b.top, t); mixHex(U.uSkyMid.value, a.mid, b.mid, t); mixHex(U.uSkyLow.value, a.low, b.low, t); mixHex(U.uFogCol.value, a.fog, b.fog, t); U.uNight.value = lerp(a.night, b.night, t); U.uSunCol.value.copy(this.sun.color); U.uSunK.value = this.sun.intensity; colourKeys();
     const day = ((hour - 5.6) / 13.6) * Math.PI, isDay = hour > 5.4 && hour < 19.5, na = (((hour + 24 - 19.4) % 24) / 10.2) * Math.PI;
-    const dir = isDay ? new THREE.Vector3(Math.cos(day) * 0.86, Math.max(0.1, Math.sin(day)) * 0.9 + 0.06, 0.5) : new THREE.Vector3(Math.cos(na) * 0.8, Math.max(0.16, Math.sin(na)) * 0.8 + 0.1, 0.45);
+    // the sun of a painter: it never climbs higher than 45 degrees, so walls are lit below their eaves and slopes fall into planes. Only round the bout ring, whose stage is painted for a high one, it stands where it used to
+    const up = Math.max(0.1, Math.sin(day)), hi = 1 - smooth(45, 110, Math.hypot(focus.x - RING.x, focus.z - RING.z));
+    U.uEave.value = 0.55 * (1 - hi);
+    const dir = isDay ? new THREE.Vector3(Math.cos(day) * 0.86, (up * 0.9) / (1 + 0.62 * up * (1 - hi)) + 0.06, 0.62 - 0.12 * hi) : new THREE.Vector3(Math.cos(na) * 0.8, Math.max(0.16, Math.sin(na)) * 0.8 + 0.1, 0.45);
     dir.normalize(); U.uSunDir.value.copy(dir); (this.mat.uniforms.uMoon.value as THREE.Vector3).copy(isDay ? dir.clone().negate() : dir); this.mat.uniforms.uSkyInk.value = skyInk;
     // snap shadow to texels
     const tx = 190 / 4096, f = focus, L = new THREE.Matrix4().lookAt(dir, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)), inv = L.clone().transpose(), q = f.clone().applyMatrix4(inv); q.x = Math.round(q.x / tx) * tx; q.y = Math.round(q.y / tx) * tx; q.applyMatrix4(L);
