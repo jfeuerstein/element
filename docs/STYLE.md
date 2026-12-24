@@ -113,6 +113,8 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - Unmapped land is paper: near-white, one thin line to an edge, hatching only in deep shade and only close by (`ink.ts`, `post.ts`). Grey washes under many lines made the people hard to find. Lines on both sides of a thin post make a black bar of it.
 - However hard a brow comes down, a sliver of skin stays between it and the lid.
 - The garrison wears a padded coat with upright channels, one steel plate on the left shoulder and a padded roll on the right.
+- People differ first in build: shoulder width, depth of chest, thickness of forearm and calf. Clothes follow the build and have few folds, each where cloth is pulled: armpit, inside of the elbow, above the belt, back of the knee.
+- A belt stands out over the skirt below it.
 
 ## How to judge a change
 - Put four people in the square at eye height and compare with the goal at the same scale, side by side. Then look at real play, night, indoors and a conversation.

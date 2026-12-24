@@ -111,3 +111,8 @@
 - **The hero keeps the old joints, face and outline.** Only the surface changed. The two versions can be compared by adding `?hero=old`, and every pose made before still fits.
 - **Fold shadows are shapes.** Painted shade on a coarse mesh had ragged edges. A thin leaf of dark cloth laid beside each big fold is as clean as a pen line.
 - **The side slits of the coat have no trim.** Two pieces of cloth slide through each other there in a run, and a yellow edge flickered.
+- **The main cast has modelled bodies as well**, each from one body, one box of garments and a few lines (`tools/blender/cast/body`). Their designs, joints and poses are the old ones. Scarves, rope, hats and gear on the back stay coded, because they already worked.
+- **A cape is pushed by the legs only below the hips.** The push used to reach the shoulders, and every cape slid off them at each stride (`DRAPE`).
+- **The outer side of a cape is weighed a little nearer to the eye.** Two cloths that hang on different joints cannot be kept apart everywhere, and the coat bit holes into the cape.
+- **What lies under a stiff garment moves with that garment.** A coat that kept its own share of the arm came through the padded jack at the shoulder blades.
+- **Shoulders are bridged before they are dressed.** Cloth laid on the body showed a hollow between neck and shoulder that no coat has.

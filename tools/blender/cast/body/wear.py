@@ -1,0 +1,132 @@
+"""Garments, cut to whatever body is under them. Angles round the trunk: 0 the left side, pi/2 the front, 3pi/2 the back; round a limb: 0 its outer side, pi/2 the front, pi the inner side."""
+from kit import *
+PI = np.pi; D_ = {}; SHELL = {}; ENV = {}; MARK = []
+def start(fig):
+    D_.update(fig); D_['body'] = Surf(D_['P'], D_['F'], D_['W']); f = D_['F'][np.isin(D_['tag'], [258, 259, 260, 256])]; D_['trunk'] = Surf(D_['P'], f, D_['W'])
+def patch(tags): f = D_['F'][np.isin(D_['tag'], tags)]; u = np.unique(f); r = np.full(len(D_['P']), -1); r[u] = np.arange(len(u)); return D_['P'][u], r[f], D_['W'][u]
+armw = lambda W: W[:, [J[x + s] for x in 'afhgku' for s in 'LR']].sum(1)
+def along(P): return np.where(P[:, 0] > 0, (P - JP['aL']) @ AX['L'], (P - JP['aR']) @ AX['R'])
+def shell(name, gap, it=60, hold=.72, tags=(6, 258, 259, 260, 263, 262, 256), fill=60, slope=True):
+    """The trunk and arms in cloth: a calmed copy of the body's own surface. Hollows are bridged, and it stands gap(points, metres along the arm, share of arm) off the skin everywhere."""
+    P0, F0, W0_ = patch(tags); P, F, W = subdivided(P0, F0, W0_); E = edges(F); aw = np.clip(armw(W), 0, 1); hh = P[:, 2] - HY; keep = np.maximum(aw * hold, 1 - np.clip((.545 - hh) / .05, 0, 1)); q = smooth_field(P, E, len(P), it, .5, keep); g = np.broadcast_to(gap(P, along(P), aw), (len(P),)); q = q + normals(q, F) * g[:, None]; q = D_['body'].clear(q, 0) ; bd = D_['body']
+    for k, p in enumerate(q):
+        c, n, _, _ = bd.near(p); e = (p - c) @ n
+        if e < g[k] * .8: q[k] = p + n * (g[k] * .8 - e)
+    up = sstep(.36, .43, hh) * sstep(.515, .49, hh) * (1 - .75 * aw) * sstep(.070, .095, np.abs(P[:, 0]))      # cloth spans the dip between neck and shoulder
+    for _ in range(fill): N = normals(q, F); d = ((smooth_field(q, E, len(q), 2, .5) - q) * N).sum(1); q = q + N * (np.maximum(d, 0) * up)[:, None]
+    rad = lambda p: np.hypot(p[:, 0], p[:, 1] - .012); n = {}
+    for f in tris4(F):
+        for i in range(len(f)): a, b = f[i], f[(i + 1) % len(f)]; n[(min(a, b), max(a, b))] = n.get((min(a, b), max(a, b)), 0) + 1
+    ring = np.zeros(len(q), bool); ring[[i for e, c in n.items() if c == 1 for i in e]] = True; ring &= (hh > .48) & (rad(P) < .10); r = rad(q); q[:, 2] -= np.maximum(q[:, 2] - HY - np.interp(r, [.058, .10, SH * .95, SH + .02, SH + .05], [.530, .519, .504, .494, .476]), 0) * (sstep(SH + .09, SH + .05, r) if slope else sstep(SH * 1.12, SH * .92, r))      # shoulders slope down from the neck
+    a = np.arctan2(q[ring, 1] - .012, q[ring, 0]); q[ring] = np.stack([np.cos(a) * .056, np.sin(a) * .056 + .012, HY + .524 + .016 * np.sin(a)], 1); zone = ((hh > .497) & (rad(P) < .125) & ~ring).astype(float); q = smooth_field(q, E, len(q), 300, .9, 1 - zone)      # and the cloth lies flat round it instead of climbing up
+    q = smooth_field(q, E, len(q), 5, .4); s = Surf(q, F, W); s.along = along(P); s.aw = aw; SHELL[name] = s; return s
+def reach(surf, a, h, lim=True, z0=0.):
+    """How far the cloth stands from the middle of the trunk at an angle and a height."""
+    d = B2(np.cos(a), 0, np.sin(a)); r = surf.ray(B(0, h, z0), d, .5); m = SH + .05 if lim and h > .30 else .5; return min(r if r is not None else m, m)
+def girth(surf, a, h, z0=0.):
+    """The same for hanging cloth: it lies on the widest of what is under it, and an arm that hangs beside the hip does not count."""
+    d = B2(np.cos(a), 0, np.sin(a)); return max([q for q in (s.ray(B(0, h, z0), d, .5) for s in (surf, SHELL.get('legs'), D_['trunk']) if s) if q is not None and q < SH + .10] or [.12])
+def env(surf, key, z0=0.):
+    """The widest the figure is at or above each height below the ribs: hanging cloth falls straight down from there."""
+    if key not in ENV: hs = np.linspace(.16, -.04, 21); an = np.arange(96) / 96 * 2 * PI; R = np.array([cyc(np.array([girth(surf, a, h, z0) for a in an]), 3, 2) for h in hs]); ENV[key] = (hs, np.maximum.accumulate(R, 0), an)
+    hs, R, an = ENV[key]
+    def f(a, h): j = (a % (2 * PI)) / (2 * PI) * 96; j0 = int(j) % 96; u = j - int(j); i = np.clip((.16 - h) / .01, 0, 20); i0 = min(int(i), 19); v = i - i0; g = lambda q: R[q, j0] * (1 - u) + R[q, (j0 + 1) % 96] * u; return g(i0) * (1 - v) + g(i0 + 1) * v
+    return f
+def settle(name, over, deep=.005):
+    """What lies under another garment stays under it, and moves with it."""
+    q = PARTS[name]; o = Surf(PARTS[over]['P'], PARTS[over]['F'], PARTS[over]['W']); N = normals(q['P'], q['F']); m = np.zeros(len(N))
+    for i, (p, n) in enumerate(zip(q['P'].copy(), N)):
+        h = o.t.ray_cast(Vector(p - n * .014), Vector(n), .044)
+        if h[0] is not None and np.array(h[1]) @ n > .3: m[i] = 1; q['P'][i] = p - n * max(0, deep - (h[3] - .014))
+    m = smooth_field(m, edges(q['F']), len(m), 5, .6)[:, None]; q['W'] = q['W'] * (1 - m) + o.weights(q['P']) * m
+# ---- places on cloth, so that a fold is drawn where it lies on every body: T round the trunk, U on an arm, V on a leg
+def T(surf, *q): return [B2(np.cos(a) * r, HY + h, np.sin(a) * r) for a, h in q for r in [reach(surf, a, h)]]
+def U(surf, k, *q):
+    ax, o, f = armf(k); r = []
+    for s, a in q: c = JP['a' + k] + ax * s; d = o * np.cos(a) + f * np.sin(a); h = surf.ray(c, d, .14); r.append(c + d * (h or .05))
+    return r
+def V(surf, s, *q):
+    r = []
+    for t, a in q: c = Lg(s, t, 0, 0); d = B2(s * np.cos(a), 0, np.sin(a)); h = surf.ray(c, d, .2); r.append(c + d * (h or .08))
+    return r
+def folded(P, F, S, soft=None, depth=1.0, col=None, W=None, dark=.62, it=2):
+    """Presses the strokes S into a cloth; the big ones (marked by a col) also get their shadow, cut as a shape. Returns points and the depth of the hollows."""
+    N = normals(P, F); h, v = strokes(P, N, S, depth); k = 1 if soft is None else soft; Q = P + N * (h * k)[:, None]
+    if it: Q = smooth_field(Q, edges(F), len(Q), it, .4, None if soft is None else 1 - soft)
+    if col:
+        sf = Surf(Q, F, W)
+        for s in S:
+            if s[2] >= .0062: MARK.append((sf, col, s[0], s[1], dark))
+    return Q, v * k
+def leaf(sf, col, pts, w, k, lift=.0016, n=13):
+    c0 = curve(pts, n); c = c0[1:-1] if n < 9 else c0; q = []; nn = []; n = len(c)
+    for p in c: a, m, _, _ = sf.near(p); q.append(a); nn.append(m)
+    q, nn = np.array(q), np.array(nn); T_ = np.gradient(q, axis=0); T_ /= np.maximum(np.linalg.norm(T_, axis=1, keepdims=True), 1e-9); X = np.cross(nn, T_); q2 = q + X * w * .55; r = []; nn = []
+    for p in q2: a, m, _, _ = sf.near(p); r.append(a); nn.append(m)
+    q, nn = np.array(r), np.array(nn)
+    for _ in range(3): q[1:-1] = (q[:-2] + q[1:-1] * 2 + q[2:]) / 4; nn[1:-1] = (nn[:-2] + nn[1:-1] * 2 + nn[2:]) / 4
+    nn /= np.linalg.norm(nn, axis=1, keepdims=True); T_ = np.gradient(q, axis=0); T_ /= np.maximum(np.linalg.norm(T_, axis=1, keepdims=True), 1e-9); X = np.cross(nn, T_); t = np.linspace(0, 1, n); wd = w * k * np.sin(PI * t ** .62) ** 1.15; G = np.zeros((n, 3, 3))
+    for j, (u, z) in enumerate(((-.18, 0), (.42, 1), (1., 0))):
+        for i in range(n): p = q[i] + X[i] * u * wd[i]; a, m, _, _ = sf.near(p); m = m if m @ nn[i] > 0 else -m; G[i, j] = a + m * lift
+    P, F = grid(G, False); F = F if (normals(P, F) * np.repeat(nn, 3, 0)).sum() > 0 else F[:, ::-1]; return P, F, PAL[col], sf.weights(P), np.repeat(nn, 3, 0)
+def marks():
+    if not MARK: return
+    out = [leaf(*m) for m in MARK]; P, F, C = join(*[o[:3] for o in out]); N = np.concatenate([o[4] for o in out]); add('marks', P, F, C, np.concatenate([o[3] for o in out]), N=N, U=N, L=np.zeros(len(P)), S=np.ones(len(P)))
+def under(name, over, deep=.006, far=.055, only=lambda p: True):
+    """Leaves out the cloth that is always covered by another garment moving with it: every way one could look at it is closed."""
+    q = PARTS[name]; o = Surf(PARTS[over]['P'], PARTS[over]['F']); N = normals(q['P'], q['F']); keep = np.ones(len(q['P']), bool)
+    for i, (p, n) in enumerate(zip(q['P'], N)):
+        if not only(p): continue
+        a = np.cross(n, [0, 0, 1.]); a /= max(np.linalg.norm(a), 1e-6); b = np.cross(n, a); keep[i] = not all((h := o.ray(p, d / np.linalg.norm(d), far)) is not None and h > deep * .3 for d in [n] + [n + .9 * (a * np.cos(t) + b * np.sin(t)) for t in np.arange(8) / 8 * 2 * PI])
+    f = q['F']; keep = smooth_field(keep.astype(float), edges(f), len(keep), 3, .9) > .02                                              # and a margin round it
+    ok = np.array([any(keep[i] for i in x if i >= 0) for x in f]); u = np.unique(f[ok][f[ok] >= 0]); r = np.full(len(q['P']), -1); r[u] = np.arange(len(u)); q['C'] = q['C'][ok]; q['F'] = np.where(f[ok] >= 0, r[f[ok]], -1)
+    n = len(q['P'])
+    for k in list(q):
+        if k not in ('F', 'C') and q[k] is not None and len(q[k]) == n: q[k] = np.asarray(q[k])[u]
+    print(f'{name} under {over}: {int((~ok).sum())} faces left out')
+# ---- coats, shirts, jackets
+def rimmed(P, F, C, W, N, v, depth, name, soft=(5, .6), fold=1):
+    Pr, Fr, Cr, b = rim(P, F, C, depth, lambda i: -N[i]); return add(name, Pr, Fr, Cr, np.concatenate([W, W[b]]), N=calm_normals(Pr, Fr, *soft), L=np.concatenate([np.clip(1 - .8 * v, .2, 1), np.ones(len(b))]))
+def pulls(surf, sleeve=.5, waist=1, chest=1, n=1.):
+    """The folds every fitted coat has: from the armpit towards the breastbone, up out of the belt, round the inside of the elbow, and where the sleeve is caught at the armpit."""
+    S = []; w = 1.0 + .25 * (SH / .1295 - 1)
+    for s in (1, -1):
+        m = lambda a: a if s > 0 else PI - a
+        if chest: S += [(T(surf, (m(.42), .372), (m(.78), .325), (m(1.10), .285)), .017 * w, .0100 * n), (T(surf, (m(.30), .335), (m(.62), .265), (m(.92), .205)), .015 * w, .0085 * n), (T(surf, (m(-.45), .375), (m(-.82), .315), (m(-1.20), .275)), .017 * w, .0100 * n), (T(surf, (m(-.38), .30), (m(-.75), .235), (m(-1.05), .190)), .015 * w, .0080 * n)]
+        if waist: S += [(T(surf, (m(1.12), .125), (m(1.02), .175), (m(.80), .235)), .012 * w, .0080 * n, -.2), (T(surf, (m(.62), .125), (m(.52), .175), (m(.34), .225)), .011 * w, .0068 * n), (T(surf, (m(-1.15), .125), (m(-1.05), .175), (m(-.9), .235)), .012 * w, .0076 * n), (T(surf, (m(-.55), .125), (m(-.50), .17), (m(-.42), .215)), .010 * w, .0065 * n)]
+        k = 'L' if s > 0 else 'R'
+        if sleeve > .24: S += [(U(surf, k, (.236, 2.7), (.252, 1.7), (.232, .7)), .0115 * w, .0075 * n), (U(surf, k, (.288, 2.6), (.272, 1.75), (.292, .8)), .0105 * w, .0068 * n), (U(surf, k, (.262, -.2), (.226, -.9), (.178, -1.5)), .0115 * w, .0066 * n), (U(surf, k, (.275, .1), (.322, .6), (.358, 1.4)), .0110 * w, .0062 * n)]
+        if sleeve > .1: S += [(U(surf, k, (.062, 2.5), (.095, 1.75), (.125, .9)), .0125 * w, .0070 * n), (U(surf, k, (.070, -2.5), (.105, -1.8), (.138, -1.0)), .0125 * w, .0068 * n)]
+    return S
+def hole_dir(k): n = AX[k] * .35 + np.array([1. if k == 'L' else -1., 0, 0]); return n / np.linalg.norm(n)      # an armhole stands nearly upright, or it cuts into the side of the chest
+def coat(name, surf, col, end=.36, hem=.06, neck=.497, tilt=-.16, S=None, bare=None, colour=None, depth=.007, cuts=(), marks_=True, soft=(9, .82), zneck=-.02, hole=.058, over=None):
+    """The body of a coat with its sleeves, in one piece of cloth: neck the height it is cut at the throat, end how far the sleeves come (bare: an armhole at this distance instead)."""
+    pl = [(B(0, hem, 0), B2(0, -1, 0), lambda c: abs(c[0]) < SH + .02 and c[2] < HY + .2)]
+    for k, s in (('L', 1), ('R', -1)):
+        ax = AX[k]; o = JP['a' + k]
+        if bare is not None: n = hole_dir(k); pl.append((o + ax * bare, n, (lambda s, o, ax: lambda c: c[0] * s > SH * .55 and (c[2] > HY + .30 or np.linalg.norm(np.cross(c - o, ax)) < .10))(s, o, ax)))
+        else: pl.append((o + ax * end, ax, (lambda s: lambda c: c[0] * s > SH + .05)(s)))
+    P, F, W = cut(surf.P, surf.F, surf.W, pl + list(cuts)); Eb = {}; nr = lambda p: np.where(p[:, 2] > HY + .468 + .026 * np.clip((p[:, 1] - .012) / .07, -1, 1), np.hypot(p[:, 0], p[:, 1] - .012), 9); F = F[nr(P[np.maximum(F, 0)].mean(1)) > hole]
+    for f in tris4(F):
+        for i in range(len(f)): a, b = f[i], f[(i + 1) % len(f)]; Eb[(min(a, b), max(a, b))] = Eb.get((min(a, b), max(a, b)), 0) + 1
+    bv = np.zeros(len(P)); bv[[i for e, c in Eb.items() if c == 1 for i in e]] = 1; ring = (bv > 0) & (nr(P) < hole + .016); k = hole / np.maximum(nr(P), 1e-6); P[ring, :2] = (P[ring, :2] - [0, .012]) * k[ring, None] + [0, .012]; soft_ = np.clip(1 - smooth_field(bv, edges(F), len(P), 3, .7) * 2.0, 0, 1); S = pulls(surf, end if bare is None else 0) if S is None else S; P, v = folded(P, F, S, soft_, col=col if marks_ else None, W=W); P = over.clear(P, .0025) if over else P; c = P[np.maximum(F, 0)].mean(1); C = np.array([PAL[colour(q)] for q in c]) if colour else np.full(len(F), PAL[col]); return rimmed(P, F, C, W, normals(P, F), v, depth, name, soft)
+def stand(name, col, trim, h0=.462, h1=.545, foot=.030, r=(.062, .058), z=-.016, lean=.012, band=.013, thick=.0055, back=.010, open_=None, n=44):
+    """A standing collar. It grows out of the shoulders, leans in to the neck and is lower in front; its upper edge is bound."""
+    A_ = np.arange(n) / n * 2 * PI; hs = np.concatenate([np.linspace(h0, h1 - band - .002, 9), [h1 - band - .0008, h1 - band, h1 - band * .5, h1 - .001, h1]]); prof = lambda h: foot * (1 - sstep(h0, h0 + .042, h)); W = []; col_ = lambda i: trim if hs[i] >= h1 - band - .0001 and hs[i + 1] > h1 - band else 'line' if i == 8 else col
+    def at(i, a, d=0.): h = hs[i]; q = (h - h0) / (h1 - h0); e = (.0022 if h > h1 - band - .0005 else 0) - (.0016 if i == len(hs) - 1 else 0) - d; return B(np.cos(a) * (r[0] + prof(h) + e), h - lean * np.sin(a) * q + back * max(0, -np.sin(a)) * q, z + lean * .55 * q + np.sin(a) * (r[1] + prof(h) * .8 + e))
+    G, P, F = lathe(at, range(len(hs)), A_); F = outward(P, F); C = np.array([PAL[col_(i)] for i in range(len(hs) - 1) for _ in A_]); Gi, Pi, Fi = lathe(lambda i, a: at(i, a, thick), range(len(hs) - 1, 5, -1), A_); Fi = Fi if (normals(Pi, Fi) * (Pi - Pi.mean(0))).sum() < 0 else Fi[:, ::-1]; k = len(P); top = [(len(hs) - 1) * n + j for j in range(n)]; lip = [(top[j], top[(j + 1) % n], k + (j + 1) % n, k + j) for j in range(n)]; P2, F2, C2 = join((P, F, C), (Pi, Fi, PAL[col + ':50'])); L2 = np.array(lip); m = (np.cross(P2[L2[:, 1]] - P2[L2[:, 0]], P2[L2[:, 2]] - P2[L2[:, 0]])[:, 2]).mean(); L2 = L2 if m > 0 else L2[:, ::-1]; F2 = np.concatenate([F2, L2]); C2 = np.concatenate([C2, np.full(n, PAL[trim])]); h = P2[:, 2] - HY; W = W0(len(P2)); hd = .20 * np.clip((h - .49) / .04, 0, 1); W[:, J['head']] = hd; W[:, 1] = 1 - hd; L = np.where(np.arange(len(P2)) < k, sstep(h0 + .010, h0 + .035, h), 0); return add(name, P2, F2, C2, W, N=calm_normals(P2, F2, 2, .4), L=L, S=(np.arange(len(P2)) >= k).astype(float))
+def band(name, path, surf, w, th, col, lift=0., n=60, L=.8, smooth=3): P, F, C = ribbon(path, surf, w, th, col, n, lift=lift, smooth=smooth); return add(name, P, F, C, surf.weights(P), N=calm_normals(P, F, 2, .5), L=np.full(len(P), L))
+def cuff(name, surf, k, s0, s1, col, gap=.004, flare=.004, fold=.0035, lining=None, line=True):
+    """A turned-back end of a sleeve, or any short tube round an arm: fold is how thick its edges are."""
+    ax, o, f = armf(k); n = 32; An = np.arange(n) / n * 2 * PI; R = np.array([cyc(np.array([surf.ray(JP['a' + k] + ax * s, o * np.cos(a) + f * np.sin(a), .12) or .04 for a in An]), 2, 2) for s in (s0, (s0 + s1) / 2, s1)]); rows = [(s0 + .0015, -fold), (s0, 0), (s0 + .003, fold), ((s0 + s1) / 2, fold), (s1 - .003, fold), (s1, fold * .3), (s1 - .001, -fold * .7), (s1 - .012, -fold * 1.4 - .004)]
+    def at(i, j): s, e = rows[i]; u = (s - s0) / (s1 - s0); r = np.interp(u, [0, .5, 1], R[:, j]) * .5 + R.mean(0)[j] * .5 + gap + flare * u + e; return JP['a' + k] + ax * s + (o * np.cos(An[j]) + f * np.sin(An[j])) * r
+    G, P, F = lathe(at, range(len(rows)), range(n)); c = JP['a' + k] + np.outer((P - JP['a' + k]) @ ax, ax); m = slice(n * 2, n * 4); F = F if (normals(P, F)[m] * (P - c)[m]).sum() > 0 else F[:, ::-1]; ri = np.repeat(np.arange(len(rows) - 1), n); C = np.where(ri < 1, PAL['line'], np.where(ri < 5, PAL[col], PAL[lining or col + ':50'])); return add(name + k, P, F, C, surf.weights(P) if s1 < .43 else fore_w(P, k), N=calm_normals(P, F, 1, .4), S=np.repeat([0, 0, 0, 0, 0, 0, 1, 1], n).astype(float))
+def fore_w(P, k): W = W0(len(P)); s = (P - JP['a' + k]) @ AX[k]; hh = np.interp(s - .5, [-.05, -.022, 0, .013], [0, .12, .5, .8]) * .6; W[:, J['f' + k]] = 1 - hh; W[:, J['h' + k]] = hh; return W
+def hands(col='skin', s0=.44, fat=0., name='hand', kind=1, arm=None):
+    """The hands (and as much arm as shows, from s0 on). In gloves they are the same hands a little thicker."""
+    P, F, W = D_['P'], D_['F'], D_['W']; c = P[F].mean(1); s = np.where(c[:, 0] > 0, (c - JP['aL']) @ AX['L'], (c - JP['aR']) @ AX['R']); lim = s0 if np.isscalar(s0) else np.where(c[:, 0] > 0, s0[0], s0[1]); t = D_['tag']; ok = (s > lim) & (np.isin(t, [260, 262, 263, 273, 359]) | (t >= 272) & (t <= 286)) & (np.abs(c[:, 0]) > SH * .8); F = F[ok]; u = np.unique(F); r = np.full(len(P), -1); r[u] = np.arange(len(u)); q = P + normals(P, D_['F']) * fat; return add(name, q[u], r[F], col, W[u], K=np.full(len(u), kind))
+def gauntlet(name, k, s0, s1, col, flare=.012, gap=.0035, edge=None, n=36):
+    """A long glove's shaft: close at the wrist, wide at the open end, with a turned edge and two creases above the wrist."""
+    ax, o, f = armf(k); bd = D_['body']; An = np.arange(n) / n * 2 * PI; ss = np.concatenate([[s0 + .010, s0 + .001, s0, s0 + .004, s0 + .0165, s0 + .0175, s0 + .0190], np.linspace(s0 + .026, s1, 16)]); e = [-.006, -.0015, .0018, .0040, .0040, .0010, 0] + [0] * 16; R = np.array([cyc(np.array([bd.ray(JP['a' + k] + ax * s, o * np.cos(a) + f * np.sin(a), .12) or .03 for a in An]), 2, 2) for s in ss]); R = R * .6 + R.mean(1, keepdims=True) * .4
+    G, P, F = lathe(lambda i, j: JP['a' + k] + ax * ss[i] + (o * np.cos(An[j]) + f * np.sin(An[j])) * (R[i, j] + gap + e[i] + flare * (1 - (ss[i] - s0) / (s1 - s0)) ** 1.6), range(len(ss)), range(n)); c = JP['a' + k] + np.outer((P - JP['a' + k]) @ ax, ax); m = slice(n * 8, n * 14); F = F if (normals(P, F)[m] * (P - c)[m]).sum() > 0 else F[:, ::-1]; sf = Surf(P, F); S = [(U(sf, k, (s1 - .060, 2.5), (s1 - .045, 1.6), (s1 - .062, .6)), .0085, .0040), (U(sf, k, (s1 - .025, -2.4), (s1 - .040, -1.5), (s1 - .022, -.5)), .0085, .0040), (U(sf, k, (s0 + .035, .4), (s0 + .065, 1.0), (s0 + .105, 1.5)), .0095, .0040)]
+    h, v = strokes(P, normals(P, F), S); P = P + normals(P, F) * h[:, None]; ri = np.repeat(np.arange(len(ss) - 1), n); C = np.where(ri < 2, PAL[col + ':50'], np.where(ri < 5, PAL[edge or col], np.where(ri == 5, PAL['line'], PAL[col]))); return add(name + k, P, F, C, fore_w(P, k), N=calm_normals(P, F, 2, .5), L=np.clip(1 - .8 * v, .2, 1), S=(np.repeat(np.arange(len(ss)), n) < 1).astype(float))

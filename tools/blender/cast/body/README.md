@@ -1,0 +1,32 @@
+# Bodies and clothes of the main cast
+
+The hero has steps of its own (`../../hero`). Everyone else with a modelled figure is made here, from one body, one box of garments and a few lines each. The result is one packed file for each person, `src/models/bodies/<id>.ts`, which `src/models/bodies.ts` puts on the joints that person already has. Scarves, rope, hats and gear on the back stay coded.
+
+`?hero=old` in the address shows everybody as the code builds them, to compare.
+
+## Building
+
+With `npm run dev` running and `HERO_BASE` set to the hero's `work/base.blend` (step `s0_base` there):
+
+`bash tools/blender/cast/body/build.sh pao` builds, checks and packs one person in about fifteen seconds. Add `MEASURE=1` the first time and after any change to that person's row in `cast.ts`: it saves joints and widths to `rigs/<id>.json`.
+
+`node tools/blender/cast/body/sheet.mjs out.png body pao dao` draws a sheet on a bare stage without starting the game. Kinds: `body`, `close`, `top`, `low`, `fight`, `move`, `hands`.
+
+| File | Holds |
+| --- | --- |
+| `people.py` | who wears what, and the build of each body: the only file to change for a new person |
+| `figure.py` | the body, fitted to the joints; it exists in memory only |
+| `wear.py` | cloth that lies on the body: coats, stand collars, cuffs, gloves, folds |
+| `sewn.py` | armholes, lapels, closings, short skirts, sandals |
+| `hang.py` | padded jack, shoulder pieces, belts, sashes, hanging cloth, capes, trousers, shin wraps, boots |
+| `kit.py` | measures, palette, small shapes |
+| `pack.py` | checks and packs |
+
+## Worth knowing
+
+- **Nobody is packed undressed.** `pack.py` stops when a garment in `need` is missing or skin lies anywhere but on the arms, shins and feet a person's row allows. Nothing before the dressed figure is saved or drawn.
+- **Places are given on cloth, not in space.** Heights count from the hip joint, places on a leg from 0 (hip) over 1 (knee) to 2 (ankle), on an arm in metres from the shoulder. The same line then fits a boy and a sergeant.
+- **Skirts start under the belt**, and the belt stands out over them. A belt cut to the hips is hidden by its own skirt.
+- **What is always covered goes** (`under`): a coat below a jack costs triangles and bites through it in a deep stance.
+- **An armhole stands nearly upright.** Cut square to the arm, it runs into the side of the chest.
+- **Colours are names from the person's row**: `coat`, `coat:50` (half way to the dark), `coat+30` (towards white). A change of colour in `cast.ts` needs no new build.
