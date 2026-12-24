@@ -63,6 +63,7 @@ def panel(a0, a1, hem, front, flutes, name, a1h=None):
             for c, w, g, st in flutes:
                 q = (a - c) / w
                 if abs(q) < 1.6: k = sstep(st, st + .24, dn) if st > 0 else sstep(-.02, .26, dn) * .75 + .25; ridge = np.exp(-(q / .52) ** 2); val = np.exp(-((abs(q) - 1) / .30) ** 2); fl += g * k * (ridge - .55 * val); hv = max(hv, val * k)
+            if front: fl -= .011 * (1 - sstep(0, .13, u[j]))                # its side edge goes under the piece behind
             edge_t = (u[j] < ew * .99 or u[j] > 1 - ew * .99 or dn > L - tw * .99); under = (.0045 if name == 'skirtL' else 0) if front else -.0065; fl = max(fl, legs(y, a) + (.014 if front else .0155) - r) if y < .93 else fl
             G[i, j] = B2(np.cos(a) * (r + fl + under), y, -.002 + np.sin(a) * (r + fl + under)) + B2(np.cos(a), 0, np.sin(a)) * (.0026 if edge_t else 0); hl[i, j] = hv
     P, F = grid(G, False); N = normals(P, F); outd = P - np.array([0, .002, 0]) * 1; outd[:, 2] = 0; F = F if (N * outd).sum(1).mean() > 0 else F[:, ::-1]; nc = len(AA); rf = np.repeat(np.arange(nr - 1), nc - 1); cf = np.tile(np.arange(nc - 1), nr - 1); C = np.full(len(F), PAL['coat'])
