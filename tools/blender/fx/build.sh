@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Sculpts the drawings of the effects and packs them into src/models/fx.*.data.ts. Stops at the first one that fails.
 #   bash tools/blender/fx/build.sh                everything
-#   bash tools/blender/fx/build.sh fire burst     one script, and only that part of it (throw, trail, burst, wrap; fire and water only)
+#   bash tools/blender/fx/build.sh fire burst     one script, and only that part of it (throw, trail, burst, wall, ground, and for water wrap and runs; fire and water only)
 set -uo pipefail
 D="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; B="${BLENDER:-blender}"
 run() { local n="$1"; shift; "$B" -b --factory-startup --python-exit-code 1 --python "$D/$n.py" -- "$@" | grep "points" ; return "${PIPESTATUS[0]}"; }
