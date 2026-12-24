@@ -3,13 +3,13 @@
 import * as THREE from 'three';
 import { unzlibSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { HERO } from './hero.data';
-type Pack = typeof HERO;
+export type Pack = typeof HERO;
 /** `?hero=old` in the address shows the hero built in code instead, to compare the two. */
 export const MADE = { off: typeof location !== 'undefined' && /[?&]hero=old/.test(location.search) };
 /** `kind` is what a point belongs to: 0 cloth, 1 skin, 2 the face and skull, 3 hair. */
 interface Raw { n: number; t: number; p: Float32Array; no: Float32Array; hu: Float32Array; col: Uint8Array; sh: Uint8Array; kind: Uint8Array; fold: Float32Array; si: Uint16Array; sw: Float32Array; ix: Uint32Array }
 let raw: Raw | null = null;
-function unpack(h: Pack): Raw {
+export function unpack(h: Pack): Raw {
   const z = Uint8Array.from(atob(h.z), c => c.charCodeAt(0)), b = unzlibSync(z), n = h.n; let at = 0;
   /** like bytes were stored together: this deals them out again */
   const take = (rows: number, bytes: number) => { const o = new Uint8Array(rows * bytes); for (let k = 0; k < bytes; k++) for (let i = 0; i < rows; i++) o[i * bytes + k] = b[at++]; return o; };
