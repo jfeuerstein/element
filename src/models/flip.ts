@@ -34,7 +34,7 @@ export interface FlipLook {
   /** more code for the points: may move `p` and turn `n`, both as sculpted */ bend?: string;
 }
 export interface FlipPut { /** turned round the way it flies */ roll?: number; a?: [number, number, number, number]; b?: [number, number, number, number] }
-const VERT = (bend: string) => `attribute vec2 aT; varying vec3 vN, vE, vP; varying vec2 vT; uniform vec4 uA, uB; uniform float uWide, uPull, uTime; void main(){ vec3 p = position, n = normal; vT = aT; vP = position; ${bend} p += n*uWide; vec4 w = modelMatrix*vec4(p,1.); vN = normalize(mat3(modelMatrix)*n); vE = cameraPosition-w.xyz; vec4 e = viewMatrix*w; gl_Position = projectionMatrix*e; if(uPull != 0.){ vec4 f = projectionMatrix*vec4(e.xy, min(e.z+uPull, -.2), 1.); gl_Position.z = f.z/f.w*gl_Position.w; } }`;
+const VERT = (bend: string) => `attribute vec2 aT; varying vec3 vN, vE, vP; varying vec2 vT; uniform vec4 uA, uB; uniform float uWide, uPull, uTime; void main(){ vec3 p = position, n = normal; vT = aT; vP = position; ${bend} p += n*uWide*mix(.45, 1., aT.x); vec4 w = modelMatrix*vec4(p,1.); vN = normalize(mat3(modelMatrix)*n); vE = cameraPosition-w.xyz; vec4 e = viewMatrix*w; gl_Position = projectionMatrix*e; if(uPull != 0.){ vec4 f = projectionMatrix*vec4(e.xy, min(e.z+uPull, -.2), 1.); gl_Position.z = f.z/f.w*gl_Position.w; } }`;
 const HEAD = 'varying vec3 vN, vE, vP; varying vec2 vT; uniform vec4 uA, uB; uniform float uTime, uNight; ';
 interface Slot { m: THREE.Mesh[]; a: THREE.Vector4; b: THREE.Vector4 }
 /** One kind of effect and a few places to show it at once. Every place is a handful of meshes that share the drawing: the colour round it, the body, and the mark that tells `post.ts` this is an effect. */
