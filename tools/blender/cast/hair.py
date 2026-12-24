@@ -4,14 +4,27 @@ Places on a head are (angle, height, off): degrees round from the front (their l
 distance off the skin. X(x, y, z) is a free point."""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
-SKIN, HAIR, DARK, SLINE, TIE, STUB, GREY, HAT, TRIM, HATD, INK = range(11)
+SKIN, HAIR, DARK, SLINE, TIE, STUB, GREY, HAT, TRIM, HATD, INK, STRAP = range(12)
 CY0, CZ = .105, -.014; RT = .0915
+def smooth1(a, k=2):
+    for _ in range(k): b = np.concatenate([a[:1], a, a[-1:]]); a = (b[:-2] + 2 * b[1:-1] + b[2:]) / 4
+    return a
 class X(tuple):
     def __new__(c, x, y, z): return tuple.__new__(c, (x, y, z))
 class Do:
     """One head of hair in the making."""
-    def __init__(s, p):
-        s.p = p; d = np.load(os.path.join(p.dir, 'skull.npz')); s.d = d; s.HV = d['H']; bare = np.array([d['ear'][f[f >= 0]].max() < .5 for f in d['F']]); s.sk = Surf(d['H'], d['F'][bare]); s.parts = []; s.num = 0; s.line = None; s.K = None; s.R = np.random.default_rng(sum(map(ord, p.id))); s.dy = p.ey - .0925; s.memo = {}; s.beard = []; s.gear = []; s.cast = []
+    def __init__(s, p, d=None):
+        s.p = p; d = np.load(os.path.join(p.dir, 'skull.npz')) if d is None else d; s.d = d; s.HV = d['H']; s.sk = Surf(s.bare(d['H'], d['F'], d['ear'] > .5), d['F']); s.parts = []; s.num = 0; s.line = None; s.K = None; s.R = np.random.default_rng(sum(map(ord, p.id))); s.dy = p.ey - .0925; s.memo = {}; s.beard = []; s.gear = []; s.cast = []; s.held = None; s.under = None
+    def bare(s, H, F, ear):
+        "The head with its ears pressed flat, or hair beside an ear would fall into the hole behind it."
+        nb = [set() for _ in H]
+        for a, b in edges(F): nb[a].add(b); nb[b].add(a)
+        fr = set(np.where(ear)[0]); fr |= {j for i in fr for j in nb[i]}; fr = np.array(sorted(fr)); ix = {v: i for i, v in enumerate(fr)}; A = np.eye(len(fr)); B = np.zeros((len(fr), 3))
+        for r, v in enumerate(fr):
+            for j in nb[v]:
+                if j in ix: A[r, ix[j]] -= 1 / len(nb[v])
+                else: B[r] += H[j] / len(nb[v])
+        Y = H.copy(); Y[fr] = np.linalg.solve(A, B); return Y
     # ---- the skull as a field: from a middle line, how far is the skin
     def mid(s, y): y = min(y, CY0); return np.array([0, y, lerp(float(s.p.nz(y)), CZ, float(sstep(-.01, .05, y)))])
     def R0(s, c, d):
@@ -25,44 +38,67 @@ class Do:
         return np.array([0, y - c[1] if y < -.08 else 0, 0]) + c + d * (s.R0(c, d) + off)
     def add(s, P, F, c=HAIR, N=None, G=None, sway=None, L=.85, to='parts', K=3, S=None, rad=.45, cen=None):
         n = len(P); N0 = normals(P, F); o = unit(P - (np.array([0, .100, -.012]) if cen is None else cen)); N = unit(N0 * (1 - rad) + o * rad) if N is None else N; W = np.zeros((n, 30)); sw = np.zeros(n) if sway is None else sway; W[:, J['tail']] = sw; W[:, J['head']] = 1 - sw
+        if to == 'beard': W = s.jaww(P)
+        if to == 'stache': t = clamp((np.abs(P[:, 0]) - .001) / .006); W[:] = 0; W[:, J['head']] = 1 - t; W[P[:, 0] > 0, J['mL']] = t[P[:, 0] > 0]; W[P[:, 0] <= 0, J['mR']] = t[P[:, 0] <= 0]; to = 'beard'
         getattr(s, to).append(dict(P=P, F=np.array([list(f) + [-1] * (4 - len(f)) for f in F]), C=np.full(len(F), c) if np.isscalar(c) else np.asarray(c), W=W, N=N, U=N0, L=np.full(n, L) if np.isscalar(L) else L, K=np.full(n, K), G=np.zeros((n, 4)) if G is None else G, S=np.zeros(n) if S is None else S))
+    def jaww(s, P):
+        p = s.p; f = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(clamp((x - a) / (b - a))); jw = f(p.my - .0005, p.my - .013, P[:, 1]) * f(.012, .048, P[:, 2] + np.abs(P[:, 0]) * .12 + np.maximum(0, p.cy - P[:, 1]) * .6); W = np.zeros((len(P), 30)); W[:, J['jaw']] = jw; W[:, J['head']] = 1 - jw; return W
+    def face(s, x, y, off=0.):
+        "A place on the front of the face, straight behind (x, y)."
+        h = s.sk.ray(np.array([x, y, .20]), np.array([0, 0, -1.]), .3); return X(x, y, (.20 - h if h is not None else .05) + off)
     # ---- the cap: hair combed towards one point, with a hairline that is drawn
-    def cap(s, line, th=.010, K=(180, .190), lineR=None, edge=.0022, c=HAIR, rise=None, nphi=72, nth=13, grey=None, soft_=.24, L=.85, name=True):
+    def cap(s, line, th=.010, K=(180, .190), lineR=None, edge=.0030, c=HAIR, rise=None, nphi=84, nth=14, soft_=.24, L=.85, paint=None):
         """line: (angle, height) from the front round to 180, for both sides (lineR for their right side). th may be a function of the direction."""
-        C0 = np.array([0, CY0, CZ]); dK = unit(s.at(K[0], K[1]) - C0); A = -np.pi + np.arange(nphi) / nphi * 2 * np.pi; G = np.zeros((nth + 1, nphi, 3)); ln = np.array(line, float); lr = np.array(lineR if lineR is not None else line, float)
+        C0 = np.array([0, CY0, CZ]); ln = np.array(line, float); lr = np.array(lineR if lineR is not None else line, float)
+        def az_(T):                                                      # the grid has a line through every corner of the hairline, so a sideburn keeps its shape
+            o = [T[0, 0]]
+            for a, b in zip(T[:-1, 0], T[1:, 0]): k = max(1, int(np.ceil((b - a) / (360 / nphi)))); o += [a + (b - a) * (i + 1) / k for i in range(k)]
+            return o
+        A = np.radians(np.array(sorted([-a for a in az_(lr) if 0 < a < 180] + [a for a in az_(ln) if a < 180] + [-180.]))); nphi = len(A); G = np.zeros((nth + 1, nphi, 3))
         sm = lambda T, x: (lambda i: (lambda t: T[i - 1, 1] + (T[i, 1] - T[i - 1, 1]) * t * t * (3 - 2 * t))((x - T[i - 1, 0]) / (T[i, 0] - T[i - 1, 0])))(int(np.clip(np.searchsorted(T[:, 0], x), 1, len(T) - 1)))
-        s.liney = lambda deg: sm(ln if deg >= 0 else lr, abs(deg)); s.K = dK; D0 = []
+        # every line of the grid climbs straight to the crown, wherever the hair is combed to: a sideburn or a nape seen from behind would fold over itself
+        s.liney = lambda deg: sm(ln if deg >= 0 else lr, abs(deg)); s.K = True
         for j, a in enumerate(A):
-            deg = np.degrees(a); y = s.liney(deg); d0 = unit(s.at(deg, y) - C0); D0.append(d0); ang = np.arccos(clamp(d0 @ dK, -1, 1)); sn = max(np.sin(ang), 1e-4)
+            deg = np.degrees(a); y = s.liney(deg); lo = max(0., CY0 - y); e0 = np.arcsin(clamp((max(y, CY0) - CY0) / RT)); arc = lo + RT * (np.pi / 2 - e0)
             for i in range(nth + 1):
-                t = max(0, i - 1) / (nth - .85); u = t ** .85; d = unit((d0 * np.sin((1 - u) * ang) + dK * np.sin(u * ang)) / sn); far = u * ang; h = th(d) if callable(th) else th; h *= 1 + (rise or 0) * float(clamp((d[1] - .25) / .6)); e = -.003 if i == 0 else edge + (h - edge) * float(clamp(far / soft_)) ** .6; G[i, j] = C0 + d * (s.R0(C0, d) + e)
-        s.D0 = np.array(D0); s.A = A; P, F = grid(G); F = F if (normals(P, F) * (P - C0)).sum(1).mean() > 0 else F[:, ::-1]; k = len(P); P = np.concatenate([P, [G[-1].mean(0)]]); o = [(j, (j + 1) % nphi) for j in range(nphi)]; b = nth * nphi; q = [[b + x, b + y, k] for x, y in o]
+                far = max(0, i - 1) / (nth - .85); far = far ** .9 * arc; yy = y + far if far < lo else CY0 + RT * np.sin(min(np.pi / 2, e0 + (far - lo) / RT)); q = s.at(deg, yy); d = unit(q - C0); h = th(d) if callable(th) else th; h *= 1 + (rise or 0) * float(clamp((d[1] - .25) / .6)); e = -.0035 if i == 0 else edge + (h - edge) * float(clamp(far / RT / soft_)) ** .6; G[i, j] = s.at(deg, yy, e)
+        P, F = grid(G); F = F if (normals(P, F) * (P - C0)).sum(1).mean() > 0 else F[:, ::-1]; k = len(P); P = np.concatenate([P, [G[-1].mean(0)]]); o = [(j, (j + 1) % nphi) for j in range(nphi)]; b = nth * nphi; q = [[b + x, b + y, k] for x, y in o]
         t = np.cross(P[q[0][1]] - P[q[0][0]], P[q[0][2]] - P[q[0][0]]) @ (P[k] - C0); q = q if t > 0 else [[x[1], x[0], x[2]] for x in q]; F = [list(f) for f in F] + q; G4 = np.zeros((len(P), 4)); 
-        if grey is not None: G4[:, 3] = np.array([-.3 if grey(p) else 0 for p in P])
+        if paint is not None: fc = [P[[i for i in f if i >= 0]].mean(0) for f in F]; c = np.array([paint(q, np.degrees(np.arctan2(q[0], q[2] - CZ))) for q in fc])
         Lw = np.full(len(P), L); Lw[:2 * nphi] = L * .8; s.add(P, F, c, G=G4, rad=.6, L=Lw); s.capn = len(s.parts) - 1; s.C0 = C0
     # ---- a lock that lies on the head and leaves it at its tip
-    def lock(s, pts, w, th=.010, base=.6, tip=0., belly=.40, tp=1.75, twist=0., c=HAIR, sway=0., n=12, m=7, seat=.55, rad=.45, fan=None, ridge=2.2, shade=None, to='parts', L=.85, skew=0., wave=0.):
+    def lock(s, pts, w, th=.010, base=.6, tip=0., belly=.40, tp=1.75, twist=0., c=HAIR, sway=0., n=12, m=7, seat=.55, rad=.45, fan=None, ridge=2.2, shade=None, to='parts', L=.85, skew=0., wave=0., free=False):
         """w half width; th how thick it stands; base and tip its width at both ends (parts of w), belly where it is widest, tp how late it narrows; seat how far along it stays joined to the head; skew leans its ridge to one side."""
-        s.num += 1; foot, off = [], []
+        s.num += 1; foot, off, real, fl = [], [], [], []
         for q in pts:
-            if isinstance(q, X): v = np.array(q, float); c_, d_, R_, r_ = s.foot(v); foot.append(c_ + d_ * R_); off.append(r_ - R_)
-            else: foot.append(s.at(q[0], q[1], 0)); off.append(q[2] if len(q) > 2 else .004)
+            if isinstance(q, X): v = np.array(q, float); c_, d_, R_, r_ = s.foot(v); foot.append(c_ + d_ * R_); off.append(r_ - R_); real.append(v); fl.append(1.)
+            else: foot.append(s.at(q[0], q[1], 0)); off.append(q[2] if len(q) > 2 else .004); real.append(s.at(*q[:2], off[-1])); fl.append(1. if free else 0.)
         f = curve(foot, n) if len(pts) > 2 else foot[0] + (foot[1] - foot[0]) * np.linspace(0, 1, n)[:, None]; of = curve([[o, 0, 0] for o in off], n)[:, 0] if len(pts) > 2 else np.linspace(off[0], off[1], n); T_ = np.linspace(0, 1, n); us = np.linspace(-1, 1, m); ub = us[::-1][1:-1]; M = m + len(ub); G = np.zeros((n, M, 3)); p = np.zeros((n, 3)); D = np.zeros((n, 3)); CC = np.zeros((n, 3))
         for i in range(n): c_, d_, R_, _ = s.foot(f[i]); p[i] = c_ + d_ * (R_ + of[i]); D[i] = d_; CC[i] = c_
-        T = unit(np.gradient(p, axis=0)); W = np.interp(T_, np.linspace(0, 1, len(w)), w) if not np.isscalar(w) else w * np.where(T_ < belly, lerp(base, 1, np.sin(np.minimum(T_ / belly, 1) * np.pi / 2)), (1 - tip) * (1 - (np.maximum(T_ - belly, 0) / (1 - belly)) ** tp) + tip); W = np.maximum(W, .0004)
+        # where the points are given in the air, the lock runs through them and not along the skin, whose chin and neck would throw it about
+        fr = np.interp(np.linspace(0, len(pts) - 1, n), np.arange(len(pts)), fl); fr = fr * fr * (3 - 2 * fr)
+        if fr.max() > 0:
+            q = curve(real, n) if len(pts) > 2 else real[0] + (real[1] - real[0]) * np.linspace(0, 1, n)[:, None]; p = p * (1 - fr[:, None]) + q * fr[:, None]
+            for i in range(n):
+                if fr[i] > 0 and to == 'parts':
+                    c_, d_, R_, r_ = s.foot(p[i]); D[i] = d_; CC[i] = c_; of[i] = max(r_ - R_, .003 * T_[i]); p[i] = c_ + d_ * (R_ + of[i])
+        D = unit(smooth1(D)) if fr.max() > 0 else D; T = unit(np.gradient(p, axis=0)); W = np.interp(T_, np.linspace(0, 1, len(w)), w) if not np.isscalar(w) else w * np.where(T_ < belly, lerp(base, 1, np.sin(np.minimum(T_ / belly, 1) * np.pi / 2)), (1 - tip) * (1 - (np.maximum(T_ - belly, 0) / (1 - belly)) ** tp) + tip); W = np.maximum(W, .0004)
         H = th * np.minimum(1, .45 + .55 * np.sin(np.minimum(T_ / .4, 1) * np.pi / 2)) * np.minimum(1, (W / W.max()) ** .75); S_ = unit(np.cross(T, D))
+        if s.held is not None and to == 'parts':
+            yf, hh, o_ = s.held
+            for i in range(n): az = np.degrees(np.arctan2(f[i][0], f[i][2] - CZ)); k = float(np.exp(-(max(0, abs(f[i][1] - yf(az)) - hh - W[i] * .35 * abs(S_[i][1])) / .010) ** 2)); lim = o_ * .92 - .0008; of[i] = lerp(of[i], min(of[i], lim * .45), k); H[i] = lerp(H[i], min(H[i], lim * .5), k); p[i] = CC[i] + D[i] * (np.linalg.norm(f[i] - CC[i]) + of[i])
         for i in range(n):
-            wd = W[i]; hug = 1 - float(sstep(.018, .050, of[i])); sit = float(1 - sstep(seat * .6, seat, T_[i])); tw = twist * T_[i]
+            wd = W[i]; hug = (1 - float(sstep(.018, .050, of[i]))) * (1 - fr[i]); sit = float(1 - sstep(seat * .6, seat, T_[i])) * (1 - fr[i]); tw = twist * T_[i]
             def base_at(u):
                 q = p[i] + S_[i] * u * wd; flat = q - D[i] * (u * wd) ** 2 / .20
                 if hug > .01: c_, d_, R_, _ = s.foot(q); flat = lerp(flat, c_ + d_ * (R_ + of[i]), hug); return flat + D[i] * np.sin(tw) * u * wd, d_
                 return flat + D[i] * np.sin(tw) * u * wd, D[i]
             for j, u in enumerate(us): q, d_ = base_at(u); x = abs(u - skew * (1 - u * u)); G[i, j] = q + d_ * (H[i] * (1 - min(1, abs(u)) ** ridge) * (1 + skew * u) + .0003)
-            for j, u in enumerate(ub): q, d_ = base_at(u); lo = -min(H[i] * .55, wd * .5) * (1 - u * u); lo = lerp(lo, min(lo, -of[i] - .001), sit); G[i, m + j] = q + d_ * lo
+            for j, u in enumerate(ub): q, d_ = base_at(u); lo = -min(H[i] * .55, wd * .5) * (1 - u * u); lo = lerp(lo, min(lo, -min(of[i], .05) - .001), sit); G[i, m + j] = q + d_ * lo
         P, F = grid(G); k = len(P); P = np.concatenate([P, [p[0] - T[0] * W[0] * .05, p[-1] + T[-1] * max(W[-1], .001) * .5]]); FF = [list(x) for x in F] + [[j, k, (j + 1) % M] for j in range(M)] + [[(n - 1) * M + (j + 1) % M, k + 1, (n - 1) * M + j] for j in range(M)]; N = normals(P, np.array([x + [-1] * (4 - len(x)) for x in FF])); q = P[:k] - np.repeat(p, M, 0)
         if (N[:k] * q).sum() < 0: FF = [x[::-1] for x in FF]
         tt = np.concatenate([np.repeat(T_, M), [0, 1]]); uu = np.concatenate([np.tile(np.concatenate([us, ub]), n), [0, 0]]); G4 = np.zeros((len(P), 4)); G4[:, 0] = tt; G4[:, 1] = s.num * 4 + uu * .98; cen = np.array([0, .100, -.012]); s.add(P, FF, c, G=G4, sway=sway * tt ** 1.4, rad=rad, to=to, L=L)
-        front = p[-1][2] > .035 and p[-1][1] > .055 + s.dy and p[-1][1] < .150
+        front = (to == 'parts') and any(q[2] > .035 and .060 + s.dy < q[1] < .152 and abs(q[0]) < .05 for q in p)
         if front if shade is None else shade: s.cast.append((p, S_, W))
         return p
     # ---- hair in the air: a tail, a plait, a coil, a band
@@ -100,6 +136,43 @@ class Do:
             a = (i + .5) / n * np.pi
             for j in range(m): b = j / m * 2 * np.pi; v = np.array([np.sin(a) * np.cos(b), np.cos(a), np.sin(a) * np.sin(b)]) * r; G[i, j] = np.array(c) + [v[0] * ct - v[1] * st, v[0] * st + v[1] * ct, v[2]]
         P, F = grid(G); F = F if (normals(P, F) * (P - np.array(c))).sum() > 0 else F[:, ::-1]; s.add(P, F, col, rad=.1, sway=np.full(len(P), sway), cen=np.array(c))
+    # ---- things round the head
+    def strap(s, y, off, hh, th=.0022, c=STRAP, n=48, press=True, now=True):
+        """A band round the head at height y(angle), standing `off` from the skin; locks made after it go under it unless they are laid outside."""
+        if press: s.held = (y, hh, off)
+        if not now: return
+        R = []
+        for i in range(n):
+            a = -180 + 360 * i / n; r = [(-hh, -.002), (-hh, th * .6), (-hh * .72, th), (hh * .72, th), (hh, th * .6), (hh, -.002)]; R.append([s.at(a, y(a) + d, off + o) for d, o in r])
+        G = np.array(R).transpose(1, 0, 2); P, F = grid(G); F = F if (normals(P, F)[2 * n:4 * n] * (P[2 * n:4 * n] - np.array([0, .14, -.014]))).sum() > 0 else F[:, ::-1]; s.add(P, F, c, to='gear', K=0, rad=.5, L=.8)
+    def coil(s, c, r, turns=1.6, w=.010, ax=(0, 0, -1), sq=.8, col=HAIR, sway=0., core=.86, flip=1):
+        """A knot of hair: a ball with one thick strand wound over it from the outside in. ax points out of its face."""
+        c = np.array(c, float); ax = unit(np.array(ax, float)); x = unit(np.cross([0, 1, 0], ax)) if abs(ax[1]) < .9 else np.array([1., 0, 0]); y = np.cross(ax, x); A = np.arange(14) / 14 * 2 * np.pi; n = 8
+        G = np.array([[c + (x * np.cos(b) + y * np.sin(b)) * r * core * np.sin(a) + ax * r * sq * core * np.cos(a) for b in A] for a in (np.arange(n) + .6) / (n + .2) * np.pi]); P, F = grid(G); F = F if (normals(P, F) * (P - c)).sum() > 0 else F[:, ::-1]; s.add(P, F, col, rad=.2, cen=c, sway=np.full(len(P), sway))
+        T = np.linspace(0, 1, int(12 * turns)); pts = [c + (x * np.cos(t * turns * 2 * np.pi + .6) * flip + y * np.sin(t * turns * 2 * np.pi + .6)) * (r * lerp(1.0, .30, t)) + ax * r * sq * lerp(.10, .92, np.sin(t * np.pi / 2)) for t in T]
+        s.tail(pts, w, w * .9, prof=((0, .5), (.12, 1), (.8, .9), (1, .25)), n=int(16 * turns) + 6, m=8, up=ax, sway0=sway, sway=sway, cen=c, c=col, rad=.15)
+    def pin(s, a, b, r=.0024, c=TRIM, knob=0.):
+        a, b = np.array(a, float), np.array(b, float); s.tail([a, a + (b - a) / 3, a + (b - a) * 2 / 3, b], r, r, prof=((0, 1), (.8, 1), (1, .6)), n=6, m=6, c=c, to='gear', lk=False, rad=0, cen=a - (b - a))
+        if knob: s.ball(a, knob, c, m=8, n=6)
+    def curl(s, az, y, r, off=.004, flat=.62):
+        """One round curl lying on the head: a short thick strand wound once and a bit, its end tucked into the middle."""
+        c = s.at(az, y, off + r * .18); d = unit(c - s.at(az, y, -.05)); x = unit(np.cross([0, 1, .01], d)); z = np.cross(d, x); a0 = s.R.uniform(0, 6.28); fl = 1 if s.R.uniform() > .5 else -1; T = np.linspace(0, 1, 9)
+        s.tail([c + (x * np.cos(a0 + t * 7.4) * fl + z * np.sin(a0 + t * 7.4)) * r * lerp(.62, .10, t ** 1.2) + d * r * lerp(-.05, .42, t) for t in T], r * .46, r * .46, prof=((0, .55), (.15, 1), (.75, .95), (1, .55)), n=13, m=7, up=d, cen=c - d * r * 2.2, rad=.55)
+    # ---- beards
+    def shell(s, top, drop, wide=1., out=.012, fwd=.0, end=82, step=5, n=12, chin=None):
+        """The body of a beard. top(a) its upper edge on the cheek, drop(a) how far it hangs under the jaw, a the angle without its sign; wide how broad its foot is, fwd how far that stands forward."""
+        p = s.p; A = np.arange(-end, end + .1, step); G = []; chin = p.cy if chin is None else chin
+        for a in A:
+            b = abs(a); jy = chin + .004 + .030 * float(clamp((b - 28) / 45)); yt = top(b); sd = np.sin(np.radians(a)); t = out * float(clamp(1.25 - b / 80, .30)); m = s.at(a, (yt * .5 + jy * .5), t * .85 + .0022); low = s.at(a, jy, t); e = drop(b); k = min(1, e / .05); foot = low * [lerp(1, wide, k), 1, 1] + [0, -e, fwd * k - .010 * k * (b > 30)]; inn = s.at(a, max(jy - .006 - e * .1, -.03), -.004 - .010 * float(clamp(1 - b / 40)))
+            pts = [s.at(a, yt, -.0015), s.at(a, yt - .0030, t * .50 + .0016), m, low, (low + foot) / 2 + [0, 0, .003 * k], foot, (foot + inn) / 2 + [0, -.002, -.004], inn]; c = curve(pts, n); on = [i for i in range(1, n - 3) if p.cy + .001 < c[i][1] < yt - .001]
+            for i in on:                                                        # between its points the curve must not dip under the cheek
+                q = s.at(a, c[i][1], .0034); c[i] = q if np.hypot(q[0], q[2] - .01) > np.hypot(c[i][0], c[i][2] - .01) else c[i]
+            G.append(c)
+        G = np.array(G).transpose(1, 0, 2); m = len(A); P = G.reshape(-1, 3); F = [[i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j] for i in range(n - 1) for j in range(m - 1)]; N = normals(P, np.array(F)); F = F if (N * (P - np.array([0, .02, .02]))).sum() > 0 else [f[::-1] for f in F]; s.num += 1; s.under = (top, end, chin); tt = np.repeat(np.linspace(0, 1, n), m); G4 = np.zeros((len(P), 4)); s.add(P, F, HAIR, G=G4, to='beard', rad=.35, cen=np.array([0, .04, .01]))
+    def stache(s, pts, r, flat=.62, L=.8):
+        """Both halves of a moustache: points (x, height over the mouth, off the face), r their half height along the way."""
+        for sg in (1, -1):
+            P = [s.face(q[0] * sg, s.p.my + q[1], q[2]) if len(q) < 4 else X(q[0] * sg, s.p.my + q[1], q[3]) for q in pts]; rr = np.array(r, float); w = rr.max(); s.tail([np.array(q) for q in P], w, w * flat, prof=[(i / (len(rr) - 1), v / w) for i, v in enumerate(rr)], n=14, m=8, up=(0, 0, 1), to='stache', cen=np.array([0, s.p.my + .01, .03]), L=L, rad=.35)
     # ---- shade that hair throws on the forehead: cut as shapes on the skin, or its edge is ragged
     def shadows(s, drop=.0055, side=.0012):
         out = []; sk = Surf(s.HV, s.d['F'])
@@ -115,11 +188,11 @@ class Do:
                 prev = i
             if F: P, F = np.array(P), np.array(F); N = normals(P, F); F = F if N[:, 2].mean() > 0 else F[:, ::-1]; out.append((P, F))
         for p, S_, W in s.cast:
-            k = [i for i in range(len(p)) if p[i][2] > .02 and p[i][1] < .176]; 
+            k = [i for i in range(len(p)) if p[i][2] > .030 and p[i][1] < .176 and abs(p[i][0]) < .054]; 
             if len(k) > 1: k = [k[0] - 1] * (k[0] > 0) + k; strip([[p[i] + S_[i] * W[i] * 1.04 * u + [side, -drop - .002 * (i == k[-1]), 0] for u in (-1, -.5, 0, .5, 1)] for i in k])
         if s.line is not False and s.K is not None:
             Q = []
-            for a in np.arange(-66, 67, 4): y = s.liney(a); q = s.at(a, y); Q.append([q + [0, .004, 0], q + [side, -drop * .5, 0], q + [side, -drop * (.95 + .3 * np.sin(a * .21)), 0]])
+            for a in np.arange(-50, 51, 4): y = s.liney(a); q = s.at(a, y); Q.append([q + [0, .004, 0], q + [side, -drop * .5, 0], q + [side, -drop * (.95 + .3 * np.sin(a * .21)), 0]])
             strip(Q)
         for P, F in out: n = len(P); W = np.zeros((n, 30)); W[:, 2] = 1; N = np.tile([0, .3, .95], (n, 1)); s.parts.append(dict(P=P, F=np.array(F), C=np.full(len(F), SKIN), W=W, N=N, U=N, L=np.zeros(n), K=np.full(n, 2), G=np.zeros((n, 4)), S=np.ones(n)))
     def finish(s, shade=True):
@@ -136,10 +209,12 @@ class Do:
         # the scalp under the cap is not packed
         d = dict(s.d); H = d.pop('H'); F = d.pop('F'); d.pop('P'); live = np.ones(len(F), bool)
         if s.K is not None:
-            v = unit(H - s.C0); az = np.degrees(np.arctan2(v[:, 0], v[:, 2])); ang = np.arccos(clamp(v @ s.K, -1, 1)); la = np.array([np.arccos(clamp(unit(s.at(a, s.liney(a)) - s.C0) @ s.K, -1, 1)) for a in np.arange(-180, 181, 3)]); lim = np.interp(az, np.arange(-180, 181, 3), la) - .13; hid = (ang < lim) & (d['ear'] < .5); live = ~np.array([hid[f[f >= 0]].all() for f in F])
+            az = np.degrees(np.arctan2(H[:, 0], H[:, 2] - CZ)); ys = np.array([s.liney(a) for a in np.arange(-180, 181, 3)]); ys = np.min([np.roll(ys[:-1], k) for k in (-2, -1, 0, 1, 2)], 0) * 0 + np.max([np.roll(ys[:-1], k) for k in (-2, -1, 0, 1, 2)], 0); hid = (H[:, 1] > np.interp(az, np.arange(-180, 181, 3), np.append(ys, ys[0])) + .012) & (d['ear'] < .5); live = ~np.array([hid[f[f >= 0]].all() for f in F])
+        if s.under is not None:                                                # nor the skin well inside a beard: wherever it bulges it would show between the locks
+            top, end, cy = s.under; az = np.abs(np.degrees(np.arctan2(H[:, 0], H[:, 2] - CZ))); hid = (az < end - 16) & (H[:, 1] > cy - .003) & (H[:, 1] < np.array([top(a) for a in az]) - .009) & (d['ear'] < .5) & (d['S'] < 9); live &= ~np.array([hid[f[f >= 0]].all() for f in F])
         F = F[live]; u = np.unique(F[F >= 0]); r = np.full(len(H), -1); r[u] = np.arange(len(u)); F = np.where(F >= 0, r[F], -1); d['C'] = d['C'][live]; d['tag'] = d['tag'][live]
         for k in ('W', 'N', 'U', 'L', 'S', 'K', 'G', 'ear'): d[k] = d[k][u]
         keep(p, 'head', H[u], F, **d); a = [sum(len(q['P']) for q in L) for L in (s.parts, s.beard, s.gear)]; print(f'{p.id:8s} locks {s.num} hair points {a[0]} beard {a[1]} gear {a[2]}, scalp left {len(u)} of {len(H)}')
 if __name__ == '__main__':
-    import designs
-    for i in arg_ids(): h = Do(Person(i)); designs.DO[i](h); h.finish()
+    import hair, designs                                                 # through the module and not this script, or there would be two kinds of X
+    for i in arg_ids(): h = hair.Do(Person(i)); designs.DO[i](h); h.finish()

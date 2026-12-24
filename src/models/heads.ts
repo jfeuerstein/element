@@ -6,8 +6,8 @@ import { LINE, mix } from './skin';
 import type { Look } from './people';
 const files = import.meta.glob('./heads/*.ts', { eager: true }) as Record<string, { HEAD: Pack }>, packs = new Map(Object.entries(files).map(([k, v]) => [k.replace(/^.*\/|\.ts$/g, ''), v.HEAD])), raws = new Map<string, ReturnType<typeof unpack>>();
 export const hasHead = (l: Look) => !MADE.off && !!l.id && packs.has(l.id);
-/** The colours a pack counts in, in the order of COL in tools/blender/cast/hair.py: skin, hair, its dark, a line on skin, the tie, hair shaved close, grey hair, a hat with its trim and its dark, ink. */
-function colours(l: Required<Look>, tone: number, strand: number) { return [l.skin, tone, strand, mix(l.skin, 0x2a1010, 0.62), l.sash, mix(tone, l.skin, 0.4), mix(tone, 0x9c948c, 0.62), l.hatCol, l.trim, mix(l.hatCol, 0x1c1420, 0.45), LINE]; }
+/** The colours a pack counts in, in the order of COL in tools/blender/cast/hair.py: skin, hair, its dark, a line on skin, the tie, hair shaved close, grey hair, a hat with its trim and its dark, ink, a leather strap. */
+function colours(l: Required<Look>, tone: number, strand: number) { return [l.skin, tone, strand, mix(l.skin, 0x2a1010, 0.62), l.sash, mix(tone, l.skin, 0.4), mix(tone, 0x9c948c, 0.62), l.hatCol, l.trim, mix(l.hatCol, 0x1c1420, 0.45), LINE, 0x6a3a28]; }
 /** The head of one person in the bind pose of the figure whose resting joints are `bones`, with the attributes of every other figure; null if there is none. */
 export function headGeo(l: Required<Look>, bones: THREE.Matrix4[], tone: number, strand: number): THREE.BufferGeometry | null {
   if (!hasHead(l)) return null; let r = raws.get(l.id); if (!r) raws.set(l.id, r = unpack(packs.get(l.id)!)); const n = r.n, m = bones[2], C = colours(l, tone, strand).map(h => new THREE.Color(h)), v = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(m), p = new Float32Array(n * 3), no = new Float32Array(n * 3), hu = new Float32Array(n * 3), c = new Float32Array(n * 3), f = new Float32Array(n * 4);
