@@ -110,13 +110,6 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - Small things give way to plain ones 62 m off (`FAR` in `src/models/parts.ts`). A part that is new and small belongs in that table.
 - `tools/props/look.mjs` photographs one thing from any side on an empty stage. Judge a prop there first, then in its place.
 
-## Animals
-- Every kind is modelled in Blender (`tools/blender/beasts`) and has to be known by its outline alone from every side: horns and ringed tail, fish tail on a hare, a bell on two feet. One animal takes over most of the outline, the other shows in one or two big parts.
-- Three or four flat colours and one strong one. Marks are few, large and cut as clean shapes; spots under about two hand widths vanish at the distance the player sees them.
-- Fur and feathers are a few big locks where the outline can show them (throat, nape, brow, flank). Thin ones under the belly or behind the elbow read as thorns.
-- Eyes stand out of the skull a little, with a dark lid line, so they are seen from the side as well as from the front.
-- A foot that stands does not slide: the leg is folded to reach it (`beastmove.ts`). Weight is in the back coming down on each step, and in the tail and ears that follow late.
-
 ## Fighting
 - Every fighting pose is a drawing set out in the round in `src/models/moves.ts`: where the hips are over the ground, which way hips, chest and head are turned, where each hand is from its shoulder, where each foot stands. `solve` finds the joints for each body, so a tall person and a heavy one hold the same line, and a planted sole is exactly on the floor. Change a pose there, never joint by joint.
 - Each art moves in its own way. Stone: square, low, both feet flat, driving up from the ground with both palms. Fire: a long thrust, hip turned, back heel up. Water: round and sat back, one arm leading the other. Wind: tall and light, open hands, one foot off the ground, a kick from a turn. A staff runs through the hollow of both fists; in one hand it is held away from the body.
