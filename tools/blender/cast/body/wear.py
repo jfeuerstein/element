@@ -6,7 +6,7 @@ def start(fig):
 def patch(tags): f = D_['F'][np.isin(D_['tag'], tags)]; u = np.unique(f); r = np.full(len(D_['P']), -1); r[u] = np.arange(len(u)); return D_['P'][u], r[f], D_['W'][u]
 armw = lambda W: W[:, [J[x + s] for x in 'afhgku' for s in 'LR']].sum(1)
 def along(P): return np.where(P[:, 0] > 0, (P - JP['aL']) @ AX['L'], (P - JP['aR']) @ AX['R'])
-def shell(name, gap, it=60, hold=.72, tags=(6, 258, 259, 260, 263, 262, 256), fill=60, slope=True):
+def shell(name, gap, it=60, hold=.72, tags=(6, 258, 259, 260, 263, 262, 256), fill=60, slope=True, drop=0., trap=0.):
     """The trunk and arms in cloth: a calmed copy of the body's own surface. Hollows are bridged, and it stands gap(points, metres along the arm, share of arm) off the skin everywhere."""
     P0, F0, W0_ = patch(tags); P, F, W = subdivided(P0, F0, W0_); E = edges(F); aw = np.clip(armw(W), 0, 1); hh = P[:, 2] - HY; keep = np.maximum(aw * hold, 1 - np.clip((.545 - hh) / .05, 0, 1)); q = smooth_field(P, E, len(P), it, .5, keep); g = np.broadcast_to(gap(P, along(P), aw), (len(P),)); q = q + normals(q, F) * g[:, None]; q = D_['body'].clear(q, 0) ; bd = D_['body']
     for k, p in enumerate(q):
@@ -17,8 +17,9 @@ def shell(name, gap, it=60, hold=.72, tags=(6, 258, 259, 260, 263, 262, 256), fi
     rad = lambda p: np.hypot(p[:, 0], p[:, 1] - .012); n = {}
     for f in tris4(F):
         for i in range(len(f)): a, b = f[i], f[(i + 1) % len(f)]; n[(min(a, b), max(a, b))] = n.get((min(a, b), max(a, b)), 0) + 1
-    ring = np.zeros(len(q), bool); ring[[i for e, c in n.items() if c == 1 for i in e]] = True; ring &= (hh > .48) & (rad(P) < .10); r = rad(q); q[:, 2] -= np.maximum(q[:, 2] - HY - np.interp(r, [.058, .10, SH * .95, SH + .02, SH + .05], [.530, .519, .504, .494, .476]), 0) * (sstep(SH + .09, SH + .05, r) if slope else sstep(SH * 1.12, SH * .92, r))      # shoulders slope down from the neck
+    ring = np.zeros(len(q), bool); ring[[i for e, c in n.items() if c == 1 for i in e]] = True; ring &= (hh > .48) & (rad(P) < .10); r = rad(q); q[:, 2] -= np.maximum(q[:, 2] - HY - np.interp(r, [.058, .10, SH * .95, SH + .02, SH + .05], [.530, .519 - drop * .5, .504 - drop, .494 - drop, .476 - drop]), 0) * (sstep(SH + .09, SH + .05, r) if slope else sstep(SH * 1.12, SH * .92, r))      # shoulders slope down from the neck
     a = np.arctan2(q[ring, 1] - .012, q[ring, 0]); q[ring] = np.stack([np.cos(a) * .056, np.sin(a) * .056 + .012, HY + .524 + .016 * np.sin(a)], 1); zone = ((hh > .497) & (rad(P) < .125) & ~ring).astype(float); q = smooth_field(q, E, len(q), 300, .9, 1 - zone)      # and the cloth lies flat round it instead of climbing up
+    r = rad(q); q[:, 2] += trap * np.exp(-((r - .088) / .050) ** 2) * sstep(.45, .49, q[:, 2] - HY)      # a strong neck stands on a strong back
     q = smooth_field(q, E, len(q), 5, .4); s = Surf(q, F, W); s.along = along(P); s.aw = aw; SHELL[name] = s; return s
 def reach(surf, a, h, lim=True, z0=0.):
     """How far the cloth stands from the middle of the trunk at an angle and a height."""

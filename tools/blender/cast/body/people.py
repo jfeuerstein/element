@@ -1,8 +1,8 @@
 """Who wears what. body: t 0 man to 1 woman; arm, fore, thigh, calf how thick beside the sculpt; trunk rows (height above the hip joint, width, depth ahead, depth behind); armline how thick along the arm (metres from the shoulder). wear: the garments, from the skin out."""
 from sewn import *
-def garrison(legs, belly=.016, n=14, wide=1., cape_=None, top=.352):
+def garrison(legs, trap=.006, belly=.016, n=14, wide=1., cape_=None, top=.352):
     """The coat, padded jack, shoulder pieces, belt and hip plates of the garrison."""
-    sf = shell('coat', G_, 60); coat('coat', sf, 'coat', end=top, hem=.062, S=pulls(sf, .35, 0, 0)); stand('collar', 'coat', 'trim', r=(.068, .064), h0=.480, foot=.022)
+    sf = shell('coat', G_, 60, trap=trap); coat('coat', sf, 'coat', end=top, hem=.062, S=pulls(sf, .35, 0, 0)); stand('collar', 'coat', 'trim', r=(.068, .064), h0=.480, foot=.022)
     SHELL['legs'] = LEGS[legs](); jk = jack('jack', sf, 'armor', 'trim', n=n, belly=belly, neck=.418); under('coat', 'jack'); settle('coat', 'jack')
     if cape_: cape('cape', jk, 'cape')
     for k in 'LR': gauntlet('glove', k, .318, .492, 'glove', flare=.012)
@@ -18,7 +18,7 @@ def LG_WRAP(): r = trousers('trousers', 'pants', 'gather', full=1.08); shins(); 
 def LG_TALL(): r = trousers('trousers', 'pants', 'gather', full=1.16); shoes('boots', 'boot', 'heavy', top=1.27, trim='trim', band=.022, wide=1.08, shaft=[(a, b * 1.12, c * 1.10) for a, b, c in TALL]); return r
 LEGS = dict(wrap=LG_WRAP, tall=LG_TALL)
 def pao(): garrison('wrap', cape_=True)
-def zhan(): garrison('tall', belly=.012, n=16)
+def zhan(): garrison('tall', trap=.018, belly=.012, n=16)
 def dao():
     sf = shell('coat', fitted(.0060, sleeve=.001), 60, slope=False); coat('coat', sf, 'coat', bare=.030, hem=.05, S=pulls(sf, 0)); stand('collar', 'coat', 'tn', h1=.538, r=(.060, .057), h0=.480, foot=.022, band=.011)
     for k in 'LR': armhole('armhole', sf, k, .030, 'ts')
@@ -35,12 +35,12 @@ def yun():
     for k in 'LR': cuff('cuff', un, k, .142, .170, 'trim', gap=.0015, flare=.002, fold=.0028, lining='under:50')
     sf = shell('coat', fitted(.0100, sleeve=.0), 60, tags=(6, 258, 259, 260, 263, 262, 256)); coat('coat', sf, 'coat', bare=.026, hem=.05, S=pulls(sf, 0), cuts=opening(.068, .505, .040, .06), over=un, hole=.074); under('shirt', 'coat'); settle('shirt', 'coat', .0035)
     for k, s in (('L', 1), ('R', -1)): band('edge' + k, [*T(sf, (3 * PI / 2 if s > 0 else -PI / 2, .497))[:0], *line_on(sf, s, .066, .492, .040, .110, n=16, out=.007)], sf, .0062, .0035, 'trim', n=40)
-    band('crossA', [on_front(un, *q) for q in ((-.055, .470), (-.028, .400), (.004, .310), (.030, .220), (.040, .125))], un, .0120, .004, 'sash', n=44, lift=.0020); band('crossB', [on_front(un, *q) for q in ((.055, .470), (.028, .400), (-.004, .310), (-.030, .220), (-.040, .125))], un, .0120, .004, 'sash', n=44, lift=.0062)
+    band('crossA', [on_front(un, *q) for q in ((-.055, .470), (-.028, .400), (.004, .310), (.030, .220), (.040, .106))], un, .0120, .004, 'sash', n=44, lift=.0020); band('crossB', [on_front(un, *q) for q in ((.055, .470), (.028, .400), (-.004, .310), (-.030, .220), (-.040, .106))], un, .0120, .004, 'sash', n=44, lift=.0062)
     for k in 'LR': pauldron('cap', sf, k, 'coat', 'trim', t0=-.056, t1=.074, half=1.75, lift=(-.007, .010, .024, .046), edge=.011, thick=.0042, tip=.026)
     hands('skin', .105, name='arms', kind=1)
     for k in 'LR': [cuff(f'bangle{i}', D_['body'], k, .430 + i * .014, .438 + i * .014, 'trim', gap=.0035, flare=0, fold=.0022) for i in (0, 1)]
     legs = trousers('trousers', 'pants', 'straight', full=.94); shoes('boots', 'boot', 'slim', top=1.90, trim=None); dn = lambda t: ty(t) - HY
-    girdle('belt', sf, 'sash', .062, .112, gap=.008, bulge=.003, out=True); jacket_skirt(sf, legs, dn(1.72), trim='trim', flare=(.056, .062), band=.0135, split=-.30, fl=1.5, round_=.05, length=.60); tied(sf, 'trim', .060, [(-.022, -.150, .0125, .0190, 1, .020, 0), (.034, -.215, .0125, .0200, -1, .024, .004)], out=PARTSURF('skirtL', 'skirtR', 'trousers'))
+    girdle('belt', sf, 'sash', .062, .112, gap=.008, bulge=.003, out=True); jacket_skirt(sf, legs, dn(1.72), trim='trim', flare=(.056, .062), band=.0135, split=-.30, fl=1.5, round_=.05, length=.60); tied(PARTSURF('belt'), 'trim', .070, [(-.022, -.150, .0125, .0190, 1, .020, 0), (.034, -.215, .0125, .0200, -1, .024, .004)], out=PARTSURF('skirtL', 'skirtR', 'trousers'))
 def brakka():
     sf = shell('coat', fitted(.0070, tuck=.324), 60); coat('coat', sf, 'coat', end=.352, hem=.05); stand('collar', 'coat', 'tn', h1=.532, r=(.062, .059), h0=.480, foot=.022); closing(sf, 'coat:45', w=.0065, knob='trim')
     for k in 'LR': gauntlet('glove', k, .322, .492, 'glove', flare=.011)
@@ -53,10 +53,10 @@ def tavik():
     girdle('belt', sf, 'sash', .062, .118, gap=.010, bulge=.006, S=WOUND(.062, .118)); jacket_skirt(sf, legs, -.105, trim='th', fl=1.15, flare=(.062, .060), band=.030, cape=True); tied(sf, 'trim', .064, [(-.030, -.110, .0125, .020, 1, .02, 0), (.034, -.150, .0125, .021, -1, .024, .004)], out=PARTSURF('skirtL', 'skirtR'))
     cape('cape', sf, 'cape', low=-.34, edges=((0, .10), (.12, -.12), (.4, -.26), (.7, -.20), (1, -.12)), gap=.026, flare=.125)
 def hanzei():
-    sf = shell('coat', fitted(.0062), 60); coat('coat', sf, 'coat', end=.408, hem=.05); stand('collar', 'coat', 'tn', h1=.540, r=(.059, .056), h0=.480, foot=.012); closing(sf, 'trim', w=.0085)
+    sf = shell('coat', fitted(.0062), 60, drop=.014); coat('coat', sf, 'coat', end=.408, hem=.05); stand('collar', 'coat', 'tn', h1=.540, r=(.059, .056), h0=.480, foot=.012); closing(sf, 'trim', w=.0085)
     for k in 'LR': cuff('cuff', sf, k, .398, .452, 'ts', lining='coat:50')
     hands('skin', .436, name='hands', kind=1); legs = trousers('trousers', 'pants', 'gather', full=1.0); shoes('boots', 'boot', 'slim', top=1.27, trim='bootband', band=.026, long=1.03, shaft=TALL)
-    girdle('belt', sf, 'sash', .064, .114, gap=.007, bulge=.003); jacket_skirt(sf, legs, -.085, trim='th', fl=1.35, flare=(.044, .042)); tied(sf, 'trim', .062, [(-.024, -.120, .0125, .019, 1, .018, 0), (.030, -.165, .0125, .020, -1, .022, .004)], out=PARTSURF('skirtL', 'skirtR'))
+    girdle('belt', sf, 'sash', .064, .114, gap=.007, bulge=.003); jacket_skirt(sf, legs, -.085, trim='th', fl=1.35, flare=(.044, .042)); tied(PARTSURF('belt'), 'trim', .072, [(-.024, -.120, .0125, .019, 1, .018, 0), (.030, -.165, .0125, .020, -1, .022, .004)], out=PARTSURF('skirtL', 'skirtR'))
 def wick():
     un = shell('shirt', fitted(.0045, w=.4), 50); coat('shirt', un, 'under', bare=.02, hem=.20, hole=.072, S=(), marks_=False, soft=(9, .8)); band('shirtneck', neckline('shirt', .074), un, .0050, .003, 'under+35', n=40)
     sf = shell('coat', fitted(.0085, sleeve=.006, flare=(.168, .012), w=.5), 60); V = [(B(s * .070, .505, 0), (lambda n: n if n[0] * s < 0 else -n)(np.cross([-s * .050, 0, -.175], [0, 1., 0])), (lambda s: lambda c: c[1] < .01 and c[0] * s > -1e-6 and c[2] > HY + .33)(s)) for s in (1, -1)]
