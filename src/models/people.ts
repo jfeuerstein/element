@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { carriage, drift, feet, gait, hold, rest, tread, type Carriage, type Feet } from './gait';
 import { posed, stanceOf, standing } from './stance';
 import { labour, place, potting, TOOL, toolMesh, writing, type Tool } from './work';
-import { airOf, climbOf, glideOf, halt, landed, rideOf, rollOf, skateOf, swimOf } from './travel';
+import { airOf, climbOf, glideOf, halt, landed, rideOf, rollOf, skateOf, swimOf, type Rock } from './travel';
 import { clamp, damp, lerp, TAU, smooth } from '../core/math';
 import { Geo } from './geo';
 import { HELD_LINE, MATS, ownLine } from './kit';
@@ -173,7 +173,7 @@ export function person(L: Look): Rig {
 }
 /** Where the glider hangs over whoever holds it, and where each hand closes on its bar. */
 export const GLIDER: V3 = [0, 2.03, 0.44]; export const GRIP: V3 = [0.27, 1.44, 0.68];
-export interface Pose { mode: 'idle' | 'walk' | 'air' | 'glide' | 'climb' | 'swim' | 'ride' | 'sit' | 'talk' | 'point' | 'spy' | 'write' | 'skate' | 'fall' | 'lean' | 'sweep' | 'down' | 'guard' | 'coil' | 'dash' | 'reel' | 'sitlean' | 'sitfold' | 'cheer' | /** knocked down for good */ 'floor'; disc?: string; /** in a bout: which side the picture is taken from, 1 their left, -1 their right. The drawing is turned over so the chest always shows */ cam?: number; speed?: number; turn?: number; cast?: number; castKind?: string; vy?: number; look?: number; lookP?: number }
+export interface Pose { mode: 'idle' | 'walk' | 'air' | 'glide' | 'climb' | 'swim' | 'ride' | 'sit' | 'talk' | 'point' | 'spy' | 'write' | 'skate' | 'fall' | 'lean' | 'sweep' | 'down' | 'guard' | 'coil' | 'dash' | 'reel' | 'sitlean' | 'sitfold' | 'cheer' | /** knocked down for good */ 'floor'; disc?: string; /** in a bout: which side the picture is taken from, 1 their left, -1 their right. The drawing is turned over so the chest always shows */ cam?: number; speed?: number; turn?: number; rock?: Rock; cast?: number; castKind?: string; vy?: number; look?: number; lookP?: number }
 /** Shoulder joint height above the chest joint. */
 /** height of the shoulder joint above the chest joint */
 const SHY = 0.345;
@@ -286,7 +286,7 @@ export function animate(r: Rig, p: Pose, t: number, dt: number) {
     case 'walk': { const ev = tread(r, G, sp, dt, M.mode === 'walk' ? -1 : M.mode === 'air' || M.mode === 'fall' ? (G.lead > 0 ? 0.5 : 0) : G.lead > 0 ? 0.02 : 0.52, W.track); r.sw = G.ph * TAU + Math.PI / 2; walking = true; if (ev) cut = true; if (due ||= cut) lay(gait(r, G, sp, W, p.look ? clamp(p.look, -0.8, 0.8) : 0)); break; }
     case 'air': case 'fall': { if (M.mode !== p.mode) G.lead = M.mode === 'walk' ? (G.s[1].on || !G.s[0].on && G.ph > 0.5 ? 1 : -1) : -G.lead; lay(airOf(p.vy ?? 0, sp, G.lead, M.age)); break; }
     case 'glide': drift(r, G, dt, 2.2); lay(glideOf(tt, GRIP, G.bank)); break;
-    case 'climb': lay(climbOf(r.sw / TAU, sp > 0.3, tt)); break;
+    case 'climb': lay(climbOf(r.sw / TAU, sp > 0.3, tt, p.rock)); break;
     case 'swim': lay(swimOf(r.sw / TAU, sp, tt)); break;
     case 'ride': lay(rideOf(sp, tt)); break;
     case 'sit': case 'sitlean': case 'sitfold': case 'cheer': case 'point': case 'spy': whole = true; if (due) { blend(o, solve(r, posed(p.mode, r.look, tt, br, r.hy / 0.874, p.look)) as Key, 1); if (p.mode === 'sitfold') { const v = armsOf(r, 2, 1); o.ax = v[0]; o.ay = v[1]; o.az = v[2]; o.fa = v[3]; o.wa = v[4]; o.bx = v[5]; o.by = v[6]; o.bz = v[7]; o.fb = v[8]; o.wb = v[9]; o.pa = o.pb = o.za = o.zb = 0; } } break;
