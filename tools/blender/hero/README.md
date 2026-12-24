@@ -44,6 +44,7 @@ Body, head, hands and ears start from the two stylised bodies in **Human Base Me
 
 ## Worth knowing
 
+- **One way of packing for everybody.** `../figure_pack.py` writes hero, heads and bodies, `src/models/figure.ts` reads them; the two change together, and `npm test` compares them. A step that needs the places from a finished pack asks `figure_pack.points(path)` and does not take the string apart itself. `python3 tools/blender/convert_packs.py` turns packs of the older form into this one without Blender and leaves the others alone.
 - **Only what shows is packed.** Skin under cloth is left out, and `s9_export` refuses to pack a figure that is not dressed.
 - **Normals are chosen, not computed.** Each point has two: a calm one for the light, so shade falls in large shapes, and the true one for the outline.
 - **Line weight is stored per point.** It is thin in folds and full on the contour.

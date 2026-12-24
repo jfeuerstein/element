@@ -1,0 +1,7 @@
+import * as THREE from 'three';
+/** The light that thrown fire lays on the place round it. It is worked out in the last picture, on the finished colours: what stands close to the flame is warmed and stays as dark as it was against its neighbours, what is far behind it only gets a breath of orange in the air. Laid over the scene as one orange veil it bleached a fence to peach and cut a round edge into the trees. Nobody in the picture is ever touched by it. */
+export const FLARE_U = { /** where each one is, and how far it reaches */ uFlare: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, 0, 0, 1)) }, /** how strong each one is */ uFlareK: { value: new THREE.Vector4() } };
+export const FLARE_GLSL = `uniform vec4 uFlare[4], uFlareK;
+      vec3 flares(vec3 c, vec3 w, vec3 cam, float dist, float leaf, float sky){ float near = 0., air = 0.; vec3 d = (w-cam)/dist;
+        for(int i=0;i<4;i++){ float k = uFlareK[i]; if(k < .01) continue; vec3 o = uFlare[i].xyz-cam; float R = uFlare[i].w, t = dot(o,d), b = sqrt(max(0., dot(o,o)-t*t))/R; if(b < 1. && t > 0. && dist > t-R) air = max(air, k*pow(1.-b, 1.7)); float q = distance(w, uFlare[i].xyz)/(R*1.55); if(q < 1.) near = max(near, k*pow(1.-q, 1.2)); }
+        near *= (1.-sky)*(1.-.62*leaf); air *= mix(1., .55, leaf); float y = dot(c, vec3(.3,.59,.11)); c = mix(c, c*vec3(1.34,.98,.58)+vec3(.085,.030,0.), min(1., near*1.15)); return mix(c, (y*.62+.30)*vec3(1.30,.90,.52), air*.42); }`;

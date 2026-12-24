@@ -1,4 +1,5 @@
 import { clamp, fbm, lerp, noise2, ridged, segDist, smooth, spline, TAU } from '../core/math';
+import { cut, drift, KNOLLS } from './knolls';
 import { FLATS, FOLD, HALF, HARP, LAKES, RAMPS, RIVERS, ROADS, SITES, TERN } from './layout';
 
 export const N = 641, CELL = (HALF * 2) / (N - 1);
@@ -11,7 +12,7 @@ export class Terrain {
   riverLevel = new Float32Array(N * N).fill(-99);
   rivers = RIVERS.map(r => ({ id: r.id, depth: r.depth, pts: spline(r.pts, 6) }));
 
-  constructor() { this.base(); this.stamps(); this.rivers_(); this.sites(); this.roads(); this.ramps(); this.trodden(); this.finish(); }
+  constructor() { this.base(); this.stamps(); this.rivers_(); this.sites(); this.roads(); this.ramps(); this.trodden(); this.finish(); this.knolls(); }
 
   private each(f: (x: number, z: number, k: number) => void) {
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) f(-HALF + i * CELL, -HALF + j * CELL, idx(i, j));
@@ -169,6 +170,14 @@ export class Terrain {
       if (this.path[k] > 0.2 || this.field[k] > 0.2) this.wood[k] = 0;
     });
     for (const s of SITES) this.near(s.x, s.z, s.r + 8, (x, z, k) => { const d = Math.hypot(x - s.x, z - s.z); this.wood[k] *= smooth(s.r - 2, s.r + 8, d); });
+  }
+  /** The land as it was before the hills were cut in steps. What grows is dealt out on this, so that cutting one hill does not move every tree in the delta. */
+  plain!: Terrain;
+  private knolls() {
+    const o: Terrain = Object.create(this); o.h = this.h.slice(); o.path = this.path.slice(); this.plain = o;
+    for (const k of KNOLLS) this.near(k.x, k.z, k.r1, (x, z, i) => { this.h[i] = cut(k, x, z, o.h[i], o.path[i]); });
+    this.near(-440, 400, 58, (x, z, i) => { const d = drift(x, z); if (d > 0 && o.h[i] > 0.1 && o.path[i] < 0.3) this.h[i] = o.h[i] + d; });
+    for (const k of KNOLLS) if (k.path) for (let s = 0; s < k.path.length - 1; s++) { const [ax, az] = k.path[s], [bx, bz] = k.path[s + 1]; this.near((ax + bx) / 2, (az + bz) / 2, 10, (x, z, i) => { const d = segDist(x, z, ax, az, bx, bz)[0]; this.path[i] = Math.max(this.path[i], 1 - smooth(0.7, 2.2, d)); this.h[i] = lerp(o.h[i], this.h[i], smooth(1.5, 4, d)); }); }
   }
   private rawAt(x: number, z: number) { return this.height(x, z); }
 
