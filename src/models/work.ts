@@ -8,7 +8,7 @@ import { between, type Draw, type Hand } from './moves';
 /** Hands with something in them: what working people hold, and how they work with it. A tool with a handle runs from its foot (y = 0) up. */
 export type Tool = 'book' | 'broom' | 'hoe' | 'rake' | 'pot';
 /** Who does which work. Everybody else who sweeps has a broom. */
-export const TOOL: Record<string, Tool> = { rilla: 'hoe', t1: 'hoe', f1: 'rake', daro: 'pot' };
+export const TOOL: Record<string, Tool> = { rilla: 'rake', t1: 'hoe', f1: 'rake', daro: 'pot' };
 const mesh = (g: Geo) => { const q = g.build(), m = new THREE.Mesh(q, MATS.held); m.castShadow = true; m.add(new THREE.Mesh(ownLine(q), HELD_LINE)); m.renderOrder = m.children[0].renderOrder = 1; return m; };
 const LEN = 1.42;
 export function toolMesh(k: Tool): THREE.Object3D[] {
