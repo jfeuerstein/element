@@ -55,7 +55,7 @@ class Do:
             for a, b in zip(T[:-1, 0], T[1:, 0]): k = max(1, int(np.ceil((b - a) / (360 / nphi)))); o += [a + (b - a) * (i + 1) / k for i in range(k)]
             return o
         A = np.radians(np.array(sorted([-a for a in az_(lr) if 0 < a < 180] + [a for a in az_(ln) if a < 180] + [-180.]))); nphi = len(A); G = np.zeros((nth + 1, nphi, 3))
-        sm = lambda T, x: (lambda i: (lambda t: T[i - 1, 1] + (T[i, 1] - T[i - 1, 1]) * t * t * (3 - 2 * t))((x - T[i - 1, 0]) / (T[i, 0] - T[i - 1, 0])))(int(np.clip(np.searchsorted(T[:, 0], x), 1, len(T) - 1)))
+        sm = lambda T, x: (lambda i: (lambda t: T[i - 1, 1] + (T[i, 1] - T[i - 1, 1]) * (t * t * (3 - 2 * t) if x < 99 else t))((x - T[i - 1, 0]) / (T[i, 0] - T[i - 1, 0])))(int(np.clip(np.searchsorted(T[:, 0], x), 1, len(T) - 1)))
         # every line of the grid climbs straight to the crown, wherever the hair is combed to: a sideburn or a nape seen from behind would fold over itself
         s.liney = lambda deg: sm(ln if deg >= 0 else lr, abs(deg)); s.K = True
         for j, a in enumerate(A):
@@ -67,7 +67,7 @@ class Do:
         if paint is not None: fc = [P[[i for i in f if i >= 0]].mean(0) for f in F]; c = np.array([paint(q, np.degrees(np.arctan2(q[0], q[2] - CZ))) for q in fc])
         Lw = np.full(len(P), L); Lw[:2 * nphi] = L * .8; s.add(P, F, c, G=G4, rad=.6, L=Lw); s.capn = len(s.parts) - 1; s.C0 = C0
     # ---- a lock that lies on the head and leaves it at its tip
-    def lock(s, pts, w, th=.010, base=.6, tip=0., belly=.40, tp=1.75, twist=0., c=HAIR, sway=0., n=12, m=7, seat=.55, rad=.45, fan=None, ridge=2.2, shade=None, to='parts', L=.85, skew=0., wave=0., free=False):
+    def lock(s, pts, w, th=.010, base=.6, tip=0., belly=.40, tp=1.75, twist=0., c=HAIR, sway=0., n=12, m=7, seat=.55, rad=.45, fan=None, ridge=2.2, shade=None, to='parts', L=.85, skew=0., wave=0., free=False, blunt=.5):
         """w half width; th how thick it stands; base and tip its width at both ends (parts of w), belly where it is widest, tp how late it narrows; seat how far along it stays joined to the head; skew leans its ridge to one side."""
         s.num += 1; foot, off, real, fl = [], [], [], []
         for q in pts:
@@ -85,8 +85,8 @@ class Do:
         D = unit(smooth1(D)) if fr.max() > 0 else D; T = unit(np.gradient(p, axis=0)); W = np.interp(T_, np.linspace(0, 1, len(w)), w) if not np.isscalar(w) else w * np.where(T_ < belly, lerp(base, 1, np.sin(np.minimum(T_ / belly, 1) * np.pi / 2)), (1 - tip) * (1 - (np.maximum(T_ - belly, 0) / (1 - belly)) ** tp) + tip); W = np.maximum(W, .0004)
         H = th * np.minimum(1, .45 + .55 * np.sin(np.minimum(T_ / .4, 1) * np.pi / 2)) * np.minimum(1, (W / W.max()) ** .75); S_ = unit(np.cross(T, D))
         if s.held is not None and to == 'parts':
-            yf, hh, o_ = s.held
-            for i in range(n): az = np.degrees(np.arctan2(f[i][0], f[i][2] - CZ)); k = float(np.exp(-(max(0, abs(f[i][1] - yf(az)) - hh - W[i] * .35 * abs(S_[i][1])) / .010) ** 2)); lim = o_ * .92 - .0008; of[i] = lerp(of[i], min(of[i], lim * .45), k); H[i] = lerp(H[i], min(H[i], lim * .5), k); p[i] = CC[i] + D[i] * (np.linalg.norm(f[i] - CC[i]) + of[i])
+            yf, hh, of_ = s.held
+            for i in range(n): az = np.degrees(np.arctan2(f[i][0], f[i][2] - CZ)); o_ = of_(az) if callable(of_) else of_; k = float(np.exp(-(max(0, abs(f[i][1] - yf(az)) - hh - W[i] * .35 * abs(S_[i][1])) / .010) ** 2)); lim = o_ * .92 - .0008; of[i] = lerp(of[i], min(of[i], lim * .45), k); H[i] = lerp(H[i], min(H[i], lim * .5), k); p[i] = CC[i] + D[i] * (np.linalg.norm(f[i] - CC[i]) + of[i])
         for i in range(n):
             wd = W[i]; hug = (1 - float(sstep(.018, .050, of[i]))) * (1 - fr[i]); sit = float(1 - sstep(seat * .6, seat, T_[i])) * (1 - fr[i]); tw = twist * T_[i]
             def base_at(u):
@@ -95,12 +95,15 @@ class Do:
                 return flat + D[i] * np.sin(tw) * u * wd, D[i]
             for j, u in enumerate(us): q, d_ = base_at(u); x = abs(u - skew * (1 - u * u)); G[i, j] = q + d_ * (H[i] * (1 - min(1, abs(u)) ** ridge) * (1 + skew * u) + .0003)
             for j, u in enumerate(ub): q, d_ = base_at(u); lo = -min(H[i] * .55, wd * .5) * (1 - u * u); lo = lerp(lo, min(lo, -min(of[i], .05) - .001), sit); G[i, m + j] = q + d_ * lo
-        P, F = grid(G); k = len(P); P = np.concatenate([P, [p[0] - T[0] * W[0] * .05, p[-1] + T[-1] * max(W[-1], .001) * .5]]); FF = [list(x) for x in F] + [[j, k, (j + 1) % M] for j in range(M)] + [[(n - 1) * M + (j + 1) % M, k + 1, (n - 1) * M + j] for j in range(M)]; N = normals(P, np.array([x + [-1] * (4 - len(x)) for x in FF])); q = P[:k] - np.repeat(p, M, 0)
+        P, F = grid(G); k = len(P); P = np.concatenate([P, [p[0] - T[0] * W[0] * .05, p[-1] + T[-1] * max(W[-1], .001) * blunt]]); FF = [list(x) for x in F] + [[j, k, (j + 1) % M] for j in range(M)] + [[(n - 1) * M + (j + 1) % M, k + 1, (n - 1) * M + j] for j in range(M)]; N = normals(P, np.array([x + [-1] * (4 - len(x)) for x in FF])); q = P[:k] - np.repeat(p, M, 0)
         if (N[:k] * q).sum() < 0: FF = [x[::-1] for x in FF]
         tt = np.concatenate([np.repeat(T_, M), [0, 1]]); uu = np.concatenate([np.tile(np.concatenate([us, ub]), n), [0, 0]]); G4 = np.zeros((len(P), 4)); G4[:, 0] = tt; G4[:, 1] = s.num * 4 + uu * .98; cen = np.array([0, .100, -.012]); s.add(P, FF, c, G=G4, sway=sway * tt ** 1.4, rad=rad, to=to, L=L)
         front = (to == 'parts') and any(q[2] > .035 and .060 + s.dy < q[1] < .152 and abs(q[0]) < .05 for q in p)
         if front if shade is None else shade: s.cast.append((p, S_, W))
         return p
+    def slab(s, pts, w, th=.007, **k):
+        """A big part of the whole: a broad, nearly flat lock with a crisp edge, shaded as one with the head. Two or three unequal ones make a head of hair; rows of round ones make a pumpkin."""
+        return s.lock(pts, w, **{**dict(th=th, n=16, m=11, ridge=5., seat=.7, rad=.80, belly=.45), **k})
     # ---- hair in the air: a tail, a plait, a coil, a band
     def tail(s, pts, w, th=None, prof=((0, .6), (.35, 1), (1, 0)), n=18, m=10, c=HAIR, sway=.0, sway0=0., up=(0, 0, -1), rad=.25, twist=0., to='parts', lk=True, cen=None, L=.85, caps=True):
         """A mass along a free line: w half width, th half thickness (seen from `up`), prof its fullness along the way."""
@@ -143,7 +146,7 @@ class Do:
         if not now: return
         R = []
         for i in range(n):
-            a = -180 + 360 * i / n; r = [(-hh, -.002), (-hh, th * .6), (-hh * .72, th), (hh * .72, th), (hh, th * .6), (hh, -.002)]; R.append([s.at(a, y(a) + d, off + o) for d, o in r])
+            a = -180 + 360 * i / n; r = [(-hh, -.002), (-hh, th * .6), (-hh * .72, th), (hh * .72, th), (hh, th * .6), (hh, -.002)]; R.append([s.at(a, y(a) + d, (off(a) if callable(off) else off) + o) for d, o in r])
         G = np.array(R).transpose(1, 0, 2); P, F = grid(G); F = F if (normals(P, F)[2 * n:4 * n] * (P[2 * n:4 * n] - np.array([0, .14, -.014]))).sum() > 0 else F[:, ::-1]; s.add(P, F, c, to='gear', K=0, rad=.5, L=.8)
     def coil(s, c, r, turns=1.6, w=.010, ax=(0, 0, -1), sq=.8, col=HAIR, sway=0., core=.86, flip=1):
         """A knot of hair: a ball with one thick strand wound over it from the outside in. ax points out of its face."""
@@ -175,27 +178,20 @@ class Do:
         for sg in (1, -1):
             P = [s.face(q[0] * sg, s.p.my + q[1], q[2]) if len(q) < 4 else X(q[0] * sg, s.p.my + q[1], q[3]) for q in pts]; rr = np.array(r, float); w = rr.max(); s.tail([np.array(q) for q in P], w, w * flat, prof=[(i / (len(rr) - 1), v / w) for i, v in enumerate(rr)], n=14, m=8, up=(0, 0, 1), to='stache', cen=np.array([0, s.p.my + .01, .03]), L=L, rad=.35)
     # ---- shade that hair throws on the forehead: cut as shapes on the skin, or its edge is ragged
-    def shadows(s, drop=.0055, side=.0012):
-        out = []; sk = Surf(s.HV, s.d['F'])
-        def on(q):
-            q = np.array(q); h = sk.ray(np.array([q[0], q[1], .16]), np.array([0, 0, -1.]), .3); return np.array([q[0], q[1], .16 - h + .0005]) if h is not None and .16 - h > .012 else None
-        def strip(rows):
-            P, F = [], []; prev = None
-            for r in rows:
-                cur = [on(q) for q in r]
-                if any(q is None for q in cur): prev = None; continue
-                i = len(P); P += cur
-                if prev is not None: F += [[prev + j, prev + j + 1, i + j + 1, i + j] for j in range(len(r) - 1)]
-                prev = i
-            if F: P, F = np.array(P), np.array(F); N = normals(P, F); F = F if N[:, 2].mean() > 0 else F[:, ::-1]; out.append((P, F))
+    def shadows(s, drop=.0065, low=.022):
+        """One shape for the whole forehead: from the hairline down to a line that follows the lowest hair in front of each place. Its ends run out to nothing at the temples."""
+        if s.line is False or s.K is None: return
+        A = np.arange(-60, 60.1, 1.5); top = np.array([s.liney(a) for a in A]); lo = top - drop * .8
         for p, S_, W in s.cast:
-            k = [i for i in range(len(p)) if p[i][2] > .030 and p[i][1] < .176 and abs(p[i][0]) < .054]; 
-            if len(k) > 1: k = [k[0] - 1] * (k[0] > 0) + k; strip([[p[i] + S_[i] * W[i] * 1.04 * u + [side, -drop - .002 * (i == k[-1]), 0] for u in (-1, -.5, 0, .5, 1)] for i in k])
-        if s.line is not False and s.K is not None:
-            Q = []
-            for a in np.arange(-50, 51, 4): y = s.liney(a); q = s.at(a, y); Q.append([q + [0, .004, 0], q + [side, -drop * .5, 0], q + [side, -drop * (.95 + .3 * np.sin(a * .21)), 0]])
-            strip(Q)
-        for P, F in out: n = len(P); W = np.zeros((n, 30)); W[:, 2] = 1; N = np.tile([0, .3, .95], (n, 1)); s.parts.append(dict(P=P, F=np.array(F), C=np.full(len(F), SKIN), W=W, N=N, U=N, L=np.zeros(n), K=np.full(n, 2), G=np.zeros((n, 4)), S=np.ones(n)))
+            P = np.concatenate([p + S_ * W[:, None] * u for u in (-1, 0, 1)]); k = len(p); az = np.degrees(np.arctan2(P[:, 0], P[:, 2] - CZ)).reshape(3, k); y = P[:, 1].reshape(3, k); ok = (p[:, 2] > .020) & (p[:, 1] < .180)
+            for i in range(k - 1):
+                if not (ok[i] and ok[i + 1]): continue
+                q = np.array([[az[u, i + v], y[u, i + v]] for u, v in ((0, 0), (0, 1), (1, 1), (2, 1), (2, 0), (1, 0))])
+                for a, b in zip(q, np.roll(q, -1, 0)):
+                    m = (A >= min(a[0], b[0])) & (A <= max(a[0], b[0]))
+                    if m.any() and abs(a[0] - b[0]) > 1e-6: lo[m] = np.minimum(lo[m], a[1] + (b[1] - a[1]) * (A[m] - a[0]) / (b[0] - a[0]) - drop)
+        lo = np.maximum(lo, s.p.ey + low); e = np.minimum(1, (60 - np.abs(A)) / 9); lo = top + .004 - (top + .004 - np.minimum(lo, top)) * e; n = 11; T = np.linspace(0, 1, n); G = np.array([[s.at(a, lerp(t + .004, l, q), .0009) for a, t, l in zip(A, top, lo)] for q in T]); P, F = grid(G); N = normals(P, F); F = F if (N * (P - np.array([0, CY0, CZ]))).sum(1).mean() > 0 else F[:, ::-1]
+        n = len(P); W = np.zeros((n, 30)); W[:, 2] = 1; N = np.tile([0, .3, .95], (n, 1)); s.parts.append(dict(P=P, F=np.array(F), C=np.full(len(F), SKIN), W=W, N=N, U=N, L=np.zeros(n), K=np.full(n, 2), G=np.zeros((n, 4)), S=np.ones(n)))
     def finish(s, shade=True):
         p = s.p
         if shade: s.shadows()
@@ -207,8 +203,10 @@ class Do:
             b = 0; F = []
             for q in L: F.append(np.where(q['F'] >= 0, q['F'] + b, -1)); b += len(q['P'])
             k = {a: np.concatenate([q[a] for q in L]) for a in 'CWNULKGS'}; keep(p, name, np.concatenate([q['P'] for q in L]), np.concatenate(F), **k)
+        # the skin behind the ear and behind the jaw is one plane of shade with a straight front edge, from the lobe to the corner of the jaw: under the hair it never catches the light in rags
+        d = dict(s.d); H = d['H']; e = H[d['ear'] > .5]; y1, z1 = e[:, 1].min() + .018, e[:, 2].max() - .006; y2, z2 = p.cy + .006, lerp(.026, .010, p.kid); zl = np.where(H[:, 1] > y1, z1, z1 + (z2 - z1) * (y1 - H[:, 1]) / (y1 - y2)); back = clamp(.5 + (zl - H[:, 2]) / .014) * (d['ear'] < .5) * clamp((H[:, 1] + .060) / .02) * np.maximum(clamp((np.abs(H[:, 0]) - .008) / .01), H[:, 2] < -.02) * clamp(.5 + (.106 - H[:, 1]) / .010); d['S'] = np.maximum(d['S'], back)
         # the scalp under the cap is not packed
-        d = dict(s.d); H = d.pop('H'); F = d.pop('F'); d.pop('P'); live = np.ones(len(F), bool)
+        H = d.pop('H'); F = d.pop('F'); d.pop('P'); live = np.ones(len(F), bool)
         if s.K is not None:
             az = np.degrees(np.arctan2(H[:, 0], H[:, 2] - CZ)); ys = np.array([s.liney(a) for a in np.arange(-180, 181, 3)]); ys = np.min([np.roll(ys[:-1], k) for k in (-2, -1, 0, 1, 2)], 0) * 0 + np.max([np.roll(ys[:-1], k) for k in (-2, -1, 0, 1, 2)], 0); hid = (H[:, 1] > np.interp(az, np.arange(-180, 181, 3), np.append(ys, ys[0])) + .012) & (d['ear'] < .5); live = ~np.array([hid[f[f >= 0]].all() for f in F])
         if s.under is not None:                                                # nor the skin well inside a beard: wherever it bulges it would show between the locks
