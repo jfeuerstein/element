@@ -36,7 +36,7 @@ Body, head, hands and ears start from the two stylised bodies in **Human Base Me
 `tools/blender/cast` makes head, ears, neck, hair and beard of the 29 named people. With the dev server running (`PORT`):
 
 1. `node tools/blender/cast/dump.mjs all` saves each figure as the game builds it. Do it again after changing `own` in `cast.ts` or the rows in `head.ts`.
-2. `bash tools/blender/cast/run.sh head dao yun` fits a skull to the measures of each face.
+2. `bash tools/blender/cast/run.sh head dao yun` fits a skull to the measures of each face. `muzzle.py` lays the mouth (two lip edges and the folded inside) and the plane under the nose; its last function does the same for the hero, from `p_extra.py`. What it measures goes into the pack as `m` and from there to `src/models/lips.ts`.
 3. `bash tools/blender/cast/run.sh hair dao yun` builds the hair from `designs.py`: one function per person. This is the file to change.
 4. `python3 tools/blender/cast/pack.py dao yun` writes `src/models/heads/<id>.ts`. Never change those by hand.
 
