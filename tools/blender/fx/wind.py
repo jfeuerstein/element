@@ -42,15 +42,22 @@ def hit(f, n=9):
         def path(t, a=q, R=R, y=y, L=L): b = a + (t - .5) * L; r = R * (1 + .18 * t); return np.array([math.sin(b) * r, y + .16 * (t - .5), math.cos(b) * r * 1.05 + .16 + .2 * s])
         B.append(blade(path, lambda t, a=q: np.array([math.sin(a), .2, math.cos(a)]), .020 * (.3 + .7 * thin), .009, 1, 9, 4, .6))
     return join(B)
-def sweep(f, n=6):
-    """Off a foot: one great blade that swings round from the side to the front at the height of the hip and a thin one under it. The kicker stands at 0,0,0 and looks along z."""
-    s = f / (n - 1); hd = -1.9 + 3.0 * (1 - (1 - min(1, s * 1.8 + .30)) ** 2.2); ln = 2.5 * (1 - .62 * s) ; thin = (1 - s) ** .8; B = []
-    for r, w, y0, y1, lag, th in ((1.06, .190, .34, 1.14, 0, .028), (.90, .085, .22, .90, .35, .016), (1.22, .045, .62, 1.30, .75, .012)):
-        a1 = hd - lag * (1 - .5 * s); a0 = a1 - ln * (1 - .15 * lag)
-        def path(t, a0=a0, a1=a1, r=r, y0=y0, y1=y1): a = a0 + (a1 - a0) * t; q = r * (.90 + .16 * s + .06 * math.sin(a * 2)); return np.array([-math.sin(a) * q, y0 + (y1 - y0) * (.5 + .5 * math.cos(a - .3)), math.cos(a) * q])
-        def face(t, a0=a0, a1=a1): a = a0 + (a1 - a0) * t; return np.array([-math.sin(a), .42, math.cos(a)])
-        B.append(blade(path, face, w * (.25 + .85 * thin), th * (.3 + .7 * thin), -1, 30, 6, .72))
+def swing(c, end, start, R, a0, a1, w, th, tip=.55, bend=0., n=22, fat=.68):
+    """A crescent on the circle round c that runs from the direction `start` to the direction `end` (both x side, y up, z ahead), its point at the end. a0, a1: from which angle to which, nought is `end`. tip: how far the broad side turns from the plane of the swing to outward."""
+    c, u, v = (np.array(q, float) for q in (c, end, start)); u = unit(u); v = unit(v - u * (u @ v)); q = np.cross(u, v)
+    def path(t): a = a0 + (a1 - a0) * t; return c + (u * math.cos(a) + v * math.sin(a)) * (R + bend * math.sin(a))
+    def face(t): a = a0 + (a1 - a0) * t; return q * math.cos(tip) + (u * math.cos(a) + v * math.sin(a)) * math.sin(tip)
+    return blade(path, face, w, th, -1, n, 6, fat)
+HIP, FOOT, LOW = (.0, .78, -.08), (.20, .24, .94), (.62, -.70, -.45)        # measured from the kick in people.ts: the foot swings up round the hip from low behind
+def heel(f, n=3):
+    """Off the kicking foot: a crescent on the arc it has just come along, its point at the toes. Three drawings and it is gone, before the blow lands."""
+    a, l, k = ((2.15, .10, 1.), (1.55, -.08, .85), (.85, -.16, .42))[f]; B = [swing(HIP, FOOT, LOW, .98, a, l, .165 * k, .024 * k), swing(HIP, FOOT, LOW, .80, a - .25, l + .30, .060 * k, .012, .9)]
+    if f: B += [swing(HIP, FOOT, LOW, 1.13 + .05 * f, a + .15, l + .55, .026 * k, .009, .3, n=12)]
     return join(B)
+SHO, HIT, BACK = (-.22, 1.12, .02), (.08, -.30, 1.), (-.35, .62, -.75)      # and the hand with a tool in it, over the shoulder and down in front
+def stroke(f, n=4):
+    """The pale stroke of a tool."""
+    a, l, k = ((1.75, .30, .8), (2.10, -.10, 1.), (1.25, -.22, .75), (.65, -.28, .36))[f]; return join([swing(SHO, HIT, BACK, 1.16, a, l, .150 * k, .020 * k, .75, .10), swing(SHO, HIT, BACK, .95, a - .3, l + .35, .045 * k, .010, .9, .10, 14)])
 def rise(f, n=9):
     """Up from the ground round somebody who leaves it: three blades wound upward, wide below, drawn after them."""
     s = f / (n - 1); e = 1 - (1 - min(1, s * 1.5 + .25)) ** 2.4; thin = (1 - s) ** .7; B = []
@@ -58,5 +65,5 @@ def rise(f, n=9):
         y0 = .04 + .9 * s * s + .1 * i; V, N, I, A = coil(y0, y0 + hh * e, r0 * (.75 + .5 * s), r1 * (.8 + .4 * s), a0 + 3.6 * s, tn * (1 - .2 * s), w * (.25 + .85 * thin), .022 * (.3 + .7 * thin), .45, n=32, tilt=.35)
         B.append((np.stack([V[:, 0], V[:, 2], -V[:, 1]], 1), np.stack([N[:, 0], N[:, 2], -N[:, 1]], 1), I, A))
     return join(B)
-SETS = [(fly, 6), (hit, 9), (sweep, 6), (rise, 9)]           # 0-5, 6-14, 15-20, 21-29
+SETS = [(fly, 6), (hit, 9), (heel, 3), (rise, 9), (stroke, 4)]           # 0-5, 6-14, 15-17, 18-26, 27-30
 if __name__ == '__main__': pack('wind', [fn(f) for fn, n in SETS for f in range(n)])

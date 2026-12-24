@@ -94,6 +94,16 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - A short cape hangs from the points of the shoulders: its folds run from there down and in (`FOLD.mantle`). A plate is thick: close its lower edge, or one sees teeth between its two sides.
 - Hanging cloth is weighed a little nearer the eye (`vertEnd` in `skin.ts`), so a thigh just under it never shows through.
 
+## Animals
+- Every kind is modelled in Blender (`tools/blender/beasts`) and has to be known by its outline alone from every side: horns and ringed tail, fish tail on a hare, a bell on two feet. One animal takes over most of the outline, the other shows in one or two big parts.
+- Three or four flat colours and one strong one. Marks are few, large and cut as clean shapes; spots under about two hand widths vanish at the distance the player sees them.
+- Fur and feathers are a few big locks where the outline can show them (throat, nape, brow, flank). Thin ones under the belly or behind the elbow read as thorns.
+- Eyes stand out of the skull a little, with a dark lid line, so they are seen from the side as well as from the front. An animal shows no white: the iris fills the eye, the lid is a thin line. White round the iris and a heavy lid make a cartoon of it at once.
+- Long hair is one coat with a few long, uneven locks at its edge. Many short rows look like a pine cone. Moss, too, hangs in clumps of uneven width: long and short strands in turn look like teeth.
+- A foot that stands does not slide: it is held to a point in the world and laid there on every picture, even though the body is only drawn 12 to 16 times a second (`beastmove.ts`). Weight is in the back coming down on each step, and in the tail and ears that follow late. In a turn an animal takes more and shorter steps, and what is heavy turns slowly (`TURN` in `actors.ts`).
+- Light inside a thing (the crab's thin shell) is a colour that shines by night, `lit` in `kit.py`, with one weak lamp that goes along on the ground. No windows, no lines of light.
+- Animals of a kind keep their distance from each other (`ROOM` in `actors.ts`): two big ones in one place look like one broken one.
+
 ## Houses, props and trees
 - The player walks round everything, so a thing is done when its back, its underside and its top are done. The back of a house has shutters propped on sticks, a rail of tools, a ladder; the back of a stall is its shelves.
 - Every timber and stone has its edges taken off and is a little out of true (`box` in `tools/blender/props/kit.py`). The bevel is what catches the pen: a sharp corner gets one hard line, a taken-off one gets a line and a lit edge.
