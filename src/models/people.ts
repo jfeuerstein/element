@@ -15,8 +15,8 @@ import { TU } from '../game/tuning';
 import { belt, caps, Cut, Fit, gapOf, Neck, neck, skirts } from './clothes';
 import { drawFace, faceSet, lipsOf, FaceState, faceState } from './face'; import { Smear } from './smear'; import { blowOf, coilOf, Draw, guardOf, LAND, liftOf, reelOf, RISE_T, riseOf, solve, strikers } from './moves';
 export { direct } from './face'; export type { Cue } from './face';
-import { heroGeo, MADE, heroNose } from './made'; import { bodyDim, bodyGeo, clearSkin, hasBody } from './bodies';
-import { hasHead, headGeo, joinGeo, noseOf } from './heads';
+import { heroGeo, MADE, heroNose } from './made'; import { bodyDim, bodyGeo, bodyReady, clearSkin, hasBody, restSkin } from './bodies';
+import { hasHead, headGeo, headReady, joinGeo, noseOf } from './heads';
 import { lipsFit } from './lips';
 import { celMat, CelU, FOLD, hullFor, J, LINE, mix, Ring, Skin, W } from './skin';
 
@@ -88,12 +88,14 @@ function fill(L: Look) {
 }
 /** The slow part of making someone is sculpting the head and hair. These jobs do it ahead of time, one small piece each. */
 export function shapeJobs(looks: Look[]): (() => void)[] { return looks.flatMap(q => { const l = fill(q); return hasHead(l) ? [] : [() => void headMesh(l), () => void hairMesh(l)]; }); }
+/** What can be got ready before a modelled person is put together, in pieces short enough for one frame each. */
+export const readyJobs = (l: Look): (() => void)[] => [...(hasHead(l) ? [() => headReady(l)] : []), ...(hasBody(l) ? [() => bodyReady(l)] : [])];
 export function person(L: Look): Rig {
   const l = fill(L), made = l.made && !MADE.off, dressed = hasBody(l) /* clothes modelled in Blender: bodies.ts */; const vw = l.seed % 3 ? 0.66 : 0.5;
   const pre = PRE[l.age], fem = l.fem, B0 = BODY[l.build], wf = l.build === 'wedge' ? clamp(fem) : 0, /* a strong woman is broad, not a barn door: two heads across, with a waist */ BB: Body = { ...B0, sh: B0.sh - 0.2 * wf, wa: B0.wa - 0.37 * wf, deep: B0.deep - 0.07 * wf, arm: B0.arm - 0.24 * wf, hand: B0.hand - 0.14 * wf, out: B0.out - 0.07 * wf }, st = BB.st ?? l.stout, root = new THREE.Group(), B = (p: Part, x: number, y: number, z: number) => { const b = new THREE.Bone(); b.position.set(x, y, z); p.add(b); return b; }; root.scale.setScalar(pre.s * l.scale);
   const kid = l.age === 'child' ? 1 : l.age === 'teen' ? 0.4 : 0, bs0 = 0.152 - fem * 0.0185 - kid * 0.027, bs = BB.sh * (1 + 0.045 * Math.sin(l.seed * 5.1 + 0.4) * (1 - kid * 0.5)), bw = BB.wa * (1 + 0.05 * Math.sin(l.seed * 3.3 + 1)), sh = bs0 * (1 + (st - 1) * 0.5) * bs, leg = (0.965 - kid * 0.085) * BB.len, HY = 0.08 + (0.42 + 0.4) * leg + 0.03;
   const hips = B(root, 0, HY, 0), chest = B(hips, 0, 0.12, 0), head = B(chest, 0, 0.433 - (kid === 1 ? 0.03 : 0.0095 - 0.004 * fem - 0.004 * kid) - Math.max(0, BB.wa - 1.1) * 0.05, 0.01), aL = B(chest, sh, SHY, -0.008), fL = B(aL, 0, -0.262, 0), hL = B(fL, 0, -0.238, 0), aR = B(chest, -sh, SHY, -0.008), fR = B(aR, 0, -0.262, 0), hR = B(fR, 0, -0.238, 0), lL = B(hips, 0.078, -0.03, 0), sL = B(lL, 0, -0.42 * leg, 0), tL = B(sL, 0, -0.4 * leg, 0), lR = B(hips, -0.078, -0.03, 0), sR = B(lR, 0, -0.42 * leg, 0), tR = B(sR, 0, -0.4 * leg, 0), skirt = B(hips, 0, 0.08, 0), tail = B(head, 0, 0.15, -0.09), gL = B(hL, 0, -0.081, 0), gR = B(hR, 0, -0.081, 0), kL = B(gL, -0.003, -0.041, 0), kR = B(gR, 0.003, -0.041, 0), uL = B(hL, -0.007, -0.035, 0.030), uR = B(hR, 0.007, -0.035, 0.030), jaw = B(head, 0, 0.092, -0.012), wA = B(chest, 0, 0.37, -0.082), wB = B(wA, 0, -0.19, -0.012), mY = faceOf(l).my + 0.0095, mL = B(head, 0.003, mY, 0.09), mR = B(head, -0.003, mY, 0.09); mL.userData.y = mR.userData.y = mY; const bones = [hips, chest, head, aL, fL, hL, aR, fR, hR, lL, sL, tL, lR, sR, tR, skirt, tail, gL, gR, jaw, kL, kR, uL, uR, wA, wB, mL, mR, B(hL, -0.022, -0.074, 0), B(hR, 0.022, -0.074, 0)];
-  const keep = root.scale.x; root.scale.setScalar(1); aL.rotation.z = 0.72; aR.rotation.z = -0.72; head.scale.setScalar(pre.head * BB.head); root.updateMatrixWorld(true); const m = bones.map(b => b.matrixWorld.clone()), sk = new Skin(), hipM = m[J.hips]; sk.skin = l.skin;
+  const keep = root.scale.x; root.scale.setScalar(1); aL.rotation.z = 0.72; aR.rotation.z = -0.72; head.scale.setScalar(pre.head * BB.head); root.updateMatrixWorld(true); const m = bones.map(b => b.matrixWorld.clone()), sk = new Skin(), hipM = m[J.hips]; sk.skin = l.skin; if (dressed) restSkin(sk);
   const dk = (c: number, t = 0.3) => mix(c, 0x1c1020, t);
   const shoe = bootMesh(l.legs === 'bare' || l.foot === 'sandal' ? 3 : l.foot === 'slipper' ? 2 : l.build === 'wedge' || l.build === 'round' || l.build === 'barrel' || l.armor ? 1 : l.length === 'long' || l.sleeve === 'wide' ? 2 : 0); let deep = 0; for (let i = 1; i < shoe.p.length; i += 3) deep = Math.min(deep, shoe.p[i]); // how far under the ankle this shoe's sole lies
   // torso, given in hips space
