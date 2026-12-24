@@ -315,6 +315,13 @@ def rays(lines, fn, w, col, th, j, mir=True, ends=(1, .15), sub=4):
     return O
 class Animal:
     def __init__(s, name, bones, pal, **meta): s.name, s.bones, s.pal, s.meta, s.parts = name, bones, pal, meta, []; s.J = {b[0]: i for i, b in enumerate(bones)}
+    def warp(s, fn, e=1e-4):
+        """Bends the finished animal: fn(points) gives the new points; light, line and joints follow."""
+        for p in s.parts:
+            N = p.N if p.N is not None else (p.S.grad(p.P, p.e) if p.S is not None and p.j is None else vnorm_mid(p)); U = p.U if p.U is not None else vnorm_mid(p)
+            if p.j is None: k, w = p.S.weights(p.P); p.j = (lambda k, w: lambda P: {j: w[:, i] for i, j in enumerate(k)})(k, w)
+            M = np.stack([(fn(p.P + d) - fn(p.P - d)) / (2 * e) for d in np.eye(3) * e], 2); I = np.linalg.inv(M); p.N, p.U = unit(np.einsum('nij,ni->nj', I, N)), unit(np.einsum('nij,ni->nj', I, U)); p.P = fn(p.P)
+        s.bones = [(n, q, tuple(fn(A3([w]))[0])) for n, q, w in s.bones]; return s
     def add(s, *p): s.parts += [q for x in p for q in (x if isinstance(x, (list, tuple)) else [x])]; return s
     def save(s):
         """One set of arrays: first what is turned over for the other side, then what is not."""

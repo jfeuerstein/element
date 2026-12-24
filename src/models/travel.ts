@@ -53,7 +53,17 @@ const WALL_UP: Draw = { h: 0.98, by: [0.05, -0.02], hip: [0.2, -0.06, 0.16], che
 const WALL_IN: Draw = { h: 0.72, by: [0, -0.24], hip: [0, 0.1, 0], chest: [0.05, 0.16, 0], head: [0, -0.62, 0], L: { at: [0, 0, 0], to: [0.27, 1.42, W - 0.03], el: [1, -0.5, -0.6], fist: 0.45, f: [0, 1, 0.1], p: [0, 0, 1] }, R: { at: [0, 0, 0], to: [-0.27, 1.48, W - 0.03], el: [-1, -0.5, -0.6], fist: 0.45, f: [0, 1, 0.1], p: [0, 0, 1] }, l: { at: [0.27, W - 0.17], y: 0.26, heel: 0.35, yaw: 0.8, knee: 0.15 }, r: { at: [-0.25, W - 0.17], y: 0.16, heel: 0.35, yaw: -0.8, knee: -0.15 }, sk: 0.4 };
 /** Resting: hung from one straight arm, half turned out from the wall to see the way down, the other hand shaken loose. */
 const HANG: Draw = { h: 0.88, by: [0.06, -0.2], hip: [-0.35, -0.05, 0.1], chest: [-0.75, 0.0, 0.14], head: [-1.15, 0.16, 0.05], L: { at: [0, 0, 0], to: [0.2, 1.66, W - 0.03], el: [1, -0.6, 0], fist: 0.55, f: [0, 1, 0.1], p: [0, 0, 1] }, R: { at: [-0.5, -0.8, -0.16], el: [-0.8, 0.2, -0.8], fist: 0.1, f: [-0.3, -1, -0.1], p: [0.2, 0, -1] }, l: { at: [0.13, W - 0.16], y: 0.28, heel: 0.45, yaw: 0.45, knee: 0.2 }, r: { at: [-0.2, W - 0.16], y: 0.02, heel: 0.5, yaw: -0.4 }, sk: 0.35 };
-export function climbOf(ph: number, going: boolean, t: number): Draw { if (!going) { const b = S(t * 1.9); return { ...HANG, h: HANG.h + b * 0.008, R: { ...HANG.R, at: [-0.5 + 0.03 * S(t * 3.1), -0.8, -0.16 + 0.05 * b] } }; } const x = C(ph * Math.PI * 2), d = x > 0 ? WALL_UP : mirror(WALL_UP), q = Math.abs(x); return between(x > 0 ? WALL_IN : mirror(WALL_IN), d, ease(clamp((q - 0.1) / 0.7))); }
+/** How far ahead of the feet the rock is, low and high, for the left hand and the right: rock is not flat, and a hand laid on a flat wall was gone in it to the wrist. */
+export type Rock = [number, number, number, number];
+const LOW = 1.16, HIGH = 1.72;
+/** Measures that on the land itself, for a figure standing at `p`, turned by `yaw` and leaning in by `lean`. */
+export function feel(p: { x: number; y: number; z: number }, yaw: number, lean: number, land: (x: number, z: number) => number): Rock {
+  const at = (x: number, y: number) => { let z = 0.15; for (let i = 0; i < 4; i++) { const f = y * S(lean) + z * C(lean), h = land(p.x + x * C(yaw) + f * S(yaw), p.z - x * S(yaw) + f * C(yaw)) - (p.y + y * C(lean) - z * S(lean)); z = clamp(z - clamp(h * Math.max(0.1, S(lean)), -0.12, 0.12), -0.05, 0.42); } return z; };
+  return [at(0.22, LOW), at(0.22, HIGH), at(-0.22, LOW), at(-0.22, HIGH)];
+}
+const onRock = (d: Draw, k?: Rock): Draw => { if (!k) return d; const f = (h: Hand, a: number, b: number): Hand => (h.to ? { ...h, to: [h.to[0], h.to[1], lerp(a, b, clamp((h.to[1] - LOW) / (HIGH - LOW))) - 0.07] } : h); return { ...d, L: f(d.L, k[0], k[1]), R: f(d.R, k[2], k[3]) }; };
+export const climbOf = (ph: number, going: boolean, t: number, k?: Rock): Draw => onRock(climbing(ph, going, t), k);
+function climbing(ph: number, going: boolean, t: number): Draw { if (!going) { const b = S(t * 1.9); return { ...HANG, h: HANG.h + b * 0.008, R: { ...HANG.R, at: [-0.5 + 0.03 * S(t * 3.1), -0.8, -0.16 + 0.05 * b] } }; } const x = C(ph * Math.PI * 2), d = x > 0 ? WALL_UP : mirror(WALL_UP), q = Math.abs(x); return between(x > 0 ? WALL_IN : mirror(WALL_IN), d, ease(clamp((q - 0.1) / 0.7))); }
 
 // ───────── under the sail
 /** Hung by both hands from the bar, the body swinging out behind and to the outside of a turn, one knee bent. */
