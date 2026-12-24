@@ -39,7 +39,7 @@ class Part:
         for v in b.verts:
             c = v.co; ty = c.y + .5; c.x *= w * lerp(1, tx, ty); c.z *= d * lerp(1, tz, ty); c.y = ty * h; c += Vector((s.j(q * wob), s.j(q * wob), s.j(q * wob)))
         if q > .002: bmesh.ops.bevel(b, geom=b.edges[:], offset=q, segments=seg, affect='EDGES', clamp_overlap=True)
-        s.push(x, y, z, rx, ry, rz); s.bm(b, col, ang, mat); return s.pop()
+        s.push(x, y, z, rx, ry, rz); s.bm(b, col, ang, mat, keep=bev == 0 and min(w, h, d) > 1); return s.pop()                  # the core of a wall shows through its joints, however small they are
     def beam(s, a, b, w, col, h=None, bev=.014, roll=0, **k):
         """Timber from a to b; w across, h deep."""
         a, b = np.array(a, float), np.array(b, float); d = b - a; L = np.linalg.norm(d); d /= L; ry, rx = math.atan2(d[0], d[2]), -math.asin(max(-1, min(1, d[1]))); h = h or w
