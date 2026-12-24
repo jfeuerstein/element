@@ -207,7 +207,7 @@ const mark = (m: THREE.ShaderMaterial) => { m.blendDstAlpha = THREE.OneFactor; c
 /** Stone someone is moving is always in colour, even over blank paper. */
 const STONE = inkMat({ vertexColors: true, force: 1, paint: 0.4 });
 /** Where the hand that throws is at full reach: ahead, up and to the side, measured from the poses in people.ts (for wind it is the foot). Measure again when a blow is redrawn. */
-export const HAND: Record<Discipline, [number, number, number]> = { earth: [0.74, 0.96, 0.24], fire: [1.03, 0.79, -0.16], water: [0.86, 0.82, -0.09], air: [0.82, 1.02, -0.21], tools: [0.8, 0.6, 0.0] };
+export const HAND: Record<Discipline, [number, number, number]> = { earth: [0.88, 0.95, 0.07], fire: [1.14, 0.63, -0.02], water: [0.95, 0.83, 0.35], air: [0.76, 0.96, 0.14], tools: [0.97, 0.83, -0.1] };
 const FX_COL: Record<Discipline, number> = { earth: 0xb79c74, water: 0x8ccbe2, fire: 0xff9a3c, tools: 0xd8c8a0, air: 0xffffff };
 interface P { x: number; y: number; z: number; vx: number; vy: number; vz: number; s: number; t: number; life: number; g: number; r: number; gr: number; b: number; glow: number; rot: number; k: number; st: number; seed: number }
 export interface Bolt { o: THREE.Vector3; p: THREE.Vector3; v: THREE.Vector3; t: number; kind: Discipline; mesh: THREE.Mesh; mine: boolean; sd: number; st?: number; s?: number }

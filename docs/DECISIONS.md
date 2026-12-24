@@ -45,6 +45,9 @@
 - **A jump is four poses, not three.** The way up and the top were nearly the same drawing.
 - **Tavik was redrawn.** Shaved sides, a white fur collar and blue clothes added up to somebody else's character. He has short brushed-up hair, a rust cape and brown trousers. The slim boots lost their curled toes for the same reason.
 - **Folds and hair light are seeded per person.** One pattern for everybody read as a stamp. Some heads have no band of light at all, only strokes along the locks.
+- **Poses are drawings in space, not lists of joint angles.** Angles tuned for the bout camera looked right from there and closed up from in front and behind. Setting out hands, feet and hips in the round and solving the joints made one drawing work from every side and on every build.
+- **People no longer turn a third of a radian towards the bout camera.** The chest is opened in the drawing itself.
+- **The struck person lands.** They used to go from the air straight back to the guard. They now come down on a knee and a hand, and the loser of a bout ends up on the ground.
 - **A blow lands on the chest.** The flash used to sit at the hip, and people struck by fire or stone looked seated in the air. Struck by fire they fold round it; struck by stone, water or wind the chest opens to the picture, the head goes back and heel to crown is one curve, because a rounded back hid the body behind the head.
 - **Three more costumes changed colour.** Jossa in red and gold with a scowl, Bo in green with black hair, Tam in yellow and red: each put a well-known character in mind. They are moss, mauve and rose now.
 - **Each discipline has its own face on guard.** Water is composed, wind is amused, fire shows one side of its teeth, stone scowls.

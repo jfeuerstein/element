@@ -13,7 +13,7 @@ export const TU = {
   /** Seconds everything holds still when a blow lands. */
   hitStop: 0.1, /** a bout: how long someone struck is off their feet, and how high they go */ reelT: 0.5, reelHop: 0.4,
   /** The bout is watched from the side: how much room is kept round the two of them, the lens, and how close they fight. */
-  boutRoom: 1.8, boutLow: 2.16, boutFov: 32, boutGap: 2.5, /** room added on the side of the one who is struck */ boutHit: 0.8,
+  boutRoom: 1.8, boutLow: 2.16, boutFov: 32, boutGap: 2.5, /** room added on the side of the one who is struck */ boutHit: 0.8, /** a turn of the whole figure towards the picture; the drawings in moves.ts open the chest by themselves */ boutTurn: 0, /** and on the side of the one who goes down for good */ boutFall: 1.7,
   /** How far the painted world steps back behind the figures: 0 leaves it as bright as they are, 1 holds it to one quiet hue. */
   stage: 1,
   /** Width of the light along a figure's edge, and of the line round it, in metres. */
