@@ -62,7 +62,8 @@ def burst(n):
         f, r, edge, wd, R, xx = par(Xw, Yw, Zw); s = np.clip(1 - (xx / wd) ** 2, 0, 1); u = np.clip((edge - f) / .50, 0, 1); T = T0 * s ** .55 * np.clip(u, 0, 1) ** .5 * (1 + .30 * np.exp(-((edge - f - .26) / .18) ** 2)) * np.clip((f + 1.45) / .5, 0, 1) ** .6
         o = np.maximum(0, np.abs(xx) - wd) + np.maximum(0, f - edge) * .6 + np.maximum(0, -1.45 - f) * .6; F.d = (np.abs(r - R) - T + o + .006).astype(F32) * .85
         if n >= 4: # it wears through from the middle
-            hole = noise(F, (2.6, 1.7, 2.6), 57, (0, .3 * n, 0)); F.d = np.maximum(F.d, (hole - [0, 0, 0, 0, .30, -.12][n]) * .30).astype(F32)
+            a = np.stack([(.80 * Xw + .60 * Yw + .16 * nz[1] + .3 * n) * 2.3, (-.52 * Xw + .69 * Yw + .50 * Zw + .16 * nz[2]) * 1.8, (.30 * Xw - .40 * Yw + .87 * Zw + .16 * nz[0]) * 2.3], -1).reshape(-1, 3) # turned and bent, or the holes come out square
+            hole = (flow(a, 1., 57) + .30 * flow(a * 2.3, 1., 58) - .65).reshape(X.shape) * 2; F.d = np.maximum(F.d, (hole - [0, 0, 0, 0, .28, -.06][n]) * .30).astype(F32)
         def inv(x, fi, k=1.): R = float(par(np.float64(lean(fi)), np.float64(cy + math.sin(fi)), np.float64(cz + math.cos(fi)))[4]) * k; q = math.sqrt(max(.02, R * R - .34 * x * x)); return np.array((x + float(lean(fi)), cy + math.sin(fi) * q, cz + math.cos(fi) * q))
         for i, (x0, L, w, up) in enumerate(((-.80, .45, .070, 1.0), (-.52, .30, .060, .95), (-.26, .62, .095, 1.0), (.02, .34, .070, .94), (.24, .50, .080, 1.02), (.50, .85, .110, 1.0), (.74, .55, .085, 1.05), (.92, .40, .06, 1.0))): # the crest breaks into fingers, no two of a length, that go on the way it turns
             x = x0 * Wd * .92; e = top + float(rag(x)); L *= [.5, .85, 1, 1.1, 1.0, .7][n]; w *= [.8, 1.05, 1.1, 1, .8, .5][n]; A = inv(x, e - .34); foam.lick(A, inv(x * 1.05, e + L * .40, 1.05 * up), inv(x * 1.12 + .06, e + L, 1.0 * up), w, .06, .25, root=.85, flat=.7, side=tuple(A - (0, cy, cz)))
