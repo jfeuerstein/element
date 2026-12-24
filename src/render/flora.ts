@@ -147,11 +147,11 @@ function floraMat() {
       else if( vLeaf < -.5 ){ // bark: strokes of the brush that run up the trunk and out along the limbs, dark in the furrows, pale on the ridges. They are laid on after the light, so shade does not swallow them
         vec3 wa = abs( inverseTransformDirection( normalize( vNormal ), viewMatrix ) ); float wu = wa.x > wa.z ? vWP.z : vWP.x, wd = distance( uCam, vWP ), w1 = texture2D( uPaint, vec2( vWP.y*.10+wu*.03, wu*.62 ) ).g, w2 = texture2D( uPaint, vec2( vWP.y*.27+.4, wu*1.7 ) ).g, nr = 1.-smoothstep( 22., 60., wd );
         gBk = 1. + nr*( .20*smoothstep( .58, .62, w1 ) - .30*smoothstep( .42, .385, w1 ) ) - nr*( 1.-smoothstep( 7., 20., wd ) )*.26*smoothstep( .37, .34, w2 ); gBk *= 1.-.12*wa.y*step( .0, -inverseTransformDirection( normalize( vNormal ), viewMatrix ).y ); }
-      if( vLeaf > .5 ){ gLeaf = .55; vec3 ln = normalize( vLn ); float wv = texture2D( uPaint, vWP.xz*.11 + vWP.y*.07 ).a;
+      if( vLeaf > .5 ){ gLeaf = mix( .55, .1, uLow ); vec3 ln = normalize( vLn ); float wv = texture2D( uPaint, vWP.xz*.11 + vWP.y*.07 ).a;
         // three gouaches: shade, body, sun. The leaf drawing decides where one stops and the next begins
         float lm = dot( ln, uSunDir )*.5 + .5, tn = lt.r + ( lm-.55 )*.62 + ( wv-.5 )*.14 + ln.y*.10; vec3 bc = diffuseColor.rgb; float vr = mix( fract( sin( dot( vTree.xz, vec2( 12.9898, 78.233 ) ) )*43758.5453 ), .5, smoothstep( 70., 260., distance( uCam, vWP ) )*.75 );
         bc = mix( vec3( dot( bc, vec3( .3, .5, .2 ) ) ), bc, .66 )*mix( vec3( .90, .96, 1.04 ), vec3( 1.18, .99, .80 ), vr ); vec3 sh = bc*vec3( .29, .36, .40 ), md = bc*vec3( .51, .58, .54 ), hi = bc*vec3( .73, .75, .60 ) + vec3( .012, .010, .003 );
-        diffuseColor.rgb = mix( mix( sh, md, smoothstep( .36, .43, tn ) ), hi, smoothstep( .66, .73, tn ) ); }`,
+        diffuseColor.rgb = mix( mix( sh, md, smoothstep( .36, .43, tn ) ), hi, smoothstep( .66, .73, tn ) ); gDim = mix( 1., smoothstep( .60, .64, lt.r*.8+( lm-.5 )*.9+( wv-.5 )*.14+.10 ), uLow ); /* a low sun lights one side of a crown, cut hard by the drawing of the leaves */ }`,
     normalFrag: 'if( vLeaf > .5 ) normal = normalize( ( viewMatrix*vec4( normalize( uSunDir + vec3( 0., .35, 0. ) ), 0. ) ).xyz );',
   });
   const ob = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { ob.call(m, s, r); s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n${CARD_OUT}`); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\nif( vLeaf > .5 || diffuseColor.g > diffuseColor.r*.95 ) gl_FragColor.a = .35;'); };
