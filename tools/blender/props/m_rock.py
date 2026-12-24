@@ -32,19 +32,19 @@ def prism(P, z0, z1, k=1, dx=0):                                             # a
     bmesh.ops.triangulate(b, faces=b.faces[:]); bmesh.ops.recalc_face_normals(b, faces=b.faces[:]); return b
 def tone(f, g, turf=None):                                                  # each flat side is one tone of the rock, and what is nearly level has grown over
     n, c = f.normal, f.calc_center_median(); h = int(abs(math.sin(round(n.x * 9) * 12.9 + round(n.z * 9) * 78.2 + round(n.y * 5) * 3.1) * 4375.5) % 5)
-    return TURF[h % 2] if n.y > .80 and (turf is None or turf(c)) else dim(CLIFF[h], 1.05 if n.y > .35 else 1)
+    return TURF[h % 2] if n.y > .80 and (turf is None or turf(c)) else dim(CLIFF[h], .90 if n.y > .55 else 1)
 LEAN = .20                                                                  # how far the breaks in the cliffs lean from upright
 @part('needle', seed=101, reach=2.6, gutter=1, ao=.62)                         # a fin of the cliff that has been worn through: one stone, thick on the left, thin on the right, and its breaks run the way they run in the wall beside it
 def _(p):
     S = lambda x, back=0, l=LEAN: plane(x, 7, 0, n=(-1 if back else 1, l * (-1 if back else 1), 0))           # the side of a slab at x (where y = 7): it leans to the left as it goes up
     #        from    to    front (z at y 2, yaw, how far it leans back)   back                     top: height at the middle, which way it falls
-    T = [(-12.2, -9.2, (2.2, -.40, .15), (-2.0, .30, .10), (12.6, -.75, .75)), (-9.6, -5.7, (3.0, .10, .12), (-2.6, -.16, .13), (15.6, .34, .9)), (-6.2, -1.0, (1.9, -.14, .06), (-2.2, .14, .08), (14.4, .03, 1.5)), (-1.5, 2.7, (2.3, .14, .07), (-1.7, -.16, .05), (16.4, -.62, .8)),
+    T = [(-12.2, -9.2, (2.2, -.40, .15), (-2.0, .30, .10), (12.6, -.75, .75)), (-9.6, -5.7, (2.6, .10, .11), (-2.6, -.16, .13), (15.6, .34, .9)), (-6.2, -1.0, (1.7, -.14, .06), (-2.0, .14, .08), (14.4, .03, 1.5)), (-1.5, 2.7, (2.3, .14, .07), (-1.7, -.16, .05), (16.4, -.62, .8)),
          (2.2, 5.2, (1.8, -.20, .03), (-2.2, .10, .05), (19.6, .62, .8)), (4.7, 6.9, (2.4, .10, .10), (-1.6, .24, .07), (13.8, .45, .9)), (6.4, 8.7, (2.0, .42, .10), (-2.3, -.30, .12), (10.6, .8, .7))]; A = []; L = [.13, .22, .17, .24, .18, .21, .15, .06]
     for i, (a, b, f, q, (h, sl, up)) in enumerate(T):
         m = (a + b) / 2; mx = m - LEAN * (h - 7); A.append(hewn([S(a, 1, L[i]), S(b, 0, L[i + 1]), plane(m, 2, f[0], f[1], f[2]), plane(m, 2, q[0], math.pi - q[1], q[2]), plane(mx, h, 0, n=(sl, up, [.16, -.13][i % 2])), plane(0, -5, 0, n=(0, -1, 0))]
             + ([plane(m + .8, h - 1.2, f[0] * .5, .5, .5)] if i in (1, 4) else [plane(m - .6, h - 1, q[0] * .5, math.pi + .4, .6)] if i in (3, 5) else [])))
     A.append(hewn([S(-12.6, 1, -.1), S(-8.2), plane(-10, 0, 2.9, -.25, .40), plane(-10, 0, -2.9, math.pi - .1, .36), plane(-11, 5.0, 0, n=(-.75, .6, .15)), plane(0, -5, 0, n=(0, -1, 0))]))     # a skirt of broken rock leans on the thick leg
-    eye = [(-4.1, -7), (4.8, -7), (4.75, 1.2), (4.2, 5.0), (3.0, 8.6), (1.0, 11.7), (-.9, 12.2), (-2.0, 10.2), (-2.5, 6.6), (-3.5, 3.0)]
+    eye = [(-4.4, -7), (4.9, -7), (4.9, 1.2), (4.45, 5.0), (3.3, 8.9), (1.0, 11.8), (-1.2, 12.3), (-2.6, 10.4), (-3.2, 6.8), (-4.1, 3.0)]
     K = [prism([(x - 1.9, y) for x, y in eye], -6, 6, .96, 3.8)]                 # it was worn through aslant, so the road sees sky through it on the way up as well
     K += [hewn([S(-8.7, 1, .3), S(-6.0, 0, .12), plane(-7.4, 6, 1.75, n=(.12, .10, -1)), plane(-7.4, 9.6, 2, n=(-.5, 1, .35)), plane(-7.4, 3.2, 2, n=(-.35, -.8, .55)), plane(0, 0, 9, n=(0, 0, 1))]),                 # a slab has come off the thick leg, and one off the back of it
           hewn([S(-5.2, 1, .25), S(-1.9, 0, .1), plane(-3.8, 6, -1.7, n=(.1, .08, 1)), plane(-3.6, 11, -2, n=(.6, 1, -.3)), plane(-3.6, 4.4, -2, n=(.4, -.8, -.5)), plane(0, 0, -9, n=(0, 0, -1))])]
