@@ -82,6 +82,13 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - A short cape hangs from the points of the shoulders: its folds run from there down and in (`FOLD.mantle`). A plate is thick: close its lower edge, or one sees teeth between its two sides.
 - Hanging cloth is weighed a little nearer the eye (`vertEnd` in `skin.ts`), so a thigh just under it never shows through.
 
+## Animals
+- Every kind is modelled in Blender (`tools/blender/beasts`) and has to be known by its outline alone from every side: horns and ringed tail, fish tail on a hare, a bell on two feet. One animal takes over most of the outline, the other shows in one or two big parts.
+- Three or four flat colours and one strong one. Marks are few, large and cut as clean shapes; spots under about two hand widths vanish at the distance the player sees them.
+- Fur and feathers are a few big locks where the outline can show them (throat, nape, brow, flank). Thin ones under the belly or behind the elbow read as thorns.
+- Eyes stand out of the skull a little, with a dark lid line, so they are seen from the side as well as from the front.
+- A foot that stands does not slide: the leg is folded to reach it (`beastmove.ts`). Weight is in the back coming down on each step, and in the tail and ears that follow late.
+
 ## Fighting
 - One guard per element (`GUARD` in `people.ts`): wind high on close feet, water sat back on the rear leg, fire and stone low and leaning in; anyone with a tool changes between two. One warning (`COIL`), a recoil per element (`REEL` and its siblings: folded, lifted and thrown, laid flat, bowled over), face up and shouting, hands and heels left behind; a wind-up and a full reach held. The face fights too (`FIGHT`): set teeth, a shout, a wince.
 - In a bout the drawing is turned over when it would show a back (`faced` in `people.ts`), and each body turns a third of a radian towards the picture, so chests and faces always show. A blow with no hip turn of its own keeps its legs flat to the picture.

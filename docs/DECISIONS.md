@@ -111,3 +111,5 @@
 - **The hero keeps the old joints, face and outline.** Only the surface changed. The two versions can be compared by adding `?hero=old`, and every pose made before still fits.
 - **Fold shadows are shapes.** Painted shade on a coarse mesh had ragged edges. A thin leaf of dark cloth laid beside each big fold is as clean as a pen line.
 - **The side slits of the coat have no trim.** Two pieces of cloth slide through each other there in a run, and a yellow edge flickered.
+- **The animals are modelled in Blender too.** The same reason as for the hero: volumes blended while the game loads could not carry a face, a hoof or a clean mark. Unlike the hero they start from nothing but our own scripts. `?beasts=old` shows the ones built in code.
+- **A hare, not a four-legged fish; a bell, not an owl with a pattern.** Each hybrid was easier to like, and to see from far off, once one idea carried the whole outline.

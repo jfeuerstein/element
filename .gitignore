@@ -3,4 +3,5 @@ dist
 shots
 *.log
 tools/blender/hero/work
+tools/blender/beasts/work
 __pycache__
