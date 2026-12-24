@@ -55,7 +55,7 @@ class Do:
             for a, b in zip(T[:-1, 0], T[1:, 0]): k = max(1, int(np.ceil((b - a) / (360 / nphi)))); o += [a + (b - a) * (i + 1) / k for i in range(k)]
             return o
         A = np.radians(np.array(sorted([-a for a in az_(lr) if 0 < a < 180] + [a for a in az_(ln) if a < 180] + [-180.]))); nphi = len(A); G = np.zeros((nth + 1, nphi, 3))
-        sm = lambda T, x: (lambda i: (lambda t: T[i - 1, 1] + (T[i, 1] - T[i - 1, 1]) * t * t * (3 - 2 * t))((x - T[i - 1, 0]) / (T[i, 0] - T[i - 1, 0])))(int(np.clip(np.searchsorted(T[:, 0], x), 1, len(T) - 1)))
+        sm = lambda T, x: (lambda i: (lambda t: T[i - 1, 1] + (T[i, 1] - T[i - 1, 1]) * (t * t * (3 - 2 * t) if x < 99 else t))((x - T[i - 1, 0]) / (T[i, 0] - T[i - 1, 0])))(int(np.clip(np.searchsorted(T[:, 0], x), 1, len(T) - 1)))
         # every line of the grid climbs straight to the crown, wherever the hair is combed to: a sideburn or a nape seen from behind would fold over itself
         s.liney = lambda deg: sm(ln if deg >= 0 else lr, abs(deg)); s.K = True
         for j, a in enumerate(A):
@@ -203,8 +203,10 @@ class Do:
             b = 0; F = []
             for q in L: F.append(np.where(q['F'] >= 0, q['F'] + b, -1)); b += len(q['P'])
             k = {a: np.concatenate([q[a] for q in L]) for a in 'CWNULKGS'}; keep(p, name, np.concatenate([q['P'] for q in L]), np.concatenate(F), **k)
+        # the skin behind the ear and behind the jaw is one plane of shade with a straight front edge, from the lobe to the corner of the jaw: under the hair it never catches the light in rags
+        d = dict(s.d); H = d['H']; e = H[d['ear'] > .5]; y1, z1 = e[:, 1].min() + .018, e[:, 2].max() - .006; y2, z2 = p.cy + .006, lerp(.026, .010, p.kid); zl = np.where(H[:, 1] > y1, z1, z1 + (z2 - z1) * (y1 - H[:, 1]) / (y1 - y2)); back = clamp(.5 + (zl - H[:, 2]) / .014) * (d['ear'] < .5) * clamp((H[:, 1] + .060) / .02) * np.maximum(clamp((np.abs(H[:, 0]) - .008) / .01), H[:, 2] < -.02) * clamp(.5 + (.106 - H[:, 1]) / .010); d['S'] = np.maximum(d['S'], back)
         # the scalp under the cap is not packed
-        d = dict(s.d); H = d.pop('H'); F = d.pop('F'); d.pop('P'); live = np.ones(len(F), bool)
+        H = d.pop('H'); F = d.pop('F'); d.pop('P'); live = np.ones(len(F), bool)
         if s.K is not None:
             az = np.degrees(np.arctan2(H[:, 0], H[:, 2] - CZ)); ys = np.array([s.liney(a) for a in np.arange(-180, 181, 3)]); ys = np.min([np.roll(ys[:-1], k) for k in (-2, -1, 0, 1, 2)], 0) * 0 + np.max([np.roll(ys[:-1], k) for k in (-2, -1, 0, 1, 2)], 0); hid = (H[:, 1] > np.interp(az, np.arange(-180, 181, 3), np.append(ys, ys[0])) + .012) & (d['ear'] < .5); live = ~np.array([hid[f[f >= 0]].all() for f in F])
         if s.under is not None:                                                # nor the skin well inside a beard: wherever it bulges it would show between the locks
