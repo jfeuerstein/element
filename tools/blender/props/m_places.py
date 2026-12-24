@@ -17,11 +17,6 @@ def course(p, a, b, y, h, t, cols, L=.85, z=0, out=.0, ry=0, skip=None):   # a r
         p.box(cut[i + 1] - cut[i] - .025, h - .022, t + p.j(.02), cols[int(p.r.random() * len(cols))], (cut[i] + cut[i + 1]) / 2, y, z + p.j(.012) + out, bev=.028)
 STN = [0xa39a8c, 0x978d80, 0xada494, 0x9d9384]
 # ------------------------------------------------------------------ the Needle's Eye
-@part('needle', seed=101, reach=3, gutter=1, ao=.8)
-def _(p):
-    w = Wood(4); P = [[-8.2, -4.5, 0], [-7.6, 2, .2], [-6.6, 7.4, 0], [-3.9, 11.6, .4], [.2, 13.8, .6], [4.4, 11.8, .3], [6.7, 6.2, .1], [7.6, 1, 0], [8.6, -4.5, 0]]; w.limb(P, [3.3, 2.9, 2.55, 2.5, 2.35, 2.45, 2.5, 2.8, 3.1], 18, groove=.07, lobes=4, turn=.35); w.limb([[1.2, 13.2, .5], [1.5, 16.2, .5], [1.1, 18.8, .55], [1.45, 21.4, .5]], [1.9, 1.25, .75, .12], 10, groove=.10, lobes=3); lump(w, [-7.4, 8.6, .8], [2.2, 1.6, 2.1]); lump(w, [5.4, 10.4, -.6], [2.3, 1.4, 2.0]); lump(w, [-8.4, -.5, 1.0], [3.4, 2.2, 3.2]); lump(w, [8.6, -1.2, -.6], [3.3, 2.4, 3.3]); lump(w, [-1.6, 14.6, .6], [2.0, .9, 1.9])
-    for i, v in enumerate(w.V): y = v[1] + .18 * v[0]; k = 1 + .07 * (1 if math.sin(y * 2.1) > .45 else 0) + .03 * math.sin(y * 5.3); w.V[i] = np.array([v[0], v[1], v[2] * k])
-    melt(p, w, .34, 1150, stonecol(0xa38f80, y0=4), 32)
 # ------------------------------------------------------------------ the Long Lady
 BONE = 0xe6dbc2
 @part('rib', seed=102, reach=.8, gutter=.7, ground=True)                    # nine high, foot on the ground, its head at the spine
