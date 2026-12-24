@@ -48,6 +48,8 @@ const vert = `varying vec3 vWP; varying float vFlow; attribute float flow; unifo
 
 export class Water {
   sea: THREE.Mesh; group = new THREE.Group(); mat: THREE.ShaderMaterial;
+  /** While a burst stands behind somebody the water is painted before both: it is see-through and comes last otherwise, and went straight across the burst in a pale band. */
+  under(b: boolean) { if (b === !this.mat.transparent) return; this.mat.transparent = !b; for (const m of this.group.children) m.renderOrder = b ? 0.3 : 2; }
   constructor(t: Terrain) {
     this.mat = new THREE.ShaderMaterial({ transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.ConstantAlphaFactor, blendAlpha: 0.8, uniforms: { ...U, uForce: { value: 0 } } as any, vertexShader: vert, fragmentShader: frag });
     const mk = (g: THREE.BufferGeometry, flow: number) => { g.setAttribute('flow', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(flow), 1)); const m = new THREE.Mesh(g, this.mat); m.renderOrder = 2; return m; };
