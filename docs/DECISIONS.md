@@ -111,3 +111,5 @@
 - **The hero keeps the old joints, face and outline.** Only the surface changed. The two versions can be compared by adding `?hero=old`, and every pose made before still fits.
 - **Fold shadows are shapes.** Painted shade on a coarse mesh had ragged edges. A thin leaf of dark cloth laid beside each big fold is as clean as a pen line.
 - **The side slits of the coat have no trim.** Two pieces of cloth slide through each other there in a run, and a yellow edge flickered.
+- **Stone, wind, dust and the hit flash are modelled in Blender, not painted on cards.** Cards looked right from the bout camera and wrong from everywhere else: dust hid feet, wind became a hair from in front, slabs sank behind a flat cloud. The shapes are small meshes, one per drawing, 14 a second, and cost about 0.6 MB in the file.
+- **Pillars, ice columns and floes stay part of the world.** They last for half a minute, so the sun lights them and the pen draws them like any wall. Stone thrown up in a fight has its own light and its own line, because it is gone in two seconds and has to read at once.

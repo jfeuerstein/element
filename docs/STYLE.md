@@ -12,9 +12,9 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
    - On a hit all three fan out in two wings behind the person struck (`burst` in `effects.ts`), so they are read against it. Nothing covers a face. They are off their feet, folded round the blow, in their own colours after two white frames.
    - Thrown fire and water light people and the floor (`uGlow` in `src/render/ink.ts`, colours in `GLOWS` in `effects.ts`): a warm or cool edge on the side that faces it, fading across the form. It adds to the cloth's own colour and never replaces it; skin takes the least, blue least of all.
    - The wings behind a struck person are drawn in their own layer (`back` in `effects.ts`), pulled in front of walls and always under people.
-   - Dust under a heel: tall see-through tongues that curl over at the top and fade out at the ground.
-   - Air: one broad sweep whose head curls over, a thinner one or two beside it, a few slivers; a pale plume where it lands.
-   - Ground: a heel or a landing rolls up a few round puffs (`kick()` in `effects.ts`).
+   - Dust: solid little clouds, cream on top, a darker side, a thin brown edge, torn to rags as they go. A heel throws tongues out behind it (`kick()`), a jump, a landing or a pillar sends a ring outward (`ring()`), something that lands makes a heap (`puff()`). Never a heap under somebody's own feet: it hides them from every side.
+   - Air: one broad blade with a thinner one beside it and a few slivers, all of them modelled.
+   - Stone, wind, dust and the flash of a blow are shapes made by the scripts in `tools/blender/fx`, played in `src/game/airs.ts` and coloured in `src/models/air.ts` and `stone.ts`.
    - Stone: chipped slabs with a stepped outline that lean towards the foe, broad side to the camera, each larger than the last: a lit top, a middle face and a dark end, split hard, with an outline of their own (`ownLine` in `kit.ts`), rubble flying ahead of the blow. A slab seen edge-on is a spike, so keep the broad side turned out. Nothing comes up under the striker's own feet.
    - A hit: a crossed flare, a thin ring, shards in the colour of the element, and the world stops for `TU.hitStop`.
 
@@ -98,6 +98,12 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - A burst of wind has no body, only turning: crescents of clear air wound round the place that was struck, each with one bright drawn edge and a few hairs behind it, opening as they spin off (`gust`, `cres`). That edge is a brush line: it swells, thins to a hair and lifts off in places. One width all along is a glass tube. Three turns round a person, no more. It never shares its outline with water.
 - The glow round a flame is faint, a deep orange and never brighter than what is behind it (the last layer in the constructor of `effects.ts`). A strong pale one has an outer edge of its own, and the fire looks like a sticker with a border.
 - A burst of water is one breaking wave (`breaker` in `effects.ts`): three flat blues, foam only on the crest and on the tips of four fingers that all curl one way, round drops flying off. The old fan of strokes (`crown`) stays for things that fall into water.
+- An effect is judged from eight sides (side, far side, front, back, both quarters, above, low). A card that turns to face the camera passes from one side only; a modelled shape passes from all.
+- The light on stone and dust belongs to the page, not to the sun: from above and from one side of the picture, so every camera sees a light top, a middle side and a dark side. Three flat tones, no fourth.
+- Stone heaves up in steps toward whoever is struck, low in the middle and tall only on the side away from the camera, so chest and face stay open. It comes up where they stand (`foe` in `effects.ts`), not at a fixed distance. Grey, with a weak brush along its layers: brown with a strong brush was wood.
+- Loose stones come in three sizes. The big ones stay low.
+- Wind that wraps a body is wound round it, so a part of it always faces the eye. The kick's own blade comes round on the side away from the camera (mirrored in `blow()`), or it crosses the kicker's chest.
+- The flash of a blow is three drawings of a star with a body and one long lance along the blow, white with a rim in the element's colour. It stands a hand's breadth toward the eye, or the body swallows half of it.
 - What is held in the hand is part of the figure: `MATS.held` and an outline of its own, so firelight does not turn a staff into a yellow bar.
 - Wind in a bout is one or two broad blades you can see the ring through: a bright solid edge where it leads, one cool tone behind it, nested lines, a clean point at each end. No thin sine lines.
 - Effects mark their own pixels (`mark()` in `effects.ts`): the colour is drawn first, then a second pass writes the alpha that tells `post.ts` this is an effect. A half-clear effect left unmarked is read as leaves or water and comes out cream with hairlines.
