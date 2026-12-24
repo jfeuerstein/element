@@ -34,6 +34,13 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - The light on hair is one leaf shape and a short one beside it (`ink.ts`), and about a third of heads have none. One swept lock hangs at each temple. Every lock thins to a point from the side as well as from in front.
 - Every lock carries its own hard wedge of shade and its own dash of shine (`Mesh.lk`: which lock, how far along, how far across). Grey at the temples is a cut shape, never a gradient.
 - Hair has volume over the crown (`rise` in `hair.ts`) with a dip at the parting. Tied hair is six or seven big lifted masses over a thin cap, with loose ends; under a hood the masses lie flat. Black hair is lifted so it still has a light and a dark side; white hair parts in grey.
+- The heads of all named people are modelled in Blender (`tools/blender/cast`); the lines above about clumps and rows still hold for the crowd. A design starts as a silhouette: three to seven big masses, then a few locks that break the edge, no two alike. A row of equal ends reads as teeth, equal spikes as a hedgehog, two equal tufts as ears or horns.
+- A hairline needs a temple, a sideburn and a nape. On younger faces some hair crosses it unevenly, or the head wears a cap.
+- A profile goes down in steps: brow out, root of the nose in, lips, a dip, chin out. Under the cheekbone a woman's face comes in, and her features are a size larger than a man's.
+- Nobody's shut mouth is a straight stroke: `mc`, `ms` and `mp` in `own` set how the corners and the middle rest.
+- Skin well inside a beard is left out, or it shows wherever the cheek bulges between two locks. A moustache ends on the face: a tip drawn out in front of it turns into a stick when the mouth opens.
+- What hangs from a plait swings as far as the plait does. Stills never show this; look at a run.
+- An ear keeps its own light. A shade edge that runs level across it looks like dirt.
 - Speakers are staged for the camera: turned a little, off centre, with the background painted flat (`uSoft` in `post.ts`): each spot takes the calmest patch round it, so shapes keep an edge and lose their texture; pen lines come back near by and the colours are pulled together. Whatever stands between the camera and the speaker goes soft too; people never do.
 
 ## Bodies
@@ -81,6 +88,16 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - Free edges never end on the silhouette. Where two pieces of a coat meet at the hip they overlap by a hand's breadth, or a stride opens a hole and a hairline floats beside the leg.
 - A short cape hangs from the points of the shoulders: its folds run from there down and in (`FOLD.mantle`). A plate is thick: close its lower edge, or one sees teeth between its two sides.
 - Hanging cloth is weighed a little nearer the eye (`vertEnd` in `skin.ts`), so a thigh just under it never shows through.
+
+## Animals
+- Every kind is modelled in Blender (`tools/blender/beasts`) and has to be known by its outline alone from every side: horns and ringed tail, fish tail on a hare, a bell on two feet. One animal takes over most of the outline, the other shows in one or two big parts.
+- Three or four flat colours and one strong one. Marks are few, large and cut as clean shapes; spots under about two hand widths vanish at the distance the player sees them.
+- Fur and feathers are a few big locks where the outline can show them (throat, nape, brow, flank). Thin ones under the belly or behind the elbow read as thorns.
+- Eyes stand out of the skull a little, with a dark lid line, so they are seen from the side as well as from the front. An animal shows no white: the iris fills the eye, the lid is a thin line. White round the iris and a heavy lid make a cartoon of it at once.
+- Long hair is one coat with a few long, uneven locks at its edge. Many short rows look like a pine cone. Moss, too, hangs in clumps of uneven width: long and short strands in turn look like teeth.
+- A foot that stands does not slide: it is held to a point in the world and laid there on every picture, even though the body is only drawn 12 to 16 times a second (`beastmove.ts`). Weight is in the back coming down on each step, and in the tail and ears that follow late. In a turn an animal takes more and shorter steps, and what is heavy turns slowly (`TURN` in `actors.ts`).
+- Light inside a thing (the crab's thin shell) is a colour that shines by night, `lit` in `kit.py`, with one weak lamp that goes along on the ground. No windows, no lines of light.
+- Animals of a kind keep their distance from each other (`ROOM` in `actors.ts`): two big ones in one place look like one broken one.
 
 ## Houses, props and trees
 - The player walks round everything, so a thing is done when its back, its underside and its top are done. The back of a house has shutters propped on sticks, a rail of tools, a ladder; the back of a stall is its shelves.
