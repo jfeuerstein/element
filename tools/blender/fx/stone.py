@@ -44,6 +44,15 @@ def box(c, r, yaw, lean, roll, kind=1):
     for f in bm.faces: f[lay] = kind
     bm.transform(Matrix.Translation(c) @ rot(yaw, lean, roll)); bmesh.ops.triangulate(bm, faces=bm.faces); return bm
 def copy(bm): return bm.copy()
+def crag(pk, x, z, w, d, H, yaw, lean, roll, delay, col=0, side=1):
+    """The stone that leads. Not a slab: rings of rough corners, wide at the root, each ring smaller, turned and pushed further to one side, up to a peak that stands off the middle. No two edges run alongside each other, so it is a rock and not a lid from every side. The old ground lies on its long slope."""
+    M = Matrix.Translation((x, 0, z)) @ rot(yaw, lean, roll); pc = pk.piece(M.to_3x3() @ V((0, 1, 0)), H + .3, delay); p = []; tw = rnd(0, 6.28)
+    for y, k, off, n in ((-.45, 1.12, .0, 6), (H * .16, 1.16, .02, 6), (H * .44, .84, -.10, 5), (H * .72, .58, -.26, 4), (H * .93, .26, -.44, 3), (H, .05, -.50, 1)):
+        for i in range(n): a = tw + y * 1.1 + 6.283 * (i + rnd(-.22, .22)) / n; q = k * rnd(.84, 1.12); p.append((math.cos(a) * w * q + side * w * off, y + rnd(-.06, .06) * H * (n > 1), math.sin(a) * d * q * 1.15))
+    bm = hull(p); cut(bm, (side * w * .02, H * .80, 0), (side * 1.25, 1, rnd(-.25, .10)), 3)
+    cs = [box((-side * w * 1.02, H * rnd(.50, .58), rnd(-.2, .2) * d), (w * .34, H * .10, d * 1.5), rnd(-.3, .3), .15, side * .5), box((side * w * .98, H * .30, d * rnd(.3, .6)), (w * .26, H * .08, d), rnd(-.5, .5), .2, -side * .7)]
+    bm.normal_update(); lay = bm.faces.layers.int[KIND]; c1 = col % 4; bm = bite(bm, cs); crack(pk, bm, M, pc, H * .55, .024, 2)
+    pk.add(bm, M, pc, lambda k, nn: {0: c1, 1: 14, 2: CR, 3: 6}.get(k, c1)); return pc
 def tooth(pk, x, z, w, d, H, yaw, lean, roll, delay, col=0, side=1, skin='', steps=1, cr=1, base=.45, lead=False):
     """A piece torn out of the ground: broad at the root, narrower and thinner upward, its peak off the middle (toward -side), the long slope on the other hand. Every broad side is two planes that meet in a ridge, so it never has one flat tone.
     skin: where the old surface of the ground still lies on it, 'top' on the long slope of the crest, 'back' on the side that has come to look up."""
@@ -116,11 +125,11 @@ def heave(v):
     floor(pk, [(0, -.35, .92, 1.02), (.05, .40, .62, .5)], [(a + rnd(-.2, .2), rnd(.75, .95), rnd(.7, 1.35), rnd(.020, .036)) for a in (.25, 1.0, 1.75, 2.6, 3.6, 4.4, 5.2, 5.9)], v)
     # x, z, half width, half depth, length, yaw, lean, roll
     if v == 0:
-        tooth(pk, .40, -.52, .56, .32, 1.98, .34, .40, -.24, t(-.2), 0, 1, 'top', 1, 1, .34, True)
+        crag(pk, .42, -.52, .52, .40, 1.92, .34, .40, -.20, t(-.2), 0, 1)
         tooth(pk, -.32, -.74, .44, .24, 1.02, -.42, .66, .26, t(-.6), 3, -1, 'top', 1, 1); tooth(pk, .00, -.26, .46, .26, .72, .10, .92, .06, t(-.2), 1, 1, 'back', 0, 0, .55)
         tooth(pk, .92, -.36, .40, .28, .82, 1.02, .72, -.05, t(-.3), 2, -1, 'back', 1, 0, .55); tooth(pk, .10, -1.18, .50, .24, .64, -.14, .88, .04, t(-1.2), 2, -1, 'back', 0, 0, .50)
     else:
-        tooth(pk, .46, -.44, .54, .32, 1.80, .06, .50, -.22, t(-.2), 3, -1, 'top', 1, 1, .34, True); tooth(pk, .06, -.82, .40, .24, 1.26, .50, .44, .10, t(-.6), 0, 1, 'top', 1, 1)
+        crag(pk, .48, -.46, .50, .42, 1.76, .06, .46, -.18, t(-.2), 3, -1); tooth(pk, .06, -.82, .40, .24, 1.26, .50, .44, .10, t(-.6), 0, 1, 'top', 1, 1)
         tooth(pk, -.48, -.48, .44, .26, .68, -.62, .90, .10, t(-.3), 1, 1, 'back', 0, 0, .55); tooth(pk, .10, -.16, .40, .24, .60, -.16, 1.0, .02, t(-.1), 2, -1, 'back', 0, 0, .55); tooth(pk, -.20, -1.22, .46, .24, .58, .22, .90, -.05, t(-1.2), 2, 1, 'back', 0, 0, .50)
     tooth(pk, -.92, -.30, .32, .21, .46, -1.25, .86, .05, t(-.3), 0, 1, 'back', 0, 0, .55); tooth(pk, .56, .40, .31, .20, .42, .80, .98, 0, t(.15), 1, -1, 'back', 0, 0, .55)
     for a, r, w, d in ((.05, 1.02, .27, .25), (-.72, 1.14, .25, .24), (1.45, 1.36, .25, .22), (2.45, 1.46, .24, .23), (-2.2, 1.42, .23, .22)): a += rnd(-.15, .15); plate(pk, math.sin(a) * r, math.cos(a) * r - .1, w, d, .09, a + rnd(-.35, .35), rnd(-.62, -.26), .05 + r * .02, .06)

@@ -38,7 +38,7 @@ def hit(f, n=9):
         a = a0 + 2.6 * s + .4 * i; k = (.40 + .62 * e + .22 * s) * r
         for j, (dy, da, tl, ww) in enumerate(((0, 0, 1., .36), (1.55, .42, .74, .20), (-1.30, -.36, .62, .13)) if i < 2 else ((0, 0, 1., 1.),)):
             dy = dy * w * (.75 + .9 * s); V, N, I, A = coil(y0 * (.5 + .55 * e) + dy * .55, y1 * (.5 + .55 * e) + dy * 1.7, k * (.86 + .05 * j), k * (1.02 + .22 * s + .13 * j), a + da, tn * tl * (1 - .25 * s), w * ww * (.40 + .75 * thin) * (.6 + .4 * e), .022 * (.3 + .7 * thin), .58, lean=.10 * (-1) ** i, tilt=.45 * (-1) ** i, n=22)
-            V = np.stack([V[:, 0], V[:, 2], -V[:, 1]], 1); N = np.stack([N[:, 0], N[:, 2], -N[:, 1]], 1); V[:, 2] = V[:, 2] * 1.05 + .10 + .30 * s; B.append((V, N, I, A))
+            V = np.stack([V[:, 0], V[:, 2], -V[:, 1]], 1); N = np.stack([N[:, 0], N[:, 2], -N[:, 1]], 1); V[:, 2] = V[:, 2] * 1.05 + .16 + .50 * s; B.append((V, N, I, A))
     for i in range(7):                                       # slivers that have come loose, bent the way it turns, further out behind than in front
         a = i * .898 + .4 * h(i, 1); R = (.62 + .26 * h(i, 2)) * e + .42 * s; y = (h(i, 3) - .45) * 1.15 * e; L = .30 + .26 * h(i, 4); q = a + 1.3 * s
         def path(t, a=q, R=R, y=y, L=L): b = a + (t - .5) * L; r = R * (1 + .18 * t); return np.array([math.sin(b) * r, y + .16 * (t - .5), math.cos(b) * r * 1.05 + .16 + .2 * s])
