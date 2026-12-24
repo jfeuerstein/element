@@ -137,7 +137,16 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - A crown in low light has one lit side cut by the drawing of its leaves; out of the light it loses its green. People take the warmth but are not dyed by it.
 - Sun and moon change places while neither throws a shadow (5.4 and 19.5 in the table of `sky.ts`).
 - At night moonlight keeps its blue on everything a lamp does not reach, and green goes grey-blue, or midnight hills are as green as noon.
+- Out of the sun plaster and paper still are at least 40 lighter than the roof over them; they are lifted by the ground in front of them (the last factor of `lift` in `ink.ts`).
 - In a bout the low sun is switched off: orange patches on the palisade are read as fire.
+
+## Hills, ground and trees
+- A hill with a landmark on it is never a dome. It falls in three or four steps with rock in the faces, broken off here and there so the slopes between stay open (`src/world/knolls.ts`), each with a pale lip and a dark foot (`kn` in `ink.ts`), wedges of rock in the faces and dark bushes in threes to fives at their feet (`outcrops.ts`). An island also has a low shelf of rock round it.
+- What grows is dealt out on the land as it was before the steps (`Terrain.plain`). Cut a hill anywhere else and every tree in the delta moves, those behind the bout ring too.
+- A crown is three or four masses, light on top and dark below. The drawn leaves only cut the edge where two tones meet.
+- Roots follow the ground and run out into it; a hull that lies on sand has sand heaped against it. Nothing big meets the ground in a straight line.
+- Water lies on level ground only. Standing pools are few and small: a flat piece of sky in a ring of wet sand with one drawn edge, darker than the dry sand at every hour. Sand is grey under the moon, not white.
+- A picture wrapped round the sky needs a seam without a jump in its angle (`az` in `sky.ts`), or dashes hang in the clouds.
 
 ## Houses, props and trees
 - The glider (`src/models/glider.ts`) is a folded survey map on a bamboo frame, drawn from the height of the land itself: coast, rivers, contour lines, north to the front. Its folds make the outline, so it is told apart from any other wing. Keep paper cream, sea pale and the binding dark blue; paper glows from below, bamboo does not.
