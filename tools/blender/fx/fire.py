@@ -1,4 +1,4 @@
-"""Fire: the thrown body (a loop), what is left of it between the hand and the one it struck, and the burst.  blender -b --factory-startup --python fire.py -- [throw] [trail] [burst]"""
+"""Fire: the thrown body (a loop), what is left of it between the hand and the one it struck, the burst, and what it does to a wall or the ground.  blender -b --factory-startup --python fire.py -- [throw] [trail] [burst] [wall] [ground]"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 W = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []; want = lambda n: not W or n in W
@@ -75,6 +75,70 @@ def burst(n):
     for i in range([3, 6, 7, 7, 6, 5, 4, 3][n]): # sparks big enough to have a shape: short strokes the way they fly
         D, sd = aim(i * GA + 1.1, .35 + .6 * h(i, 62), 0); F.hook(c0 + D * (.95 + .45 * h(i, 61)) * e * (.8 if n == 0 else 1.), D, sd, .13 + .12 * h(i, 63), .034 * (1.1 - .09 * n) * (.5 + .9 * h(i, 64)), 1.2, .02, .4, .15)
     return mesh(F, [1700, 2700, 3100, 3100, 2700, 1800, 1200, 700][n], soft=.03, thick=.24, paint=lambda P, N, th: (heat(F, P, th, H, .46 * e, .27, .30, [.75, .70, .62, .50, .36, .22, .12, .05][n], .72) - .50 * np.clip((np.linalg.norm(P - H, axis=1) / e - .30) / .85, 0, 1) ** .8, strokes(P, c0)), small=.00003)
+# What a throw does to something that does not give way. z stands off the surface, which lies at nought; y is up the wall, or on the ground the way the throw was going.
+# flames that slide out over a wall: way, length, width, how far they turn (sideways ones upward, the upper ones aside), how far their end leans off the wall, when they set out
+SLIDE = ((1.72, 1.55, .215, .75, .10, 0), (1.06, 1.15, .185, -.80, .26, 0), (2.42, 1.20, .190, .70, .22, 0), (.42, 1.18, .180, 1.15, .12, 0), (2.92, 1.02, .165, -1.25, .28, 0), (-.18, .82, .140, 1.60, .20, 0), (3.52, .74, .135, -1.60, .14, 0), (-.80, .52, .110, 1.9, .26, 0), (4.10, .56, .110, -1.9, .20, 0), (4.95, .36, .100, 1.5, .24, 0), (1.42, .90, .110, 1.1, .42, 0), (.78, .74, .100, .95, .40, 0), (2.08, .70, .095, -1.1, .44, 0), (2.66, .60, .090, -1.0, .38, 0))
+CHINK = (((.10, .20), (.34, .62), (.30, 1.35), .080), ((-.10, .24), (-.18, .70), (-.46, 1.25), .072), ((-.26, .10), (-.64, .34), (-1.10, .62), .070), ((.28, .06), (.68, .24), (1.10, .72), .068), ((.24, -.14), (.60, -.10), (1.05, .12), .055), ((-.24, -.14), (-.62, -.14), (-1.05, .10), .058), ((.02, -.24), (.18, -.40), (.30, -.72), .050))
+def chinks(F, L, w, k=.03, top=.75):
+    """One sees the wall between two flames."""
+    for a, b, c, r in L:
+        q = np.linspace(0, 1, 14)[:, None]; Q = (1 - q) ** 2 * np.array(a) + 2 * q * (1 - q) * np.array(b) + q * q * np.array(c); R = r * w * (.20 + np.sin(np.pi * q[:, 0] ** .8) ** .8 + .35 * q[:, 0])
+        for zz in np.arange(-.03, top, .07): F.tube(np.column_stack([Q, np.full(14, zz)]), np.maximum(R, .004), k, cut=True)
+def base0(F, z=-.03): F.d = np.maximum(F.d, np.broadcast_to(z - F.ax[2][None, None, :], F.d.shape)).astype(F32)
+def wall(n):
+    """Fire against a wall: pressed flat with a pale heart where it struck, flames that slide out over it and turn upward, the wall showing between them; then they let go and climb, thin out and go dark."""
+    F = Field([-1.65, -1.05, -.11], [1.65, 2.75, 1.0], .040); F.seams(); F.warp = [(.045 + .010 * n) * noise(F, 2.3, 31 + q, (0, -.40 * n, 0)) for q in range(2)] + [0 * F.d]
+    up = np.array((0, 0, 1.)); G = [.62, 1.0, 1.12, 1.18, 1.16][min(n, 4)]; K = [1.1, 1.08, .96, .78, .56][min(n, 4)]; rise = [0, .02, .08, .17, .30][min(n, 4)]; H = np.array((0, .04 + .5 * rise, .12))
+    if n < 5:
+        s = [1.0, 1.05, .98, .80, .52][n]
+        for (x, y), r, z in (((0, .02), .36, .62), ((-.20, .14), .28, .50), ((.22, .10), .27, .52), ((.05, .32), .26, .42), ((-.02, -.18), .23, .40)): F.ball((x * s, y * s + rise * .4, 0), r * s, .04, (1, 1, z * [1.5, 1., .8, .7, .6][n]))
+        for i, (a, l, w, c, h0, _) in enumerate(SLIDE):
+            a += .05 * math.sin(i * 2.3 + n * 1.1); D = np.array((math.cos(a), math.sin(a), 0)); sd = np.array((-D[1], D[0], 0)) * (1 if c > 0 else -1); L = l * G * (.92 + .16 * h(i, 101, n)); W2 = w * K; r0 = .16 + .10 * n * (n > 2)
+            A = D * r0 + np.array((0, rise * (.5 + .5 * D[1]), .03 + h0 * .25 * (i > 9))); P = F.hook(A, D, sd, L, W2, abs(c), .035, .26, .95 if n < 3 else [0, 0, 0, .55, .20][n], .8, 1.5, up * h0 * [.7, 1, 1.1, 1.2, 1.2][n] + np.array((0, .10 * l * (1 + n), 0)), sway=.55 if i % 2 else -.35)
+            if n and i < 9: T = P[-6] - P[-9]; T = T / np.linalg.norm(T); F.hook(P[-9] + up * .02, T + sd * .5, sd, l * .30, W2 * .42, 1.5, .03, .3, .7, .8, 1.2, up * .10 + np.array((0, .10, 0)), sway=.4) # a lesser one leaves each on the way
+        for i in range(9): a = i * .698 + .2; D = np.array((math.cos(a), math.sin(a), 0)); F.hook(D * (.34 + .12 * h(i, 102)) * G + up * .06 + (0, rise, 0), D * .8 + np.array((0, .5, 0)) + up * .25, np.array((-D[1], D[0], 0)) * (1 if D[0] < 0 else -1) * -1., (.34 + .24 * h(i, 103)) * (.6 + .4 * G), .070 * (.6 + .5 * K), 1.6, .03, .25, .8, .8, 1.2, up * .16, sway=.6 if i % 2 else -.5)
+        if n:
+            k = [0, 5, 7, 7, 7][n]; chinks(F, CHINK[:k], [0, .75, 1.10, 1.45, 1.9][n])
+            for i, (x, y, l, w) in enumerate(((.12, 1.50, .42, .066), (-.52, 1.18, .36, .054), (.78, 1.02, .40, .058), (-1.02, .74, .30, .046), (1.14, .56, .28, .042), (.40, 1.42, .28, .040))): F.hook((x * G, y * G * (.80 + .10 * n), .10 + .06 * (i % 3)), (.25 * math.sin(i * 2.), 1., .10), (1 if i % 2 else -1, .1, 0), l * (.8 + .3 * G), w * (1.15 - .10 * n), 1.7, .02, .28, .10, .75, 1.3, (0, .06, .06), sway=.7) # and some are off by themselves already
+        if n >= 3: F.ball((.02, .02 + rise * .3, .02), [0, 0, 0, .24, .50][n], .05, (1.1, 1, 2.2), cut=True) # what fed it is gone: it goes out from the middle
+    else: # they have let go of the wall and climb, each by itself, thinner and thinner
+        q = n - 5
+        for i, (x, y, l, w, c, z) in enumerate(((.10, .92, .98, .120, .9, .12), (-.55, .66, .82, .105, -1.1, .20), (.62, .60, .86, .100, 1.2, .16), (-1.00, .42, .60, .080, -1.3, .10), (1.08, .34, .58, .076, 1.2, .22), (-.22, 1.30, .60, .070, 1.3, .26), (.40, 1.22, .52, .064, -1.4, .10), (-.30, .28, .52, .070, 1.0, .10), (.34, .16, .46, .062, -1.2, .12), (-.78, 1.10, .40, .050, 1.4, .16))):
+            if i in ((), (8, 3), (8, 3, 5, 1, 4), (8, 3, 5, 1, 4, 7, 2))[q]: continue
+            k = (1, .82, .62, .46)[q]; v = .8 + .5 * h(i, 104); A = np.array((x * (1 + .03 * q) + .05 * math.sin(i * 1.7 + q), y + .17 * q * v, z + .03 * q)); s2 = (1 if c > 0 else -1, .1, 0); P = F.hook(A, (.22 * math.sin(i * 2.1), 1., .06), s2, l * k, w * k, abs(c), .03, .30, .12, .8, 1.6, (0, .05, .05), sway=.8 if i % 2 else -.7); i % 2 == 0 and F.hook(A + np.array((-s2[0] * w * 1.5, .10 * l, .02)), (.1, 1., 0), s2, l * k * .55, w * k * .48, 1.5, .02, .3, .1, .8, 1.4, sway=.6)
+    for i in range([5, 7, 8, 8, 7, 6, 5, 4, 3][n]): # sparks big enough to have a shape
+        a = i * GA + .7; D = np.array((math.cos(a), math.sin(a) * .8, 0)); r = (.75 + .55 * h(i, 105)) * [.75, 1, 1.12, 1.2, 1.25, 1.28, 1.3, 1.32, 1.34][n]; p = D * r + np.array((0, .12 + .13 * n * h(i, 106), .14 + .05 * n * h(i, 107))); F.hook(p, D * max(0, 1 - .2 * n) + (0, .35 + .12 * n, .2), (1, 0, 0), .11 + .10 * h(i, 108), .030 * (1.1 - .08 * n) * (.5 + .9 * h(i, 109)), 1.2, .02, .4, .15)
+    base0(F); return mesh(F, [1500, 2250, 2500, 2300, 1900, 1250, 900, 600, 350][n], soft=.03, thick=.20, paint=lambda P, N, th: (heat(F, P, th, H, .27, .20, .62, [1.0, .85, .66, .36, .14, 0, 0, 0, 0][n], .80) - [.50, .46, .36, .20, .10, 0, 0, 0, 0][n] * np.clip((np.linalg.norm(P - H, axis=1) - .22) / 1.0, 0, 1) ** .8, strokes(P, H - (0, 0, .5))), small=.00003)
+# on the ground: where each flame is rooted (across, and along the way the throw went), how tall, how wide, how far its tip turns aside, how much it leans outward. Tall and small ones in clumps: a ring of equal ones is a flower
+STAND = ((.05, .34, 1.42, .205, .95, .12), (-.30, .52, 1.02, .165, -1.15, .30), (.42, .16, .92, .155, 1.20, .40), (.20, .92, 1.12, .165, -1.05, .30), (-.20, -.06, .78, .140, -1.3, .30), (.66, .66, .66, .115, 1.4, .55), (-.70, .14, .58, .105, -1.4, .60), (.24, -.32, .50, .095, 1.3, .45), (-.44, 1.02, .62, .100, 1.3, .45), (.10, 1.34, .56, .095, 1.2, .55), (-.10, .62, .72, .100, 1.5, .20), (.92, .10, .36, .080, -1.4, .7), (-.52, -.30, .34, .075, 1.4, .7))
+CREEP = ((1.62, 1.30, .165, .55), (.95, 1.02, .150, -.70), (2.25, .92, .140, .80), (.30, .80, .130, 1.0), (2.95, .72, .125, -1.0), (-.45, .55, .110, 1.2), (3.80, .50, .105, 1.0), (4.70, .42, .100, -.9), (1.28, .80, .100, .9)) # and the low ones that run out over the ground under them
+def ground(n):
+    """Fire on the ground: it runs out low, farther the way it was going, and every flame stands up at its end; then the ring opens in the middle and they rise by themselves and go dark."""
+    F = Field([-1.60, -1.30, -.11], [1.60, 1.95, 1.95], .042); F.seams(); F.warp = [(.045 + .010 * n) * noise(F, 2.3, 41 + q, (0, 0, -.40 * n)) for q in range(2)] + [0 * F.d]
+    G = [.60, .95, 1.10, 1.22, 1.32][min(n, 4)]; K = [1.1, 1.08, .96, .80, .58][min(n, 4)]; hi = [.62, .95, 1.10, 1.12, 1.05][min(n, 4)]; H = np.array((0, .06, .16)); Zu = np.array((0, 0, 1.))
+    if n < 5:
+        s = [.9, 1.05, 1.1, 1.05, .8][n]
+        for (x, y), r, z in (((0, .05), .36, .70), ((-.24, .16), .28, .55), ((.25, .14), .27, .58), ((.04, .40), .28, .52), ((-.02, -.20), .24, .42)): F.ball((x * s, y * s, 0), r * s, .04, (1, 1, z * [1.4, 1., .75, .55, .40][n]))
+        for i, (a, l, w, c) in enumerate(CREEP):
+            D = np.array((math.cos(a), math.sin(a), 0)); sd = np.array((-D[1], D[0], 0)) * (1 if c > 0 else -1); F.hook(D * (.14 + .12 * n), D, sd, l * G * (.92 + .16 * h(i, 111, n)), w * K, abs(c), .035, .28, .9 if n < 3 else .3, .55, 1.5, Zu * (.10 + .07 * n) * l, sway=.5 if i % 2 else -.4)
+        for i, (x, y, l, w, c, o) in enumerate(STAND):
+            out = np.array((x, y - .15, 0)); out = out / max(.2, np.linalg.norm(out)); tn = np.array((-out[1], out[0], 0)) * (1 if c > 0 else -1); q = .45 + .55 * h(i, 116 + n // 2); L = l * hi * (.80 + .35 * q); W2 = w * K * (1.05 if i % 3 else .9); g = (.55, .85, 1., 1.08, 1.16)[n]
+            P = F.hook((x * g, y * g, .02 + (.06 * (n - 2) if n > 2 else 0)), out * o + Zu + np.array((0, .16, 0)), tn + np.array((0, .25, 0)), L, W2, abs(c), .035, .30, .95 if n < 3 else [0, 0, 0, .55, .22][n], .8, 1.7, sway=.95 if i % 2 else -.75)
+            if n and i < 8: T = P[-8] - P[-11]; T = T / np.linalg.norm(T); F.hook(P[-11], T - tn * .7, Zu, l * .30, W2 * .46, 1.2, .03, .3, .7, .8, 1.2, Zu * .06, sway=.5)
+        if n:
+            k = [0, 4, 7, 7, 7][n]; chinks(F, [((a[0], a[1] * .9), b, c, r) for a, b, c, r in CHINK[:k]], [0, .55, .85, 1.25, 1.7][n], top=1.6)
+            for i, (x, y, z, l, w) in enumerate(((.10, .62, 1.18, .36, .058), (-.55, .40, .92, .30, .048), (.62, .30, .98, .32, .052), (-.30, -.30, .78, .26, .040), (.95, .60, .72, .24, .038))): F.hook((x * G, y * G, z * hi * (.72 + .12 * n)), (.2 * math.sin(i * 2.), .1, 1.), (1 if i % 2 else -1, 0, .1), l, w * (1.15 - .10 * n), 1.6, .02, .28, .10, .75, 1.3, sway=.7)
+        if n >= 3: F.ball((.0, .10, .10), [0, 0, 0, .34, .66][n], .05, (1, 1, 1.3), cut=True)
+    else:
+        q = n - 5
+        for i, (x, y, z, l, w, c) in enumerate(((.12, .98, .42, .90, .115, .9), (-.62, .70, .34, .74, .098, -1.1), (.74, .62, .36, .78, .100, 1.2), (-.98, .10, .20, .52, .078, -1.3), (1.00, .02, .22, .54, .080, 1.2), (-.20, .40, .80, .56, .070, 1.3), (.38, .22, .74, .50, .066, -1.4), (-.36, -.55, .18, .46, .066, 1.0), (.42, -.62, .16, .42, .062, -1.2), (.02, 1.30, .22, .40, .060, 1.3))):
+            if i in ((), (8, 3), (8, 3, 5, 1, 4), (8, 3, 5, 1, 4, 7, 2))[q]: continue
+            k = (1, .82, .62, .46)[q]; v = .8 + .5 * h(i, 114); A = np.array((x * (1 + .03 * q), y * (1 + .03 * q), z + .15 * q * v)); s2 = np.array((1 if c > 0 else -1, .4 * math.sin(i * 1.3), .1)); F.hook(A, (.2 * math.sin(i * 2.1), .15, 1.), s2, l * k, w * k, abs(c), .03, .30, .12, .8, 1.6, sway=.8 if i % 2 else -.7); i % 2 == 0 and F.hook(A - s2 * w * 1.4 + Zu * .10 * l, (.1, 0, 1.), s2, l * k * .55, w * k * .48, 1.5, .02, .3, .1, .8, 1.4, sway=.6)
+    for i in range([5, 7, 8, 8, 7, 6, 5, 4, 3][n]):
+        a = i * GA + .7; D = np.array((math.cos(a), math.sin(a), 0)); r = (.75 + .45 * h(i, 115)) * [.7, 1, 1.1, 1.18, 1.22, 1.25, 1.28, 1.3, 1.32][n]; F.hook(D * r + Zu * (.30 + .5 * h(i, 116) + .13 * n * h(i, 117)), D * max(0, 1 - .2 * n) + Zu * (.4 + .12 * n), (1, 0, 0), .11 + .10 * h(i, 118), .030 * (1.1 - .08 * n) * (.5 + .9 * h(i, 119)), 1.2, .02, .4, .15)
+    base0(F); return mesh(F, [1300, 2000, 2300, 2100, 1700, 1180, 850, 560, 330][n], soft=.03, thick=.20, paint=lambda P, N, th: (heat(F, P, th, H, .29, .20, .62, [1.0, .85, .64, .34, .14, 0, 0, 0, 0][n], .80) - [.46, .42, .34, .20, .10, 0, 0, 0, 0][n] * np.clip((np.linalg.norm(P - H, axis=1) - .25) / 1.1, 0, 1) ** .8, strokes(P, H - (0, 0, .3))), small=.00003)
 if want('throw'): pack('fire', [throw(i / 6) for i in range(6)])
 if want('trail'): pack('fire_trail', [trail(i) for i in range(6)])
 if want('burst'): pack('fire_burst', [burst(i) for i in range(1, 8)]) # nought is only the way up: the first drawing on the screen is already open
+if want('wall'): pack('fire_wall', [wall(i) for i in range(9)])
+if want('ground'): pack('fire_ground', [ground(i) for i in range(9)])

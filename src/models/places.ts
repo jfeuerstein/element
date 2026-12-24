@@ -340,8 +340,8 @@ continue; }
     k.at(440, -388, -2.4); house(k, { w: 10, d: 7, h: 4, roof: 0x7a4b3a, wall: 0xa9764f, lamp: false }); for (const [i, c] of [[-1, CORAL], [0, JADE], [1, INDIGO]] as [number, number][]) { k.g.cyl(0.1, 0.07, 6.6, 6, DARK, i * 3, 6, 0); k.flag(i * 3 + 0.05, 12.4, 0, 2.2, 1.2, c); } // Three-Flag Barn
     k.at(412, -380, 0); const g = k.g; k.part('kiln'); k.colCyl(2.5, 3, 0, -0.4, 0); k.colCyl(0.95, 12, 0, 0, 0); for (let i = 0; i < 6; i++) pot(k, 3.6 + (i % 3) * 0.8, 0.4 + Math.floor(i / 3) * 0.8, [0xb0694a, JADE, OCHRE][i % 3], 1); // Kiln
     k.at(420, -412, 0); for (let i = 0; i < 20; i++) { const a = (i / 20) * TAU; if (i % 7 === 3) continue; g.box(0.1, 0.9, 0.1, DARK, 22 + Math.cos(a) * 14, 0, 6 + Math.sin(a) * 16); const b = ((i + 1) / 20) * TAU; g.beam([22 + Math.cos(a) * 14, 0.7, 6 + Math.sin(a) * 16], [22 + Math.cos(b) * 14, 0.7, 6 + Math.sin(b) * 16], 0.07, WOOD); }
-    // The Needle's Eye: a natural arch above the slot
-    k.at(300, -300, 0.7); k.part('needle'); k.colCyl(2.8, 9, -7.2, -3, 0); k.colCyl(2.7, 9, 7.2, -3, 0); k.col(12, 3, 3.4, 0, 11.6, 0.4); k.colCyl(1.1, 6, 1.4, 14, 0.5);
+    // The Needle's Eye: a natural arch above the slot, drawn with the cliffs (flora.ts)
+    k.at(300, -300, 0.7); k.colCyl(2.8, 9, -7.2, -3, 0); k.colCyl(2.7, 9, 7.2, -3, 0); k.col(12, 3, 3.4, 0, 11.6, 0.4); k.colCyl(1.1, 6, 1.4, 14, 0.5);
   }
   { // ───────── The Windharp
     const k = K('windharp'), y = HARP.top; k.at(HARP.x, HARP.z, 0.5, y); const g = k.g; g.cyl(13, 12.4, 0.5, 20, 0xb8ad9c, 0, -0.42, 0); k.colCyl(12.6, 0.4, 0, -0.32, 0, { climb: false }); g.cyl(8, 8, 0.06, 20, 0xcfc4ae, 0, 0.08, 0); g.cyl(4.4, 4.4, 0.06, 20, 0xb8ad9c, 0, 0.12, 0);

@@ -289,8 +289,8 @@ def _(p):
         for i in range(12): a, b = lerp(8.1, -4.55, i / 12), lerp(8.1, -4.55, (i + 1) / 12); p.beam([s * 1.02, top(a) + .10, a], [s * 1.02, top(b) + .10, b + .02], .40, [0xb3aa9a, 0xa8a096][i % 2], h=.26, bev=.05)
     for i in range(18): t = (i + .5) / 18; p.box(1.42, .55, .74, SL[(i * 3) % 5], 0, 5.5 * (1 - t) - .62, -4.6 + 12.6 * t - .04, bev=.03)      # a riser below every tread
 # ------------------------------------------------------------------ the lake pagoda, without its tiled roofs: four storeys of 2.7, each 3.5 above the last
-LQ, LD, PB = 0x71897f, 0x5f776f, 0xeee6cc
-@part('pagoda', seed=138, reach=.35, gutter=1, ao=.5)
+LQ, LD, PB = 0xb9bda2, 0x87998a, 0xfaf3dc
+@part('pagoda', seed=138, reach=.35, gutter=1, ao=.32)
 def _(p):
     cols = [0x8a8f86, 0x7f857c, 0x949a90, 0x868b7f]
     wall4(p, lambda y: 9.0, -2.4, .34, .55, 1.2, cols, q=.7, quoin=[0x9ba096, 0x939889], back=0x646a62)
@@ -314,7 +314,7 @@ def storeys(p, which):
                     for e in (-1, 1): lw = bw / 2 - .14; cx = e * bw / 4; [p.box(lw, hh, .07, 0x7a4238, cx, y + yy, f - .02, bev=.012) for yy, hh in ((.24, .12), (.95, .10), (2.06, .12))]; p.box(lw - .02, .62, .05, 0x8a5043, cx, y + .34, f - .045, bev=.01); p.add([[cx - lw / 2, y + 1.05, f - .05], [cx + lw / 2, y + 1.05, f - .05], [cx + lw / 2, y + 2.06, f - .05], [cx - lw / 2, y + 2.06, f - .05]], [[0, 1, 2, 3]], 0xf0dfa8, mat=2, keep=True); [p.box(.03, 1.0, .03, 0x7a4238, cx + (k - 1.5) * lw / 4, y + 1.05, f - .03, bev=0) for k in range(4)]; [p.box(lw, .03, .03, 0x7a4238, cx, y + 1.05 + k * .25, f - .025, bev=0) for k in range(1, 4)]
                     p.box(bw + .5, .18, .62, 0xa3a89c, 0, y - .02, f + .24, bev=.04); [p.lathe([(0, 0), (.05, 0), (.05, .02), (0, .03)], 8, 0xb8924e) for k in range(0)]
                 else:
-                    wy, wh = y + .78 + (.08 if i else 0), 1.10 - (.16 if i else 0); ww = (bw - .16) * (.62 if i else .84);      # pale wall is left to see round every window
+                    wy, wh = y + .78 + (.08 if i else 0), 1.10 - (.16 if i else 0); ww = (bw - .16) * (.52 if i else .80);      # pale wall is left to see round every window
                     p.box(bw - .02, .46, .07, 0xe6ddc0 if i % 2 == 0 else 0xdcd3b4, x, y + .28, f - .10, bev=.015); p.box(bw - .22, .26, .05, 0xcfc7a8, x, y + .38, f - .06, bev=.02)
                     p.box(ww, wh, .04, 0x343c3a, x, wy, f - .11, bev=0); p.add([[x - ww / 2, wy, f - .075], [x + ww / 2, wy, f - .075], [x + ww / 2, wy + wh, f - .075], [x - ww / 2, wy + wh, f - .075]], [[0, 1, 2, 3]], 0xf0dfa8, mat=2, keep=True); [p.box(.08, wh + .1, .13, LQ, x + e * ww / 2, wy - .05, f - .04, bev=.015) for e in (-1, 1)]; [p.box(ww + .1, .08, .13 if e else .24, LQ, x, wy + (wh if e else -.07), f - .04 + (0 if e else .04), bev=.015) for e in (0, 1)]
                     k = (i + q + s) % 2
@@ -324,7 +324,7 @@ def storeys(p, which):
             p.pop()
         for a in (-1, 1):
             for b in (-1, 1): p.push(a * f, y, b * f); p.cyl(.22, .20, .14, 10, 0xa3a89c, 0, -.02, 0, bev=.03); p.cyl(.155, .14, h - .1, 10, LQ, 0, .1, 0, bev=.01); [p.lathe([(.16, e), (.175, e + .02), (.175, e + .08), (.16, e + .1)], 10, 0xb8924e) for e in (.34, h - .66)]; p.pop()
-@part('pagodaB', seed=142, reach=.35, gutter=1, ao=.5, ground=False)
+@part('pagodaB', seed=142, reach=.35, gutter=1, ao=.32, ground=False)
 def _(p):
     storeys(p, (2, 3))
     p.lathe([(.55, 16.55), (.62, 16.72), (.48, 16.95), (.22, 17.05), (.16, 17.2)], 12, 0xb8924e, ang=40); [p.lathe([(.07, 17.24 + e * .30), (.34 - e * .045, 17.28 + e * .30), (.36 - e * .045, 17.34 + e * .30), (.07, 17.40 + e * .30)], 12, [OCHRE, 0xb8924e][e % 2], ang=40) for e in range(5)]; p.lathe([(.08, 16.9), (.06, 19.2), (.13, 19.32), (.10, 19.5), (0, 19.8)], 8, OCHRE)
