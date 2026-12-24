@@ -2,3 +2,5 @@ node_modules
 dist
 shots
 *.log
+tools/blender/hero/work
+__pycache__

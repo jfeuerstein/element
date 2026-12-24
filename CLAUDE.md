@@ -1,6 +1,6 @@
 # The Unfinished Atlas
 
-An original 3D open-world exploration game. TypeScript, three.js, Vite. Everything you see and hear is generated in code; there are no asset files apart from three open fonts.
+An original 3D open-world exploration game. TypeScript, three.js, Vite. Everything you see and hear is generated in code; there are no asset files apart from three open fonts. One exception: the hero is modelled in Blender by the scripts in `tools/blender/hero` (base mesh CC0) and packed into `src/models/hero.data.ts`.
 
 ## Commands
 - `npm run dev` serves the game at http://127.0.0.1:5199
@@ -20,6 +20,7 @@ An original 3D open-world exploration game. TypeScript, three.js, Vite. Everythi
 - The look is described in `docs/STYLE.md`: quiet one-hue background, strong colour only on people and effects. Clothes are cut in `src/models/clothes.ts`; joints are named in `J` (`src/models/skin.ts`). `stage`, `rim`, `line`, `hitStop` and `bout*` in `tuning.ts` set the picture. The bout ring is `RING` in `layout.ts`; its paving is listed in `ink.ts` and must move with it; the stage is graded round it by `uRing` in `post.ts`.
 - A spoken line in `story.ts` can carry stage directions: `~x ` sets the face from there on, a capital brings the camera in (letters in `DIRECT`, `face.ts`).
 - Cloth folds are drawn in `src/models/skin.ts` from the `FOLD` sets; poses, standing styles, strikes and jump keys are tables in `people.ts`; the smear behind a blow is `src/models/smear.ts`. Judge motion from frame sequences, never one still.
+- The hero's shape is not in `people.ts`: change a step in `tools/blender/hero` and run its `build.sh` (README there), never `hero.data.ts` by hand. Joints, poses, faces and `DRAPE` are shared with everyone else. `?hero=old` shows the hero built in code. Never render or pack the figure undressed.
 - After moving houses, walls or props, run `tools/reach.mjs`. Never edit source while a bot is playing the dev server: a reload breaks its run. Point it at a built copy instead (`node tools/bot.mjs <seed> <ally> <url>`).
 - A person's own face is `own` in `cast.ts`, their trim, forearms and shoes are `edge`, `fore` and `foot`; hair is clumps in `CUTS` and `FORE` (`hair.ts`). Any move of hanging cloth belongs in `DRAPE` (`skin.ts`), which cloth, trim, ink rows and outline all share. After changing a strike pose, measure `HAND` in `effects.ts` again, or blows start beside the fist.
 - Names, characters, creatures, places, nations, story and music are original. Keep it that way.

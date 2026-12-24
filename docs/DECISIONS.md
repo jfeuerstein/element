@@ -107,3 +107,7 @@
 - **Cracks start where a piece broke off.** A dark bar in the middle of a rock face looked like a stick glued to it.
 - **Liang wears a chestnut bob.** Long straight black hair, a pale face and no smile pointed at somebody else.
 - **Armour plates were tried stiff, hinged on the thigh.** The coat under them is wrapped wider round the leg and swallowed them. They move with the coat instead.
+- **The hero is modelled in Blender.** Ten rounds of changes to the people built in code had stopped making them better: loops round a line cannot make a hand, an ear or a wrinkle at the knee. The hero now starts from a sculpted base (CC0) and is dressed by scripts. This breaks the rule that everything is generated while the game loads, on purpose and for one figure, to see whether it is worth doing for the rest. It costs 1.1 MB in the file and half as many triangles again for that figure.
+- **The hero keeps the old joints, face and outline.** Only the surface changed. The two versions can be compared by adding `?hero=old`, and every pose made before still fits.
+- **Fold shadows are shapes.** Painted shade on a coarse mesh had ragged edges. A thin leaf of dark cloth laid beside each big fold is as clean as a pen line.
+- **The side slits of the coat have no trim.** Two pieces of cloth slide through each other there in a run, and a yellow edge flickered.
