@@ -10,7 +10,7 @@ export const KNOLLS: Knoll[] = [
   { x: -230, z: 124, r0: 13, r1: 44, step: 3.4, lift: 0.1 },
   { x: -384, z: -14, r0: 2, r1: 66, step: 4.2, lift: 0.3, keep: [[-351, 56, 34], [-357, 52, 34]] },
   { x: 150, z: 548, r0: 9, r1: 34, step: 3.1, lift: 0.35, bare: 0.2, shelf: [24, 1.35], path: [[150, 552], [151, 560], [147, 566], [145, 572]], green: [[157, 558], [139, 552]] },
-  { x: 398, z: 10, r0: 7, r1: 19, step: 40, lift: 0, bare: 0.2, shelf: [11.5, 16.75], path: [[402, 10], [408, 10.5], [411, 12]], green: [[389.5, 5], [404.5, 1.6], [406.5, 18]] },
+  { x: 398, z: 10, r0: 7, r1: 19, step: 40, lift: 0, bare: 0.2, shelf: [11.5, 16.75], path: [[402, 10], [408, 10.5], [411, 12]], green: [[391, 4], [404, 3.5], [391.5, 17]] },
 ];
 
 /** How much of a step there is at a place: it breaks off here and there, each height for itself. */
