@@ -51,12 +51,19 @@ def blow(f):
         (-.14, -.22, -.62, 1.10, -.3, -1, .74, ((.74, .66, .24, 1.),), .05, 8, .34, 3.),
         (.02, .20, -.08, .85, .5, -1, .46, ((.46, .42, .22, .72), (.86, .36, .13, 1.)), .10, 13, .24, 2.6))])
 def wedge(f):
-    """Two walls that open like the wake of a boat, each one long slope with a crest at its far end, and a third that lies low between them."""
-    s = f / 7; far = .62 + .38 * ease(s * 1.7, 2.)
-    return join([torn(wall(e * .03, l0, e * yaw, L, e * .16, far), lambda a, e=e, yaw=yaw: way(e * yaw * 1.2), lambda a, e=e: np.array((e, 0., 0.)), fins, max(0, s - .04 * i) / (1 - .04 * i), H, 11 + i * 7, .55, st, .38, .45, bumps=bp, body=lambda a: .62 * a ** 1.1 * min(1., 9 * (1 - a)) ** .7) for i, (e, yaw, l0, L, H, fins, st, bp) in enumerate((
-        (1, .10, .0, 1., .42, ((.52, .34, .20, .58), (.90, .44, .10, 1.)), .30, 3.6),
-        (-1, .17, .04, .84, .33, ((.80, .60, .19, 1.),), .38, 3.),
-        (1, .02, .10, .66, .15, ((.80, .60, .20, 1.),), 1.5, 2.)))])
+    """What a foot leaves that pushes off: one low hump, a point at the foot, broadest and highest at its far end, where it is torn into three tongues of its own length each. It has a body, so it is a wedge from every side: two walls like the wake of a boat were blades of grass, and nothing at all from above. It billows all over, and the holes it falls into are cut by the look."""
+    s = f / 7; far = .58 + .42 * ease(s * 1.6, 2.); up = (.60 + .40 * ease(s * 2.2, 2.)) * (1 - .22 * ss(.5, 1., s)); wide = .70 + .42 * s; tail = .30 * ss(.25, 1., s); n, m = 24, 19; V, E, rim, I = [], [], [], []
+    TIPS = ((.22, .14, .70), (.50, .12, .38), (.80, .13, 1.))
+    for i in range(n):
+        for k in range(m):
+            a, q = i / (n - 1), k / (m - 1); th = math.pi * q; tip = max(h * max(0., 1 - ((q - c) / w) ** 2) ** .8 for c, w, h in TIPS); g = a ** .75; end = .78 + .24 * tip
+            cu = a * 2.3 - s * .4 + .2; row = math.floor(cu); cv = q * 3.3 + (.5 if row % 2 else 0.) + .23 * math.sin(row * 2.1); fu, fv = cu - row - .5, cv % 1. - .5; b = math.sqrt(max(0., 1 - (fu * fu + fv * fv) * 2.1)); k1 = 1 - .34 * (1 - b) * min(1., a * 2.5); fade = 1 - .45 * ss(.72, 1., a) * (1 - tip)
+            z = (tail + (1 - tail) * a) * end * far; x = math.cos(th) * .30 * wide * g * k1 + .05 * math.sin(a * 5. + 1.); y = math.sin(th) ** .8 * .32 * up * g * k1 * fade * (1 + .24 * tip * a * a)
+            V.append((x, max(.004, y), z)); below = -fv if q < .5 else fv; E.append(min(1., max(0., .5 + (.34 - .80 * math.sin(th) + 1.0 * below + .25 * (1 - b)) * 1.1))); (rim.append(V[-1]) if i == n - 1 else None)
+    for i in range(n - 1):
+        for k in range(m - 1): a, b, c, d = i * m + k, i * m + k + 1, (i + 1) * m + k + 1, (i + 1) * m + k; I += [(a, b, c), (a, c, d)]
+    V, rim, I = np.array(V), np.array(rim), np.array(I); near = np.array([np.sqrt(((rim - p) ** 2).sum(1)).min() for p in V]); c = np.cross(V[I[:, 1]] - V[I[:, 0]], V[I[:, 2]] - V[I[:, 0]]); I = I[np.linalg.norm(c, axis=1) > 1e-6]
+    return V, np.tile((0., 1., 0.), (len(V), 1)), I, np.stack([np.clip(near / .25, 0, 1), np.array(E)], 1)
 def fall(f):
     """One low bank that runs round behind whoever has landed, with crests of its own size here and there, and a short one in front. Three separate sheets were the petals of a flower."""
     s = f / 7; R = .26 + .30 * ease(s, 2.4); L = []

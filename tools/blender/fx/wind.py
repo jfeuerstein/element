@@ -59,5 +59,8 @@ def rise(f, n=9):
         return sheet(edge, lambda t: np.array([math.cos(at(t)[0]) * .42, -1., -math.sin(at(t)[0]) * .42]), W, .026 if W > .1 else .012, k, g, .85, .0, us)
     B = [wound(0, .92 * (1 - .15 * s), 1.05 * (.78 + .5 * s), .40 * (.8 + .5 * s), y0, 2.05, .62 * thin, .80), wound(3.5, .50, .80 * (.78 + .5 * s), .46 * (.8 + .5 * s), y0 + .15, 1.25, .22 * thin, .9, k=20), wound(1.4, .42, 1.22, .86, y0 + .25, 1.5, .045 * thin, 1., THIN, 16), wound(4.9, .36, 1.12, .70, y0 + .75, 1.4, .038 * thin, 1., THIN, 16)]
     return join(B)
-SETS = [(fly, 6), (hit, 9), (heel, 3), (rise, 9), (stroke, 4)]           # 0-5, 6-14, 15-17, 18-26, 27-30
+def wake(f, n=4):
+    """Behind the heels of somebody who runs on wind, z the way they go: one low sail that lies nearly flat and opens as it is left behind, and a short one inside it."""
+    s = f / (n - 1); return join([moon((.10, .10 + .10 * s, -.10 * s), .55, .42 + .30 * s, -1.5 + .9 * s, 1.7 - .3 * s, .27 * (1 - .75 * s), .9, 1.5, -.25, .020, 20, 1.1), moon((-.16, .05 + .06 * s, -.30 - .2 * s), -.7, .30 + .2 * s, -1.0 + .6 * s, 1.1, .11 * (1 - .75 * s), .9, 1.7, -.2, .014, 14)])
+SETS = [(fly, 6), (hit, 9), (heel, 3), (rise, 9), (stroke, 4), (wake, 4)]           # 0-5, 6-14, 15-17, 18-26, 27-30, 31-34
 if __name__ == '__main__': pack('wind', [fn(f) for fn, n in SETS for f in range(n)])
