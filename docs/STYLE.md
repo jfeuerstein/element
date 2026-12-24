@@ -82,9 +82,31 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - A short cape hangs from the points of the shoulders: its folds run from there down and in (`FOLD.mantle`). A plate is thick: close its lower edge, or one sees teeth between its two sides.
 - Hanging cloth is weighed a little nearer the eye (`vertEnd` in `skin.ts`), so a thigh just under it never shows through.
 
+## Houses, props and trees
+- The player walks round everything, so a thing is done when its back, its underside and its top are done. The back of a house has shutters propped on sticks, a rail of tools, a ladder; the back of a stall is its shelves.
+- Every timber and stone has its edges taken off and is a little out of true (`box` in `tools/blender/props/kit.py`). The bevel is what catches the pen: a sharp corner gets one hard line, a taken-off one gets a line and a lit edge.
+- Nooks, undersides and the foot of a thing are painted darker, and this is stored in the part itself. It is what makes boards lie on each other.
+- A roof is as thick as a hand at the eave, boarded below, with rafters whose ends show. A row of round tile ends with nothing behind them looks like loose coins.
+- Things hang from something: a lantern has its cord up to the rafters, a tool its peg.
+- A tree is a twisted trunk that opens into four or five limbs, and one flat-bottomed mass of leaves on the tip of each, with air between. The far tree has the same masses in the same places, so nothing changes shape as you come near.
+- A big thing made from smooth tubes (bones, an arch of rock, the harp) needs joints, ledges and bindings, or it looks like bent pipe.
+- Small things give way to plain ones 62 m off (`FAR` in `src/models/parts.ts`). A part that is new and small belongs in that table.
+- `tools/props/look.mjs` photographs one thing from any side on an empty stage. Judge a prop there first, then in its place.
+
+## Animals
+- Every kind is modelled in Blender (`tools/blender/beasts`) and has to be known by its outline alone from every side: horns and ringed tail, fish tail on a hare, a bell on two feet. One animal takes over most of the outline, the other shows in one or two big parts.
+- Three or four flat colours and one strong one. Marks are few, large and cut as clean shapes; spots under about two hand widths vanish at the distance the player sees them.
+- Fur and feathers are a few big locks where the outline can show them (throat, nape, brow, flank). Thin ones under the belly or behind the elbow read as thorns.
+- Eyes stand out of the skull a little, with a dark lid line, so they are seen from the side as well as from the front.
+- A foot that stands does not slide: the leg is folded to reach it (`beastmove.ts`). Weight is in the back coming down on each step, and in the tail and ears that follow late.
+
 ## Fighting
-- One guard per element (`GUARD` in `people.ts`): wind high on close feet, water sat back on the rear leg, fire and stone low and leaning in; anyone with a tool changes between two. One warning (`COIL`), a recoil per element (`REEL` and its siblings: folded, lifted and thrown, laid flat, bowled over), face up and shouting, hands and heels left behind; a wind-up and a full reach held. The face fights too (`FIGHT`): set teeth, a shout, a wince.
-- In a bout the drawing is turned over when it would show a back (`faced` in `people.ts`), and each body turns a third of a radian towards the picture, so chests and faces always show. A blow with no hip turn of its own keeps its legs flat to the picture.
+- Every fighting pose is a drawing set out in the round in `src/models/moves.ts`: where the hips are over the ground, which way hips, chest and head are turned, where each hand is from its shoulder, where each foot stands. `solve` finds the joints for each body, so a tall person and a heavy one hold the same line, and a planted sole is exactly on the floor. Change a pose there, never joint by joint.
+- Each art moves in its own way. Stone: square, low, both feet flat, driving up from the ground with both palms. Fire: a long thrust, hip turned, back heel up. Water: round and sat back, one arm leading the other. Wind: tall and light, open hands, one foot off the ground, a kick from a turn. A staff runs through the hollow of both fists; in one hand it is held away from the body.
+- A pose is judged by its silhouette from eight sides and from above, filled in black: head, both hands, both feet and the lean must read from at least six. What makes it hold from in front and behind: feet apart across as well as along, hips and chest turned by different amounts, elbows off the ribs, hands at two heights.
+- All drawings of one art open the chest to the same side, so the feet never change places between the guard and the blow. The drawing is turned over (`cam`) when the picture is taken from the other side; the figure itself is not turned towards the picture any more (`boutTurn`), because that spoilt it from every other side.
+- Between two drawings the hands travel on arcs round their shoulders: mix drawings (`between`), never joint angles.
+- Struck: the first drawing goes round the blow (stone folds, fire throws open, water takes the legs away, wind spins), the second flies, then a knee and a hand on the floor, sliding, and up into the guard (`reelOf`, `riseOf`). The last blow of a bout puts someone flat on the back, then up on one arm (`floor`).
 - The ring is a built place (`src/models/places.ts`): a surveyors' signal mound: a tripod of spars with a great brass ring hung in it, a palisade of planks and old boat sides, a beacon in an iron basket with two slatted arms, a relief map cut into the wall and left unfinished, a floor drawn on like a map sheet (a square frame with a scale, a measuring point in the middle, the delta's coast in pale stone), a gallery, banners with a rubbed-off mark, one fallen bay. The people watching each have their own attitude, and none sits where a fighter stands.
 - One tongue of a water burst leads, up and onward, and the rest follow. A fire is lit at the fist: a small round flame, hot in the middle.
 - The crowd at a bout is lighter than the wall it sits against and keeps its outline.
