@@ -82,6 +82,17 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - A short cape hangs from the points of the shoulders: its folds run from there down and in (`FOLD.mantle`). A plate is thick: close its lower edge, or one sees teeth between its two sides.
 - Hanging cloth is weighed a little nearer the eye (`vertEnd` in `skin.ts`), so a thigh just under it never shows through.
 
+## Houses, props and trees
+- The player walks round everything, so a thing is done when its back, its underside and its top are done. The back of a house has shutters propped on sticks, a rail of tools, a ladder; the back of a stall is its shelves.
+- Every timber and stone has its edges taken off and is a little out of true (`box` in `tools/blender/props/kit.py`). The bevel is what catches the pen: a sharp corner gets one hard line, a taken-off one gets a line and a lit edge.
+- Nooks, undersides and the foot of a thing are painted darker, and this is stored in the part itself. It is what makes boards lie on each other.
+- A roof is as thick as a hand at the eave, boarded below, with rafters whose ends show. A row of round tile ends with nothing behind them looks like loose coins.
+- Things hang from something: a lantern has its cord up to the rafters, a tool its peg.
+- A tree is a twisted trunk that opens into four or five limbs, and one flat-bottomed mass of leaves on the tip of each, with air between. The far tree has the same masses in the same places, so nothing changes shape as you come near.
+- A big thing made from smooth tubes (bones, an arch of rock, the harp) needs joints, ledges and bindings, or it looks like bent pipe.
+- Small things give way to plain ones 62 m off (`FAR` in `src/models/parts.ts`). A part that is new and small belongs in that table.
+- `tools/props/look.mjs` photographs one thing from any side on an empty stage. Judge a prop there first, then in its place.
+
 ## Fighting
 - One guard per element (`GUARD` in `people.ts`): wind high on close feet, water sat back on the rear leg, fire and stone low and leaning in; anyone with a tool changes between two. One warning (`COIL`), a recoil per element (`REEL` and its siblings: folded, lifted and thrown, laid flat, bowled over), face up and shouting, hands and heels left behind; a wind-up and a full reach held. The face fights too (`FIGHT`): set teeth, a shout, a wince.
 - In a bout the drawing is turned over when it would show a back (`faced` in `people.ts`), and each body turns a third of a radian towards the picture, so chests and faces always show. A blow with no hip turn of its own keeps its legs flat to the picture.
