@@ -2,7 +2,7 @@
 blender -b --factory-startup --python-exit-code 1 --python tools/blender/fx/stone.py"""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fxkit import *
-# the palette (colours are in src/models/stone.ts): 0-3 stone, 4 a fresh break, 5 crack, 6 paving top, 7 paving side, 8 the hole, 9 a line in the floor, 10 11 ice, 12 its pale top, 13 a flaw in it
+# the palette (colours are in src/models/stone.ts): 0-3 stone, 4 a fresh break, 14 the same where it must not shine, 5 crack, 6 paving top, 7 paving side, 8 the hole, 9 a line in the floor, 10 11 ice, 12 its pale top, 13 a flaw in it
 CR, HOLE, FLO = 5, 8, 9
 R = random.Random(5)
 def rnd(a, b): return R.uniform(a, b)
@@ -43,24 +43,37 @@ def box(c, r, yaw, lean, roll, kind=1):
     bm = cube([-q for q in r], r); [setattr(v, 'co', v.co * rnd(.88, 1.1)) for v in bm.verts]; lay = bm.faces.layers.int[KIND]
     for f in bm.faces: f[lay] = kind
     bm.transform(Matrix.Translation(c) @ rot(yaw, lean, roll)); bmesh.ops.triangulate(bm, faces=bm.faces); return bm
-def slab(pk, x, z, w, d, H, yaw, lean, delay, col=0, step=1, bites=2, grooves=1, cr=1, roll=0., taper=.2):
-    """A slab torn out of the ground, broad side to the front. (x, z) is where it leaves the ground, H how long it stands out, step 1 or -1 the side on which the crest is broken away in steps."""
-    M = Matrix.Translation((x, 0, z)) @ rot(yaw, lean, roll); ax = M.to_3x3() @ V((0, 1, 0)); pc = pk.piece(ax, H + .3, delay); j = lambda k: rnd(-k, k); bm = cube((-w - .5, -1.2, -d - .3), (w + .5, H + .4, d + .3))
-    for sx in (-1, 1): cut(bm, (sx * w, H * .3, 0), (sx, taper * rnd(.4, 1.2) * w / H, j(.10)), 0)
-    for sz in (-1, 1): cut(bm, (0, H * .3, sz * d), (j(.06), rnd(.02, .12) * d / H * 2, sz), 0)
-    cut(bm, (0, -.40, 0), (0, -1, 0), 0); cut(bm, (0, H * .97, 0), (step * rnd(.16, .34), 1, rnd(-.35, .1)), 0)
-    for sx in (-1, 1):                                      # the long edges are knocked off, wide here and thin there
-        for sz in (-1, 1):
-            if R.random() < .85: b = rnd(.02, .07) * (w + .2); cut(bm, (sx * (w - b), rnd(.2, .8) * H, sz * (d - b * rnd(.4, 1.))), (sx, rnd(-.03, .14), sz * rnd(.6, 1.6)))
-    cs = []; at = 1.
-    for i in range(bites):                                  # the crest comes down in steps on one side
-        dw = w * [.62, .34, .2][i] * rnd(.85, 1.2); dh = H * [.20, .24, .22][i] * rnd(.8, 1.2); at -= dh / H; big = w * .9; cs.append(box((step * (w * (1 - .16 * at) - dw + big), H * at + H * .3, 0), (big, H * .3, d * 2), j(.25), j(.12), -step * rnd(.02, .22)))
-    if R.random() < .7: cs.append(box((-step * w * 1.0, H * rnd(.35, .62), R.choice((-1, 1)) * d), (w * rnd(.14, .24), H * rnd(.06, .11), d * rnd(.7, 1.1)), j(.5), j(.4), j(.5)))
-    for i in range(grooves):                                # a line between two layers of the stone, cut in from one edge
-        s = R.choice((-1, 1)); y = H * (rnd(.22, .42) + .30 * i); L = w * rnd(.55, .95); cs.append(box((s * (w - L * .5), y, 0), (L, .009 + .005 * R.random(), d * 1.6), 0, 0, j(.07) + .05, 2))
+def copy(bm): return bm.copy()
+def tooth(pk, x, z, w, d, H, yaw, lean, roll, delay, col=0, side=1, skin='', steps=1, cr=1, base=.45):
+    """A piece torn out of the ground: broad at the root, narrower and thinner upward, its peak off the middle (toward -side), the long slope on the other hand. Every broad side is two planes that meet in a ridge, so it never has one flat tone.
+    skin: where the old surface of the ground still lies on it, 'top' on the long slope of the crest, 'back' on the side that has come to look up."""
+    M = Matrix.Translation((x, 0, z)) @ rot(yaw, lean, roll); pc = pk.piece(M.to_3x3() @ V((0, 1, 0)), H + .3, delay); j = lambda k: rnd(-k, k); bm = cube((-w * 2, -1.4, -d * 3), (w * 2, H * 1.3, d * 3)); y0 = H * .10
+    cut(bm, (side * w, y0, 0), (side, base * rnd(.9, 1.3) * w / H * 1.5, j(.25)), 0); cut(bm, (-side * w, y0, 0), (-side, base * rnd(.3, .6) * w / H * 1.5, j(.25)), 0)
+    px = -side * w * rnd(.10, .30)                                    # the ridge down each broad side
+    for sz in (-1, 1):
+        t = d * base * rnd(.9, 1.4) / H
+        if sz < 0 and skin == 'back': cut(bm, (0, y0, -d), (j(.05), t * .4, -1), 3); continue
+        cut(bm, (px, y0, sz * d), (rnd(.16, .34), t, sz), 0); cut(bm, (px, y0, sz * d), (-rnd(.16, .34), t * rnd(.4, 1.2), sz), 0)
+    cut(bm, (0, -.45, 0), (0, -1, 0), 0); cut(bm, (px, H, 0), (side * rnd(.42, .72), 1, rnd(-.30, -.10)), 3 if skin == 'top' else 1); cut(bm, (px, H, 0), (-side * rnd(1.0, 1.6), 1, rnd(-.2, .5)), 1)
+    for sx, sz in ((1, 1), (1, -1), (-1, 1), (-1, -1)):              # one or two long edges knocked off, wide at one end and nothing at the other
+        if R.random() < .5: b = rnd(.10, .24) * w; cut(bm, (sx * (w - b), rnd(.05, .3) * H, sz * d), (sx, rnd(.05, .30), sz * rnd(.5, 1.1)), 0)
+    bm.normal_update(); lay = bm.faces.layers.int[KIND]; c1 = col % 4; cap = None; sk = [f for f in bm.faces if f[lay] == 3]
+    if sk:                                                            # the skin of the ground is a layer of its own, a little wider than the stone under it
+        n = sk[0].normal.copy(); c = sk[0].calc_center_median(); th = .075 if skin == 'back' else .095; cap = copy(bm); cut(cap, c - n * th, -n, 0); cut(bm, c - n * (th + .004), n, 1); q = cap.verts; m = sum((v.co for v in q), V()) / len(q)
+        for v in cap.verts: v.co = m + (v.co - m) * 1.045 + n * .004
+        e = [g.verts[0].co.lerp(g.verts[1].co, .5) for g in cap.edges]; R.shuffle(e)
+        for a in e[:3]: o = (a - m); o -= n * o.dot(n); cut(cap, a - o * .16, (o.normalized() + V((j(.4), j(.4), j(.4)))), 0)
+        cap.normal_update(); cl = cap.faces.layers.int[KIND]
+        for f in cap.faces: f[cl] = 3 if f.normal.dot(n) > .97 else 0
+    cs = []; at = H * rnd(.52, .62)
+    for i in range(steps):                                            # the steep side has broken away in steps
+        big = w; dw = w * [.30, .20][i] * rnd(.85, 1.15); half = w * (1 - base * at / H); cs.append(box((-side * (half - dw + big), at + H * .6, 0), (big, H * .6, d * 3), j(.35), j(.15), -side * rnd(.10, .22))); at -= H * rnd(.24, .32)
+    if steps and R.random() < .8: cs.append(box((side * w * .98, H * rnd(.22, .42), R.choice((-1, 1)) * d), (w * rnd(.16, .26), H * rnd(.05, .10), d * rnd(.7, 1.2)), j(.6), j(.4), j(.6)))
     if cs: bm = bite(bm, cs)
-    if cr: crack(pk, bm, M, pc, min(.75, H * .55), .014, 1)
-    c1 = col % 4; pk.add(bm, M, pc, lambda k, nn: {0: c1, 1: 4, 2: CR}.get(k, c1)); return pc
+    if cr: crack(pk, bm, M, pc, min(1.2, H * .68), .012 + .009 * min(H, 1.8), 2)
+    pk.add(bm, M, pc, lambda k, nn: {0: c1, 1: 14, 2: CR}.get(k, c1))
+    if cap: pk.add(cap, M, pc, lambda k, nn: 6 if k == 3 else 7)
+    return pc
 def lump(r, flat=.75, n=11, cuts=2):
     """A loose stone: a rough hull with two clean breaks."""
     p = [];
@@ -97,24 +110,37 @@ def floor(pk, holes, rays, seed):
                 nn = (tr[1] - tr[0]).cross(tr[2] - tr[0])
                 if nn.length > 1e-7: pk.tri(*(tr if nn.y > 0 else (tr[0], tr[2], tr[1])), FLO, pc)
 def heave(v):
-    """The ground coming up in steps towards the foe, who stands at z .5 and beyond. Two horns flank a lower middle, so somebody struck is seen between them from in front and from behind; +x is the side away from the camera of a bout and carries the taller one."""
-    global R; R = random.Random(11 + v * 7); pk = Pack(); t = lambda z: .012 + .055 * max(0, z + 1.3); s = [1, -1][v % 2] if v < 2 else 1
-    floor(pk, [(0, -.35, .86, 1.02), (.05, .42, .62, .5)], [(a + rnd(-.2, .2), rnd(.7, .9), rnd(.7, 1.25), rnd(.018, .032)) for a in (.25, 1.0, 1.75, 2.5, 3.5, 4.3, 5.1, 5.9)], v)
-    # x, z, half width, half depth, length, yaw, lean
-    slab(pk, -.10, -1.20, .34, .13, .40, -.16, .66, t(-1.2), 1, 1, 1, 0, 0); slab(pk, .10, -.86, .42, .16, .80, .12, .62, t(-.8), 0, -1, 2, 1)
-    slab(pk, -.56, -.72, .26, .15, .74, -.42, .56, t(-.62), 3, -1, 1, 1); slab(pk, .68, -.62, .25, .15, .78, .46, .54, t(-.6), 2, 1, 1, 1)
-    # the middle, low enough to look over
-    slab(pk, -.02, -.44, .34, .17, .98 + rnd(-.05, .05), rnd(-.1, .1), .62, t(-.4), 2, 1, 2, 1)
-    # the horns
-    slab(pk, .50, -.36, .36, .19, 1.62 + rnd(-.08, .08), .24, .52, t(-.1), 0, 1, 3, 2, 1, -.10); slab(pk, -.50, -.30, .30, .18, 1.24 + rnd(-.08, .08), -.28, .50, t(-.15), 1, -1, 2, 1, 1, .12)
-    # what is pushed aside
-    slab(pk, .92, -.20, .24, .13, .66, 1.15, .66, t(-.3), 3, 1, 1, 0); slab(pk, -.88, -.30, .24, .13, .56, -1.15, .70, t(-.3), 0, -1, 1, 0)
-    slab(pk, .52, .38, .26, .12, .52, .72, .80, t(.1), 1, 1, 1, 0, 0); slab(pk, -.40, .46, .28, .12, .42, -.50, .88, t(.2), 2, -1, 1, 0, 0)
-    for a, r, w, d in ((.0, .98, .26, .20), (.62, 1.16, .20, .24), (-.66, 1.12, .24, .18), (1.35, 1.22, .22, .20), (-1.40, 1.20, .26, .18), (2.2, 1.34, .24, .17), (-2.25, 1.36, .20, .20), (2.85, 1.52, .24, .15)): a += rnd(-.12, .12); plate(pk, math.sin(a) * r, math.cos(a) * r - .1, w, d, .075, a + rnd(-.25, .25), rnd(-.55, -.24), .05 + r * .02, .055)
-    for i in range(16): a = i * 2.39 + rnd(-.3, .3); r = rnd(.95, 1.75); rr = [.15, .085, .05, .06][i % 4] * rnd(.85, 1.2); rubble(pk, math.sin(a) * r, math.cos(a) * r - .15, rr, .05 + r * .03)
+    """The ground coming up towards the foe, who stands at z .5 and beyond. One stone leads; the others are half its height or less, fan out from the same root and lean each its own way, so from no side is it a fence. +x is the side away from the camera of a bout and carries the leader; on the other side nothing reaches the belt, and nobody's chest is hidden."""
+    global R; R = random.Random([11, 29][v]); pk = Pack(); t = lambda z: .008 + .045 * max(0, z + 1.2); k = [1., .94][v]
+    floor(pk, [(0, -.35, .92, 1.02), (.05, .40, .62, .5)], [(a + rnd(-.2, .2), rnd(.75, .95), rnd(.7, 1.35), rnd(.020, .036)) for a in (.25, 1.0, 1.75, 2.6, 3.6, 4.4, 5.2, 5.9)], v)
+    # x, z, half width, half depth, length, yaw, lean, roll
+    if v == 0:
+        tooth(pk, .40, -.52, .56, .32, 1.98, .34, .40, -.15, t(-.2), 0, 1, 'top', 1, 1, .32)
+        tooth(pk, -.32, -.74, .44, .24, 1.02, -.42, .66, .26, t(-.6), 3, -1, 'top', 1, 1); tooth(pk, .00, -.26, .42, .15, .86, .10, .92, .06, t(-.2), 1, 1, 'back', 0, 0, .28)
+        tooth(pk, .92, -.36, .34, .20, 1.02, 1.02, .72, -.05, t(-.3), 2, -1, 'back', 1, 0, .35); tooth(pk, .10, -1.18, .50, .15, .74, -.14, .88, .04, t(-1.2), 2, -1, 'back', 0, 0, .25)
+    else:
+        tooth(pk, .46, -.44, .54, .32, 1.80, .06, .50, -.22, t(-.2), 3, -1, 'top', 1, 1, .34); tooth(pk, .06, -.82, .40, .24, 1.26, .50, .44, .10, t(-.6), 0, 1, 'top', 1, 1)
+        tooth(pk, -.48, -.48, .40, .15, .82, -.62, .90, .10, t(-.3), 1, 1, 'back', 0, 0, .30); tooth(pk, .10, -.16, .36, .14, .70, -.16, 1.0, .02, t(-.1), 2, -1, 'back', 0, 0, .28); tooth(pk, -.20, -1.22, .46, .15, .66, .22, .90, -.05, t(-1.2), 2, 1, 'back', 0, 0, .25)
+    tooth(pk, -.92, -.30, .28, .12, .56, -1.25, .86, .05, t(-.3), 0, 1, 'back', 0, 0, .3); tooth(pk, .56, .40, .28, .11, .52, .80, .98, 0, t(.15), 1, -1, 'back', 0, 0, .3)
+    for a, r, w, d in ((.05, 1.02, .30, .22), (-.72, 1.14, .30, .20), (1.45, 1.36, .26, .22), (2.45, 1.46, .28, .20), (-2.2, 1.42, .24, .22)): a += rnd(-.15, .15); plate(pk, math.sin(a) * r, math.cos(a) * r - .1, w, d, .09, a + rnd(-.35, .35), rnd(-.62, -.26), .05 + r * .02, .06)
+    for i in range(12): a = i * 2.39 + rnd(-.4, .4); r = rnd(1.0, 1.85); rr = [.17, .075, .05, .10][i % 4] * rnd(.85, 1.2); rubble(pk, math.sin(a) * r, math.cos(a) * r - .15, rr, .05 + r * .03)
     return pk
 def boulder():
-    global R; R = random.Random(23); pk = Pack(); pc = pk.piece(); bm = lump(.36, .82, 15, 4); crack(pk, bm, Matrix.Identity(4), pc, .5, .016, 3); pk.add(bm, Matrix.Identity(4), pc, lambda k, n: 4 if k else 1); return pk
+    """What is thrown: a piece of the layered ground. Beds of unequal thickness, each standing out or worn back, corners gone, and one flat side where it broke loose."""
+    global R; R = random.Random(29); pk = Pack(); pc = pk.piece(); I = Matrix.Identity(4); bm = lump(.40, .92, 13, 0); T = Matrix.Rotation(.42, 4, 'X') @ Matrix.Rotation(-.25, 4, 'Z')
+    cut(bm, (.17, .02, .10), (1., .10, .55), 1); cut(bm, (-.10, .24, .05), (-.5, 1., .1), 0); cut(bm, (-.05, -.05, -.29), (-.25, -.2, -1.), 0); bm.normal_update(); ys = [-.6, -.20, -.075, -.03, .125, .165, .6]; wide = [.93, 1.04, .90, 1.02, .88, .98]; cs = [3, 0, 7, 2, 7, 1]
+    for i in range(6):
+        b = copy(bm)
+        if ys[i] > -.5: cut(b, (0, ys[i], 0), (0, -1, 0), 0)
+        if ys[i + 1] < .5: cut(b, (0, ys[i + 1], 0), (0, 1, 0), 0)
+        if len(b.faces) < 4: continue
+        for v in b.verts: v.co.x *= wide[i]; v.co.z *= wide[i]
+        if i in (0, 1, 3, 5):
+            for _ in range(3): a = rnd(0, 6.283); q = .36 * wide[i]; cut(b, (math.sin(a) * q * .80, rnd(ys[i], ys[i + 1]) if 0 < i < 5 else [-.27, 0, 0, 0, 0, .27][i], math.cos(a) * q * .80), (math.sin(a), rnd(-.5, .5), math.cos(a)), 0)
+        b.normal_update()
+        if i in (1, 3): crack(pk, b, T, pc, .34, .013, 2)
+        pk.add(b, T, pc, lambda k, n, c=cs[i]: 4 if k == 1 else c)
+    return pk
 def lumps():
     out = []
     for i in range(3):
