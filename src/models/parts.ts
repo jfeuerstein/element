@@ -1,0 +1,34 @@
+// Props and pieces of building modelled in Blender (tools/blender/props) and set down wherever the code asks for them. They are written into the same buffers as everything built by code.
+import * as THREE from 'three';
+import { unzlibSync } from 'three/examples/jsm/libs/fflate.module.js';
+import type { Geo } from './geo';
+import { PARTS_HEAD, PARTS_Z } from './parts.data';
+interface Part { p: Float32Array; n: Float32Array; c: Uint8Array; s: Uint8Array; i: Uint16Array; /** corners of each kind: solid, lit, window, cloth */ m: number[]; pal: (number | [string, number])[] }
+let all: Map<string, Part> | null = null;
+function open() {
+  const b = unzlibSync(Uint8Array.from(atob(PARTS_Z), c => c.charCodeAt(0))), M = new Map<string, Part>(); let at = 0;
+  const take = (rows: number, bytes: number) => { const o = new Uint8Array(rows * bytes); for (let k = 0; k < bytes; k++) for (let i = 0; i < rows; i++) o[i * bytes + k] = b[at++]; return o; };
+  for (const [name, [n, m, lo, hi, pal]] of Object.entries(PARTS_HEAD)) {
+    const P = new Uint16Array(take(n, 6).buffer), p = new Float32Array(n * 3), O = take(n, 2), nn = new Float32Array(n * 3), t = m.reduce((a, q) => a + q, 0) * 3; for (let i = 3; i < P.length; i++) P[i] += P[i - 3]; for (let i = 0; i < p.length; i++) p[i] = lo[i % 3] + (P[i] / 4095) * (hi[i % 3] - lo[i % 3]);
+    for (let i = 0; i < n; i++) { let x = O[i * 2] / 127 - 1, y = O[i * 2 + 1] / 127 - 1; const w = 1 - Math.abs(x) - Math.abs(y); if (w < 0) { const u = x; x = (1 - Math.abs(y)) * (x < 0 ? -1 : 1); y = (1 - Math.abs(u)) * (y < 0 ? -1 : 1); } nn[i * 3] = x; nn[i * 3 + 1] = y; nn[i * 3 + 2] = w; }
+    const c = take(n, 1), s = take(n, 1), i = new Uint16Array(take(t, 2).buffer); for (let q = 1; q < t; q++) i[q] += i[q - 1]; M.set(name, { p, n: nn, c, s, i, m, pal });
+  } return M;
+}
+export const part = (name: string) => { const q = (all ??= open()).get(name); if (!q) throw new Error('no part called ' + name); return q; };
+const V = new THREE.Vector3(), N = new THREE.Vector3(), C = new THREE.Color(), PX = new Float32Array(65536 * 3), NX = new Float32Array(65536 * 3), CX = new Float32Array(65536 * 3);
+/** Writes a part into up to four builders, one for each kind of surface. T0, T1.. in a part's palette take the colours in `tint`. */
+export function stamp(to: (Geo | null)[], name: string, M: THREE.Matrix4, NM: THREE.Matrix3, tint: number[] = []) {
+  const q = part(name), pal = q.pal.map(e => { const k = typeof e === 'number' ? 1 : e[1]; C.setHex(typeof e === 'number' ? e : tint[+e[0][1]] ?? 0x8b6c52); if (k !== 1) { /* tones are mixed as the eye sees them, not as light adds up */ const g = k ** 2.2; C.multiplyScalar(g); } return [C.r, C.g, C.b]; });
+  for (let i = 0; i < q.c.length; i++) { V.set(q.p[i * 3], q.p[i * 3 + 1], q.p[i * 3 + 2]).applyMatrix4(M).toArray(PX, i * 3); N.set(q.n[i * 3], q.n[i * 3 + 1], q.n[i * 3 + 2]).applyMatrix3(NM).normalize().toArray(NX, i * 3); const c = pal[q.c[i]], k = (q.s[i] / 248) ** 1.35; CX[i * 3] = c[0] * k; CX[i * 3 + 1] = c[1] * k; CX[i * 3 + 2] = c[2] * k; }
+  let at = 0; const flip = M.determinant() < 0; q.m.forEach((n, kind) => { const g = to[kind], e = at + n * 3; if (g) for (; at < e; at += 3) for (const o of flip ? [0, 2, 1] : [0, 1, 2]) { const v = q.i[at + o] * 3; g.p.push(PX[v], PX[v + 1], PX[v + 2]); g.n.push(NX[v], NX[v + 1], NX[v + 2]); g.c.push(CX[v], CX[v + 1], CX[v + 2]); } at = e; });
+}
+/** How a part looks from afar, and which set it belongs to near by: 1 lies flat on something and throws no shadow of its own, 2 stands free. What is not listed is always drawn in full. */
+type Far = (g: Geo, c: number) => void; const W = 0x8b6c52, D = 0x5c483b, F = 0x54402f, jar = (h: number, r: number): Far => (g, c) => { g.lathe([[r * 0.55, 0], [r, h * 0.5], [r * 0.6, h * 0.9], [r * 0.5, h]], 6, c); }, frame: Far = g => { g.box(1.36, 0.98, 0.06, F, 0, -0.1, 0); }, none: Far = () => {};
+export const FAR: Record<string, [1 | 2, Far]> = {
+  winA: [1, frame], winB: [1, frame], winC: [1, frame], winD: [1, g => { g.box(1.3, 0.94, 0.08, 0x3a2c24, 0, -0.08, 0.02); g.push(0, 0.85, 0.12, 0, -0.95); g.box(1.3, 0.8, 0.05, W, 0, -0.84, 0); g.pop(); }], door: [1, g => { g.box(1.5, 2.1, 0.12, F); g.box(1.1, 1.85, 0.1, 0x7a5140, 0, 0, 0.05); }], bracket: [1, none], pendant: [1, none], tools: [1, none], stallcloth: [1, g => { g.box(0.95, 0.5, 0.03, 0xcfc0a8, 0, 0.36, 0.9); }],
+  goodsA: [1, (g, c) => { g.blob(0.2, c, 0, 0.1, 0, 0.6, 0, 0); }], goodsB: [1, (g, c) => { g.box(0.5, 0.1, 0.34, c); }], goodsC: [1, (g, c) => { g.box(0.34, 0.16, 0.38, c); }], goodsD: [1, (g, c) => { g.box(0.36, 0.12, 0.28, c); }], ladder: [2, none], logs: [2, g => { g.box(0.62, 0.8, 1.3, 0x86684f, 0.35, 0, 0); }],
+  jarA: [2, jar(0.7, 0.33)], jarB: [2, jar(0.88, 0.27)], jarC: [2, jar(0.48, 0.33)], basket: [2, (g, c) => { g.lathe([[0.2, 0], [0.27, 0.32], [0.1, 0.4]], 6, 0xb0925f); void c; }], sack: [2, jar(0.6, 0.29)], sackL: [2, (g, c) => { g.box(0.8, 0.34, 0.4, c); }], crate: [2, (g, c) => { g.box(1, 0.98, 1, c); }], barrel: [2, (g, c) => { g.lathe([[0.3, 0], [0.38, 0.45], [0.3, 0.9]], 7, c); g.cyl(0.29, 0.29, 0.86, 7, c); }],
+  stall: [2, g => { g.box(2.7, 0.84, 0.86, W, 0, 0, 0.36); for (const s of [-1, 1]) { g.box(0.09, 2.3, 0.09, D, s * 1.5, 0, 1); g.box(0.09, 2.7, 0.09, D, s * 1.5, 0, -1.05); } }], cart: [2, g => { g.box(1.7, 0.4, 2.75, W, 0, 0.88, 0); for (const s of [-1, 1]) { g.beam([s * 0.6, 0.8, 1.3], [s * 0.53, 0.6, 3.05], 0.09, D); g.push(s * 0.94, 0.6, -0.15, 0, 0, (-s * Math.PI) / 2); g.cyl(0.6, 0.6, 0.08, 10, D, 0, 0, 0); g.pop(); } }], loadB: [2, g => { g.blob(1, 0xc4a565, 0, 1.2, 0, 0.6, 0.1, 1); }], sheet: [2, (g, c) => { g.box(1.5, 0.5, 1, c, 0, 0.9, 0.8, 0.9); }],
+  firepit: [2, g => { g.cyl(0.75, 0.6, 0.2, 7, 0x8a8074); }], logseat: [2, g => { g.box(1.36, 0.36, 0.36, 0x6b5445); }], mooring: [2, g => { g.cyl(0.13, 0.11, 0.5, 5, D); }],
+  stoneLamp: [2, g => { g.cyl(0.4, 0.3, 0.12, 6, 0x9a9082); g.cyl(0.14, 0.12, 0.65, 6, 0xa79d8e, 0, 0.1, 0); g.cyl(0.28, 0.2, 0.4, 6, 0xb3a896, 0, 0.75, 0); g.cyl(0.5, 0.1, 0.3, 6, 0xb3a896, 0, 1.15, 0); g.cyl(0.12, 0.02, 0.24, 6, 0xb3a896, 0, 1.44, 0); }], lantern: [1, none], lanternS: [1, none], leanroof: [2, (g, c) => { g.box(3, 0.08, 4, c, 1.5, 0, 0); }], sampan: [2, (g, c) => { for (const [z0, z1, a, b] of [[-2.6, -1.2, 0.12, 0.8], [-1.2, 1.2, 0.8, 0.8], [1.2, 2.42, 0.8, 0.52]]) for (const s of [1, -1]) { const q = (z: number, w: number, y: number): [number, number, number] => [s * w, y, z], A = q(z0, a * 0.5, 0.1), B = q(z1, b * 0.5, 0.1), C = q(z1, b, 0.86), E = q(z0, a, 0.86); s > 0 ? (g.quad(B, A, E, C, c), g.quad([0, 0.8, z1], C, E, [0, 0.8, z0], W)) : (g.quad(A, B, C, E, c), g.quad([0, 0.8, z0], E, C, [0, 0.8, z1], W)); } }],
+};
