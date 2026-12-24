@@ -46,7 +46,7 @@ export class Breath {
     W.set(-X[0] * side * off, -off * 0.6, -X[2] * side * off); to();
     if (mine && this.hands.length) { let best = -1e9; for (const h of this.hands) { V.setFromMatrixPosition(h.matrixWorld); const q = V.x * d[0] + V.y * d[1] + V.z * d[2]; if (q > best) { best = q; W.copy(V); } } W.x += d[0] * 0.07 - nose.x + d[0] * len; W.y += d[1] * 0.07 - nose.y + d[1] * len; W.z += d[2] * 0.07 - nose.z + d[2] * len; if (W.length() < 0.95) to(); }
     /* looked at along the throw only its thin tail faces the eye: fewer strokes on it and more heat, as if the heart shone through */ W.copy(U.uCam.value).sub(nose).normalize(); const on = Math.min(1, Math.max(0, (-W.dot(D.set(...d)) - 0.6) / 0.35));
-    F.put(k, nose.x, nose.y, nose.z, d[0], d[1], d[2], size, { roll, a: [cool - 0.4 * on, 1 - 0.7 * on, st, head], b: [bx, by, bz, whole - head], c: [(side * bow * c + bow * 0.7 * s) / size, (bow * 0.7 * c - side * bow * s) / size, 0, 0] });
+    F.put(k, nose.x, nose.y, nose.z, d[0], d[1], d[2], size, { roll, a: [cool - 0.12 * on, 1 - 0.25 * on, st, head], b: [bx, by, bz, whole - head], c: [(side * bow * c + bow * 0.7 * s) / size, (bow * 0.7 * c - side * bow * s) / size, 0, 0] });
   }
   begin(dt: number) { for (const k of KINDS) for (const f of Object.values(this.f[k])) f.begin(); this.glow.begin(); this.backed = false; this.big = U.uFore.value < 0.2 ? 1.2 : 1;
     for (let i = this.hits.length - 1; i >= 0; i--) { const h = this.hits[i], F = this.f[h.kind], k = Math.floor((h.t += dt) * RATE); if (h.f && k >= 3) this.run(h, h.f, F); if (k >= (h.f ? FLATS : LAST)[h.kind]) { if (h.f && h.t < 1.5) continue; this.hits.splice(i, 1); continue; }
