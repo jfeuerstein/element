@@ -108,6 +108,13 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - Fur and feathers are a few big locks where the outline can show them (throat, nape, brow, flank). Thin ones under the belly or behind the elbow read as thorns.
 - Eyes stand out of the skull a little, with a dark lid line, so they are seen from the side as well as from the front. An animal shows no white: the iris fills the eye, the lid is a thin line. White round the iris and a heavy lid make a cartoon of it at once.
 - Long hair is one coat with a few long, uneven locks at its edge. Many short rows look like a pine cone. Moss, too, hangs in clumps of uneven width: long and short strands in turn look like teeth.
+- An animal has a contour of its own (`beastline.ts`): about twice the people's line near by and the same rule far off, in a dark shade of the colour it goes round, thinner on the lit side, thicker underneath. Round something white it is as dark as round anything else. A white part with a pale line falls apart into the sky.
+- From straight ahead a four-legged animal needs shoulders that stand out past the ribs, elbows wider than the wrists and feet set a little apart, or it is a barrel on two posts. Eyes sit in the skull there: turned about 45 degrees to the front, never past the outline of the cheek.
+- A wing or fin that is one flat sheet is a stick from one side. Curve it across, so that some part faces every way.
+- A coat is three large forms (cape, flank, haunch), light on top, dark in the gap between two of them and at the tips. In one tone it is a slab.
+- Feathers on a back lie like tiles from small to broad, with one line of pale drops, and the wing tips crossed over the tail. A straight row at the bottom is the hem of a cloak: let the lowest ones curl in under the belly, no two of one length.
+- A shell, a sleeve or a burrow opens towards whoever lives in it. The body must come out of the middle of the opening.
+- A flat sole on a pillar of a leg stays nearly level in the air too (`foot` in `beastmove.ts`).
 - A foot that stands does not slide: it is held to a point in the world and laid there on every picture, even though the body is only drawn 12 to 16 times a second (`beastmove.ts`). Weight is in the back coming down on each step, and in the tail and ears that follow late. In a turn an animal takes more and shorter steps, and what is heavy turns slowly (`TURN` in `actors.ts`).
 - Light inside a thing (the crab's thin shell) is a colour that shines by night, `lit` in `kit.py`, with one weak lamp that goes along on the ground. No windows, no lines of light.
 - Animals of a kind keep their distance from each other (`ROOM` in `actors.ts`): two big ones in one place look like one broken one.
