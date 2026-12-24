@@ -19,14 +19,10 @@ def throw(t):
         F.lick(polar(r0, a, z0), polar(r0 + out, a + .20, z0 - L * .42), polar(r0 * .7 + .14 + .22 * h(i, 7), a + .60, z0 - L), ((.115 if big else .070) + .035 * h(i, 9)) * (.55 + .5 * g), .06, .26, root=.75, flat=.7, side=polar(1, a, 0), n=18)
     for i in range(5): # scraps that have come loose
         q = (t + i * .2) % 1; a = i * 1.9 + .4; z0 = -1.15 - 1.1 * q; F.lick(polar(.32 + .10 * q, a, z0), polar(.42 + .1 * q, a + .15, z0 - .16), polar(.30 + .1 * q, a + .3, z0 - .42), .050 * (1 - .6 * q), .02, .4)
-    return mesh(F, 2000, paint=lambda P, N, th: (th, flow(P + (0, 0, .5 * t), (4.6, 4.6, .9), 3)))
-if want('throw'): pack('fire', [throw(i / 6) for i in range(6)])
-def bunch(F, c, r, to, s, k=.05, tail=1.):
-    """A rag of flame that hangs together: a round head, two or three smaller lumps run into it, a long hook drawn out behind and a short one beside it. `to` is the way it drifts."""
-    c = np.array(c, float); to = np.array(to, float); to /= np.linalg.norm(to); sd = np.cross(to, (h(s) - .5, 1, h(s, 2) - .5)); sd /= np.linalg.norm(sd); up = np.cross(sd, to); g = 1 if h(s, 6) > .5 else -1
-    F.ball(c, r * .92, k); F.ball(c + (sd * .62 * g + to * .42) * r, r * .62, k); F.ball(c + (up * .60 - to * .35 - sd * .3 * g) * r, r * .55, k); h(s, 9) > .4 and F.ball(c + (to * .95 - up * .35) * r, r * .42, k * .7)
-    F.lick(c - to * r * .3, c - to * r * 2.3 * tail - sd * r * 1.3 * g, c - to * r * 3.6 * tail + sd * r * (.5 + .9 * h(s, 7)) * g + np.array((0, r * .5, 0)), r * .62, k, .15, root=1., flat=.75, side=tuple(up))
-    F.lick(c + sd * r * .6 * g, c + (sd * 1.7 * g - to * .3) * r, c + (sd * 1.5 * g - to * 1.9 + up * .4) * r, r * .34, k * .8, .22, root=1.)
+    return mesh(F, 2000, paint=lambda P, N, th: (heat(F, P, th, (.10, .10, -.36), .34, .26, .46, .50), flow(P + (0, 0, .5 * t), (4.6, 4.6, .9), 3)))
+def heat(F, P, th, H, r, base=.24, thick=.42, hot=.60, cre=.62):
+    """The first painted value, how hot it is there: near white round the point H, which is never the middle, yellow where the body is thick, orange in every groove between two flames."""
+    return base + thick * th + hot * np.exp(-((P - np.array(H)) ** 2).sum(1) / r ** 2) - cre * np.maximum(F.crease, .4 * F.seam)
 def trail(n):
     """What lies between the hand (z -2.4) and the one it struck (z 0) once the head has broken: a ribbon that is let go at the hand, tears and runs in after it."""
     t = n / 5; F = Field([-.75, -.75, -2.75], [.75, .75, .45], .028); sway(F, .05 + .05 * t, .15 + t * .45); z0 = [-2.45, -2.25, -1.85, -1.55, -1.2, -.85][n]
@@ -35,34 +31,50 @@ def trail(n):
         for i in range(9): a = i * GA + n * .3; g = 1 - .22 * n; L = .55 + .6 * h(i, 22); z = -.10 - (abs(z0) - L - .30) * ((i + h(i, 21)) / 9); F.lick(polar(w * .55, a, z), polar(w + .20 + .06 * n, a + .3, z - L * .4), polar(w * .8 + .16 * h(i, 23) + .05 * n, a + .7, z - L), (.065 + .045 * h(i, 24)) * g, .05, .28, root=.75, flat=.75, side=polar(1, a, 0))
         if n == 2:
             for i in range(3): F.ball(polar(.12, i * 2.1, -.45 - .5 * i), .10, .06, (1, 1, 2.2), cut=True)
-    else:
-        m = [0, 0, 0, 5, 4, 3][n]; q = [0, 0, 0, .115, .085, .055][n]
-        for i in range(m): z = z0 + (abs(z0) - .05) * (i + .3 * h(i, n)) / m; bunch(F, polar(.13 + .07 * h(i, 31) + .05 * (n - 3), i * 2.3 + .4, z), q * (.7 + .6 * h(i, 32)), polar(.45, i * 1.9, 1), i * 3.1, .045, 1.3)
-        for i in range(6): z = z0 * h(i, 33); a = i * GA; F.lick(polar(.26, a, z), polar(.36, a + .2, z - .15), polar(.27, a + .5, z - .36), .032 * (1.2 - .4 * (n - 3)), .02, .4)
-    return mesh(F, [1500, 1500, 1500, 1200, 900, 600][n], paint=lambda P, N, th: (th, flow(P + (0, 0, .3 * n), (4.6, 4.6, .9), 5)))
-def radial(P, N, th):
+    else: # what is left runs in after the head: a few long hooks, each with a thinner one beside it
+        for i, (z, a, r, l, w, c) in enumerate(((-.62, .5, .10, .95, .090, 1.5), (-.95, 2.7, .16, .70, .070, -1.7), (-.40, 4.3, .18, .60, .060, 1.9), (-1.35, 1.6, .12, .55, .055, 1.4), (-.10, 3.5, .14, .45, .050, -2.0))):
+            if i > [0, 0, 0, 4, 3, 1][n]: continue
+            g = [0, 0, 0, 1, .78, .50][n]; r += .06 * (n - 3); A = np.array(polar(r, a, max(z, z0 + .1) + .12 * (n - 3))); D = np.array((.10 * math.cos(a), .10 * math.sin(a) + .06 * (n - 3), -1.)); sd = np.array(polar(1, a + .9, 0)); F.hook(A, D, sd, l * [0, 0, 0, 1.15, 1, .8][n], w * g, c, .03, .30, .15, .8, 1.8); F.hook(A + sd * w * 1.3 + (0, 0, -.10), D, sd, l * .55, w * g * .5, c * 1.2, .03, .35, .1, .8)
+    P0 = (.05, .06, [-.30, -.32, -.38, -.5, -.5, -.4][n]); return mesh(F, [1500, 1500, 1500, 1200, 900, 500][n], paint=lambda P, N, th: (heat(F, P, th, P0, .55, .26, .50, .42 - .06 * n), flow(P + (0, 0, .3 * n), (4.6, 4.6, .9), 5)))
+def strokes(P, c0):
     """Strokes that run outward from the middle, bent the way the tongues lean."""
-    c = P - (0, .2, .3); r = np.linalg.norm(c, axis=1, keepdims=True); d = c / np.maximum(r, 1e-3); a = -.7 * r[:, 0]; d = np.stack([d[:, 0] * np.cos(a) - d[:, 1] * np.sin(a), d[:, 0] * np.sin(a) + d[:, 1] * np.cos(a), d[:, 2]], 1); return th * (1.12 - .50 * np.clip((r[:, 0] - .45) / .85, 0, 1)), flow(d * 2.9 + r * (.25, .35, .3), 1., 7)
+    c = P - c0; r = np.linalg.norm(c, axis=1, keepdims=True); d = c / np.maximum(r, 1e-3); a = -.7 * r[:, 0]; d = np.stack([d[:, 0] * np.cos(a) - d[:, 1] * np.sin(a), d[:, 0] * np.sin(a) + d[:, 1] * np.cos(a), d[:, 2]], 1); return flow(d * 2.9 + r * (.25, .35, .3), 1., 7)
+# the flames of the burst: angle round the blow, how far they lean along it (0 straight out, 1.57 straight on), length, width, how much they turn upward. Flames rise, so whichever way one sets out it bends up; nothing is spaced evenly, or it is a star
+BIG = ((2.15, .45, 1.45, .270, -.9), (.62, .55, 1.15, .240, 1.2), (3.30, .60, 1.00, .215, -1.5), (1.45, .85, 1.05, .200, .7))
+MID = ((-.55, .45, .90, .160, 1.9), (2.85, .15, .80, .130, -1.3), (1.05, .15, .85, .135, .9), (1.75, 1.10, .90, .150, -.8), (.15, .85, .85, .140, 1.5), (4.05, .55, .72, .135, -2.0), (5.15, .75, .60, .125, 2.1), (2.45, .95, .85, .140, -1.0), (.95, 1.20, .80, .130, .8))
+RIM = ((1.90, .20, .62, .072), (2.50, .35, .74, .080), (1.20, .30, .58, .066), (.35, .30, .66, .074), (3.05, .45, .56, .064), (.85, .70, .70, .070), (-.15, .25, .50, .056), (3.65, .25, .52, .060), (1.60, .60, .80, .078), (-.95, .40, .42, .050), (2.25, 1.00, .60, .062), (4.60, .30, .40, .048))
+LOOSE = ((2.35, .35, 1.10, .42, .060), (1.32, .25, 1.18, .34, .046), (.50, .45, 1.12, .46, .058), (2.95, .30, 1.05, .30, .042), (1.78, .75, 1.30, .38, .050), (.10, .60, 1.05, .28, .038), (3.75, .50, .95, .26, .036))
+# where one sees through between them: lines in the plane across the blow, from near the middle out past the rim, and how wide they open
+GAPS = (((.22, .34), (.40, .75), (.24, 1.40), .075), ((-.16, .46), (-.10, .85), (-.36, 1.30), .055), ((-.40, .06), (-.80, .12), (-1.25, .62), .070), ((.42, -.06), (.86, -.12), (1.30, .30), .065), ((-.24, -.40), (-.60, -.62), (-1.1, -.52), .055), ((.26, -.36), (.52, -.72), (.80, -1.1), .045))
+def aim(a, t, phi):
+    d = np.array((math.cos(a) * math.cos(t), math.sin(a) * math.cos(t), math.sin(t))); tn = np.array((-math.sin(a), math.cos(a), 0)); return d, tn * math.cos(phi) + np.cross(d, tn) * math.sin(phi)
 def burst(n):
-    """It breaks on somebody who stands at the origin, facing the blow (which goes along z): one hot mass that opens behind them, throws a few long licks, hollows and goes to pieces that hang in bunches."""
-    F = Field([-1.85, -1.35, -1.35], [1.85, 2.35, 1.95], .042); X, Y, Z = np.meshgrid(*F.ax, indexing='ij'); g = .05 + .03 * n
-    F.warp = [g * noise(F, 2.1, 11 + q, (0, -.35 * n, 0)) + .045 * noise(F, 4.8, 21 + q, (0, -.7 * n, 0)) for q in range(3)]
-    e = [.62, .94, 1.04, 1.10, 1.16, 1.22, 1.26, 1.30][n]; lift = [0, 0, .03, .08, .15, .24, .33, .42][n]
-    s = [.92, 1.0, 1.0, .86, .55, 0, 0, 0][n]; G = [.42, .80, 1.06, 1.18, 1.14, 1.04, .86, .62][n]; K = [.92, 1, .96, .80, .60, .43, .31, .19][n]; up = np.array((0, 1., 0)); out = [0, 0, 0, 0, .20, .42, .58, .70][n]
+    """It breaks on somebody who stands at the origin, facing the blow (which goes along z): one hot mass behind them that is driven on by the blow, throws long flames which curl over, and is torn to hooks that go on the way they were going."""
+    F = Field([-1.80, -1.30, -1.05], [1.80, 2.25, 2.45], .042); g = .05 + .02 * n; F.seams(); F.warp = [g * noise(F, 2.1, 11 + q, (0, -.35 * n, 0)) + .035 * noise(F, 4.8, 21 + q, (0, -.7 * n, 0)) for q in range(3)]
+    e = [.66, 1.0, 1.12, 1.18, 1.22, 1.25, 1.3, 1.35][n]; lift = [0, 0, .03, .08, .15, .24, .33, .42][n]; go = [0, 0, .02, .08, .16, 0, 0, 0][n]; s = [.92, .90, .88, .78, .50, 0, 0, 0][n]; G = [.42, .98, 1.12, 1.20, 1.26, 0, 0, 0][n]; K = [.9, 1, .96, .80, .58, 0, 0, 0][n]; c0 = np.array((0, .14 + lift, .30 * e + go)); H = c0 + np.array((.20, .16, .22)) * e
+    up = np.array((0, 1., 0)); turn = lambda D, c: up if D[1] < .5 else np.array((-D[1], D[0], 0)) * (1 if c > 0 else -1) # what sets out sideways turns upward, what sets out upward bends over to one side
     if n < 5:
-        for (x, y, z), r in (((.02, .26, .50), .60), ((-.40, .02, .28), .44), ((.42, .42, .26), .42), ((-.16, .66, .34), .36)): F.ball((x * e, y * e + lift, z * e), r * s, .08 if n < 3 else .05, (1, 1, .95))
-    # flames thrown outward: a few broad ones, wide where they leave the mass and curling over at the end, two or three long ones among them, and small ones between. They all lean the same way round and bend up as hot air does.
-    # When the mass is gone they are what is left of it: rags with a round foot and a long curled end, going on outward and up, each with a smaller one hanging on to it
-    for i, (a, zz, l, w, bend) in enumerate(((.35, .30, .95, .30, .7), (1.32, .05, 1.10, .33, .55), (2.10, .55, .85, .27, .9), (2.95, .10, 1.05, .30, .5), (3.95, .40, .70, .26, .8), (4.80, .00, .62, .24, -.6), (5.55, .50, .92, .29, .6), (.85, -.55, .62, .20, .8), (2.45, -.60, .66, .20, .7), (3.60, -.55, .55, .18, .9), (5.20, -.60, .52, .17, .6), (6.05, -.50, .56, .18, .8), (1.75, -.62, .50, .16, .8), (1.15, 1.25, .80, .27, .6), (3.2, 1.15, .78, .25, .7), (5.0, 1.20, .60, .23, .6))):
-        if n > 4 and h(i, 71) < [0, 0, 0, 0, 0, .10, .32, .55][n]: continue
-        a += .05 * n + (.35 * (h(i, 72) - .5) if n > 4 else 0); l *= G; w *= K * (1 if n < 5 else .75 + .5 * h(i, 73)); d = np.array((math.cos(a), math.sin(a), 0)); tn = np.array((-math.sin(a), math.cos(a), 0)); z = min(1., max(-1., zz)); D = d * math.sqrt(max(.12, 1 - z * z * .85)) + np.array((0, 0, z * .92)); D /= np.linalg.norm(D); A = np.array((0, .20 + lift, .32)) * (1, 1, e) + D * ((.30 if zz > -.4 else .24) * e + out * (1 if n < 5 else .8 + .4 * h(i, 74))); b2 = bend * (1 if n < 5 else 1.25); B = A + D * l * .66 - tn * l * .16 * b2; C = A + D * l * .80 + tn * l * .62 * b2 + up * l * (.30 if n < 5 else .62)
-        F.lick(A, B, C, w, .13 if n < 3 else .07, .20 if n < 5 else .28, root=1. if n < 4 else .55, flat=.70 if n < 5 else .85, side=tuple(np.cross(D, tn)), n=22)
-        if n > 3: q = w * (.55 + .3 * h(i, 75)); E = A + D * w * .3 + tn * w * (1.0 if h(i, 76) > .5 else -1.0); F.ball(E, q, .07); F.lick(E, E + D * l * .35 + up * l * .1, E + D * l * .42 - tn * l * .22 * b2 + up * l * .30, q * .8, .06, .25, root=1.)
-    if n in (3, 4): # air eats into it from the middle and between the lobes
-        m = .60 if n == 3 else .95
-        for i, (x, y, z, r) in enumerate(((.10, .20, .05, .55), (-.18, .30, .98, .42), (.42, -.06, .85, .36), (-.55, .42, .55, .30), (.05, -.32, .75, .32), (.48, .74, .62, .28), (-.62, -.42, .30, .26))): F.ball((x * e, y * e + lift, z * e), r * m, .06, cut=True)
-    for i in range([5, 9, 12, 12, 10, 8, 6, 4][n]): # loose scraps flung past it
-        a = i * GA + 1.1; rr = (.95 + .55 * h(i, 61)) * e * (.8 if n == 0 else 1.); d = np.array((math.cos(a), math.sin(a), 0)); c = d * rr + np.array((0, .22 + lift, .15 + .7 * h(i, 62))); F.lick(c, c + d * .13 + np.array((0, .05, 0)), c + d * .20 + np.array((-d[1], d[0], 0)) * .14 + np.array((0, .08, 0)), .038 * (1.1 - .09 * n) * (.7 + .8 * h(i, 63)), .02, .35)
-    return mesh(F, [1700, 2300, 2500, 2500, 2300, 1700, 1200, 700][n], thick=.27, paint=radial, small=.00005)
+        for (x, y, z), r in (((.06, -.02, .14), .46), ((-.38, -.16, .10), .27), ((.38, .12, .30), .34), ((-.14, .40, .26), .33), ((.10, -.34, .34), .30), ((-.04, .06, .60), .32)): F.ball(c0 + np.array((x, y, z)) * e, r * s, .04, (1, .95, 1.1))
+        for i, (a, t, l, w, c) in enumerate(BIG + MID): D, _ = aim(a + .04 * n, t, 0); sd = turn(D, c); big = i < 4; F.hook(c0 + D * (.20 if big else .30) * e, D, sd, l * G * (1.10 if big else 1.), w * K, abs(c), .035, .24, .95 if n < 4 else .30, .72, 1.5, up * (.20 if big else .14) * l * G, sway=.6 if i % 2 else -.35)
+        for i, (a, t, l, w) in enumerate(RIM): D, _ = aim(a + .05 * n, t, 0); F.hook(c0 + D * (.46 + .10 * h(i, 4)) * e * (.8 + .2 * s), D, turn(D, 1 if i % 3 else -1), l * (.55 + .5 * G) * (.8 + .4 * h(i, 5)), w * (.6 + .4 * K), 1.5 + .8 * h(i, 6), .035, .22, .8, .8, 1.2, up * .16, sway=.7 if i % 2 else -.5)
+        if n: # licks that have come away from the rim and go on rising by themselves
+            for i, (a, t, r, l, w) in enumerate(LOOSE): D, _ = aim(a + .04 * n, t, 0); D2 = D * .6 + up * .8; D2 /= np.linalg.norm(D2); F.hook(c0 + D * r * G * (.94 + .05 * n) + up * .05 * n, D2, np.cross(D2, (0, 0, 1.)) * (1 if i % 2 else -1), l * (.9 + .4 * G), w * .82 * (.6 + .4 * K), 2.1, .02, .28, .10, .7, 1.2, up * .10, sway=.7)
+        air = [0, 1.25, 1.6, 1.9, 2.1][n]
+        for i, (a, b, c, w) in enumerate(GAPS): # the air between them goes right through, along the blow
+            if not air: break
+            q = np.linspace(0, 1, 16)[:, None]; L = (1 - q) ** 2 * np.array(a) + 2 * q * (1 - q) * np.array(b) + q * q * np.array(c); L = L * e * (.92 + .04 * n) + c0[:2]; R = w * air * (.25 + 1.0 * np.sin(np.pi * np.linspace(0, 1, 16) ** .8) ** .8 + .35 * np.linspace(0, 1, 16)); X, Y = np.meshgrid(F.ax[0], F.ax[1], indexing='ij'); X = X + F.warp[0][:, :, 40]; Y = Y + F.warp[1][:, :, 40]; d = np.min([np.hypot(X - x, Y - y) - r2 for (x, y), r2 in zip(L, R)], 0)[:, :, None]; k = .03; v = -(d + .03 * np.abs(F.ax[2][None, None, :] - c0[2] - .3)); o = F.d; q2 = np.clip(.5 - .5 * (o - v) / k, 0, 1); F.d = (o * (1 - q2) + v * q2 + k * q2 * (1 - q2)).astype(F32)
+    if n in (3, 4): # air gets in between them, from the side the blow came from
+        m = .50 if n == 3 else .86
+        for (x, y, z, r) in ((.06, .04, -.34, .50), (.36, -.22, .30, .30), (-.42, .20, .34, .28), (.10, .52, -.02, .28), (-.10, -.36, .40, .28)): F.ball(c0 + np.array((x, y, z)) * e, r * m, .05, (1, 1, 1.4), cut=True)
+    if n >= 5: # hooks drawn out along the way they fly, pointed at both ends, a thin one beside each
+        q = n - 5; out = (.42, .70, .98)[q]
+        for i, (a, t, l, w, c, phi) in enumerate(((1.40, .85, 1.15, .120, 1.5, .5), (2.80, .75, .95, .100, 1.8, .2), (.20, .90, 1.05, .110, 1.6, -.5), (2.05, 1.15, .90, .090, -1.7, .9), (4.05, .80, .75, .080, 1.8, .1), (-.75, .70, .70, .075, 1.9, .3), (.85, .55, .62, .070, 2.0, .2), (4.80, 1.1, .60, .065, 1.4, 1.2))):
+            if i in ((), (6, 4), (1, 4, 5, 6, 7))[q]: continue
+            D, sd = aim(a + .12 + .05 * q, t, phi); A = c0 + D * (out + .22 * h(i, 72)); L = l * (1.05, .92, .62)[q]; W2 = w * (1., .70, .40)[q]; up = np.array((0, (.16, .24, .24)[q] * l, 0)); F.hook(A, D, sd, L, W2, c, .03, .32, .12, .75, 1.7, up, sway=.5)
+            F.hook(A + D * L * .10 - sd * W2 * 1.5, D, sd, L * (.45 + .3 * h(i, 73)), W2 * .5, c * 1.25, .03, .35, .1, .8, 1.5, up * .6); h(i, 74) > .5 and F.hook(A + D * L * .30 + sd * W2 * 1.7, D, sd, L * .40, W2 * .36, c * 1.5, .02, .35, .1, .8, 1.3, up * .5)
+    for i in range([3, 6, 7, 7, 6, 5, 4, 3][n]): # sparks big enough to have a shape: short strokes the way they fly
+        D, sd = aim(i * GA + 1.1, .35 + .6 * h(i, 62), 0); F.hook(c0 + D * (.95 + .45 * h(i, 61)) * e * (.8 if n == 0 else 1.), D, sd, .13 + .12 * h(i, 63), .034 * (1.1 - .09 * n) * (.5 + .9 * h(i, 64)), 1.2, .02, .4, .15)
+    return mesh(F, [1700, 2700, 3100, 3100, 2700, 1800, 1200, 700][n], soft=.03, thick=.24, paint=lambda P, N, th: (heat(F, P, th, H, .46 * e, .27, .30, [.75, .70, .62, .50, .36, .22, .12, .05][n], .72) - .50 * np.clip((np.linalg.norm(P - H, axis=1) / e - .30) / .85, 0, 1) ** .8, strokes(P, c0)), small=.00003)
+if want('throw'): pack('fire', [throw(i / 6) for i in range(6)])
 if want('trail'): pack('fire_trail', [trail(i) for i in range(6)])
 if want('burst'): pack('fire_burst', [burst(i) for i in range(1, 8)]) # nought is only the way up: the first drawing on the screen is already open
