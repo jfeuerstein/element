@@ -115,3 +115,5 @@
 - **Props and pieces of building are modelled in Blender too** (`tools/blender/props`), from nothing, by script. They are packed once and stamped into the same buffers as the coded ones, so material, pen line and collision did not change. The places are still put together in `places.ts`, and every footprint is the old one.
 - **A town is cut into squares of ground** when its mesh is made (`mesh()` in `kit.ts`). As one mesh it was drawn whole, twice, whenever a corner of it showed.
 - **Dry-stone walls were full of holes** because each stone was refused for standing near the one before. A wall now knows its own stones.
+- **The animals are modelled in Blender too.** The same reason as for the hero: volumes blended while the game loads could not carry a face, a hoof or a clean mark. Unlike the hero they start from nothing but our own scripts. `?beasts=old` shows the ones built in code.
+- **A hare, not a four-legged fish; a bell, not an owl with a pattern.** Each hybrid was easier to like, and to see from far off, once one idea carried the whole outline.

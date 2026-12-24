@@ -1,6 +1,6 @@
 # The Unfinished Atlas
 
-An original 3D open-world exploration game. TypeScript, three.js, Vite. Everything you see and hear is generated in code; there are no asset files apart from three open fonts. One exception: the hero is modelled in Blender by the scripts in `tools/blender/hero` (base mesh CC0) and packed into `src/models/hero.data.ts`.
+An original 3D open-world exploration game. TypeScript, three.js, Vite. Everything you see and hear is generated in code; there are no asset files apart from three open fonts. The hero, the animals, the props and the attacks are modelled in Blender by our own scripts in `tools/blender` (the only outside mesh is the CC0 base figure under the hero) and packed into the `*.data.ts` files in `src/models`, which are never edited by hand.
 
 ## Commands
 - `npm run dev` serves the game at http://127.0.0.1:5199
