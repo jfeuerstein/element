@@ -45,7 +45,8 @@ def trail(n):
             def path(u, z0=z0, L=L, i=i): z = max(end, z0 - L * u); c = cen(z); return polar(rad(np.float64(z)) * 1.12 + .03 + .10 * u * u, (z * 3.4 - p) / 2 + math.pi * i + .4 * u, z, c)
             crescent(foam, path, (.060 + .025 * h(i, 4)) * [1, .95, .8, .6][n], side=polar(1, z0 * 1.7 - p / 2 + math.pi * i, 0))
     if n >= 3:
-        for i in range([0, 0, 0, 4, 6, 5][n]): z = end * (i + .5) / 6; c = cen(z); q = [0, 0, 0, .09, .085, .055][n] * (.7 + .6 * h(i, 21)); A = np.array((c[0] + .10 * math.cos(i * 2), c[1] + .06 * math.sin(i * 3), z)); F.lick(A + (0, 0, .16), A + (.05, .05, 0), A + (0, -.05, -.24), q, .05, .35); foam.lick(A + (0, q * .9, .10), A + (.04, q * 1.3, 0), A + (0, q * .8, -.22), q * .38, .02, .35)
+        for i in range([0, 0, 0, 3, 5, 4][n]): # rags of it, no two alike: a bent body with foam along its back, some long and some hardly more than drops
+            z = end * (i + .25 + .5 * h(i, 25)) / [1, 1, 1, 4, 5, 4][n]; c = cen(z); big = .5 + 1.1 * h(i, 21); q = [0, 0, 0, .085, .080, .050][n] * big; L = (.12 + .20 * h(i, 22)) * (1.2 if big > 1 else .7); b1 = (h(i, 23) - .5) * .30; b2 = (h(i, 24) - .5) * .30; A = np.array((c[0] + .16 * math.cos(i * 2.4), c[1] + .13 * math.sin(i * 1.7), z)); F.lick(A + (0, 0, L), A + (b1, b2, 0), A + (b1 * .3, b2 * .2 - .05, -L * 1.5), q, .05, .3, root=.6); foam.lick(A + (0, q * .7, L * .8), A + (b1, b2 + q * 1.5, 0), A + (b1 * .4, b2 * .2 + q * .5, -L * 1.7), q * .42, .02, .35)
     for i in range(12): z = end * h(i, 31); c = cen(z); a = i * GA; foam.ball((c[0] + (.22 + .16 * h(i, 32)) * math.cos(a), c[1] + (.22 + .16 * h(i, 32)) * math.sin(a) - sag * .5, z), (.018 + .020 * h(i, 33)) * (1.1 - .1 * n), 0, (1, 1, 1.6))
     return done(F, foam, [1700, 1700, 1600, 1500, 1000, 600][n], lambda P: twist(P, p))
 def burst(n):

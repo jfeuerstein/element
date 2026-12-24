@@ -111,3 +111,4 @@
 - **The hero keeps the old joints, face and outline.** Only the surface changed. The two versions can be compared by adding `?hero=old`, and every pose made before still fits.
 - **Fold shadows are shapes.** Painted shade on a coarse mesh had ragged edges. A thin leaf of dark cloth laid beside each big fold is as clean as a pen line.
 - **The side slits of the coat have no trim.** Two pieces of cloth slide through each other there in a run, and a yellow edge flickered.
+- **Fire and water attacks are sculpted in Blender, drawing by drawing.** They were painted on cards that turn to the camera, tuned for the side view of a bout; from behind, from above and out in the world they fell apart. Each is now five to seven small meshes shown in turn, about 0.8 MB of the one-file game. Wind and splashes of things that fall into the sea are still painted.

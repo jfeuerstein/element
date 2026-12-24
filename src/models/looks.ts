@@ -2,7 +2,7 @@
 /** Fire: airbrushed bands from a pale heart to an orange edge, then a halo that dies away. uA: cooled 0-1, streaks 0-1, stretch behind the head, where the head ends. */
 export const FIRE = `
 vec3 fcol(float g){ vec3 q = mix(vec3(1.30,.075,.004), vec3(1.66,.22,.005), smoothstep(-.10,.10,g)); q = mix(q, vec3(1.82,.50,.010), smoothstep(.12,.34,g)); q = mix(q, vec3(1.92,.98,.030), smoothstep(.32,.60,g)); q = mix(q, vec3(1.97,1.40,.095), smoothstep(.56,.94,g)); q = mix(q, vec3(1.99,1.72,.46), smoothstep(.90,1.14,g)); return mix(q, vec3(2.0,1.93,1.28), smoothstep(1.12,1.42,g)); }
-vec4 look(){ float nv = clamp(dot(normalize(vN), normalize(vE)), 0., 1.), th = vT.x, g = nv*nv*(.62+.80*th*th)+.16*nv+.08*th-.04-uA.x*.55;
+vec4 look(){ float nv = clamp(dot(normalize(vN), normalize(vE)), 0., 1.), th = vT.x, g = nv*nv*(.62+.66*th*th)+.16*nv+.08*th-.04-uA.x*.55;
   float w = .5+.5*sin(vT.y*40.+dot(vP, vec3(3.1,2.3,1.7))); g -= (.30*smoothstep(.055*w+.012, .0, abs(vT.y-.5))+.16*smoothstep(.46, .36, vT.y))*smoothstep(.25,.6,nv)*uA.y; /* a few strokes of gold the way it flies, thick and thin */
   return vec4(fcol(max(g, .01)), 1.); }`;
 export const FIRE_HALO = `vec4 halo(float f){ f = min(1., f/mix(.96, .62, vT.x)); float a = pow(f, 3.6)*.74*(1.-uA.x*.5); return vec4(mix(vec3(.84,.17,.012), vec3(1.60,.30,.010), smoothstep(.35,1.,f)), a); }`;
