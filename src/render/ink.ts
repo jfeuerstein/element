@@ -26,7 +26,7 @@ export const surveyTex = new THREE.DataTexture(surveyData, SURVEY_N, SURVEY_N, T
 export const U = {
   uTime: { value: 0 }, uSurvey: { value: surveyTex }, uNoise: { value: noiseTexture() }, uColorAll: { value: 0 },
   uPaper: { value: c(0xeadfc6) }, uInk: { value: c(0x2a2a33) }, uFogCol: { value: c(0xb8cfd6) }, uFog: { value: 0.0011 }, uShadeMap: { value: null as THREE.Texture | null },
-  uSunDir: { value: new THREE.Vector3(0.4, 0.8, 0.3) }, uSunCol: { value: c(0xffffff) }, uCam: { value: new THREE.Vector3() },
+  uSunDir: { value: new THREE.Vector3(0.4, 0.8, 0.3) }, uSunCol: { value: c(0xffffff) }, /** how strong the sun or moon is: 3 at noon, 0.8 when the sun has just gone */ uSunK: { value: 3 }, uCam: { value: new THREE.Vector3() },
   uSkyTop: { value: c(0x3f7fa8) }, uSkyMid: { value: c(0x9cc8cf) }, uSkyLow: { value: c(0xf2dcb0) }, uNight: { value: 0 },
   uHeight: { value: null as THREE.Texture | null }, uMat: { value: null as THREE.Texture | null }, uTide: { value: 0 }, uWind: { value: 1 }, uSepia: { value: 0 }, uIndoor: { value: 0 },
   uPaint: { value: null as THREE.Texture | null }, uRock: { value: null as THREE.Texture | null }, uCloudTex: { value: null as THREE.Texture | null }, uKeyA: { value: c(0xffffff) }, uKeyB: { value: c(0xffffff) },
