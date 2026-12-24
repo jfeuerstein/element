@@ -11,10 +11,10 @@ export const STANCE: Record<string, Stance> = {
   hero: s([0.055, 0.02], [-0.3, -0.09, -0.17], [0.24, -0.06, 0.13], [-0.14, -0.02, -0.05], F(0.085, -0.05, 0.42), F(-0.24, 0.16, -0.55, 0, -0.1), 34),
   /** looks over a road she has just laid */
   dao: s([-0.055, 0.01], [0.24, -0.07, 0.13], [-0.14, -0.1, -0.09], [0.2, -0.03, 0.05], F(0.21, 0.2, 0.55, 0, 0.1), F(-0.09, -0.05, -0.3), 5),
-  /** slouches with his ankles crossed, a hand at the clasp of the cape */
-  tavik: s([0.065, 0.09], [-0.25, -0.22, -0.17], [0.22, 0.08, 0.12], [-0.2, -0.04, -0.12], F(0.055, -0.03, 0.3), F(0.17, 0.15, 0.1, 0.95, -0.2), 33),
-  /** a ramrod that has been turned a little on its base; looks down along his nose */
-  hanzei: s([-0.02, 0.02], [0.08, -0.05, 0.05], [-0.24, -0.11, -0.02], [-0.02, 0.15, -0.05], F(0.1, 0.07, 0.42), F(-0.08, -0.04, -0.5), 31),
+  /** leans back over his right heel with the other foot a stride out, a hand at the clasp of the cape. Ankles are crossed only by somebody with a wall behind him */
+  tavik: s([-0.065, 0.0], [0.34, -0.15, 0.16], [-0.26, -0.13, -0.13], [0.28, 0.03, 0.12], F(0.19, 0.2, 0.62, 0, 0.1), F(-0.075, -0.07, -0.42), 33, -1),
+  /** upright at a picture on a wall: hands clasped behind him, one leg carries, the other foot is set out and turned away; looks down along his nose */
+  hanzei: s([0.05, 0.03], [-0.16, -0.06, -0.14], [0.14, -0.16, 0.12], [-0.3, 0.17, -0.08], F(0.06, -0.03, 0.3), F(-0.15, 0.13, -0.72, 0, -0.1), 3),
   /** belly out, chin up, one heel dug in: well? */
   wick: s([-0.045, 0.03], [0.22, -0.18, 0.16], [-0.12, -0.02, -0.12], [0.1, -0.12, 0.16], F(0.23, 0.22, 0.45, -0.4), F(-0.075, -0.03, -0.25), 5),
   ruyen: s([-0.02, -0.07], [-0.12, 0.04, 0.07], [0.12, 0.25, -0.05], [0.1, -0.02, 0.05], F(0.09, 0.12, 0.25), F(-0.09, -0.06, -0.35), 17),
@@ -36,7 +36,7 @@ export const STANCE: Record<string, Stance> = {
   /** a door that has been told not to open */
   jin: s([-0.075, 0.01], [-0.16, -0.06, 0.12], [0.22, -0.06, -0.12], [-0.08, 0.2, 0.05], F(0.3, 0.12, 0.6), F(-0.13, -0.05, -0.3), 2),
   /** heels together, staff at arm's length, as ordered in another year */
-  pao: s([0, 0.01], [0, -0.05, 0], [0.04, -0.13, 0], [0, 0.1, 0], F(0.05, 0.0, 0.42), F(-0.05, 0.0, -0.42), 20, 1, { R: { at: [-0.86, -0.44, 0.3], el: [-1, -0.5, -0.5], fist: 1 } }),
+  pao: s([0.03, 0.03], [-0.16, -0.06, -0.1], [0.08, -0.1, -0.03], [0.14, 0.07, 0.06], F(0.08, -0.05, 0.45), F(-0.17, 0.17, -0.6, 0, -0.12), 20, 1, { R: { at: [-0.86, -0.44, 0.3], el: [-1, -0.5, -0.5], fist: 1 } }),
   /** nearly folded in two over the stick, the other hand on his back, looking up from under */
   hesh: s([0.03, -0.12], [-0.1, 0.24, -0.07], [0.16, 0.66, 0.05], [0.12, 0.02, 0.12], F(0.09, 0.03, 0.3), F(-0.13, -0.13, -0.35, 0.3), 22, -1, { R: { at: [-0.3, -0.6, 0.66], el: [-1, -0.2, -0.5], fist: 1 } }),
   /** one hand up to the brim against the sun, a heel dug in, hip out */

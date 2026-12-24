@@ -28,6 +28,7 @@ export function flipFrames(h: FlipPack): THREE.BufferGeometry[] {
 export interface FlipLook {
   /** body of the drawing: must define `vec4 look()`. Cover under one half is cut away, over it the mesh is solid, unless `clear` is set */ frag: string;
   /** light or colour round it: must define `vec4 halo(float f)`, f is 1 where the hull faces the eye and 0 at its outer edge, and how wide the hull stands off, in metres */ halo?: string; wide?: number;
+  /** a line round the whole drawing, crisp and one colour: must define `vec4 edge()`; and how thick it is, in metres. Thin tips get a thinner one */ edge?: string; line?: number;
   /** see-through: `look().a` is laid over what is behind, but never over its own far side */ clear?: boolean;
   /** when it is drawn: 4.7 goes over people and sea, true to its depth */ order?: number;
   /** drawn after the world but before the people: whoever it breaks on is read against it, from every side. The sea must be drawn before it (`Effects.backed`) */ behind?: boolean;
@@ -39,7 +40,7 @@ export interface FlipPut { /** turned round the way it flies */ roll?: number; /
 const VERT = (bend: string) => `attribute vec2 aT; varying vec3 vN, vE, vP; varying vec2 vT; varying float vCut; uniform vec4 uA, uB, uC; uniform sampler2D uMap; uniform float uWide, uPull, uTime; void main(){ vec3 p = position, n = normal; vT = aT; vCut = 0.; vP = position; ${bend} p += n*uWide*mix(.45, 1., aT.x); vec4 w = modelMatrix*vec4(p,1.); vN = normalize(mat3(modelMatrix)*n); vE = cameraPosition-w.xyz; vec4 e = viewMatrix*w; gl_Position = projectionMatrix*e; if(uPull != 0.){ vec4 f = projectionMatrix*vec4(e.xy, min(e.z+uPull, -.2), 1.); gl_Position.z = f.z/f.w*gl_Position.w; } }`;
 const HEAD = 'varying vec3 vN, vE, vP; varying vec2 vT; varying float vCut; uniform vec4 uA, uB, uC; uniform float uTime, uNight; ';
 interface Slot { map: { value: THREE.Texture | null }; m: THREE.Mesh[]; a: THREE.Vector4; b: THREE.Vector4; c: THREE.Vector4 }
-/** One kind of effect and a few places to show it at once. Every place is a handful of meshes that share the drawing: the colour round it, the body, and the mark that tells `post.ts` this is an effect. */
+/** One kind of effect and a few places to show it at once. Every place is a handful of meshes that share the drawing: the colour round it, the line round it, the body, and the mark that tells `post.ts` this is an effect. */
 export class Flip {
   private s: Slot[] = []; private n = 0; private g: THREE.BufferGeometry[];
   constructor(group: THREE.Group, pack: FlipPack, look: FlipLook, slots = 4) {
@@ -48,12 +49,13 @@ export class Flip {
     for (let i = 0; i < slots; i++) {
       const a = new THREE.Vector4(), b = new THREE.Vector4(), c = new THREE.Vector4(), map = { value: null as THREE.Texture | null }, uni = (wide: number, pull: number) => ({ uA: { value: a }, uB: { value: b }, uC: { value: c }, uMap: map, uWide: { value: wide }, uPull: { value: pull }, uTime: U.uTime, uNight: U.uNight }), ms: THREE.ShaderMaterial[] = [], near = look.behind ? 0.45 : -(look.back ?? 0);
       if (look.halo) ms.push(new THREE.ShaderMaterial({ ...base, blendDstAlpha: THREE.OneFactor, depthWrite: false, uniforms: uni(look.wide ?? 0.1, near), vertexShader, fragmentShader: HEAD + look.halo + ' void main(){ vec4 o = halo(clamp(dot(normalize(vN), normalize(vE)),0.,1.)); if(o.a < .01 || vCut > .5) discard; gl_FragColor = o; }' }));
+      if (look.edge) ms.push(new THREE.ShaderMaterial({ ...base, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.ZeroFactor, depthWrite: false, uniforms: uni(look.line ?? 0.02, near), vertexShader, fragmentShader: HEAD + look.edge + ' void main(){ vec4 o = edge(); if(o.a < .5 || vCut > .5) discard; gl_FragColor = vec4(o.rgb, .018); }' }));
       const cut = look.clear ? 'if(o.a < .02 || vCut > .5) discard;' : 'if(o.a < .5 || vCut > .5) discard; o.a = 1.;', body = HEAD + look.frag;
       if (look.clear) ms.push(new THREE.ShaderMaterial({ ...base, colorWrite: false, uniforms: uni(0, near), vertexShader, fragmentShader: body + ` void main(){ vec4 o = look(); ${cut} gl_FragColor = o; }` })); // its near side first, into the depth alone
       ms.push(new THREE.ShaderMaterial({ ...base, blendDstAlpha: THREE.OneMinusSrcAlphaFactor, uniforms: uni(0, near), vertexShader, fragmentShader: body + ` void main(){ vec4 o = look(); ${cut} gl_FragColor = o; }` }));
       // the mark: nothing in the colour, .018 in the alpha. Behind people it also moves the depth back, so that anyone standing inside the burst is drawn in front of it
       ms.push(new THREE.ShaderMaterial({ ...base, blendSrc: THREE.ZeroFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.ZeroFactor, depthFunc: look.behind ? THREE.AlwaysDepth : THREE.LessEqualDepth, uniforms: uni(0, look.behind ? -2.4 : near), vertexShader, fragmentShader: body + ` void main(){ vec4 o = look(); ${cut} gl_FragColor = vec4(0.,0.,0.,.018); }` }));
-      const m = ms.map((k, j) => { const q = new THREE.Mesh(undefined, k); q.frustumCulled = false; q.matrixAutoUpdate = false; q.visible = false; q.renderOrder = od + (j - (look.halo ? 1 : 0)) * 0.01; group.add(q); return q; }); this.s.push({ map, m, a, b, c });
+      const m = ms.map((k, j) => { const q = new THREE.Mesh(undefined, k); q.frustumCulled = false; q.matrixAutoUpdate = false; q.visible = false; q.renderOrder = od + (j - (look.halo ? 1 : 0) - (look.edge ? 1 : 0)) * 0.01; group.add(q); return q; }); this.s.push({ map, m, a, b, c });
     }
   }
   begin() { this.n = 0; }

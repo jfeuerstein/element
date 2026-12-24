@@ -45,7 +45,7 @@ P, F, C = ribbon(strap, Sco, .0118, .0050, 'strap', 80, lift=.0095, smooth=10); 
 tg = d['tag']; F = d['F']; P = d['P']; cen = np.array([P[list(f)].mean(0) for f in tris4(F)]); keep = (d['head'][F[:, 0]] > 0) | np.isin(tg, [27, 28, 29, 44, 45, 46, 47, 48])
 keep |= np.isin(tg, [6]) | (np.isin(tg, [259]) & (cen[:, 2] > 1.27) & (np.abs(cen[:, 0]) < .075) & (cen[:, 1] < .0))
 for s, k in ((1, 'L'), (-1, 'R')): e = (cen - JP['a' + k]) @ ((JP['h' + k] - JP['a' + k]) / np.linalg.norm(JP['h' + k] - JP['a' + k])); keep |= (cen[:, 0] * s > .15) & (e > .085) & ~((e > .352) & (e < .478)) & (np.isin(tg, [262, 263, 273, 359]) | (tg >= 272) & (tg <= 286))
-hy = (cen - JP['head']) / 1.37; keep &= ~((tg == 44) & (hy[:, 2] > .125) & (hy[:, 1] > -.045))          # under the cap of hair
+hy = (cen - JP['head']) / 1.37; keep &= ~((tg == 44) & (hy[:, 2] > .130) & (hy[:, 1] > -.018))          # under the cap of hair, well behind its edge: any nearer the front and a hole shows at the temple
 F = F[keep]; u = np.unique(F[F >= 0]); r = np.full(len(P), -1); r[u] = np.arange(len(u)); F = np.where(F >= 0, r[F], -1); hd = d['head'][u]; ny = (P[u][:, 2] - JP['head'][2]) / 1.37; er = np.isin(u, np.unique(d['F'][tg == 29])); G4 = np.zeros((len(u), 4)); G4[er, 3] = -1
 # mouth and nose are cut the way everybody's are (tools/blender/cast/muzzle.py); the jaw hangs on them by the same rule the game reckons with
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cast')); import muzzle; from kit import Person, unit
