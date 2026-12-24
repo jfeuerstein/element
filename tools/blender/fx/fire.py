@@ -20,7 +20,6 @@ def throw(t):
     for i in range(5): # scraps that have come loose
         q = (t + i * .2) % 1; a = i * 1.9 + .4; z0 = -1.15 - 1.1 * q; F.lick(polar(.32 + .10 * q, a, z0), polar(.42 + .1 * q, a + .15, z0 - .16), polar(.30 + .1 * q, a + .3, z0 - .42), .050 * (1 - .6 * q), .02, .4)
     return mesh(F, 2000, paint=lambda P, N, th: (heat(F, P, th, (.10, .10, -.36), .34, .26, .46, .50), flow(P + (0, 0, .5 * t), (4.6, 4.6, .9), 3)))
-if want('throw'): pack('fire', [throw(i / 6) for i in range(6)])
 def heat(F, P, th, H, r, base=.24, thick=.42, hot=.60, cre=.62):
     """The first painted value, how hot it is there: near white round the point H, which is never the middle, yellow where the body is thick, orange in every groove between two flames."""
     return base + thick * th + hot * np.exp(-((P - np.array(H)) ** 2).sum(1) / r ** 2) - cre * np.maximum(F.crease, .4 * F.seam)
@@ -40,20 +39,30 @@ def trail(n):
 def strokes(P, c0):
     """Strokes that run outward from the middle, bent the way the tongues lean."""
     c = P - c0; r = np.linalg.norm(c, axis=1, keepdims=True); d = c / np.maximum(r, 1e-3); a = -.7 * r[:, 0]; d = np.stack([d[:, 0] * np.cos(a) - d[:, 1] * np.sin(a), d[:, 0] * np.sin(a) + d[:, 1] * np.cos(a), d[:, 2]], 1); return flow(d * 2.9 + r * (.25, .35, .3), 1., 7)
-# the flames of the burst: angle round the blow, how far they lean along it (0 straight out, 1.57 straight on), length, width, how much they curl, and the plane they curl in. Three big ones, six of middle size, the rest thin hooks at the rim
-BIG = ((1.35, .55, 1.40, .310, 1.7, .5), (2.75, .42, 1.20, .270, 1.8, .2), (.10, .60, 1.25, .280, 1.6, -.5), (4.05, .75, .95, .240, 1.8, .2))
-MID = ((-.85, .45, .78, .165, 1.8, .3), (2.10, 1.00, .95, .175, -1.6, .9), (2.35, .10, .85, .170, 1.6, .0), (.55, .75, .95, .180, 1.8, .6), (5.05, .30, .62, .150, 1.7, .4), (.80, .20, .74, .150, 1.9, .2), (4.75, 1.05, .74, .150, 1.4, 1.2), (3.45, .05, .55, .125, 2.0, 0), (1.75, .05, .60, .130, -1.8, .3), (.70, 1.25, .85, .150, 1.6, .7))
-RIM = ((1.05, .35, .50, .070), (2.45, .30, .46, .062), (-.35, .30, .52, .070), (3.55, .75, .44, .060), (4.35, .20, .40, .055), (5.55, .85, .46, .062), (1.95, .55, .56, .075), (.45, .95, .48, .060), (3.10, .95, .52, .065), (-1.25, .10, .38, .050))
+# the flames of the burst: angle round the blow, how far they lean along it (0 straight out, 1.57 straight on), length, width, how much they turn upward. Flames rise, so whichever way one sets out it bends up; nothing is spaced evenly, or it is a star
+BIG = ((2.15, .45, 1.45, .270, -.9), (.62, .55, 1.15, .240, 1.2), (3.30, .60, 1.00, .215, -1.5), (1.45, .85, 1.05, .200, .7))
+MID = ((-.55, .45, .90, .160, 1.9), (2.85, .15, .80, .130, -1.3), (1.05, .15, .85, .135, .9), (1.75, 1.10, .90, .150, -.8), (.15, .85, .85, .140, 1.5), (4.05, .55, .72, .135, -2.0), (5.15, .75, .60, .125, 2.1), (2.45, .95, .85, .140, -1.0), (.95, 1.20, .80, .130, .8))
+RIM = ((1.90, .20, .62, .072), (2.50, .35, .74, .080), (1.20, .30, .58, .066), (.35, .30, .66, .074), (3.05, .45, .56, .064), (.85, .70, .70, .070), (-.15, .25, .50, .056), (3.65, .25, .52, .060), (1.60, .60, .80, .078), (-.95, .40, .42, .050), (2.25, 1.00, .60, .062), (4.60, .30, .40, .048))
+LOOSE = ((2.35, .35, 1.10, .42, .060), (1.32, .25, 1.18, .34, .046), (.50, .45, 1.12, .46, .058), (2.95, .30, 1.05, .30, .042), (1.78, .75, 1.30, .38, .050), (.10, .60, 1.05, .28, .038), (3.75, .50, .95, .26, .036))
+# where one sees through between them: lines in the plane across the blow, from near the middle out past the rim, and how wide they open
+GAPS = (((.22, .34), (.40, .75), (.24, 1.40), .075), ((-.16, .46), (-.10, .85), (-.36, 1.30), .055), ((-.40, .06), (-.80, .12), (-1.25, .62), .070), ((.42, -.06), (.86, -.12), (1.30, .30), .065), ((-.24, -.40), (-.60, -.62), (-1.1, -.52), .055), ((.26, -.36), (.52, -.72), (.80, -1.1), .045))
 def aim(a, t, phi):
     d = np.array((math.cos(a) * math.cos(t), math.sin(a) * math.cos(t), math.sin(t))); tn = np.array((-math.sin(a), math.cos(a), 0)); return d, tn * math.cos(phi) + np.cross(d, tn) * math.sin(phi)
 def burst(n):
     """It breaks on somebody who stands at the origin, facing the blow (which goes along z): one hot mass behind them that is driven on by the blow, throws long flames which curl over, and is torn to hooks that go on the way they were going."""
     F = Field([-1.80, -1.30, -1.05], [1.80, 2.25, 2.45], .042); g = .05 + .02 * n; F.seams(); F.warp = [g * noise(F, 2.1, 11 + q, (0, -.35 * n, 0)) + .035 * noise(F, 4.8, 21 + q, (0, -.7 * n, 0)) for q in range(3)]
-    e = [.66, 1.0, 1.12, 1.18, 1.22, 1.25, 1.3, 1.35][n]; lift = [0, 0, .03, .08, .15, .24, .33, .42][n]; go = [0, 0, .02, .08, .16, 0, 0, 0][n]; s = [.92, 1., .98, .82, .50, 0, 0, 0][n]; G = [.42, .78, 1.04, 1.18, 1.26, 0, 0, 0][n]; K = [.9, 1, .96, .80, .58, 0, 0, 0][n]; c0 = np.array((0, .14 + lift, .30 * e + go)); H = c0 + np.array((.20, .16, .22)) * e
+    e = [.66, 1.0, 1.12, 1.18, 1.22, 1.25, 1.3, 1.35][n]; lift = [0, 0, .03, .08, .15, .24, .33, .42][n]; go = [0, 0, .02, .08, .16, 0, 0, 0][n]; s = [.92, .90, .88, .78, .50, 0, 0, 0][n]; G = [.42, .98, 1.12, 1.20, 1.26, 0, 0, 0][n]; K = [.9, 1, .96, .80, .58, 0, 0, 0][n]; c0 = np.array((0, .14 + lift, .30 * e + go)); H = c0 + np.array((.20, .16, .22)) * e
+    up = np.array((0, 1., 0)); turn = lambda D, c: up if D[1] < .5 else np.array((-D[1], D[0], 0)) * (1 if c > 0 else -1) # what sets out sideways turns upward, what sets out upward bends over to one side
     if n < 5:
-        for (x, y, z), r in (((.04, .05, .14), .50), ((-.36, -.12, .00), .36), ((.30, .28, .26), .35), ((-.06, -.08, .55), .36), ((-.20, .42, .20), .32)): F.ball(c0 + np.array((x, y, z)) * e, r * s, .04, (1, .95, 1.1))
-        for i, (a, t, l, w, c, phi) in enumerate(BIG + MID): D, sd = aim(a + .04 * n, t, phi); big = i < 4; F.hook(c0 + D * (.20 if big else .30) * e, D, sd, l * G * (1.12 if big else 1.), w * K, c, .035, .24, .95 if n < 4 else .30, .72, 1.7, (0, (.20 if big else .12) * l * G, 0), sway=.55)
-        for i, (a, t, l, w) in enumerate(RIM): D, sd = aim(a + .05 * n, t, (h(i, 3) - .5) * 1.6); F.hook(c0 + D * (.47 + .06 * h(i, 4)) * e * (.8 + .2 * s), D, sd, l * (.55 + .5 * G) * (.8 + .4 * h(i, 5)), w * (.6 + .4 * K), 2.5 + .7 * h(i, 6), .035, .22, .8, .8, 1.3, sway=.4)
+        for (x, y, z), r in (((.06, -.02, .14), .46), ((-.38, -.16, .10), .27), ((.38, .12, .30), .34), ((-.14, .40, .26), .33), ((.10, -.34, .34), .30), ((-.04, .06, .60), .32)): F.ball(c0 + np.array((x, y, z)) * e, r * s, .04, (1, .95, 1.1))
+        for i, (a, t, l, w, c) in enumerate(BIG + MID): D, _ = aim(a + .04 * n, t, 0); sd = turn(D, c); big = i < 4; F.hook(c0 + D * (.20 if big else .30) * e, D, sd, l * G * (1.10 if big else 1.), w * K, abs(c), .035, .24, .95 if n < 4 else .30, .72, 1.5, up * (.20 if big else .14) * l * G, sway=.6 if i % 2 else -.35)
+        for i, (a, t, l, w) in enumerate(RIM): D, _ = aim(a + .05 * n, t, 0); F.hook(c0 + D * (.46 + .10 * h(i, 4)) * e * (.8 + .2 * s), D, turn(D, 1 if i % 3 else -1), l * (.55 + .5 * G) * (.8 + .4 * h(i, 5)), w * (.6 + .4 * K), 1.5 + .8 * h(i, 6), .035, .22, .8, .8, 1.2, up * .16, sway=.7 if i % 2 else -.5)
+        if n: # licks that have come away from the rim and go on rising by themselves
+            for i, (a, t, r, l, w) in enumerate(LOOSE): D, _ = aim(a + .04 * n, t, 0); D2 = D * .6 + up * .8; D2 /= np.linalg.norm(D2); F.hook(c0 + D * r * G * (.94 + .05 * n) + up * .05 * n, D2, np.cross(D2, (0, 0, 1.)) * (1 if i % 2 else -1), l * (.9 + .4 * G), w * .82 * (.6 + .4 * K), 2.1, .02, .28, .10, .7, 1.2, up * .10, sway=.7)
+        air = [0, 1.25, 1.6, 1.9, 2.1][n]
+        for i, (a, b, c, w) in enumerate(GAPS): # the air between them goes right through, along the blow
+            if not air: break
+            q = np.linspace(0, 1, 16)[:, None]; L = (1 - q) ** 2 * np.array(a) + 2 * q * (1 - q) * np.array(b) + q * q * np.array(c); L = L * e * (.92 + .04 * n) + c0[:2]; R = w * air * (.25 + 1.0 * np.sin(np.pi * np.linspace(0, 1, 16) ** .8) ** .8 + .35 * np.linspace(0, 1, 16)); X, Y = np.meshgrid(F.ax[0], F.ax[1], indexing='ij'); X = X + F.warp[0][:, :, 40]; Y = Y + F.warp[1][:, :, 40]; d = np.min([np.hypot(X - x, Y - y) - r2 for (x, y), r2 in zip(L, R)], 0)[:, :, None]; k = .03; v = -(d + .03 * np.abs(F.ax[2][None, None, :] - c0[2] - .3)); o = F.d; q2 = np.clip(.5 - .5 * (o - v) / k, 0, 1); F.d = (o * (1 - q2) + v * q2 + k * q2 * (1 - q2)).astype(F32)
     if n in (3, 4): # air gets in between them, from the side the blow came from
         m = .50 if n == 3 else .86
         for (x, y, z, r) in ((.06, .04, -.34, .50), (.36, -.22, .30, .30), (-.42, .20, .34, .28), (.10, .52, -.02, .28), (-.10, -.36, .40, .28)): F.ball(c0 + np.array((x, y, z)) * e, r * m, .05, (1, 1, 1.4), cut=True)
@@ -65,6 +74,7 @@ def burst(n):
             F.hook(A + D * L * .10 - sd * W2 * 1.5, D, sd, L * (.45 + .3 * h(i, 73)), W2 * .5, c * 1.25, .03, .35, .1, .8, 1.5, up * .6); h(i, 74) > .5 and F.hook(A + D * L * .30 + sd * W2 * 1.7, D, sd, L * .40, W2 * .36, c * 1.5, .02, .35, .1, .8, 1.3, up * .5)
     for i in range([3, 6, 7, 7, 6, 5, 4, 3][n]): # sparks big enough to have a shape: short strokes the way they fly
         D, sd = aim(i * GA + 1.1, .35 + .6 * h(i, 62), 0); F.hook(c0 + D * (.95 + .45 * h(i, 61)) * e * (.8 if n == 0 else 1.), D, sd, .13 + .12 * h(i, 63), .034 * (1.1 - .09 * n) * (.5 + .9 * h(i, 64)), 1.2, .02, .4, .15)
-    return mesh(F, [1700, 2700, 3100, 3100, 2700, 1800, 1200, 700][n], soft=.03, thick=.24, paint=lambda P, N, th: (heat(F, P, th, H, .50 * e, .27, .32, [.75, .70, .62, .50, .36, .22, .12, .05][n], .48) - .14 * np.clip((np.linalg.norm(P - H, axis=1) - .7) / .8, 0, 1), strokes(P, c0)), small=.00003)
+    return mesh(F, [1700, 2700, 3100, 3100, 2700, 1800, 1200, 700][n], soft=.03, thick=.24, paint=lambda P, N, th: (heat(F, P, th, H, .46 * e, .27, .30, [.75, .70, .62, .50, .36, .22, .12, .05][n], .72) - .50 * np.clip((np.linalg.norm(P - H, axis=1) / e - .30) / .85, 0, 1) ** .8, strokes(P, c0)), small=.00003)
+if want('throw'): pack('fire', [throw(i / 6) for i in range(6)])
 if want('trail'): pack('fire_trail', [trail(i) for i in range(6)])
 if want('burst'): pack('fire_burst', [burst(i) for i in range(1, 8)]) # nought is only the way up: the first drawing on the screen is already open
