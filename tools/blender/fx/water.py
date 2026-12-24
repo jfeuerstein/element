@@ -60,61 +60,75 @@ def crown(F, foam, g, hh, w, y0=-1.12, c=(0, .42), left=1.):
     at2 = lambda a, q: (lambda y: np.array((c[0] + math.cos(a) * (ring(a) + .55 * y + .9 * max(0, y - .10) ** 2), y0 + y, c[1] + math.sin(a) * (ring(a) + .55 * y + .9 * max(0, y - .10) ** 2))))(q * hh * max(float(top(a)), .05))
     for a0, a1, k in ((2.55, 1.45, 1.), (1.25, .55, .8), (3.55, 2.70, .9), (.40, -.25, .6)): foam.tube([at2(a0 + (a1 - a0) * u, .97) for u in np.linspace(0, 1, 16)], w * k * left * (.05 + .36 * np.sin(np.pi * np.linspace(0, 1, 16)) ** 1.2), .03)
     for a0, L, k in ((1.98, .55, 1.), (.93, .34, .7), (2.80, .40, .85), (2.2, .24, .5), (.18, .20, .45)): A = at2(a0, .92); o = np.array((math.cos(a0), 0, math.sin(a0))); foam.hook(A, o * .8 + (0, 1., 0), o * .6 + (0, -1., 0), L * hh * 2.2 * left, w * .85 * k * left, 1.9, .03, .2, .9, .8)
-# the line of the wave: out of the floor on one side, up behind the one it strikes, over their head and down on the other side in front of them. An arc from behind, from the side and from the quarter, with open air under it
-LINE = np.array(((-.92, -1.20, .34), (-1.10, -.72, .54), (-1.20, -.04, .72), (-1.04, .62, .80), (-.52, 1.10, .68), (.20, 1.30, .40), (.86, 1.16, .10), (1.26, .74, -.10), (1.16, .30, -.18), (.86, .22, -.16)))
+# the lines of the wave (across, up, along the blow): it comes out of the floor in one narrow stem beside the one it strikes, leans the way the blow goes, and breaks into three arcs that curl over and come down further on. From the side they lean and fall forward, from behind they pass over one after the other, with open air between them
+ARCS = (dict(K=((-.60, -1.20, -.40), (-.88, -.80, -.27), (-1.04, -.24, -.04), (-.97, .38, .25), (-.62, .92, .50), (-.06, 1.14, .70), (.50, .96, .83), (.84, .54, .88), (.86, .10, .80)), w=(.16, .19, .28, .34, .27, .15, .02), t=(.15, .16, .15, .14, .11, .07, .012), late=0.),
+        dict(K=((-1.00, -.34, -.08), (-.95, .28, -.03), (-.68, .98, .08), (-.16, 1.50, .27), (.40, 1.58, .46), (.78, 1.28, .60), (.90, .90, .60)), w=(.08, .15, .23, .22, .16, .09, .02), t=(.08, .11, .11, .10, .08, .05, .012), late=.10),
+        dict(K=((-.78, -1.00, -.30), (-.78, -.62, -.02), (-.44, -.30, .32), (.10, -.18, .62), (.52, -.34, .86), (.72, -.74, .96)), w=(.08, .15, .22, .20, .15, .08, .02), t=(.08, .11, .11, .10, .08, .05, .012), late=.18))
+VS = (0, .10, .32, .58, .80, .94, 1.)
 def along(K, m):
     """A smooth line through the points K, m points at even steps."""
     t = np.linspace(0, len(K) - 1, 600); i = np.clip(t.astype(int), 0, len(K) - 2); f = (t - i)[:, None]; p = np.vstack([2 * K[0] - K[1], K, 2 * K[-1] - K[-2]]); a, b, c, d = p[i], p[i + 1], p[i + 2], p[i + 3]
     q = .5 * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - d) * f ** 2 + (3 * b - a - 3 * c + d) * f ** 3); s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]); u = np.linspace(0, s[-1], m); return np.stack([np.interp(u, s, q[:, k]) for k in range(3)], 1), s[-1]
-def burst(n):
-    """One breaking wave round the one it strikes, who stands at the origin (the blow goes along z): a thick band of water that stands up on one side, turns as it goes over them and curls down, foam along its outer lip. Then it tears along its strands, falls as a few long ribbons, and ends as a low splash."""
-    F, foam = pair([-1.75, -1.25, -1.10], [1.85, 1.95, 1.75], .040); m = 130; e = [.55, .80, .94, 1.03, 1.08, 1.10, 1.10, 1.10, 1.10][n]; end = [.45, .66, .92, 1., 1., 1., 1., 1., 1.][n]; base = np.array((0, -1.14, .30)); L0, Ln = along(base + (LINE - base) * e, m)
-    ip = lambda x, a, b: np.interp(x, a, b); unit = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9); U = np.linspace(0, 1, m); T = unit(np.gradient(L0, axis=0)); rad = L0 - np.array((0, .08, .30)); rad = unit(rad - T * (rad * T).sum(1, keepdims=True)); B = np.cross(T, rad); phi = ip(U, (0, .35, .7, 1), (.10, .50, .85, 1.15))[:, None]; wide = np.cos(phi) * B + np.sin(phi) * rad; inn = np.cross(T, wide); cup = .60
-    vs = (0, .10, .32, .58, .80, .94, 1.); fat = [1., 1.05, 1., .92, .72, 0, 0, 0, 0][n]; wd = lambda v: ip(v, vs, (.46, .47, .55, .49, .36, .19, .02)) * e; tk = lambda v: ip(v, vs, (.20, .20, .185, .165, .130, .085, .012)) * fat; lip = lambda u: 1 + .16 * np.sin(u * 19 + 1.1) + .10 * np.sin(u * 43 + .4)
-    def loc(G):
+class Band:
+    """One arc of a wave: a curved band along a line, thick in the middle, narrow where it starts and ends."""
+    def __init__(s, arc, e, end, fat, cup=.60, m=110):
+        base = np.array((-.45, -1.14, -.32)); s.L, s.Ln = along(base + (np.array(arc['K']) - base) * e, m); unit = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9); s.m = m; s.U = np.linspace(0, 1, m); s.T = unit(np.gradient(s.L, axis=0))
+        r = s.L - np.array((0, -.10, .32)) * e; r = unit(r - s.T * (r * s.T).sum(1, keepdims=True)); B = np.cross(s.T, r); phi = np.interp(s.U, (0, .35, .7, 1), (.80, 1.0, 1.15, 1.3))[:, None]; s.wide = np.cos(phi) * B + np.sin(phi) * r; s.inn = np.cross(s.T, s.wide)
+        s.e, s.end, s.cup, s.fat, s.aw, s.at = e, max(.05, end - arc['late'] * (end < 1)), cup, fat, arc['w'], arc['t']
+    def wd(s, v): return np.interp(v, VS, s.aw) * s.e
+    def tk(s, v): return np.interp(v, VS, s.at) * s.fat
+    def lip(s, u): return 1 + .16 * np.sin(u * 19 + 1.1) + .10 * np.sin(u * 43 + .4)
+    def loc(s, G):
         """Where a point lies on the band: how far along (0 to 1), across (outer lip positive) and through it, in metres."""
         o = np.empty((3, len(G)))
         for k in range(0, len(G), 40000):
-            g = G[k:k + 40000]; i = ((g[:, None] - L0[None]) ** 2).sum(2).argmin(1); d = g - L0[i]; t = (d * T[i]).sum(1); uu = U[i] + t / Ln; i2 = np.clip(np.round(uu * (m - 1)).astype(int), 0, m - 1); o[0, k:k + 40000] = uu; o[1, k:k + 40000] = (d * wide[i2]).sum(1); o[2, k:k + 40000] = (d * inn[i2]).sum(1)
+            g = G[k:k + 40000]; i = ((g[:, None] - s.L[None]) ** 2).sum(2).argmin(1); d = g - s.L[i]; t = (d * s.T[i]).sum(1); uu = s.U[i] + t / s.Ln; i2 = np.clip(np.round(uu * (s.m - 1)).astype(int), 0, s.m - 1); o[0, k:k + 40000] = uu; o[1, k:k + 40000] = (d * s.wide[i2]).sum(1); o[2, k:k + 40000] = (d * s.inn[i2]).sum(1)
         return o
-    def on(u, a, side=0.):
-        """The point of the band at u, a share a of its half width across; side 1 is the face turned to the one it goes over, -1 its back."""
-        i = min(m - 1, max(0, int(round(u * end * (m - 1))))); w = float(wd(u)); return L0[i] + wide[i] * a * w + inn[i] * (cup * (a * w) ** 2 + side * float(tk(u)) * max(0, 1 - a * a) ** .55), T[i], wide[i], inn[i]
-    band = None
+    def on(s, u, a, side=0.):
+        """The point of the band at u, a share a of its half width across; side 1 is the face turned inward, -1 its back. With it the way along, outward and inward."""
+        i = min(s.m - 1, max(0, int(round(u * s.end * (s.m - 1))))); w = float(s.wd(u)); return s.L[i] + s.wide[i] * a * w + s.inn[i] * (s.cup * (a * w) ** 2 + side * float(s.tk(u)) * max(0, 1 - a * a) ** .55), s.T[i], s.wide[i], s.inn[i]
+    def far(s, u, a, b):
+        """How far outside the band a place on it is."""
+        v = u / s.end; w = s.wd(np.clip(v, 0, 1)); w = np.where(a > 0, w * s.lip(u), w); q = np.clip(1 - (a / np.maximum(w, 1e-3)) ** 2, 0, 1); th = s.tk(np.clip(v, 0, 1)) * q ** .55 * (1 + .34 * np.cos(TAU * (1.1 * a / np.maximum(w, .05) - .9 * u)))
+        return (np.abs(b - s.cup * a * a) - th) * .8 + np.maximum(0, np.abs(a) - w) + np.maximum(0, v - 1) * s.end * s.Ln + np.maximum(0, -u) * s.Ln + .005
+def burst(n):
+    """One wave that breaks over the one it strikes, who stands at the origin (the blow goes along z): out of a narrow stem it leans on along the blow, splits into three arcs, each with foam along its outer lip, and they curl over and fall. Then it tears, comes down as a few long ribbons, and ends as a low splash further on."""
+    F, foam = pair([-1.65, -1.25, -1.15], [1.60, 2.10, 1.85], .040); e = [.55, .80, .94, 1.03, 1.08, 1.10, 1.10, 1.10, 1.10][n]; end = [.45, .70, .92, 1., 1., 1., 1., 1., 1.][n]; fat = [1., 1.05, 1., .92, .74, 1, 1, 1, 1][n]; A3 = [Band(a, e, end, fat) for a in ARCS]
+    grow = [.5, .85, 1, 1.05, .95][min(n, 4)]; rr = [.8, 1, 1, .95, .75][min(n, 4)]; G3 = lambda P: [b.loc(P) for b in A3]
     if n < 5:
-        X, Y, Z = np.meshgrid(*F.ax, indexing='ij'); nz = [noise(F, 2.3, 31 + k, (0, -.25 * n, 0)) for k in range(3)]; u, a, b = (q.reshape(X.shape) for q in loc(np.stack([(q + .06 * w).ravel() for q, w in zip((X, Y, Z), nz)], 1))); v = u / end; w = wd(np.clip(v, 0, 1)); w = np.where(a > 0, w * lip(u), w)
-        s = np.clip(1 - (a / w) ** 2, 0, 1); th = tk(np.clip(v, 0, 1)) * s ** .55 * (1 + .34 * np.cos(TAU * (1.35 * a / w - .9 * u))); F.d = ((np.abs(b - cup * a * a) - th) * .8 + np.maximum(0, np.abs(a) - w) + np.maximum(0, v - 1) * end * Ln + np.maximum(0, -u) * Ln + .005).astype(F32)
-        F.ball((-.84 * e, -1.13, .40), .50 * e, .20, (1.35, .30, 1.15)) # it draws the water up out of a low swell, which runs out over the floor in a few uneven tongues
-        for i, (a2, l, r) in enumerate(((2.6, .62, .080), (3.6, .40, .060), (1.7, .50, .070), (.9, .34, .050), (4.6, .48, .055), (5.6, .30, .045))): D = np.array((math.cos(a2), .16, math.sin(a2))); C0 = np.array((-.84 * e, -1.09, .40)) + D * (.42, 0, .36) * e; F.hook(C0, D, (0, 1., 0), l * e, r, .9, .09, .2, .9, .6, 1.4); foam.hook(C0 + D * l * .45 * e + (0, .03, 0), D, (0, 1., 0), l * .62 * e, r * .62, 1.5, .03, .25, .5, .7, 1.4)
-        if n == 4: # it tears along its own strands: long slits, no two alike, and right through once, low on the way up
-            for u0, a0, u1, a1, r in ((.98, .30, .46, .10, .095), (.90, -.35, .60, -.45, .060), (.10, .15, .40, -.10, .080), (.36, -1.0, .52, 1.0, .085)): Q = np.array([on(u0 + (u1 - u0) * q, a0 + (a1 - a0) * q + .12 * math.sin(q * 5))[0] for q in np.linspace(0, 1, 16)]); F.tube(Q, r * (.45 + .9 * np.sin(np.pi * np.linspace(0, 1, 16) ** .7)), .03, cut=True)
-        # a second, thinner tongue leaves it on the way up and goes its own way, and a low one answers on the other side
-        g = [.4, .75, 1., 1.05, .9][n]; A, t, o, q = on(.44 if n > 1 else .6, .55); F.hook(A, t * .75 + o * .9, t * .2 + q * .8, .80 * g, .105 * g, 1.5, .08, .25, .9, .6, 1.4); f2 = foam.hook(A + o * .06, t * .75 + o * .95, t * .2 + q * .8, .74 * g, .045 * g, 1.5, .03, .3, .3, .7, 1.4)
-        P2 = F.hook((-.60, -1.06, .52), (.95, .16, .42), (.2, 1., .3), .95 * g, .120 * g, .9, .10, .3, .9, .6, 1.3); foam.tube(P2[8:] + (0, .07, .02), .045 * g * np.sin(np.linspace(.5, 3.0, len(P2) - 8)) + .006, .03, .7)
-        for i, (u0, l, r) in enumerate(((.20, .22, .045), (.31, .40, .062), (.50, .26, .050), (.60, .52, .075), (.70, .30, .052), (.79, .56, .070), (.87, .28, .045), (.95, .46, .055))): # claws of foam on the outer lip, no two of a length, all thrown the way it goes
-            A, t, o, q = on(u0, .90 * float(lip(u0 * end))); foam.hook(A, o * (.95 - .5 * u0) + t * (.35 + .6 * u0), t * .8 + q * .8, l * [.5, .85, 1, 1.1, 1.][n], r * [.8, 1, 1, .95, .75][n], 1.3 + .6 * h(i, 5), .035, .22, .9, .75, 1.3)
-        for i, (a0, l, r, c) in enumerate(((-.75, .30, .045, 1.5), (-.15, .52, .070, 1.7), (.40, .36, .055, 1.3), (.85, .24, .040, 1.0))): A, t, o, q = on(.93, a0); foam.hook(A - t * .05, t + o * .25 * a0, q, l * [.5, .85, 1, 1.05, .9][n], r * [.8, 1, 1, .95, .75][n], c, .04, .22, .9, .75, 1.4) # and the torn end of it
-        for i, (u0, a0, l, sd) in enumerate(((.16, -.55, .26, 1), (.30, .20, .30, 1), (.54, -.50, .24, 1), (.24, .10, .30, -1), (.50, -.30, .26, -1), (.68, .25, .20, -1))): crescent(foam, lambda q, u0=u0, a0=a0, l=l, sd=sd: on(u0 + l * q, a0 + .30 * q, 1.0 * sd)[0], .042 * [1, 1, 1, .9, .7][n], side=tuple(on(u0, a0)[3])) # foam that streams along the strands
-        def band(P): u, a, b = loc(P); v = np.clip(u / end, 0, 1); w = wd(v) * lip(u); r = .035 + .16 * flow(np.stack([u * Ln * 2.1, a * 0, b * 0], 1), 1., 12) * (.45 + .75 * v); return np.clip(.5 + (r - (w - a)) / .07 * .5, 0, 1) * np.clip((u - .10) / .08, 0, 1) * np.clip((tk(v) + .11 - np.abs(b - cup * a * a)) / .05, 0, 1)
-        def strokes(P): u, a, b = loc(P); return flow(np.stack([a / np.maximum(wd(np.clip(u / end, 0, 1)), .1) * 2.5 - 1.6 * u, u * Ln * .45, b * 2.], 1), 1., 9)
-    else: strokes = lambda P: flow(P * (1, .35, 1) + np.stack([.5 * P[:, 1], 0 * P[:, 1], .3 * P[:, 1]], 1), (3.4, 1., 3.4), 9)
+        X, Y, Z = np.meshgrid(*F.ax, indexing='ij'); nz = [noise(F, 2.3, 31 + k, (0, -.25 * n, 0)) for k in range(3)]; P0 = np.stack([(q + .06 * w).ravel() for q, w in zip((X, Y, Z), nz)], 1)
+        for b in A3: F.put((slice(None),) * 3, b.far(*b.loc(P0)).reshape(X.shape).astype(F32), .10)
+        c0 = np.array((-.60 * e, -1.13, -.36)); F.ball(c0, .34 * e, .16, (1.25, .30, 1.15)) # it draws the water up out of a low swell, which runs out over the floor in a few uneven tongues
+        for i, (a2, l, r) in enumerate(((2.6, .46, .066), (3.6, .30, .048), (1.5, .60, .070), (.7, .40, .050), (4.6, .30, .045), (5.6, .24, .038))): D = np.array((math.cos(a2), .16, math.sin(a2))); C0 = c0 + (0, .04, 0) + D * (.28, 0, .26) * e; F.hook(C0, D, (0, 1., 0), l * e, r, .9, .09, .2, .9, .6, 1.4); foam.hook(C0 + D * l * .45 * e + (0, .03, 0), D, (0, 1., 0), l * .62 * e, r * .62, 1.5, .03, .25, .5, .7, 1.4)
+        if n == 4: # it tears along its own strands: long slits, no two alike
+            for b, u0, a0, u1, a1, r in ((0, .98, .20, .50, .05, .075), (0, .12, .15, .40, -.10, .060), (0, .40, -1.0, .54, 1.0, .070), (1, .98, 0, .62, .1, .050), (2, .60, -1.0, .70, 1.0, .055)): Q = np.array([A3[b].on(u0 + (u1 - u0) * q, a0 + (a1 - a0) * q + .12 * math.sin(q * 5))[0] for q in np.linspace(0, 1, 16)]); F.tube(Q, r * (.45 + .9 * np.sin(np.pi * np.linspace(0, 1, 16) ** .7)), .03, cut=True)
+        for i, (b, u0, l, r) in enumerate(((0, .22, .20, .042), (0, .36, .36, .058), (0, .52, .24, .046), (0, .64, .46, .068), (0, .76, .28, .048), (0, .88, .42, .058), (1, .34, .22, .038), (1, .55, .36, .050), (1, .74, .22, .038), (1, .90, .32, .044), (2, .40, .24, .040), (2, .66, .34, .048), (2, .88, .22, .036))): # claws of foam on the outer lips, no two of a length, all thrown the way it goes
+            B = A3[b]; A, t, o, q = B.on(u0, .90 * float(B.lip(u0 * end))); foam.hook(A, o * (.95 - .5 * u0) + t * (.45 + .6 * u0), t * .8 + q * .8, l * grow, r * rr, 1.3 + .6 * h(i, 5), .035, .22, .9, .75, 1.3)
+        for i, (b, a0, l, r, c) in enumerate(((0, -.70, .28, .042, 1.5), (0, -.05, .50, .064, 1.7), (0, .65, .32, .046, 1.2), (1, -.3, .34, .046, 1.6), (1, .6, .22, .034, 1.1), (2, -.3, .20, .034, 1.4), (2, .5, .32, .044, 1.0))): A, t, o, q = A3[b].on(.92, a0); foam.hook(A - t * .05, t + o * .25 * a0, q, l * grow, r * rr, c, .04, .22, .9, .75, 1.4) # and their torn ends
+        for i, (b, u0, a0, l, sd) in enumerate(((0, .16, -.55, .26, 1), (0, .34, .20, .30, 1), (0, .56, -.50, .24, 1), (0, .24, .10, .30, -1), (0, .52, -.30, .28, -1), (1, .30, -.2, .34, 1), (1, .40, .1, .34, -1), (2, .28, -.1, .36, 1), (2, .40, .1, .30, -1))): B = A3[b]; crescent(foam, lambda q, B=B, u0=u0, a0=a0, l=l, sd=sd: B.on(u0 + l * q, a0 + .30 * q, 1.0 * sd)[0], (.040 if b == 0 else .028) * [1, 1, 1, .9, .7][n], side=tuple(B.on(u0, a0)[3])) # foam that streams along the strands
+        def band(P):
+            o = np.zeros(len(P))
+            for B, (u, a, b) in zip(A3, G3(P)): v = np.clip(u / B.end, 0, 1); r = .025 + .12 * flow(np.stack([u * B.Ln * 2.1, a * 0, b * 0], 1), 1., 12) * (.45 + .75 * v) * (B.aw[3] / .36); o = np.maximum(o, np.clip(.5 + (r - (B.wd(v) * B.lip(u) - a)) / .07 * .5, 0, 1) * np.clip((u - .10) / .08, 0, 1) * np.clip((B.tk(v) + .09 - np.abs(b - B.cup * a * a)) / .05, 0, 1) * np.clip(1.6 - np.abs(a) / np.maximum(B.wd(v) * 1.3, .02), 0, 1))
+            return o
+        def strokes(P): L3 = G3(P); d = np.stack([B.far(*q) for B, q in zip(A3, L3)]); w = d.argmin(0); S = np.stack([flow(np.stack([a / np.maximum(B.wd(np.clip(u / B.end, 0, 1)), .08) * 2.1 - 1.6 * u + 5 * i, u * B.Ln * .45, b * 2.], 1), 1., 9) for i, (B, (u, a, b)) in enumerate(zip(A3, L3))]); return S[w, np.arange(len(P))]
+    else: band = None; strokes = lambda P: flow(P * (1, .35, 1) + np.stack([.5 * P[:, 1], 0 * P[:, 1], .3 * P[:, 1]], 1), (3.4, 1., 3.4), 9)
     if n <= 2: # the blow itself, still arriving under it
         F.lick((0, -.05, -.55), (.1, -.35, -.05), (-.15, -.80, .60), [.24, .22, .17][n], .10, .4, root=.8)
-    if n in (5, 6): # what is left of it: long ribbons of very different width that come down where the arc was
+    if n in (5, 6): # what is left of them: long ribbons of very different width that go on the way the arcs went and sink
         k = n - 5; Q = np.linspace(0, 1, 26)
-        for i, (u0, u1, a0, w, dr, tilt, mx, mz) in enumerate(((.94, .50, .05, .185, .16, .55, .12, -.10), (.36, .06, -.10, .150, .10, -.20, -.10, .12), (1.02, .76, .9, .080, .46, .1, .22, -.12), (.64, .34, -.9, .055, .36, -.5, .05, -.22))): # each goes its own way and hangs, or together they still draw the arc
-            if k and i in (1, 3): continue
-            P = np.array([on(min(1, u0 + (u1 - u0) * (q * (1 - .30 * k) + .15 * k)), a0 + .22 * math.sin(q * 4 + i))[0] for q in Q]); P[:, 1] = np.maximum(P[:, 1] - dr - .62 * k - tilt * (1 + .5 * k) * (.5 - Q) - (.22 + .20 * k) * (2 * Q - 1) ** 2, -1.08); P = P + np.array((mx, 0, mz)) * (1 + .8 * k); wv = w * (1 - .34 * k) * np.sin(np.pi * np.clip(Q * .92 + .03, 0, 1) ** .62) ** .7 * (1 + .30 * np.sin(Q * 13 + i * 1.7)) + .006; A = on(.5 * (u0 + u1), a0)[3]; F.tube(P, wv, .05, .5, tuple(A)); O = on(.5 * (u0 + u1), a0)[2]; foam.tube(P[2:17] + O * wv[2:17, None] * .75, wv[2:17] * .30 * np.sin(np.linspace(.4, 3.1, 15)) + .004, .02, .7, tuple(A)); foam.lick(P[2], P[1] + (P[1] - P[4]) * .6, P[0] + (P[0] - P[4]) * 1.2 + (0, -.08, 0), wv[3] * .45, .03, .25, root=.9, flat=.7, side=tuple(A))
-    if n >= 5: crown(F, foam, [.52, .80, 1.02, 1.16][n - 5], [.34, .60, .40, .15][n - 5], [.095, .115, .100, .085][n - 5], left=[1, 1, .8, .35][n - 5])
+        for i, (b, u0, u1, a0, w, dr, tilt) in enumerate(((0, .96, .46, .05, .150, .14, .45), (1, .98, .40, .0, .100, .22, .20), (0, .34, .06, -.10, .090, .12, -.30), (2, .96, .45, .0, .075, .10, .05))): # each goes its own way, or together they still draw the arcs
+            if k and i in (2, 3): continue
+            B = A3[b]; P = np.array([B.on(min(1, u0 + (u1 - u0) * (q * (1 - .30 * k) + .15 * k)), a0 + .22 * math.sin(q * 4 + i))[0] for q in Q]); P[:, 1] = np.maximum(P[:, 1] - dr - .62 * k - tilt * (1 + .5 * k) * (.5 - Q) - (.14 + .20 * k) * (2 * Q - 1) ** 2, -1.08); P[:, 2] += .10 + .12 * k; wv = w * (1 - .34 * k) * np.sin(np.pi * np.clip(Q * .92 + .03, 0, 1) ** .62) ** .7 * (1 + .30 * np.sin(Q * 13 + i * 1.7)) + .006; _, _, O, A = B.on(.5 * (u0 + u1), a0); F.tube(P, wv, .05, .5, tuple(A)); foam.tube(P[2:17] + O * wv[2:17, None] * .75, wv[2:17] * .30 * np.sin(np.linspace(.4, 3.1, 15)) + .004, .02, .7, tuple(A)); foam.lick(P[2], P[1] + (P[1] - P[4]) * .6, P[0] + (P[0] - P[4]) * 1.2 + (0, -.08, 0), wv[3] * .45, .03, .25, root=.9, flat=.7, side=tuple(A))
+    if n >= 5: crown(F, foam, [.46, .70, .90, 1.02][n - 5], [.34, .56, .38, .15][n - 5], [.090, .105, .095, .080][n - 5], c=(.10, [.44, .50, .55, .58][n - 5]), left=[1, 1, .8, .35][n - 5])
     if n >= 4: # a few heavy drops, from a fist to a thumbnail
-        for i, (x, y, z, r, vx, vy, vz) in enumerate(((1.34, .98, .26, .125, .5, .5, .4), (-1.05, .95, .85, .070, -.6, .5, .5), (.55, 1.30, .50, .048, .4, .8, .2), (-.45, 1.45, .75, .034, -.3, .7, .3), (1.30, .30, .10, .022, .8, .4, -.1))):
-            t = (n - 4) * .13; v = np.array((vx, vy * .6 - 13. * t, vz)); p2 = np.array((x + vx * t * 1.3, y - .10 + vy * t * .6 - 8.5 * t * t, z + vz * t * .7)); v /= np.linalg.norm(v); g = 1 - .10 * (n - 4)
-            if p2[1] < -1.0: F.ball((p2[0], -1.10, p2[2]), r * 1.9, .05, (1, .30, .8)); continue
+        for i, (x, y, z, r, vx, vy, vz) in enumerate(((1.02, .42, .88, .115, .4, .3, .6), (-.95, .95, .52, .066, -.5, .5, .4), (.95, 1.25, .66, .048, .4, .6, .4), (-.35, 1.65, .34, .034, -.3, .7, .3), (1.05, -.20, .80, .022, .7, .4, .3))):
+            t = (n - 4) * .13; v = np.array((vx, vy * .6 - 13. * t, vz)); p2 = np.array((x + vx * t * 1.3, y - .10 + vy * t * .6 - 8.5 * t * t, z + vz * t * .9)); v /= np.linalg.norm(v); g = 1 - .10 * (n - 4)
+            if p2[1] < -1.0: F.ball((p2[0], -1.10, min(p2[2], 1.7)), r * 1.9, .05, (1, .30, .8)); continue
             if i in (2, 4): F.ball(p2, r * g, .02, (1, 1.15, 1)); continue
             F.lick(p2 + v * r * .6, p2, p2 - v * r * [.9, 3.6, 0, 2.6][i] + (r * .6, r * .3, 0), r * g * [1.15, .8, 1, 1][i], .03, .34, root=.95); foam.lick(p2 + np.array((.7, .6, 0)) * r * g, p2 + (r * .75, r * .6, 0) - v * r * .6, p2 - v * r * 1.3 + (r * .5, r * .5, 0), r * .24, .02, .3)
     if n < 6:
-        for i in range([5, 8, 10, 9, 7, 4][n]): u0 = .15 + .85 * h(i, 61); A, t, o, q = on(u0, 1.); foam.ball(A + o * (.10 + .34 * h(i, 62)) + t * .2 * h(i, 63) - (0, .05 * max(0, n - 2) ** 1.6, 0), .012 + .034 * h(i, 64) ** 2, 0, (1, 1.4, 1))
-    F.d = np.maximum(F.d, (-1.16 - Y0(F)).astype(F32)); foam.d = np.maximum(foam.d, (-1.16 - Y0(F)).astype(F32)); return done(F, foam, [1700, 2300, 2700, 2800, 2700, 2300, 1900, 1300, 700][n], strokes, band)
+        for i in range([5, 8, 10, 9, 7, 4][n]): u0 = .15 + .85 * h(i, 61); A, t, o, q = A3[i % 3].on(u0, 1.); foam.ball(A + o * (.10 + .30 * h(i, 62)) + t * .2 * h(i, 63) - (0, .05 * max(0, n - 2) ** 1.6, 0), .012 + .034 * h(i, 64) ** 2, 0, (1, 1.4, 1))
+    F.d = np.maximum(F.d, (-1.16 - Y0(F)).astype(F32)); foam.d = np.maximum(foam.d, (-1.16 - Y0(F)).astype(F32)); return done(F, foam, [1700, 2300, 2650, 2700, 2600, 2100, 1650, 1200, 650][n], strokes, band)
 def Y0(F): return np.broadcast_to(F.ax[1][None, :, None], F.d.shape)
 def wrap(n):
     """Round the hips of the one it strikes, true to its depth: from every side half of it passes in front of them and half behind, and never higher than the ribs."""

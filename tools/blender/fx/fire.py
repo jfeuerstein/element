@@ -19,10 +19,21 @@ def throw(t):
         F.lick(polar(r0, a, z0), polar(r0 + out, a + .20, z0 - L * .42), polar(r0 * .7 + .14 + .22 * h(i, 7), a + .60, z0 - L), ((.115 if big else .070) + .035 * h(i, 9)) * (.55 + .5 * g), .06, .26, root=.75, flat=.7, side=polar(1, a, 0), n=18)
     for i in range(5): # scraps that have come loose
         q = (t + i * .2) % 1; a = i * 1.9 + .4; z0 = -1.15 - 1.1 * q; F.lick(polar(.32 + .10 * q, a, z0), polar(.42 + .1 * q, a + .15, z0 - .16), polar(.30 + .1 * q, a + .3, z0 - .42), .050 * (1 - .6 * q), .02, .4)
-    return mesh(F, 2000, paint=lambda P, N, th: (heat(F, P, th, (.10, .10, -.36), .34, .26, .46, .50), flow(P + (0, 0, .5 * t), (4.6, 4.6, .9), 3)))
+    return mesh(F, 2000, paint=lambda P, N, th: inlay(F, P, th, (.10, .10, -.36), .25, .56, .8, tongues(P, TAU * t / 5, 3 + round(t * 6), .10 * (t * 3 % 1))))
 def heat(F, P, th, H, r, base=.24, thick=.42, hot=.60, cre=.62):
     """The first painted value, how hot it is there: near white round the point H, which is never the middle, yellow where the body is thick, orange in every groove between two flames."""
     return base + thick * th + hot * np.exp(-((P - np.array(H)) ** 2).sum(1) / r ** 2) - cre * np.maximum(F.crease, .4 * F.seam)
+# the tongues inside the thrown body: angle round it, where each sets out and ends along it, half its width at the fattest, how far it winds. Long and short, or it is a beach ball
+INNER = ((.35, -.10, -1.95, .20, .55), (2.05, -.22, -1.35, .15, .75), (3.75, -.05, -2.20, .19, .45), (5.10, -.30, -1.55, .16, .80), (1.20, -.95, -2.10, .09, .50))
+def tongues(P, turn, seed, slip=0.):
+    """How far inside one of the inner tongues a point is, in metres: above nought in it, below in the cooler flame between two of them. They start round at the nose and run out to a point, and their edges flicker."""
+    a = np.arctan2(P[:, 1], P[:, 0]); r = np.hypot(P[:, 0], P[:, 1]); o = np.full(len(P), -9.); n = flow(P, (5.5, 5.5, 2.4), seed) - .5
+    for a0, z0, z1, w, tw in INNER:
+        u = np.clip((P[:, 2] - (z0 - slip)) / (z1 - z0), 0, 1); d = np.abs((a - a0 - turn - tw * u * 1.6 - .9 * n + math.pi) % TAU - math.pi) * r; o = np.maximum(o, w * np.sin(np.pi * np.clip(u * .86 + .14, 0, 1) ** .62) ** .8 - d - .05 * (u >= 1) - np.maximum(0, P[:, 2] - z0) * .5)
+    return o
+def inlay(F, P, th, H, r, hot, back, d, cre=.62):
+    """The two painted values of the thrown body: pale at one point near the nose, yellow in the tongues, a whole tone cooler between them, cooler again towards the tail."""
+    return heat(F, P, th, H, r, .13, .46, hot, cre) + np.clip(d / .05, -1.6, 1) * .13 - .20 * np.clip((-P[:, 2] - back) / 1.5, 0, 1), np.clip(.5 + d / .34, 0, 1)
 def trail(n):
     """What lies between the hand (z -2.4) and the one it struck (z 0) once the head has broken: a ribbon that is let go at the hand, tears and runs in after it."""
     t = n / 5; F = Field([-.75, -.75, -2.75], [.75, .75, .45], .028); sway(F, .05 + .05 * t, .15 + t * .45); z0 = [-2.45, -2.25, -1.85, -1.55, -1.2, -.85][n]
@@ -35,7 +46,7 @@ def trail(n):
         for i, (z, a, r, l, w, c) in enumerate(((-.62, .5, .10, .95, .090, 1.5), (-.95, 2.7, .16, .70, .070, -1.7), (-.40, 4.3, .18, .60, .060, 1.9), (-1.35, 1.6, .12, .55, .055, 1.4), (-.10, 3.5, .14, .45, .050, -2.0))):
             if i > [0, 0, 0, 4, 3, 1][n]: continue
             g = [0, 0, 0, 1, .78, .50][n]; r += .06 * (n - 3); A = np.array(polar(r, a, max(z, z0 + .1) + .12 * (n - 3))); D = np.array((.10 * math.cos(a), .10 * math.sin(a) + .06 * (n - 3), -1.)); sd = np.array(polar(1, a + .9, 0)); F.hook(A, D, sd, l * [0, 0, 0, 1.15, 1, .8][n], w * g, c, .03, .30, .15, .8, 1.8); F.hook(A + sd * w * 1.3 + (0, 0, -.10), D, sd, l * .55, w * g * .5, c * 1.2, .03, .35, .1, .8)
-    P0 = (.05, .06, [-.30, -.32, -.38, -.5, -.5, -.4][n]); return mesh(F, [1500, 1500, 1500, 1200, 900, 500][n], paint=lambda P, N, th: (heat(F, P, th, P0, .55, .26, .50, .42 - .06 * n), flow(P + (0, 0, .3 * n), (4.6, 4.6, .9), 5)))
+    P0 = (.05, .06, [-.30, -.32, -.38, -.5, -.5, -.4][n]); return mesh(F, [1500, 1500, 1500, 1200, 900, 500][n], paint=lambda P, N, th: inlay(F, P, th, P0, .31, .62 - .06 * n, .7, tongues(P, .5 * n, 11 + n, -.34)) if n < 3 else (heat(F, P, th, P0, .32, .15, .46, .50 - .06 * n) - .22 * np.clip((-P[:, 2] - .7) / 1.6, 0, 1), flow(P + (0, 0, .3 * n), (4.6, 4.6, .9), 5)))
 def strokes(P, c0):
     """Strokes that run outward from the middle, bent the way the tongues lean."""
     c = P - c0; r = np.linalg.norm(c, axis=1, keepdims=True); d = c / np.maximum(r, 1e-3); a = -.7 * r[:, 0]; d = np.stack([d[:, 0] * np.cos(a) - d[:, 1] * np.sin(a), d[:, 0] * np.sin(a) + d[:, 1] * np.cos(a), d[:, 2]], 1); return flow(d * 2.9 + r * (.25, .35, .3), 1., 7)
@@ -74,7 +85,7 @@ def burst(n):
             F.hook(A + D * L * .10 - sd * W2 * 1.5, D, sd, L * (.45 + .3 * h(i, 73)), W2 * .5, c * 1.25, .03, .35, .1, .8, 1.5, up * .6); h(i, 74) > .5 and F.hook(A + D * L * .30 + sd * W2 * 1.7, D, sd, L * .40, W2 * .36, c * 1.5, .02, .35, .1, .8, 1.3, up * .5)
     for i in range([3, 6, 7, 7, 6, 5, 4, 3][n]): # sparks big enough to have a shape: short strokes the way they fly
         D, sd = aim(i * GA + 1.1, .35 + .6 * h(i, 62), 0); F.hook(c0 + D * (.95 + .45 * h(i, 61)) * e * (.8 if n == 0 else 1.), D, sd, .13 + .12 * h(i, 63), .034 * (1.1 - .09 * n) * (.5 + .9 * h(i, 64)), 1.2, .02, .4, .15)
-    return mesh(F, [1700, 2700, 3100, 3100, 2700, 1800, 1200, 700][n], soft=.03, thick=.24, paint=lambda P, N, th: (heat(F, P, th, H, .46 * e, .27, .30, [.75, .70, .62, .50, .36, .22, .12, .05][n], .72) - .50 * np.clip((np.linalg.norm(P - H, axis=1) / e - .30) / .85, 0, 1) ** .8, strokes(P, c0)), small=.00003)
+    return mesh(F, [1700, 2700, 3100, 3100, 2700, 1800, 1200, 700][n], soft=.03, thick=.24, paint=lambda P, N, th: (heat(F, P, th, H, .44 * e, .24, .36, [.75, .70, .62, .50, .36, .22, .12, .05][n], .72) - .34 * np.clip((np.linalg.norm(P - H, axis=1) / e - .30) / .85, 0, 1) ** .8, strokes(P, c0)), small=.00003)
 # What a throw does to something that does not give way. z stands off the surface, which lies at nought; y is up the wall, or on the ground the way the throw was going.
 # flames that slide out over a wall: way, length, width, how far they turn (sideways ones upward, the upper ones aside), how far their end leans off the wall, when they set out
 SLIDE = ((1.72, 1.55, .215, .75, .10, 0), (1.06, 1.15, .185, -.80, .26, 0), (2.42, 1.20, .190, .70, .22, 0), (.42, 1.18, .180, 1.15, .12, 0), (2.92, 1.02, .165, -1.25, .28, 0), (-.18, .82, .140, 1.60, .20, 0), (3.52, .74, .135, -1.60, .14, 0), (-.80, .52, .110, 1.9, .26, 0), (4.10, .56, .110, -1.9, .20, 0), (4.95, .36, .100, 1.5, .24, 0), (1.42, .90, .110, 1.1, .42, 0), (.78, .74, .100, .95, .40, 0), (2.08, .70, .095, -1.1, .44, 0), (2.66, .60, .090, -1.0, .38, 0))
@@ -108,7 +119,7 @@ def wall(n):
             k = (1, .82, .62, .46)[q]; v = .8 + .5 * h(i, 104); A = np.array((x * (1 + .03 * q) + .05 * math.sin(i * 1.7 + q), y + .17 * q * v, z + .03 * q)); s2 = (1 if c > 0 else -1, .1, 0); P = F.hook(A, (.22 * math.sin(i * 2.1), 1., .06), s2, l * k, w * k, abs(c), .03, .30, .12, .8, 1.6, (0, .05, .05), sway=.8 if i % 2 else -.7); i % 2 == 0 and F.hook(A + np.array((-s2[0] * w * 1.5, .10 * l, .02)), (.1, 1., 0), s2, l * k * .55, w * k * .48, 1.5, .02, .3, .1, .8, 1.4, sway=.6)
     for i in range([5, 7, 8, 8, 7, 6, 5, 4, 3][n]): # sparks big enough to have a shape
         a = i * GA + .7; D = np.array((math.cos(a), math.sin(a) * .8, 0)); r = (.75 + .55 * h(i, 105)) * [.75, 1, 1.12, 1.2, 1.25, 1.28, 1.3, 1.32, 1.34][n]; p = D * r + np.array((0, .12 + .13 * n * h(i, 106), .14 + .05 * n * h(i, 107))); F.hook(p, D * max(0, 1 - .2 * n) + (0, .35 + .12 * n, .2), (1, 0, 0), .11 + .10 * h(i, 108), .030 * (1.1 - .08 * n) * (.5 + .9 * h(i, 109)), 1.2, .02, .4, .15)
-    base0(F); return mesh(F, [1500, 2250, 2500, 2300, 1900, 1250, 900, 600, 350][n], soft=.03, thick=.20, paint=lambda P, N, th: (heat(F, P, th, H, .27, .20, .62, [1.0, .85, .66, .36, .14, 0, 0, 0, 0][n], .80) - [.50, .46, .36, .20, .10, 0, 0, 0, 0][n] * np.clip((np.linalg.norm(P - H, axis=1) - .22) / 1.0, 0, 1) ** .8, strokes(P, H - (0, 0, .5))), small=.00003)
+    base0(F); return mesh(F, [1500, 2250, 2500, 2300, 1900, 1250, 900, 600, 350][n], soft=.03, thick=.20, paint=lambda P, N, th: (heat(F, P, th, H, .22, .20, .62, [1.0, .85, .66, .36, .14, 0, 0, 0, 0][n], .80) - [.36, .33, .28, .18, .10, 0, 0, 0, 0][n] * np.clip((np.linalg.norm(P - H, axis=1) - .22) / 1.0, 0, 1) ** .8, strokes(P, H - (0, 0, .5))), small=.00003)
 # on the ground: where each flame is rooted (across, and along the way the throw went), how tall, how wide, how far its tip turns aside, how much it leans outward. Tall and small ones in clumps: a ring of equal ones is a flower
 STAND = ((.05, .34, 1.42, .205, .95, .12), (-.30, .52, 1.02, .165, -1.15, .30), (.42, .16, .92, .155, 1.20, .40), (.20, .92, 1.12, .165, -1.05, .30), (-.20, -.06, .78, .140, -1.3, .30), (.66, .66, .66, .115, 1.4, .55), (-.70, .14, .58, .105, -1.4, .60), (.24, -.32, .50, .095, 1.3, .45), (-.44, 1.02, .62, .100, 1.3, .45), (.10, 1.34, .56, .095, 1.2, .55), (-.10, .62, .72, .100, 1.5, .20), (.92, .10, .36, .080, -1.4, .7), (-.52, -.30, .34, .075, 1.4, .7))
 CREEP = ((1.62, 1.30, .165, .55), (.95, 1.02, .150, -.70), (2.25, .92, .140, .80), (.30, .80, .130, 1.0), (2.95, .72, .125, -1.0), (-.45, .55, .110, 1.2), (3.80, .50, .105, 1.0), (4.70, .42, .100, -.9), (1.28, .80, .100, .9)) # and the low ones that run out over the ground under them
@@ -136,7 +147,7 @@ def ground(n):
             k = (1, .82, .62, .46)[q]; v = .8 + .5 * h(i, 114); A = np.array((x * (1 + .03 * q), y * (1 + .03 * q), z + .15 * q * v)); s2 = np.array((1 if c > 0 else -1, .4 * math.sin(i * 1.3), .1)); F.hook(A, (.2 * math.sin(i * 2.1), .15, 1.), s2, l * k, w * k, abs(c), .03, .30, .12, .8, 1.6, sway=.8 if i % 2 else -.7); i % 2 == 0 and F.hook(A - s2 * w * 1.4 + Zu * .10 * l, (.1, 0, 1.), s2, l * k * .55, w * k * .48, 1.5, .02, .3, .1, .8, 1.4, sway=.6)
     for i in range([5, 7, 8, 8, 7, 6, 5, 4, 3][n]):
         a = i * GA + .7; D = np.array((math.cos(a), math.sin(a), 0)); r = (.75 + .45 * h(i, 115)) * [.7, 1, 1.1, 1.18, 1.22, 1.25, 1.28, 1.3, 1.32][n]; F.hook(D * r + Zu * (.30 + .5 * h(i, 116) + .13 * n * h(i, 117)), D * max(0, 1 - .2 * n) + Zu * (.4 + .12 * n), (1, 0, 0), .11 + .10 * h(i, 118), .030 * (1.1 - .08 * n) * (.5 + .9 * h(i, 119)), 1.2, .02, .4, .15)
-    base0(F); return mesh(F, [1300, 2000, 2300, 2100, 1700, 1180, 850, 560, 330][n], soft=.03, thick=.20, paint=lambda P, N, th: (heat(F, P, th, H, .29, .20, .62, [1.0, .85, .64, .34, .14, 0, 0, 0, 0][n], .80) - [.46, .42, .34, .20, .10, 0, 0, 0, 0][n] * np.clip((np.linalg.norm(P - H, axis=1) - .25) / 1.1, 0, 1) ** .8, strokes(P, H - (0, 0, .3))), small=.00003)
+    base0(F); return mesh(F, [1300, 2000, 2300, 2100, 1700, 1180, 850, 560, 330][n], soft=.03, thick=.20, paint=lambda P, N, th: (heat(F, P, th, H, .24, .20, .62, [1.0, .85, .64, .34, .14, 0, 0, 0, 0][n], .80) - [.34, .31, .26, .17, .10, 0, 0, 0, 0][n] * np.clip((np.linalg.norm(P - H, axis=1) - .25) / 1.1, 0, 1) ** .8, strokes(P, H - (0, 0, .3))), small=.00003)
 if want('throw'): pack('fire', [throw(i / 6) for i in range(6)])
 if want('trail'): pack('fire_trail', [trail(i) for i in range(6)])
 if want('burst'): pack('fire_burst', [burst(i) for i in range(1, 8)]) # nought is only the way up: the first drawing on the screen is already open
