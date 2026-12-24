@@ -169,17 +169,8 @@ export function person(L: Look): Rig {
   const mo = motion(), spot = new Float32Array([0.08, 0.05, 0, -0.08, 0.05, 0, 0]), feet = spots(root, spot, () => mo.k);
   return { spot, feet, cane, root, hips, chest, head, aL, aR, fL, fR, hL, hR, lL, lR, sL, sR, tL, tR, skirt, tail, gL, gR, kL, kR, uL, uR, jaw, wA, wB, mL, mR, pL: bones[J.pL], pR: bones[J.pR], hand, look: l, ph: (l.seed * 1.7) % TAU, sw: 0, hy: HY, u: (mat.userData.u as CelU), hull, mesh, face: Object.assign(faceState(l.rest), { lips: lipsOf(l) }, l.beard === 'full' || (l.beard === 'long' || l.beard === 'fork') ? { wide: 1.42 } : {}), vy: 0, m: mo, dim: { sole: -deep * 0.94, toe: 0.97 - fem * 0.07, sh, front: tor(0.27).z + tor(0.27).rz, belly: tor(0.16).z + tor(0.16).rz, back: tor(0.1).z - tor(0.1).rz, hip: tor(0.09).rx, hem: [tor(-0.02).rx, tor(-0.02).rz, l.armor ? 0.05 : l.cut === 'jacket' || l.length === 'short' ? 0.03 : 0.045], ...(dressed ? bodyDim(l) : {}) } };
 }
-/** Folding wing: opens above the shoulders. */
 /** Where the glider hangs over whoever holds it, and where each hand closes on its bar. */
-export const GLIDER: V3 = [0, 2.03, 0.44]; const GRIP: V3 = [0.27, 1.44, 0.68];
-/** Sailcloth lets the sky through: its underside glows with its own colour instead of going black. */
-const SAIL = inkMat({ vertexColors: true, key: 'sail', force: 1, normalFrag: 'if( normal.y < .3 && inverseTransformDirection( normal, viewMatrix ).y < 0. ) diffuseColor.rgb = pow( diffuseColor.rgb, vec3( .82 ) )*2.1;' });
-export function gliderMesh(c: number, c2: number) {
-  const o = new THREE.Group(), g = new Geo(); const rib = (x: number): [number, number, number][] => { const u = Math.abs(x) / 2.5, s = 1 - u * 0.45; return [[x, 0.1 - u * u * 0.5, 0.85 * s - u * 0.35], [x, 0.34 - u * u * 0.6, 0.1 * s - u * 0.35], [x, 0.12 - u * u * 0.6, -0.9 * s - u * 0.35]]; };
-  for (let i = 0; i < 10; i++) { const a = rib(-2.5 + i * 0.5), b = rib(-2 + i * 0.5), k0 = i === 0 || i === 9 || i === 4 || i === 5 ? c2 : c, un = mix(k0, 0xffc890, 0.3); for (let k = 0; k < 2; k++) { g.quad(a[k], b[k], b[k + 1], a[k + 1], k0); g.quad(a[k + 1], b[k + 1], b[k], a[k], un); } }
-  for (let i = 0; i <= 10; i += 2) { const r = rib(-2.5 + i * 0.5); g.beam(r[0], r[1], 0.03, 0x5a4334); g.beam(r[1], r[2], 0.03, 0x5a4334); } const [gx, gy, gz] = [GRIP[0], GRIP[1] - GLIDER[1], GRIP[2] - GLIDER[2]]; g.beam([-gx - 0.2, gy, gz], [gx + 0.2, gy, gz], 0.034, 0x6a4a34); for (const s of [-1, 1]) { g.beam([s * (gx + 0.16), gy, gz], [s * 1.0, 0.02, 0.56], 0.026, 0x5a4334); g.beam([s * (gx + 0.16), gy, gz], [s * 1.0, 0.24, -0.06], 0.022, 0x5a4334); g.beam([s * (gx - 0.07), gy, gz], [s * (gx + 0.07), gy, gz], 0.046, 0xe0d2b0); } for (const s of [-1, 1]) { g.beam([0, 0.1, 0.86], [s * 1.25, -0.02, 0.49], 0.036, 0x6a4a34); g.beam([s * 1.25, -0.02, 0.49], [s * 2.5, -0.4, 0.12], 0.034, 0x6a4a34); }
-  const m = new THREE.Mesh(g.build(), SAIL); m.castShadow = true; o.add(m); return o;
-}
+export const GLIDER: V3 = [0, 2.03, 0.44]; export const GRIP: V3 = [0.27, 1.44, 0.68];
 export interface Pose { mode: 'idle' | 'walk' | 'air' | 'glide' | 'climb' | 'swim' | 'ride' | 'sit' | 'talk' | 'point' | 'spy' | 'write' | 'skate' | 'fall' | 'lean' | 'sweep' | 'down' | 'guard' | 'coil' | 'dash' | 'reel' | 'sitlean' | 'sitfold' | 'cheer' | /** knocked down for good */ 'floor'; disc?: string; /** in a bout: which side the picture is taken from, 1 their left, -1 their right. The drawing is turned over so the chest always shows */ cam?: number; speed?: number; turn?: number; cast?: number; castKind?: string; vy?: number; look?: number; lookP?: number }
 /** Shoulder joint height above the chest joint. */
 /** height of the shoulder joint above the chest joint */
