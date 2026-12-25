@@ -32,6 +32,7 @@ export const WORLD = {
   mother: 'the big heron-seal lies across the only way down from the steeple, until the next ebb',
   bell_rung: 'somebody has rung Low Water Bell by hand at the wrong time, less than a day ago',
   nine_days: 'nine days have gone by since the two lamps were agreed, or the pup has left the weight sooner',
+  tide_in: 'the sea is coming in, not going out',
   bell_right: 'the bell has rung on the true minute since the pup left',
   pup_down: 'the pup has come down behind whoever led it, and sits on the lowest ledge',
   // 4. knock
@@ -346,7 +347,7 @@ const bell: Tale = {
     { id: 'mind2', who: 'noro', again: 'turns', when: c => c.is('bell_late') && said(c, 'bell_mind') && !c.is('post_seen'), *say(c) { yield ['~y Wind south. Bell late. ~d Or I am.', '~n Eleven twenty-four. By the post, under the pole. ~t I would go myself. I would like it to be somebody else.'][c.day % 2]; } },
     { id: 'post', who: 'you', at: [110, 318], label: 'Look at the tide post', again: 'always', when: c => end(c, 'bell') === 0, *say(c) {
       if (c.is('post_seen')) { yield '*~n The arm went over at eleven twenty-four. The bell rang at eleven thirty-nine.'; if (once(c, 'bell_post1')) { yield '*~w You stood between them and counted. He is right. The bell is late.'; if (c.ally === 'tavik') yield '@tavik ~s A late bell is worse than no bell. ~d You believe it.'; if (c.ally === 'hanzei') yield '@hanzei ~t Fifteen minutes. ~w It is good to meet a mistake that nobody ordered.'; } return; }
-      yield '*~n A float in a cage, and a wooden arm. The arm points at the land, so the water is still going out.'; yield '*~t At low water it will tip over. Nobody has painted a number on it. It does not need one.'; const i = yield ['(Wait here until it tips.)', '(Come back later.)']; if (i === 0) deed(c, 'wait_turn');
+      yield c.is('tide_in') ? '*~n A float in a cage, and a wooden arm. The arm points at the sea, so the water is coming in.' : '*~n A float in a cage, and a wooden arm. The arm points at the land, so the water is still going out.'; yield '*~t At low water it will tip over. Nobody has painted a number on it. It does not need one.'; const i = yield ['(Wait here until it tips.)', '(Come back later.)']; if (i === 0) deed(c, 'wait_turn');
     } },
     { id: 'ommi', who: 'ommi', when: c => c.is('bell_late') && (said(c, 'bell_mind') || said(c, 'bell_told') || c.is('post_seen')), *say(c) {
       yield '~r He thinks that it is his head. ~s It is not his head.'; yield* asks([['You knew?', ['~s I row past that bell. Three weeks ago I touched mud where there is no mud. ~n So I stopped listening to it.', '~w He lights his lamp at the turn. I go by him.']], ['And if he is wrong?', ['~r Then we are wrong together.']], ['Have you told him?', ['~S Me? ~r He would write it down. "Ommi says that I am right." ~y He would put it in a frame.']]], 'People walk by that bell.');

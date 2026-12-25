@@ -9,6 +9,7 @@ An original 3D open-world exploration game. TypeScript, three.js, Vite. Everythi
 - `node tools/reach.mjs 0/1` checks that every person, clue and pin can be walked to
 - `node tools/bot.mjs <seed> <ally>` plays the whole story with key presses
 - `node tools/abuse.mjs 0/1` plays out of order, half way and twice, to catch dead ends the bot never meets
+- `node tools/tale.mjs bell all` plays a side story at reading pace, four ways, and says how many minutes it took
 - `npm run shots` renders the review sheet into `shots/`
 
 ## Conventions
@@ -25,4 +26,5 @@ An original 3D open-world exploration game. TypeScript, three.js, Vite. Everythi
 - Props, doors, windows, roof ends, boats, tree wood and the big landmarks are modelled in `tools/blender/props` (`build.sh` there, then `src/models/parts.data.ts`, never by hand) and set down with `k.part(name, …)` in `places.ts`. `tools/props/look.mjs` shows any of them from all sides on a bare stage.
 - After moving houses, walls or props, run `tools/reach.mjs`. Never edit source while a bot is playing the dev server: a reload breaks its run. Point it at a built copy instead (`node tools/bot.mjs <seed> <ally> <url>`).
 - A person's own face is `own` in `cast.ts`, their trim, forearms and shoes are `edge`, `fore` and `foot`; hair is clumps in `CUTS` and `FORE` (`hair.ts`). Any move of hanging cloth belongs in `DRAPE` (`skin.ts`), which cloth, trim, ink rows and outline all share. After changing a strike pose, measure `HAND` in `effects.ts` again, or blows start beside the fist.
+- Side stories: the words are in `src/data/tales.ts`, the world side of each is one file in `src/game/tales`, and only those named in `BUILT` are offered. A talk runs one line ahead of its reader: what is to be seen with a line goes through `cue` (how to build the next one: `docs/world/tales.md`).
 - Names, characters, creatures, places, nations, story and music are original. Keep it that way.

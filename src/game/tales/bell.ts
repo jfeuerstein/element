@@ -20,7 +20,7 @@ const X0 = 20, Z0 = 404, Y0 = -3.4, TURN = 0.5, LEAN = 0.13, by = (x: number, y:
 const PIVOT = up(2.05, 11.45, 1.15), OUT = 1.25, FLOOR = 6.2, ALONG = TURN - Math.PI / 2;
 /** The way down, on the side of the land: three ledges, then the sea. x along the wall, z where the wall is there. */
 const LEDGE = [{ x: -0.55, y: 4.3, z: -1.2, n: 'bellstepA', w: 2.6, d: 1.25 }, { x: 1.7, y: 2.2, z: -1.55, n: 'bellstepB', w: 1.55, d: 1.15 }, { x: -0.6, y: 1.0, z: -1.78, n: 'bellstepC', w: 1.9, d: 1.2 }];
-const POST = { x: 110, z: 318 }, POLE = V(98, 0, 300), STUB = V(150, 0, 548), BOAT = { x: 101.6, z: 323.4, ry: 1.72 };
+const POST = { x: 110, z: 318 }, POLE = V(98, 0, 300), STUB = V(150, 0, 548), TOSTUB = Math.atan2(150 - 98, 548 - 300), BOAT = { x: 101.6, z: 323.4, ry: 1.72 };
 /** Away from that wall, and out along the channel, as turns. */ const toWall = TURN + Math.PI, AWAY = TURN + Math.PI * 1.25;
 
 export function bell(g: Game, T: Tales): Side {
@@ -37,7 +37,8 @@ export function bell(g: Game, T: Tales): Side {
   const beam = put(q => q.part('bellbeam')); beam.position.copy(PIVOT); beam.rotation.order = 'YXZ'; beam.rotation.y = ALONG;
   const weight = put(q => q.part('bellweight')), chain = put(q => { for (let i = 0; i < 4; i++) { q.push(0, -0.06 - i * 0.11, 0, i % 2 ? 1.57 : 0); q.box(0.07, 0.13, 0.026, 0x55504c, 0, -0.065, 0); q.pop(); } }), line = put(q => q.cyl(0.018, 0.018, 1, 5, 0xb89f74, 0, -1, 0)), buoy = put(q => q.part('tidefloat', 0, 0, 0, 0, 1.7));
   const boat = put(q => q.part('sampan', 0, 0, 0, 0, 1, [0x8a5a3e])), hull = w.ph.add({ x: BOAT.x, z: BOAT.z, y0: 0, y1: 0.66, hw: 0.75, hd: 2.2, s: S(BOAT.ry), c: C(BOAT.ry), climb: true, surf: 'wood' }); boat.rotation.y = BOAT.ry;
-  const finger = new Flare(sc, V(98, h0(98, 300) + 14.6, 300), 1.5), stub = new Flare(sc, V(150, h0(150, 548) + 12.3, 548), 2.2); w.lamps.push(finger.lamp, stub.lamp);
+  const LAMP = V(98 + S(TOSTUB) * 1.55, h0(98, 300) + 13.5, 300 + C(TOSTUB) * 1.55), hung = [put(q => { q.part('lantern', LAMP.x, LAMP.y, LAMP.z, 0.4, 1.35); q.cyl(0.02, 0.02, 1.1, 5, 0x3a3634, LAMP.x, LAMP.y + 0.3, LAMP.z); }), put(q => q.cyl(0.24, 0.24, 0.4, 9, 0xffd98a, LAMP.x, LAMP.y - 0.2, LAMP.z), sc, MATS.lit)];
+  const finger = new Flare(sc, LAMP, 1.5), stub = new Flare(sc, V(150, h0(150, 548) + 12.3, 548), 2.2); w.lamps.push(finger.lamp, stub.lamp);
   // ── who lives there
   const loaf = beast('puploaf') as Rigged, pup = beast('sealpup') as Rigged, mum = beast('heronseal') as Rigged; for (const b of [loaf, pup, mum]) { b.root.rotation.order = 'YXZ'; b.root.visible = false; sc.add(b.root); b.u.uShade.value = 1; }
 
@@ -47,7 +48,7 @@ export function bell(g: Game, T: Tales): Side {
   const lateBy = () => !late() ? 0 : f().c_ledger || f().t_ommi ? LATE : LATE * Math.min(1, [0.13, 0.27, 0.47, 0.7][g.s.day - 1] ?? 1), size = () => (0.72 + 0.28 * (lateBy() / LATE)) * (1 + (f().w_bell_lamps ? Math.min(9, g.s.day - num('w_bell_lamps')) * 0.012 : 0));
   const angry = () => T.now < num('w_bell_mum');
   // ── what moves
-  let tip = NaN, kick = 0, rung = 0, count = -1, countH = 0, eye = 0, eyeTo = 0, turned = 0.35, unseen = 0, look = '', lampT = -1, held = 0, side = 0, tilt = 0, bootS = 0, bootT = 0;
+  let tip = NaN, kick = 0, rung = 0, count = -1, countH = 0, eye = 0, eyeTo = 0, turned = 0.35, unseen = 0, look = '', lampT = -1, held = 0, side = 0, tilt = 0, bootS = 0, bootT = 0, low = NaN;
   /** The pup on its way down: which place it has reached, and where it is in the hop to the next. */
   let stared = 0, led = -1, hop = -1, from = V(0, 0, 0), to = V(0, 0, 0), wait = 0, alone = 0, boot = false, swim = -1; const at = V(0, 0, 0), aim = V(0, 0, 0);
   const STEP = [up(1.9, 9.55, 0.6), up(0.9, 9.55, -2.1), ...LEDGE.map(l => by(l.x, l.y, l.z - 0.62))];
@@ -84,18 +85,21 @@ export function bell(g: Game, T: Tales): Side {
   const night = (): Shot => { const d = V(STUB.x - POLE.x, 0, STUB.z - POLE.z).normalize(), y = h0(98, 300) + 14.6; return { p: V(POLE.x - d.x * 17 - d.z * 5.5, y - 1.2, POLE.z - d.z * 17 + d.x * 5.5), l: V(POLE.x + d.x * 40 + d.z * 0.5, y - 0.9, POLE.z + d.z * 40 - d.x * 0.5), f: 34 }; };
   function* hold(sec: number): Co { const t0 = w.time; g.skip = false; yield () => w.time - t0 > sec || g.skip; }
   const cam = (s: Shot, k = 60) => { g.cutCam = { ...s, k }; };
-  function* lampScene(days = 0): Co { yield* T.until(23.4, () => { g.s.day += days; g.w.hour = 23.4; cam(night()); lampT = -1; meet(); }); g.ui.letterbox(true); yield* hold(2.6); T.call('bell', 'lamps_meet', 9); yield* hold(11.5); yield* g.cut(() => { g.cutCam = null; g.ui.letterbox(false); }, '#1d1820'); }
+  function* lampScene(days = 0): Co { yield* T.until(23.4, () => { g.s.day += days; g.w.hour = 23.4; cam(night()); lampT = -1; meet(); }); g.ui.letterbox(true); yield* hold(1.2); if (!late()) { strike(0.8); g.save(); } yield* hold(1.4); T.call('bell', 'lamps_meet', 9); yield* hold(11.3); if (late()) { strike(0.8); yield* hold(1.6); } yield* g.cut(() => { g.cutCam = null; g.ui.letterbox(false); }, '#1d1820'); }
 
   // ── looking
+  /** From here the arm is seen from the side, and swings from one edge of the picture to the other. */ const BACK = V(-S(face + Math.PI / 2) * 0.55 + C(face + Math.PI / 2) * 0.83, 0, -C(face + Math.PI / 2) * 0.55 - S(face + Math.PI / 2) * 0.83);
+  /** What is to be there or not changes only while nobody is looking at the place. */
+  const was = new Map<string, boolean>(), calm = (k: string, want: boolean, p: () => THREE.Vector3) => { const o = was.get(k) ?? want, r = o !== want && g.state !== 'title' && sees(p().setY(p().y + 0.4)) ? o : want; was.set(k, r); return r; };
   const shots: Record<string, () => Shot> = {
-    post: () => ({ p: V(POST.x + 5.6, postY + 1.5, POST.z - 2.6), l: V(POST.x - 1.2, postY + 2.9, POST.z + 0.7), f: 50 }),
+    post: () => ({ p: V(POST.x + BACK.x * 9, postY + 1.8, POST.z + BACK.z * 9), l: V(POST.x, postY + 3.1, POST.z), f: 44 }),
     wide: () => ({ p: by(5.6, 7.7, -1.6), l: by(2.7, 6.65, 2.3), f: 44 }), close: () => ({ p: by(4.9, 6.75, 0.9), l: V(0, 0.32, 0).add(weight.position), f: 34 }),
     sea: () => ({ p: by(-2.3, 7.9, 2.0), l: by(-14, 6.3, 9), f: 52 }), boot: () => { const free = (s: number) => w.ph.ray(at.x, at.y + 0.6, at.z, S(g.pl.yaw + s), 0.05, C(g.pl.yaw + s), 2.3, 0.12), s = bootS ||= [0.75, -0.75, 0.4, -0.4, 1.2, -1.2].find(q => free(q) > 2.2) ?? 0.75, r = Math.min(2.1, free(s)); return { p: V(at.x + S(g.pl.yaw + s) * r, at.y + 0.72, at.z + C(g.pl.yaw + s) * r), l: V(at.x, at.y + 0.5, at.z), f: 40 }; },
     bell: () => ({ p: by(4.4, 7.2, -0.9), l: up(0.3, 10.9, 0.3), f: 50 }), far: () => ({ p: by(3.1, 7.2, 3.1), l: V(40, 1.6, 432), f: 24 }), over: () => ({ p: by(-1.5, 8.1, -1.7), l: by(LEDGE[0].x + 0.1, 4.7, LEDGE[0].z - 0.75), f: 52 }), mother: () => ({ p: by(-3.3, 5.6, -4.2), l: by(-0.4, 5.2, -1.6), f: 46 }), down: () => { const d = V(at.x, at.y, at.z), o = by(-1.5, 0, -3.1), c = by(0, 0, 0); return { p: d.clone().add(V(o.x - c.x, 1.05, o.z - c.z)), l: d.lerp(g.pl.p, 0.25).setY(at.y + 0.42), f: 40 }; }, gone: () => ({ p: by(-0.1, 3.1, -2.6), l: pup.root.position.clone().setY(0.1), f: 48 }), pole: () => ({ p: V(92.5, h0(98, 300) + 1.5, 293), l: V(99, h0(98, 300) + 6.5, 302), f: 55 }),
   };
   const FIRST: Record<string, string> = { post: 'post', pup: 'wide', mother: 'mother', down: 'down', night: 'pole' };
   const cue = (n: string) => {
-    if (n in shots) look = n; if (n === 'close') eyeTo = 1; if (n === 'shut') eyeTo = 0; if (n === 'boot') { boot = true; bootS = 0; const y = g.pl.yaw; at.set(g.pl.p.x + S(y + 0.9) * 0.4, g.pl.p.y, g.pl.p.z + C(y + 0.9) * 0.4); bootT = 0; side = 0; breath(3.1, 0.5); }
+    if (!n || n in shots) look = n; if (n === 'close') eyeTo = 1; if (n === 'shut') eyeTo = 0; if (n === 'boot') { boot = true; bootS = 0; const y = g.pl.yaw; at.set(g.pl.p.x + S(y + 0.9) * 0.4, g.pl.p.y, g.pl.p.z + C(y + 0.9) * 0.4); bootT = 0; side = 0; breath(3.1, 0.5); }
     if (n === 'back') { boot = false; eyeTo = 0; turned += 2.4; } if (n === 'held') { held = 1; breath(3.4, 0.7); } if (n === 'bell') run(); if (n === 'over') breath(0.45, 1.6); if (n === 'gone') { quit(); swim = 0; const e = by(-0.9, 0, -4.4); from.copy(pup.root.position); to.set(e.x, w.tide - 0.1, e.z); }
   };
 
@@ -105,16 +109,16 @@ export function bell(g: Game, T: Tales): Side {
     // the arm of the post falls over, bounces, and lies still
     const want = rising ? 1 : -1; if (!(Math.abs(tip) <= 1.2)) tip = want; { const d = want - tip; tilt += (d * 26 - tilt * 3.1) * dt; tip += tilt * dt; if (tip * want > 1) { tip = want; tilt *= -0.32; if (Math.abs(tilt) < 0.25) tilt = 0; } } arm.rotation.z = -tip * 1.02; cork.position.y = Math.max(postY + 0.12, sea + 0.05);
     // the beam goes up and down with the sea; when the bell is struck it falls and comes back
-    kick = Math.max(0, kick - dt * 0.45); rung += dt; const low = late() ? -0.10 * size() : 0, a = sea * 0.20 + low + (kick > 0 ? S(rung * 9) * 0.16 * kick ** 2 : 0) + S(t * 0.9) * 0.006; beam.rotation.x = a; const E = end(); chain.position.copy(E); weight.position.set(E.x + S(t * 0.8) * 0.02 * (1 + kick * 3), E.y - 0.38 - 1.12, E.z + S(t * 0.63 + 1) * 0.02); weight.rotation.y = 0.35 + S(t * 0.21) * 0.10 + kick * S(rung * 5) * 0.2;
+    kick = Math.max(0, kick - dt * 0.45); rung += dt; { const want = loaf.root.visible || (late() && far) ? -0.10 * size() : 0; low = Number.isNaN(low) ? (late() ? -0.10 * size() : 0) : damp(low, want, 1.1, dt); } const a = sea * 0.20 + low + (kick > 0 ? S(rung * 9) * 0.16 * kick ** 2 : 0) + S(t * 0.9) * 0.006; beam.rotation.x = a; const E = end(); chain.position.copy(E); weight.position.set(E.x + S(t * 0.8) * 0.02 * (1 + kick * 3), E.y - 0.38 - 1.12, E.z + S(t * 0.63 + 1) * 0.02); weight.rotation.y = 0.35 + S(t * 0.21) * 0.10 + kick * S(rung * 5) * 0.2;
     { const y0 = weight.position.y - 0.42, y1 = sea + 0.12; line.position.set(weight.position.x, y0, weight.position.z); line.scale.y = Math.max(0.1, y0 - y1); buoy.position.set(weight.position.x, sea + 0.03 + S(t * 1.7) * 0.03, weight.position.z); buoy.rotation.z = S(t * 1.1) * 0.10; }
     // Ommi's boat: afloat, or on the mud
     { const y = Math.max(h0(BOAT.x, BOAT.z) + 0.02, sea - 0.22), fl = y > h0(BOAT.x, BOAT.z) + 0.04; boat.position.set(BOAT.x, y + (fl ? S(t * 1.2) * 0.015 : 0), BOAT.z); boat.rotation.z = fl ? S(t * 0.9) * 0.02 : 0.07; hull.y0 = y; hull.y1 = y + 0.66; }
     if (runT > 0 && (runT -= dt) <= 0) for (const a of mud) { a.hide = true; a.run = 0; }
     if (play) boot = false;
-    counting(); lamps(dt); if (far && Math.hypot(P.x - 160, P.z - 540) > 200 && Math.hypot(P.x - 100, P.z - 320) > 260) { for (const b of [loaf, pup, mum]) b.root.visible = false; return; }
+    counting(); lamps(dt); for (const m of hung) m.visible = !!f().w_bell_lamps; if (far && Math.hypot(P.x - 160, P.z - 540) > 200 && Math.hypot(P.x - 100, P.z - 320) > 260) { for (const b of [loaf, pup, mum]) b.root.visible = false; return; }
 
     // the pup, asleep. It breathes; it moves when nobody looks
-    const L = weight.position, on = late() && led < 0 && !boot && swim < 0 && !title && !held, seen = sees(aim.copy(L).setY(L.y + 0.3).clone()); if (on) { if (seen || g.state !== 'play') unseen = 0; else if ((unseen += dt) > 5) { unseen = -20 - 20 * Math.random(); turned += 1.6 + Math.random() * 2.6; } }
+    const L = weight.position, on = led < 0 && !boot && swim < 0 && !title && !held && (f().w_bell_off ? false : calm('loaf', late(), () => L.clone())), seen = sees(aim.copy(L).setY(L.y + 0.3).clone()); if (on) { if (seen || g.state !== 'play') unseen = 0; else if ((unseen += dt) > 5) { unseen = -20 - 20 * Math.random(); turned += 1.6 + Math.random() * 2.6; } }
     eye = damp(eye, eyeTo, 14, dt); if (g.state !== 'talk') eyeTo = 0; if (show(loaf, on)) { place(loaf, L, weight.rotation.y + turned + TURN, 1.3 * size()); loaf.root.rotation.z = kick * S(rung * 9) * 0.05; loafMove(loaf, t, eye); }
     // the pup, awake
     if (held > 0) { held -= dt * 0.5; at.copy(L); if (held <= 0) held = 0; }
@@ -134,31 +138,32 @@ export function bell(g: Game, T: Tales): Side {
   /** On the round step of the lighthouse, so far round from the side where he stands. */ const STEPYAW = Math.atan2(154.5 - 150, 543.4 - 548), onStep = (a: number) => { const x = 150 + S(STEPYAW + a) * 3.45, z = 548 + C(STEPYAW + a) * 3.45; return V(x, w.ph.ground(x, z, h0(154.5, 543.4) + 1, 0.6).y, z); };
   /** When it is over: mornings on the step of the Stub, beside Noro, or all day behind Ommi's boat. */
   const after = (t: number, sea: number, hour: number) => {
-    if (late() || g.state === 'title') { show(pup, false); return; } const two = !!f().w_bell_lamps && num('tale_bell') === 2;
-    if (two) { const c = C(BOAT.ry), s = S(BOAT.ry), k = S(t * 0.23) * 0.9, x = BOAT.x - s * 3.5 + c * k, z = BOAT.z - c * 3.5 - s * k, y = h0(x, z), fl = sea - 0.13 > y; place(pup, V(x, Math.max(y, sea - 0.13) + (fl ? S(t * 2) * 0.03 : 0), z), fl ? BOAT.ry + S(t * 0.23 + 1.2) * 0.8 : BOAT.ry + 0.5, 1.35); pupMove(pup, t, { swim: fl ? 1 : 0, side: S(t * 0.37) * 0.7, up: 0.4 + S(t * 0.2) * 0.3 }); show(pup, true); return; }
-    const on = hour > 4.6 && hour < 11.2; if (show(pup, on)) { place(pup, onStep(0.5), STEPYAW + 0.35, 1.2); pupMove(pup, t, { side: S(t * 0.31) * 0.8, up: 0.4, clap: S(t * 0.5) > 0.93 ? 1 : 0 }); }
+    if (late() || g.state === 'title') { was.set('boat', false); show(pup, false); return; } const two = !!f().w_bell_lamps && num('tale_bell') === 2;
+    if (two) { if (!calm('boat', true, () => V(BOAT.x, 0.6, BOAT.z))) { show(pup, false); return; } const c = C(BOAT.ry), s = S(BOAT.ry), k = S(t * 0.23) * 0.9, x = BOAT.x - s * 3.5 + c * k, z = BOAT.z - c * 3.5 - s * k, y = h0(x, z), fl = sea - 0.13 > y; place(pup, V(x, Math.max(y, sea - 0.13) + (fl ? S(t * 2) * 0.03 : 0), z), fl ? BOAT.ry + S(t * 0.23 + 1.2) * 0.8 : BOAT.ry + 0.5, 1.35); pupMove(pup, t, { swim: fl ? 1 : 0, side: S(t * 0.37) * 0.7, up: 0.4 + S(t * 0.2) * 0.3 }); show(pup, true); return; }
+    const on = calm('step', hour > 4.6 && hour < 11.2, () => onStep(0.68)); if (show(pup, on)) { place(pup, onStep(0.5), STEPYAW + 0.35, 1.2); pupMove(pup, t, { side: S(t * 0.31) * 0.8, up: 0.4, clap: S(t * 0.5) > 0.93 ? 1 : 0 }); }
   };
   /** Its mother: on the uppermost ledge when it has been picked up, in the water when it comes down, and with it in the mornings. */
   const mother = (t: number, sea: number, hour: number) => {
     const P = g.pl.p; let p: THREE.Vector3 | null = null, yaw = 0, sp = 0; if (g.state === 'title') { show(mum, false); return; }
-    if (angry()) { const l = LEDGE[0]; p = by(l.x + 0.1, l.y, l.z - 0.62); yaw = toWall + Math.PI / 2 + 0.12; }
+    const ledge = by(LEDGE[0].x + 0.1, LEDGE[0].y, LEDGE[0].z - 0.62), lies = angry() || calm('mum', false, () => ledge.clone()); if (angry()) was.set('mum', true);
+    if (lies) { p = ledge; yaw = toWall + Math.PI / 2 + 0.12; }
     else if (swim >= 0) { const k = Math.max(0, swim - 2) * 1.05, e = by(-2.4 - k * 0.7, 0, -6.4 - k * 0.7); p = V(e.x, sea - 0.16, e.z); yaw = AWAY - (swim < 2.4 ? 1.9 * (1 - clamp((swim - 1.6) / 0.8)) : 0); sp = swim > 2 ? 0.6 : 0; }
-    else if (gone() && num('tale_bell') === 1 && hour > 4.6 && hour < 11.2) { p = onStep(0.86); yaw = STEPYAW + 1.25; }
+    else if (gone() && num('tale_bell') === 1 && was.get('step')) { p = onStep(0.86); yaw = STEPYAW + 1.25; }
     if (!show(mum, !!p)) return; place(mum, p!, yaw, 1); const a = wrapAngle(Math.atan2(P.x - p!.x, P.z - p!.z) - yaw), d = Math.hypot(P.x - p!.x, P.z - p!.z); heed(mum, d < 14 && swim < 0, clamp(a, -2.1, 2.1), P.y + 1.4 - p!.y, d, false); animBeast(mum, t, sp, 0.7); 
   };
 
   return {
     is: {
-      bell_late: late, post_seen: () => !!f().w_bell_seen, mother: angry, bell_rung: () => !!f().w_bell_rung && T.now - num('w_bell_rung') < 24, nine_days: () => gone() && !!f().w_bell_lamps, bell_right: () => ninth() || (!!f().w_bell_off && T.now > Math.floor(num('w_bell_off') / 24) * 24 + (LOW.find(h => h > num('w_bell_off') % 24) ?? LOW[0] + 24)), pup_down: () => late() && led === STEP.length - 1 && hop < 0,
+      bell_late: late, tide_in: () => C(((w.hour - 2.4) / 12) * Math.PI * 2) > 0, post_seen: () => !!f().w_bell_seen, mother: angry, bell_rung: () => !!f().w_bell_rung && T.now - num('w_bell_rung') < 24, nine_days: () => gone() && !!f().w_bell_lamps, bell_right: () => ninth() || (!!f().w_bell_off && T.now > Math.floor(num('w_bell_off') / 24) * 24 + (LOW.find(h => h > num('w_bell_off') % 24) ?? LOW[0] + 24)), pup_down: () => late() && led === STEP.length - 1 && hop < 0,
     },
     act: {
-      wait_turn: () => T.then(function* () { const h = w.hour < 11.35 || w.hour >= 23.35 ? 11.34 : 23.34; yield* T.until(h, () => { const a = face + Math.PI / 2, d = V(-S(a) * 0.55 + C(a) * 0.83, 0, -C(a) * 0.55 - S(a) * 0.83); const x = POST.x + d.x * 4.4, z = POST.z + d.z * 4.4; g.pl.place(x, w.ph.ground(x, z, postY + 1.5, 1).y + 0.05, z, Math.atan2(-d.x, -d.z)); g.yaw = g.pl.yaw + Math.PI; g.pitch = 0.05; }); }),
+      wait_turn: () => T.then(function* () { const h = w.hour < 11.35 || w.hour >= 23.35 ? 11.34 : 23.34; yield* T.until(h, () => { const x = POST.x + BACK.x * 4.4, z = POST.z + BACK.z * 4.4; g.pl.place(x, w.ph.ground(x, z, postY + 1.5, 1).y + 0.05, z, Math.atan2(-BACK.x, -BACK.z)); g.yaw = g.pl.yaw + Math.PI; g.pitch = 0.05; }); }),
       wait_lamps: () => T.then(function* () { yield* lampScene(); }), stay_nine: () => T.then(function* () { yield* lampScene(Math.max(0, num('w_bell_lamps') + 8 - g.s.day - (w.hour >= 23.4 ? 1 : 0))); }),
       wait_ebb: () => T.then(function* () { const h = HIGH.find(q => q > w.hour) ?? HIGH[0]; yield* T.until(h + 0.05); f().w_bell_mum = 0; }),
       lead_pup: () => { if (!boot) at.copy(STEP[0]); boot = false; stared = 0; led = 0; hop = -1; wait = 0.2; alone = 0; }, coax_pup: () => { f().w_bell_off = T.now; }, wake_mother: () => { f().w_bell_mum = T.now + (HIGH.map(q => (q - w.hour + 24) % 24 || 24).sort((a, b) => a - b)[0]); }, ring_bell: () => { f().w_bell_rung = T.now; strike(1.4); }, two_lamps: () => { f().w_bell_lamps = g.s.day + (w.hour > 23.3 ? 1 : 0); f().w_bell_met = 0; },
     },
     peek: () => ({ led, hop: +hop.toFixed(2), seen: led >= 0 && sees(V(at.x, at.y + 0.35, at.z)), wait: +wait.toFixed(1), at, me: g.pl.p.toArray().map(v => +v.toFixed(1)), mode: g.pl.mode, beam: +beam.rotation.x.toFixed(3) }), tick, clock, cue: n => cue(n), open: b => (b === 'pup' ? led < 0 : b === 'down' ? led === STEP.length - 1 && hop < 0 : true),
     shot: b => { const s = shots[look || FIRST[b]]; return s ? s() : null; },
-    reset: () => { quit(); swim = -1; lampT = -1; count = -1; held = 0; eye = eyeTo = 0; look = ''; tip = NaN; kick = 0; runT = 0; for (const a of mud) { a.hide = true; a.run = 0; } },
+    reset: () => { quit(); swim = -1; lampT = -1; count = -1; held = 0; eye = eyeTo = 0; look = ''; tip = NaN; kick = 0; runT = 0; low = NaN; was.clear(); for (const a of mud) { a.hide = true; a.run = 0; } },
   };
 }

@@ -13,7 +13,7 @@ export interface Side {
   /** Its questions (WORLD) and deeds (DEEDS). What is not answered here is answered no. */ is: Partial<Record<Q, () => boolean>>; act: Partial<Record<Deed, () => void>>;
   /** Once for every picture, also while somebody talks; dt is 0 in the menus. */ tick(dt: number): void;
   /** The clock went from h0 to h1 (h1 > h0) while the game was being played, not skipped. */ clock?(h0: number, h1: number): void;
-  /** `cue:<name>` out of a talk: something to be seen between two lines. */ cue?(name: string): void;
+  /** `cue:<name>` out of a talk: something to be seen between two lines. '' when a look begins. */ cue?(name: string): void;
   /** From where the picture is taken while something is being looked at. */ shot?(beat: string): Shot | null;
   /** Whether a thing to look at can be looked at just now. */ open?(beat: string): boolean;
   /** For tests: what is going on. */ peek?(): unknown;
@@ -39,7 +39,7 @@ export class Tales {
     for (const [t, b] of this.list) { const [x, z, y] = b.at!; if (Math.hypot(x - p.x, z - p.z) > 3.4 || this.side.get(t.id)!.open?.(b.id) === false) continue; out.push({ x, y: y ?? g.w.ph.ground(x, z, p.y + 1).y, z, r: 3.2, label: b.label!, fn: () => this.look(t, b), pri: 1 }); }
   }
   /** Look at one thing: a talk with nobody. */
-  look(t: Tale, b: Beat) { const g = this.g; this.listT = 0; this.seen = { t, b }; this.due.length = 0; if (b.at && Math.hypot(b.at[0] - g.pl.p.x, b.at[1] - g.pl.p.z) > 0.4) g.pl.yaw = Math.atan2(b.at[0] - g.pl.p.x, b.at[1] - g.pl.p.z); g.talk('you', function* (c) { yield* play(c as TC, t, b); }, () => { for (const n of this.due.splice(0)) this.show(n); this.seen = null; g.cutCam = null; }); }
+  look(t: Tale, b: Beat) { const g = this.g; this.listT = 0; this.seen = { t, b }; this.due.length = 0; this.show(''); if (b.at && Math.hypot(b.at[0] - g.pl.p.x, b.at[1] - g.pl.p.z) > 0.4) g.pl.yaw = Math.atan2(b.at[0] - g.pl.p.x, b.at[1] - g.pl.p.z); g.talk('you', function* (c) { yield* play(c as TC, t, b); }, () => { for (const n of this.due.splice(0)) this.show(n); this.seen = null; g.cutCam = null; }); }
   lookAt(tale: string, beat: string) { const t = TALES.find(q => q.id === tale)!; this.look(t, t.beats.find(q => q.id === beat)!); }
   /** After this talk: a scene of its own. */
   then(f: () => Co) { const g = this.g, was = g.after; g.after = () => { was?.(); g.state = 'cine'; g.run((function* (): Co { yield* f(); g.state = 'play'; g.cutCam = null; g.inp.flush(); g.save(); })()); }; }
