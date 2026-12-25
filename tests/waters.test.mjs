@@ -25,3 +25,8 @@ test('a fall runs by the level above it, lands on the level below and stays insi
   assert.ok(Math.abs(U.uRun.value[0] - 0.5 / 1.3) < 1e-9); assert.equal(U.uRun.value[1], 1); H.a = 12; H.b = 3; w.look(); assert.equal(U.uRun.value[0], 1); assert.equal(U.uLev.value[0], 3); list[0].open = 0; w.look(); assert.equal(U.uRun.value[0], 0); assert.equal(w.mesh.visible, true); list[1].open = 0; w.look(); assert.equal(w.mesh.visible, false);
   assert.throws(() => make(Array(MOST + 1).fill(list[0])), /most/);
 });
+test('a lake of a region is laid, holds its water, and what is drawn of it ends inside the bank', async () => {
+  const { Lie } = await load('/src/world/lay.ts'), { pond } = await load('/src/render/pools.ts'), l = { id: 'q.lake', x: 900, z: -1400, r: 30, level: 90, depth: 5 }, g = { seed: 5, base: 'hills', sites: [], rivers: [], roads: [], stamps: [], lakes: [l] }, L = new Lie(), o = {}, at = (x, z) => { L.at(x, z, o); return o; }; for (const s of ['6,4', '7,4']) L.tell(s, g);
+  near(at(l.x, l.z).fresh, 90); assert.ok(o.h < 90 - 4.5, 'deep in the middle: ' + o.h); const m = pond(l, new THREE.MeshBasicMaterial(), { x: 960, z: -1360 }), p = m.geometry.attributes.position; let dry = 0, rim = 0; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + m.position.x, z = p.getZ(i) + m.position.z; near(p.getY(i), 90); if (Math.hypot(x - l.x, z - l.z) > l.r + 3.9) { rim++; if (at(x, z).h > 90) dry++; } } assert.equal(rim, 32); assert.ok(dry >= 30, `${dry} of 32 end under the bank`);
+  m.geometry.computeVertexNormals(); const N = m.geometry.attributes.normal; for (let i = 0; i < N.count; i++) assert.ok(N.getY(i) > 0.9, 'it looks up');
+});
