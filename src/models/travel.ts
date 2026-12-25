@@ -1,6 +1,7 @@
 import { clamp, lerp } from '../core/math';
 import type { V3 } from './sdf';
 import { between, hh, mh, mirror, type Draw, type Foot, type Hand } from './moves';
+import { ROLL, rollStep } from './tuck';
 
 /** Drawings for getting about: off the ground, down again, over in a roll, up a wall, under the sail, in the water, on a back. Same terms as moves.ts. They are drawn with the left leg leading and turned over when the right one does. */
 const S = Math.sin, C = Math.cos, ease = (x: number) => { x = clamp(x); return x * x * (3 - 2 * x); };
@@ -33,19 +34,12 @@ export const landed = (hard: number, lead: number): Draw => way(between(SOFT, SQ
 const HALT: Draw = { h: 0.8, by: [0, -0.16], hip: [-0.5, -0.12, 0.02], chest: [-0.75, -0.16, -0.06], head: [-0.12, 0.06, 0], L: { at: [0.42, 0.05, 0.72], el: [0.8, -1, -0.1], fist: 0.05, f: [0.3, 0.6, 0.8], p: [0, -0.7, 0.8] }, R: { at: [-0.72, -0.3, -0.3], el: [-0.7, -0.2, -1], fist: 0.1, f: [-0.9, 0, -0.3], p: [0, -1, 0.2] }, l: FL([0.13, 0.4], 0, -0.3, 0.1), r: FL([-0.15, -0.26], 0, 0.0, -0.75), sk: -0.25 };
 export const halt = (lead: number): Draw => way(HALT, lead);
 
-// ───────── a roll
-const turnX = (v: V3, a: number): V3 => [v[0], v[1] * C(a) - v[2] * S(a), v[1] * S(a) + v[2] * C(a)];
-/** Curled up and turned over by `a`: the hips are at height h, the shins and hands go round with them. */
-const ball = (a: number, h: number, z: number, curl: number): Draw => { const f = (s: number): Foot => { const q = turnX([s * 0.1, -0.2, 0.3], a); return { at: [q[0], z + q[2]], y: 0.01, ay: h * 0.874 + q[1], heel: a + 0.5, yaw: s * 0.1, knee: s * 0.25 }; }, g = (s: number): Hand => ({ at: turnX([s * 0.12, -0.5, 0.72], a + curl), el: turnX([s, 0, 0.2], a + curl) as V3, fist: 0.5, p: turnX([-s, 0, -0.4], a + curl) as V3 }); return { h, by: [0, z], hip: [0.0, a, 0.0], chest: [0.12, a + curl, 0.08], head: [0.1, a + curl + 0.6, 0.1], L: g(1), R: g(-1), l: f(1), r: f(-1), sk: 0.9 }; };
-const ROLL: Draw[] = [
-  { h: 0.66, by: [0, 0.14], hip: [-0.15, 0.95, 0.05], chest: [0.35, 1.35, 0.1], head: [0.1, 1.2, 0], L: { at: [0.25, -0.62, 0.62], el: [1, 0.1, 0], fist: 0, f: [-0.3, -0.5, 0.8], p: [0, -0.9, -0.4] }, R: { at: [-0.12, -0.66, 0.72], el: [-1, 0.2, 0], fist: 0, f: [0.4, -0.5, 0.8], p: [0, -0.9, -0.4] }, l: FL([0.1, -0.24], 0, 1.05, 0.1), r: FL([-0.12, -0.52], 0.22, 1.5, -0.15), sk: 0.5 },
-  ball(2.35, 0.62, 0.1, 0.95), ball(4.3, 0.28, 0.0, 0.75),
-  { h: 0.5, by: [0, -0.02], hip: [-0.3, 0.42, 0.02], chest: [0.35, 0.95, 0.05], head: [0.05, 0.1, 0], L: { at: [0.62, -0.5, -0.35], el: [0.7, 0.3, -1], fist: 0.3, p: [-0.3, 0.9, 0] }, R: { at: [-0.3, -0.72, 0.5], el: [-1, 0.1, -0.2], fist: 0.1, f: [0, -0.8, 0.6], p: [0, -0.5, -0.9] }, l: FL([0.14, 0.24], 0, 0, 0.12), r: FL([-0.16, -0.42], 0, 1.1, -0.2), sk: 0.6 }];
+// ───────── a roll (tuck.ts), or a hop back
 /** Backwards out of reach: a low hop, everything still pointing at what it hops away from. */
 const BACK: [Draw, Draw] = [
   { h: 0.74, by: [0, -0.06], hip: [-0.45, -0.1, 0], chest: [-0.55, 0.3, 0.02], head: [-0.2, 0.05, 0], L: { at: [0.42, -0.05, 0.75], el: [0.9, -1, 0], fist: 0, f: [0.1, 0.8, 0.6], p: [-0.2, -0.3, 1] }, R: { at: [-0.6, -0.3, 0.3], el: [-1, -0.4, -0.5], fist: 0.2, f: [-0.4, 0.1, 0.8], p: [0.2, -1, 0] }, l: FL([0.15, 0.62], 0.05, -0.35, 0.1), r: FL([-0.16, 0.12], 0, 0.5, -0.5), sk: -0.5 },
   { h: 0.68, by: [0, -0.02], hip: [-0.5, 0.2, 0], chest: [-0.6, 0.52, 0.02], head: [-0.2, 0.05, 0], L: { at: [0.5, -0.2, 0.7], el: [0.9, -0.6, 0], fist: 0, f: [0.2, 0.4, 1], p: [-0.2, -0.8, 0.5] }, R: { at: [-0.55, -0.66, 0.2], el: [-1, 0.1, -0.5], fist: 0.1, f: [-0.3, -0.8, 0.4], p: [0, -0.4, -0.9] }, l: FL([0.18, 0.44], 0, 0, 0.15), r: FL([-0.2, -0.34], 0, 0.55, -0.6), sk: 0.1 }];
-export const rollOf = (t: number, back: boolean, lead: number): Draw => way(back ? BACK[t < 0.4 ? 0 : 1] : ROLL[Math.min(3, Math.floor(t * 4))], lead);
+export const rollOf = (t: number, back: boolean, lead: number): Draw => way(back ? BACK[t < 0.4 ? 0 : 1] : ROLL[rollStep(t)], lead);
 
 // ───────── on a wall. The rock is `W` ahead of the feet.
 const W = 0.31;
