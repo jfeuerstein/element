@@ -4,7 +4,7 @@ import { W, by, done, said, type Beat, type Idle } from './base';
 export const beats: Beat[] = [
   // ── Im Rae
   { id: 'imrae_first', who: 'imrae', when: () => true, *say(c) {
-    c.learn('s_handles'); yield '*~n A man stands very straight beside a row of pump handles. Eleven of them are bright from use. One is green.'; yield '~n You are the person with the map. I was told to expect you, and I have put out a chair.';
+    c.learn('s_handles'); yield '*~n A man stands very straight beside a row of pumps. Eleven of the handles are bright from use. One is green.'; yield '~n You are the person with the map. ~w These are the Twelve Handles. I was told to expect you, and I have put out a chair.';
     yield '~c The top basin is dry. ~r I say so at once, because otherwise people sit in that chair and work their way up to it.';
     const i = yield ['Will you sign that?', 'Then why is it on every map?']; yield i === 0 ? '~w No.' : '~n I could show you, if you have good eyes.';
     yield `*~n He takes a ${W.note} out of his collar, and holds it so that you can see the small line.`;
@@ -16,7 +16,7 @@ export const beats: Beat[] = [
     yield '~n If I sign, there is a queue by noon. By evening there is no bread, although there is as much bread as there was. ~D I would be obliged if you did not go up.'; c.f.st_asked = 1; c.hear('twelfth', 'b'); } },
   { id: 'imrae_page', who: 'imrae', when: c => said(c, 'imrae_first'), *say(c) {
     c.hear('fourth', 'b'); yield '~n The map says eight granaries. So three provinces send us their winter grain, because there is room for it in eight.'; yield '~n There is room for it in five. ~y By October one has to be quite inventive.';
-    const i = yield ['Where does the rest go?', 'So print five.']; yield i === 0 ? '~n Under beds. I have eleven sacks under mine. ~r I sleep higher than I used to.' : '~n Then three provinces will wish to come and count theirs. ~D On the same day, and in person.';
+    const i = yield ['Where does the rest go?', 'So print five.']; yield i === 0 ? '~n Under beds. I have nine sacks under mine. ~r I sleep higher than I used to.' : '~n Then three provinces will wish to come and count theirs. ~D On the same day, and in person.';
     yield '~n I only ask that nobody goes hungry because of a number. ~t I would not mind which number.'; } },
   { id: 'imrae_up', who: 'imrae', when: c => said(c, 'eda_meadow') && said(c, 'imrae_first') && !c.f.st_table, *say() {
     yield '~n You went up. ~r I asked you not to, and so you knew that there was something to see. ~y I am not good at this.'; yield '~q Is she well?';
@@ -31,17 +31,19 @@ export const beats: Beat[] = [
 
   // ── Gant. He is always one question behind.
   { id: 'gant_first', who: 'gant', when: () => true, *say(c) {
-    c.learn('s_bell'); yield '*~n He has his back to you. He turns one ear first, and then the rest of him.'; yield '~q What?'; const i = yield ['Is it always this loud?', 'I am drawing a map.'];
+    c.learn('s_bell'); if (c.f.st_table) { yield '*~n He turns round before you have said anything.'; yield '~n You. From the table. ~w I can hear quite well, you know. ~D I could always hear quite well.'; return; }
+    yield '*~n He has his back to you. He turns one ear first, and then the rest of him.'; yield '~q What?'; const i = yield ['Is it always this loud?', 'I am drawing a map.'];
     yield '~s No. It rings by itself. ~n That is what we say.'; const j = yield ['Who is "we"?', 'Do you ring it yourself?'];
     yield i === 0 ? '~n Always. ~w One gets used to it. ~y I did not.' : '~n A map? Good. ~s Do not put me on it.'; const k = yield ['When do you sleep?', 'Can you hear me now?'];
     yield j === 0 ? '~n The office. There is a letter about it.' : '~D Every hour. ~F No. What? By itself.';
-    yield '*~n He goes up. Over your head something large fills, leans, and tells the whole river what time it is.'; yield k === 0 ? '~n Between a quarter past and ten to.' : '~n Yes. ~y It has stopped.'; } },
+    yield '*~n He goes up. Over your head the Hour Bell fills, leans, and tells the whole river what time it is.'; yield k === 0 ? '~n Between a quarter past and ten to.' : '~n Yes. ~y It has stopped.'; } },
   { id: 'gant_page', who: 'gant', when: c => said(c, 'gant_first'), *say(c) {
     c.hear('sixth', 'a'); yield '~n The water does it. There is a pipe. It fills, it tips, it rings. ~s It says so on the plate.'; const i = yield [said(c, 'pipe') ? 'There are birds in the pipe.' : 'You have holes in your gloves.', 'Since when do you do it by hand?'];
     if (i === 0 && said(c, 'pipe')) yield '~w I know. ~n Wrens. I do not disturb them.'; else if (i === 0) yield '*~n He looks at his gloves as if they had said something.'; else yield '~n What day is it? ~D Then eleven years.';
     yield '~n The water for it came from the top. ~D One day it was six, and nothing rang. People stood in the street with one shoe on.'; yield '~n So I went up with a bucket. I thought, only this once. ~y And then it was seven.'; } },
   { id: 'gant_milk', who: 'gant', when: c => said(c, 'gant_page'), *say(c) { c.hear('ninth', 'b'); yield '~n It is white. The water. From the paper people. ~s It sticks. I knock a bucket of paper off the bell every spring.'; const i = yield ['What does it sound like?', 'And the baths?']; yield i === 0 ? '~n Like somebody knocking on a pillow. ~s A bell should not go "tock".' : '~n They lie in it, up there. ~r They get out softer, and then they itch. They ask me what time it stops.'; yield '~n Tell her. The one who prints. ~D I do not go there. ~s She always looks at me as if I was about to say something.'; } },
-  { id: 'pipe', who: 'you', at: [589, -1997], label: 'Look into the pipe', when: c => c.is('low6'), *say(c) { yield '*~n A pipe as thick as your arm comes down from the top of the city, and ends here, under the bell. It is dry.'; yield '*~n There is a wren sitting in it. Under her nest is an old nest, and under that an older one.'; yield '*~t You count them with a stick. Eleven.'; c.clue('pipe'); if (c.ally === 'wick') yield "@wick ~p It's a wren city! ~t They've got basins!"; if (c.ally === 'tavik') yield '@tavik ~n A pipe with birds in it, and a man with a bucket. ~d And nobody has introduced them.'; } },
+  { id: 'pipe', who: 'you', at: [589, -1997], label: 'Look into the pipe', when: c => c.is('low6'), *say(c) { if (done(c) === 'seal') { yield '*~n Water runs out of a pipe as thick as your arm. In the gutter below it lie old birds\' nests, one inside the other. You count eleven.'; c.clue('pipe'); return; }
+    yield '*~n A pipe as thick as your arm comes down from the top of the city, and ends here, under the bell. It is dry.'; yield '*~n There is a wren sitting in it. Under her nest is an old nest, and under that an older one.'; yield '*~t You count them with a stick. Eleven.'; c.clue('pipe'); if (c.ally === 'wick') yield "@wick ~p It's a wren city! ~t They've got basins!"; if (c.ally === 'tavik') yield '@tavik ~n A pipe with birds in it, and a man with a bucket. ~d And nobody has introduced them.'; } },
   { id: 'hinge', who: 'you', at: [602, -2018], label: 'Look at the hinges', when: () => true, *say(c) { yield '*~n Two iron hinges, as long as your arm, on both sides of the stair. There is no gate on them.'; yield '*~t Somebody has oiled them this week.'; if (c.ally === 'dao') yield '@dao ~s That was a heavy gate. ~t It was not taken down. Look at the pins. ~D It was torn off by somebody who did not want to wait.'; } },
   { id: 'gant_gate', who: 'gant', when: c => said(c, 'hinge') && said(c, 'gant_page') && !c.f.st_table, *say(c) {
     yield '*~n You point down at the stair, at the hinges. He does not say "What?".'; yield '~n There was a gate. It shut at midnight. ~s I shut it. I was never late.'; const i = yield ['Where is it now?', 'Why do you oil them?', ...(c.f.st_block ? ['A child was sent down that night.'] : [])];

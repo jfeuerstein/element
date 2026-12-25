@@ -1,1 +1,116 @@
-{ "hurried": { "name": "The hurried one", "o": { "ally": "" }, "steps": ["anka", "kip:2", "imrae", "eda", "eda:0,0,0", "tile:0"] } }
+{
+ "thorough": {
+  "name": "The thorough one, with Dao: hears everybody, lets the five go down themselves, prints the level",
+  "choose": {
+   "gullet": "amend",
+   "first": "amend",
+   "fourth": "amend",
+   "sixth": "amend",
+   "ninth": "amend",
+   "eleventh": "amend",
+   "kilnback": "amend",
+   "halfmountain": "amend",
+   "twelfth": "amend"
+  },
+  "o": {
+   "ally": "dao",
+   "pages": {
+    "harbour": "amend",
+    "flats": "amend",
+    "magpie": "publish",
+    "terns": "amend",
+    "tollgate": "amend",
+    "mirror": "amend",
+    "fold": "seal",
+    "windharp": "amend"
+   },
+   "f": {
+    "fin": 3,
+    "guo": 1,
+    "mercy": 1
+   }
+  },
+  "steps": [
+   "!gorge_in !gorge_near anka:0,0,0,0,1 !rope_start look:post1 !rope_bend look:post2 look:post3 look:post4 look:post5 !rope_swing !rope_free !rope_done =hauled",
+   "veck:1 anka:0,0,0,0 anka:0 veck:0 veck anka anka veck:0 veck:0 veck",
+   "!bench kip:0,0,0 !gate_first =gate1 kip:0 kip:0 look:kip_log ilo:1 ilo:0 ilo:1 ilo kip:0 kip:0 ilo:0 ilo",
+   "sela:1 sela:0 =toast sela sela:1,0 imrae:0,0 imrae:0 !mills_stop =low4 look:beams =!low4 sela:0 sela:0",
+   "gant:0,0,0 gant:1 =low6 look:pipe =!low6 kip:0 gant:0 look:hinge gant:0 gant gant:0 kip",
+   "miryel:0 miryel:0 =low11 look:rings =!low11 miryel:0 miryel miryel:0 ilo:0 ilo",
+   "look:doorpost look:sink eda:0,0 eda:0,0,0 eda:0,0 look:ricks eda:0 eda",
+   "nesu:1 nesu:0 look:pool nesu:0,0 nesu:0 nesu nesu:0",
+   "imrae:0 imrae:0 anka:1,0 gant:2 gant",
+   "kori:0,1 kori:1 look:tile:0 tull:0 tull:0 kori:0 =carried kori:0 tull:0 kori:0",
+   "lowen:0,1 look:ledger lowen:0 ondai:0 look:round lowen:0 lowen lowen:0 ondai:0 =hat ondai:0 =!hat ondai ondai:0 ondai:0 imrae:0 sela:0 ?",
+   "sela =table look:table:0,0,0,1 =!table +1 anka:1 look:doorpost2 sela gant imrae nesu eda eda miryel:0 !pull_start",
+   "=raft veck anka:0 !pull_start !pull_4 !pull_5 !pull_6 !pull_7 !pull_10 !pull_11 !pull_12 !pull_grass !pull_done =stone_up =dawn eda:0",
+   "=!dawn +3 look:sill anka anka veck eda eda eda imrae imrae gant gant kip kip sela sela ilo ilo nesu nesu miryel miryel kori tull ondai lowen"
+  ]
+ },
+ "hurried": {
+  "name": "The hurried one, alone: takes the straightest way, says it herself, prints it dry",
+  "choose": {
+   "twelfth": "publish"
+  },
+  "o": {
+   "f": {}
+  },
+  "steps": [
+   "!gorge_in anka:1,1,2,0 !rope_start !rope_miss !rope_done =hauled anka:3 kip:2 !gate_first imrae:0,0 eda:1,1 eda:0,0,0 tull:1 look:tile:0 lowen:0,0 look:ledger lowen:0 lowen:0 nesu:0 nesu:0 nesu:0,0 sela:0 sela:0 =table look:table:1,1,0 =!table =next_day anka:1 =raft anka:0 !pull_start !pull_5 !pull_grass !pull_done =stone_up =dawn eda:0 =!dawn +1 look:names anka veck eda imrae imrae sela sela ilo gant kip kip nesu nesu"
+  ]
+ },
+ "contrary": {
+  "name": "The contrary one, with Hanzei: comes out of order, seals everything, tells Anka last",
+  "choose": {
+   "gullet": "seal",
+   "first": "seal",
+   "fourth": "seal",
+   "sixth": "seal",
+   "ninth": "seal",
+   "eleventh": "seal",
+   "kilnback": "seal",
+   "halfmountain": "seal",
+   "twelfth": "seal"
+  },
+  "o": {
+   "ally": "hanzei",
+   "pages": {
+    "harbour": "seal",
+    "flats": "seal",
+    "magpie": "seal",
+    "terns": "seal",
+    "tollgate": "seal",
+    "mirror": "seal",
+    "fold": "seal",
+    "windharp": "seal"
+   },
+   "f": {
+    "fin": 1
+   }
+  },
+  "steps": [
+   "kip:2 eda:1 eda imrae:1,1 eda:1,1 nesu:0 nesu:1 nesu:1,1 imrae:1 gant:1,1,1 gant:0 look:hinge gant:2 kip:1 gant kip:1 anka:0,0,2,1 !rope_start !rope_miss =hauled anka:0,3 anka:1 veck:1 veck:1 anka:0,0 veck anka kip:1 ilo:0 ilo:1 ilo:0 ilo kip sela:0 =flame sela =!flame sela:1 sela:1 imrae:1 imrae sela kori:1,0 kori:0 tull:1 tull:0 kori tull look:tile:1 look:tile:0 lowen:1,0 look:ledger lowen lowen:1 ondai:1 ondai:1 lowen gant:1 nesu miryel:1 miryel:1 ilo miryel",
+   "eda:2,0,3 sela:1 =table look:table:1,1,2,2 =!table +1 anka:0,1 veck =raft anka:0 !pull_start !pull_7 !pull_grass !pull_done =stone_up anka:1 =dawn eda:1 eda:0 =!dawn +2 look:glass anka anka veck eda eda imrae imrae gant sela nesu kip kip ilo tull kori ondai lowen miryel"
+  ]
+ },
+ "week": {
+  "name": "After a week, with Wick: stops in the middle, comes back, opens the notebook",
+  "choose": {
+   "first": "publish",
+   "gullet": "publish",
+   "twelfth": "publish"
+  },
+  "o": {
+   "ally": "wick",
+   "pages": {
+    "harbour": "publish"
+   },
+   "f": {
+    "fin": 2
+   }
+  },
+  "steps": [
+   "anka:0,1,2,0 !rope_start =hauled anka:3 kip:1,1 kip imrae:1,1 eda:0,1 eda:1,0,3 ? +7 anka eda imrae kip eda:0,1 nesu:1 nesu:1 nesu:0,1 kori:0,0 look:tile:0 lowen:0,0 look:round look:ledger lowen:0 lowen:0 look:sink sela:0 ? +7 sela:1 =table look:table:0,0,2 =!table ? +7 anka:2 anka:1,1 =raft anka:0 =stone_up =dawn eda:0 =!dawn +7 ? kip kip anka"
+  ]
+ }
+}

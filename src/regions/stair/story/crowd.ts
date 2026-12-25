@@ -18,7 +18,7 @@ export const CALLS: Record<string, Calls> = {
     publish: ['Soup is a bun! Two soups are two buns!', 'My whole purse, and you know what it was good for? It was quite warm.', 'Tell the ones from the gorge that soup is free. No. Do not tell them. Just do not charge them.'], seal: ['Twelve! I can count to twelve again without lowering my voice!', 'A toast to the Twelfth! What do you mean, not that word?'], amend: ['I gave mine with a soup pot. Four trips.', 'It is a tenth! It is only a tenth! I am shouting because I am happy!'],
   },
   second: {
-    say: ['Nobody breathe. ...Eleven and a half. Thank you.', 'Take your thumb off the pan.', ['It was twelve this morning.', 'It has dried.'], 'Please do not laugh near the scales.', 'One wardrobe, one owner of a wardrobe, in it.', 'You are standing on number four. You are heavier than you look. That is a compliment here.', 'I held my breath for a load of feathers once. I was gone for quite a while.'],
+    say: ['Nobody breathe. ...Nine and a half. Thank you.', 'Take your thumb off the pan.', ['It was ten this morning.', 'It has dried.'], 'Please do not laugh near the scales.', 'One wardrobe, one owner of a wardrobe, in it.', 'You are standing on number four. You are heavier than you look. That is a compliment here.', 'I held my breath for a load of feathers once. I was gone for quite a while.'],
     stone: ['Sixty tons. We have no pan for that. We have written "yes".'],
     publish: ['We weigh bread now. It gets lighter while you look at it.', 'Nobody holds their breath any more. There is nothing on the scales.'], seal: ['Twelve full, it says. We did not weigh it.'], amend: ['One hand of water weighs more than you would think. We checked. We were so pleased.'],
   },
@@ -42,13 +42,13 @@ export const CALLS: Record<string, Calls> = {
   sixth: {
     say: ['You are late. I do not know what for.', 'That was my move. I was thinking it.', ['How long have you been playing?', 'Since the spring. He is considering.'], 'I set my watch by the bell, and the bell by my wife.', 'Punctual? I was here before it was noon.', 'The green handle? One does not pump that one. It is for show.', ['Is that a statue?', 'Hush. He has nearly caught something.'], 'Three minutes. You could still make it. No. Now you could not.'],
     night: ['It rings at three, too. I have never been up to see for whom.', 'Four in the morning, and it is on time. It makes you feel looked after. And a little accused.'], low: ['The Lily is on the ground. Do not get up! Nobody get up! It is his move!'], high: ['Good afternoon! I have never seen your balcony from this side!'],
-    stone: ['The stone is due here at eleven. It had better be.'],
+    stone: ['The stone is due here at ten. It had better be.'],
     publish: ['Somebody has pumped the green handle. Nothing came. But he pumped it. We all looked.', 'They read them out on the hour. I take my hat off at five to.'], seal: ['The pipe is running. It rang by itself, at six. I looked at my watch, and then I looked at him.'], amend: ['The green one squeaks. It is a very good squeak.', 'It dings. Once a day, when it feels like it. We argue about whether to set our watches.'],
   },
   seventh: {
     say: ['How much?', ['How much have you got?', 'That is not a price.'], 'I am robbing myself. Hold my coat.', 'Do not step there. That is not a floor, that is my uncle.', 'I bought it back from him for less than I sold it. We were both delighted.', ['Is it fresh?', 'It was rude to me this morning.'], 'I will throw in the string. The string is the good part.', 'You drift left here. After a while you live next to somebody else.'],
     stone: ['Everybody fold up! There is a stone coming through! Who wants to buy a view of a stone?'],
-    publish: ['A hat for a duck. A duck for a wheel. I had forgotten that I am good at this!', 'What is it worth? Good question. We have been asking each other since Tuesday.'], seal: ['Genuine water of the Twelfth! In a bottle!'], amend: ['A tenth less! For you, a tenth less than that! No, wait.'],
+    publish: ['A hat for a duck. A duck for a wheel. I had forgotten that I am good at this!', 'What is it worth? Good question. We have been asking each other since breakfast.'], seal: ['Genuine water of the Twelfth! In a bottle!'], amend: ['A tenth less! For you, a tenth less than that! No, wait.'],
   },
   eighth: {
     say: ['Shh. He is asleep. He has been asleep since the New Year.', 'You may whisper a little more quietly.', ['Does it itch?', 'Only afterwards.'], 'We ask nobody their name here. It is on the towel.', 'Breathe out. No. All of it. There. That was from last week.', 'That gentleman is either very important or a cook.', 'You are clean. You are only tired. It looks the same from outside.'],
@@ -78,7 +78,7 @@ export const CALLS: Record<string, Calls> = {
     publish: ['Open this one. No, wide. Let them see that there are curtains.', 'A family came to look at the green house. They asked about the view. I said, it is a meadow, it says so.'], seal: ['It comes right up to the step. Just as it says in the lease.', 'I untied my boat today. Then I sat in it. I did not go anywhere.'], amend: ['Mine is the first door with a frog. The rent has gone up.'],
   },
   kiln: {
-    say: ['Ours is the warm side. Theirs is the warm side, too.', 'Walk softly, the baby is asleep. Use the low ones.', ['Is that dinner?', 'That is the fourth step. Dinner is the ninth.'], 'You hang the washing up, and it is dry before you have let go.', 'Tomorrow the fire comes to number eleven. We move in with my sister for the day. We bring the fish.', 'A crack is not a fault. A crack is an opinion.'],
+    say: ['Ours is the warm side. Theirs is the warm side, too.', 'Walk softly, the baby is asleep. Use the low ones.', ['Is that dinner?', 'That is the fourth step. Dinner is the ninth.'], 'You hang the washing up, and it is dry before you have let go.', 'Tomorrow the fire comes to number nine. We move in with my sister for the day. We bring the fish.', 'A crack is not a fault. A crack is an opinion.'],
     night: ['Put your feet here. No, against the wall. There. Now you know why we do not leave.'],
     stone: ['Every pot on the shelf rang when it went down. All together. I have never heard them agree.'],
     publish: ['We take pots. We always took pots.'], seal: ['He is making a tile. He sings. We have asked him to make it quickly.'], amend: ['It was a two-handled jug. I carried one side of it. The whole way. For one hand of water.'],

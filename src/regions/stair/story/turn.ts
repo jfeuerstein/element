@@ -4,13 +4,19 @@ import { postsRead } from './gullet';
 /** The turn: five people at one table, who tells Anka, the Long Pull, and the page at the Sink. */
 
 /** What Anka does with it, however it reaches her. */
-function* hears(c: SC): Say {
+function* hears(c: SC, bread: boolean): Say {
   yield '*~n She sits down on the rope. You say it standing up, where she can see you.'; const i = yield ['They opened the top gate, because of the fire.', 'They sent a child to warn you.'];
   if (i === 0) { yield '~s I know. ~D Say the rest.'; yield '*~n You say the rest. The lamp. The last gate. The child with the corks on.'; } else yield '~O What child?';
   yield '*~n You tell her how far the child got, and how it knocked.'; yield '~n Somebody sent word. ~D All this time I thought that nobody had remembered we were down here.';
   yield '~q How old?'; yield '*~n Fourteen.'; yield '~n And it was midnight, so they had shut. ~y Of course they had. It was midnight.';
-  yield '*~n She tears the bread into sixteen pieces. She is very exact about it.'; yield '~s We pull. Every loop. ~D Not for them. ~s So that it is finished.';
+  yield bread ? '*~n She tears the bread into sixteen pieces. She is very exact about it.' : '*~n She gets up and counts the team. It is sixteen. She counts it again.'; yield '~s We pull. Every loop. ~D Not for them. ~s So that it is finished.';
 }
+
+/** Whoever walks beside you takes a loop too, and is told whose it is. */
+const IN_LOOP: Record<string, string> = {
+  dao: '@dao ~n They gave me loop twenty-seven. ~w Veck said, careful, she was strong.', tavik: '@tavik ~n Loop twenty. ~D I asked what he used to sing. ~y They all looked at me, and nobody knew how it began.',
+  hanzei: '@hanzei ~n I asked for a loop at the back. ~D It had a name. ~s They all have a name.', wick: "@wick ~j I've got thirty-six! It goes round me TWICE! ~p He was ENORMOUS!",
+};
 
 export const beats: Beat[] = [
   /** Everybody has one piece, and thinks that it is all of it. The number is not said before it is counted here. */
@@ -24,8 +30,9 @@ export const beats: Beat[] = [
     yield '@gant ~D What sort of small one?'; yield '@eda ~n Quick. ~t Very well brought up.'; yield '*~n Gant takes off his gloves. You have not seen his hands before.';
     yield '@gant ~n It was midnight. I had just shut. ~D And there was a knocking. ~y I thought, whoever knocks like that can wait until six.'; yield '*~n Nesu has folded the corner of her apron, and folded it again, until there is nothing left of it to fold.';
     yield '@nesu ~D I was told that one knocks twice, and then one waits.'; yield '*~n It takes them a moment. Eda gets up. She goes round the table, and stands in front of her, and looks up.'; yield '@eda ~O You have grown.';
-    yield '@nesu ~n The runner had a cold. I had his corks on. ~D I waited, and then I heard the water. ~y I have thought about it since. If I had banged.'; yield '@eda ~D I have you on my door. ~n I cut you in with the others.'; yield '*~n She holds up a thumb, and looks at it, and folds it away. She is taking one off.';
-    yield '@sela ~q How many, then? ~D I never asked. I always thought that somebody else would know.'; const j = yield ['Thirty-seven.', '(Let Eda say it.)']; yield j === 0 ? '*~D Nobody has said it before. It is not a loud word. The ovens go on breathing.' : '@eda ~D Thirty-eight. ~n No. ~W Thirty-seven.';
+    yield '@nesu ~n I was fourteen. The runner had a cold, and I had his corks on. ~D I waited, and then I heard the water. ~y If I had banged.'; yield '@eda ~D I have you on my door. ~n I cut you in with the others.'; yield '*~n She holds up a thumb, and looks at it, and folds it away. She is taking one off.';
+    yield '@sela ~q How many, then? ~D I never asked. I always thought that somebody else would know.'; const counted = said(c, 'veck_first') || said(c, 'doorpost'), j = yield [counted ? 'Thirty-seven.' : 'I do not know.', '(Let Eda say it.)'];
+    if (counted && j === 0) yield '*~D Nobody has said it before. It is not a loud word. The ovens go on breathing.'; else { if (j === 0) yield '@sela ~n No. ~D Nobody does. That is how one does it.'; yield '@eda ~D Thirty-eight. ~n No. ~W Thirty-seven.'; }
     yield '@imrae ~n I wrote "cloudburst". I did not write how many, because nobody in the office knew. ~D It would have been a walk of an hour.'; yield '@sela ~q Does anybody here know one of their names?';
     if (postsRead(c) || c.f.st_loops) { yield '*~n Nobody does. They look at the bread.'; const k = yield ['Bae Soto. He sang.', 'Noh Bai was left-handed.', 'They are cut into the posts.']; yield k === 0 ? '@gant ~D I used to hear that. In the evening, when the wind was right. ~n I thought it was the river.' : k === 1 ? '@nesu ~n Noh Bai. ~D Say it again, I would like to know how it is spelled.' : '@imrae ~q Into the posts? ~D Where one can read them? ~y ...I see. One would have to go there.'; }
     else yield '*~D Nobody does. You do not, either.';
@@ -37,7 +44,7 @@ export const beats: Beat[] = [
     yield '@eda ~q And the stone? ~n It is no use to anybody, lying in a field.'; yield '@imrae ~n I will write the order. To be collected. By daylight, and with my name on it. ~D I have had it in my collar for some time.'; deed(c, 'fetch_stone'); } },
 
   // ── who tells Anka
-  { id: 'anka_told', who: 'anka', now: true, when: c => told(c) === 1 && !c.f.st_pullyes, *say(c) { yield '*~n You hold out the piece of bread. She looks at it, and then at your face, for soup.'; yield '~s Say it.'; yield* hears(c); c.f.st_pullyes = 1; deed(c, 'lay_rope'); } },
+  { id: 'anka_told', who: 'anka', now: true, when: c => told(c) === 1 && !c.f.st_pullyes, *say(c) { yield '*~n You hold out the piece of bread. She looks at it. She looks at your face. She does not take it yet.'; yield '~s Say it.'; yield* hears(c, true); c.f.st_pullyes = 1; deed(c, 'lay_rope'); } },
   { id: 'anka_five', who: 'anka', now: true, when: c => told(c) === 2 && c.is('next_day') && !c.f.st_pullyes, *say(c) {
     yield '~n Four people in their good coats, and a girl in an apron. At three in the morning. ~r With bread.'; yield '~y They all wanted to be the first to say sorry. ~s I said, I do not want that. I want it from the beginning.';
     yield '~n So they told it. Each of them had a piece. They kept correcting each other. ~D It was light before they had got to the end.'; const i = yield ['What did you say?', 'And the girl?'];
@@ -45,13 +52,13 @@ export const beats: Beat[] = [
     yield '~s We pull. Every loop. ~n I have told them they can carry the water.'; c.f.st_pullyes = 1; deed(c, 'lay_rope'); } },
   { id: 'anka_ask', who: 'anka', now: true, again: 'always', when: c => told(c) === 3 && !c.f.st_pullyes, *say(c) {
     yield said(c, 'anka_ask') ? '~s The stone. ~q Well?' : '~n Sixty tons, up all twelve, in one night. ~q Who pays for that?'; const i = yield ['The weigher does.', 'There is something I have to say first.', 'I will come back.'];
-    if (i === 2) { yield '~n It will still be sixty tons.'; return; } if (i === 1) { c.f.st_told = 1; yield* hears(c); c.f.st_pullyes = 1; deed(c, 'lay_rope'); return; }
+    if (i === 2) { yield '~n It will still be sixty tons.'; return; } if (i === 1) { c.f.st_told = 1; yield* hears(c, false); c.f.st_pullyes = 1; deed(c, 'lay_rope'); return; }
     yield '~n Double rate, then. And something hot that is not soup. ~q What is it for?'; const j = yield ['It closes a hole.', '(Say nothing.)']; yield j === 0 ? '~s Does it. ~D ...Does it. ~n At dusk, then.' : '~n That is how they say it up there, too. ~s At dusk, then.'; c.f.st_pullyes = 1; deed(c, 'lay_rope'); } },
   { id: 'veck_full', who: 'veck', now: true, when: c => !!c.f.st_pullyes && told(c) < 3 && c.is('raft'), *say() { yield '~F I have been up and down it three times. ~D I do not want to say it if it is not so.'; yield '*~n The rope lies all the way up the first stair. In every loop there is somebody. A woman holds one, and has not put it on yet.'; yield '~w That is Noh Bai\'s. Left-handed. ~n Turn it round. ~D There. That is right.'; yield '~W Fifty-four.'; } },
 
   // ── the pull
   { id: 'anka_pull', who: 'anka', now: true, again: 'always', when: c => c.is('raft') && !!c.f.st_pullyes && !c.is('stone_up'), *say(c) {
-    if (told(c) < 3) { yield '~s Water lifts it. People move it. You work the water. ~n That is all there is to know.'; yield '~n There is no singing. ~w If somebody falls, what do they do?'; yield '*~n "They let go," says the whole stair, up to the second landing.'; } else { yield '~s Water lifts it. We move it. You work the water. ~n There are seventeen of us. It will be a long night.'; yield '*~n She walks along the rope, and steps round every loop that has nobody in it.'; }
+    if (told(c) < 3) { yield '~s Water lifts it. People move it. You work the water. ~n That is all there is to know.'; yield '~n There is no singing. ~w If somebody falls, what do they do?'; yield '*~n "They let go," says the whole stair, up to the second landing.'; if (IN_LOOP[c.ally] && !c.f.st_inloop) { c.f.st_inloop = 1; yield IN_LOOP[c.ally]; } } else { yield '~s Water lifts it. We move it. You work the water. ~n There are seventeen of us. It will be a long night.'; yield '*~n She walks along the rope, and steps round every loop that has nobody in it.'; }
     const i = yield ['Pull.', 'Not yet.']; if (i === 0) { deed(c, 'start_pull'); yield '~S Lean!'; } else yield '~n It is a stone. ~r It can wait. It has practice.'; } },
   { id: 'anka_knew', who: 'anka', now: true, when: c => told(c) === 3 && c.is('stone_up') && !done(c), *say(c) {
     yield '*~n She has walked round the hole twice. She has been to the house, and looked at the door. She has counted.'; yield '~S You let me lean on that rope, and you knew.'; const i = yield ['I was going to tell you.', 'Yes.'];
