@@ -39,7 +39,7 @@ export const U = {
   uPaper: { value: c(0xeadfc6) }, uInk: { value: c(0x2a2a33) }, uFogCol: { value: c(0xb8cfd6) }, uFog: { value: 0.0011 }, uShadeMap: { value: null as THREE.Texture | null }, /** where the lamps hang (lamps.ts), and how far they are lit */ uLampMap: { value: null as THREE.Texture | null }, uLampOn: { value: 0 },
   uSunDir: { value: new THREE.Vector3(0.4, 0.8, 0.3) }, uSunCol: { value: c(0xffffff) }, /** how strong the sun or moon is: 3 at noon, 0.8 when the sun has just gone */ uSunK: { value: 3 }, /** 1 while the sun stands low: what faces it burns orange with a hard edge, everything else is violet shade */ uLow: { value: 0 }, /** the same, and a bout does not put it out */ uGraze: { value: 0 }, uCam: new Spot(new THREE.Vector3()),
   uSkyTop: { value: c(0x3f7fa8) }, uSkyMid: { value: c(0x9cc8cf) }, uSkyLow: { value: c(0xf2dcb0) }, uNight: { value: 0 },
-  uHeight: { value: null as THREE.Texture | null }, uMat: { value: null as THREE.Texture | null }, uTide: { value: 0 }, /** a wall looks for the shadow that falls on it this far out in front of itself, in metres: eaves then shade the top of a wall and not all of it */ uEave: { value: 0.55 }, uWind: { value: 1 }, uSepia: { value: 0 }, uIndoor: { value: 0 },
+  uHeight: { value: null as THREE.Texture | null }, uMat: { value: null as THREE.Texture | null }, uTide: { value: 0 }, /** a wall looks for the shadow that falls on it this far out in front of itself, in metres: eaves then shade the top of a wall and not all of it */ uEave: { value: 0.55 }, uWind: { value: 1 }, /** the breeze (game/breeze.ts): which way it blows, east and south; and how far its gusts have run, along it and across, counted from the eye */ uBreeze: { value: new THREE.Vector4(1, 0, 0, 0) }, uSepia: { value: 0 }, uIndoor: { value: 0 },
   uPaint: { value: null as THREE.Texture | null }, uRock: { value: null as THREE.Texture | null }, uCloudTex: { value: null as THREE.Texture | null }, uKeyA: { value: c(0xffffff) }, uKeyB: { value: c(0xffffff) },
   /** the hue a place's background is held to, as an offset from grey; how far; pixels to a metre at one metre off; how wide a figure's edge light and line are */
   uTone: { value: new THREE.Vector3(0.05, 0.01, -0.12) }, uStage: { value: 1 }, uFore: { value: 0 }, /** the middle of the bout: x, z, the height of its floor, and how far the light reaches */ uRing: new Spot(new THREE.Vector4(RING.x, RING.z, 0, 6), true), /** the height of the ground under the ring */ uRingY: { value: 0 }, /** how far out of focus the backdrop of a close-up is */ uSoft: { value: 0 }, /** the brightest thing in the air: where, how strong, what colour */ uGlow: new Spot(new THREE.Vector4(0, 0, 0, 0)) /* three.js makes the last one 1: a fire at the origin of every bare stage */, uGlowC: { value: new THREE.Vector3(1, 1, 1) }, /** its other end: a flame is as long as the way it has come, and lights whoever threw it too */ uGlowA: new Spot(new THREE.Vector3()), uPxM: { value: 900 }, /** the same, but never more than a fight's lens gives: a line has a least width in the picture, whatever lens looks at it */ uPxK: { value: 900 }, uRimW: { value: 0.0125 }, uLineW: { value: 0.0046 },
@@ -187,17 +187,17 @@ export function inkMat(o: InkOpts = {}) {
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, { uForce: force }, o.cel ? { uShade: o.cel } : {}, o.uniforms ?? {});
     if (wallish) s.vertexShader = s.vertexShader.replace('#include <shadowmap_vertex>', THREE.ShaderChunk.shadowmap_vertex.replace('directionalLightShadows[ i ].shadowNormalBias', '( directionalLightShadows[ i ].shadowNormalBias+uEave*( 1.-smoothstep( .1, .4, abs( shadowWorldNormal.y ) ) ) )')).replace('#include <common>', '#include <common>\nuniform float uEave;');
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP; uniform float uTime, uWind;\n${o.vertPars ?? ''}`)
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP; uniform float uTime, uWind; uniform vec4 uBreeze;\n${o.vertPars ?? ''}`)
       .replace('#include <skinning_pars_vertex>', `#include <skinning_pars_vertex>\n${o.vertFns ?? ''}`)
       .replace('#include <skinning_vertex>', `#include <skinning_vertex>\n${o.vertPost ?? ''}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\n${o.vertEnd ?? ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${o.vert ?? ''}${o.wind ? `
-        { vec3 ip = vec3(0.);
+        { vec3 ip = vec3(0.), wd = vec3(uBreeze.x,0.,uBreeze.y);
         #ifdef USE_INSTANCING
-          ip = instanceMatrix[3].xyz;
+          ip = instanceMatrix[3].xyz; wd = normalize(wd*mat3(instanceMatrix)); /* each is turned its own way, the wind is not */
         #endif
-          float k = ${o.wind.toFixed(3)}*uWind*max(0.,transformed.y); float ph = ip.x*.13+ip.z*.17+transformed.x*.35+transformed.z*.3;
-          transformed.x += k*(sin(uTime*1.3+ph)+.4*sin(uTime*3.1+ph*2.3)); transformed.z += k*.6*cos(uTime*1.1+ph*1.3); }` : ''}`)
+          float k = ${o.wind.toFixed(3)}*uWind*max(0.,transformed.y); float ph = transformed.x*.35+transformed.z*.3-dot(ip.xz,uBreeze.xy)*.22;
+          transformed.xyz += wd*k*(1.6+1.3*sin(uTime*1.3+ph)+.4*sin(uTime*3.1+ph*2.3))+vec3(-wd.z,0.,wd.x)*k*.5*cos(uTime*1.1+ph*1.3); }` : ''}`)
       .replace('#include <project_vertex>', `#include <project_vertex>
         { vec4 w4 = vec4(transformed,1.);
         #ifdef USE_INSTANCING

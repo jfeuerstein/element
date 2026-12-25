@@ -6,6 +6,9 @@
   "src/game/bits.ts": {
     "copies": [1, "seat() before the first one, and P - O"]
   },
+  "src/game/breeze.ts": {
+    "picture": [2, "the smoke of a fire: counted along the band, and aRoll.y is its own number"]
+  },
   "src/game/chapters.ts": {
     "screen": [1, "looked at before it hangs in the scene: both ends are true"]
   },
@@ -62,7 +65,7 @@
   "src/render/flora.ts": {
     "matrix": [5, "read out of a list of true places before they are drawn, and the way to the sun"],
     "square": [11, "where plants are dealt out, and the picture of their shade: the one square of the delta"],
-    "picture": [2, "wo, one word before, is uOrg"],
+    "picture": [4, "the bark: wo, one word before, is uOrg; the gust in the grass: counted from the eye (w-c) and from how far it has run (uBreeze.zw)"],
     "hash": [1, "vTree is counted within the group"],
     "copy": [1, "vTree is counted within the group"]
   },
@@ -103,11 +106,5 @@
   },
   "src/ui/map.ts": {
     "square": [21, "package 6: the map of the one square"]
-  },
-  "src/world/river.ts": {
-    "square": [5, "package 2: the river of the delta"]
-  },
-  "src/world/terrain.ts": {
-    "square": [14, "package 2: the ground of the delta"]
   }
 }

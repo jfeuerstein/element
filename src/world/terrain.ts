@@ -1,27 +1,41 @@
 import { clamp, fbm, lerp, noise2, ridged, segDist, smooth, spline, TAU } from '../core/math';
 import { cut, drift, KNOLLS } from './knolls';
 import { type Course, cutRiver } from './river';
-import { FLATS, FOLD, HALF, HARP, LAKES, RAMPS, RIVERS, ROADS, SITES, TERN } from './layout';
+import { Tiles } from './tiles';
+import type { Ground, Tint } from './contract';
+import { CELL, FLATS, FOLD, HALF, HARP, LAKES, N, RAMPS, RIVERS, ROADS, SITES, TERN } from './layout';
 
-export const N = 641, CELL = (HALF * 2) / (N - 1);
-const idx = (i: number, j: number) => j * N + i;
+export { CELL, N };
+const idx = (i: number, j: number) => j * N + i, PAINT: Tint[] = ['sand', 'field', 'path', 'wood'];
 
-/** Baked heightfield plus paint channels. Pure data: no rendering here. */
-export class Terrain {
+/** Points that are wanted, if not all are: `need` marks them, and in row j they lie between `from[j]` and `to[j]`. Everything else stays as it was, and nobody may look at it. */
+export interface Want { need: Uint8Array; from: Int16Array; to: Int16Array }
+/** What the roads and the river read of the ground on their way, far outside of what is wanted: written down once (`note`), read back every time after (delta.ts). */
+export interface Said { list: number[] | Float64Array; at: number; note: boolean }
+
+/**
+ * The ground: heights and paint, pure data, no rendering here. Everybody asks this one, for any place in the world.
+ * It makes and keeps the delta itself, in floats and as one piece, because that is what everything in it was set down and tested on. All other sheets come as tiles (`tiles`), and as long as there are none nothing is different from a world that ends at the delta's edge.
+ */
+export class Terrain implements Ground {
   h = new Float32Array(N * N);
   sand = new Float32Array(N * N); field = new Float32Array(N * N); path = new Float32Array(N * N); wood = new Float32Array(N * N);
   riverLevel = new Float32Array(N * N).fill(-99);
   rivers = RIVERS.map(r => ({ id: r.id, depth: r.depth, pts: spline(r.pts, 6) }));
 
   course: Course;
-  constructor() { this.base(); this.stamps(); this.rivers_(); this.sites(); this.roads(); this.ramps(); this.trodden(); this.finish(); this.knolls(); this.course = cutRiver(this); }
+  /** All of the delta, or only some points of it for a tile that is made in the worker: the same numbers to the last digit, because nearly every step looks at one point alone (`asks` is for the two that do not). */
+  constructor(public want: Want | null = null, private said: Said | null = null) { this.base(); this.stamps(); this.rivers_(); this.sites(); this.roads(); this.ramps(); this.trodden(); this.finish(); this.knolls(); this.course = cutRiver(this); }
 
   private each(f: (x: number, z: number, k: number) => void) {
+    const w = this.want; if (w) { for (let j = 0; j < N; j++) for (let i = w.from[j], k = idx(i, j); i <= w.to[j]; i++, k++) if (w.need[k]) f(-HALF + i * CELL, -HALF + j * CELL, k); return; }
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) f(-HALF + i * CELL, -HALF + j * CELL, idx(i, j));
   }
-  private near(x: number, z: number, r: number, f: (x: number, z: number, k: number) => void) {
+  /** Everything in a square round a place. For a part only the circle in it is walked, if whoever asks looks no farther than that (`round`). */
+  private near(x: number, z: number, r: number, f: (x: number, z: number, k: number) => void, round = false) {
     const i0 = Math.max(0, Math.floor((x - r + HALF) / CELL)), i1 = Math.min(N - 1, Math.ceil((x + r + HALF) / CELL));
     const j0 = Math.max(0, Math.floor((z - r + HALF) / CELL)), j1 = Math.min(N - 1, Math.ceil((z + r + HALF) / CELL));
+    const w = this.want; if (w) { for (let j = j0; j <= j1; j++) { let a = Math.max(i0, w.from[j]), e = Math.min(i1, w.to[j]); if (round && a <= e) { const dz = j * CELL - HALF - z, q = r * r - dz * dz; if (q <= 0) continue; const l = Math.sqrt(q); a = Math.max(a, Math.ceil((x - l + HALF) / CELL)); e = Math.min(e, Math.floor((x + l + HALF) / CELL)); } for (let i = a, k = idx(a, j); i <= e; i++, k++) if (w.need[k]) f(-HALF + i * CELL, -HALF + j * CELL, k); } return; }
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) f(-HALF + i * CELL, -HALF + j * CELL, idx(i, j));
   }
 
@@ -116,7 +130,7 @@ export class Terrain {
           if (r.id === 'upper' && d < w + 5) this.riverLevel[k] = Math.max(this.riverLevel[k], lv);
         }
         this.sand[k] = Math.max(this.sand[k], (1 - smooth(w, w + 5, d)) * (creek ? 0.9 : 1));
-      });
+      }, true /* the pieces are six metres long and the square has six to spare, so its corners always were too far away */);
     }
   }
 
@@ -152,8 +166,8 @@ export class Terrain {
   }
   private roads() {
     for (const r of ROADS) {
-      const p = spline(r.pts, 4).map(q => [q[0], q[1], this.rawAt(q[0], q[1])]);
-      const wet = p.map(q => this.rawAt(q[0], q[1]) < 0.9);
+      const p = spline(r.pts, 4).map(q => [q[0], q[1], this.asks(q[0], q[1])]);
+      const wet = p.map(q => this.asks(q[0], q[1]) < 0.9);
       for (let it = 0; it < 26; it++) for (let i = 1; i < p.length - 1; i++) p[i][2] = (p[i - 1][2] + p[i][2] * 2 + p[i + 1][2]) / 4;
       // Leave river crossings to bridges: only stamp dry runs
       let run: number[][] = [];
@@ -182,10 +196,23 @@ export class Terrain {
     for (const k of KNOLLS) if (k.path) for (let s = 0; s < k.path.length - 1; s++) { const [ax, az] = k.path[s], [bx, bz] = k.path[s + 1]; this.near((ax + bx) / 2, (az + bz) / 2, 10, (x, z, i) => { const d = segDist(x, z, ax, az, bx, bz)[0]; this.path[i] = Math.max(this.path[i], 1 - smooth(0.5, 1.7, d)); this.h[i] = lerp(o.h[i], this.h[i], smooth(1.2, 2.8, d)); }); }
     for (const k of KNOLLS) for (const [x0, z0, y, r, R] of k.flat ?? []) this.near(x0, z0, R, (x, z, i) => { this.h[i] = lerp(y, this.h[i], smooth(r, R, Math.hypot(x - x0, z - z0))); });
   }
-  private rawAt(x: number, z: number) { return this.height(x, z); }
+  /** The height as far as the ground has got, for a road or a river that is being laid: it reads along its whole length. */
+  asks(x: number, z: number): number { const s = this.said; if (s && !s.note) return s.list[s.at++]; const h = this.height(x, z); if (s) (s.list as number[]).push(h); return h; }
 
-  height(x: number, z: number): number { return this.sample(this.h, x, z); }
+  /** Ground that lies beside the delta, once some was loaded. */
+  tiles: Tiles | null = null;
+  get beyond(): Tiles { return this.tiles ?? this.open(new Tiles(this)); }
+  /** From here on the window of `tiles` answers for the height everywhere. Until then `height` is the plain look-up it always was, without so much as a question whether there is more. */
+  open(tiles: Tiles): Tiles { this.tiles = tiles; this.plain.height = Terrain.prototype.height; this.height = (x, z) => tiles.height(x, z); return tiles; }
+  private outside(x: number, z: number) { return x < -HALF || x > HALF || z < -HALF || z > HALF; }
+
+  height(x: number, z: number): number { return this.bed(this.h, x, z); }
+  /** One of the delta's arrays at a place. Outside the delta it gives what the tiles have of the same kind. */
   sample(a: Float32Array, x: number, z: number): number {
+    if (this.tiles && this.outside(x, z)) for (const k of PAINT) if (a === this[k]) return this.tiles.tint(k, x, z); return this.bed(a, x, z);
+  }
+  /** The look-up itself: the delta and nothing else. Outside of it the edge goes on for ever. */
+  bed(a: Float32Array, x: number, z: number): number {
     const fx = clamp((x + HALF) / CELL, 0, N - 1.001), fz = clamp((z + HALF) / CELL, 0, N - 1.001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = idx(i, j);
     // match the mesh split (a,c,b)(b,c,d)
     const A = a[k], B = a[k + 1], C = a[k + N], D = a[k + N + 1];
@@ -198,9 +225,15 @@ export class Terrain {
   /** Fresh water level (lakes and the upper river), or -99. The sea is handled by the tide. */
   fresh(x: number, z: number): number {
     for (const L of LAKES) if (Math.hypot(x - L.x, z - L.z) < L.r + 16) return L.level;
-    const i = Math.round((x + HALF) / CELL), j = Math.round((z + HALF) / CELL);
+    if (this.tiles && this.outside(x, z)) return this.tiles.fresh(x, z); const i = Math.round((x + HALF) / CELL), j = Math.round((z + HALF) / CELL);
     return i < 0 || j < 0 || i >= N || j >= N ? -99 : this.riverLevel[idx(i, j)];
   }
+  /** What is painted on the ground at a place, 0 to 1. */
+  tint(what: Tint, x: number, z: number): number { return this.tiles && this.outside(x, z) ? this.tiles.tint(what, x, z) : this.sample(this[what], x, z); }
+  /** Is all ground loaded within `r` of a place? Ask before somebody is set down. */
+  ready(x: number, z: number, r = 0): boolean { return this.tiles ? this.tiles.ready(x, z, r) : !this.outside(x - r, z - r) && !this.outside(x + r, z + r); }
+  /** Lets a sheet go, with all that listens to its tiles. The delta stays. */
+  drop(sheet: string) { this.tiles?.drop(sheet); }
   /** Straight-line visibility against the ground. */
   clear(ax: number, ay: number, az: number, bx: number, by: number, bz: number, margin = 0.5): boolean {
     const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 4);
