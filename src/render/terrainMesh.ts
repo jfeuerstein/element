@@ -19,7 +19,7 @@ export function bakeTextures(t: Terrain) {
 }
 
 interface Piece { x: number; z: number; /** full and half, once built */ lods: (THREE.BufferGeometry | null)[]; mesh: THREE.Mesh; lod: number; q: Quarter }
-interface Quarter { mesh: THREE.Mesh; parts: { c: Piece; g: THREE.BufferGeometry }[]; stale: boolean }
+interface Quarter { mesh: THREE.Mesh; parts: { c: Piece; g: THREE.BufferGeometry | null; /** how many corners */ n: number }[]; stale: boolean }
 export class TerrainMesh {
   group = new THREE.Group();
   private chunks: Piece[] = [];
@@ -45,34 +45,36 @@ ${GROUND}${CLIFF}${BLOCKS}\nuniform float uTide; uniform sampler2D uShadeMap; fl
     for (let cj = 0; cj < CH; cj++) for (let ci = 0; ci < CH; ci++) {
       const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat); mesh.receiveShadow = true; mesh.castShadow = false; mesh.matrixAutoUpdate = false; mesh.visible = false;
       const q = this.quarters[(cj < H ? 0 : 2) + (ci < H ? 0 : 1)], c: Piece = { x: -HALF + (ci + 0.5) * Q * CELL, z: -HALF + (cj + 0.5) * Q * CELL, lods: [null, null], mesh, lod: 2, q };
-      mesh.userData.c = [ci, cj]; this.chunks.push(c); this.group.add(mesh); q.parts.push({ c, g: this.geo(ci, cj, 4) });
+      mesh.userData.c = [ci, cj]; this.chunks.push(c); this.group.add(mesh); const g = this.geo(ci, cj, 4); q.parts.push({ c, g, n: g.attributes.position.count });
     }
-    for (const q of this.quarters) { const g = new THREE.BufferGeometry(), nv = q.parts.reduce((s, p) => s + p.g.attributes.position.count, 0), ni = q.parts.reduce((s, p) => s + p.g.index!.count, 0); for (const [k, w] of [['position', 3], ['normal', 3], ['aKn', 1]] as const) { const a = new Float32Array(nv * w); let at = 0; for (const p of q.parts) { a.set(p.g.attributes[k].array as Float32Array, at); at += p.g.attributes[k].array.length; } g.setAttribute(k, new THREE.BufferAttribute(a, w)); } g.setIndex(new THREE.BufferAttribute(new Uint32Array(ni), 1)); g.index!.setUsage(THREE.DynamicDrawUsage); g.computeBoundingSphere(); q.mesh = new THREE.Mesh(g, mat); q.mesh.receiveShadow = true; q.mesh.matrixAutoUpdate = false; this.group.add(q.mesh); }
+    for (const q of this.quarters) { const g = new THREE.BufferGeometry(), nv = q.parts.reduce((s, p) => s + p.n, 0), ni = this.net(4).count * q.parts.length; for (const [k, w] of [['position', 3], ['normal', 3], ['aKn', 1]] as const) { const a = new Float32Array(nv * w); let at = 0; for (const p of q.parts) { a.set(p.g!.attributes[k].array as Float32Array, at); at += p.n * w; } g.setAttribute(k, new THREE.BufferAttribute(a, w)); } g.setIndex(new THREE.BufferAttribute(new Uint32Array(ni), 1)); g.index!.setUsage(THREE.DynamicDrawUsage); for (const p of q.parts) p.g = null; g.computeBoundingSphere(); q.mesh = new THREE.Mesh(g, mat); q.mesh.receiveShadow = true; q.mesh.matrixAutoUpdate = false; this.group.add(q.mesh); }
     this.list();
   }
   private quarters: Quarter[] = [];
-  private list() { for (const q of this.quarters) { if (!q.stale) continue; q.stale = false; const ix = q.mesh.geometry.index!, to = ix.array as Uint32Array; let n = 0, v = 0; for (const { c, g } of q.parts) { if (c.lod === 2) { const a = g.index!.array; for (let i = 0; i < a.length; i++) to[n++] = a[i] + v; } v += g.attributes.position.count; } q.mesh.geometry.setDrawRange(0, n); q.mesh.visible = n > 0; ix.needsUpdate = true; } }
+  private list() { const a = this.net(4).array; for (const q of this.quarters) { if (!q.stale) continue; q.stale = false; const ix = q.mesh.geometry.index!, to = ix.array as Uint32Array; let n = 0, v = 0; for (const p of q.parts) { if (p.c.lod === 2) for (let i = 0; i < a.length; i++) to[n++] = a[i] + v; v += p.n; } q.mesh.geometry.setDrawRange(0, n); q.mesh.visible = n > 0; ix.needsUpdate = true; } }
+  /** The triangles of a piece are the same for all of one step, and so is the skirt round its edge. */
+  private nets = new Map<number, THREE.BufferAttribute>(); private net(step: number) {
+    let r = this.nets.get(step); if (r) return r; const n = Q / step + 1, ix: number[] = []; for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i; ix.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
+    let v = n * n; const edge = (f: (k: number) => [number, number], flip: boolean) => { for (let k = 0; k < n - 1; k++) { const [i, j] = f(k), [p, q] = f(k + 1), a = j * n + i, b = q * n + p, c = v + k, d = v + k + 1; flip ? ix.push(a, b, c, b, d, c) : ix.push(a, c, b, b, c, d); } v += n; };
+    edge(k => [k, 0], true); edge(k => [k, n - 1], false); edge(k => [0, k], false); edge(k => [n - 1, k], true); this.nets.set(step, (r = new THREE.BufferAttribute(new Uint16Array(ix), 1))); return r;
+  }
   private geo(ci: number, cj: number, step: number) {
-    const n = Q / step + 1, t = this.t, i0 = ci * Q, j0 = cj * Q, vc = n * n + n * 4, pos = new Float32Array(vc * 3), nor = new Float32Array(vc * 3), kn = new Float32Array(vc), ix: number[] = [];
+    const n = Q / step + 1, h = this.t.h, i0 = ci * Q, j0 = cj * Q, vc = n * n + n * 4, pos = new Float32Array(vc * 3), nor = new Float32Array(vc * 3), kn = new Float32Array(vc), X0 = -HALF + i0 * CELL, Z0 = -HALF + j0 * CELL, W = Q * CELL, bare = KNOLLS.filter(q => { const r = q.r1 + 5; return q.x > X0 - r && q.x < X0 + W + r && q.z > Z0 - r && q.z < Z0 + W + r; }); let lo = 1e9, hi = -1e9;
     const put = (v: number, i: number, j: number, drop: number) => {
-      const k = j * N + i, l = t.h[k - (i ? 1 : 0)], r = t.h[k + (i < N - 1 ? 1 : 0)], u = t.h[k - (j ? N : 0)], d = t.h[k + (j < N - 1 ? N : 0)], nx = (l - r) / (2 * CELL), nz = (u - d) / (2 * CELL), q = 1 / Math.hypot(nx, 1, nz);
-      const x = -HALF + i * CELL, z = -HALF + j * CELL; for (const q of KNOLLS) kn[v] = Math.max(kn[v], (0.13 + (q.bare ?? 0)) * (1 - smooth(q.r1 - 6, q.r1 + 4, Math.hypot(x - q.x, z - q.z))));
-      pos.set([x, t.h[k] - drop, z], v * 3); nor.set([nx * q, q, nz * q], v * 3);
+      const k = j * N + i, l = h[k - (i ? 1 : 0)], r = h[k + (i < N - 1 ? 1 : 0)], u = h[k - (j ? N : 0)], d = h[k + (j < N - 1 ? N : 0)], nx = (l - r) / (2 * CELL), nz = (u - d) / (2 * CELL), q = 1 / Math.hypot(nx, 1, nz), x = -HALF + i * CELL, z = -HALF + j * CELL, y = h[k] - drop, o = v * 3;
+      for (const b of bare) kn[v] = Math.max(kn[v], (0.13 + (b.bare ?? 0)) * (1 - smooth(b.r1 - 6, b.r1 + 4, Math.hypot(x - b.x, z - b.z)))); if (y < lo) lo = y; if (y > hi) hi = y;
+      pos[o] = x; pos[o + 1] = y; pos[o + 2] = z; nor[o] = nx * q; nor[o + 1] = q; nor[o + 2] = nz * q;
     };
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) put(j * n + i, i0 + i * step, j0 + j * step, 0);
-    for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i; ix.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
-    let v = n * n; const edge = (f: (k: number) => [number, number], flip: boolean) => {
-      for (let k = 0; k < n; k++) { const [i, j] = f(k); put(v + k, i0 + i * step, j0 + j * step, step * 1.6); if (k < n - 1) { const [p, q] = f(k + 1), a = j * n + i, b = q * n + p, c = v + k, d = v + k + 1; flip ? ix.push(a, b, c, b, d, c) : ix.push(a, c, b, b, c, d); } } v += n;
-    };
-    edge(k => [k, 0], true); edge(k => [k, n - 1], false); edge(k => [0, k], false); edge(k => [n - 1, k], true);
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('aKn', new THREE.BufferAttribute(kn, 1)); g.setIndex(ix); g.computeBoundingSphere(); return g;
+    let v = n * n; for (let e = 0; e < 4; e++) { for (let k = 0; k < n; k++) put(v + k, i0 + (e < 2 ? k : e === 2 ? 0 : n - 1) * step, j0 + (e > 1 ? k : e ? n - 1 : 0) * step, step * 1.6); v += n; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('aKn', new THREE.BufferAttribute(kn, 1)); g.setIndex(this.net(step)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(X0 + W / 2, (lo + hi) / 2, Z0 + W / 2), Math.hypot(W / 2, W / 2, (hi - lo) / 2)); return g;
   }
   update(x: number, z: number) {
     let built = 0;
     for (const c of this.chunks) {
       const d = Math.max(Math.abs(c.x - x), Math.abs(c.z - z)) - 64, want = d < 70 ? 0 : d < 230 ? 1 : 2;
       if (want === c.lod) continue;
-      if (want < 2 && !c.lods[want]) { if (built++ > 1) continue; const [i, j] = c.mesh.userData.c; c.lods[want] = this.geo(i, j, [1, 2][want]); }
+      if (want < 2 && !c.lods[want]) { if (built++) continue; /* one a frame */ const [i, j] = c.mesh.userData.c; c.lods[want] = this.geo(i, j, [1, 2][want]); }
       if (want === 2 || c.lod === 2) c.q.stale = true; if (want < 2) c.mesh.geometry = c.lods[want]!; c.mesh.visible = want < 2; c.lod = want;
     }
     this.list();

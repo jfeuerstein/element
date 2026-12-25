@@ -17,9 +17,16 @@ function plainBox(g: Geo, B: V3[], T: V3[], w: number, h: number, d: number, col
   const flat = (lo < 0.13 && mid >= 0.2) || (lo < 0.06 && mid > lo * 2), stick = !flat && mid < 0.2, a = w === lo ? 0 : h === lo ? 1 : 2, b = w === hi ? 0 : h === hi ? 1 : 2, on = (k: number) => (flat ? k === a : !stick || k !== b);
   if (on(0)) { left(); right(); } if (on(2)) { front(); rear(); } if (on(1)) { over(); under(); /* the shadow map draws what looks away from the sun: a house on stilts would throw no shadow without its floor */ }
 }
+/** A list of numbers that grows as it is written to, three or nine at a time. A town is thirty million of them: a plain list takes twice the room and most of the time. */
+export class Nums { a = new Float32Array(144); length = 0;
+  private room(n: number) { if (this.length + n > this.a.length) { const b = new Float32Array(Math.max(this.a.length * 2, this.length + n)); b.set(this.a.subarray(0, this.length)); this.a = b; } }
+  push(x: number, y: number, z: number) { this.room(3); const a = this.a, i = this.length; a[i] = x; a[i + 1] = y; a[i + 2] = z; this.length = i + 3; }
+  /** three corners out of a list */ take(q: ArrayLike<number>, u: number, v: number, w: number) { this.room(9); const a = this.a, i = this.length; a[i] = q[u]; a[i + 1] = q[u + 1]; a[i + 2] = q[u + 2]; a[i + 3] = q[v]; a[i + 4] = q[v + 1]; a[i + 5] = q[v + 2]; a[i + 6] = q[w]; a[i + 7] = q[w + 1]; a[i + 8] = q[w + 2]; this.length = i + 9; }
+  get done() { return this.a.slice(0, this.length); }
+}
 /** Tiny mesh builder: everything ends up in one vertex-coloured buffer. */
 export class Geo {
-  p: number[] = []; n: number[] = []; c: number[] = [];
+  p = new Nums(); n = new Nums(); c = new Nums();
   m = new THREE.Matrix4(); private st: THREE.Matrix4[] = []; nm = new THREE.Matrix3(); rng = new RNG(11); shade = 0.1;
   push(x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0, s: number | V3 = 1) {
     this.st.push(this.m.clone()); const sc = typeof s === 'number' ? new THREE.Vector3(s, s, s) : new THREE.Vector3(...s);
@@ -33,7 +40,7 @@ export class Geo {
   /** A second, plainer builder that gets everything again in a third of the triangles: it throws the shadows and stands in for the first one from afar. A Kit gives one. What goes into it misses the real thing by a finger's width or two, and nothing that can be told apart from forty metres away is left out. */ thin: Geo | null = null;
   /** Which square of ground each stretch of triangles belongs to, for this builder and the plain one: number in `p` where it starts, name of the square. Only a Kit keeps count. */ runs: [number, string][] | null = null; thinRuns: [number, string][] = []; /** while set, only these sides of a box go into the plain builder (FRONT, REAR..): what is laid against a wall shows no other from afar */ only = 0; /** while set, everything belongs to this square: a house is never cut in two */ unit = ''; private deep = 0; private r0 = 0; private r1 = 0; private r2: Geo | null = null;
   open() { if (this.runs && !this.deep++) { this.r0 = this.p.length; this.r2 = this.thin; this.r1 = this.thin?.p.length ?? 0; } }
-  shut() { if (!this.runs || --this.deep) return; const a = this.r0, b = this.p.length, t = this.r2, one = b > a ? this.p : t?.p ?? this.p, o = b > a ? a : this.r1, n = b > a ? b : one.length; if (n <= o) return; const e = n - 3, k = this.unit || squareOf((one[o] + one[e] + one[o + 3]) / 3, (one[o + 2] + one[e + 2] + one[o + 5]) / 3); if (b > a && this.runs[this.runs.length - 1]?.[1] !== k) this.runs.push([a, k]); if (t && t.p.length > this.r1 && this.thinRuns[this.thinRuns.length - 1]?.[1] !== k) this.thinRuns.push([this.r1, k]); }
+  shut() { if (!this.runs || --this.deep) return; const a = this.r0, b = this.p.length, t = this.r2, of = b > a ? this.p : t?.p ?? this.p, one = of.a, o = b > a ? a : this.r1, n = b > a ? b : of.length; if (n <= o) return; const e = n - 3, k = this.unit || squareOf((one[o] + one[e] + one[o + 3]) / 3, (one[o + 2] + one[e + 2] + one[o + 5]) / 3); if (b > a && this.runs[this.runs.length - 1]?.[1] !== k) this.runs.push([a, k]); if (t && t.p.length > this.r1 && this.thinRuns[this.thinRuns.length - 1]?.[1] !== k) this.thinRuns.push([this.r1, k]); }
   /** Takes the plain builder aside, so that what follows does not go into it as it is. */
   private aside() { this.open(); const t = this.thin; this.thin = null; if (t) { t.m = this.m; t.nm = this.nm; } return t; }
   private back(t: Geo | null) { this.thin = t; this.shut(); return this; }
@@ -148,7 +155,7 @@ export class Geo {
   }
   get empty() { return this.p.length === 0; }
   build() {
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.computeBoundingSphere(); return g;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(this.p.done, 3)); g.setAttribute('normal', new THREE.BufferAttribute(this.n.done, 3)); g.setAttribute('color', new THREE.BufferAttribute(this.c.done, 3)); g.computeBoundingSphere(); return g;
   }
 }
 const ICO: V3[][] = [0, 1, 2, 4].map(d => { const a = new THREE.IcosahedronGeometry(1, d).attributes.position, o: V3[] = []; for (let i = 0; i < a.count; i++) o.push([+a.getX(i).toFixed(4), +a.getY(i).toFixed(4), +a.getZ(i).toFixed(4)]); return o; });
