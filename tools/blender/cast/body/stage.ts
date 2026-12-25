@@ -2,7 +2,7 @@
 // so a figure can be judged from many sides and in many poses while it is being made. Used by sheet.mjs and measure.mjs.
 import * as THREE from 'three';
 import { CAME, CREW, CROWD, NPCS, PLAYER } from '../../../../src/data/cast'; import { dressAs, OUTFITS } from '../../../../src/data/outfits'; import type { Look } from '../../../../src/models/people';
-import { FOLK } from '../../../regions';
+import { cutOn, dressIn, FOLK } from '../../../regions';
 import { animate, person, Pose, Rig } from '../../../../src/models/people';
 import { FAR, thinNow } from '../../../../src/models/far';
 import { mixPaint, U } from '../../../../src/render/ink';
@@ -11,8 +11,8 @@ import { Sky } from '../../../../src/render/sky';
 const r = new THREE.WebGLRenderer({ antialias: false }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.outputColorSpace = THREE.LinearSRGBColorSpace; document.body.prepend(r.domElement);
 const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(10, 1, 0.5, 200), size = new THREE.Vector2(); mixPaint(); const sky = new Sky(sc); sky.dome.visible = false; sky.set(10, new THREE.Vector3(), 0); sc.background = new THREE.Color(0xc9d0d2); U.uColorAll.value = 1; U.uFog.value = 0; U.uStage.value = 0; U.uGlow.value.set(0, 0, 0, 0);
 const post = new Post(r, 640, 360, 4), rigs = new Map<string, Rig>(); let now: Rig | null = null, t = 0;
-/** Somebody by id. `h1:o_tunic:2` is a person of the crowd in the second way to wear an outfit (src/data/outfits.ts), `o_tunic` the grown figure it is cut on. `stair.eda!` is somebody without what they carry. */
-const lookOf = (id: string): Look => { if (id.endsWith('!')) return { ...lookOf(id.slice(0, -1)), piece: undefined }; const [who, fit, way] = id.split(':'), o = OUTFITS.find(o => o.id === who); return o ? dressAs({ ...o.look, id }, id) : (l => (fit ? dressAs(l, fit, +(way ?? 0)) : l))(who === 'player' ? PLAYER : [...CREW, ...NPCS, ...CROWD, ...CAME, ...FOLK].find(w => w.id === who)!.look); };
+/** Somebody by id. `h1:o_tunic:2` is a person of the crowd in the second way to wear an outfit (src/data/outfits.ts), `o_tunic` the grown figure it is cut on. `h1:s_mill:2:1` an outfit of a region, in its second dye; `stair.eda!` is somebody without what they carry. */
+const lookOf = (id: string): Look => { if (id.endsWith('!')) return { ...lookOf(id.slice(0, -1)), piece: undefined }; const [who, fit, way, dye] = id.split(':'), o = OUTFITS.find(o => o.id === who), far = cutOn(who); if (far) return dressIn({ ...far, id }, who, 0, 0)!; return o ? dressAs({ ...o.look, id }, id) : (l => (fit ? dressIn(l, fit, +(way ?? 0), +(dye ?? 0)) ?? dressAs(l, fit, +(way ?? 0)) : l))(who === 'player' ? PLAYER : [...CREW, ...NPCS, ...CROWD, ...CAME, ...FOLK].find(w => w.id === who)!.look); };
 const rigOf = (id: string) => { let q = rigs.get(id); if (!q) { q = person(lookOf(id)); q.root.traverse(o => (o.frustumCulled = false)); rigs.set(id, q); } return q; };
 export interface Shot { id: string; /** degrees round the figure: 0 its front */ an: number; el?: number; /** the height looked at, and how much of it is in the picture, in metres */ y?: number; span?: number; x?: number; z?: number; w: number; h: number; pose?: Partial<Pose>; /** how long the pose runs before the picture, and after a blow has begun */ warm?: number; at?: number; /** look at a joint of the rig */ on?: keyof Rig; /** the head bent forward, turned and tilted by hand */ head?: [number, number, number] }
 Object.assign(window, { rigOf, stage(s: Shot) {
