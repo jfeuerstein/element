@@ -36,7 +36,7 @@ export class Sky {
       fragmentShader: `varying vec3 vD; uniform vec3 uSkyTop,uSkyMid,uSkyLow,uMoon; uniform float uSkyInk,uCloud,uDrift; uniform sampler2D uCloudTex; ${INK_PARS}
       float ridge(float a, float s, float amp){ return amp*(texture2D(uNoise, vec2(a*s, .31*s)).r*.75 + texture2D(uNoise, vec2(a*s*3.1,.7)).r*.25); }
       void main(){
-        vec3 d = normalize(vD); float y = d.y, az = atan(d.x, -d.z)/6.2831853;
+        vec3 d = normalize(vD); float y = d.y, az = atan(d.x, -d.z)/6.2831853; if(fwidth(az) > .4) az = fract(az); /* due south the angle jumps by a whole turn; the pixels on the jump would read the smallest copy of every texture, and dashes hang in the clouds */
         float bn = (texture2D(uNoise, vec2(az*3., y*.4)).r-.5)*.05;
         float ws = pow(.5+.5*dot(normalize(vec2(d.x,d.z)+1e-4), normalize(uSunDir.xz)), 1.6); vec3 sl = mix(uSkyLow, mix(uSkyMid, uSkyLow*vec3(.86,.62,.80), .55), uLow*.8*(1.-ws)); vec3 col = mix(sl, uSkyMid, smoothstep(-.02,.2-.05*uLow*(1.-ws),y+bn)); /* with a low sun the horizon burns on its side alone and is rose and violet on the other */ col = mix(col, uSkyTop, smoothstep(.12,.62,y+bn));
         // stars
