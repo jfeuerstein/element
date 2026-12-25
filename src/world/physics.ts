@@ -4,7 +4,7 @@ import type { Terrain } from './terrain';
 export interface Col { x: number; z: number; y0: number; y1: number; hw: number; hd: number; s: number; c: number; r?: number; ramp?: number; climb?: boolean; solid?: boolean; off?: boolean; tag?: string; surf?: 'wood' | 'stone' | 'metal' | 'ice' | 'cloth'; dyn?: boolean; group?: string; /** a roof: how high its tiles lie over y0 at a place on it */ over?: (x: number, z: number) => number }
 const G = 12;
 export class Physics {
-  private grid = new Map<number, Col[]>(); /** roofs are kept apart: they are stood on, but push nobody and are in nobody's way when a town is laid out */ private tops = new Map<number, Col[]>(); all: Col[] = []; dyn: Col[] = []; indoor = false;
+  private grid = new Map<number, Col[]>(); /** roofs are kept apart: they are stood on, but push nobody and are in nobody's way when a town is laid out */ private tops = new Map<number, Col[]>(); all: Col[] = []; dyn: Col[] = []; indoor = false; /** a group a ray goes through for the moment */ through = '';
   constructor(public t: Terrain) {}
   private key(i: number, j: number) { return (i + 512) * 1024 + j + 512; }
   add(c: Col) {
@@ -38,7 +38,7 @@ export class Physics {
   }
   /** Marching ray against terrain and solids. Returns distance or max. */
   ray(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, max: number, step = 0.4, pad = 0): number {
-    for (let d = step; d < max; d += step) { const x = ox + dx * d, y = oy + dy * d, z = oz + dz * d; if (!this.indoor && y < this.t.height(x, z)) return d; for (const c of this.near(x, z)) if (!c.off && c.solid !== false && y > c.y0 && y < this.topAt(c, x, z) && this.inside(c, x, z, pad)) return d; if (d > 30) step = 1; }
+    for (let d = step; d < max; d += step) { const x = ox + dx * d, y = oy + dy * d, z = oz + dz * d; if (!this.indoor && y < this.t.height(x, z)) return d; for (const c of this.near(x, z)) if (!c.off && c.solid !== false && y > c.y0 && y < this.topAt(c, x, z) && this.inside(c, x, z, pad) && !(this.through && c.group === this.through)) return d; if (d > 30) step = 1; }
     return max;
   }
   /** Where a straight line first meets ground or something solid: the point on its surface, and which way that surface faces there. */
