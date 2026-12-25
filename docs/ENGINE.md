@@ -181,7 +181,7 @@ The limit of 10 % holds for the delta alone; that is why `height` is swapped onl
 - Grids: 7.2 m for trees, 3.9 m for small things, 128 m for sights (a lone tree, a group of stones, a clearing): that is the one-minute rule.
 - Borders: the delta's woods run 190 m out into the new land, two unlike sheets mix within 130 m.
 - Nothing stands on a road, in a site, in `clear`, in water it does not like. Doors and pages outside a site have to be named in `clear`.
-- `src/regions/stair/wild.ts` is the example. New kinds: wood in `tools/blender/props/trees` (a pack of its own, `src/models/trees.data.ts`), crown in `MODELS` (`flora.ts`), thickness and shade in `GIRTH` and `SHADE` (`growth.ts`); a test compares them.
+- `src/world/wilds.ts` is the example. New kinds: wood in `tools/blender/props/trees` (a pack of its own, `src/models/trees.data.ts`), crown in `MODELS` (`flora.ts`), thickness and shade in `GIRTH` and `SHADE` (`growth.ts`); a test compares them.
 
 **How plants are drawn** (`flora.ts`, `field.ts`). Those of a tile stand in the same lists as the delta's, so a tile costs no draw call. Blocks of 160 m are asked first. A tree has four shapes: near, middle, far (beyond 200 m), and `dot` (beyond 400 m). `aReach` says for each piece of a shape between which distances it grows in and shrinks away, so no shape is put in the place of another at once. Their shade on far ground is the third picture of the land window (`Tile.shade`).
 

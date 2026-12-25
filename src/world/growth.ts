@@ -88,7 +88,7 @@ export function wild(ask: Ask): Grow {
     row = 0; for (let cz = G(Z0, SMALL); cz <= G(Z0 + TILE, SMALL); cz++) { for (let cx = G(X0, SMALL); cx <= G(X0 + TILE, SMALL); cx++) {
       const k = dice(cx, cz, 20); if (k > 0.75) continue; const x = (cx + dice(cx, cz, 21)) * SMALL, z = (cz + dice(cx, cz, 22)) * SMALL; if (x < X0 || z < Z0 || x >= X0 + TILE || z >= Z0 + TILE) continue; const h = at(r.h, x, z), path = at(r.path, x, z); if (h < 0.85 || path > 0.42 || at(r.field, x, z) > 0.2 || !dry(x, z, h, 0.25) || steep(x, z) > 0.75 || shut(x, z, 0) || !free(x, z, 0.5)) continue;
       const D = (n: number) => dice(cx, cz, 20 + n), s = lerp(0.75, 1.35, D(3)), knot = fbm(x * 0.075 + 5, z * 0.075 - 2, 2) > 0.04; if (at(r.sand, x, z) > 0.5) { if (k < (knot ? 0.75 : 0.1)) put('tuft', x, z, s * 1.35, 0, D); continue; } if (path > 0.05) { if (k < (knot ? 0.6 : 0.2)) put('tuft', x, z, s * 0.9, 0, D); continue; }
-      const v = inside(x, z), mead = fbm(x * 0.02 - 7, z * 0.02 + 3, 2) + (v?.what === 'clearing' ? 0.16 : 0); if (mead > 0.03 && h < 170) { weigh(x, z); if (k < (knot ? 0.55 : 0.12) * bloom) put('flower', x, z, s, 0, D); } else if (k < (knot ? 0.35 : 0.05)) put('tuft', x, z, s, 0, D);
+      const v = inside(x, z), mead = fbm(x * 0.02 - 7, z * 0.02 + 3, 2) + (v?.what === 'clearing' ? 0.16 : 0); if (mead > 0.03 && h < 170) { weigh(x, z); if (k < (knot ? 0.42 : 0.07) * bloom) put('flower', x, z, s, 0, D); } else if (k < (knot ? 0.35 : 0.05)) put('tuft', x, z, s, 0, D);
     } if (++row % 10 === 0) yield; }
 
     // handed over by plots of 40 m
