@@ -23,12 +23,12 @@ const MAKE: Record<string, (g: Game, t: Tales) => Side> = { bell };
 
 export class Tales {
   private side = new Map<string, Side>(); private seen: { t: Tale; b: Beat } | null = null; private list: [Tale, Beat][] = []; private listT = 0;
-  /** A talk is always one line ahead of its reader (`next` in game.ts), so what is to be seen with a line waits here until the line before it has been put away. */ private due: string[] = [];
+  /** A talk is always one line ahead of its reader (`next` in game.ts), so what is to be seen with a line waits here until the line before it has been put away. */ private due: string[] = []; private dueAt = '';
   constructor(private g: Game) { for (const id of BUILT) this.side.set(id, MAKE[id](g, this)); }
   /** Days and hours as one number of hours, for "since" and "until". */
   get now() { return this.g.s.day * 24 + this.g.w.hour; }
   is(q: Q): boolean { for (const s of this.side.values()) { const f = s.is[q]; if (f) return f(); } return false; }
-  act(a: string) { const d = a.slice(5) as Deed; if (a.startsWith('cue:')) { if (this.due.length || (this.g.ui.read === 0 && !this.g.ui.done)) this.due.push(a.slice(4)); else this.show(a.slice(4)); return; } for (const s of this.side.values()) { const f = s.act[d]; if (f) { f(); return; } } }
+  act(a: string) { const d = a.slice(5) as Deed; if (a.startsWith('cue:')) { if (this.due.length || (this.g.ui.read === 0 && !this.g.ui.done)) { this.dueAt = this.g.ui.saying; this.due.push(a.slice(4)); } else this.show(a.slice(4)); return; } for (const s of this.side.values()) { const f = s.act[d]; if (f) { f(); return; } } }
   private show(n: string) { if (this.seen) this.side.get(this.seen.t.id)!.cue?.(n); }
   /** What a tale sees beyond what every talk sees. */
   give(c: C): C { const g = this.g; return Object.assign(c, { is: (q: Q) => this.is(q), ally: g.s.ally, day: g.s.day }); }
@@ -50,10 +50,10 @@ export class Tales {
   notes(): { title: string; text: string; done: boolean }[] { if (!this.g.s.flags.open) return []; const c = this.g.ctx() as TC; return TALES.filter(t => BUILT.includes(t.id)).map(t => ({ title: t.title, text: t.note(c), done: +(c.f['tale_' + t.id] ?? 0) > 0 })); }
   clock(h0: number, h1: number) { for (const s of this.side.values()) s.clock?.(h0, h1); }
   tick(dt: number) {
-    const g = this.g, q = this.seen, talking = q && g.state === 'talk' && g.talkId === 'you'; if (this.due.length && (!talking || (g.ui.read === 0 && !g.ui.done))) for (const n of this.due.splice(0)) this.show(n);
+    const g = this.g, q = this.seen, talking = q && g.state === 'talk' && g.talkId === 'you'; if (this.due.length && (!talking || g.ui.saying !== this.dueAt)) for (const n of this.due.splice(0)) this.show(n);
     for (const s of this.side.values()) s.tick(dt); if (!q || !talking) return;
     /* who walks beside you speaks from off the picture, unless they really stand there */ const a = g.ui.told ? null : g.w.actors.by.get(g.speaker), by = a && Math.hypot(a.x - g.pl.p.x, a.z - g.pl.p.z) < 5 && Math.abs(a.y - g.pl.p.y) < 1.2, s = by ? null : this.side.get(q.t.id)!.shot?.(q.b.id); if (!s) { g.cutCam = null; return; }
-    /* the words lie over the lower third and the answers over the left: what is looked at goes a little up and to the right */ const d = s.l.clone().sub(s.p), k = d.length() * Math.tan((s.f * Math.PI) / 360), r = new THREE.Vector3(-d.z, 0, d.x).normalize(); s.l.addScaledVector(r, -k * 0.24).setY(s.l.y - k * 0.24); g.cutCam = { ...s, k: 5 };
+    /* the words lie over the lower third and the answers over the left: what is looked at goes a little up and to the right */ const d = s.l.clone().sub(s.p), k = d.length() * Math.tan((s.f * Math.PI) / 360), r = new THREE.Vector3(-d.z, 0, d.x).normalize(); s.l.addScaledVector(r, -k * 0.24).setY(s.l.y - k * 0.24); g.cutCam = { ...s, k: 5 }; g.ui.optsLeft(true);
   }
   reset() { this.seen = null; this.due.length = 0; this.listT = 0; for (const s of this.side.values()) s.reset(); }
 }
