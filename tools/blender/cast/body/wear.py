@@ -118,14 +118,14 @@ def pulls(surf, sleeve=.5, waist=1, chest=1, n=1.):
         if sleeve > .1: S += [(U(surf, k, (.062, 2.5), (.095, 1.75), (.125, .9)), .0125 * w, .0070 * n), (U(surf, k, (.070, -2.5), (.105, -1.8), (.138, -1.0)), .0125 * w, .0068 * n)]
     return S
 def hole_dir(k): n = AX[k] * .35 + np.array([1. if k == 'L' else -1., 0, 0]); return n / np.linalg.norm(n)      # an armhole stands nearly upright, or it cuts into the side of the chest
-def coat(name, surf, col, end=.36, hem=.06, neck=.497, tilt=-.16, S=None, bare=None, colour=None, depth=.007, cuts=(), marks_=True, soft=(9, .82), zneck=-.02, hole=.058, over=None, nape=.026, fore=None):
-    """The body of a coat with its sleeves, in one piece of cloth: neck the height it is cut at the throat, end how far the sleeves come (bare: an armhole at this distance instead). nape: how much higher the hole for the neck starts behind and lower in front, one number or (behind, in front); below nought behind, where the cloth is steep, the edge is one clean curve. fore: how wide the hole is in front, where it is not `hole`."""
+def coat(name, surf, col, end=.36, hem=.06, neck=.497, tilt=-.16, S=None, bare=None, colour=None, depth=.007, cuts=(), marks_=True, soft=(9, .82), zneck=-.02, hole=.058, over=None, nape=.026, fore=None, arm=False):
+    """The body of a coat with its sleeves, in one piece of cloth: neck the height it is cut at the throat, end how far the sleeves come (bare: an armhole at this distance instead). nape: how much higher the hole for the neck starts behind and lower in front, one number or (behind, in front); below nought behind, where the cloth is steep, the edge is one clean curve. fore: how wide the hole is in front, where it is not `hole`. arm: the sleeve's end cuts nothing but the arm, for a trunk that is wider than the shoulders."""
     w_ = surf.W[:, :2].sum(1) + surf.W[:, [J[x + s] for x in 'ls' for s in 'LR']].sum(1); wide = np.abs(surf.P[(w_ > .6) & (surf.P[:, 2] < HY + .16), 0]).max(initial=0) + .006      # a child is as wide in the hip as in the shoulder: the hem runs round all of it
     pl = [(B(0, hem, 0), B2(0, -1, 0), lambda c: abs(c[0]) < max(SH + .02, wide) and c[2] < HY + .2)]
     for k, s in (('L', 1), ('R', -1)):
         ax = AX[k]; o = JP['a' + k]
         if bare is not None: n = hole_dir(k); pl.append((o + ax * bare, n, (lambda s, o, ax: lambda c: c[0] * s > SH * .55 and (c[2] > HY + .372 or np.linalg.norm(np.cross(c - o, ax)) < .10 and armw(D_['body'].weights([c]))[0] > .5))(s, o, ax)))
-        else: pl.append((o + ax * end, ax, (lambda s: lambda c: c[0] * s > SH + .05)(s)))
+        else: pl.append((o + ax * end, ax, (lambda s: lambda c: c[0] * s > SH + .05 and (not arm or armw(D_['body'].weights([c]))[0] > .5))(s)))
     P, F, W = cut(surf.P, surf.F, surf.W, pl + list(cuts)); Eb = {}; nb, nf = nape if np.ndim(nape) else (nape, nape); nr = lambda p: np.where(p[:, 2] > HY + .468 + np.where(p[:, 1] > .012, nb, nf) * np.clip((p[:, 1] - .012) / .07, -1, 1), np.hypot(p[:, 0], p[:, 1] - .012) * (1 if fore is None else 1 + (hole / fore - 1) * sstep(.020, -.030, p[:, 1] - .012)), 9); F = F[nr(P[np.maximum(F, 0)].mean(1)) > hole]
     for f in tris4(F):
         for i in range(len(f)): a, b = f[i], f[(i + 1) % len(f)]; Eb[(min(a, b), max(a, b))] = Eb.get((min(a, b), max(a, b)), 0) + 1

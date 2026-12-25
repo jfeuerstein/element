@@ -32,28 +32,35 @@ def eda(h):
             d = K[0] - a; m = (sg * (a + d * .5), min(.1935, lerp(y, K[1], .5) + .012 * float(a < 50)), .0070); r = 1 + float(h.R.uniform(-.10, .10)); h.lock([(sg * a, y, .002), m, (sg * K[0], K[1], .009)], [w * .55 * r, w * r, w * .42 * r], th=.0075, n=9, m=5)
     thistle(h, 106, .165, 1, (.95, .55, -.55)); thistle(h, -103, .169, -1, (.90, .72, -.50), L=.043)
     two(h, [(58, .134, .003), (66, .104, .009), (64, .080, .010), (70, .058, .016)], [.0028, .0044, .0034, .0004], th=.0035, wild=1., n=9, m=5); two(h, [(150, .050, .004), (158, .030, .010), (150, .012, .016)], [.005, .007, .0005], th=.005, wild=1., n=7, m=5)
-def patch(h, pts, w, n=22, m=5):
+def patch(h, pts, w, n=22, m=5, c=SKIN, rag=0.):
     """Skin of another colour lying on the skin, with no edge of its own: a healed burn. pts: (degrees, height) along it."""
-    q = np.array(pts, float); t = np.linspace(0, 1, n); a, y = (np.interp(t, np.linspace(0, 1, len(q)), q[:, k]) for k in (0, 1)); a, y = (np.convolve(np.pad(v, 3, 'edge'), np.ones(7) / 7, 'valid') for v in (a, y)); r = w * np.sin(np.pi * np.clip(t * .97 + .015, 0, 1)) ** .55 * (1 + .22 * np.sin(t * 9)); G = np.array([[h.at(A, Y + R * u, .0010 - .0006 * abs(u)) for u in np.linspace(-1, 1, m)] for A, Y, R in zip(a, y, r)]); P, F = grid(G, False); N = normals(P, F); F = F if (N * (P - np.array([0, CY0, CZ]))).sum(1).mean() > 0 else F[:, ::-1]; N = unit(normals(P, F) * .4 + unit(P - np.array([0, CY0, CZ])) * .6)
-    k = len(P); W = np.zeros((k, 30)); W[:, 2] = 1; h.parts.append(dict(P=P, F=np.array(F), C=np.full(len(F), HAIR), W=W, N=N, U=N, L=np.zeros(k), K=np.full(k, 2), G=np.zeros((k, 4)), S=np.zeros(k)))
-def slab_(h, c, rx, rz, t, droop, col, edge, n=30, m=12, tilt=0., dome=0.):
-    """One fold of a thick cloth lying flat: a rounded rectangle seen from above, soft at its rim, its two ends hanging a little. The rim is one round fold in front and shows its cut edge, a line, on the side that was laid under."""
-    A = np.arange(n) / n * 2 * np.pi; e = .62; ex = np.sign(np.cos(A)) * np.abs(np.cos(A)) ** e * rx; ez = np.sign(np.sin(A)) * np.abs(np.sin(A)) ** e * rz; rows = [(.02, 1.), (.50, 1.), (.86, .94), (.97, .60), (1., .0), (.97, -.60), (.86, -.94), (.50, -1.), (.02, -1.)]
-    G = np.array([[[x * r, y * t * .5 + dome * (1 - r * r) * (y > 0), z * r] for x, z in zip(ex, ez)] for r, y in rows]); G[..., 1] -= droop * (np.abs(G[..., 0]) / rx) ** 2.4; ct, st = np.cos(tilt), np.sin(tilt); G = np.stack([G[..., 0] * ct - G[..., 1] * st, G[..., 0] * st + G[..., 1] * ct, G[..., 2]], 2) + np.array(c)
-    P, F = grid(G); F = F if (normals(P, F) * (P - np.array(c))).sum() > 0 else F[:, ::-1]; ri = np.repeat(np.arange(len(rows) - 1), n); h.add(P, F, np.where(ri == 4, edge, col), to='gear', K=0, rad=.05, L=.9, cen=np.array(c))
+    q = np.array(pts, float); t = np.linspace(0, 1, n); a, y = (np.interp(t, np.linspace(0, 1, len(q)), q[:, k]) for k in (0, 1)); a, y = (np.convolve(np.pad(v, 3, 'edge'), np.ones(7) / 7, 'valid') for v in (a, y)); r = w * np.sin(np.pi * np.clip(t * .97 + .015, 0, 1)) ** .55 * (1 + .22 * np.sin(t * 9)); e = lambda i, u: 1 + rag * (np.sin(i * 1.9 + (1.3 if u > 0 else 0)) * .6 + np.sin(i * 3.1 + (2.1 if u > 0 else 0)) * .4); G = np.array([[h.at(A + R * u * e(i, u) * 380, Y + R * u * e(i, u) * .45, .0010 - .0006 * abs(u)) for u in np.linspace(-1, 1, m)] for i, (A, Y, R) in enumerate(zip(a, y, r))]); P, F = grid(G, False); N = normals(P, F); F = F if (N * (P - np.array([0, CY0, CZ]))).sum(1).mean() > 0 else F[:, ::-1]; N = unit(normals(P, F) * .4 + unit(P - np.array([0, CY0, CZ])) * .6)
+    k = len(P); W = np.zeros((k, 30)); W[:, 2] = 1; h.parts.append(dict(P=P, F=np.array(F), C=np.full(len(F), c), W=W, N=N, U=N, L=np.zeros(k), K=np.full(k, 2), G=np.zeros((k, 4)), S=np.zeros(k)))
+STRAW, SCAR = 12, 13                                                         # two colours more, see `colours` in src/models/heads.ts
+def ring_(h, c, R, r, tilt=0., n=78, m=12, strands=3, turns=8, tied=(2.25, 2.85)):
+    """The pad a load stands on: rice straw twisted into a thick rope and closed to a ring, narrower above than below, where it sits on the head. At one place it is bound with cord, whose end hangs down: by that end a hand steadies it."""
+    A = np.arange(n) / n * 2 * np.pi; B_ = np.arange(m) / m * 2 * np.pi; G = np.zeros((n, m, 3)); S = np.zeros((n, m))
+    for i, a in enumerate(A):
+        k = 1. if not tied[0] < a < tied[1] else .0      # under the cord it is round
+        for j, b in enumerate(B_):
+            w = np.cos((b * strands - a * turns * strands) / 1.) if k else .2; w = np.sign(w) * abs(w) ** .7; q = r * (.95 + .095 * w); up = np.sin(b); G[i, j] = [np.cos(a) * (R - .10 * r * up + q * np.cos(b)), q * .92 * up, np.sin(a) * (R - .10 * r * up + q * np.cos(b)) * 1.04]; S[i, j] = clamp((-.25 - w) * 1.5) * k
+    G = np.concatenate([G, G[:, :1]], 1); S = np.concatenate([S, S[:, :1]], 1); m += 1      # the tube is closed as well as the ring
+    ct, st = np.cos(tilt), np.sin(tilt); G = np.stack([G[..., 0], G[..., 1] * ct - G[..., 2] * st, G[..., 1] * st + G[..., 2] * ct], 2) + np.array(c); P, F = grid(G.transpose(1, 0, 2)); mid = np.array([np.array(c) + [np.cos(a) * R, 0, np.sin(a) * R] for a in A]); mid = np.tile(mid, (m, 1)); F = F if (normals(P, F) * (P - mid)).sum() > 0 else F[:, ::-1]
+    f0 = np.where(F >= 0, F, F[:, :1]); aa = (A[(f0 % n).max(1)]); h.add(P, F, np.where((aa > tied[0]) & (aa < tied[1]), TRIM, STRAW), N=unit(normals(P, F) * .7 + unit(P - mid) * .3), to='gear', K=0, S=S.T.ravel() * .8, L=.9, cen=np.array(c)); return lambda a, b=0.: np.array(c) + [np.cos(a) * (R + r * np.cos(b)), r * np.sin(b), np.sin(a) * (R + r * np.cos(b))]
 @who('stair.sela')
 def sela(h):
-    # the cloth on which the flat breads are carried out of the oven never leaves her head: folded three times, wide as a tray, tied behind; under it plain hair, scraped back into a knot
-    e, l = h.p.ey, h.p.low; carve(h, [(.0350, l(.0050) - .004, .014, .009, .0042, .0), (.0, -.012, .030, .008, .0050, .02), (.0420, e - .040, .015, .014, .0030, .0), (.0185, e + .0060, .0070, .0075, -.0022, .03), (.0250, l(.0180), .0045, .0100, -.0022, .02), (.0240, e - .0190, .010, .0045, .0020, .03)])      # sixty-one, and well fed: weight at the jaw, a second chin
-    inked(h, [[(.0118, e + .0110, .0002), (.0124, e + .0040, .0014), (.0136, e - .0020, .0002)]])
-    p = h.p; h.cap([(0, .1580), (16, .1590), (32, .1560), (46, .1460), (58, .1290), (68, .1120), (76, .1030), (86, .1140), (100, .1160), (114, .1110), (121, .0900), (130, .0680), (145, .0560), (162, .0500), (180, .0470)], th=.0060, K=(180, .080), nphi=60, nth=7)
-    for sg in (1, -1):
-        for a, y, w in ((8, .160, .020), (30, .156, .020), (50, .141, .017), (66, .114, .012)): h.lock([(sg * a, y, .002), (sg * lerp(a, 128, .45), lerp(y, .120, .30) + .010, .0085), (sg * 128, .110 - .0004 * a, .009), (sg * 166, .080, .012)], [w * .6, w, w, w * .5], th=.0080, n=11, m=5)
-        h.lock([(sg * 128, .066, .002), (sg * 146, .066, .008), (sg * 170, .072, .012)], [.012, .016, .009], th=.007, n=7, m=5)
-    h.coil([0, .070, -.122], .0290, turns=1.4, w=.0125, ax=(0, -.1, -1), sq=.74)
-    y = lambda a: lerp(.1610, .1150, float(sstep(20, 150, abs(a)))); h.strap(y, .0105, .0125, th=.0030, c=TRIM, n=40, press=False)
-    b = np.array(h.at(180, .112, .017)); h.ball(b, (.0135, .0105, .0095), TRIM, m=10, n=6)
-    for sg in (1, -1): h.tail([b, b + [sg * .012, -.020, -.010], b + [sg * .022, -.052, -.008], b + [sg * .019, -.082, -.010]], .0130, .0032, prof=((0, .5), (.3, .9), (1, 1)), n=7, m=6, c=TRIM, to='gear', lk=False, up=(0, 0, -1), rad=.1)
-    top = .1880; slab_(h, [.001, top, -.010], .150, .099, .028, .036, HAT, TRIM, tilt=-.02, n=28); slab_(h, [-.005, top + .025, -.014], .157, .098, .022, .043, HAT, HATD, tilt=.03, n=28); slab_(h, [.006, top + .046, -.013], .137, .088, .026, .041, HAT, HATD, tilt=-.015, dome=.020, n=28)      # one long cloth laid double and double again: thick folds that do not lie exactly over each other, the uppermost round like a loaf
-    # an oven door, forty years ago: smooth and lighter than the skin, from under the ear along the jaw
-    patch(h, [(92, .058), (80, .047), (66, .0385), (52, .0330), (40, .0300)], .0034)
+    # full cheeks that hang over the line of the jaw, a small chin set in a second soft one, laughing folds under the eyes
+    e, l = h.p.ey, h.p.low; carve(h, [(.0470, l(.0370), .0175, .0150, .0082, .0), (.0540, l(.0140), .0200, .0060, -.0050, -.02), (.0, l(-.0075), .0420, .0090, .0140, .0), (.0, l(.0015), .0240, .0032, -.0034, .02), (.0, l(.0105), .0105, .0062, .0030, .04), (.0350, e - .0165, .0120, .0036, .0016, .03), (.0225, l(.0420), .0050, .0100, -.0022, .03)])
+    inked(h, [[(.0500, l(.0205), .0), (.0430, l(.0140), .0016), (.0330, l(.0100), .0)]])
+    # a cloth over all her hair, drawn back tight over the ears and knotted at the nape; its two ends hang to the shoulder blades
+    top = [(0, .1560), (16, .1560), (32, .1520), (46, .1440), (58, .1330), (68, .1230), (78, .1180), (90, .1180), (102, .1110), (114, .0960), (128, .0720), (145, .0560), (162, .0480), (180, .0450)]
+    for sg in (1, -1):                                                    # what shows below it: iron-grey hair at the temple, and the hair of the nape drawn down into a knot
+        h.lock([(sg * 58, .1420, .001), (sg * 66, .1180, .0050), (sg * 71, .0980, .0045), (sg * 68, .0830, .0030)], [.012, .0115, .0075, .0010], th=.0060, n=10, m=5); h.lock([(sg * 50, .1480, .001), (sg * 58, .1290, .0050), (sg * 62, .1130, .0045)], [.009, .0075, .0010], th=.0050, n=8, m=5)
+    h.cap(top, th=.0085, K=(180, .085), nphi=56, nth=9, c=HAT, L=.9); q = h.parts[-1]; q['S'] = q['S'] * 0; q['K'] = q['K'] * 0; q['G'] = q['G'] * 0; q['N'] = unit(unit(q['P'] - np.array([0, .095, -.014])) * .86 + q['N'] * .14); y = lambda a: float(np.interp(abs(a), *zip(*top))) + .0010; h.strap(y, .0080, .0046, th=.0022, c=TRIM, n=48, press=False)
+    b = np.array(h.at(180, .078, .015)); h.ball(b, (.0190, .0140, .0125), HAT, m=12, n=7)
+    for sg in (1, -1): h.tail([b + [sg * .006, .002, -.004], b + [sg * .026, -.018, -.016], b + [sg * .038, -.058, -.016], b + [sg * .034, -.104, -.010]], .0190, .0042, prof=((0, .35), (.25, .8), (1, 1)), n=9, m=8, c=HAT, to='gear', lk=False, up=(sg * .3, 0, -1), rad=.1, sway=.35)
+    h.coil([0, .040, -.103], .0270, turns=1.4, w=.0115, ax=(0, -.15, -1), sq=.78)
+    at = ring_(h, [.001, .1990, -.0170], .0560, .0205, tilt=-.05); q = at(2.55, -.4); d = np.array([-1, 0, -.35])
+    h.tail([q - d * .004, q + [-.020, -.018, -.006], q + [-.026, -.070, -.010], q + [-.024, -.135, -.010]], .0040, .0040, prof=((0, 1), (1, .9)), n=10, m=6, c=TRIM, to='gear', lk=False, rad=.1, sway=.3); k = q + [-.024, -.138, -.010]; h.ball(k, (.0072, .0066, .0072), TRIM, m=8, n=5, sway=.3); h.tail([k, k + [-.001, -.014, 0], k + [0, -.030, 0]], .0085, .0080, prof=((0, .5), (.6, 1), (1, .8)), n=5, m=7, c=TRIM, to='gear', lk=False, rad=.1, sway=.3)
+    # an oven door, forty years ago: a smooth pale burn over her left cheek and down across the jaw
+    patch(h, [(37, .0690), (39, .0610), (42, .0520), (40, .0420), (43, .0310), (50, .0210), (60, .0170)], .0088, n=34, m=6, c=SCAR, rag=.30)

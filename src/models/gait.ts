@@ -77,8 +77,8 @@ export interface Carriage { /** how far the arms go */ amp: number; /** bent bac
 export const plainly: Carriage = { amp: 1, stoop: 0, track: 0.07, roll: 1, held: 0, chest: 0, cane: false, odd: 0, own: none };
 
 /** How this person walks: read off age, bearing, clothes, and what the hands do when they stand. */
-export function carriage(l: { id?: string; age?: string; air?: string; seed?: number; length?: string; stout?: number; gear?: string; build?: string; fem?: number }, stand: number): Carriage {
-  const own = BEARING[l.id ?? ''], sd = l.seed ?? 0, q = (n: number) => (sd * n) % 1, old = l.age === 'elder', kid = l.age === 'child', big = Math.max(0, (l.stout ?? 1) - 1); if (!l.seed) return plainly; /* the hero's own is in the tables */
+export function carriage(l: { id?: string; as?: string; age?: string; air?: string; seed?: number; length?: string; stout?: number; gear?: string; build?: string; fem?: number }, stand: number): Carriage {
+  const own = BEARING[l.as ?? l.id ?? ''], sd = l.seed ?? 0, q = (n: number) => (sd * n) % 1, old = l.age === 'elder', kid = l.age === 'child', big = Math.max(0, (l.stout ?? 1) - 1); if (!l.seed) return plainly; /* the hero's own is in the tables */
   return { amp: old ? 0.55 : kid ? 1.3 : lerp(0.7, 1.1, q(0.37)), stoop: (old ? 0.17 : 0) + (l.gear === 'cane' ? 0.1 : 0) + (l.air === 'tired' ? 0.14 : l.air === 'shy' ? 0.06 : 0), own: own ?? (kid ? child : none), track: own ? own.track : (l.length === 'long' ? 0.045 : 0.07) + big * 0.2 + (l.air === 'proud' ? 0.02 : 0) + (kid ? 0.01 : 0), roll: (l.air === 'stiff' ? 0.3 : l.air === 'proud' ? 1.5 : kid ? 1.4 : lerp(0.8, 1.3, q(0.61))) + big, held: l.gear === 'cane' ? 0 : stand === 3 ? 1 : stand === 8 || stand === 25 ? 2 : 0, chest: l.air === 'proud' ? -0.09 : l.air === 'stiff' ? -0.05 : 0, cane: l.gear === 'cane', odd: (q(0.83) - 0.5) * 0.5 };
 }
 
