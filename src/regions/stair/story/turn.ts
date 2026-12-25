@@ -12,7 +12,7 @@ function* hears(): Say {
   if (i === 0) { yield '~n That I know. I can smell. ~q What else?'; yield '*~n You tell her that there was a child on the stairs.'; } else yield '~O Who?';
   yield '*~n The belt of corks, the gate that had just shut, and how it knocked.'; yield '~q How old?'; yield '*~n Fourteen.'; yield '~q And in eleven years nobody has told us that somebody was sent?';
   yield '*~n She looks at the rope, at the end where nobody walks.'; for (const l of MINE) yield l;
-  yield '*~n She takes the bread, and tears it into sixteen pieces. She is very exact about it.'; yield '~s We pull. ~S Every loop.';
+  yield '*~n She takes the bread, and tears it into sixteen pieces. She is very exact about it.'; yield '~n And the stone has to go back up there. ~q Who else would do that?'; yield '~s We pull. ~S Every loop.';
 }
 
 /** Whoever walks beside you takes a loop too, and is told whose it is. */
@@ -57,7 +57,7 @@ export const beats: Beat[] = [
   { id: 'anka_five', who: 'anka', now: true, when: c => told(c) === 2 && c.is('next_day') && !c.f.st_pullyes, *say(c) {
     yield '~n Five of them, in their good coats, at three in the morning. With bread. ~q Was that you?'; const i = yield ['No. They got up by themselves.', 'What did you say?'];
     yield i === 0 ? '~n The old one had one shoe on. ~s I said, sit, and from the beginning.' : '~s I said, sit, and from the beginning.'; yield '~n Each of them had a piece. It got light. ~q Did you know that the girl had knocked? ~n I told her that it was a good loud knock.'; yield '*~n One of her sleeves is wet to the elbow.';
-    yield '~n Then I told them mine.'; for (const l of MINE) yield l; yield '~s We pull. Every loop. ~q Can you work twelve gates in one night?'; c.f.st_pullyes = 1; deed(c, 'lay_rope'); } },
+    yield '~n Then I told them mine.'; for (const l of MINE) yield l; yield '~n They have a stone for that hole, sixty tons, and nobody who gets it up there. ~s We pull. Every loop. ~q Can you work twelve gates in one night?'; c.f.st_pullyes = 1; deed(c, 'lay_rope'); } },
   { id: 'anka_ask', who: 'anka', now: true, again: 'always', when: c => told(c) === 3 && !c.f.st_pullyes, *say(c) {
     yield said(c, 'anka_ask') ? '~s The stone. ~q Well?' : '~n Sixty tons, up all twelve, in one night. ~q Who pays for that?'; const i = yield ['The weighmaster does.', 'There is something I have to say first.', 'I will come back.'];
     if (i === 2) { yield '~s Then do not stand there. Come, or go.'; return; } if (i === 1) { c.f.st_told = 1; yield* hears(); c.f.st_pullyes = 1; deed(c, 'lay_rope'); return; }

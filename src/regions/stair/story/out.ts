@@ -51,7 +51,7 @@ export const beats: Beat[] = [
     if (j === 0) yield '~F Not for the clerk to say. ~n Book: open. Clerk: looking at birds.'; else yield '~F ...Book: open. ~n Clerk: looking at birds.'; yield '*~n He looks at the birds. He is very bad at it.'; } },
   { id: 'ledger', who: 'you', at: [1570, -1480], label: 'Read the open page', when: c => said(c, 'lowen_first'), *say(c) {
     yield '*~n "One round stone, sixty tons, one side polished. Paid. Not collected."'; yield '*~n It is there again on the next page, and on the next. Every year he has written it out once more, a little more beautifully.';
-    yield '*~n "Paid by: Im Rae, weighmaster, out of his own pocket. For:" and then nothing. Room has been left.'; if (c.ally === 'hanzei') yield '@hanzei ~D I have left room like that.'; if (c.ally === 'dao') { yield '@dao ~s Do not tell me. ~W "Paid." ~n That one I got by myself.'; } c.clue('stone'); } },
+    yield '*~n "Paid by: Im Rae, weighmaster, out of his own pocket. For:" and then nothing. Room has been left.'; if (c.ally === 'hanzei') yield '@hanzei ~q Room, in a ledger? ~n One draws a line through it, so that nobody adds anything.'; if (c.ally === 'dao') { yield '@dao ~s Do not tell me. ~W "Paid." ~n That one I got by myself.'; } c.clue('stone'); } },
   { id: 'lowen_page', who: 'lowen', when: c => said(c, 'lowen_first'), *say(c) {
     c.hear('halfmountain', 'a'); c.learn('s_hat'); yield '~n Next cut: ten years of work, for thirty people. Cost: one summit, called the Hat. Nineteen paces by twelve, with grass on it.'; yield '~F Also one flower. Small. White.';
     const i = yield ['Put it in the book.', 'Where does the line go?']; yield i === 0 ? '~O In ink? ~D ...In pencil.' : '~n Line: open. ~F Open since the spring.'; } },

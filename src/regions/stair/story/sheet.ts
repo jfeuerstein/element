@@ -3,8 +3,8 @@ import { done, said, told, type SC } from './base';
 /** The page of the gorge. There is nothing to draw: the sheet exists, it came from the city, and Anka cannot read. You read it out to her.
  * (Order E1. Not in index.ts yet: the talks here take the place of `anka_page`, `veck_page` and what follows from them, once the page code knows an answer that is a word of the page's own.) */
 
-/** A sheet of paper, large on the screen, for as long as the talk goes on. An empty line is a line to write on. */
-export type Sheet = { sheet: string; lines: string[] };
+/** A sheet of paper, large on the screen, for as long as the talk goes on. An empty line is a line to write on. With `paint` the player has a brush, and paint for so many lines; the numbers of the lines that are gone come back. */
+export type Sheet = { sheet: string; lines: string[]; paint?: number };
 export type Tell = Generator<Y | Sheet, void, any>;
 export interface Scene { id: string; who: string; label?: string; when(c: SC): boolean; say(c: SC): Tell; again?: 'always'; now?: true }
 /** How a page of this region has been answered: a word of the page's own. */
@@ -49,24 +49,24 @@ export const scenes: Scene[] = [
   /** He counts. He cannot read, either, but one can see how long a line is. */
   { id: 'veck_sheet', who: 'veck', now: true, when: c => !!way(c, 'gullet') && way(c, 'gullet') !== 'read' && !told(c), *say(c) {
     yield '*~n He waits until Anka is outside. The rope lies still in his hands.';
-    if (way(c, 'gullet') === 'left') { yield "~n One, two, three. ~t I can't read, but I've looked at it all winter, there's three lines on it, and you read two."; const i = yield ['The third one is about cloudbursts.', '(Say nothing.)']; yield i === 0 ? "~D Ah. ~n Then I haven't counted it, either. One. Two." : "~n I only say how many. ~d I don't say what of. ~n One. Two."; }
-    else { yield '~n "The city is sorry." That\'s four. ~t I can\'t read, but you can see the gaps, and in the third line there\'s eleven words. I counted them twice.'; const i = yield ['It is about cloudbursts.', '(Say nothing.)']; yield i === 0 ? "~D All eleven? ~n I won't tell her. I'll say four, if she asks me. ~D She'll ask me." : "~D She's said it to the rope already, this evening. ~n All four of them, from front to back, and then once more."; } } },
+    if (way(c, 'gullet') === 'left') { yield "~n One, two, three. ~t I can't read, but I've looked at it all winter, there's three lines on it, and you read two."; const i = yield ['The third one is about cloudbursts.', 'It is not important.']; yield i === 0 ? "~D Ah. ~n Then I haven't counted it, either. One. Two." : "~n I only say how many. ~d I don't say what of. ~n One. Two."; }
+    else { yield '~n "The city is sorry." That\'s four. ~t I can\'t read, but you can see the gaps, and in the third line there\'s eleven words. I counted them twice.'; const i = yield ['It is about cloudbursts.', 'Do not tell her.']; yield i === 0 ? "~D All eleven? ~n I won't tell her. I'll say four, if she asks me. ~D She'll ask me." : "~n No. ~D She's said it to the rope already, this evening. All four of them, from front to back, and then once more."; } } },
   /** Beside the stairs that come up from the gorge. Dao has learnt a word. */
   { id: 'plate', who: 'you', label: 'Look at the brass plate', when: () => true, *say(c) {
     yield '*~n A small brass plate, where the stairs from the gorge come up. "In the year of the cloudburst." That is all it says.';
     if (c.ally !== 'dao' || way(c, 'gullet') !== 'sorry') return;
-    yield '@dao ~W I know that one! The long one! ~p Sorry.'; yield '@dao ~n "In the year of the sorry." ~q What sort of year is that?'; const i = yield ['It says cloudburst.', '(Say nothing.)'];
+    yield '@dao ~W I know that one! The long one! ~p Sorry.'; yield '@dao ~n "In the year of the sorry." ~q What sort of year is that?'; const i = yield ['It says cloudburst.', '(Do not correct her.)'];
     if (i === 1) { yield '*~D She says it over to herself, and draws the letters on her arm with a finger, so as not to forget them.'; return; }
-    c.f.st_word = 1; yield '*~D She looks at the plate, and then at you.'; yield '@dao ~q And hers? ~D What does hers say?'; yield '*~D You tell her.'; yield '@dao ~D I wrote it on my arm. I wanted to practise.'; yield '*~n She licks a finger, and rubs. It is good ink. It takes her as far as the lock.'; } },
+    c.f.st_word = 1; yield '*~D She looks at the plate, and then at you.'; yield '@dao ~q And Anka\'s sheet? ~D What does that one say?'; yield '*~D You tell her.'; yield '@dao ~D I wrote it on my arm. I wanted to practise.'; yield '*~n She licks a finger, and rubs. It is good ink. It takes her as far as the lock.'; } },
   /** Once more, much later, when Dao can read. One line, at the Sink, right after the last page is in print (`twelfth` in turn.ts, in place of what she says there now). */
   { id: 'dao_reads', who: 'you', label: 'Read what it says', when: c => !!done(c) && c.ally === 'dao' && !!c.f.dao_letters && way(c, 'gullet') === 'sorry', *say(c) { yield c.f.st_word ? '@dao ~n Do not show me which word it is. ~D I will read it myself.' : '@dao ~D That long word, down in the gorge. ~n I can read it now.'; } },
   /** When she knows what really happened, she asks for the third line. */
   { id: 'anka_third', who: 'anka', now: true, when: c => !!c.f.st_pullyes && told(c) < 3 && !!way(c, 'gullet'), *say(c) {
     const w = way(c, 'gullet');
     if (w === 'read') { yield '*~n She has got the sheet out, and holds it against the light.'; yield '~s The word for the rain. ~q Which is it?'; yield '*~n You put a finger on it.'; yield '*~n She presses her thumb into the soot on the kettle, sets it down on top of the word, and turns it, until there is nothing left to read.';
-      yield '~q What does it say now?'; yield '*~n "For losses by," you read, "and then a thumb."'; const i = yield ['Now it says that for all losses.', '(Say nothing.)']; yield i === 0 ? '~n I know. ~s They will come and ask me what is under it. ~n Then I will say it.' : '~n Good. ~s That is how it goes back.'; }
-    if (w === 'left') { yield '*~n She has got the sheet out, and lays it on your knee.'; yield '~n Veck says three. ~s The third one.'; yield '*~D You read it to her.'; yield '~n You had that in your mouth, and you let me laugh.'; const i = yield ['I did not want to hurt you.', '(Say nothing.)'];
-      yield i === 0 ? '~n No. ~D You wanted it to be nice in here.' : '*~n She waits a little, in case something is still coming.'; yield '~n I put my thumb under it. In front of all of them. ~D That was for me to know. ~n Not for you.'; }
+      yield '~q What does it say now?'; yield '*~n "For losses by," you read, "and then a thumb."'; const i = yield ['They will ask what is under it.', 'It is signed.']; yield i === 0 ? '~n Yes. ~s Then they have to come down here and ask. ~n And I will say it.' : '~n Yes. ~s By me. ~n Now it goes back.'; }
+    if (w === 'left') { yield '*~n She has got the sheet out, and lays it on your knee.'; yield '~n Veck says three. ~s The third one.'; yield '*~D You read it to her.'; yield '~n You had that in your mouth, and you let me laugh.'; const i = yield ['I did not want to hurt you.', 'I am sorry.'];
+      yield i === 0 ? '~n No. ~D You wanted it to be nice in here.' : '~n Then say it to the rope. ~D There are fifty-four of them.'; yield '~n I put my thumb under it. In front of all of them. ~D That was for me to know. ~n Not for you.'; }
     if (w === 'sorry') { yield told(c) === 2 ? '~n The weighmaster wanted to tell me that they are sorry. I said, I know, it is on the sheet. ~D He did not know where.' : '~n If they knew all that, and they are sorry, ~q why does it not say so any further up? ~s Show me the line.';
       yield '*~n She has got the sheet out. It is folded so that the third line is on top.'; const i = yield ['It does not say that.', '(Read it out.)']; if (i === 0) { yield '~q What does it say?'; yield '*~D You read it to her.'; } else yield '*~D "For losses by cloudburst, past and to come, nothing is owed."';
       yield '*~D She moves her lips. She says the other one once more, quite low, the one that she knows by heart.'; yield '~n I said that to them. Every evening. ~D All the way to the end of the rope.'; yield '~s Do not read to me again.'; } } },

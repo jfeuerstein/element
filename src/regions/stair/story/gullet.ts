@@ -7,7 +7,7 @@ import { asks, by, deed, done, light, said, told, type Beat, type Idle, type SC 
 const AND_ME: Record<string, string[]> = {
   dao: ['@dao ~q And me? ~s I can carry the barge.', '@anka ~s Take the pole. When the rock comes, push. ~q Can you push?'],
   tavik: ['@tavik ~t I could just freeze the river, and we walk.', '@anka ~q And the barge? ~s Take the pole.'],
-  hanzei: ['@hanzei ~n I am used to watching other people pull. ~s Give me something to hold.', '@anka ~s The pole.'],
+  hanzei: ['@hanzei ~q Who gives the orders here? ~F No. ~n Give me something to hold.', '@anka ~s The pole.'],
   wick: ["@wick ~J Do I get one? ~d I don't get one.", '@anka ~s You get the pole. ~q Can you hit a rock with it?'],
 };
 

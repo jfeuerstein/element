@@ -29,7 +29,7 @@ export const beats: Beat[] = [
   { id: 'imrae_word', who: 'imrae', when: c => !!c.f.st_block && said(c, 'imrae_first') && !c.f.st_table, *say(c) {
     yield '*~n You show him the rubbing. He puts on his glasses, and reads his own name, and takes them off again.'; yield '~n I wrote it that same night, and I signed it, and I sat beside it until it got light, and then I went and borrowed a plane, and made it one word.';
     const i = yield ['Why?', 'Sign it again.']; yield i === 0 ? '~n Because all night I had seen the queue, as clearly as I see you, and the last person in it was my mother, who was ninety, and who does not like to stand.' : '~n I try that on the first of every month, at this table, with this pen, and by now I have signed a great many other things.';
-    if (c.ally === 'hanzei') yield '@hanzei ~D You signed, at least. ~n I never did.'; } },
+    if (c.ally === 'hanzei') yield '@hanzei ~n With a plane. ~d I would have had a new block cut.'; } },
 
   // ── Gant
   { id: 'gant_first', who: 'gant', when: () => true, *say(c) {
