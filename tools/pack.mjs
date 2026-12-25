@@ -22,7 +22,7 @@ export async function packRegion(id, minify = false) {
     if (star) { const e = star.replace(/\$/g, '\\$'), rest = es.replace(new RegExp(`import\\s*\\*\\s*as\\s+${e}\\s*from[^;\\n]*`), '').replace(new RegExp(`(?<![\\w$.])${e}\\.([\\w$]+)`, 'g'), (_, n) => { T.add(n); return ''; }); if (new RegExp(`(?<![\\w$.])${e}(?![\\w$])`).test(rest)) throw new Error(`${id} hands on all of ${from}: name what you use of it`); }
     if (!star && !list && what) T.add('default'); }
   for (const [, from] of es.matchAll(/import\s*["']engine:([^"']+)["']/g)) takes[from] ??= new Set();
-  const text = `atlas.region(${JSON.stringify(id)}, engine => {\n${code.trim().replace(/;?$/, ';')}\nreturn R.default;\n});\n`; return { id, text, hash: createHash('sha256').update(text).digest('hex').slice(0, 8), takes: Object.fromEntries(Object.entries(takes).map(([k, v]) => [k, [...v].sort()])) };
+  const text = `atlas.region(${JSON.stringify(id)}, (engine => {\n${code.trim().replace(/;?$/, ';')}\nreturn R.default;\n}));\n`; /* the brackets round it tell the browser that it will be called at once: it is compiled while the script is read, not in the frame that opens the region */ return { id, text, hash: createHash('sha256').update(text).digest('hex').slice(0, 8), takes: Object.fromEntries(Object.entries(takes).map(([k, v]) => [k, [...v].sort()])) };
 }
 const fileOf = k => (existsSync(join(ROOT, 'src', k + '.ts')) ? `/src/${k}.ts` : k);
 /** The names that regions take, as an object by file. Each is looked up when it is asked for, so whatever changes in the game is seen. */

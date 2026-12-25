@@ -114,7 +114,11 @@ export class Kit {
   }
   /** Gives everything back that `take` made. */
   drop(o: THREE.Object3D) { letGo(o); this.squares = []; this.whole = this.sails = null; this.copies = null; }
-  setOn(g: THREE.Object3D, on: boolean) { g.visible = on; for (const c of this.cols) c.off = !on; }
+  /** How far the nearest of it is from here, over the ground. */
+  off(x: number, z: number) { let d = Infinity; for (const q of this.squares) d = Math.min(d, Math.hypot(q.x - x, q.z - z) - q.r); return d; }
+  /** It is put away while it lies too far behind whoever has left the delta, and comes back as it was. */ private away = false;
+  behind(g: THREE.Object3D, far: boolean) { if (far && g.visible) { g.visible = false; this.away = true; } else if (!far && this.away) { this.away = false; g.visible = true; } }
+  setOn(g: THREE.Object3D, on: boolean) { this.away = false; g.visible = on; for (const c of this.cols) c.off = !on; }
 }
 /** An outline of its own for a thing that is drawn like the people, such as stone thrown up in a bout or a staff in the hand: the same shape again, pushed out a line's width behind itself. */
 const lineMat = (a: number) => { const m = new THREE.MeshBasicMaterial({ color: 0x2c2624, side: THREE.BackSide, fog: false }); m.onBeforeCompile = s => { s.uniforms.uPxM = U.uPxM; s.uniforms.uLineW = U.uLineW; s.vertexShader = 'attribute vec3 aOut; uniform float uPxM, uLineW;\n' + s.vertexShader.replace('#include <project_vertex>', 'vec4 mvPosition = modelViewMatrix*vec4(position,1.); mvPosition.xyz += normalize((modelViewMatrix*vec4(aOut,0.)).xyz+vec3(0.,0.,1e-4))*max(uLineW*1.15, 1.3*-mvPosition.z/uPxM); gl_Position = projectionMatrix*mvPosition;'); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.a = ' + a.toFixed(1) + ';'); }; m.customProgramCacheKey = () => 'ownline' + a; return m; };
