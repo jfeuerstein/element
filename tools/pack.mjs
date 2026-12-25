@@ -1,11 +1,11 @@
 // Regions as scripts of their own, for Vite (vite.config.ts). A region is a folder `src/regions/<id>` with two files: `head.ts` (small, always in the game) and `index.ts` (`export default` a `Region`), which becomes `regions/<id>.js`.
 // It imports what it likes, as every other file does. What lies in its own folder goes into its script; what it takes from the game (`three`, `../../models/kit`) is not packed a second time but handed in when the script is run, and exactly those names are kept in the game for it (`virtual:regions`).
-// The dummy region `trial` is there while one develops and tests, and in a build only if TRIAL=1 is set. The owner never gets it.
+// A region whose head says `only: true` is there while one develops and tests, and in a build only if it is asked for by name (TRIAL=1, STAIR=1). The owner never gets it.
 import { createHash } from 'node:crypto'; import { existsSync, readdirSync, readFileSync } from 'node:fs'; import { dirname, join, relative, resolve, sep } from 'node:path'; import { fileURLToPath } from 'node:url'; import { build } from 'vite';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), DIR = join(ROOT, 'src/regions'), PAGE = 'virtual:regions', WORKER = PAGE + '/worker';
 /** What a region's script finds in the worker, where nothing is drawn: numbers and builders. The rest of the game is missing there, so nothing of it may be used while the script starts, or in `build`. */
-export const IN_WORKER = ['three', 'core/math', 'data/lexicon', 'models/geo', 'models/kit', 'models/parts', 'models/places', 'models/rooftop', 'world/layout', 'world/solids', 'world/tile', 'world/tiles'];
-export const regionIds = (trial = true) => readdirSync(DIR).filter(d => d !== 'delta' && (trial || d !== 'trial') && existsSync(join(DIR, d, 'head.ts')) && existsSync(join(DIR, d, 'index.ts')));
+export const IN_WORKER = ['three', 'core/math', 'data/lexicon', 'models/geo', 'models/kit', 'models/parts', 'models/places', 'models/rooftop', 'render/copies', 'world/layout', 'world/solids', 'world/tile', 'world/tiles'];
+export const regionIds = (every = true) => readdirSync(DIR).filter(d => d !== 'delta' && existsSync(join(DIR, d, 'head.ts')) && existsSync(join(DIR, d, 'index.ts')) && (every || !!process.env[d.toUpperCase()] || !/\bonly: true\b/.test(readFileSync(join(DIR, d, 'head.ts'), 'utf8'))));
 
 /** Makes the script of one region: its text, and which names it takes from which file of the game. `minify` for the owner. */
 export async function packRegion(id, minify = false) {
@@ -30,8 +30,8 @@ function engine(all, only) { const T = {}; for (const r of all) for (const k in 
   const none = only ? [...new Set(all.flatMap(r => Object.keys(r.takes)))].filter(k => !T[k]).map(k => `${JSON.stringify(k)}: {}`) : []; return `${head.join('\n')}\nexport const engine = { ${[...body, ...none].join(',\n')} };`; }
 
 /** Vite's side: the two virtual modules, the scripts beside the game, and in the dev server the same scripts on demand. */
-export function regions({ trial, worker = false } = {}) {
-  let min = false, dev = false, kept = null; const all = () => (kept ??= Promise.all(regionIds(trial || dev).map(id => packRegion(id, min)))), data = join(ROOT, 'src/models/parts.data.ts');
+export function regions({ worker = false } = {}) {
+  let min = false, dev = false, kept = null; const all = () => (kept ??= Promise.all(regionIds(dev).map(id => packRegion(id, min)))), data = join(ROOT, 'src/models/parts.data.ts');
   return { name: 'regions' + (worker ? ' in the worker' : ''), enforce: 'pre',
     configResolved(c) { dev = c.command === 'serve'; min = !dev; },
     configureServer(s) { s.watcher?.on('change', f => { if (f.startsWith(DIR + sep) && !f.startsWith(join(DIR, 'delta')) && f !== join(DIR, 'index.ts')) { kept = null; for (const m of [PAGE, WORKER]) { const q = s.moduleGraph.getModuleById('\0' + m); if (q) s.moduleGraph.invalidateModule(q); } s.ws?.send({ type: 'full-reload' }); } });

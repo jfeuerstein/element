@@ -72,8 +72,8 @@ interface Crowd { owner: string; tile: [number, number]; stand: Stand | null; pe
 interface Held { head: RegionHead; state: 'away' | 'fetched' | 'opening' | 'here' | 'going' | 'broken'; why?: string; region: Region | null; shared: unknown; stands: Stand[]; crowds: Crowd[]; d: number }
 
 
-/** Which regions a page knows: all that were built in, the dummy only behind `?trial`. */
-export const known = (q = typeof location === 'undefined' ? '' : location.search) => { const P = new URLSearchParams(q); return heads.filter(h => h.id !== 'trial' || P.has('trial')); };
+/** Which regions a page knows: all that were built in, those with `only` when the address names them (`?stair`, `?trial`). Two that lie on the same sheets cannot both be there: the first that is named has them. */
+export const known = (q = typeof location === 'undefined' ? '' : location.search) => { const P = new URLSearchParams(q), S = new Set<string>(); return heads.filter(h => { if ((h.only && !P.has(h.id)) || h.sheets.some((s: { id: string }) => S.has(s.id))) return false; for (const s of h.sheets) S.add(s.id); return true; }); };
 /** The text of a region's script: out of the page itself where it is one file, or from beside it. */
 export const fetched: Get = async id => { const e = typeof document === 'undefined' ? null : document.getElementById('r-' + id); if (e) return e.textContent ?? ''; const f = files[id], a = new AbortController(), t = setTimeout(() => a.abort(), 20000); try { const r = await fetch(new URL(f.url, document.baseURI), { signal: a.signal }); if (!r.ok) throw new Error(`${f.url}: ${r.status}`); return await r.text(); } finally { clearTimeout(t); } };
 const MADE = new Map<string, (e: unknown) => Region>();

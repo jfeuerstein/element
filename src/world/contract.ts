@@ -83,12 +83,12 @@ export interface Jobs { add(owner: string, job: Job, /** the smaller, the sooner
  * All that is known of a region before it is loaded. It is small and always there, for every region of the world (`src/regions/<id>/head.ts`).
  * The ground is part of it, because neighbouring sheets go over into each other: a tile can only be made once the ground of all sheets round it is known.
  */
-export interface RegionHead { id: string; name: string; sheets: Sheet[]; /** the model that shows from afar (package 8) */ far?: string; /** where its roads come in: they are shut there when the region cannot be loaded. `yaw` looks along the road, out of the region */ gates?: { at: At; wide: number }[] }
+export interface RegionHead { id: string; name: string; /** not finished: a page knows it only if its address names it (`?stair`), and a build has it only if it is asked for (`STAIR=1`) */ only?: true; sheets: Sheet[]; /** the model that shows from afar (package 8) */ far?: string; /** where its roads come in: they are shut there when the region cannot be loaded. `yaw` looks along the road, out of the region */ gates?: { at: At; wide: number }[] }
 /** What `Place.build` finds on the ground: the ground itself (in the worker only `height`, `normal`, `fresh` and what is painted as `path`), and the solids of this place so far. */
 export interface Plot { t: Terrain; ph: Physics }
 /**
  * A piece of a region that comes and goes by itself: a village, a basin of the city, a mill. It is brought in when somebody is nearer to its circle than `near`, and let go a little further off.
- * `build` runs in the worker, or in the page if there is none: kits and numbers, no mesh, no texture, nothing that remembers. As a generator it can stop between two houses. What it returns has to be plain (crosses) and comes back as `here.data`.
+ * `build` runs in the worker, or in the page if there is none: kits and numbers, no mesh, no texture, nothing that remembers. As a generator it can stop between two houses. What it returns has to be plain (crosses) and comes back as `here.data`; arrays of numbers in it are handed over and not copied, so return none that you keep for the next time.
  * `live` runs in the page, when the kits stand there: whatever moves, glows or is drawn in a way of its own. Each step takes a millisecond at the most.
  */
 export interface Place { id: string; at: [x: number, z: number]; r: number; near?: number; /** for what is only seen: one may walk there before it stands */ later?: boolean; /** it is what one sees from afar of the place with this id: it steps aside, solids and all, while that one stands. Give it a `near` that is larger */ instead?: string; build?(k: (name: string) => Kit, plot: Plot): unknown | Generator<void, unknown>; live?(here: Here): Generator<void, Life | void> }
