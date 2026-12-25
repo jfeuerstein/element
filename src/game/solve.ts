@@ -1,7 +1,7 @@
 // Solves a proof by the rules of the world, to find out before anybody plays it whether it can be solved, in how many ways, with which gift, and what goes wrong. Runs in node; the game never loads it.
 // A deed is a line of words: what is done, to what, where to, and with what: "carry board gateA", "pull slab socket tools", "light bowl hands", "wait 60".
 // Every deed is first asked whether it can be done (`can` answers with the reason if not), then done (`make`) with the time it takes to walk there. Between deeds `pass` lets the world go on.
-import { cellsOf, copy, depthAt, filled, home, icy, lettersOf, liftOf, moved, note, open, part, pass, socket, THIN, type Part, type Proof, type Run } from './proof';
+import { cellsOf, copy, depthAt, filled, home, icy, lettersOf, liftOf, moved, note, open, part, pass, socket, strew, THIN, type Part, type Proof, type Run } from './proof';
 import { apply, BUNDLE, CARRY, DRAG, DRIES, GRIP, HOT, LIGHT, LIMITS, need, night, OUT, PILLAR, PLUG, raises, STRENGTH, TORCH, WADE, type At, type Land } from './rules';
 
 export type Gear = 'hands' | 'earth' | 'water' | 'fire' | 'tools' | 'air';
@@ -73,7 +73,7 @@ export function make(r: Run, deed: string): string {
     case 'wet': { const at = targetOf(r, x)!; if (y === 'hands') { go(r, r.p.water!, undefined, RUN); go(r, at, q?.spot, WALK); } else go(r, at, q?.spot, RUN, REACH); water(at); return ''; }
     case 'freeze': { const at = targetOf(r, x)!; go(r, at, q?.spot, RUN, REACH); if (q?.kit === 'hole') { /* a frost is as wide as a plate: it takes the holes beside it too */ for (const h of r.parts) if (h.kit === 'hole' && h.level! > 0 && !h.cracks && !h.cold && dist(h.at, at) < 2) apply(h, 'cold', 1, 0); } else { r.ice = r.ice.filter(o => dist([o.x, o.z], at) > 0.5); if (r.ice.length >= LIMITS.skins) r.ice.shift(); r.ice.push({ x: at[0], z: at[1], t: PLUG }); } note(r, 'F'); return ''; }
     case 'raise': go(r, S[x], x, RUN); r.up.push({ x: S[x][0], z: S[x][1], t: PILLAR }); if (r.up.length > LIMITS.columns) r.up.shift(); pass(r, 1); note(r, 'L'); return '';
-    case 'hang': { const c = r.parts.filter(p => p.kit === 'cord' && p.in === x), t = r.parts.find(p => p.id === x)!; go(r, t.at, t.spot, RUN); pass(r, 20); for (const k of c) { const b = part(r, k.tied!); k.gone = k.on = false; k.fuel = undefined; k.heat = 0; b.spot = k.spot; b.at = k.at; b.away = undefined; } t.reads = ''; const end = c.at(-1)!.at; r.me = [end[0], end[1]]; note(r, 'H'); return ''; }
+    case 'hang': { const c = r.parts.filter(p => p.kit === 'cord' && p.in === x), t = r.parts.find(p => p.id === x)!; go(r, t.at, t.spot, RUN); pass(r, 20); for (const k of c) { const b = part(r, k.tied!); k.gone = k.on = false; k.fuel = undefined; k.heat = 0; b.spot = k.spot; b.at = k.at; b.away = undefined; } t.reads = ''; if (t.straw) strew(r, t.straw); const end = c.at(-1)!.at; r.me = [end[0], end[1]]; note(r, 'H'); return ''; }
     case 'loose': go(r, q.at, q.spot, RUN); q.away = 0; q.side = undefined; if (y === 'air') { const w = part(r, 'winch').at, d = dist(w, q.at); q.side = [((w[0] - q.at[0]) / d) * 1.7, ((w[1] - q.at[1]) / d) * 1.7]; } note(r, 'O'); return '';
   }
   return 'Nobody knows how.';

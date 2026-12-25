@@ -9,7 +9,7 @@ export interface Part extends Thing {
   /** what its free end, or its eyes, can be made fast to; and what they are made fast to now */ ties?: string; tied?: string; /** a rope: what its other end hangs on */ of?: string;
   /** one of several that are the same: the solver tries only the first of them */ like?: string; /** a hole or a half: what it is part of */ in?: string;
   /** a cask or a bag: what it lifts */ lifts?: number; /** a basin: square metres, and what runs into it */ area?: number; feed?: number; /** a bowl: bundles left beside it */ stock?: number;
-  /** a ball: its number; a trough: the numbers that lie in it, in the order they came */ reads?: string; /** it can be moved anywhere, not only from spot to spot */ free?: boolean;
+  /** a ball: its number; a trough: the numbers that lie in it, in the order they came */ reads?: string; /** a trough: the meadow by it is straw laid by hand, fresh whenever the balls are hung up again */ straw?: string; /** it can be moved anywhere, not only from spot to spot */ free?: boolean;
   /** a sight line: how far the worst of its stones stands off it, metres */ off?: number; /** the side its warmth came from */ side?: [number, number]; /** seconds it has been adrift, a ball still rolls, or a bag flies */ away?: number;
 }
 export interface Link { from: string; to: string;
@@ -67,6 +67,8 @@ export function open(p: Proof, land: Land = { height: () => 0 }, o: { hour?: num
 }
 const place = (p: Proof, q: Part): At => (q.spot && p.spots[q.spot]) || q.at;
 export const copy = (r: Run): Run => ({ ...r, me: [r.me[0], r.me[1]], parts: r.parts.map(q => ({ ...q })), ice: r.ice.map(q => ({ ...q })), damp: r.damp.map(q => ({ ...q })), up: r.up.map(q => ({ ...q })), grass: r.grass.map(m => m.copy()), held: r.held.slice(), done: r.done.slice() });
+/** Fresh straw where the old has burnt. */
+export function strew(r: Run, id: string) { const i = r.p.grass!.indexOf(id), m = r.grass[i]; m.st.fill(0); m.left.fill(0); m.got.fill(0); m.wet.fill(0); m.damp = 0; m.lit = []; }
 /** Loose things go home when somebody rests or goes far away; ice, heat, wet and pillars are gone too. What was burnt, split or settled stays. */
 export function home(r: Run) {
   const p = r.p, w = plan(p), stays = new Set<number>(); for (const [b, holes] of w.rocks) if (r.parts[b].gone) { stays.add(b); for (const h of holes) stays.add(h); for (const l of p.links) if (l.how === 'halves' && w.ix.get(l.from) === b) stays.add(w.ix.get(l.to)!); }
@@ -212,7 +214,7 @@ export const PROOFS: Proof[] = [
       ...Object.fromEntries([1, 2, 3, 4, 5].flatMap(i => [['s' + i, [-487.5 - 2.83 * (i - 1), 259.5 + 2.83 * (i - 1)]], ['t' + i, [-552.2 + 2.83 * (i - 1), 324.2 - 2.83 * (i - 1)]]])) as Record<string, At>,
       trough: [-483, 255], trough2: [-556, 328], sails: [-480, 262], south1: [-498.5, 274.5, 0], south2: [-492.5, 274.5, 0], top1: [-502.7, 270.5, -Math.PI / 4], top2: [-498.5, 274.7, -Math.PI / 4], west1: [-502.5, 264.8, Math.PI / 2], west2: [-502.5, 270.8, Math.PI / 2], post1: [-502.3, 270.9], post2: [-500.6, 272.6], post3: [-498.9, 274.3],
     },
-    parts: [...row('cord', 'trough', 'ball', 's', 'trough', false), { id: 'trough', kit: 'trough', stuff: 'wood', at: o0, spot: 'trough', reads: '', ...dry }, ...row('kord', 'trough2', 'bold', 't', 'trough2', true), { id: 'trough2', kit: 'trough', stuff: 'wood', at: o0, spot: 'trough2', reads: '', ...dry },
+    parts: [...row('cord', 'trough', 'ball', 's', 'trough', false), { id: 'trough', kit: 'trough', stuff: 'wood', at: o0, spot: 'trough', reads: '', straw: 'liar-ne', ...dry }, ...row('kord', 'trough2', 'bold', 't', 'trough2', true), { id: 'trough2', kit: 'trough', stuff: 'wood', at: o0, spot: 'trough2', reads: '', ...dry },
       ...[1, 2].map(i => ({ id: 'sail' + i, like: 'sail', kit: 'sail', stuff: 'cloth', at: o0, spot: 'sails', loose: true, mass: 0.4, fits: 'south1 south2 top1 top2 west1 west2', ...dry }) as Part)],
     links: [1, 2, 3, 4, 5].flatMap(i => [{ from: 'cord' + i, to: 'trough', how: 'falls' as const }, { from: 'kord' + i, to: 'trough2', how: 'falls' as const }]),
     goal: [{ part: 'trough|trough2', key: 'reads', is: '12345' }],

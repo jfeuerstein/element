@@ -3,8 +3,8 @@
 
 // ---- types: section 3 of docs/ENGINE.md, with what part A adds. They move to world/contract.ts when that is there.
 export type At = [x: number, z: number, yaw?: number, y?: number];
-export type Stuff = 'dry' | 'grass' | 'wood' | 'cloth' | 'paper' | 'rope' | 'pitch' | 'water' | 'ice' | 'snow' | 'stone' | 'earth' | 'sand' | 'metal' | 'clay' | 'glass' | 'beast' | 'person';
-export const STUFFS: Stuff[] = ['dry', 'grass', 'wood', 'cloth', 'paper', 'rope', 'pitch', 'water', 'ice', 'snow', 'stone', 'earth', 'sand', 'metal', 'clay', 'glass', 'beast', 'person'];
+export type Stuff = 'dry' | 'grass' | 'wood' | 'cloth' | 'paper' | 'rope' | 'pitch' | 'water' | 'ice' | 'snow' | 'stone' | 'earth' | 'sand' | 'metal' | 'clay' | 'glass' | 'steam' | 'beast' | 'person';
+export const STUFFS: Stuff[] = ['dry', 'grass', 'wood', 'cloth', 'paper', 'rope', 'pitch', 'water', 'ice', 'snow', 'stone', 'earth', 'sand', 'metal', 'clay', 'glass', 'steam', 'beast', 'person'];
 /** The five disciplines by the names they have in player.ts (`air` is wind, `earth` is thrown and raised stone), and what comes from the world itself. */
 export type Force = 'fire' | 'warm' | 'water' | 'cold' | 'air' | 'earth' | 'tools' | 'weight';
 export const FORCES: Force[] = ['fire', 'warm', 'water', 'cold', 'air', 'earth', 'tools', 'weight'];
@@ -66,6 +66,7 @@ export const RULES: Rules = {
   metal: { fire: W, warm: W, water: D, earth: { r: 'PL' }, tools: P, weight: H },
   clay: { fire: { r: 'W', after: BAKES }, warm: { r: 'W', after: BAKES * 2 }, water: { r: 'DK', holds: DRIES }, cold: { r: 'K' }, earth: { r: 'K' }, tools: { r: 'K' }, weight: H },
   glass: { fire: { r: 'W', after: BAKES }, warm: { r: 'W', after: BAKES * 2 }, water: { r: 'DK', holds: DRIES }, cold: { r: 'K' }, earth: { r: 'K' }, tools: { r: 'K' }, weight: H },
+  steam: {}, // only a puff
   beast: { fire: { r: 'S', push: 8 }, warm: { r: 'S', push: -1 }, water: S3, cold: S3, air: S3, earth: S3, tools: S3, weight: { r: 'S', push: 0 } },
   person: { fire: S3, warm: { r: 'S', push: -1 }, water: S3, cold: S3, air: S3, earth: S3, tools: S3, weight: S3 },
 };
