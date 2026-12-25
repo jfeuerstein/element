@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { castPlain, Kit, MATS } from '../../src/models/kit';
 import { PARTS } from '../../src/models/places';
+import { animate, person } from '../../src/models/people'; import { CREW, NPCS, PLAYER } from '../../src/data/cast';
 import { FLORA } from '../../src/render/flora';
 import { mixPaint, U } from '../../src/render/ink';
 import { Post } from '../../src/render/post';
@@ -14,7 +15,7 @@ const fl = new Kit(T, P, 'floor'); fl.at(0, 0); fl.g.quad([-60, 0, 60], [60, 0, 
 const api = {
   PARTS, FLORA, Kit, THREE, MATS, U, hour(h: number) { sky.set(h, new THREE.Vector3(), 1); },
   /** `f` builds into a kit standing on flat ground at x, z (houses vary by where they stand). */
-  show(f: (k: Kit, parts: typeof PARTS) => void, x = 0, z = 0, ry = 0) { if (cur) sc.remove(cur); const k = new Kit(T, P, 'x'); k.at(x, z, ry); f(k, PARTS); const m = k.mesh(); kit = k; m.position.set(-x, 0, -z); cur = new THREE.Group(); cur.add(m); sc.add(cur); tris = 0; m.traverseVisible((o: any) => { if (o.geometry) tris += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3; }); return Math.round(tris); },
+  show(f: (k: Kit, parts: typeof PARTS, who: (id: string, x: number, z: number, yaw?: number) => void) => void, x = 0, z = 0, ry = 0) { if (cur) sc.remove(cur); const k = new Kit(T, P, 'x'); k.at(x, z, ry); cur = new THREE.Group(); const g = cur; f(k, PARTS, (id, a, b, yaw = 0) => { /* somebody beside it, for its size */ const r = person((id === 'player' ? { id, ...PLAYER } : [...CREW, ...NPCS].find(n => n.id === id)!.look) as any); r.u.uShade.value = 1; r.root.position.set(a, 0, b); r.root.rotation.y = yaw; for (let i = 0; i < 14; i++) animate(r, { mode: 'idle' }, 2 + i / 30, 1 / 30); g.add(r.root); }); const m = k.mesh(); kit = k; m.position.set(-x, 0, -z); cur.add(m); sc.add(cur); tris = 0; m.traverseVisible((o: any) => { if (o.geometry) tris += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3; }); return Math.round(tris); },
   /** how it is drawn from `d` metres off (kit.ts, PLAIN): 0 in full, 30 its small things thinned, 60 plainly */ off(d: number) { for (const q of (kit as any)?.squares ?? []) kit!.view(q.x + q.r + d, q.y, q.z); },
   tree(n: string, lo = false, s = 1, count = 1) { if (cur) sc.remove(cur); const g = (FLORA.MODELS as any)[n][lo ? 'lo' : 'hi'](), im = new THREE.InstancedMesh(g, FLORA.mat(), count); for (let i = 0; i < count; i++) im.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(i * 7, 0, 0), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), i * 2.1), new THREE.Vector3(s, s, s))); im.castShadow = im.receiveShadow = true; im.customDepthMaterial = FLORA.depth(); im.frustumCulled = false; cur = im; sc.add(im); return (g.index?.count ?? g.attributes.position.count) / 3; },
   cam(px: number, py: number, pz: number, lx: number, ly: number, lz: number, f = 40) { cam.fov = f; cam.position.set(px, py, pz); cam.lookAt(lx, ly, lz); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); U.uCam.value.copy(cam.position); U.uTime.value = 3; r.info.reset(); sc.updateMatrixWorld(true); post.render(sc, cam); },
