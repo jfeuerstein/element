@@ -6,7 +6,7 @@ export const X = {
   title: 'The Unfinished Atlas', sub: 'Lantern Delta', label: 'An original game',
   arts: 'the four hands', plain: 'plainhand',
   earth: 'stonehand', water: 'tidehand', fire: 'emberhand', air: 'windhand', earths: 'stonehands', waters: 'tidehands', fires: 'emberhands', airs: 'windhands',
-  empire: 'the Ember Crown', imperial: 'Crown', provinces: 'the Clay Provinces', floes: 'the Floe Towns', houses: 'the Wind Houses',
+  empire: 'the Ember Crown', imperial: 'Crown', provinces: 'the Clay Provinces', floes: 'the Floe Towns', stairs: 'the city of stairs', houses: 'the Wind Houses',
   war: 'the Long War', council: 'the Four Tables', house: 'Meridian House', land: 'the Lantern Delta', ship: 'Patient Heron',
 };
 export const DISC_NAME = { earth: 'Stone', water: 'Tide', fire: 'Ember', tools: 'Rope and hook', air: 'Wind' } as const;
