@@ -48,10 +48,10 @@ def copy(bm): return bm.copy()
 def split(pk, bm, M, H, side, whose):
     """Where it has struck it is split: three dark cracks of unequal length start at the peak and run down over whatever faces they meet, one on each side, wide at the top and thinning to nothing. They belong to the rock: `whose` says which of its pieces a point lies on, so they part with it."""
     tree = BVHTree.FromBMesh(bm); top = max((v.co for v in bm.verts), key=lambda p: p.y).copy()
-    def run(p, a, L, w, n):
+    def run(p, a, L, w, n, fall=1.5):
         q = [tree.find_nearest(p)[:2]]
         for k in range(n):
-            b = a + (.62 if k % 2 else -.62) * rnd(.5, 1.3); go = V((math.cos(b), -1.5, math.sin(b))); no = q[-1][1]; go = (go - no * go.dot(no)).normalized() * L / n * rnd(.6, 1.4)
+            b = a + (.62 if k % 2 else -.62) * rnd(.5, 1.3); go = V((math.cos(b), -fall, math.sin(b))); no = q[-1][1]; go = (go - no * go.dot(no)).normalized() * L / n * rnd(.6, 1.4)
             for j in range(3): c = tree.find_nearest(q[-1][0] + go / 3); q.append(c[:2])
         m = len(q) - 1
         for k in range(m):
@@ -62,9 +62,9 @@ def split(pk, bm, M, H, side, whose):
                 e = (tri[1] - tri[0]).cross(tri[2] - tri[0])
                 if e.length > 1e-7: tri = [M @ v for v in (tri if e.dot(na) > 0 else (tri[0], tri[2], tri[1]))]; pk.tri(*tri, CR, pc)
         return [c[0] for c in q]
-    for i, (a, L, w) in enumerate(((3.1, .66, .046), (.1, .52, .038), (1.5, .36, .032))):
+    for i, (a, L, w) in enumerate(((3.1, .66, .038), (.1, .52, .033), (1.5, .36, .028))):
         a += rnd(-.25, .25); q = run(top + V((math.cos(a) * .05, -.05, math.sin(a) * .05)), a, H * L, w, 6)
-        if i < 2: run(q[len(q) // 3], a + (.9 if i else -.9), H * L * .38, w * .6, 3)
+        if i < 2: run(q[len(q) * 3 // 5], a + (1.5 if i else -1.5), H * L * .20, w * .5, 2, .25)      # a short one off to the side: two of a length side by side are legs
 def crag(pk, x, z, w, d, H, yaw, lean, roll, delay, col=0, side=1):
     """The stone that leads. Not a slab: rings of rough corners, wide at the root, each ring smaller, turned and pushed further to one side, up to a peak that stands off the middle. No two edges run alongside each other, so it is a rock and not a lid from every side. The old ground lies on its long slope.
     It comes up in one and breaks in three: the delays of the upper two carry 10 and 20 on top, and src/models/stone.ts throws them (`crackOff`) once the blow has landed."""

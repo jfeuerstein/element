@@ -44,8 +44,8 @@ def fall(f):
 def sward(f):
     """Blades in a patch longer than wide, pressed flat along z by the force and on their way up again; they sink back into the hill at the end."""
     s = f / 7; V, N, I, A = [], [], [], []; low = 1.42 * (ease(s * 3.) if s < .28 else 1 - .72 * ss(.28, 1., s)) + .10 * math.sin(s * 13) * (1 - s); tall = .55 + .45 * ease(s * 4) - .55 * ss(.75, 1., s)
-    for i in range(34):
-        z = .02 + 1.02 * (i + .5 * h(i, 1)) / 34; wd = .10 + .26 * math.sin(math.pi * min(1, z + .12)) ; x = (h(i, 2) * 2 - 1) * wd; L = (.17 + .15 * h(i, 3)) * tall * (1 - .35 * z); a = low * (.72 + .5 * h(i, 4)) * (1 - .25 * z); yaw = (h(i, 5) - .5) * .9 + x * 1.2; w = .011 + .009 * h(i, 6); d = way(yaw); e = np.cross((0, 1, 0), d); j = len(V); p = np.array((x, 0., z))
+    for i in range(24):
+        z = .02 + .98 * (i + .5 * h(i, 1)) / 24; wd = .10 + .26 * math.sin(math.pi * min(1, z + .12)) ; x = (h(i, 2) * 2 - 1) * wd; L = (.19 + .17 * h(i, 3)) * tall * (1 - .35 * z); a = low * (.72 + .5 * h(i, 4)) * (1 - .25 * z); yaw = (h(i, 5) - .5) * .9 + x * 1.2; w = .020 + .016 * h(i, 6); d = way(yaw); e = np.cross((0, 1, 0), d); j = len(V); p = np.array((x, 0., z))
         for k in range(5):
             t = k / 4; b = a * (.25 + .75 * t); q = w * (1 - t) ** .7 * (.75 + .6 * t); n = d * math.cos(b) * -1 + np.array((0, math.sin(b), 0)) + np.array((0, .25, 0))
             for sg in ((-1, 1) if k < 4 else (0,)): V.append(p + e * q * sg); N.append(n / np.linalg.norm(n)); A.append((t, h(i, 7)))
