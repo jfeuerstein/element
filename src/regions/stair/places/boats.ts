@@ -1,6 +1,6 @@
 // The barge that is passed from the Fourth to the Fifth and back, every few minutes, through the chamber in the wall between them. Whoever stands on it goes along. The keepers work the pegs for it; whoever works them too only makes it wait.
 import { F4, LOCK } from './plan';
-import type { Mover } from './movers';
+import type { Mover } from '../../../world/movers';
 import type { Locks } from './water';
 interface Stop { x: number; z: number; ry: number; /** seconds it lies there */ lie?: number; /** it goes on only when this gate of the Fifth's lock stands open */ gate?: 'low' | 'high'; /** and asks for the water first: up or down */ ask?: boolean }
 const M = (LOCK.x0 + LOCK.x1) / 2, P = Math.PI;

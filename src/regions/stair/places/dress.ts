@@ -5,7 +5,7 @@ import type { House } from './plan';
 import { B, F4, HATCH, WARM, WEIR, YARD } from './plan';
 import { lanes } from './lay';
 import { tile } from './tiles';
-import type { Fire } from './fires';
+import type { Fire } from '../../../render/smoke';
 import { H, PI, TINT } from './lay';
 type P3 = [number, number, number];
 const FLOUR = 0xf2e6cc, WOOD = 0x65503f, DARK = 0x4a382c, BREAD = [0xc98a4a, 0xb8763a, 0xd9a860], STRIPE: Record<string, number[]> = { crust: [0xc9785a, FLOUR], leaf: [0x6f8f86, FLOUR], honey: [0xc99a45, FLOUR], blue: [0x4d7488, FLOUR] };

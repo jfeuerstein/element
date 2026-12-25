@@ -1,9 +1,0 @@
-// Plays the page with its own keys, in a browser: node tools/stair/drive.mjs   Walks along the quay, up the Long Stair by the keyboard, jumps off the wall and glides, swims, and says where that ended.
-import { open } from '../browser.mjs';
-const { b, p, errs } = await open(`http://127.0.0.1:${process.env.PORT ?? 5306}/tools/stair/`, 480, 270);
-try {
-  await p.waitForFunction('window.__s', null, { timeout: 150000 });
-  const run = (keys, s, yaw) => p.evaluate(({ keys, s, yaw }) => { const g = window.__s, I = g.inp; if (yaw !== null) g.yaw = yaw; I.virtual = new Set(keys); let worst = 0; const draw = g.draw; for (let t = 0; t < s; t += 1 / 30) { g.draw = t + 1 / 30 >= s ? draw : () => [0, 0]; const t0 = performance.now(); g.frame(1 / 30); if (g.draw !== draw) worst = Math.max(worst, performance.now() - t0); } g.draw = draw; I.virtual = new Set(); const q = g.play.pl, [u, v] = g.F4.into(q.p.x, q.p.z); return [q.mode, u.toFixed(1), v.toFixed(1), q.p.y.toFixed(2), 'longest step of script ' + worst.toFixed(1) + ' ms']; }, { keys, s, yaw });
-  const up = (29 * -Math.PI) / 180; await p.evaluate(() => { const [x, z] = window.__s.F4.out(-111.7, 40); window.__s.play.pl.place(x, 107.82, z, 0); });
-  console.log('up the quay and the Long Stair', ...(await run(['fwd', 'sprint'], 14, up))); console.log('on along the Fifth', ...(await run(['fwd'], 1.2, up - 1.45))); console.log('to the edge, a leap', ...(await run(['fwd', 'jump'], 0.5, up + Math.PI + 0.9))); console.log('falls', ...(await run(['fwd'], 0.4, up + Math.PI + 0.9))); console.log('opens the glider', ...(await run(['fwd', 'jump'], 2, up + Math.PI + 0.9))); console.log('comes down', ...(await run(['fwd'], 6, up + Math.PI + 0.9))); if (process.argv[2]) await p.screenshot({ path: process.argv[2] });
-} catch (e) { console.log(String(e).slice(0, 600)); } for (const e of [...new Set(errs)].slice(0, 6)) console.log('!', e.slice(0, 700)); await b.close(); process.exit(0);
