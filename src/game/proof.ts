@@ -1,6 +1,6 @@
 // A proof: a sentence cut in a low grey stone, and the things beside it with which it can be shown to be true, or not. Data and logic only (docs/world/delta-stage1.md, part B).
 // `open` sets one up, `pass` lets time go by in it. What somebody does to it by hand or by a gift is in solve.ts for the solver, and will be in the game for the player: both change the same few numbers and then let `pass` do the rest.
-import { apply, breezeAt, CREAK, DRAFT, FIRE, fills, HOT, idle, LETTERS, MEADOWS, Meadow, need, next, night, RED, settle, STRENGTH, swing, TENTH, tideAt, WADE, WARMS, type Air, type At, type Basin, type Land, type Lip, type Shelter, type Thing } from './rules';
+import { apply, breezeAt, CREAK, DRAFT, FIRE, fills, HOT, idle, LETTERS, MEADOWS, Meadow, need, next, night, PLUG, RED, settle, STRENGTH, swing, TENTH, tideAt, WADE, WARMS, type Air, type At, type Basin, type Land, type Lip, type Shelter, type Thing } from './rules';
 
 export type Piece = 'plate' | 'weight' | 'basin' | 'pipe' | 'gate' | 'runnel' | 'wheel' | 'winch' | 'rope' | 'bowl' | 'sail' | 'cask' | 'bag' | 'waystone'
   | /* not among the fourteen of B1 */ 'hole' | 'wedge' | 'cord' | 'trough' | 'field' | 'beast' | 'sign';
@@ -36,7 +36,7 @@ export interface Patch { x: number; z: number; t: number }
 export interface Run {
   p: Proof; land: Land; /** seconds since it was opened, the hour then, and the world's clock then */ t: number; hour: number; clock: number;
   me: [number, number]; zone: string; parts: Part[]; ice: Patch[]; damp: Patch[]; up: Patch[]; /** when the torch in the hand goes out */ torch: number; grass: Meadow[]; held: number[]; done: boolean[]; solved: boolean;
-  /** which of the twelve rules have answered so far, one bit each */ rules: number; /** goes up whenever something happens that one could see */ seen: number; sea: string; lips: string; /** goes in steps of this many seconds, as in the game */ every?: number;
+  /** which of the twelve rules have answered so far, one bit each */ rules: number; /** goes up whenever something happens that one could see */ seen: number; sea: string; lips: string; wind: number; /** goes in steps of this many seconds, as in the game */ every?: number;
 }
 const bit = (c: string) => 1 << LETTERS.indexOf(c);
 export const lettersOf = (n: number) => [...LETTERS].filter((_, i) => n & (1 << i)).join('');
@@ -49,12 +49,12 @@ const flaming = (q: Part) => q.on && (q.fuel ?? 0) > 0 && !q.gone && q.kit !== '
 export const note = (r: Run, letters = '') => { r.seen++; for (const c of letters) r.rules |= bit(c); };
 
 /** What the things of a proof are to each other, looked up once. */
-interface Plan { ix: Map<string, number>; basins: number[]; pipes: [number, number][]; flows: Link[]; /** cord, its ball, where that ends up, and the trough there */ falls: [cord: number, ball: number, to: string, trough: number][]; /** stones that split, and their holes */ rocks: [number, number[]][]; rolls: [number, string, string][]; burns: number[]; sights: [string, number[]][]; floors: string[] }
+interface Plan { ix: Map<string, number>; basins: number[]; pipes: [number, number][]; flows: Link[]; /** cord, its ball, where that ends up, and the trough there */ falls: [cord: number, ball: number, to: string, trough: number][]; /** stones that split, and their holes */ rocks: [number, number[]][]; rolls: [number, string, string][]; burns: number[]; sights: [string, number[]][]; floors: string[]; /** each goal and the things that can meet it */ goals: [Goal, number[]][] }
 const plans = new WeakMap<Proof, Plan>(), lands = new WeakMap<Land, Map<string, Meadow>>(), cells = new WeakMap<Float32Array, number[]>();
 function plan(p: Proof): Plan {
   let w = plans.get(p); if (w) return w; const ix = new Map(p.parts.map((q, i) => [q.id, i])), at = (id: string) => ix.get(id)!, all = (f: (q: Part) => boolean) => p.parts.map((q, i) => (f(q) ? i : -1)).filter(i => i >= 0), of = (h: Link['how']) => p.links.filter(l => l.how === h), basins = all(q => q.kit === 'basin');
   w = { ix, basins, pipes: of('pipe').map(l => [basins.indexOf(at(l.from)), basins.indexOf(at(l.to))]), flows: of('flow'), falls: of('falls').map(l => [at(l.from), at(p.parts[at(l.from)].tied!), l.to, p.parts.findIndex(q => q.kit === 'trough' && q.spot === l.to)]),
-    rocks: [...new Set(of('halves').map(l => l.from))].map(id => [at(id), all(q => q.kit === 'hole' && q.in === id)]), rolls: of('rolls').map(l => [at(l.from), l.to, l.stop!]), burns: all(q => q.kit === 'cord' || q.kit === 'sail'), sights: [...new Set(of('sight').map(l => l.to))].map(id => [id, of('sight').filter(l => l.to === id).map(l => at(l.from))]), floors: Object.keys(p.spots).filter(k => p.sea && p.spots[k][3] !== undefined) };
+    rocks: [...new Set(of('halves').map(l => l.from))].map(id => [at(id), all(q => q.kit === 'hole' && q.in === id)]), rolls: of('rolls').map(l => [at(l.from), l.to, l.stop!]), burns: all(q => q.kit === 'cord' || q.kit === 'sail'), sights: [...new Set(of('sight').map(l => l.to))].map(id => [id, of('sight').filter(l => l.to === id).map(l => at(l.from))]), floors: Object.keys(p.spots).filter(k => p.sea && p.spots[k][3] !== undefined), goals: p.goal.map(g => [g, g.part.split('|').map(at)]) };
   plans.set(p, w); return w;
 }
 export const part = (r: Run, id: string) => r.parts[plan(r.p).ix.get(id)!];
@@ -62,15 +62,15 @@ export const part = (r: Run, id: string) => r.parts[plan(r.p).ix.get(id)!];
 /** Sets a proof up as somebody finds it. `clock` is the world's own, which the wind goes by. */
 export function open(p: Proof, land: Land = { height: () => 0 }, o: { hour?: number; clock?: number } = {}): Run {
   let laid = lands.get(land); if (!laid) lands.set(land, laid = new Map()); const field = (id: string) => { let m = laid.get(id); if (!m) laid.set(id, m = Meadow.lay(land, MEADOWS.find(q => q.id === id)!)); return m.copy(); };
-  const r: Run = { p, land, t: 0, hour: o.hour ?? p.hour, clock: o.clock ?? 0, me: [p.at[0], p.at[1]], zone: p.zone ? Object.values(p.zone)[0] : '', parts: p.parts.map(q => ({ ...q, at: place(p, q) })), ice: [], damp: [], up: [], torch: -1, held: p.goal.map(() => 0), done: p.goal.map(() => false), solved: false, rules: 0, seen: 0, sea: '', lips: '', grass: (p.grass ?? []).map(field) };
-  sight(r); r.sea = seaMarks(r); return r;
+  const r: Run = { p, land, t: 0, hour: o.hour ?? p.hour, clock: o.clock ?? 0, me: [p.at[0], p.at[1]], zone: p.zone ? Object.values(p.zone)[0] : '', parts: p.parts.map(q => ({ ...q, at: place(p, q) })), ice: [], damp: [], up: [], torch: -1, held: p.goal.map(() => 0), done: p.goal.map(() => false), solved: false, rules: 0, seen: 0, sea: '', lips: '', wind: 0, grass: (p.grass ?? []).map(field) };
+  sight(r); r.sea = seaMarks(r); r.wind = windMark(r); return r;
 }
 const place = (p: Proof, q: Part): At => (q.spot && p.spots[q.spot]) || q.at;
 export const copy = (r: Run): Run => ({ ...r, me: [r.me[0], r.me[1]], parts: r.parts.map(q => ({ ...q })), ice: r.ice.map(q => ({ ...q })), damp: r.damp.map(q => ({ ...q })), up: r.up.map(q => ({ ...q })), grass: r.grass.map(m => m.copy()), held: r.held.slice(), done: r.done.slice() });
 /** Loose things go home when somebody rests or goes far away; ice, heat, wet and pillars are gone too. What was burnt, split or settled stays. */
 export function home(r: Run) {
   const p = r.p, w = plan(p), stays = new Set<number>(); for (const [b, holes] of w.rocks) if (r.parts[b].gone) { stays.add(b); for (const h of holes) stays.add(h); for (const l of p.links) if (l.how === 'halves' && w.ix.get(l.from) === b) stays.add(w.ix.get(l.to)!); }
-  r.parts = r.parts.map((q, i) => (stays.has(i) ? q : { ...p.parts[i], at: place(p, p.parts[i]) })); r.ice = []; r.damp = []; r.up = []; r.torch = -1; r.lips = ''; for (const m of r.grass) { for (const i of m.lit) { m.st[i] = 2; m.left[i] = 0; } m.lit = []; m.wet.fill(0); m.got.fill(0); }
+  r.parts = r.parts.map((q, i) => (stays.has(i) ? q : { ...p.parts[i], at: place(p, p.parts[i]) })); r.ice = []; r.damp = []; r.up = []; r.torch = -1; r.lips = ''; for (const m of r.grass) { for (const i of m.lit) { m.st[i] = 2; m.left[i] = 0; } m.lit = []; m.wet.fill(0); m.got.fill(0); m.damp = 0; }
   r.held = r.held.map(() => 0); r.me = [p.at[0], p.at[1]]; r.zone = p.zone ? Object.values(p.zone)[0] : ''; sight(r); note(r);
 }
 
@@ -78,7 +78,7 @@ export function home(r: Run) {
 const deepness = (d: number) => (d < 0.1 ? 0 : d < DRAFT ? 1 : d < WADE ? 2 : 3);
 function seaMarks(r: Run) { if (!r.p.sea) return ''; const h = hourOf(r); let s = tideAt(h + 0.01) > tideAt(h) ? 'up' : 'down'; for (const k of plan(r.p).floors) s += deepness(depthAt(r, r.p.spots[k])); return s; }
 /** The wind in five steps, and whether it turns towards the east or back. */
-export const windMark = (r: Run) => { const c = r.clock + r.t; return Math.min(4, Math.floor((swing(c) - 0.1) / 0.24)) + (Math.cos(c * 0.01) > 0 ? 5 : 0); };
+export const windMark = (r: { clock: number; t: number }) => { const c = r.clock + r.t; return Math.min(4, Math.floor((swing(c) - 0.1) / 0.24)) + (Math.cos(c * 0.01) > 0 ? 5 : 0); };
 /** How far the worst stone of a sight line stands off a straight line to its mark, taking the line that suits them best. */
 function sight(r: Run) { for (const [to, s] of plan(r.p).sights) { const m = part(r, to), off = (q: Part, o: Part) => Math.abs((q.at[0] - m.at[0]) * (o.at[1] - m.at[1]) - (q.at[1] - m.at[1]) * (o.at[0] - m.at[0])) / near(o.at, m.at), all = s.map(i => r.parts[i]); m.off = Math.min(...all.map(o => Math.max(...all.map(q => off(q, o))))); } }
 /** Something has been moved: everything that hangs on where it is. */
@@ -98,18 +98,18 @@ const stirred = (r: Run, hot: Part[]) => hot.length > 0 || r.parts.some(q => q.k
 const burning = (r: Run) => { for (const m of r.grass) if (m.lit.length) return true; return false; };
 
 /** Lets time go by. With `every` it goes in steps of that length, as in the game; without, in the longest steps that nothing can turn within. Stops at the first thing one could see, if `look` is set. */
-export function pass(r: Run, secs: number, look = false, every = r.every ?? 0): number { let left = secs; const was = r.seen; while (left > 1e-7) { const hot = flames(r), h = Math.min(left, every || horizon(r, hot)); step(r, h, hot); left -= h; if (look && r.seen !== was) break; } return secs - left; }
+export function pass(r: Run, secs: number, look = false, every = r.every ?? 0): number { let left = secs, first = true; const was = r.seen; while (left > 1e-7) { const hot = flames(r), h = Math.min(left, every || (first ? TENTH : horizon(r, hot))); first = false; /* what has just been done shows at once */ step(r, h, hot); left -= h; if (look && r.seen !== was) break; } return secs - left; }
 function horizon(r: Run, hot: Part[]): number {
   if (burning(r)) return TENTH; const N = night(hourOf(r)); let s = r.p.sea ? 4 : r.p.windy ? 5 : 30; const at = (v: number) => { s = Math.min(s, Math.max(0.05, v)); };
   for (const q of r.parts) { if (q.gone) continue; const warm = beside(hot, q); if (q.away !== undefined) at(q.kit === 'bag' ? 1 : q.kit === 'weight' && !q.loose ? q.away : 2); if (q.kit === 'beast') { if (stirred(r, hot)) at(1); continue; } if (q.heat || q.wet || q.cold || q.on) at(next(q, { night: N, warm })); if (warm && q.heat < 1) at((q.heat < HOT ? HOT - q.heat : q.heat < RED ? RED - q.heat : 1 - q.heat) * 10); }
-  for (const l of [r.ice, r.damp, r.up]) for (const q of l) at(q.t > CREAK ? q.t - CREAK : q.t); const w = plan(r.p); if (w.basins.length) at(fills(w.basins.map(i => r.parts[i] as unknown as Basin), w.pipes, lipsOf(r, w)));
+  for (const q of r.ice) at(q.t > THIN ? q.t - THIN : q.t > CREAK ? q.t - CREAK : q.t); for (const l of [r.damp, r.up]) for (const q of l) at(q.t); const w = plan(r.p); if (w.basins.length) at(fills(w.basins.map(i => r.parts[i] as unknown as Basin), w.pipes, lipsOf(r, w)));
   r.p.goal.forEach((g, i) => { if (r.held[i] > 0 && !r.done[i]) at((g.hold ?? 0) - r.held[i]); }); return s;
 }
 /** One step: everything a proof does by itself, in this order. */
 function step(r: Run, dt: number, hot: Part[]) {
-  const wind = r.p.windy ? windMark(r) : -1; r.t += dt; const w = plan(r.p);
+  r.t += dt; const w = plan(r.p);
   if (hot.length) heat(r, dt, hot); things(r, dt, hot); ground(r, dt, hot); if (w.basins.length) water(r, dt, w); if (r.p.sea) sea(r, dt); if (w.rocks.length) split(r, w); if (r.grass.length) grass(r, dt, w); for (const q of r.parts) if (q.kit === 'bag' && q.away !== undefined) fly(r, q, dt); else if (q.kit === 'beast' && stirred(r, hot)) lean(r, q, dt, hot);
-  if (wind >= 0 && windMark(r) !== wind) note(r); judge(r, dt);
+  if (r.p.windy) { const m = windMark(r); if (m !== r.wind) { r.wind = m; note(r); } } judge(r, dt);
 }
 /** Flames, on what stands in them and what stands beside them. */
 function heat(r: Run, dt: number, hot: Part[]) {
@@ -127,7 +127,7 @@ function things(r: Run, dt: number, hot: Part[]) {
 }
 /** Ice, damp ground and pillars have their time. */
 function ground(r: Run, dt: number, hot: Part[]) {
-  if (r.ice.length) { const N = night(hourOf(r)); for (const q of r.ice) { const o = q.t; q.t -= dt * (N ? 0.5 : 1) * (hot.some(f => Math.hypot(f.at[0] - q.x, f.at[1] - q.z) < WARMS) ? 4 : 1); if ((o > CREAK && q.t <= CREAK + 1e-9) || q.t <= 1e-9) note(r); } r.ice = r.ice.filter(q => q.t > 1e-9); }
+  if (r.ice.length) { const N = night(hourOf(r)); for (const q of r.ice) { const o = q.t; q.t -= dt * (N ? 0.5 : 1) * (hot.some(f => Math.hypot(f.at[0] - q.x, f.at[1] - q.z) < WARMS) ? 4 : 1); if ((o > THIN + 1e-9 && q.t <= THIN + 1e-9) || (o > CREAK + 1e-9 && q.t <= CREAK + 1e-9) || q.t <= 1e-9) note(r); } r.ice = r.ice.filter(q => q.t > 1e-9); }
   if (r.damp.length) { for (const q of r.damp) q.t -= dt; r.damp = r.damp.filter(q => q.t > 1e-9); }
   if (r.up.length) { for (const q of r.up) q.t -= dt; const n = r.up.length; r.up = r.up.filter(q => q.t > 1e-9); if (r.up.length < n) note(r); }
 }
@@ -148,7 +148,7 @@ function split(r: Run, w: Plan) {
 export function cellsOf(r: Run, m: Meadow): number[] { let at = cells.get(m.x); if (!at) cells.set(m.x, at = plan(r.p).burns.map(i => (r.parts[i].kit === 'cord' ? m.cell(r.parts[i].at[0], r.parts[i].at[1]) : -1))); return at; }
 /** Dry grass, the cords in it, and the balls that hang on them. */
 function grass(r: Run, dt: number, w: Plan) {
-  const S = r.p.spots, P = r.parts; let any = false; for (const m of r.grass) { if (!m.lit.length) { for (let i = 0; i < m.n; i++) if (m.wet[i] > 0) { m.step(dt, [0, 0]); break; } continue; } any = true; const C = covers(r); m.step(dt, breezeAt(r.clock + r.t), C); if (C.length) r.rules |= bit('H'); if (!m.lit.length) note(r, 'B'); const at = cellsOf(r, m);
+  const S = r.p.spots, P = r.parts; let any = false; for (const m of r.grass) { if (!m.lit.length) { if (m.damp > 0) m.step(dt, CALM); continue; } any = true; const C = covers(r); m.step(dt, breezeAt(r.clock + r.t), C); if (C.length) r.rules |= bit('H'); if (!m.lit.length) note(r, 'B'); const at = cellsOf(r, m);
     w.burns.forEach((i, k) => { const q = P[i]; if (q.gone || q.on) return; if (q.kit === 'cord' ? at[k] >= 0 && m.st[at[k]] === FIRE : m.lit.some(j => Math.hypot(m.x[j] - q.at[0], m.z[j] - q.at[1]) < 1.5)) { apply(q, 'fire', 1, dt); if (q.on) r.rules |= bit('B'); } }); }
   if (any || r.parts.some(q => q.away !== undefined || (q.kit === 'cord' && q.on)) || w.falls.length) for (const [c, b, to, t] of w.falls) { const q = P[b]; if (P[c].gone && q.away === undefined && q.spot !== to) { q.away = near(P[c].at, S[to]) / ROLLS; q.spot = undefined; note(r, 'B'); } else if (q.away !== undefined && (q.away -= dt) <= 1e-9) { q.away = undefined; q.spot = to; q.at = S[to]; P[t].reads = (P[t].reads ?? '') + q.reads; note(r); } }
 }
@@ -164,10 +164,12 @@ function lean(r: Run, q: Part, dt: number, hot: Part[]) {
 }
 /** Is it proved? A goal that has stood its time counts for good. */
 function judge(r: Run, dt: number) {
-  let all = true; r.p.goal.forEach((g, i) => { if (r.done[i]) return; let ok = false; for (const id of g.part.split('|')) { const q = part(r, id), v = q[g.key]; if (!q.gone && !(g.key === 'spot' && (q.away !== undefined || afloat(r, q))) && (g.is !== undefined ? v === g.is : g.min !== undefined ? (v as number) >= g.min : (v as number) <= g.max!)) ok = true; } const o = r.held[i]; r.held[i] = ok ? o + dt : 0; if (o > 0 !== ok) note(r); if (ok && r.held[i] >= (g.hold ?? 0) - 1e-6) { r.done[i] = true; note(r); } else all = false; }); if (all && !r.solved) { r.solved = true; note(r); }
+  let all = true; const G = plan(r.p).goals; for (let i = 0; i < G.length; i++) { if (r.done[i]) continue; const [g, who] = G[i]; let ok = false; for (const n of who) { const q = r.parts[n], v = q[g.key]; if (!q.gone && !(g.key === 'spot' && (q.away !== undefined || afloat(r, q))) && (g.is !== undefined ? v === g.is : g.min !== undefined ? (v as number) >= g.min : (v as number) <= g.max!)) ok = true; } const o = r.held[i]; r.held[i] = ok ? o + dt : 0; if (o > 0 !== ok) note(r); if (ok && r.held[i] >= (g.hold ?? 0) - 1e-6) { r.done[i] = true; note(r); } else all = false; } if (all && !r.solved) { r.solved = true; note(r); }
 }
+/** Ice turns from white to clear when half its time is over: time to freeze it again. */
+export const THIN = PLUG / 2;
 /** Metres a second a stone gives way to an animal that leans on it, and a ball rolls in a runnel; seconds until something afloat is gone. */
-const LEANS = 0.1, ROLLS = 4, ADRIFT = 20;
+const CALM: [number, number] = [0, 0], LEANS = 0.1, ROLLS = 4, ADRIFT = 20;
 /** The old hole a stone once stood in: it drops back in when it comes over it. */
 export const socket = (r: Run, q: Part) => (q.free ? q.fits?.split(' ').find(s => r.p.spots[s]) : undefined);
 
@@ -176,7 +178,7 @@ const dry = { heat: 0, wet: 0 }, o0: At = [0, 0];
 
 export const PROOFS: Proof[] = [
   {
-    id: 'level', sheet: '6,5', at: [-288, 96], by: 'sesi', line: 'Water finds its level.', truth: 'true', hour: 9, water: [-296, 95], fire: [-300, 82], deep: 4,
+    id: 'level', sheet: '6,5', at: [-288, 96], by: 'sesi', line: 'Water finds its level.', truth: 'true', hour: 9, water: [-296, 95], fire: [-300, 82], deep: 5,
     spots: { aside: [-299, 93], gateA: [-297.5, 95], inA: [-296, 95], lipB: [-284, 98], lipC: [-286, 85], down: [-284, 103], above: [-286, 80], B: [-284, 97], C: [-286, 86], besideC: [-288, 87] },
     parts: [
       { id: 'A', kit: 'basin', stuff: 'stone', at: o0, spot: 'inA', level: 0.9, area: 9, feed: 0.1, ...dry }, { id: 'B', kit: 'basin', stuff: 'stone', at: o0, spot: 'B', level: 0.9, area: 4, ...dry }, { id: 'C', kit: 'basin', stuff: 'stone', at: o0, spot: 'C', level: 0.9, area: 4, ...dry },
@@ -187,7 +189,8 @@ export const PROOFS: Proof[] = [
     links: [{ from: 'A', to: 'B', how: 'pipe' }, { from: 'A', to: 'C', how: 'pipe' }, { from: 'A', to: '', how: 'flow', y: 0.9, gap: 'gateA', shut: 1.5 }, { from: 'B', to: 'lower', how: 'flow', y: 1.2, gap: 'lipB', shut: 1.5 }, { from: 'C', to: 'upper', how: 'flow', y: 0.95, gap: 'lipC', shut: 1.35 }],
     goal: [{ part: 'lower', key: 'wet', min: 0.9, hold: 60 }, { part: 'upper', key: 'wet', min: 0.9, hold: 60 }],
     naive: [['push block1 inA earth', 'wait 60', 'push block2 inA earth', 'wait 300']],
-    shown: [['carry board gateA', 'wait 120', 'push block1 lipB earth', 'wait 100'], ['carry board gateA', 'carry lipstone besideC', 'wait 80', 'carry lipstone lipC', 'wait 120'], ['freeze gateA', 'wait 36', 'freeze gateA', 'wait 36', 'freeze gateA', 'wait 36', 'freeze gateA', 'wait 10', 'freeze lipB', 'wait 26', 'freeze gateA', 'wait 8', 'freeze lipB', 'wait 28', 'freeze gateA', 'wait 6', 'freeze lipB', 'wait 34']],
+    shown: [['carry board gateA', 'wait 120', 'push block1 lipB earth', 'end'], ['carry board gateA', 'carry lipstone besideC', 'wait 80', 'carry lipstone lipC', 'end'],
+      ['freeze gateA', 'wait 20', 'freeze gateA', 'wait 20', 'freeze gateA', 'wait 20', 'freeze gateA', 'wait 20', 'freeze gateA', 'wait 20', 'freeze gateA', 'wait 15', 'freeze lipB', 'wait 5', 'freeze gateA', 'wait 15', 'freeze lipB', 'wait 5', 'freeze gateA', 'wait 15', 'freeze lipB', 'wait 5', 'freeze gateA', 'wait 15', 'freeze lipB', 'wait 5', 'freeze gateA', 'end']],
     ways: 3, min: 2, help: ['level-leaf', 'level-bucket', 'level-tavik'], after: 'level:green',
   },
   {
@@ -199,7 +202,8 @@ export const PROOFS: Proof[] = [
     ],
     links: [{ from: 'hole', to: 'flat', how: 'leg', up: true }, { from: 'flat', to: 'socket', how: 'leg', up: true }, { from: 'socket', to: 'flat', how: 'leg' }, { from: 'flat', to: 'hole', how: 'leg' }, { from: 'shoal', to: 'flat', how: 'leg' }, { from: 'slab', to: 'shoal', how: 'drift' }],
     goal: [{ part: 'slab', key: 'spot', is: 'socket', hold: 2 }],
-    naive: [['tie rope slab', 'pull slab flat winch'], ['raise hole', 'wait 26'], ['push slab flat earth']], shown: [],
+    naive: [['tie rope slab', 'pull slab flat winch'], ['raise hole', 'wait 26'], ['push slab flat earth']],
+    shown: [['wait 90', 'tie cask1 slab', 'tie cask2 slab', 'tie cask3 slab', 'tie cask4 slab', 'tie rope slab', 'wait 290', 'push slab flat hands', 'push slab socket hands', 'end'], ['wait 100', 'freeze hole', 'freeze flat', 'pull slab flat tools', 'freeze socket', 'pull slab socket tools', 'end'], ['wait 90', 'tie cask1 slab', 'tie cask2 slab', 'tie cask3 slab', 'wait 330', 'pull slab flat tools', 'pull slab socket tools', 'end']],
     ways: 3, min: 3, help: ['bet-cask', 'bet-seal', 'bet-dao'], after: 'bet:seat',
   },
   {
@@ -212,11 +216,12 @@ export const PROOFS: Proof[] = [
       ...[1, 2].map(i => ({ id: 'sail' + i, like: 'sail', kit: 'sail', stuff: 'cloth', at: o0, spot: 'sails', loose: true, mass: 0.4, fits: 'south1 south2 top1 top2 west1 west2', ...dry }) as Part)],
     links: [1, 2, 3, 4, 5].flatMap(i => [{ from: 'cord' + i, to: 'trough', how: 'falls' as const }, { from: 'kord' + i, to: 'trough2', how: 'falls' as const }]),
     goal: [{ part: 'trough|trough2', key: 'reads', is: '12345' }],
-    naive: [['light s1 hands', 'wait 60'], ['light s5 hands', 'wait 60']], shown: [],
+    naive: [['light s1 hands', 'wait 60'], ['light s5 hands', 'wait 60']],
+    shown: [['carry sail1 top1', 'light s1 hands', 'end'], ['raise post1', 'raise post2', 'raise post3', 'light s1 fire', 'end'], ['hang trough2', 'light t1 hands', 'end'], ['light cord1 hands', 'light cord2 hands', 'light cord3 hands', 'light cord4 hands', 'light cord5 hands', 'end']],
     ways: 3, min: 2, help: ['honest-smoke', 'honest-hen', 'honest-hanzei'], after: 'honest:stone',
   },
   {
-    id: 'twice', sheet: '6,5', at: [286, -289], by: 'guo', line: 'Hit it for a year, or ask it twice.', truth: 'true', hour: 9, fire: [302, -292], water: [290, -285], posts: ['below'], deep: 8,
+    id: 'twice', sheet: '6,5', at: [286, -289], by: 'guo', line: 'Hit it for a year, or ask it twice.', truth: 'true', hour: 9, fire: [302, -292], water: [290, -285], posts: ['below'], deep: 7,
     spots: { place: [286, -289], hole1: [285.3, -289.3], hole2: [286, -289], hole3: [286.7, -288.7], under: [286, -289.2], seat1: [284.9, -289.4], seat2: [287.3, -288.4], below: [289.2, -287.6], ditch: [293, -285.5], tin: [300, -293], fence: [299, -290.5], by: [280, -292] },
     parts: [
       { id: 'boulder', kit: 'weight', stuff: 'stone', at: o0, spot: 'place', loose: true, mass: 9, fits: 'below', ...dry }, ...[1, 2, 3].map(i => ({ id: 'hole' + i, kit: 'hole', stuff: 'stone', at: o0, spot: 'hole' + i, in: 'boulder', level: 0, ...dry }) as Part),
@@ -226,25 +231,28 @@ export const PROOFS: Proof[] = [
     ],
     links: [{ from: 'boulder', to: 'half1', how: 'halves' }, { from: 'boulder', to: 'half2', how: 'halves' }, { from: 'half2', to: 'ditch', how: 'rolls', stop: 'below' }, { from: 'ditch', to: 'seat2', how: 'leg', up: true }],
     goal: [{ part: 'half1', key: 'spot', is: 'seat1', hold: 3 }, { part: 'half2', key: 'spot', is: 'seat2', hold: 3 }],
-    naive: [['push boulder below earth', 'push boulder below earth', 'wait 60'], ['light bowl hands', 'wait 100']], shown: [],
+    naive: [['push boulder below earth', 'push boulder below earth', 'wait 60'], ['light bowl hands', 'wait 100']],
+    shown: [['push block1 below earth', 'light bowl hands', 'wait 12', 'wet boulder hands', 'light bowl hands', 'wait 12', 'wet boulder hands', 'light bowl hands', 'wait 12', 'wet boulder hands', 'end'], ['carry wedge1 hole1', 'carry wedge2 hole2', 'carry wedge3 hole3', 'tie rope boulder', 'wet boulder hands', 'end'], ['wet boulder water', 'freeze hole1', 'freeze hole2', 'freeze hole3', 'raise below', 'end']],
     ways: 3, min: 3, help: ['twice-peg', 'twice-tea', 'twice-dao'], after: 'twice:benches',
   },
   {
-    id: 'thread', sheet: '6,5', at: [4, -204], by: 'tenpa', line: 'I can carry a bridge over this in one hand.', truth: 'true', hour: 9, windy: true, fire: [-30, -178],
+    id: 'thread', sheet: '6,5', at: [4, -204], by: 'tenpa', line: 'I can carry a bridge over this in one hand.', truth: 'true', hour: 9, windy: true, fire: [-30, -178], deep: 6,
     spots: { rim: [4, -204], fireside: [2, -206], gorge: [40, -215, 0, 14], east: [103, -226], eastN: [108, -250] }, zone: { rim: 'west', fireside: 'west', gorge: 'gorge', east: 'east', eastN: 'east' },
     trips: [['west', 'east', 40, 'glide'], ['west', 'east', 55, 'climb'], ['east', 'west', 55, 'climb'], ['west', 'gorge', 20, 'climb'], ['gorge', 'west', 35, 'climb'], ['gorge', 'east', 35, 'climb'], ['east', 'gorge', 20, 'climb']],
-    parts: [{ id: 'thick', kit: 'rope', stuff: 'rope', at: o0, spot: 'rim', loose: true, mass: 5, fits: 'east', ...dry }, { id: 'line', kit: 'rope', stuff: 'rope', at: o0, spot: 'rim', loose: true, mass: 0.1, of: 'thick', fits: 'east', ties: 'bag winch', ...dry }, { id: 'bag', kit: 'bag', stuff: 'cloth', at: o0, spot: 'fireside', mass: 0.3, lifts: 1.5, fits: 'east eastN gorge', ...dry }, { id: 'bowl', kit: 'bowl', stuff: 'metal', at: o0, spot: 'fireside', stock: 3, ...dry }, { id: 'winch', kit: 'winch', stuff: 'wood', at: o0, spot: 'east', ...dry }],
+    parts: [{ id: 'thick', kit: 'rope', stuff: 'rope', at: o0, spot: 'rim', loose: true, mass: 5, fits: 'east', ...dry }, { id: 'line', kit: 'rope', stuff: 'rope', at: o0, spot: 'rim', loose: true, mass: 0.1, fits: 'east rim', ties: 'thick bag winch', ...dry }, { id: 'bag', kit: 'bag', stuff: 'cloth', at: o0, spot: 'fireside', mass: 0.3, lifts: 1.5, fits: 'east eastN gorge', ...dry }, { id: 'bowl', kit: 'bowl', stuff: 'metal', at: o0, spot: 'fireside', stock: 3, ...dry }, { id: 'winch', kit: 'winch', stuff: 'wood', at: o0, spot: 'east', ...dry }],
     links: [], goal: [{ part: 'thick', key: 'spot', is: 'east', hold: 1 }],
-    naive: [['carry thick east climb'], ['pull thick east tools']], shown: [],
+    naive: [['carry thick east climb'], ['pull thick east tools'], ['carry line east climb', 'tie line winch', 'pull thick east winch']],
+    shown: [['tie line thick', 'tie line bag', 'light bowl hands', 'wait 12', 'loose bag', 'wait', 'tie line winch', 'pull thick east winch', 'end'], ['tie line thick', 'carry line east glide', 'tie line winch', 'pull thick east winch', 'end'], ['tie line thick', 'carry line east climb', 'tie line winch', 'pull thick east winch', 'end']],
     ways: 3, min: 3, help: ['thread-streamer', 'thread-crane', 'thread-wick'], after: 'thread:basket',
   },
   {
-    id: 'line', sheet: '6,5', at: [222, 12], by: 'qiu', line: 'My three stones stand in one line. Checked twice.', truth: 'once', hour: 9, fire: [312, 66], water: [330, 14], deep: 4,
+    id: 'line', sheet: '6,5', at: [222, 12], by: 'qiu', line: 'My three stones stand in one line. Checked twice.', truth: 'once', hour: 9, fire: [312, 66], water: [330, 14], deep: 3,
     spots: { socket: [226.35, -10], e2: [230.75, -8.8], w2: [227.85, -9.6], store: [216, 21], herd: [210, -20] },
     parts: [{ id: 'way1', kit: 'waystone', stuff: 'stone', at: [218, 23], loose: true, free: true, mass: 4, ...dry }, { id: 'way2', kit: 'waystone', stuff: 'stone', at: [229.3, -9.2], loose: true, free: true, mass: 4, fits: 'socket', ...dry }, { id: 'way3', kit: 'waystone', stuff: 'stone', at: [234.7, -43], loose: true, free: true, mass: 4, ...dry },
       { id: 'eye', kit: 'sign', stuff: 'stone', at: [300, -300], ...dry }, ...[1, 2].map(i => ({ id: 'bowl' + i, like: 'bowl', kit: 'bowl', stuff: 'metal', at: o0, spot: 'store', loose: true, mass: 0.5, stock: 1, fits: 'e2 w2', ...dry }) as Part), { id: 'tortoise', kit: 'beast', stuff: 'beast', at: o0, spot: 'herd', mass: 6, ...dry }],
     links: [1, 2, 3].map(i => ({ from: 'way' + i, to: 'eye', how: 'sight' as const })), goal: [{ part: 'eye', key: 'off', max: 0.4, hold: 1 }],
-    naive: [['push way3 E earth', 'push way3 E earth', 'push way3 E earth']], shown: [],
+    /* the third stone, moved until the three agree */ naive: [Array.from({ length: 7 }, () => ['wet way3 water', 'freeze way3', 'push way3 E water']).flat()],
+    shown: [['wet way2 water', 'freeze way2', 'wet socket water', 'freeze socket', 'pull way2 socket tools', 'end'], ['push way2 W earth', 'push way2 W earth', 'push way2 W earth', 'end'], ['carry bowl1 e2', 'light bowl1 hands', 'end']],
     ways: 3, min: 2, help: ['line-tortoise', 'line-traveller', 'line-ruyen'], after: 'line:true',
   },
 ];

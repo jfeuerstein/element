@@ -41,7 +41,7 @@ A dot is today's behaviour: sound, dust, no change.
 | water | warms | mist | finds its level | F | ripples | splash | splash | bears O, sinks the rest |
 | ice | M | M | · | lasts | P | P K | P K | cracks above 4 |
 | snow | M | M | M | · | P | P | P | H |
-| stone | W | W | D, C if hot | C if a hole holds water | · | P L | · | H |
+| stone | W | W | D, C if hot | C if a hole holds water | P | P L | P | H |
 | earth | W | W | D | F skin | dust | L | · | H |
 | sand | W | W | D | F skin | P | L | · | wet: sinks above 2 |
 | metal | W | W | D | · | · | P L | P, rings | H |

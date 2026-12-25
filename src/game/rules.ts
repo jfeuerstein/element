@@ -59,7 +59,7 @@ export const RULES: Rules = {
   pitch: { fire: { r: 'B', after: 0, holds: 120, gives: 'fire' }, warm: { r: 'W', after: HEATS }, water: { r: 'O' }, cold: stiff },
   water: { fire: { r: 'W', after: 40 }, warm: { r: 'W', after: 80 }, cold: { r: 'F', holds: PLATE, to: 'ice' }, weight: { r: 'O' } },
   ice: { fire: { r: 'M', to: 'water' }, warm: { r: 'M', to: 'water' }, cold: { r: 'F', holds: PLATE }, air: P, earth: { r: 'PK' }, tools: { r: 'PK' }, weight: { r: 'K', holds: ICE_BEARS } },
-  snow: { fire: { r: 'M', to: 'water' }, warm: { r: 'M', to: 'water' }, water: { r: 'M', to: 'water' }, cold: { r: 'F', holds: PLUG }, air: P, earth: P, tools: P, weight: H },
+  snow: { fire: { r: 'M', to: 'water' }, warm: { r: 'M', to: 'water' }, water: { r: 'M', to: 'water' }, air: P, earth: P, tools: P, weight: H },
   stone: { fire: W, warm: W, water: { r: 'DC', holds: DRIES }, cold: { r: 'FC', holds: PLUG, after: FROST }, earth: { r: 'PL' }, weight: H, tools: P /* the table in A2 has a dot here, but proofs 2 and 6 pull stones with the hook */, air: P /* and what floats is stone too */ },
   earth: { fire: W, warm: W, water: D, cold: skin, earth: { r: 'L' }, weight: H },
   sand: { fire: W, warm: W, water: D, cold: skin, air: P, earth: { r: 'L' }, weight: { r: 'H', holds: WET_SAND } },
@@ -180,7 +180,7 @@ export const MEADOWS: Field[] = [
 export interface Land { height(x: number, z: number): number; bar?(x: number, z: number): boolean }
 export class Meadow {
   n = 0; x!: Float32Array; z!: Float32Array; y!: Float32Array; /** eight neighbours each, -1 for none */ by!: Int32Array;
-  st!: Uint8Array; /** seconds a cell still burns */ left!: Float32Array; /** how much of the way to it the fire has run */ got!: Float32Array; /** seconds it stays too wet */ wet!: Float32Array; lit: number[] = []; /** ready to catch, but the limit is reached */ waiting = 0;
+  st!: Uint8Array; /** seconds a cell still burns */ left!: Float32Array; /** how much of the way to it the fire has run */ got!: Float32Array; /** seconds it stays too wet */ wet!: Float32Array; lit: number[] = []; /** seconds until the last of its cells is dry again */ damp = 0; /** ready to catch, but the limit is reached */ waiting = 0;
   /** Lays cells of 2 m on the terrain's own grid. `bar` says where none may lie: roads, fields, sand, woods, and within 12 m of a house. */
   static lay(land: Land, f: Field): Meadow {
     const m = new Meadow(), c = Math.cos(f.yaw ?? 0), s = Math.sin(f.yaw ?? 0), R = Math.max(f.a, f.b), cells: [number, number][] = [], at = new Map<string, number>();
@@ -189,16 +189,16 @@ export class Meadow {
     cells.forEach(([x, z], i) => { m.x[i] = x; m.z[i] = z; m.y[i] = land.height(x, z); NEXT.forEach(([a, b], k) => { m.by[i * 8 + k] = at.get(x + a * CELL + ',' + (z + b * CELL)) ?? -1; }); }); return m;
   }
   /** One of its own to burn, sharing the ground. */
-  copy(): Meadow { const m = new Meadow(); m.n = this.n; m.x = this.x; m.z = this.z; m.y = this.y; m.by = this.by; m.st = this.st.slice(); m.left = this.left.slice(); m.got = this.got.slice(); m.wet = this.wet.slice(); m.lit = this.lit.slice(); m.waiting = this.waiting; return m; }
+  copy(): Meadow { const m = new Meadow(); m.n = this.n; m.x = this.x; m.z = this.z; m.y = this.y; m.by = this.by; m.st = this.st.slice(); m.left = this.left.slice(); m.got = this.got.slice(); m.wet = this.wet.slice(); m.lit = this.lit.slice(); m.damp = this.damp; m.waiting = this.waiting; return m; }
   /** The cell a place lies in, or -1. */
   cell(x: number, z: number): number { let b = -1, d = 1.45; for (let i = 0; i < this.n; i++) { const q = Math.hypot(this.x[i] - x, this.z[i] - z); if (q < d) { d = q; b = i; } } return b; }
   private kindle(i: number) { this.st[i] = FIRE; this.left[i] = BURN.dry!; this.got[i] = 0; this.lit.push(i); }
   light(x: number, z: number): boolean { const i = this.cell(x, z); if (i < 0 || this.st[i] !== DRY || this.wet[i] > 0 || this.lit.length >= LIMITS.cells) return false; this.kindle(i); return true; }
   /** Water: what burns within reach goes out, and all of it stays too wet to catch for a minute. */
-  douse(x: number, z: number, r = OUT) { for (let i = 0; i < this.n; i++) if (Math.hypot(this.x[i] - x, this.z[i] - z) <= r) { this.wet[i] = DRIES; this.got[i] = 0; if (this.st[i] === FIRE) { this.st[i] = this.left[i] < 2 ? BLACK : DRY; this.left[i] = 0; this.lit.splice(this.lit.indexOf(i), 1); } } }
+  douse(x: number, z: number, r = OUT) { for (let i = 0; i < this.n; i++) if (Math.hypot(this.x[i] - x, this.z[i] - z) <= r) { this.damp = this.wet[i] = DRIES; this.got[i] = 0; if (this.st[i] === FIRE) { this.st[i] = this.left[i] < 2 ? BLACK : DRY; this.left[i] = 0; this.lit.splice(this.lit.indexOf(i), 1); } } }
   /** Runs the fire on by dt (a tenth of a second in the game). `wind` is the free breeze, metres a second. */
   step(dt: number, wind: [number, number], cover: Shelter[] = []) {
-    for (let i = 0; i < this.n; i++) if (this.wet[i] > 0) this.wet[i] = Math.max(0, this.wet[i] - dt); if (!this.lit.length) return;
+    if (this.damp > 0) { this.damp -= dt; if (this.damp < 1e-6) { this.damp = 0; this.wet.fill(0); } else for (let i = 0; i < this.n; i++) if (this.wet[i] > 0) this.wet[i] = Math.max(0, this.wet[i] - dt); } if (!this.lit.length) return;
     const best = new Map<number, number>(); for (const i of this.lit) { const still = cover.length > 0 && lee(this.x[i], this.z[i], wind, cover); for (let k = 0; k < 8; k++) { const j = this.by[i * 8 + k]; if (j < 0 || this.st[j] !== DRY || this.wet[j] > 0) continue; const [a, b] = NEXT[k], d = k < 4 ? CELL : CELL * Math.SQRT2, u = (a * CELL) / d, v = (b * CELL) / d, q = runs(still ? 0 : wind[0] * u + wind[1] * v, (this.y[j] - this.y[i]) / d) / d; if (q > 0 && q > (best.get(j) ?? 0)) best.set(j, q); } }
     for (let i = 0; i < this.n; i++) if (this.got[i] > 0 && !best.has(i) && this.st[i] === DRY) this.got[i] = 0;
     for (const i of this.lit) this.left[i] -= dt; this.lit = this.lit.filter(i => { if (this.left[i] > 1e-6) return true; this.st[i] = BLACK; this.left[i] = 0; return false; });
