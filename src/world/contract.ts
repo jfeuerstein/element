@@ -83,7 +83,7 @@ export interface Jobs { add(owner: string, job: Job, /** the smaller, the sooner
  * All that is known of a region before it is loaded. It is small and always there, for every region of the world (`src/regions/<id>/head.ts`).
  * The ground is part of it, because neighbouring sheets go over into each other: a tile can only be made once the ground of all sheets round it is known.
  */
-export interface RegionHead { id: string; name: string; /** not finished: a page knows it only if its address names it (`?stair`), and a build has it only if it is asked for (`STAIR=1`) */ only?: true; sheets: Sheet[]; /** the model that shows from afar (package 8) */ far?: string; /** where its roads come in: they are shut there when the region cannot be loaded. `yaw` looks along the road, out of the region */ gates?: { at: At; wide: number }[] }
+export interface RegionHead { id: string; name: string; /** not finished: a page knows it only if its address names it (`?stair`), and a build has it only if it is asked for (`STAIR=1`) */ only?: true; sheets: Sheet[]; /** the model that shows from afar (package 8) */ far?: string; /** where its roads come in: they are shut there when the region cannot be loaded. `yaw` looks along the road, out of the region */ gates?: { at: At; wide: number }[]; /** tiles that are laid from further off than all others, because a lookout sees them: how many metres (960 at the most: further off, the window of the card does not reach), by the tile's name, `7,3/0,1` */ early?: Record<string, number> }
 /** What `Place.build` finds on the ground: the ground itself (in the worker only `height`, `normal`, `fresh` and what is painted as `path`), and the solids of this place so far. */
 export interface Plot { t: Terrain; ph: Physics }
 /**

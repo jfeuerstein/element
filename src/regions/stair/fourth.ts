@@ -12,7 +12,7 @@ import { Locks } from './places/water';
 const MOVES = /^(gate|mill|barge|pontoon|tub|at anchor|the ) ?/, HERE = [3, 4, 5], of = (n: number, chamber?: boolean) => (chamber ? 'stair.c' : 'stair.b') + n;
 type Data = { houses: House[]; of: number[]; tiles: Tile[]; set: [id: string, x: number, y: number, z: number, ry: number][]; pools: { of: string; x: number; z: number; ry: number; hw: number; hd: number; first?: boolean }[]; levels: [string, number][]; falls: { a: [number, number]; b: [number, number]; y: number; from: string; into: string; still: number; spout: boolean }[]; smoke: { x: number; y: number; z: number; big?: boolean }[]; fires: { x: number; y: number; z: number; s: number }[] };
 export const fourth: Place = {
-  id: 'b4', at: [577, -1698], r: 190, near: 900,
+  id: 'b4', at: [577, -1698], r: 190, near: 500,
   *build(kit, plot): Generator<void, Data> {
     /* it writes the whole city; what belongs to other basins goes into a kit that nobody keeps */ const none = new Kit(plot.t, { add: (c: unknown) => c } as unknown as Physics, 'none');
     const P = build(n => { if (n.startsWith('city.')) return none; const k = kit(n); if (MOVES.test(n)) k.loose = true; return k; }), w = new Locks(); yield;

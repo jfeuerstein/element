@@ -92,7 +92,7 @@ export class Regions {
     if (w.stream) { w.stream.may = s => { const h = this.of(s); return !h || h.state === 'here'; }; w.stream.hold = () => this.busy(); }
   }
   /** What the ground has to know from the start: all sheets of all regions. Nothing if there is only the delta. */
-  static beside(H: RegionHead[] = known()) { return H.length ? { sheets: Object.fromEntries(H.flatMap(h => h.sheets.map(s => [s.id, s.ground]))) } : null; }
+  static beside(H: RegionHead[] = known()) { return H.length ? { sheets: Object.fromEntries(H.flatMap(h => h.sheets.map(s => [s.id, s.ground]))), early: Object.assign({}, ...H.map(h => h.early ?? {})) as Record<string, number> } : null; }
   private of(sheet: string) { return this.all.find(h => h.head.sheets.some(s => s.id === sheet)); }
   private get clock() { return this.w.stream!.clock; }
 
