@@ -14,7 +14,7 @@ export const beats: Beat[] = [
     yield '*~n "Payable in water, from the Twelfth."'; yield '~n There are four million of these, and people marry on them, and pay the midwife with them, and I know of a man who asked to be buried with his.';
     const j = yield ['But everybody knows that it is dry.', 'So it is a lie.'];
     yield j === 0 ? '~n They do, and on the day after New Year they all come and ask me how full it is, and I say, "As always", and they thank me.' : '~s I have never told a lie. ~y I have rounded.';
-    if (c.ally === 'hanzei') { yield '@hanzei ~n In every report there is one word that everything else stands on. ~q Which was yours?'; yield '~n I am not able to discuss a word.'; }
+    if (c.ally === 'hanzei') { yield '@hanzei ~q Which word did they change for you?'; yield '~n I am not able to discuss a word.'; }
     yield '~n Everybody knows it, and nobody has it in print, and if it were in print in the morning, there would be a queue by noon, and by evening there would be no bread.'; yield '~n I would be obliged if you did not go up.'; c.f.st_asked = 1; c.hear('twelfth', 'b'); } },
   { id: 'imrae_page', who: 'imrae', when: c => said(c, 'imrae_first'), *say(c) {
     c.hear('fourth', 'b'); c.learn('s_aunts'); yield '~n The granaries with the hats, which people call the Aunts, are on every map in three provinces, and so all three send us their winter grain, and it has to sleep somewhere.';

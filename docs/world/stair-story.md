@@ -62,13 +62,17 @@ They must be told apart by rhythm. A second reader mixed up three pairs in the f
 | Ondai | does not speak. She points; the clerk writes for her |
 | Dao, Tavik, Hanzei, Wick | as in the delta. They speak where the thing touches them: Dao wants to read it herself, Tavik knows singing, Hanzei knows signatures, Wick wants to throw it. Alone works everywhere |
 
+**Who says "don't".** Two readers said that nobody ever did, and that it sounded like a translation. So it is decided by person, and then it means something: Kip, Rin, Veck, Ilo, Sela, Min, Harrit, Wick, the bench at the Warm Wall and most people in the streets always shorten their words; Anka, Im Rae, Teel, Suri and all others never do (`LOOSE` in `tests/box.mjs`, watched by both tests). In the streets the baths, the scales, the drifting gardens, the Sixth and the Twelfth stay formal.
+
+**Three who were one voice.** Anka gives orders. Teel says weights, prices and rules, and no small saying after them. Suri asks: she is quick and curious, and nearly every line of hers has a question in it.
+
 # 3. How it is found out
 
 Each thing is said once, in one place. The test guards the two that must wait.
 
 | What | Where it is found | Before that |
 |---|---|---|
-| Something is wrong with the rope | 54 loops, 16 people; names at the bottom of the grooves | "Whose was it?" gets an answer only for your own loop |
+| Something is wrong with the rope | 54 loops, 16 people; names on the back of the posts | "Whose was it?" gets an answer only for your own loop |
 | Eda did something for the fire | the meadow | everybody says "dry" and nobody signs |
 | Where the water went | Eda, in one plain line; the opening in the gorge that smells of hay | the bars in it are bent outwards |
 | Who was in the way of it | the Sink, standing still: the knock, and sixteen people breathing in | Eda sends you there and does not say why |
@@ -125,7 +129,7 @@ Each thing is said once, in one place. The test guards the two that must wait.
 **Places**
 - **The Sink must be heard.** A worked ring 4.4 m across, broken nowhere that shows, a hole that goes straight down. By day the knock and a breath, at night one voice, very quiet, only when one stands still. It is the key of the story: without the sound a player has to wait for the table. After seal and amend the hole is shut and silent.
 - The rope: 54 loops on about 60 m, 16 people among them, the empty loops where `NAMES` says; yours is number 17. In the bend one sees all of it. People step round empty loops.
-- Posts at (85, −742), (102, −860), (171, −982), (271, −1112), (321, −1180), with a groove one can put a hand in. The fifth is deeper and clean.
+- Posts at (85, −742), (102, −860), (171, −982), (271, −1112), (321, −1180), with a groove one can put a hand in, and follow round to the names on the back. The fifth is deeper and clean.
 - Doorpost (789, −2366): 38 cuts, seven bundles and three, the last a little apart; after the table 37 and a waxed patch. An empty hook above.
 - Two oiled hinges on the Long Stair (602, −2018), and no gate. A wren's nest on ten old ones in the pipe (589, −1997), only at fish. Three black floors and a small lamp in glass (502, −1778), only at fish. Mooring rings under the gardens (925, −2221), only at fish. The pool full of bricks, the bench facing away from it (745, −2127).
 - The tile in the wall (−552, −1653) comes out and leaves a gap with light in it. The round stone (1655, −1640) lies polished side up, a cloth over the middle and a pebble on each corner; it is the size of the Sink. After it has gone, a white ring in the grass and the cloth.

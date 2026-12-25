@@ -24,7 +24,7 @@ export const scenes: Scene[] = [
   { id: 'anka_sheet', who: 'anka', when: c => said(c, 'anka_rest') && !way(c, 'gullet'), *say(c) {
     yield '*~n She pulls a sheet of paper out from under the rope. It has been folded and unfolded so often that it is as soft as cloth.';
     yield '~n That came at New Year, with the soup. ~q You can read?'; const i = yield ['Yes.', 'Can you not?'];
-    if (i === 1) { yield '~n No. ~s And he cannot, either.'; yield '*~n Veck says that he has left his glasses at home. "You have no glasses," says Rin.'; }
+    if (i === 1) { yield '~n No. ~s And he cannot, either.'; yield '*~n Veck says that he has left his glasses at home. "You haven\'t got any glasses," says Rin.'; }
     yield '~s Then read. Out loud, and not so fast.'; yield TOLL;
     yield '*~n Three lines, and under them an empty place, as big as a thumb. You read out the first one.';
     yield '~q On the first? ~n Last year it was the ninth, and the year before that it was flour. ~s Go on.';
@@ -43,29 +43,28 @@ export const scenes: Scene[] = [
       yield '~q It says that? ~s Where?'; yield '*~D You show her the line. She puts a finger on it, and goes along it, slowly, to the end.'; yield '~q Who says such a thing, in a city? ~s Again.';
       yield '*~D You read it again. It is easier the second time.'; yield '~n "The city is sorry." ~D Eleven years. ~n I thought that they had not noticed.';
       yield '*~n She presses her thumb into the soot on the kettle, and then onto the paper. She takes care not to get any on the third line.';
-      if (c.ally === 'dao') { yield '@dao ~q Which word is it? "Sorry"?'; yield '*~D You point at one. You point at "cloudburst".'; yield '@dao ~t It is a long word. ~n It should be.'; }
+      if (c.ally === 'dao') { yield '@dao ~q Which word is it? "Sorry"?'; yield '*~D You point at one. You point at "cloudburst".'; yield c.f.dao_letters ? '@dao ~t It is a long word. ~n It should be. ~q It starts with a C?' : '@dao ~t It is a long word. ~n It should be.'; }
       if (c.ally === 'tavik') yield '@tavik ~n At home nobody would write that. ~D They would come.'; if (c.ally === 'hanzei') yield '@hanzei ~D I can read, you know.'; if (c.ally === 'wick') yield "@wick ~w That's nice of them. ~q Is it from everybody?"; }
     if (AT_ONCE[w]?.[c.ally]) yield AT_ONCE[w][c.ally]; settle(c, 'gullet', w); } },
   /** He counts. He cannot read, either, but one can see how long a line is. */
   { id: 'veck_sheet', who: 'veck', now: true, when: c => !!way(c, 'gullet') && way(c, 'gullet') !== 'read' && !told(c), *say(c) {
     yield '*~n He waits until Anka is outside. The rope lies still in his hands.';
-    if (way(c, 'gullet') === 'left') { yield '~n One, two, three. ~t I cannot read, but I have looked at it all winter, there are three lines on it, and you read two.'; const i = yield ['The third one is about cloudbursts.', '(Say nothing.)']; yield i === 0 ? '~D Ah. ~n Then I have not counted it, either. One. Two.' : '~n I only say how many. ~D I do not say what of. ~n One. Two.'; }
-    else { yield '~n "The city is sorry." That is four. ~t I cannot read, but one can see the gaps, and in the third line there are eleven words. I counted them twice.'; const i = yield ['It is about cloudbursts.', '(Say nothing.)']; yield i === 0 ? '~D All eleven? ~n I shall not tell her. I shall say four, if she asks me. ~D She will ask me.' : '~D She has said it to the rope already, this evening. ~n All four of them, from front to back, and then once more.'; }
-    yield '*~n The rope begins to move through his hands again. He starts from the front.'; } },
+    if (way(c, 'gullet') === 'left') { yield "~n One, two, three. ~t I can't read, but I've looked at it all winter, there's three lines on it, and you read two."; const i = yield ['The third one is about cloudbursts.', '(Say nothing.)']; yield i === 0 ? "~D Ah. ~n Then I haven't counted it, either. One. Two." : "~n I only say how many. ~d I don't say what of. ~n One. Two."; }
+    else { yield '~n "The city is sorry." That\'s four. ~t I can\'t read, but you can see the gaps, and in the third line there\'s eleven words. I counted them twice.'; const i = yield ['It is about cloudbursts.', '(Say nothing.)']; yield i === 0 ? "~D All eleven? ~n I won't tell her. I'll say four, if she asks me. ~D She'll ask me." : "~D She's said it to the rope already, this evening. ~n All four of them, from front to back, and then once more."; } } },
   /** Beside the stairs that come up from the gorge. Dao has learnt a word. */
   { id: 'plate', who: 'you', label: 'Look at the brass plate', when: () => true, *say(c) {
-    yield '*~n A small brass plate, where the stairs from the gorge come up. "In the year of the cloudburst." That is all it says. Somebody polishes it.';
+    yield '*~n A small brass plate, where the stairs from the gorge come up. "In the year of the cloudburst." That is all it says.';
     if (c.ally !== 'dao' || way(c, 'gullet') !== 'sorry') return;
     yield '@dao ~W I know that one! The long one! ~p Sorry.'; yield '@dao ~n "In the year of the sorry." ~q What sort of year is that?'; const i = yield ['It says cloudburst.', '(Say nothing.)'];
     if (i === 1) { yield '*~D She says it over to herself, and draws the letters on her arm with a finger, so as not to forget them.'; return; }
-    c.f.st_word = 1; yield '*~D She looks at the plate, and then at you.'; yield '@dao ~q And hers? ~D What does hers say?'; yield '*~D You tell her.'; yield '@dao ~D I wrote it on my arm. I wanted to practise.'; yield '*~n She licks her thumb, and rubs. It is good ink. It takes her as far as the lock.'; } },
+    c.f.st_word = 1; yield '*~D She looks at the plate, and then at you.'; yield '@dao ~q And hers? ~D What does hers say?'; yield '*~D You tell her.'; yield '@dao ~D I wrote it on my arm. I wanted to practise.'; yield '*~n She licks a finger, and rubs. It is good ink. It takes her as far as the lock.'; } },
   /** Once more, much later, when Dao can read. One line, at the Sink, right after the last page is in print (`twelfth` in turn.ts, in place of what she says there now). */
   { id: 'dao_reads', who: 'you', label: 'Read what it says', when: c => !!done(c) && c.ally === 'dao' && !!c.f.dao_letters && way(c, 'gullet') === 'sorry', *say(c) { yield c.f.st_word ? '@dao ~n Do not show me which word it is. ~D I will read it myself.' : '@dao ~D That long word, down in the gorge. ~n I can read it now.'; } },
   /** When she knows what really happened, she asks for the third line. */
   { id: 'anka_third', who: 'anka', now: true, when: c => !!c.f.st_pullyes && told(c) < 3 && !!way(c, 'gullet'), *say(c) {
     const w = way(c, 'gullet');
     if (w === 'read') { yield '*~n She has got the sheet out, and holds it against the light.'; yield '~s The word for the rain. ~q Which is it?'; yield '*~n You put a finger on it.'; yield '*~n She presses her thumb into the soot on the kettle, sets it down on top of the word, and turns it, until there is nothing left to read.';
-      yield '~q What does it say now?'; yield '*~n "For losses by," you read, "and then a thumb."'; yield '~n Good. ~s That is how it goes back.'; }
+      yield '~q What does it say now?'; yield '*~n "For losses by," you read, "and then a thumb."'; const i = yield ['Now it says that for all losses.', '(Say nothing.)']; yield i === 0 ? '~n I know. ~s They will come and ask me what is under it. ~n Then I will say it.' : '~n Good. ~s That is how it goes back.'; }
     if (w === 'left') { yield '*~n She has got the sheet out, and lays it on your knee.'; yield '~n Veck says three. ~s The third one.'; yield '*~D You read it to her.'; yield '~n You had that in your mouth, and you let me laugh.'; const i = yield ['I did not want to hurt you.', '(Say nothing.)'];
       yield i === 0 ? '~n No. ~D You wanted it to be nice in here.' : '*~n She waits a little, in case something is still coming.'; yield '~n I put my thumb under it. In front of all of them. ~D That was for me to know. ~n Not for you.'; }
     if (w === 'sorry') { yield told(c) === 2 ? '~n The weighmaster wanted to tell me that they are sorry. I said, I know, it is on the sheet. ~D He did not know where.' : '~n If they knew all that, and they are sorry, ~q why does it not say so any further up? ~s Show me the line.';
