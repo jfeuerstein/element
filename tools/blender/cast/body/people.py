@@ -14,7 +14,14 @@ def garrison(legs, trap=.012, belly=.016, n=14, wide=1., cape_=None, top=.352):
     hang('skirtB', jk, PI - .10, 2 * PI + .10, lambda u: hem - .004, 'coat', 'coat:42', flutes=[(PI + a, .3, g * (.4 if cape_ else 1), s) for a, g, s in ((.5, .012, .05), (1.3, .014, 0), (2.1, .012, .1), (2.8, .010, .05))], front=False, sides=(False, False), lay=-.006, length=.35, **{**kw, **({'flare': (.030, .008)} if cape_ else {})})
     hang('plates', jk, -PI / 2, PI * 1.5, lambda u: -.018, 'armor', 'armor:40', flare=(.034, .040), h0=.060, stiff=True, legs=lg, clear=.026, lay=.020, band=.007, length=.35, hung=True, seams=14, sides=(False, False), wrap=True)
     slim('trousers'); from folk import thin; [thin(k, v) for k, v in dict(coat=.5, trousers=.45, boots=.5, hand=.75).items()]
-def slim(name, q=.14, crease=0.): P = PARTS[name]['P']; h = P[:, 2] - HY; P[:, 1] += crease * sstep(-.24, -.11, h) * np.clip(-P[:, 1] / .08, 0, 1); P[:, :2] *= (1 - q * sstep(-.13, -.03, h))[:, None]  # what lies under a skirt takes up less room there, or a raised thigh pushes it through the belt
+def slim(name, q=.14, crease=0., side=0.):
+    """What lies under a skirt takes up less room there, or a raised thigh pushes it through the belt. side: how far the outer front of the hip gives way towards the bone of the thigh, where full trousers come through a short skirt when somebody sits (never the seat: it tears into slivers); the creases drawn on the cloth then go in with it, or they hang in the air."""
+    def give(P):
+        h = P[:, 2] - HY; P[:, 1] += crease * sstep(-.24, -.11, h) * np.clip(-P[:, 1] / .08, 0, 1)
+        if side: d = np.stack([P[:, 0] - np.sign(P[:, 0]) * .070, P[:, 1]], 1); r = np.maximum(np.linalg.norm(d, axis=1), 1e-4); k = sstep(-.36, -.11, h) * np.clip((np.abs(P[:, 0]) - .070) / .060, 0, 1) * np.clip((.055 - P[:, 1]) / .06, 0, 1); P[:, :2] -= d / r[:, None] * (np.minimum(side, r * .6) * k)[:, None]
+        P[:, :2] *= (1 - q * sstep(-.13, -.03, h))[:, None]
+    give(PARTS[name]['P'])
+    if side: marks(); MARK.clear(); m = PARTS['marks']['P']; low = m[:, 2] < HY + .060; x = m[low]; give(x); m[low] = x
 G_ = lambda P, s, a: .0085 + .003 * a * np.exp(-((s - .262) / .05) ** 2) + .004 * a * sstep(.02, .12, s) - .0085 * a * sstep(.310, .328, s) + .013 * np.exp(-((np.abs(P[:, 0]) - .070) / .036) ** 2) * sstep(.40, .47, P[:, 2] - HY)
 def LG_WRAP(): r = trousers('trousers', 'pants', 'gather', size=.0160, full=1.08); shins(); shoes('boots', 'boot', 'heavy', wide=1.06, trim='boot:30'); return r
 def LG_TALL(): r = trousers('trousers', 'pants', 'gather', size=.0160, full=1.16); shoes('boots', 'boot', 'heavy', top=1.27, trim='trim', band=.022, wide=1.08, shaft=[(a, b * 1.12, c * 1.10) for a, b, c in TALL]); return r
@@ -49,7 +56,7 @@ def brakka():
     sf = shell('coat', fitted(.0070, elbow=.001, tuck=.324), 60, ball=.050); coat('coat', sf, 'coat', end=.352, hem=.082, hole=.066); stand('collar', 'coat', 'tn', h1=.532, r=(.062, .059), h0=.480, foot=.022); post(); closing(sf, 'coat:45', w=.0065, knob='trim')
     for k in 'LR': gauntlet('glove', k, .322, .492, 'glove', flare=.011)
     hands('glove', .478, .0012); legs = trousers('trousers', 'pants', 'gather', full=1.10); shins(); shoes('boots', 'boot', 'heavy', wide=1.02, trim='boot:30')
-    b = girdle('belt', sf, 'sash', .062, .116, gap=.008, bulge=.003, line=True, out=True); clasp('clasp', b, 'trim', 'sash', .089, w=.026, t=.021); jacket_skirt(sf, legs, -.100, trim='th', fl=1.25, flare=(.030, .030), rise=.018); slim('trousers', .16, .026)
+    b = girdle('belt', sf, 'sash', .062, .116, gap=.008, bulge=.003, line=True, out=True); clasp('clasp', b, 'trim', 'sash', .089, w=.026, t=.021); jacket_skirt(sf, legs, -.100, trim='th', fl=1.25, flare=(.030, .030), rise=.018); slim('trousers', .16, .030, side=.060)
 def tavik():
     sf = shell('coat', fitted(.0060, elbow=.0005, sleeve=.002), 60, ball=.042); coat('coat', sf, 'coat', end=.408, hem=.082); stand('collar', 'coat', 'tn', h1=.532, r=(.057, .054), h0=.480, foot=.012); post(); closing(sf, 'trim', toggles=0, w=.006)
     for k in 'LR': cuff('cuff', sf, k, .398, .452, 'ts', gap=.0010, flare=.0005, fold=.0026, lining='coat:50')

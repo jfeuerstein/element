@@ -100,7 +100,7 @@ def snug(name, k, s0, s1, col, gap=.004, n=28, lining=None):
     """The narrow sleeve of a shirt inside a wide one: a tube with a turned edge at the wrist."""
     ax, o, f = armf(k); An = np.arange(n) / n * 2 * PI; bd = D_['body']; ss = np.concatenate([np.linspace(s0, s1 - .014, 7), [s1 - .0135, s1 - .012, s1 - .001, s1, s1 - .002]]); e = [0] * 7 + [.0004, .0022, .0022, .0008, -.0030]; R = np.array([cyc(np.array([bd.ray(JP['a' + k] + ax * s, o * np.cos(a) + f * np.sin(a), .12) or .03 for a in An]), 2, 2) for s in ss]); R = R * .5 + R.mean(1, keepdims=True) * .5
     G, P, F = lathe(lambda i, j: JP['a' + k] + ax * ss[i] + (o * np.cos(An[j]) + f * np.sin(An[j])) * (R[i, j] + gap + e[i]), range(len(ss)), range(n)); c = JP['a' + k] + np.outer((P - JP['a' + k]) @ ax, ax); F = F if (normals(P, F) * (P - c)).sum() > 0 else F[:, ::-1]; ri = np.repeat(np.arange(len(ss) - 1), n); return add(name + k, P, F, np.where(ri == 6, PAL['line'], PAL[col]), fore_w(P, k), N=calm_normals(P, F, 2, .5))
-def slim(*a): import people; people.slim(*a)
+def slim(*a, **k): import people; people.slim(*a, **k)
 def shirtfront(): hidden('shirt', lambda P: (P[:, 1] < .0) & (np.abs(P[:, 0]) < .085) & (P[:, 2] > HY + .24) | (np.hypot(P[:, 0], P[:, 1] - .012) < .10) & (P[:, 2] > HY + .46))      # all of a shirt that a coat cut to a V leaves to be seen
 def patch(name, surf, s, t, a, w, h, col, turn=.12, lift=.0024):
     """A piece of other cloth sewn on a trouser leg, with a pen line round it: t down the leg, a round it."""
