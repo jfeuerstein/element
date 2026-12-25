@@ -143,6 +143,8 @@ Every stage ends with a game that can be played and delivered. It is fine to sto
 The rules, the kit, the first six proofs and the eight tales are written out in `docs/world/delta-stage1.md`.
 
 ### Stages 2 to 7, the same steps each time
+The first region, the Stair Country, is written out for its builders in `docs/world/stair-country.md` (ground, the city basin by basin, kit, people, story, order of building). Every later region gets such a sheet before anything is modelled.
+
 1. Ground and roads of the region, crossed on foot, riding and in the air.
 2. A kit of parts in Blender (`tools/blender/props`), listed per place as `model` in the atlas data. Judged on the bare stage from all sides first.
 3. The places, set down with the kit. The city is one place at a time, finished before the next.
