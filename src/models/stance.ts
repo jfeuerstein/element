@@ -6,6 +6,8 @@ import { between, mirror, type Draw, type Foot, type Hand } from './moves';
 export interface Stance { h: number; by: [number, number]; hip: V3; chest: V3; head: V3; l: Foot; r: Foot; /** what the arms do, see armsOf in people.ts */ arm: number; /** which side does it: 1 left, -1 right */ turn: 1 | -1; /** a hand drawn for this person alone */ L?: Hand; R?: Hand; sk?: number }
 const F = (x: number, z: number, yaw: number, heel = 0, knee = 0): Foot => ({ at: [x, z], yaw, heel, knee });
 const s = (by: [number, number], hip: V3, chest: V3, head: V3, l: Foot, r: Foot, arm: number, turn: 1 | -1 = 1, o: Partial<Stance> = {}): Stance => ({ h: 0.99, by, hip, chest, head, l, r, arm, turn, ...o });
+/** Just stopped: both feet under the body, the arms hanging. Only somebody who stays for a while takes up a way of standing. */
+export const PLAIN: Stance = s([0.012, 0.0], [-0.06, -0.02, -0.03], [0.05, -0.02, 0.02], [0, 0, 0], F(0.095, 0.03, 0.2), F(-0.1, -0.03, -0.24), 0);
 export const STANCE: Record<string, Stance> = {
   /** weight on the left leg, the other foot already on its way somewhere; one hand on the hip, the other on the strap */
   hero: s([0.055, 0.02], [-0.3, -0.09, -0.17], [0.24, -0.06, 0.13], [-0.14, -0.02, -0.05], F(0.085, -0.05, 0.42), F(-0.24, 0.16, -0.55, 0, -0.1), 34),
