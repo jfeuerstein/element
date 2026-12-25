@@ -2,7 +2,7 @@
 // Everything is written in the frame of the basin (plan.ts): x to the right bank, z down the river, y the true height.
 import type { At, Door } from '../../../world/contract';
 import type { Kit } from '../../../models/kit';
-import { AUNTS, AXLE, B, backOf, basin, BED, EDGE, F4, type Frame, FRAMES, GAP, LOCK, MILLS, QUAY, RISE, ROAD, ROWS, STAIRS, THICK, WALK, WARM, WEIR, X } from './plan';
+import { AUNTS, AXLE, B, backOf, LOCK1, basin, BED, EDGE, F4, type Frame, FRAMES, GAP, LOCK, MILLS, QUAY, RISE, ROAD, ROWS, STAIRS, THICK, WALK, WARM, WEIR, X } from './plan';
 import { freeSide, houseCols } from '../parts';
 import { tiled } from './tiles';
 import { homesOf } from './town';
@@ -23,15 +23,15 @@ export const notes = (): Notes => ({ doors: [], spots: {}, lamps: [], pegs: [], 
 
 const sides = [-1, 1] as const, name = (s: number) => (s < 0 ? 'left' : 'right') as 'left' | 'right';
 /** A box given by its two ends across the river, whichever bank: metres from the edge of the quay. */
-const across = (s: -1 | 1, d0: number, d1: number, wide = 220): [number, number] => { const a = X(s, d0, wide), b = X(s, d1, wide); return a < b ? [a, b] : [b, a]; };
+export const across = (s: -1 | 1, d0: number, d1: number, wide = 220): [number, number] => { const a = X(s, d0, wide), b = X(s, d1, wide); return a < b ? [a, b] : [b, a]; };
 
-export type Get = (name: string) => Kit; type Use = (id: string, f?: Frame) => Kit;
+export type Get = (name: string) => Kit; export type Use = (id: string, f?: Frame) => Kit;
 /** A kit, standing in the frame of a basin; whatever stands in long rows goes into the one called `walls`. */
-const using = (kit: Get, walls: string): Use => (id, f = F4) => { const k = tiled(kit(id), kit(walls)); k.at(f.b.x, f.b.z, f.ry, 0); return k; };
+export const using = (kit: Get, walls: string, own = F4): Use => (id, f = own) => { const k = tiled(kit(id), kit(walls)); k.at(f.b.x, f.b.z, f.ry, 0); return k; };
 /** What one runs into and stands on, of every house of a basin. They are drawn from the lists in town.ts. */
-function solids(k: Kit, n: number) { k.at(0, 0, 0, 0); for (const h of homesOf(n)) houseCols(k, h.id, h.x, h.y, h.z, h.ry, n === 4 ? [...freeSide(h.id, 1, 'near', h.by[0]), ...freeSide(h.id, -1, 'near', h.by[1])] : []); }
+export function solids(k: Kit, n: number) { k.at(0, 0, 0, 0); for (const h of homesOf(n)) houseCols(k, h.id, h.x, h.y, h.z, h.ry, n === 4 ? [...freeSide(h.id, 1, 'near', h.by[0]), ...freeSide(h.id, -1, 'near', h.by[1])] : []); }
 /** Cloth, pots and lines on the houses of a basin, one bank at a time. */
-function hung(use: Use, n: number, name = (s: number) => 'stair.' + n + (n === 4 ? (s < 0 ? '.left' : '.right') : '')) { for (const s of sides) { const k = use(name(s)); k.at(0, 0, 0, 0); onHouses(k, homesOf(n).filter(h => FRAMES[n - 1].into(h.x, h.z)[0] * s > 0)); } }
+export function hung(use: Use, n: number, name = (s: number) => 'stair.' + n + (n === 4 ? (s < 0 ? '.left' : '.right') : '')) { for (const s of sides) { const k = use(name(s)); k.at(0, 0, 0, 0); onHouses(k, homesOf(n).filter(h => FRAMES[n - 1].into(h.x, h.z)[0] * s > 0)); } }
 
 /** Breadwater, and the near end of the Fifth over its upper wall. */
 export function* build(kit: Get): Generator<void, Notes> {
@@ -78,12 +78,12 @@ function banks(use: Use) {
 }
 
 /** A wall across the river with its weir and the chamber of its lock, which stands in the basin above. z: its face down the river, y: its top. */
-function dam(k: Kit, z: number, y: number, x0: number, x1: number, weir: { x0: number; bays: number }, below: { water: number; bed: number; wide: number; quay: number }, above: { water: number; bed: number; wide: number }, rung: number[], edge: { from: number; to: number; gaps: [number, number][] }) {
-  const wx1 = weir.x0 + weir.bays * 8, sill = y - 2.3, up = z - THICK, L = LOCK, end = up - L.len, floor = below.water - 2.4, half = below.wide / 2, top = (a: number, b: number) => { block(k, a, b, up, z, below.bed - 6, y); pave(k, a, b, up, z, y); };
-  top(x0, weir.x0); top(wx1, L.x0); top(L.x1, x1); block(k, weir.x0, wx1, up, z, below.bed - 6, sill - 0.05); block(k, weir.x0, wx1, up, z, y - 0.26, y); for (let i = 0; i < weir.bays; i++) k.part('weirbay', weir.x0 + 4 + i * 8, sill, z - 4, 0, 1, DRY);
+export function dam(k: Kit, z: number, y: number, x0: number, x1: number, weir: { x0: number; bays: number }, below: { water: number; bed: number; wide: number; quay: number }, above: { water: number; bed: number; wide: number }, rung: number[], edge: { from: number; to: number; gaps: [number, number][] }, L = LOCK) {
+  const wx1 = weir.x0 + weir.bays * 8, sill = y - 2.3, up = z - THICK, end = up - L.len, /** the lock stands to the left of the weir, or to the right of it */ first = L.x0 < weir.x0, dry = first ? [L.x0, L.x1, weir.x0, wx1] : [weir.x0, wx1, L.x0, L.x1], floor = below.water - 2.4, half = below.wide / 2, top = (a: number, b: number) => { block(k, a, b, up, z, below.bed - 6, y); pave(k, a, b, up, z, y); };
+  top(x0, dry[0]); top(dry[1], dry[2]); top(dry[3], x1); block(k, weir.x0, wx1, up, z, below.bed - 6, sill - 0.05); block(k, weir.x0, wx1, up, z, y - 0.26, y); for (let i = 0; i < weir.bays; i++) k.part('weirbay', weir.x0 + 4 + i * 8, sill, z - 4, 0, 1, DRY);
   // the face down the river, and the one the basin above leans on
-  const down = (a: number, b: number, t: number, f = below.bed) => { if (b - a > 0.5) wall(k, 's', z, a, b, f, t, below.water, { rung }); }; down(-half, weir.x0, y); down(weir.x0, wx1, sill - 0.25); down(wx1, L.x0, y, below.bed - 2); down(L.x1, half, y, below.bed - 2); down(x0, -half, y, below.quay); down(half, x1, y, below.quay);
-  const back = (a: number, b: number, t: number) => { if (b - a > 0.5) wall(k, 'n', up, a, b, above.bed, t, above.water, { rung }); }; back(-above.wide / 2, weir.x0, y); back(weir.x0, wx1, sill - 0.25); back(wx1, L.x0 - L.side, y); back(L.x1 + L.side, above.wide / 2, y);
+  const down = (a: number, b: number, t: number, f = below.bed) => { if (b - a > 0.5) wall(k, 's', z, a, b, f, t, below.water, { rung }); }; down(-half, dry[0], y, below.bed - (first ? 2 : 0)); down(weir.x0, wx1, sill - 0.25); down(dry[1], dry[2], y, below.bed - 2); down(dry[3], half, y, below.bed - (first ? 0 : 2)); down(x0, -half, y, below.quay); down(half, x1, y, below.quay);
+  const back = (a: number, b: number, t: number) => { if (b - a > 0.5) wall(k, 'n', up, a, b, above.bed, t, above.water, { rung }); }; const beside = (i: number) => (dry[i] === L.x0 ? -L.side : dry[i] === L.x1 ? L.side : 0); back(-above.wide / 2, dry[0] + beside(0), y); back(weir.x0, wx1, sill - 0.25); back(dry[1] + beside(1), dry[2] + beside(2), y); back(dry[3] + beside(3), above.wide / 2, y);
   parapet(k, 's', z, edge.from, L.x0 - 0.4, y, edge.gaps.filter(g => g[0] < L.x0)); parapet(k, 's', z, L.x1 + 0.4, edge.to, y, edge.gaps.filter(g => g[0] > L.x1));
   // the chamber: two long walls, a floor as deep as the water below, a sill under each gate
   for (const s of [-1, 1]) { const a = s < 0 ? L.x0 - L.side : L.x1, b = a + L.side; block(k, a, b, end - 1.6, up, below.bed - 6, y); pave(k, a, b, end - 1.6, up, y); const inn = s < 0 ? L.x0 : L.x1, out = s < 0 ? a : b; wall(k, s < 0 ? 'e' : 'w', inn, end - 1.6, z, floor, y, below.water + 3, { rung: [end + 6] }); wall(k, s < 0 ? 'w' : 'e', out, end - 1.6, up, above.bed, y, above.water, { rung: [end + 9] }); wall(k, 'n', end - 1.6, a, b, above.bed, y, above.water); }
@@ -139,10 +139,10 @@ function road(k: Kit) {
   for (const s of [-1, 1]) k.g.box(1.6, 4.2, 0.9, 0xa9a493, ROAD.gate, B.quay, 1 + s * 2.1); k.g.box(2.2, 0.7, 6.2, 0x65503f, ROAD.gate, B.quay + 4.1, 1); for (const s of [-1, 1]) k.col(1.6, 4.2, 0.9, ROAD.gate, B.quay, 1 + s * 2.1, { surf: 'stone' });
 }
 /** One bank of a neighbour: its quay and two terraces, from z0 to z1. */
-function shore(k: Kit, s: -1 | 1, w: number, level: number, z0: number, z1: number, back: number) {
-  const q = level + QUAY - 0.03, bed = level - BED, face = s < 0 ? 'e' : 'w', W2 = 15.9, W3 = 30.5, L = z1 - z0, m = (z0 + z1) / 2; block(k, ...across(s, 0, back, w), z0, z1, bed - 8, q); wall(k, face, X(s, 0, w), z0, z1, bed, q, level); rim(k, face, X(s, 0, w), z0, z1, q); pave(k, ...across(s, 0.9, 4.6, w), z0, z1, q, DRY, 'flags'); k.g.box(W2 - 4.6, 0.3, L, 0x9a9583, X(s, (W2 + 4.6) / 2, w), q - 0.33, m);
+export function shore(k: Kit, s: -1 | 1, w: number, level: number, z0: number, z1: number, back: number, o: { /** no quay wall and no ground under the quay: somebody else sees to it */ open?: boolean; /** where stairs come up on to the first terrace */ gaps?: [number, number][] } = {}) {
+  const q = level + QUAY - 0.03, bed = level - BED, face = s < 0 ? 'e' : 'w', W2 = 15.9, W3 = 30.5, L = z1 - z0, m = (z0 + z1) / 2; if (!o.open) { block(k, ...across(s, 0, back, w), z0, z1, bed - 8, q); wall(k, face, X(s, 0, w), z0, z1, bed, q, level); } rim(k, face, X(s, 0, w), z0, z1, q); pave(k, ...across(s, 0.9, 4.6, w), z0, z1, q, DRY, 'flags'); k.g.box(W2 - 4.6, 0.3, L, 0x9a9583, X(s, (W2 + 4.6) / 2, w), q - 0.33, m);
   block(k, ...across(s, W2, back, w), z0, z1, q, q + RISE); block(k, ...across(s, W3, back, w), z0, z1, q + RISE, q + 2 * RISE); wall(k, face, X(s, W2, w), z0, z1, q, q + RISE, 0, { tall: true }); wall(k, face, X(s, W3, w), z0, z1, q + RISE, q + 2 * RISE, 0, { tall: true }); k.g.box(W3 - W2, 0.3, L, 0xa19c8b, X(s, (W2 + W3) / 2, w), q + RISE - 0.3, m); k.g.box(back - W3, 0.3, L, 0xa19c8b, X(s, (back + W3) / 2, w), q + 2 * RISE - 0.3, m);
-  parapet(k, face, X(s, W2, w), z0, z1, q + RISE); parapet(k, face, X(s, W3, w), z0, z1, q + 2 * RISE);
+  parapet(k, face, X(s, W2, w), z0, z1, q + RISE, o.gaps); parapet(k, face, X(s, W3, w), z0, z1, q + 2 * RISE);
 }
 /** The Fifth dyes. Its cloths hang from tall frames along both quays, as long as a house is high: indigo, madder, saffron. From the Bench they are the first strong colour in the city. */
 function dyers(k: Kit) {
@@ -151,36 +151,40 @@ function dyers(k: Kit) {
     const at = k.cloth.p.length, n = 6, m = (v: number, r: number): [number, number, number] => [x, y + h + 0.3 - ((h - 2.5) * r) / n, z - 2.1 + 4.2 * v]; for (let r = 0; r < n; r++) for (let j = 0; j < 2; j++) { const q = [m(j / 2, r + 1), m((j + 1) / 2, r + 1), m((j + 1) / 2, r), m(j / 2, r)]; k.cloth.quad(q[0], q[1], q[2], q[3], c); k.cloth.quad(q[1], q[0], q[3], q[2], c); } k.hangs(at, y + h + 0.3, 0.16); }
 }
 /** What one can walk on of the basin above and the one below: quays, two terraces, and rows of houses. The basins lie at a slight angle to each other: the first metres go with the wall between them, the rest with their own water. */
-function next(use: Use, n: number) {
-  const f = FRAMES[n - 1], b = f.b, w = b.wide, bed = b.level - BED, L = b.len / 2, up = n > 4, k = use('stair.' + n, f), back = (s: number) => backOf(n, s), end = L - (n === 3 ? 4.6 : 3); for (const s of sides) shore(k, s, w, b.level, up ? -L - 3 : -end, up ? end : L, back(s)); const o = use('stair.' + n, F4); for (const s of sides) { shore(o, s, w, b.level, up ? -73.4 : 68, up ? -68 : 75, back(s)); if (up) for (const [y, d] of [[b.level + QUAY, 15.9], [b.level + QUAY + RISE, 30.5]] as const) wall(o, 's', -68, ...across(s, d, back(s), w), y, y + RISE, 0, { tall: true }); } use('stair.' + n, f);
+export function next(use: Use, n: number) {
+  const f = FRAMES[n - 1], b = f.b, w = b.wide, bed = b.level - BED, L = b.len / 2, up = n > 4, k = use('stair.' + n, f), back = (s: number) => backOf(n, s), end = L - (n === 3 ? 4.6 : 3), wallAt = up ? 0 : FRAMES[n].b.len / 2 + THICK; for (const s of sides) shore(k, s, w, b.level, up ? -L - 3 : -end, up ? end : L, back(s)); const o = use('stair.' + n, up ? F4 : FRAMES[n]); for (const s of sides) { shore(o, s, w, b.level, up ? -73.4 : wallAt, up ? -68 : wallAt + 7, back(s)); if (up) for (const [y, d] of [[b.level + QUAY, 15.9], [b.level + QUAY + RISE, 30.5]] as const) wall(o, 's', -68, ...across(s, d, back(s), w), y, y + RISE, 0, { tall: true }); } use('stair.' + n, f);
   const floor = (x0: number, x1: number, z0: number, z1: number) => { block(k, x0, x1, z0, z1, bed - 8, bed); k.g.box(x1 - x0, 0.3, z1 - z0, 0x5d5f52, (x0 + x1) / 2, bed - 0.3, (z0 + z1) / 2); }, c = up ? L - 25.8 : L; floor(-w / 2, w / 2, -L - 3, c); if (up) { floor(-w / 2, LOCK.x0 - LOCK.side + 0.5, c, L + 0.4); floor(LOCK.x1 + LOCK.side - 0.5, w / 2, c, L + 0.4); }
   if (n === 5) dyers(k);
 }
 
 // ── what moves ──────────────────────────────────────────────────────────────────────────────────
-interface Leaf { m: Mover; n: number; gate: 'low' | 'high'; s: number; x: number; y: number; z: number }
+export interface Leaf { m: Mover; n: number; gate: 'low' | 'high'; s: number; x: number; y: number; z: number }
 export interface Afloat { m: Mover; kind: 'barge' | 'pontoon' | 'tub'; x: number; z: number; ry: number; /** how deep it goes */ draught: number }
 /** Everything in the place that moves, and the barge that goes through the lock. */
 export interface Running { leaves: Leaf[]; wheels: { m: Mover; x: number; a: number; v: number }[]; boats: Afloat[]; /** everything small that lies at anchor */ fleet: Mover; /** what the crane of the Aunts lifts, and the rope it hangs from */ load: Mover; rope: Mover; ferry: Ferry; all: Mover[] }
 /** Boats that lie at the quays: where in the frame of the basin. */
 export const BOATS: [kind: Afloat['kind'], x: number, z: number, ry: number][] = [['barge', 105.4, -36, PI], ['barge', 104.9, 8, PI + 0.03], ['barge', -106.2, 24, 0.02], ['pontoon', -107.6, -4, 0], ['pontoon', 100, 25, 0], ['pontoon', -8, 14, 0.5], ['pontoon', 26, -22, 2.1], ['tub', -98, 14, 0.7], ['tub', -90, -20, 2.2], ['tub', 60, -30, 4], ['tub', 84, 20, 1], ['tub', -40, 30, 5.2]];
 /** The four gates in the two locks of Breadwater: which chamber, where its lower gate stands, and how deep both reach. */
-const GATES = [[4, 65.5, basin(3).level - 2.4, B.bed], [5, -62.5, B.water - 2.4, basin(5).level - BED]] as const, leaf = (n: number, gate: string, s: number) => `gate ${n} ${gate} ${s}`;
+export const GATES = [[4, 65.5, basin(3).level - 2.4, B.bed], [5, -62.5, B.water - 2.4, basin(5).level - BED]] as const, /** the same of the First, whose lower gate stands in the river */ GATE1 = [1, 75.5, 71.6, basin(1).level - BED] as const, leaf = (n: number, gate: string, s: number) => `gate ${n} ${gate} ${s}`;
+/** The four leaves of a lock, each a kit of its own, and the same leaves as whoever moves them has them. */
+export function hangGates(kit: Get, n: number) { for (const s of sides) for (const gate of ['low', 'high'] as const) { const k = kit(leaf(n, gate, s)); k.loose = true; k.at(0, 0, 0, 0); k.part(gate === 'low' ? 'gatelow' : 'gatehigh', 0, 0, 0, 0, 1); k.col(9.5, gate === 'low' ? 12 : 6.42, gate === 'low' ? 0.7 : 1.05, 4.75, 0, gate === 'low' ? 0 : -0.12, { dyn: true, surf: 'wood', climb: true }); } }
+export const leavesOf = (get: (id: string) => Mover, [n, z, lowY, highY]: readonly [number, number, number, number]): Leaf[] => { const L = n === 1 ? LOCK1 : LOCK; return sides.flatMap(s => (['low', 'high'] as const).map(gate => ({ m: get(leaf(n, gate, s)), n, gate, s, x: s < 0 ? L.x0 : L.x1, y: gate === 'low' ? lowY : highY, z: gate === 'low' ? z : z - 30 }))); };
+export function swing(leaves: Leaf[], w: Locks, f: Frame) { for (const g of leaves) { const c = w.chamber(g.n), o = c[g.gate], e = o * o * (3 - 2 * o), a = 0.12 + e * 1.42, [x, z] = f.out(g.x, g.z); g.m.to(x, g.y, z, f.ry + (g.s < 0 ? a : PI - a)); } }
 /** What moves, each a kit of its own round 0, 0, 0; `running` sets it down. */
 function moving(kit: Get, P: Notes) {
   const make = (id: string, f: (k: Kit) => void) => { const k = kit(id); k.loose = true; k.at(0, 0, 0, 0); f(k); return k; }, hull = (kind: Afloat['kind']) => (k: Kit) => { k.part(kind, 0, 0, 0, 0, 1, kind === 'tub' ? [] : TINT); if (kind === 'barge') { k.col(3.9, 1.65, 15.4, 0, -0.9, -0.6, { dyn: true, surf: 'wood' }); k.col(2.6, 1.9, 4, 0, 0.75, -5.4, { dyn: true, surf: 'wood' }); } if (kind === 'pontoon') k.col(3, 1.0, 8, 0, -0.55, 0, { dyn: true, surf: 'wood' }); };
-  for (const [n] of GATES) for (const s of sides) for (const gate of ['low', 'high'] as const) make(leaf(n, gate, s), k => { k.part(gate === 'low' ? 'gatelow' : 'gatehigh', 0, 0, 0, 0, 1); k.col(9.5, gate === 'low' ? 12 : 6.42, gate === 'low' ? 0.7 : 1.05, 4.75, 0, gate === 'low' ? 0 : -0.12, { dyn: true, surf: 'wood', climb: true }); });
+  for (const [n] of GATES) hangGates(kit, n);
   for (const x of MILLS) make('mill ' + x, k => k.part('mill', 0, 0, 0, 0, 1)); BOATS.forEach(([kind], i) => make(`${kind} ${i}`, hull(kind)));
   const f = make('at anchor', fleet); for (const [x, y, z, r] of f.lamps) { const [a, b] = F4.out(x, z); P.lamps.push([a, B.water + y, b, r]); } f.lamps = []; make('the load', k => { for (const [z, a] of [[-0.2, 0.2], [0.22, 0.5]]) k.part('sackL', 0, -0.66, z, a, 1, [0xd8c8a0]); for (const s of [-0.32, 0.32]) k.g.beam([s, -0.5, 0], [0, 0, 0], 0.03, 0xb39a6c); }); make('the rope', k => k.g.box(0.035, 1, 0.035, 0xb39a6c, 0, -1, 0)); make('the ferry', hull('barge'));
 }
 /** The same things as whoever moves them has them: `mover` gives one by the name of its kit. */
 export function running(mover: (id: string) => Mover): Running {
-  const all: Mover[] = [], get = (id: string) => { const m = mover(id); all.push(m); return m; }, leaves: Leaf[] = GATES.flatMap(([n, z, lowY, highY]) => sides.flatMap(s => (['low', 'high'] as const).map(gate => ({ m: get(leaf(n, gate, s)), n, gate, s, x: s < 0 ? LOCK.x0 : LOCK.x1, y: gate === 'low' ? lowY : highY, z: gate === 'low' ? z : z - 30 }))));
+  const all: Mover[] = [], get = (id: string) => { const m = mover(id); all.push(m); return m; }, leaves = GATES.flatMap(g => leavesOf(get, g));
   return { leaves, wheels: MILLS.map(x => ({ m: get('mill ' + x), x, a: x, v: 0 })), boats: BOATS.map(([kind, x, z, ry], i) => ({ m: get(`${kind} ${i}`), x, z, ry, draught: { barge: 0.9, pontoon: 0.6, tub: 0.3 }[kind], kind })), fleet: get('at anchor'), load: get('the load'), rope: get('the rope'), ferry: new Ferry(get('the ferry')), all };
 }
 /** One step of everything that moves: gates, wheels, boats go where water and time want them. `level`: how high the water stands at a place in true metres. `free`: nobody is in the way of the barge there (frame of the basin). */
 export function settle(R: Running, w: Locks, t: number, dt: number, level: (x: number, z: number) => number, free: (x: number, z: number) => boolean = () => true) {
-  for (const g of R.leaves) { const c = w.chamber(g.n), o = c[g.gate], e = o * o * (3 - 2 * o), a = 0.12 + e * 1.42, [x, z] = F4.out(g.x, g.z); g.m.to(x, g.y, z, F4.ry + (g.s < 0 ? a : PI - a)); }
+  swing(R.leaves, w, F4);
   const y = w.level(4), want = y < 105.5 ? 0 : y < 106.4 ? 0.35 : 1.15; for (const q of R.wheels) { q.v += (want - q.v) * (1 - Math.exp(-dt * 0.5)); q.a += q.v * dt; const [x, z] = F4.out(q.x, AXLE.z); q.m.to(x, AXLE.y, z, F4.ry + H, 0, q.a); }
   { const [x, z] = F4.out(0, 0); R.fleet.to(x, Math.max(y, B.bed + 0.6) + 0.02 * Math.sin(t * 0.6), z, F4.ry); }
   { const [x, z] = F4.out(CRANE.x, CRANE.z), h = CRANE.low + (CRANE.high - CRANE.low) * crane(t)[0]; R.load.to(x, h, z, F4.ry + 0.12 * Math.sin(t * 0.9)); R.rope.tall = CRANE.top - h; R.rope.to(x, CRANE.top - 0.001 * (h % 1), z, F4.ry); }

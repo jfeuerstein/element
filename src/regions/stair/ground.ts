@@ -37,16 +37,16 @@ export const SIGHT: Stamp = ['sight', 300, -1180, 117.6, 4, 57, 620, 0.135];
 /** A line beside the river, `off` metres from the water on the left as one looks upstream, `up` above it. */
 const beside = (R: number[][], off: number, up: number): P[] => R.map(([x, z, y, w], i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(R.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), d = w + off; return [x + ((b[1] - a[1]) / l) * d, z - ((b[0] - a[0]) / l) * d, y + up]; });
 export const WAYS: (Road & { pts: P[] })[] = [
-  { id: 'stair.road', w: 2.6, grade: 7, pts: [[60, -640, 62], [70, -800, 76], [120, -960, 94], [210, -1090, 108], [300, -1180, 118], [250, -1270, 107], [330, -1300, 98], [290, -1380, 88], [355, -1400, 84]] },
+  { id: 'stair.road', w: 2.6, grade: 7, pts: [[60, -640, 62], [70, -800, 76], [120, -960, 94], [210, -1090, 108], [300, -1180, 118], [250, -1270, 107], [330, -1300, 98], [290, -1380, 88], [335.2, -1393.5, 85.1]] },
   { id: 'stair.tow', w: 1.1, grade: 1.4, pts: beside([...RIVER.slice(1, -1), [412, -1334, 73.5, 19.6]], 2.3, 2.5) }, // ends at the foot of the First's wall
   { id: 'stair.kiln', w: 2, grade: 6, pts: [[445, -1770, 108], [100, -1750, 112], [-260, -1640, 120], [-430, -1560, 128], [-620, -1607, 131]] },
   { id: 'stair.half', w: 2, grade: 6, pts: [[868, -1797, 126], [1200, -1750, 138], [1545, -1500, 148]] }, // from the far end of the bridge over the Race
-  { id: 'stair.sledge', w: 3, grade: 6, pts: [[1545, -1470, 148], [1250, -1400, 128], [900, -1330, 104], [600, -1320, 84], [480, -1345, 76]] },
+  { id: 'stair.sledge', w: 3, grade: 6, pts: [[1545, -1470, 148], [1250, -1400, 128], [900, -1330, 104], [600, -1320, 83.8]] },
   { id: 'stair.pass', w: 2.2, grade: 6, pts: [[751, -2440, 178], [745, -2560, 186], [720, -2850, 215], [690, -2932, 226]] }, // over the Slot, 45 m, three lines are all there is
   { id: 'stair.crest', w: 2.2, grade: 6, pts: [[727, -2906, 224], [706, -2990, 230], [650, -3080, 238], [620, -3100, 242], [607, -3132, 248]] },
 ];
 export const SITES: Site[] = [ // the Bench is narrow: the towpath runs 18 m beside it and 47 m deeper
-  { id: 'stair.bench', x: 300, z: -1180, r: 8, h: 118, f: 3 }, { id: 'stair.gate', x: 355, z: -1400, r: 9, h: 84, f: 12 }, { id: 'stair.slip', x: 480, z: -1345, r: 8, h: 76, f: 10 },
+  { id: 'stair.bench', x: 300, z: -1180, r: 8, h: 118, f: 3 }, { id: 'stair.gate', x: 331, z: -1388, r: 6, h: 85.1, f: 12 }, { id: 'stair.slip', x: 604, z: -1319, r: 6, h: 83.8, f: 10 },
   { id: 'stair.mouth', x: -424, z: -1552, r: 16, h: 128, f: 14 }, { id: 'stair.half', x: 1545, z: -1486, r: 20, h: 148, f: 16 }, { id: 'stair.post', x: 741, z: -2620, r: 12, h: 192, f: 14 },
 ];
 /** Heights the land goes through beside the ways: the hill of the kiln, the plain west of the city, the slope east of the Race, what is left of the mountain. */

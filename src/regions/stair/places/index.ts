@@ -3,12 +3,13 @@
 import type { Here, Life, Place } from '../../../world/contract';
 import { PEOPLE } from '../people';
 import { calm, wallTop } from '../parts';
-import { build, running, settle, third, trees, type Get, type Notes, type Peg, type Running } from './breadwater';
+import { build, type Leaf, running, settle, third, trees, type Get, type Notes, type Peg, type Running } from './breadwater';
 import { far, gone, TONE } from './city';
 import type { Plant } from './dress';
+import { first, second, Wetfoot } from './first';
 import { Folk } from './folkshow';
 import { gullet } from './gullet';
-import { basin, F4, FRAMES } from './plan';
+import { basin, F4, type Frame, FRAMES } from './plan';
 import { Plants } from './plants';
 import { homes, many, streets, type Street } from './town';
 import { chamberOf, FOOT, levelOf, sheets, weirs } from './wet';
@@ -46,6 +47,26 @@ function* dressed(here: Here, kits: string[], N: Notes): Generator<void, Plants 
 const names = (g: Get, to: string[]): Get => id => { if (!to.includes(id)) to.push(id); return g(id); };
 type Built = { kits: string[]; notes: Notes };
 
+/** Whoever stands where a gate goes stops it, one that opens waits for whoever is walking along its top, and a chamber stays up while somebody is in it. `box`: the chamber of basin `n` if it is ours: its middle and half its length. */
+const guard = (here: Here, f: Frame, leaves: Leaf[], box: (n: number) => [x: number, z: number, hd: number] | null) => ({
+  busy: (n: number, what: string) => what !== 'basin' && leaves.some(l => l.n === n && (what[1] === 'n' ? l.gate === what.slice(3) && here.on(l.m) : l.gate === what && here.within(l.m.x + 4.7 * Math.cos(l.m.ry), l.m.z - 4.7 * Math.sin(l.m.ry), l.m.ry, 4.95, 0.95, l.m.y - 0.3, l.m.y + 12).length > 0)),
+  inside: (n: number) => { const b = box(n); if (!b) return false; const [x, z] = f.out(b[0], b[1]); return here.within(x, z, f.ry, 9.6, b[2], (n > 1 ? basin(n - 1).level : FOOT) - 4, basin(n).level + 6).length > 0; },
+});
+const near = (N: Notes) => (x: number, y: number, z: number) => N.pegs.find(q => Math.hypot(q.at[0] - x, q.at[1] - z) < 2.4 && Math.abs(q.at[3]! - y) < 1.5) ?? null;
+export interface FirstLife extends Life { notes: Notes; /** the three who wait, and the lift */ run: Wetfoot; peg(x: number, y: number, z: number): Peg | null; turn(q: Pick<Peg, 'kind' | 'n'>, up: boolean): boolean }
+const b1: Place = {
+  id: 'b1', at: FRAMES[0].out(0, 0), r: 150, near: 60,
+  *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* first(names(kit, kits)), kits }; },
+  *live(here): Generator<void, FirstLife> {
+    const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Wetfoot(here), own = guard(here, FRAMES[0], R.leaves, n => (n === 1 ? [-19.05, 60.5, 13.6] : null)), watch = { busy: (n: number, what: string) => own.busy(n, what) || (n === 1 && (what === 'low' || what === 'high') && R.at(what)), inside: (n: number) => own.inside(n) || (n === 1 && R.held) }, at = (x: number, z: number) => here.t.waters.at(x, z); water.watch.add(watch); R.step(water, 0, at); yield;
+    return { notes: D.notes, run: R, peg: near(D.notes), turn: (q, up) => turn(here, q, up), step(dt) { R.step(water, dt, at); }, look(eye, sun) { P?.look(eye, sun); }, close() { water.watch.delete(watch); } };
+  },
+};
+const b2: Place = {
+  id: 'b2', at: FRAMES[1].out(0, 0), r: 80, near: 20,
+  *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* second(names(kit, kits)), kits }; },
+  *live(here): Generator<void, Life | void> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes); if (P) return { look(eye, sun) { P.look(eye, sun); } }; },
+};
 const b3: Place = {
   id: 'b3', at: FRAMES[2].out(0, 0), r: 130,
   *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* third(names(kit, kits)), kits }; },
@@ -56,14 +77,13 @@ const b4: Place = {
   *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* build(names(kit, kits)), kits }; },
   *live(here): Generator<void, FourthLife> {
     const D = here.data as Built, N = D.notes, P = yield* dressed(here, D.kits, N), R = running(id => here.mover(id)); yield; let t = 0, late = 0, who = { x: 0, y: 0, z: 0 };
-    /* a gate that closes waits for whoever stands where it goes, one that opens for whoever is walking along the top of it, and a chamber stays up while somebody is in it */
-    const box = (n: number) => (n === 5 ? [58, -77.5, 13.6] : [58, 50.5, 13.6]), watch = { busy: (n: number, what: string) => what !== 'basin' && R.leaves.some(l => l.n === n && (what[1] === 'n' ? l.gate === what.slice(3) && here.on(l.m) : l.gate === what && here.within(l.m.x + 4.7 * Math.cos(l.m.ry), l.m.z - 4.7 * Math.sin(l.m.ry), l.m.ry, 4.95, 0.95, l.m.y - 0.3, l.m.y + 12).length > 0)), inside: (n: number) => { if (n !== 4 && n !== 5) return false; const [u, v, hd] = box(n), [x, z] = F4.out(u, v); return here.within(x, z, F4.ry, 9.6, hd, basin(n - 1).level - 4, basin(n).level + 6).length > 0; } };
+    const watch = guard(here, F4, R.leaves, n => (n === 5 ? [58, -77.5, 13.6] : n === 4 ? [58, 50.5, 13.6] : null));
     const free = (u: number, v: number) => { const [x, z] = F4.out(u, v), y = water.level(4); return !here.within(x, z, F4.ry, 3.4, 3.4, y - 3, y + 9).some(r => r.swims); }, at = (x: number, z: number) => here.t.waters.at(x, z), step = (dt: number) => { t += dt; settle(R, water, t, dt, at, free); }; water.watch.add(watch); step(0); yield;
     const folk = new Folk({ lit: (x, y, z) => { const d = sun; return here.ph.ray(x, y, z, d.x, d.y, d.z, 26, 0.6) < 26 ? 0 : 1; }, level: () => water.level(4), land: y => (x, z, up = 0.2) => here.ph.ground(x, z, y, up).y, now: () => t }, here.mid, Object.fromEntries(PEOPLE.map(w => [w.id, w.look]))); let sun = { x: 0, y: 1, z: 0 }; yield; while (folk.pump()) yield; here.show(folk.group);
     return {
-      run: R, notes: N, folk, peg: (x, y, z) => N.pegs.find(q => Math.hypot(q.at[0] - x, q.at[1] - z) < 2.4 && Math.abs(q.at[3]! - y) < 1.5) ?? null, turn: (q, up) => turn(here, q, up),
+      run: R, notes: N, folk, peg: near(N), turn: (q, up) => turn(here, q, up),
       step(dt, me) { who = me; late += dt; step(dt); }, look(eye, s) { sun = s; P?.look(eye, s); if (!here.ph.indoor) folk.update(Math.min(late, 0.1), t, eye, who, eye); late = 0; }, close() { water.watch.delete(watch); },
     };
   },
 };
-export const PLACES: Place[] = [city, b4, b3, gullet, afar('far4', [4, 5], 'b4'), afar('far3', [3], 'b3'), afar('far1', [1]), afar('far2', [2]), afar('far6', [6, 7]), afar('far8', [8, 9, 10]), afar('far11', [11, 12])];
+export const PLACES: Place[] = [city, b4, b3, b1, b2, gullet, afar('far4', [4, 5], 'b4'), afar('far3', [3], 'b3'), afar('far1', [1], 'b1'), afar('far2', [2], 'b2'), afar('far6', [6, 7]), afar('far8', [8, 9, 10]), afar('far11', [11, 12])];
