@@ -19,6 +19,7 @@ import type { Col, Physics } from './physics';
 import type { Terrain } from './terrain';
 import type { Grow } from './tile';
 import type { Pool, Strip } from './waters';
+import type { Weir } from '../render/weirs';
 
 /** A place in true metres: +x east, +z south, 0, 0 the middle of the delta. The order `Who.at` has today. */
 export type At = [x: number, z: number, yaw?: number, y?: number];
@@ -99,6 +100,7 @@ export interface Here {
   /** a kit of this place. Only one with `loose` has `cols` here */ kit(name: string): { cols: Col[]; ph: Physics; mesh: Object3D }; /** the same of another place of this region, if it is there */ other(place: string): Here | undefined; life?: Life;
   show(o: Object3D): void; lamp(x: number, y: number, z: number, r: number, d?: number): void; updraft(x: number, y: number, z: number, r: number, h: number, k: number): void;
   /** Water with a level of its own. The level first (`level('b4', 106)`), then every piece that has it: whoever swims, throws or sails knows of it at once, and all pieces of one place are drawn as one mesh. `strip` is not drawn: it is for water that has its own look, a fall or a race. Later on only `level` is called, in each step of a level that moves */ level(of: string, y?: number): number; pool(p: Pool): void; strip(s: Strip): void;
+  /** Water that comes down over a sill, by the levels above and below it. What is given back is what was given: `open` may be changed later */ weir(w: Weir): Weir; /** a chimney that smokes, and a fire that burns, by their mouth and their foot. `big` for an oven, `s` 1 for a flame of 0.7 m */ smoke(x: number, y: number, z: number, big?: boolean): void; fire(x: number, y: number, z: number, s?: number): void;
   /** One thing in very many places, for what `Kit.many` cannot do: forms of its own (houses in three of them), a colour for each copy. `rows` puts the places in order; in `build` that costs the page nothing */ many(q: Many): void;
   /** Makes a kit with `loose` something that moves and takes along whoever stands on it: `to(x, y, z, turn)` in `step`, and nothing at all while it stands still */ mover(kit: string): Mover; /** does anybody stand on it: it had better wait */ on(m: Mover): boolean; /** everybody in an upright box, for a gate or a culvert */ within(x: number, z: number, ry: number, hw: number, hd: number, y0: number, y1: number): Rider[];
   /** What a save remembers of this region: a few numbers by name (`Save.things`), and always whole, never a thing half way (`[1, 2, 0]`: which mark each basin stands at). Undefined in a new game */ kept(name: string): number[] | undefined; keep(name: string, what: number[]): void;

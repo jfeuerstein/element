@@ -14,6 +14,8 @@ import { Mover, Movers, type Rider } from '../world/movers';
 import type { Physics } from '../world/physics';
 import type { Pool, Strip } from '../world/waters';
 import { Pools } from '../render/pools';
+import { type Chimney, type Fire, fires, smoke } from '../render/smoke';
+import { type Weir, Weirs } from '../render/weirs';
 import { ROOFS } from '../world/solids';
 import type { Stream } from '../world/stream';
 import type { Terrain } from '../world/terrain';
@@ -33,7 +35,7 @@ type Get = (id: string) => Promise<string>; type Run = (id: string, text: string
 /** One place while it is there: what was built of it, and everything that has to be given back. */
 class Stand implements Here {
   state: 'away' | 'asked' | 'raising' | 'here' | 'going' | 'failed' = 'away'; data: unknown = null; life?: Life; private kits = new Map<string, { k: Kit; g: THREE.Group }>(); private back: (() => void)[] = []; private own = new Set<THREE.Material>(); readonly mid: { x: number; z: number }; /** what `live` has shown so far: it comes into the picture in one go */ stage = new THREE.Group(); d = Infinity; t: Terrain; ph: Physics; id: string; owner: string;
-  private wet: Pool[] = []; pools: Pools | null = null; copies: Copies | null = null; private stone: Built['solids'] = []; /** it has stepped aside */ off = false;
+  private wet: Pool[] = []; pools: Pools | null = null; private sills: Weir[] = []; weirs: Weirs | null = null; private reek: Chimney[] = []; private burn: Fire[] = []; copies: Copies | null = null; private stone: Built['solids'] = []; /** it has stepped aside */ off = false;
   constructor(private w: House, private region: Held, public p: Place, private door: Regions) { this.t = w.t; this.ph = w.ph; this.id = p.id; this.owner = `${region.head.id}/${p.id}`; this.mid = middle(p.at); this.stage.name = this.owner; }
   get shared() { return this.region.shared; }
   kit(name: string) { const q = this.kits.get(name); if (!q) throw new Error(`${this.owner} has no kit called ${name}`); return { cols: q.k.cols, ph: this.ph, mesh: q.g }; }
@@ -44,6 +46,7 @@ class Stand implements Here {
   level(of: string, y?: number) { const W = this.t.waters; if (y !== undefined) { if (W.level(of) < -90) this.back.push(() => W.forget(of)); W.set(of, y); } return W.level(of); }
   pool(p: Pool) { this.back.push(this.t.waters.pool(p)); this.wet.push(p); }
   many(q: Many) { if (!this.copies) { this.copies = new Copies(this.mid); this.copies.group.position.set(this.mid.x, 0, this.mid.z); this.stage.add(this.copies.group); } const had = new Set(this.copies.darks); this.copies.add(q); for (const m of this.copies.darks) if (!had.has(m)) forShadow(m); for (const f of q.forms) for (const b of f.bits) if (b.mat.userData.region) this.own.add(b.mat); }
+  weir(w: Weir) { this.sills.push(w); return w; } smoke(x: number, y: number, z: number, big?: boolean) { this.reek.push({ x, y, z, big }); } fire(x: number, y: number, z: number, s = 1) { this.burn.push({ x, y, z, s }); }
   strip(s: Strip) { this.back.push(this.t.waters.strip(s)); }
   mover(name: string) { const q = this.kits.get(name); if (!q?.k.loose) throw new Error(`${this.owner}: ${name} is no kit that may move`); const m = new Mover(`${this.owner}/${name}`, q.k.cols, q.g); this.back.push(this.door.movers.add(m)); return m; }
   on(m: Mover) { return this.door.movers.on(m); }
@@ -55,12 +58,13 @@ class Stand implements Here {
     for (const c of b.cuts) { const k = new Kit(this.t, this.ph, `${this.owner}/${c.name}`); if (this.region.region?.swap) k.swap = { ...PLAIN, ...this.region.region.swap }; const g = k.take(c), free = b.loose[c.name]; if (free) { k.loose = true; k.cols = free.map(q => this.ph.add({ ...q }, `${this.owner}/${c.name}`)); } this.kits.set(c.name, { k, g }); yield; const seen = new Set<unknown>(), M: THREE.Mesh[] = []; g.traverse(m => { if ((m as THREE.Mesh).geometry) M.push(m as THREE.Mesh); }); for (const m of M) { const a = m.geometry.attributes.position; if (seen.has(a)) continue; seen.add(a); yield up(m.geometry); } if (free) { this.stage.add(g); this.back.push(() => k.drop(g)); } else this.w.place(`${this.owner}/${c.name}`, k, g); for (const [x, y, z, r] of c.lamps) this.lamp(x, y, z, r); yield; }
     if (this.p.live) { const l = yield* this.p.live(this); if (l) this.life = l; }
     if (this.wet.length && this.w.water) { this.pools = new Pools(this.wet, this.t.waters, this.w.water.mat, this.mid); yield up(this.pools.mesh.geometry); }
+    if (this.sills.length) { this.weirs = yield* Weirs.make(this.sills, n => this.t.waters.level(n), this.mid); this.show(this.weirs.mesh); yield up(this.weirs.mesh.geometry); } if (this.reek.length) this.show(smoke(this.reek, this.mid)); if (this.burn.length) this.show(fires(this.burn, this.mid));
   }
   /** Out of the way while what it stands for is there, and back again. Its meshes stay on the card: they are small, and it must be quick. */
   aside(on: boolean) { if (on === this.off || this.state !== 'here') return; this.off = on; for (const [kit, s] of this.stone) if (on) this.ph.drop(`${this.owner}/${kit}`); else this.ph.put(`${this.owner}/${kit}`, s); for (const [name, { k, g }] of this.kits) if (!k.loose) if (on) { this.w.unplace(`${this.owner}/${name}`); g.removeFromParent(); } else this.w.place(`${this.owner}/${name}`, k, g); this.stage.visible = !on && this.door.open; }
   /** Gives everything back, in the order in which nobody misses anything: what moves, what is seen, solids. */
   *raze(): Job {
-    this.life?.close?.(); this.life = undefined; this.copies = null; this.stone = []; for (const f of this.back) f(); this.back = []; this.wet = []; this.pools?.close(); this.pools = null; yield; for (const [name, { k, g }] of this.kits) { if (k.loose) for (const c of k.cols) this.ph.remove(c); else { this.w.unplace(`${this.owner}/${name}`); k.drop(g); } this.ph.drop(`${this.owner}/${name}`); yield; } this.kits.clear(); letGo(this.stage, m => this.own.has(m)); this.stage = new THREE.Group(); this.stage.name = this.owner; this.own.clear(); this.data = null;
+    this.life?.close?.(); this.life = undefined; this.copies = null; this.stone = []; for (const f of this.back) f(); this.back = []; this.wet = []; this.pools?.close(); this.pools = null; this.sills = []; this.weirs = null; this.reek = []; this.burn = []; yield; for (const [name, { k, g }] of this.kits) { if (k.loose) for (const c of k.cols) this.ph.remove(c); else { this.w.unplace(`${this.owner}/${name}`); k.drop(g); } this.ph.drop(`${this.owner}/${name}`); yield; } this.kits.clear(); letGo(this.stage, m => this.own.has(m)); this.stage = new THREE.Group(); this.stage.name = this.owner; this.own.clear(); this.data = null;
   }
 }
 /** People who stand on one tile, and in one place if there is one: they come when both are there and go before either does. */
@@ -117,7 +121,7 @@ export class Regions {
   step(dt: number, who: { x: number; y: number; z: number }) { this.stepped = true; this.movers.step(() => { for (const h of this.all) for (const s of h.stands) if (s.state === 'here') s.life?.step?.(dt, who); }); for (const h of this.all) for (const s of h.stands) s.pools?.update(); }
   late(dt: number, who: { x: number; y: number; z: number }) { if (!this.stepped) this.step(dt, who); this.stepped = false; }
   /** Once a frame: how it is looked at. */
-  look(eye: Sight, sun: THREE.Vector3) { for (const h of this.all) for (const s of h.stands) if (s.state === 'here') { s.life?.look?.(eye, sun); if (s.stage.visible) s.copies?.look(eye, sun); } }
+  look(eye: Sight, sun: THREE.Vector3) { for (const h of this.all) for (const s of h.stands) if (s.state === 'here') { s.life?.look?.(eye, sun); if (s.stage.visible) { s.copies?.look(eye, sun); s.weirs?.look(); } } }
 
   // ── coming ──
   private come(h: Held) {
