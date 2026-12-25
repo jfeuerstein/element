@@ -106,6 +106,22 @@ The delta's story stays whole. Finishing it is no longer the end of the game: Me
 - Six wind houses still stand, one of them in the delta. Reach two, and a standing wind runs between them. That is the fast travel: two to five minutes in the air over country you know, flown by you.
 - The last stage binds the book. What the regions were told decides what is in it.
 
+### "Valid until the new map is out"
+
+Decided on 25 December. In Twelvelock people work behind an oven because their names are on a list: whoever ran away from the army may be fetched and kept by whoever buys the list. On the back, very small, it says: "Valid until the new map is out." (`LAST` in `src/regions/stair/story/wall.ts`; Hanzei lettered that line, four hundred times, "only so that the sheet was full".) The new map is the one the player is drawing. So the atlas has a reason, and the reason is a person: **the last page is the day on which every list ends.**
+
+**The last chapter** is that day. It is not a fight and not a feast. At noon every list ends, everywhere, and the player goes round and sees who walks out of which door. Something that ends also ends for those who lived on it, and somebody has to have thought of what follows. Who has, and who has not, comes from what was done in the regions.
+
+**Every region that has a list** (or a permit, a pay, a lease from the war) carries the same small line, and does four things: one person finds it, once, and does not explain it; one sees whom it holds; one sees who lives on it; and there is somebody with whom the day after can be talked about, before it comes. No region has to have one.
+
+| Region | What it is | Holds | The day after |
+|---|---|---|---|
+| Stair Country (written) | the lists of those who ran away | Suri or Harrit, twenty-two others behind the Warm Wall, the fourteen | who bakes the bread; Teel, who paid with it; the man with the lists, who was never paid |
+| The Folds (on paper) | the other side of it: forty-one people under a signpost, who cannot go before the map is out | nobody but themselves | the arm that is hung up, or stays bare: then the map is out, and they are still waiting |
+| Kettle Hills, Truce Orchards, Cinder Coast | not decided. To be thought of when their sheets are written: the pay that still comes to Furlough; the right to pick in the trenches; the office that once made that law, and sells umbrellas now | | |
+
+**What nobody writes:** a clock, a count of days, a reproach for being slow. Whoever holds a list asks how far the map is, politely, and that is all the pressure there is.
+
 ## How the ground is made and loaded
 
 What today's code does, measured here: the whole square is built at the start in one go (0.85 s, 9.9 MB); some twenty source files assume there is only one square; the `Physics` grid cannot count past 6 km; heights are kept in numbers that step by half a metre above 512 m; there is one save mask for the whole world. All of that has to change before the first new hill.
