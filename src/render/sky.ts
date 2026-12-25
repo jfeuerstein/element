@@ -86,7 +86,7 @@ export class Sky {
     const up = Math.max(0.1, Math.sin(day)), hi = 1 - smooth(45, 110, Math.hypot(focus.x - RING.x, focus.z - RING.z));
     U.uEave.value = 0.55 * (1 - hi);
     const dir = isDay ? new THREE.Vector3(Math.cos(day) * 0.86, (up * 0.9) / (1 + 0.62 * up * (1 - hi)) + 0.06, 0.62 - 0.12 * hi) : new THREE.Vector3(Math.cos(na) * 0.8, Math.max(0.16, Math.sin(na)) * 0.8 + 0.1, 0.45);
-    dir.normalize(); U.uSunDir.value.copy(dir); U.uLow.value = isDay ? (1 - smooth(0.2, 0.42, dir.y)) * clamp(this.sun.intensity / 1.4) : 0; (this.mat.uniforms.uMoon.value as THREE.Vector3).copy(isDay ? dir.clone().negate() : dir); this.mat.uniforms.uSkyInk.value = skyInk;
+    dir.normalize(); U.uSunDir.value.copy(dir); U.uLow.value = isDay ? (1 - smooth(0.2, 0.42, dir.y)) * clamp(this.sun.intensity / 1.4) : 0; U.uGraze.value = U.uLow.value; (this.mat.uniforms.uMoon.value as THREE.Vector3).copy(isDay ? dir.clone().negate() : dir); this.mat.uniforms.uSkyInk.value = skyInk;
     // a bout has a light of its own (post.ts): orange patches on the palisade would be read as fire
     { const q = U.uFore.value * U.uLow.value; if (q > 0.001) { this.sun.color.lerp(A.setHex(0xd4a49e), q); this.sun.intensity = lerp(this.sun.intensity, 1.35, q); this.hemi.intensity = lerp(this.hemi.intensity, 1.65, q); U.uSunCol.value.copy(this.sun.color); U.uLow.value *= 1 - U.uFore.value; } }
     // snap shadow to texels
