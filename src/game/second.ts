@@ -1,6 +1,7 @@
 import { clamp, wrapAngle } from '../core/math';
 import { CREW } from '../data/cast';
 import * as THREE from 'three';
+import { trueAt } from '../core/origin';
 import { parcel, TOSS } from '../models/aid';
 import type { Actor } from './actors';
 import { HAND, OUT, type Effects } from './effects';
@@ -16,14 +17,14 @@ export const grab = { w: 0, x: 0, y: 0, z: 0, s: 1 as 1 | -1, look: 0 }; let hel
 const REACH = 0.36, STOW = 0.5; // seconds: when the hand goes out for it, and how long they keep it before it is in the satchel
 /** The hand goes to whichever side it comes from, no further round than an arm goes, and at the last to the chest. Only somebody on their feet with their hands free has one to spare. */
 function reachOut(g: Game, a: Actor, w: number, home = 0) { const p = g.pl, free = p.mode === 'ground' && !p.skating && !p.cast && p.stun <= 0 && p.dodge <= 0; grab.w = free ? w : 0; if (!free) return false; const rel = wrapAngle(Math.atan2(a.x - p.p.x, a.z - p.p.z) - p.yaw); if (w < 0.05) grab.s = rel >= 0 ? 1 : -1; const an = p.yaw + clamp(rel, -1.35, 1.35) * (1 - home * 0.75), k = 0.46 - 0.24 * home; grab.x = p.p.x + Math.sin(an) * k; grab.z = p.p.z + Math.cos(an) * k; grab.y = p.p.y + 1.16 - 0.16 * home; grab.look = clamp(rel, -1.1, 1.1) * (1 - home); return true; }
-const inHand = (g: Game, o: THREE.Vector3) => { const h = grab.s > 0 ? g.rig.hL : g.rig.hR; h.updateWorldMatrix(true, false); return h.localToWorld(o.set(0, -0.085, 0)).setY(o.y + 0.03); };
+const inHand = (g: Game, o: THREE.Vector3) => { const h = grab.s > 0 ? g.rig.hL : g.rig.hR; h.updateWorldMatrix(true, false); return trueAt(h.localToWorld(o.set(0, -0.085, 0))).setY(o.y + 0.03); };
 /** Caught: it gives a little in the hand, comes in to the chest, and is put away. */
 function keep(g: Game, a: Actor, dt: number) { if (!held || !gift) { if (grab.w > 0) grab.w = Math.max(0, grab.w - dt * 6); return; } held += dt; const q = clamp((held - 0.16) / 0.16); if (!reachOut(g, a, 1 - clamp((held - STOW) / 0.12), q * q * (3 - 2 * q)) || held > STOW) { if (gift.visible) g.w.fx.puff(gift.position.x, gift.position.y, gift.position.z, 5, 0xf2dfae, { v: 0.9, up: 1.2, s: 0.12 }); gift.visible = false; if (held > STOW + 0.12 || !grab.w) held = 0; return; } grab.y -= 0.07 * Math.sin(clamp(held / 0.16) * Math.PI); inHand(g, gift.position); gift.rotation.set(0, g.pl.yaw, 0); }
 /** What somebody with no gift gives: it is in their hands from the first drawing, then in the air, then with the player. */
 let gift: THREE.Object3D | null = null; const from = new THREE.Vector3(), v = new THREE.Vector3(), to = new THREE.Vector3();
 function toss(g: Game, a: Actor) {
   if (held) return; const t = (1 - a.cast!) * LAST, p = g.pl.p, r = a.rig, k = (t - TOSS.go) / (TOSS.there - TOSS.go), far = Math.hypot(a.x - p.x, a.y - p.y, a.z - p.z); if (!gift) g.w.fx.group.add(gift = parcel()); const was = gift.visible; gift.visible = !!r && !a.hide && k < 1 && far < 16; if (gift.visible && t > REACH) { const q = clamp((t - REACH) / 0.15); reachOut(g, a, q * q * (3 - 2 * q)); } if (!gift.visible || !r) { if (was && k >= 1 && grab.w > 0.5) { held = 1e-3; gift.visible = true; inHand(g, gift.position); } else if (was && k >= 1) g.w.fx.puff(p.x, p.y + 0.95, p.z, 5, 0xf2dfae, { v: 0.9, up: 1.2, s: 0.12 }); return; }
-  if (k <= 0) { r.root.updateWorldMatrix(true, true); r.hL.localToWorld(from.set(0, -0.085, 0)); from.lerp(r.hR.localToWorld(v.set(0, -0.085, 0)), 0.5); from.y += 0.03; gift.position.copy(from); gift.rotation.set(0, a.yaw, 0); return; }
+  if (k <= 0) { r.root.updateWorldMatrix(true, true); trueAt(r.hL.localToWorld(from.set(0, -0.085, 0))); from.lerp(trueAt(r.hR.localToWorld(v.set(0, -0.085, 0))), 0.5); from.y += 0.03; gift.position.copy(from); gift.rotation.set(0, a.yaw, 0); return; }
   v.set(p.x, p.y + 0.95, p.z); if (grab.w > 0) v.lerp(inHand(g, to), grab.w); gift.position.lerpVectors(from, v, k); gift.position.y += (0.45 + far * 0.09) * 4 * k * (1 - k); gift.rotation.set(-k * 5.4, a.yaw, k * 0.5);
 }
 
