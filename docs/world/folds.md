@@ -649,7 +649,7 @@ Never by falling to death, always by hanging there. **Every failure is back in p
 | From the Loft to the Post | 1.9 km | the Teeth, the glider, the Slot, no foot on the ground | 2.5 min |
 | Round the three rocks | 240 m | against the wind on one side | 45 s |
 
-**The Teeth are yours to build.** Three of the fifteen lines hang there. Twelve gaps are left, and twelve lines are what you may leave in the region. From below nothing can be thrown: they stand in ice, 100 m tall. One walks up to the Loft and *flies* the ropes down, from top to top, with the end at the belt. It takes an evening. Then it hangs there, seen from three places, and from the next day on there are small dots on it that are not you. Page `loft` is about that.
+**The Teeth are yours to build.** Three of the fifteen lines hang there. Twelve gaps are left, and twelve lines are what you may leave in the region. (The grey page says nine, not twelve: see below.) From below nothing can be thrown: they stand in ice, 100 m tall. One walks up to the Loft and *flies* the ropes down, from top to top, with the end at the belt. It takes an evening. Then it hangs there, seen from three places, and from the next day on there are small dots on it that are not you. Page `loft` is about that.
 
 Why it lasts: the first line is about you, the second about the wind, and the tenth about who else is on it.
 
@@ -672,6 +672,18 @@ Why it lasts: the first line is about you, the second about the wind, and the te
 > **It is good when** four of five say the first rule in their own words after five minutes, three go back up without being asked, and one of them leaves a line for the figure behind him before the game gives a reason. **If not:** first draw the belly deeper than it is (1.5×); then take the wind out; then lines hang only between horns that we have set.
 >
 > **Do not:** build the town, the people, the glacier; change the player's file (say what you need); make anything that pulls one along by a key press.
+
+### What the grey page has taught so far
+
+It stands: `src/spike/sag/`, one file with `node src/spike/sag/build.mjs`, played by five scripts (`node tools/world/sag.mjs`), held by `tests/sag.test.mjs`. **Nobody has sat down at it yet.** What follows was learnt by building it; whether the rule is felt is for five people to say.
+
+- **Flying a rope down works only where it falls little.** The tops are 5.8 m wide. Of eighteen ways to steer from one to the next, twelve land where it falls 0.3 m for each metre, five at 0.63, four at 0.74. Six of the fifteen gaps of the Teeth fall more than 0.7. So those six hang from the start, or get a shelf a little lower that one can land on; *nine* are left to build, not twelve. On the page the two upper lines hang and the two lower ones are the player's.
+- **The first look is from the side.** One starts next to the practice line, not behind it, and sees the first small one go down, come to a stand and pull herself up before one has touched a key. Behind the line one sees a dot.
+- **The game's jump key is let go, catch, and change in one.** It works because of one rule: a press in the last moments of a line means *on to the next one*, a press a little earlier does nothing worse than let him stand on the horn. Without that second half everybody who is early falls.
+- **The coat needs a key of its own.** The glider's key is the key to let go. On the page it is the one for running.
+- **Aim and take home share a key** and are told apart by where one looks: ahead to throw, back along one's own line to take it home. No script has ever mixed them up; people may.
+- **A line over an edge ends at the edge.** One hangs under it and has to pull oneself up (0.85 s). It needs no horn, but every place where a hook may bite needs a free spot of 70 cm behind the edge.
+- **The larger child says the rule from the other side.** She goes third, puts her feet down half way, then sets the frame level and hangs in the middle, on purpose, laughing. It costs one figure. Whether anybody sees it is a question for the first five.
 
 ---
 ## 8. Story
