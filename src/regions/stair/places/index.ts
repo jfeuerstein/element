@@ -7,6 +7,7 @@ import { build, running, settle, third, trees, type Get, type Notes, type Peg, t
 import { far, gone, TONE } from './city';
 import type { Plant } from './dress';
 import { Folk } from './folkshow';
+import { gullet } from './gullet';
 import { basin, F4, FRAMES } from './plan';
 import { Plants } from './plants';
 import { homes, many, streets, type Street } from './town';
@@ -65,4 +66,4 @@ const b4: Place = {
     };
   },
 };
-export const PLACES: Place[] = [city, b4, b3, afar('far4', [4, 5], 'b4'), afar('far3', [3], 'b3'), afar('far1', [1]), afar('far2', [2]), afar('far6', [6, 7]), afar('far8', [8, 9, 10]), afar('far11', [11, 12])];
+export const PLACES: Place[] = [city, b4, b3, gullet, afar('far4', [4, 5], 'b4'), afar('far3', [3], 'b3'), afar('far1', [1]), afar('far2', [2]), afar('far6', [6, 7]), afar('far8', [8, 9, 10]), afar('far11', [11, 12])];
