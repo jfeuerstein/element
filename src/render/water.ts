@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { smooth } from '../core/math';
-import { O, Spot, Spots } from '../core/origin';
+import { O, RIM, Spot, Spots } from '../core/origin';
 import { HALF, LAKES } from '../world/layout';
 import { RIVER_STONES } from '../world/river';
 import type { Terrain } from '../world/terrain';
@@ -88,5 +88,5 @@ export class Water {
             for (let k = 0; k <= K; k++) { const m = w ? 1 - k / K : k / K, c = (r * (K + 1) + k) * 3; pos[c] = x0 + (x1 - x0) * m; pos[c + 2] = z0 + (z1 - z0) * m; } } } });
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('lie', new THREE.Float32BufferAttribute(lie, 4)); g.setAttribute('flow', new THREE.Float32BufferAttribute(flow, 1)); g.setIndex(ix); this.group.add(mk(g, 1)); }
   }
-  update(level: number, me?: { x: number; y: number; z: number }) { this.sea.position.set(O.x, level, O.z) /* the sea goes along: it has no end */; U.uTide.value = level; me && ME.at.set(me.x, me.y, me.z); }
+  update(level: number, me?: { x: number; y: number; z: number }) { this.sea.position.set(O.x, level, O.z) /* the sea goes along: it has no end */; { const k = Object.values(RIM).every(isFinite) ? 1 : 3; if (this.sea.scale.x !== k) this.sea.scale.set(k, 1, k); } /* where no paper closes the land off it has to reach the horizon; its corners fall on the same places after a step of the middle, so no wave jumps */ U.uTide.value = level; me && ME.at.set(me.x, me.y, me.z); }
 }

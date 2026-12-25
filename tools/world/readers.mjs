@@ -18,6 +18,7 @@ const comments = t => t.replace(/\/\*[\s\S]*?\*\//g, s => s.replace(/[^\n]/g, ' 
 const KINDS = [
   ['matrix', /getWorldPosition\(|setFromMatrixPosition\(|setFromMatrixColumn\([^)]*, *3\)|localToWorld\(|worldToLocal\(|\.matrixWorld\b/g, null, 'a place out of a world matrix'],
   ['screen', /\.project\(|\.unproject\(|\.lookAt\(/g, null, 'the picture, or a look at something'],
+  ['light', /new THREE\.(HemisphereLight|SpotLight|RectAreaLight|LightProbe)\b/g, null, 'three.js reads the place of a hemisphere light as its direction: it has to stand at O.x, 1, O.z'],
   ['uniform', /\bu(Cam|See|Ring|Glow|GlowA|Flare|Stones|MkP|Me|Foot)\.value\b/g, null, 'a place in a uniform, not through .at'],
   ['square', /\bHALF\b/g, null, 'the one square of the delta'],
   ['copies', /\.setMatrixAt\(/g, null, 'copies set down in one buffer: seat() them, or build them round their own middle'],

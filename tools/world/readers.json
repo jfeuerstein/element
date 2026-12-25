@@ -84,6 +84,7 @@
   },
   "src/render/sky.ts": {
     "screen": [1, "only which way the sun shines"],
+    "light": [1, "put to O.x, 1, O.z in set(), every frame"],
     "picture": [7, "laid on the sky"],
     "hash": [2, "its own shape or its own numbers, no place"]
   },

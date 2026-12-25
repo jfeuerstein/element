@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { colourKeys } from './keys';
 import { clamp, lerp, smooth } from '../core/math';
-import { HOME } from '../core/origin';
+import { HOME, O } from '../core/origin';
 import { RING } from '../world/layout';
 import { INK_PARS, U } from './ink';
 
@@ -92,6 +92,6 @@ export class Sky {
     { const q = U.uFore.value * U.uLow.value; if (q > 0.001) { this.sun.color.lerp(A.setHex(0xd4a49e), q); this.sun.intensity = lerp(this.sun.intensity, 1.35, q); this.hemi.intensity = lerp(this.hemi.intensity, 1.65, q); U.uSunCol.value.copy(this.sun.color); U.uLow.value *= 1 - U.uFore.value; } }
     // snap shadow to texels, in true metres: a new middle of the drawing (core/origin.ts) does not make it swim
     const tx = 190 / 4096, f = focus.clone(), L = new THREE.Matrix4().lookAt(dir, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)), inv = L.clone().transpose(), q = (f.x -= HOME.x, f.z -= HOME.z, f).applyMatrix4(inv); q.x = Math.round(q.x / tx) * tx; q.y = Math.round(q.y / tx) * tx; q.applyMatrix4(L); q.x += HOME.x; q.z += HOME.z;
-    this.sun.target.position.copy(q); this.sun.position.copy(q).addScaledVector(dir, 260);
+    this.hemi.position.set(O.x, 1, O.z); /* three.js takes the way from the middle of the drawing to this light for `up` */ this.sun.target.position.copy(q); this.sun.position.copy(q).addScaledVector(dir, 260);
   }
 }
