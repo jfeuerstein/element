@@ -62,5 +62,5 @@ def sela(h):
     h.coil([0, .040, -.103], .0270, turns=1.4, w=.0115, ax=(0, -.15, -1), sq=.78)
     at = ring_(h, [.001, .1990, -.0170], .0560, .0205, tilt=-.05); q = at(2.55, -.4); d = np.array([-1, 0, -.35])
     h.tail([q - d * .004, q + [-.020, -.018, -.006], q + [-.026, -.070, -.010], q + [-.024, -.135, -.010]], .0040, .0040, prof=((0, 1), (1, .9)), n=10, m=6, c=TRIM, to='gear', lk=False, rad=.1, sway=.3); k = q + [-.024, -.138, -.010]; h.ball(k, (.0072, .0066, .0072), TRIM, m=8, n=5, sway=.3); h.tail([k, k + [-.001, -.014, 0], k + [0, -.030, 0]], .0085, .0080, prof=((0, .5), (.6, 1), (1, .8)), n=5, m=7, c=TRIM, to='gear', lk=False, rad=.1, sway=.3)
-    # flour, where the back of a hand has wiped a cheek and a forehead: a thin dust, and in the middle of it a thicker one
-    for pts, w in (([(33, .0560), (38, .0520), (44, .0495), (49, .0480)], .0074), ([(39, .0400), (44, .0375), (48, .0365)], .0044), ([(-27, .1250), (-33, .1262), (-39, .1255)], .0050)): patch(h, pts, w, n=22, m=6, c=DUST, rag=.42); patch(h, pts, w * .50, n=16, m=4, c=FLOUR, rag=.42, up=.0004)
+    # flour, where the back of a hand has wiped a cheek: a thin dust, and in the middle of it a thicker one
+    for pts, w in (([(33, .0560), (38, .0520), (44, .0495), (49, .0480)], .0074), ([(39, .0400), (44, .0375), (48, .0365)], .0044)): patch(h, pts, w, n=22, m=6, c=DUST, rag=.42); patch(h, pts, w * .50, n=16, m=4, c=FLOUR, rag=.42, up=.0004)
