@@ -1,7 +1,7 @@
 // The side stories in the world: what every one of them shares. The words are in src/data/tales.ts; each tale that is built has one file here (`bell.ts`) that answers its questions, does its deeds and moves its things.
 // To build the next one: write its file, add it to MAKE below, and its name to BUILT in src/data/tales.ts. Nothing else in the game has to know of it.
 import * as THREE from 'three';
-import { BOS, TALES, BUILT, sights, play } from '../../data/tales';
+import { BOS, TALES, BUILT, DEEDS, WORLD, sights, play } from '../../data/tales';
 import type { Beat, Deed, Event, Q, Tale, TC } from '../../data/tales';
 import type { C, Talk } from '../../data/story';
 import type { Co, Game } from '../game';
@@ -47,8 +47,8 @@ export class Tales {
   }
   /** Days and hours as one number of hours, for "since" and "until". */
   get now() { return this.g.s.day * 24 + this.g.w.hour; }
-  is(q: Q): boolean { for (const s of this.side.values()) { const f = s.is[q]; if (f) return f(); } return false; }
-  act(a: string) { const d = a.slice(5) as Deed; if (a.startsWith('beat:')) { this.live = { id: d as string, at: this.g.s.secs, main: this.story }; this.onT = 0; return; } if (a.startsWith('cue:')) { const n = a.slice(4), u = this.g.ui; if (u.read === 0 && !u.done) this.due.push({ n, at: u.saying }); else this.show(n); return; } for (const s of this.side.values()) { const f = s.act[d]; if (f) { f(); return; } } }
+  /** A name that is in no list is a slip of the pen: the game itself cannot make one (the compiler knows the names), a tool that asks from outside can, and `false` would hide it. */ is(q: Q): boolean { if (!(q in WORLD)) throw new Error(`no such fact in WORLD: ${q}`); for (const s of this.side.values()) { const f = s.is[q]; if (f) return f(); } return false; }
+  act(a: string) { const d = a.slice(5) as Deed; if (a.startsWith('beat:')) { this.live = { id: d as string, at: this.g.s.secs, main: this.story }; this.onT = 0; return; } if (a.startsWith('cue:')) { const n = a.slice(4), u = this.g.ui; if (u.read === 0 && !u.done) this.due.push({ n, at: u.saying }); else this.show(n); return; } if (!(d in DEEDS)) throw new Error(`no such deed in DEEDS: ${a}`); for (const s of this.side.values()) { const f = s.act[d]; if (f) { f(); return; } } }
   /** While something is looked at, whose it is; in a talk with a person, the tale they have just begun. */ private show(n: string) { this.side.get(this.seen?.id ?? this.live.id)?.cue?.(n); }
   /** What a tale sees beyond what every talk sees. */
   give(c: C): C { const g = this.g; return Object.assign(c, { is: (q: Q) => this.is(q), ally: g.s.ally, day: g.s.day }); }

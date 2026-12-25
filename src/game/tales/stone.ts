@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { clamp, damp, wrapAngle } from '../../core/math';
 import { INKSTONES } from '../../data/story';
 import { BO_MAPS, TALES } from '../../data/tales';
+import { animBeast, beast } from '../../models/animals';
 import { MATS } from '../../models/kit';
 import type { Co, Game } from '../game';
 import { sit } from '../pass';
@@ -80,15 +81,24 @@ export function stone(g: Game, T: Tales): Side {
     f().w_stone_tea = n; yield* g.cut(() => { g.hidePl = false; g.cutCam = null; g.ui.letterbox(false); home(); busy = false; const p = g.pl; g.pl.place(HOME.x + DX * 1.9 + DZ * 0.5, HOME.y + 0.05, HOME.z + DZ * 1.9 - DX * 0.5, EAST + Math.PI); bo().yaw = bo().hyaw = EAST; g.yaw = p.yaw + Math.PI; g.pitch = -0.08; }, '#1d1820'); ask = true;
   }
   const mark0 = () => tea.add(TEA[0], TEA[1], HOME.y || bo().y, 0.17);
+  // ── the wrong tree, and who sits in it: on a low bough, and the second time on one higher up
+  const [TX, TZ] = AT.wrong_tree, TY = w.t.height(TX, TZ), fox = beast('foxhen'), BOUGH = [{ y: 2.55, a: 0.95, l: 1.25 }, { y: 3.35, a: 0.35, l: 1.0 }]; fox.root.visible = false; fox.root.rotation.order = 'YXZ'; w.sc.add(fox.root); fox.u.uShade.value = 1;
+  const boughs = put(q => { for (const { y, a, l } of BOUGH) { const P = (r: number, h: number, s = 0): [number, number, number] => [S(a) * r + C(a) * s, y + h, C(a) * r - S(a) * s]; q.tube([P(0.1, -0.3), P(0.5, -0.1), P(l * 0.8, 0), P(l * 1.25, 0.06), P(l * 1.6, 0.3)], 0.085, 0.022, 7, 0x6a5444); q.tube([P(l * 1.1, 0.03), P(l * 1.3, 0.16, 0.18), P(l * 1.45, 0.42, 0.24)], 0.03, 0.01, 5, 0x6a5444); } }); boughs.position.set(TX, TY, TZ);
+  let perch = -1, gaze = 0, gazed = 0; const sat = () => V(TX + S(BOUGH[perch].a) * BOUGH[perch].l, TY + BOUGH[perch].y + 0.07, TZ + C(BOUGH[perch].a) * BOUGH[perch].l);
+  /** She looks at whoever has come, and then up, to see what there is. */ const roost = (dt: number) => {
+    const P = g.pl.p, by = near(TX, TZ, 90); fox.root.visible = boughs.visible = by; if (!by) { perch = -1; return; } const on = g.state === 'talk' && g.talkId === 'you' && beat === 'fox', want = said('fox1') && !on ? 1 : 0; if (perch < 0) perch = want; else if (perch !== want && !sees(sat()) && g.state === 'play') perch = want;
+    const p = sat(), a = Math.atan2(P.x - p.x, P.z - p.z), d = Math.hypot(P.x - p.x, P.z - p.z); fox.root.position.copy(p); fox.root.rotation.y += wrapAngle((d < 16 ? a : BOUGH[perch].a + 1.2) - fox.root.rotation.y) * Math.min(1, dt * 3); animBeast(fox, w.time, 0, 2.1);
+    gazed = on ? gazed + dt : 0; const up = gazed ? gazed > 1.7 && gazed % 5.2 < 4.2 : Math.sin(w.time * 0.6) > 0.8; gaze = damp(gaze, up ? -0.95 : d < 16 ? 0.35 : 0, 9, dt); fox.neck.rotation.x = gaze * 0.6; fox.head.rotation.x = gaze * 0.7; fox.head.rotation.z = up ? 0.12 : -0.05;
+  };
   // ── Yun, who only inspects the crane
   const yun = () => w.actors.by.get('yun')!, SPOT = V(FOOT[0] - 3.4, 0, FOOT[1] + 3.2); let her: { x: number; y: number; z: number; yaw: number } | null = null; const early = () => (said('map') || said('rust')) && w.hour >= 6 && w.hour < 7.5 && end() === 0 && !g.chapter;
   const send = (there: boolean) => { const a = yun(); if (there && !her) { her = { x: a.hx, y: a.hy, z: a.hz, yaw: a.hyaw }; const y = w.ph.ground(SPOT.x, SPOT.z, w.t.height(SPOT.x, SPOT.z) + 1, 0.6).y; w.actors.place(a, SPOT.x, y, SPOT.z, Math.atan2(TOP[0] - SPOT.x, TOP[1] - SPOT.z)); } else if (!there && her) { w.actors.place(a, her.x, her.y, her.z, her.yaw); her = null; } };
   // ── the rope that nobody has ordered
   const rail = put(q => q.part('cranerail')); rail.position.set(CRANE.x, w.t.height(-84, 366), CRANE.z);
   const seat: Seat = { x: FOOT[0] + 1.6, z: FOOT[1] + 5.2, yaw: Math.atan2(TOP[0] - FOOT[0] - 1.6, TOP[1] - FOOT[1] - 5.2), label: 'Sit here until morning', when: () => said('rust') && !said('insp') && end() === 0 && (w.hour > 15 || w.hour < 5.8) };
-  let look = '';
+  let look = '', beat = '';
   const shots: Record<string, () => Shot> = {
-    fox: () => ({ p: V(-168.2, w.t.height(-168.2, 367.6) + 1.5, 367.6), l: V(-170.8, w.t.height(-170.8, 364.4) + 4.2, 364.4), f: 50 }),
+    /* from below, across the bough, so that she stands before the sky */ fox: () => { const q = BOUGH[Math.max(0, perch)], c = q.a + 1.15, x = TX + S(c) * 3.5, z = TZ + C(c) * 3.5; return { p: V(x, w.t.height(x, z) + 1.35, z), l: V(TX + S(q.a) * q.l * 0.7, TY + q.y + 0.35, TZ + C(q.a) * q.l * 0.7), f: 44 }; },
     /* the ladder, from below, on the side the hands take */ rust: () => { const y = w.t.height(CRANE.x, CRANE.z); return { p: V(CRANE.x + 1.5, y + 1.35, CRANE.z - 4.1), l: V(CRANE.x + 0.1, y + 3.1, CRANE.z - 1.3), f: 50 }; },
     pebble: () => { const p = spot() ?? V(TOP[0], TOP[2], TOP[1]); return { /* in from the ladder, where no railing stands in front of it */ p: p.clone().add(end() ? V(0.52, 0.52, 0.62) : V(0.12, 0.62, -0.66)), l: p.clone().setY(p.y + 0.04), f: 36, alone: true }; },
   };
@@ -101,7 +111,7 @@ export function stone(g: Game, T: Tales): Side {
       lay_bos: () => T.then(measure), bo_map: () => { f().w_stone_map = 1; forget(); }, take_pebble: () => { f().w_stone_held = 1; g.au.play('found'); }, hide_pebble: () => { delete f().w_stone_held; f().w_stone_hid = T.now; }, crane_rail: () => { f().w_stone_rail ??= Math.floor(T.now / 24 + 1) * 24 + 5; },
     },
     cue: n => { if (n === 'paper') { paper = true; g.ui.paper(sheet()); } else look = n; },
-    shot: b => shots[look || b.replace(/\d$/, '')]?.() ?? null, open: b => b !== 'pebble' || g.pl.p.y > TOP[2] - 2.5,
+    shot: b => shots[look || (beat = b).replace(/\d$/, '')]?.() ?? null, open: b => b !== 'pebble' || g.pl.p.y > TOP[2] - 2.5,
     line: () => { if (!hunting() || !near(WELL[0], WELL[1], 130)) return ''; const n = bos(), a = num('w_stone_a'); return cross() ? `Well to cross: ${a}. From the cross: ${n}.` : `From the well: ${n}.`; }, paper: () => (hunting() ? sheet() : null),
     uses: out => {
       const p = g.pl.p, free = g.pl.mode === 'ground'; if (hunting() && free && !g.chapter && near(WELL[0], WELL[1], 110) && bos() > 5) out.push({ x: p.x, y: p.y, z: p.z, r: 1, label: 'Make a chalk cross', fn: mark, pri: -7 });
@@ -122,6 +132,7 @@ export function stone(g: Game, T: Tales): Side {
       // what the pencil counts
       if (hunting() && play) { if (cross() && near(WELL[0], WELL[1], 2.2)) forget(); if (!f().w_stone_paced && !cross() && bos() >= 35 && bos() < 44) { f().w_stone_paced = 1; T.call('stone', 'paced', 6); } }
       const q = spot(); pebble.visible = !!q && Math.hypot(q.x - P.x, q.z - P.z) < 90; if (q) { pebble.position.copy(q); pebble.rotation.y = end() ? 0.5 : Math.PI + 0.2; /* the number stands up for whoever climbs the ladder */ } rail.visible = !!f().w_stone_rail && T.now >= num('w_stone_rail') && near(CRANE.x, CRANE.z, 260);
+      roost(Math.min(0.05, Math.max(0, dt)));
       if (early() !== !!her && !sees(V(SPOT.x, P.y + 1, SPOT.z)) && !sees(V(yun().x, yun().y + 1, yun().z)) && g.talkId !== 'yun') send(early());
     },
   };
