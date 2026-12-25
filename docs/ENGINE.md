@@ -115,7 +115,7 @@ How it was run: the built page from `file://`, with worker and region script as 
 
 ### Package 2, as built
 
-`src/world/`: `solids.ts` and `physics.ts` (what stands in the way, as numbers and by owner), `tiles.ts` (the window of heights), `tile.ts` and `lay.ts` (how a tile is made), `ground.worker.ts`, `stream.ts` (asks, takes in, lets go), `jobs.ts` (the clock). Only the test flag starts it: `?land=north` or `?land=round`, with `&noworker` to make tiles in the page. Checks: `tools/world/cross.mjs`, `tools/world/height.mjs`, `tests/{ground,tiles,cross}.test.mjs`.
+`src/world/`: `solids.ts` and `physics.ts` (what stands in the way, as numbers and by owner), `tiles.ts` (the window of heights), `tile.ts` and `lay.ts` (how a tile is made), `ground.worker.ts`, `stream.ts` (asks, takes in, lets go), `jobs.ts` (the clock). Only the test flag starts it: `?land=north` or `?land=round`, with `&noworker` to make tiles in the page. Checks: `tools/world/cross.mjs`, `tools/world/height.mjs`, `tests/{ground,tiles,seam,cross}.test.mjs`.
 
 **What a question costs**, in ns, least of several processes, on a busy machine:
 
@@ -131,10 +131,20 @@ The limit of 10 % holds for the delta alone; that is why `height` is swapped onl
 
 **Sizes, each in one place:** tile `TILE` in `tiles.ts`; what a frame may spend on loading `FRAME` in `jobs.ts`; when tiles are asked for and let go `LOAD`, `LEAVE` in `stream.ts`. A tile must be gone before 960 m.
 
+**A frame's worth of questions** (built page, script time, best of 40): what the harbour really asks, 171 questions a frame with 19 people within 100 m, 0.014 ms. 25 people who all walk at 120 steps a second (`resolve`, `ground`, two heights for the feet): 0.03 ms in the harbour, 0.015 ms on a new tile, 0.25-0.28 ms with 2,000 solids packed within 40 m round them.
+
+**Where new sheets meet** (`Lie` in `lay.ts`, `tests/seam.test.mjs`)
+- The made-up ground goes over from one sheet into the other within 160 m on both sides of a shared edge, half and half on it; round a corner all of them have a part. It is worked out while a tile is made, so `height` costs nothing more; a corner tile takes the worker about 10 ms longer.
+- Rivers, then sites, then roads are laid on top for the whole world, in full. One sheet names them, the others need not; a site named twice counts once.
+- The delta's edge keeps its height, its slope and its own 160 m, whatever lies beside the neighbours.
+- Steepness, 40 pairs of seeds, 5,160 places on the edge: 86 % no steeper than the steeper of the two sheets alone. At most the mixing adds 3.0 m over 4 m, where the two lie 186 m apart; 99 of 100 below 1.7 m. The steepest place on an edge is never steeper than the steepest beside it (24 edges).
+- **Give the sheets of one region the same base, seed and rivers.** Then there is nothing to mix and the edge cannot be found at all.
+- Tell every sheet's `GroundData` before the first tile is made (`Maker.tell`; it is only numbers). One that comes too late is refused, because it would meet its neighbours in a cliff.
+
 **Notes for package 6 (regions)**
 - `Physics.put(owner, solids)` and `drop(owner)`: a region's solids go as they came. Make them with `packing` in the worker; it stops at every 128.
 - Whoever builds something for a tile listens with `Terrain.hear((tile, came) => …)` and puts the work on `stream.clock`, in steps under 4 ms.
-- `Maker.know(sheet, { ground, grow })` takes functions, which cannot cross. So a region's script has to run in the worker as well.
+- `Maker.know(sheet, { ground, grow })` takes functions, which cannot cross. So a region's script has to run in the worker as well. `forget` takes back what stands there, not the ground.
 - `resolve` and `near` may give two objects for one solid. Compare by what they say, never with `===`.
 - The build must stay one script chunk, or the single file breaks: `?worker&inline`.
 - The delta's own ground is always kept (about 20 MB). The window (16.8 MB) is made only when a sheet is loaded.
@@ -150,8 +160,7 @@ The limit of 10 % holds for the delta alone; that is why `height` is swapped onl
 - Loading a save, and every `pl.place` outside the delta, must wait for `Terrain.ready(x, z)`. If it does not, the wall sets him down at the nearest ground that is there, which is the delta's edge. The same goes for people and animals who are moved with `resolve`.
 
 **Notes for package 8 (far world)**
-- `lay` knows one kind of land, `hills`, with rivers and roads. It throws when a sheet has `sites`, `lakes` or `stamps`: they are not built yet. More kinds go into `BASES` in `lay.ts`.
-- Within 160 m of the delta a neighbour goes on from the delta's edge: 1.9 m over 4 m across it at most, 2.3 m beside it. **Between two new sheets there is no such rule yet.** Nothing is torn open there, but two made-up sheets with different seeds rise up to 52 m within 4 m: a cliff along the border. `lay` answers for any place, so the two could be mixed over a strip on both sides; rivers and roads that cross must then be in the data of both. Until that is built, "every seam 0 cm" says only that there is no gap.
+- More kinds of land go into `BASES` in `lay.ts`; there is one now, `hills`. A base is asked up to 160 m beyond its own sheet. `lakes` and `stamps` are not built yet: `Lie.tell` throws.
 - A tile is drawn with the delta's three meshes and not yet from `look` on the card. Its colours are wrong until the picture's window is in (package 3).
 
 ## 3. Interfaces
