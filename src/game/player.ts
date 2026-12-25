@@ -92,6 +92,8 @@ export class Player {
     }
     if (mt && lvl > p.y + 1.7) this.wantDismount = true;
   }
+  /** Something comes up under the feet and takes them along, whoever raised it. */
+  carry(x: number, z: number, b: number, h: number, hop: number) { this.ride = { x, z, b, h, t: 0, hop, vx: 0, vz: 0 }; this.p.x = x; this.p.z = z; this.v.set(0, 0, 0); this.mode = 'air'; this.airTime = 0; this.apex = this.p.y; }
   private ride: { x: number; z: number; b: number; h: number; t: number; hop: number; vx: number; vz: number } | null = null; rescue = false; wantDismount = false; private pushT = 0;
   /** Wind already in v while gliding, so airspeed is measured without it. */
   private gw: [number, number] = [0, 0];

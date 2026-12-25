@@ -16,7 +16,7 @@ The work order for stage 1 of `docs/WORLD.md`, written from reading the code at 
 | `world/layout.ts:92` `districtAt` | Always names one of 8 delta districts, however far away. Used in `game.ts:53,155,166-186,214-215` and `survey.ts:23` |
 | `world/terrain.ts:15-42,186,197` | Everything is built in the constructor. Outside the square, `sample` returns the edge height for ever |
 | `world/physics.ts:9,14` | The key puts cells beyond z ±6144 m on top of other cells (ghost walls; the world reaches ±7040). Fixed colliders can never be removed |
-| `render/flora.ts` (seeds 2024, 77, 515), `crags.ts:13`, `actors.ts:22` | One random stream over the whole square, so splitting it moves every plant and herd |
+| `render/flora.ts` (seeds 2024, 77, 515), `crags.ts:13`, the `Herds` constructor in `game/herds.ts` (its stream is seed 77 of `actors.ts`) | One random stream over the whole square, so splitting it moves every plant and herd |
 | `models/places.ts:26,52,128` | Yards and lean-tos ask `ph.near` while building, so build order decides the result |
 | `render/terrainMesh.ts:10-18` | Heights are half floats: steps of 0.125 m at 150 m, **0.5 m above 512 m**. Ridges reach 700 m |
 | `terrainMesh.ts:12,50` | Normals at the edge are one-sided, which will show at a seam |
