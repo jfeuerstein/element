@@ -2,7 +2,7 @@
 
 The words are in `src/data/story.ts`, with names and calls in `cast.ts` and places in `landmarks.ts`. This page says how to read them, what may not change, what was weak and what was done about it.
 
-To read one walk as a player hears it: `READ=thorough node tests/delta-story.test.mjs` (or `hurried contrary`, or `all`). To see whether two people sound alike: `READ=last` (the column, section 6). The walks are lists of steps in `tests/fixtures/deltawalks.json`.
+To read one walk as a player hears it: `READ=thorough node tests/delta-story.test.mjs` (or `hurried contrary`, or `all`). To see whether two people sound alike: `READ=last` (the column, section 8). The walks are lists of steps in `tests/fixtures/deltawalks.json`.
 
 # 1. What may not change
 
@@ -42,7 +42,20 @@ Nearly everybody ended a talk on a dry last sentence: a short flat fact with a j
 
 **Left alone, because it is good:** Ruyen's confession, Sanna's letter, Jin's "I would rather be a wreck than an address", Bo's "Then who is it for?", the Still One, Hanzei, Guo's and Tenpa's pins, Fen, Hesh, Una on the goat, nearly all the lines after a page.
 
-# 4. Seeds for the regions outside
+# 4. The years
+
+One line of years. Every sentence has to fit it.
+
+| Years ago | What |
+|---|---|
+| 100 | the five surveyors come up the river and finish eight pages. The Long War begins the same year. They let the pages go, Guo Sen breaks his bridge |
+| 52 | Ruyen is nineteen and copies the river charts. Within a year or two the army comes up the river with them, for the second time. It paints "Port Vigilance" on the board |
+| 40 | Keeper Noro begins his books. In his third year they shoot the top off his lighthouse |
+| 30 | the oldest claim in Liang Qu's file. The Still One goes away; it comes back shortly before today |
+| 9 | the snowstorm, and three patrols in one barn |
+| 2 | peace. The war has lasted ninety-eight years. Corporal Zhan's letter is written, and does not arrive |
+
+# 5. Seeds for the regions outside
 
 Each is one plain line that also works for somebody who never travels on.
 
@@ -54,11 +67,41 @@ Each is one plain line that also works for somebody who never travels on.
 | Tavik, asked whether the ice is missed | taught a carrier the whole way home, eight verses, in one evening | Floe Coast: there are nine |
 | Una, first talk | a box for a carrier going north to a fever; "two spoons, morning and evening" | Floe Coast: whom it reached, and her letter |
 
-# 5. What the readers said
+# 6. What the readers said
 
 (three, one after the other; nothing yet)
 
-# 6. The column: how every talk ends
+# 7. The case under the map table (for the builder)
+
+The five pins give five keys, and the keys opened nothing. Now they open a flat case that stands under Ruyen's map table on the Patient Heron. The words are finished; nothing has to be rewritten. They are one block in `src/data/story.ts`, from `CASE` to `theCase`.
+
+**To hang it up**
+
+1. A label at the case: `CASE.shut` ("Look under the map table") while `flags.case_open` is not set, `CASE.open` ("Look into the case") afterwards. It is there from the first minute, before anybody has a key.
+2. It plays `theCase(ctx, save.keys)` as a talk of `'you'`, as `Game.pin()` does. Ruyen speaks in it as `@ruyen`; he stands beside it. It asks nothing, gives nothing, and calls no `act`.
+3. When the talk ends and `flags.case_open` has just become 1: open the lid, sound, `ui.toast(...CASE.toast)`, save. When a talk turned a lock (`flags.case_<pin>` has just become 1), that lock may show it.
+4. Notebook, tab "Pages", from `case_open` on: over each of the eight pages stands `COVERS[page].text`, and under it `COVERS[page].hand` ("Guo Sen"). Also over the pages that are still white. That is what the player keeps: their own pages sit in the covers of the five.
+5. Set `CASE.hung` to `true`. It turns on one more line: Ruyen, hearing about the bridge, sees the first key and says where to look.
+
+**The prop.** A flat case, about 1.1 wide, 0.75 deep, 0.18 high, old oak, on the deck under the table with its long side to the player. Five locks in a row on that side, from left to right: river stone (grey, square, heavy), whalebone (white, with a scratched wave), black iron (scorched wood round it), plain brass (dead level, while the other four are a little crooked; small pencil marks beside those), driftwood (pale, a yellow thread tied round it). The lid is hinged at the back. At four keys it stands open by the width of a sheet of paper. Inside: eight covers of blue-grey card, a little wider than a page, lying on each other.
+
+**Flags it sets:** `t_case` (seen), `case_guo case_sesi case_rukan case_qiu case_tenpa` (turned), `case_open`, `case_look` (which cover comes next). No other line, page or end reads them except the one in point 5, and a test watches that.
+
+**What was played in node** (`tests/delta-story.test.mjs`, "The case"): all 32 combinations of keys, before the end and after each of the three ends; the missing keys added one after the other; old saves that already hold all five open it in one visit; each lock turns once; it opens at five and never before; after that all eight covers come round. After the end "Divide it" the player's own pages are in eight houses, and the line about laying one in says so.
+
+**What the player hears**
+
+| Keys | |
+|---|---|
+| none | what stands there; Ruyen, once: it came with the ship, two locksmiths and a man with an axe |
+| each new one | its lock, and in it the person: "Let go." / a wave / "Careful. Hot." / how far the others are out of level / it was never locked |
+| the first | "It turned? Do that again. No. Do not do that again." |
+| four | the lid moves by a sheet of paper. Ruyen, not looking, asks which is missing, and guesses where it is |
+| five | eight empty covers, titles in five hands. "You do not keep the covers of a thing that you have lost." |
+| later | one cover for each look |
+
+
+# 8. The column: how every talk ends
 
 `READ=last node tests/delta-story.test.mjs` prints this. Left, the last sentence of each talk; right, how many words its sentences have (the last nine). A plus marks an ending that is new. Read it down, one person at a time, and ask: could this column belong to somebody else?
 

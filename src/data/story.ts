@@ -36,7 +36,7 @@ export const TALK: Record<string, Talk> = {
     if (c.f.q === 'end') { yield* finale(c); return; }
     if (c.page('harbour') === undefined) { if (c.ready('harbour')) { yield '~w Three points fixed, and you have been asking questions. Then the page only needs a name.'; if (yield* finish(c, 'harbour')) { yield '~p There. One page. ~w Seven to go, and nobody else in the world has them.'; yield '~r The crew will go with you now, one at a time. And there is a gecko-goat on the quay eating the harbour notices. I bought her. ~y I believe I was cheated.'; c.act('open'); } } else yield '~n Fix all three marks, and ask the people here what they call them. A map with the wrong names is only a picture.'; return; }
     if (c.pages >= 2 && once(c, 'r_two')) { yield '~t I have been looking at your pages. Somebody else stood where you stood. The pencil dents are still in the old paper.'; yield '~t Guo Sen went to Tollgate. If he left anything, it will be stone, and it will be stubborn. ~q Look under that bridge.'; return; }
-    if (c.f.guo && once(c, 'r_guo')) { yield '*~n You tell him about the bridge.'; yield '~O He broke it himself. ~D ...I see. I have told students for fifty years that he was a poor engineer.'; return; }
+    if (c.f.guo && once(c, 'r_guo')) { yield '*~n You tell him about the bridge.'; yield '~O He broke it himself. ~D ...I see. I have told students for fifty years that he was a poor engineer.'; if (CASE.hung && !c.f.t_case) yield '~q And what is that in your hand? ~t A key? ~w ...Look under this table.'; return; }
     if (c.f.tenpa && once(c, 'r_ten')) { yield c.f.fin ? '*~n He wants to hear it once more: the wind, and the pages going out over the sea like birds.' : '*~n You tell him about the wind, and the pages going out over the sea like birds.'; yield '~D All five of them. On purpose.'; yield c.f.fin ? '~y I have taught it for fifty years as a shipwreck. ~w There is a drawing. The waves are very good.' : '~y Finish what you can, and come and talk to me. There is something I should have said on the first morning.'; return; }
     if (c.f.fin) { yield ['I slept until nine. The goat was on my feet, so I could not have got up in any case.', 'Nobody has asked me for a copy of anything today.', 'Your sevens. ~t No. ~w I have decided to get used to them.'][c.pages % 3]; return; }
     yield ['The white part is getting smaller. I find I am sleeping badly.', 'Your lettering is improving. Your sevens are still a disgrace.', 'Hanzei says you walk like someone who knows the way. I said, that is the trick of it.', 'Publish, seal, or find a third way. I cannot tell you which. I have only ever known one of them.'][c.pages % 4];
@@ -134,6 +134,41 @@ export const PINS: { id: string; who: string; x: number; z: number; y?: number; 
   { id: 'qiu', who: 'Qiu Lan, no gift', x: 398, z: 14, y: 17.4, gift: 'A key of plain brass', note: ['The pin is set dead level. She would have checked it twice. Beside it:', '"I founded a House to draw the world. I should have asked it first. Whoever you are: ask."'] },
   { id: 'tenpa', who: 'Tenpa, windhand', x: -392, z: -391, y: 142.2, gift: 'A key of driftwood', note: ['A pin at the highest point, tied with a strip of yellow cloth that should have rotted long ago:', '"We let them go from here. I kept nothing. I have never felt so rich. Listen for the tenth string."'] },
 ];
+/** The case under the map table: five locks, one for each of the five. Nobody needs it for the end, and nobody says so. What the builder has to know: docs/world/delta-story.md, section 7. `hung` turns on the one line outside this block (Ruyen, after the bridge). */
+export const CASE = { hung: false, id: 'case', shut: 'Look under the map table', open: 'Look into the case', toast: ['Eight covers', 'Your pages sit in them now. Look in the notebook.'] };
+/** What the five wrote on the covers. `text` is for the notebook, over the player's own page; `look` is what one sees in the case. */
+export const COVERS: Record<string, { hand: string; text: string; look: string }> = {
+  tollgate: { hand: 'Guo Sen', text: '"Tollgate. With bridge."', look: '*~n Guo Sen, in small square letters: "Tollgate. With bridge."' },
+  fold: { hand: 'Tenpa', text: '"Somebody may need this one."', look: '*~n This one has no title. Inside the flap, so lightly that you nearly miss it, Tenpa has written: "Somebody may need this one."' },
+  windharp: { hand: 'Tenpa', text: '"Home."', look: '*~n Tenpa again. The pen has hardly touched the paper. "Home."' },
+  harbour: { hand: 'Qiu Lan', text: '"The Harbour. They gave me four names for it. Ask again."', look: '*~n Qiu Lan, along a ruler: "The Harbour. They gave me four names for it. Ask again."' },
+  flats: { hand: 'Sesi', text: '"The Long Flats. True twice a day."', look: '*~n Sesi, with a wet sleeve: "The Long Flats. True twice a day."' },
+  magpie: { hand: 'Rukan', text: '"The beach with the bones. Nothing else here."', look: '*~n Rukan, in a hurry: "The beach with the bones. Nothing else here."' },
+  terns: { hand: 'Guo Sen', text: '"The Tern Steps. Better built than anything of mine."', look: '*~n Guo Sen, in small square letters: "The Tern Steps. Better built than anything of mine."' },
+  mirror: { hand: 'Sesi', text: '"Mirrormere. Depth: I did not like to ask."', look: '*~n Sesi, with a wet sleeve: "Mirrormere. Depth: I did not like to ask."' },
+};
+/** The locks from left to right, by pin: what happens when its key turns, and what Ruyen says when it is the only one missing. */
+export const LOCKS: Record<string, { turn: string; lack: string }> = {
+  guo: { turn: '*~n The key of river stone is heavy, and turns by its own weight. By the lock, in small square letters: "Let go."', lack: '' },
+  sesi: { turn: '*~n The key of whalebone sticks. You wet it with your thumb. Then it turns. A wave is scratched round the lock.', lack: '~q The white one? ~t Then somebody will have to go out at low water.' },
+  rukan: { turn: '*~n The key of black iron turns. Over the lock somebody has scratched: "Careful. Hot." It is not hot.', lack: '~q The black one? ~t Then I would look where something has burnt.' },
+  qiu: { turn: '*~n The key of plain brass turns. This lock sits dead level. By the other four stands, in pencil, how far they are out.', lack: '~q The brass one? ~r She will have put it exactly in the middle of something.' },
+  tenpa: { turn: '*~n A yellow thread is tied round the last lock. You put in the key of driftwood, and it falls open. It was never locked.', lack: '~q The wooden one? ~w Then it is a long way up.' },
+};
+/** Played as `you`. `keys` are the ids of the pins that have been found (`Save.keys`). */
+export function* theCase(c: C, keys: string[]): Generator<Y, void, any> {
+  const all = Object.keys(LOCKS), mine = all.filter(k => keys.includes(k)), fresh = mine.filter(k => !c.f['case_' + k]), n = mine.length;
+  if (c.f.case_open) { const covers = Object.values(COVERS), i = Number(c.f.case_look ?? 3); c.f.case_look = (i + 1) % covers.length; yield covers[i].look; return; }
+  if (once(c, 'case')) { yield '*~n A flat case stands under the table, with five locks side by side. River stone, whalebone, black iron, plain brass, driftwood.'; yield '@ruyen ~r It came with the ship. ~w I have had two locksmiths here, and a man with an axe. The axe is over there.'; if (!n) return; }
+  else if (!fresh.length) { yield ['*~n Five locks, and no two alike. Looking at them does not help.', '*~n One lock is open, and four are not.', '*~n Two locks are open, and three are not.', '*~n Three locks are open, and two are not.', '*~n Four locks are open. There is a gap under the lid now, as wide as a sheet of paper.'][n]; if (n === 4) yield '@ruyen ' + LOCKS[all.find(k => !keys.includes(k))!].lack; return; }
+  const first = fresh.length === n; for (const k of fresh) { c.f['case_' + k] = 1; yield LOCKS[k].turn; }
+  if (first) yield '@ruyen ~O It turned? ~s Do that again. ~F No. Do not do that again.';
+  if (n < 4) { yield '*~n The lid does not move.'; return; }
+  if (n === 4) { yield '*~n The lid moves, by the width of a sheet of paper, and stops.'; yield '@ruyen ~F I am not looking. ~q Which one is missing?'; yield '@ruyen ' + LOCKS[all.find(k => !keys.includes(k))!].lack; return; }
+  yield '*~c The lid comes up. It smells of glue and oranges.'; yield '*~n Inside are eight covers for eight pages. There is nothing in them.'; yield '@ruyen ~D Nothing. ~t No. ~w You do not keep the covers of a thing that you have lost.';
+  yield '*~n The titles are in five different hands.'; for (const p of ['tollgate', 'fold', 'windharp']) yield COVERS[p].look;
+  yield c.f.fin === 2 ? '*~c Your own pages are in eight houses now. They would have fitted to the edge.' : '*~c You lay one of your own pages in. It fits to the edge.'; c.f.case_open = 1;
+}
 /** Things found by looking: these unlock the third way through a page. */
 export const CLUES: { id: string; x: number; z: number; y?: number; text: string[]; label: string }[] = [
   { id: 'breach', x: -472, z: 402, label: 'Look into the gap', text: ['A tear in the hull, seaward, just above the sand. Wide enough for a cart.', 'Warm air comes out of it, and a smell of noodles.', 'So the market has two doors. Only no one has ever drawn the second one.'] },

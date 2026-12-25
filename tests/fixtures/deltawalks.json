@@ -36,14 +36,14 @@
    "windharp": "amend"
   },
   "steps": [
-   "film:intro ruyen:0 ruyen line fix:tower yun:0 pell:1 zhan:1 bo:0 bark:h1 bark:h2 fix:cranes,bell ruyen dao:1 ally:dao hanzei:0 wick yun pell bo",
+   "film:intro ruyen:0 ruyen line fix:tower yun:0 pell:1 zhan:1 bo:0 bark:h1 bark:h2 fix:cranes,bell ruyen case dao:1 ally:dao hanzei:0 wick yun pell bo",
    "near:terns bark:t1 rilla:0 liang:1 hesh:1 clue:shrine rilla fix:banyan,wheel,flag bark:t2 hesh liang rilla hesh",
-   "near:magpie bark:d4 sool:0 jin:1 fix:warship,ribs pao:1,0 clue:breach pin:rukan fix:mound jin sool jin pao ruyen hanzei",
+   "near:magpie bark:d4 sool:0 jin:1 fix:warship,ribs pao:1,0 clue:breach pin:rukan fix:mound jin sool jin pao ruyen case hanzei",
    "near:flats bark:f2 ommi:1 dalt:0 noro:1 pin:sesi fix:pole,rock,stub ommi dalt ommi noro lies dao:0",
-   "near:tollgate bark:g1 tam brakka:1 fen:1 fix:keep,bridge,falls fen pin:guo ruyen tam dao brakka fen",
+   "near:tollgate bark:g1 tam brakka:1 fen:1 fix:keep,bridge,falls fen pin:guo ruyen case tam dao brakka fen",
    "near:mirror sanna:0 dru:0 fix:pagoda,oldgran,listener night spirit:2 pin:qiu dru sanna spirit dru",
    "near:fold harl:1 jossa:0 daro:1 una clue:letters jossa fix:barn,kiln,needle jossa daro jossa harl una hanzei:0 hanzei",
-   "near:windharp somi:0 dobb:1 clue:rule fix:harp,landing,pine somi pin:tenpa somi dobb ruyen:1,1 dao sanna zhan pao yun"
+   "near:windharp somi:0 dobb:1 clue:rule fix:harp,landing,pine somi pin:tenpa somi dobb case ruyen:1,1 dao case sanna zhan pao yun"
   ]
  },
  "contrary": {
