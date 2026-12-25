@@ -36,6 +36,7 @@ People here are townspeople. They argue about soup, mend things, keep accounts, 
 |---|---|---|
 | Wintermeet | the white ice city with canals, tower palace, moon pool and great wall in the owner's favourite series | no wall, tower, canal, temple or pool. Nothing is carved of ice. Nothing is higher than a mast. It is brown, low, patched, lit from the cracks. Its streets are ice to walk on, not water to row on |
 | | cities made of ships roped together (*The Scar*, *Snow Crash*) | nobody here is a pirate or a refugee; a floe is ground, the boats are roofs, and the city comes apart on purpose once a year |
+| | a city of about forty ships that parts before storms and for the winter and finds itself again round a magnet ship (*Solon and the Sea*, a short story on the web; found after the plan stood) | ours gathers in winter and parts in spring, lies on ice, and is about being printed. So: no magnet, no compass that points home, no plague |
 | People of the floes | a tribe of water masters | of our nine, two are tidehands, and neither is the best on ice. Nobody rules through a gift. There is no chief: there is a table |
 | The Breathing Hole | a spirit pool with a wise being in it | a queue. It is loud and smells of fish. The large animal in it is not wise, only polite |
 | The Hush | an enchanted wood with wolves | no wolf, no fight, no voice in the head. The one who follows you is a woman with a broom |
@@ -44,7 +45,7 @@ People here are townspeople. They argue about soup, mend things, keep accounts, 
 
 ### Other snow in other games, and ours
 
-What reviewers and players write (sources at the end): forests and slopes "with absolutely nothing in it"; long rides between few things; the same enemies again, only paler; a cold meter that one answers with torches every minute; a white line on a white slope that nobody can see.
+What reviewers and players write (sources at the end): forests and slopes "with absolutely nothing in it"; the same enemies again, only paler ("copy-paste at its finest", says a player); a cold meter that one answers with torches every minute; a white line on a white slope that nobody can see.
 
 | They | We |
 |---|---|
@@ -114,24 +115,33 @@ Edge of the world: the **Flaw**, z about −6,120: open water with drift ice tha
 |---|---|---|---|---|
 | 0 | **Long night** | no sun; blue hours round noon | as above | closed, winter order; streets 32 cm thick |
 | 1 | **The Opening**, one evening, 20 min | night, then the first sun | lanes grow, streets lose 1 cm in 10 s | comes apart, up to 36 m between towns; the furthest goes 135 m |
-| 2 | **Moored** (publish) | spring | a belt of 50 m along the shore; open water with pans beyond | closed for good, winter order, three towns missing |
+| 2 | **Moored** (publish) | spring | by day a belt of 50 m along the shore, open water beyond; **by night black ice everywhere** | closed for good, winter order, three towns missing |
 | 3 | **Wide** (seal) | spring | the same | spring order, 43 to 64 m apart for good, rim 876 m, nearest land 62 m |
-| 4 | **Breathing** (amend) | spring | the same, and new ice of 4 to 8 cm between the towns every night | touching at night (6 m), 20 to 28 m apart by day, rim 758 m; the empty place is taken |
+| 4 | **Breathing** (amend) | spring | the same | touching at night (6 m), 20 to 28 m apart by day, rim 758 m; the empty place is taken |
 
 **Breathing** goes from 5 to 7 in the morning and back from 19 to 21: two game hours, two minutes, at most 0.75 m/s at the rim. One can stand on a mast top and watch a city open like a hand.
+
+**After the Opening: water by day, black ice by night, in every ending.** Spring nights are cold. From 20.5 to 5.5 everything south of the Flaw skins over with black ice of 4 to 6 cm, and the whole sea is one Board with towns for pans. An hour before sunrise it begins to sing higher; then it goes, first where it was black in winter. So nobody loses the bend by finishing the story. Who is caught out there swims, and is warmed.
+
+| Way, by day, in states 2 to 4 | How |
+|---|---|
+| Shore → city | the big ferry, a raft of 6 × 4 on a rope, from the beach at 366, −4259 to the nearest town: 318 m to Left Boot (2), 62 m to Low Voice (3), 170 m to Low Voice (4). 5 m/s; a bell calls it |
+| City → Breathing Hole | *Smew's Walk*: pans moored on a line, gaps of 3 to 4 m, about 60 of them (*est.*). The ring of thick ice round the pool, out to 150 m, stays all year |
+| Breathing Hole → shore below the Hush | the same, about 40 pans |
+| Keel → city | by land over the Slow River, or with the boat of the year, twice a day |
 
 Between 1 and 2, 3 or 4 the page is written, and three weeks pass behind it. The towns are never seen to change their order.
 
 ### Ask the engine for this
 
-1. **Ice as ground.** `height(x, z)` answers the floe, else the ice top where there is ice, else the sea bed with water over it. A pure function of place, state and hour; tiles draw it as one flat sheet in the colours of a mask, one byte per 10 m, 130 KB for the region.
+1. **Ice as ground.** `ice(x, z, state, hour)`: section above. `height(x, z)` answers the floe, else the ice top where there is ice, else the sea bed with water over it. A pure function of place, state and hour; tiles draw it as one flat sheet in the colours of a mask, one byte per 10 m, 130 KB for the region.
 2. **Holes.** The last 64 broken places as x, z, radius, time. A hole skins over in 40 s (3 cm) and is as before after 3 minutes. Not saved, but none under anybody's feet after loading.
 3. **Forty rigid frames.** Everything on a floe (hulls, colliders, lamps, plants, people, pins) is stored in the *winter* place and never rewritten. A list of 41 offsets moves it: `uTown[41]` in the shaders, one lookup in `Physics.near` (which town, then ask at x − offset). So a city that moves costs one uniform a frame and no collider moves. Whoever stands on a floe is carried, as the moored boats of the delta do it today. **No turning**, only sliding: the lookup stays exact.
 4. **The city does not load by sheets.** It lies across the border between sheets 6,1 and 7,1, and a town may cross it. It loads by town: 41 records, near ones first; ground beneath is only ice.
 5. **Region sky.** `sky.ts` takes a second table by region, mixed over 900 m from the pass to the glacier's foot.
 6. **Under-sky**, the map in the clouds: one flat layer at 320 m that shows the ice mask, blurred.
 7. The glider ceiling counts from the ground (asked by the Stair Country too).
-8. A place outside the city needs nothing new.
+8. Sheets: the city lies in 6,1 and 7,1, Keel in 5,2, the Hush in 10,2, the Breathing Hole in 7,1 and 8,1, its north rim only 80 m from row 0. Row 0 holds nothing but ice, the Flaw and Ship's Way.
 
 ### The ways in
 
@@ -144,7 +154,7 @@ Between 1 and 2, 3 or 4 the page is written, and three weeks pass behind it. The
 | Breathing Hole → Hush | 3,014 | 672 | 7.8 | 3.9 | 2.1 | Long Reach, 430 m |
 | Last Lamp → Hush | 564 | 0 | 1.5 | – | 0.4 | none |
 
-Something handmade is always in sight: a stake with a spoon on it every 40 m, a snow-brick windbreak every 160, a sledge left standing on its end, and from everywhere on the ice the forty lamps.
+Something handmade is always in sight: a stake with a spoon on it every 40 m, a snow-brick windbreak every 160, a sledge left standing on its end, and the forty lamps: all of them are seen from Smew's chair, from the bow at Keel and from the hill above the Hush (counted).
 
 Breathing Hole → Hush is the long one. It gets three things of its own: the birch-legs' crossing at 2700, −5010; a sledge-sail club hut at 3240, −4830; the shore bench at 3800, −4700, from where the under-sky is seen best.
 
@@ -188,7 +198,7 @@ Breathing Hole → Hush is the long one. It gets three things of its own: the bi
 
 **Plants.** On ice: frost flowers, palm-sized, only on ice under 10 cm, so they too tell. Moss and saxifrage in the joints of old hulls; beans in glass jars over stoves. Ashore: dwarf willow, sea buckthorn with orange berries. In the Hush only birch.
 
-**Sound.** On ice your own steps are the tune: each step sounds the note of the ice under it, set to the scale of the region's music. Streets: forty kitchens, each a little different; one hears where one is. Spoons, ropes, a dog-like sledge runner squeak. Every few minutes the whole ice groans, far off to near. The Hush: nothing. All busses to zero in 6 m, also music, also steps. When one comes out again, the first sound is one's own breath.
+**Sound.** On ice your own steps are the tune: each step sounds the note of the ice under it, set to the scale of the region's music. Streets: forty kitchens, each a little different; one hears where one is. Spoons, ropes, sledge runners that yelp like puppies. Every few minutes the whole ice groans, far off to near. The Hush: nothing. All busses to zero in 6 m, also music, also steps. When one comes out again, the first sound is one's own breath.
 
 **Music.** The city's tune starts at its second bar. Whoever knows music notices; nobody else can say what is odd. In the Hush, cut in a plank, stands the first bar. From then on the tune is whole.
 
@@ -324,14 +334,15 @@ What is left over, about 0.9 M triangles, belongs to the **street things**, not 
 | Glide from keel or mast (22 m high) | yes | from a mast |
 | Tidehand's plates, stonehand's stones thrown as steps | 6 to 9 plates | with rest on drift pans, 2 in each gap |
 | Swim (3.4 m/s) | 8 s, then wet | 16 s, then wet |
+| **By night** | the city is closed | skate from town to town: 4 to 6 cm, no pad but the towns |
 
 ### Never stuck
 
 1. In the long night no way has less than 3.9 cm: whoever creeps gets across. Everywhere.
 2. Towns never close further than 6 m. Nobody can be caught between two of them, in any state.
 3. In water a current carries you to the nearest flank, and there is a net every 20 m.
-4. People, pins and pages belong to towns and move with them. No landmark stands in Thursday, Windfall or Crumb, the three that leave in the *Moored* city.
-5. `reach.mjs` runs five times: states 0, 2, 3, and 4 at noon and at midnight.
+4. People, pins and pages belong to towns and move with them. No landmark stands in Thursday, Windfall or Crumb, the three that leave in the *Moored* city. What stands on open ice (Spoon Line, First Reach, the Cutting Floor, proof 4) lies in spring on a moored pan of 20 m at the same place, one ferry stop or one night's skating away.
+5. `reach.mjs` runs seven times: state 0, and 2, 3 and 4 at noon and at midnight.
 6. Broken ice heals. A hole is never saved.
 7. A town waits if the hero stands on a ferry rope or between ferry and flank.
 
@@ -353,7 +364,7 @@ What is left over, about 0.9 M triangles, belongs to the **street things**, not 
 
 *A queue.* Plan: `floe-breathing.svg`.
 
-- **Plan:** open water, 96 m across, at (1920, −5680). Round it 10 m of black ice, 5 to 20 cm, then grey, then white from 150 m on. On the west side a rampart of snow brick, 1.2 high, open to the south-east, where the ways come in. Nine small holes along it: the waiting places. Smew's hut and chair at the east rim.
+- **Plan:** open water, 96 m across, at (1920, −5680). Round it 10 m of black ice, 5 to 20 cm, then grey, then white from 150 m on. On the west side a rampart of snow brick, 1.2 high, open to the south-east, where the ways come in. Nine small holes along it: the waiting places. Smew's hut and chair at the east rim; from there she sees all forty lamps, and they see hers.
 - **How it works.** Everything in this sea breathes here. Whoever comes up to one of the nine small holes is waiting; whoever is in the pool is having a turn: ten breaths, then under. Order of size does not count. The seals grumble. Twice in a day somebody pushes in, and the whole row turns to look.
 - **Walk:** creep, by the rampart. **Swim:** in the pool; the row looks at you too. **Climb, glide:** the Large One comes up in the middle once in a game hour, for twenty seconds. If you stand still where it will be, it carries you up 6 m and breathes out: an updraft of 14 m/s, enough for a glide to the city, 1.4 km, in good wind (*est.*). Somebody once left a chair on its back. It is still there.
 - **Set piece, "Your turn"** (8 min): you need what lies on the ledge under the pool's rim, one breath deep. So you stand in the queue. In front of you: three heron-seals, a shoal, something with whiskers. You do nothing, for once, for two whole minutes, while the row tells you with small movements how it is done. If you jump the queue, the pool empties and you wait longer.
@@ -364,7 +375,7 @@ What is left over, about 0.9 M triangles, belongs to the **street things**, not 
 
 *You track by eye. So does somebody else.* Plan: `floe-hush.svg`.
 
-- **Plan:** 240 m round (4900, −4350), about 2,500 birches on open ground between 34 and 40 m, snow 1.2 deep, paths trodden to the knee. At the west edge, on the way in from both sides, the Last Sound: a bell on a post. A loop of tracks, 800 m. In the clearing at (4985, −4285) a boat, the right way up, bow to the sea.
+- **Plan:** 240 m round (4900, −4350), about 2,500 birches on open ground between 34 and 40 m, snow 1.2 deep, paths trodden to the knee. At the west edge, on the way in from both sides, the Last Sound: a bell on a post. A loop of tracks, 800 m. In the clearing at (4985, −4285) a boat, the right way up, bow to the sea. Outside the circle, on a rise beside the way from Last Lamp at 4700, −4090, 59 m high, a trodden place: **the Count**. From there, and from nowhere in the wood, all forty lamps of Wintermeet can be seen, 4.4 km away.
 - **The rule:** within the circle all sound is zero. No music, no steps, no words: people speak with their hands, and the words stand on the screen as always. **What you would hear, you see instead:** snow falls from a bough where somebody passed; breath stands in the air for eight seconds; tracks have an age (sharp, crumbled, filled).
 - **Walk:** in tracks 6.4 m/s, in deep snow 2.2. **Climb:** birches bend; hang on one and it lays you down gently on the other side of a drift. **Jump:** shake a bough on your own tracks, and they are gone.
 - **Set piece, "Two sets of tracks"** (12 min): you follow prints. After a full round you find your own, with somebody else's in them. Now you think. Walk backwards, wait under a bough, go round the other way, stand still and let your breath go inside your collar. She is always half the loop away, she walks at your speed, she stops when you stop, and she sweeps. There are four ways to meet her; the plainest is to sit down in the middle and take out food for two.
@@ -476,7 +487,7 @@ Nine, and Tavik when he is with you. Tolva, Mirrel, Smew and Esker get their own
 | Bexa | 617, −5157 | `f_kitchen` + lid | plain | Oddo to come over and fetch the pot himself | orders, laughter, orders | "Tell him it wants salt. It does not. Tell him." |
 | Ilko | 259, −5092 | `f_brick` + frame | tide | a rival | one breath behind himself | "Cannot stop. They melt. Come along if it is long." |
 | Varri | −884, −4166 | `f_keel` + clamps | stone | a boat that nobody needs as a roof | measures, then talks | "She failed her trials. ~ Do not look at me. She failed them very well." |
-| Esker | 4972, −4274 | own | tide | that somebody asks for nine hulls and not for one | hands; aloud she whispers, out of practice | "I can hear them, some nights, from the edge. They leave us out so carefully." |
+| Esker | 4972, −4274 | own | tide | that somebody asks for nine hulls and not for one | hands; outside the Hush she whispers, out of practice | "On still nights I hear them sing, from the hill. They leave us out so carefully." |
 
 **Smew.** A fever last spring took her hearing. She is not sad, not wise, and not healed at the end. She is good at a dangerous thing and tired of being carried. Everybody on the floes speaks with their hands, and has for a hundred years: *far-hand*, the pilots' language, made for talking across water and wind. So nobody had to learn anything for her, and she is ruder in it than anybody. Her lines are written like all others; the first time, once: `'*She says it with her hands. Everybody here can.'` The hands are drawn: twelve gestures of our own (`moves.ts`), not taken from any real sign language, and shown to somebody who signs before they are kept.
 
@@ -533,6 +544,7 @@ Our paces fit it as if made for it: walk 1.8, **run 6.4**, sprint 9.6, runners 1
 | 8 cm | 0.4 | 1.0 sings | 0.2 | 0.2 | 0.2 |
 
 - **Quiet** under 1. **Sings** to 2: a clear note, frost jumps. **Stars** to 3.4: white cracks under you, 0.8 s, then it opens if the load is still there. **Opens** over 3.4: after 0.35 s.
+- **Heavier things.** The same function with another weight. Button is 400 kg: at a gallop he needs 6 cm, standing 11. He knows it, and sits down where it is less. A sledge lies on 4 m of runner, so it counts as one person, laden or not.
 - **Where we bend the truth:** in nature the bad speed is lower on thinner ice (about 3.6 m/s on 5 cm in deep water, *est.*). We keep one speed, the measured 5.8, for all ice, because a rule must be the same everywhere to be learnt. And 3.5 is the careful figure: real ice holds more. Nobody should learn from a game where to walk; the sheet's one safety line is Mirrel's: `~s This is a story. ~D On real ice you stay behind me.`
 
 ### How you know
@@ -622,7 +634,7 @@ Nobody here is bad. They were ashamed of a thank-you, and let it grow old.
 | Answer | On the page | For good | Who pays |
 |---|---|---|---|
 | **Publish:** print it where it lies | "Wintermeet. 40 towns. Moored." | State 2. New lines to the ring. The city never opens again. A doctor moves into Candle End, the carrier comes every week, the streets get names. The Room becomes a post office | Three towns, Thursday, Windfall and Crumb, are gone the next morning. Keel launches no more boats. The song becomes a skipping rhyme. In summer the streets are slush and people hack ice at night to keep the floes from grinding. Esker sends back the bell |
-| **Seal:** print water | "Open water. No soundings." | State 3. They sail, all forty, sails up, wide apart. The song is sung whole, nine verses, and those who can sing it find them | Nobody else does. No doctor comes. Ruvan and Smew leave by sledge for the south; the chair stands empty. Supper and Seconds lie 50 m apart, and the stew is eaten in halves |
+| **Seal:** print water | "Open water. No soundings." | State 3. They sail, all forty, sails up, wide apart. The song is sung whole, nine verses, and those who can sing it find them | Nobody else does. No doctor comes. Ruvan and Smew leave by sledge for the south (they are met again at Last Lamp); the chair stands empty. Supper and Seconds lie 50 m apart, and the stew is eaten in halves |
 | **Amend:** print the pieces and the way to lay them (needs the clue) | A pocket with forty-one loose pieces of sailcloth, and nine verses. "Lay it yourself." | State 4. The city breathes: open by day, closed at night. The last hull is hauled to the Room, and a lamp is lit there. Whoever has the pieces finds it in a day: by ear, by eye, or by hand | The truth is said aloud at the Table; Tolva lays down her office. The survey calls the page unfinished. Nobody finds the way without learning something. And the one who teaches it, out there, on the ice, in all weathers, is Smew. Her father stands at the Hinge until he cannot see her any more, and then a while |
 
 ### The way through
@@ -634,7 +646,7 @@ Nobody here is bad. They were ashamed of a thank-you, and let it grow old.
 | 3 The Table | Ruvan wants a dot, Mirrel does not. **You** need three still days to draw. They say yes. Forty lines go to the ring | Guest | 9 | `fl_lines` |
 | 4 Far-hand | Smew in her chair: turns, the under-sky, what nobody asks her | Breathing Hole | 7 | `fl_smew` |
 | 5 Three pieces | the launch list; the cut end in the ring; the first verse, with the rope that fits | Keel, Restless, the Hush | in the pages | `fl_list`, `fl_rope`, `fl_verse` |
-| 6 The Room | Tolva sweeps. She tells you. Then you choose: tell the Table tonight, or wait until the page is drawn | the Room | 9 | `fl_room`, `fl_told` |
+| 6 The Room | Tolva sweeps. She tells you. Then you choose: tell the Table tonight, or wait until the page is drawn. It decides who sings, who cuts first, and who comes | the Room | 9 | `fl_room`, `fl_told` |
 | 7 Set piece | The Opening | everywhere | 21 | `fl_open` |
 | 8 The page | On the ring, at the first sunrise | Restless | 9 | page `wintermeet` |
 
@@ -646,8 +658,8 @@ Sum 75. With seven pages of 20 (140), three proofs of 12 (36), one teacher of 10
 2. **Home** (3 min). 1,085 m on runners with Smew on your back, tapping your shoulder: left, right, *faster*. Behind you the Plait turns from black to water. All rules of section 6, now in earnest; ice under 5 cm everywhere.
 3. **The lines hum** (6 min). Forty ropes to one ring, each with its note: the higher, the tighter. If the inner ones are cut first, the whole weight hangs on the rest; so it goes from outside in. Mirrel sings from Low Voice, and with each verse five towns cut. You run where nobody has heard: eight towns, over opening streets, throwing yourself from your own wave. **Told before:** each town has its knife ready, and its oldest child holds it. **Not told:** nobody will be the first to cut, *because that is what Not Yet did*, and you must say it at each door.
 4. **The pot** (2 min). Long Street goes, 17, 20, 25 m. Supper has the pot, Seconds the bread. Oddo jumps.
-5. **The ninth line** (4 min). Eight verses are sung, and the ring still holds: the oldest rope of all, a hundred years frozen in, one end cut. Mirrel has no more verses. Then somebody sings the first one, out of practice, from the ice of the Room. (Never met: you play it, on eight plates, as you read it in the Hush.) Tolva puts the clapper back into the bell in Guest.
-6. **The knife** (1 min). You hold it. Give it to Tolva, to Ruvan, or to Esker. No answer is wrong; each says something else over the rope.
+5. **The ninth line** (4 min). Eight verses are sung, and the ring still holds: the oldest rope of all, a hundred years frozen in, one end cut. Mirrel has no more verses. **Told before:** that evening a child put a lamp in the Room. On her hill Esker counted forty-one, counted again, and came: she sings the first one, out of practice, from the ice of the empty place. **Not told:** no lamp, nobody came, and you play it yourself, on eight plates, as you read it in the last hull. Tolva puts the clapper back into the bell in Guest.
+6. **The knife** (1 min). You hold it. Give it to Tolva, to Ruvan, or, if she is there, to Esker. No answer is wrong; each says something else over the rope.
 7. **Morning** (3 min). It opens. No crash: a long breath out. Forty masts, forty sails, forty colours nobody has seen together in a hundred years, and over them, for the first time on this coast, the sun.
 
 ### Seven pages
@@ -682,7 +694,7 @@ And this is the verse nobody sings. It is older than the quarrel: it only told p
 
 ### Twenty-one landmarks
 
-Range: how near you must be to take a bearing. Coordinates for the winter city; in every other state the landmark goes with its town.
+Range: how near you must be to take a bearing. Coordinates for the winter city; in every other state the landmark goes with its town, or stands on its pan.
 
 | Page | Name | Old map | x, z | Range | Note |
 |---|---|---|---|---|---|
@@ -760,15 +772,18 @@ const j = yield ['Say it at the Table. Tonight.', 'Let me finish the page first.
 
 **An hour.** `*esker`, the last hull; sets `fl_verse`.
 ```
-yield '*Her hands talk. Then she looks at them, and uses her voice. It is very small.';
-yield '~w One can see your lamps from the edge. Forty. We count.';
+yield '*She talks with her hands, as one must in here.';
+yield '~w From the hill one can see your lamps. Forty. We count them.';
 yield '~d In spring a man went by with a lamp. He was singing. He had no first verse. I knew where he would come out.';
 yield '~D I called him. ~d We do not call. I called for an hour.';
-yield '*Snow lies in the forks of the trees. Nothing has ever fallen here with a sound.';
+yield '*She does it again, so that you see how. Her mouth opens. Snow lies in the forks of the trees, and does not stir.';
 const i = yield ['He could not hear you. Not from in here.', '(Say nothing.)'];
 yield i === 0 ? '~D No. ~y I have worked out where I was standing.' : '~y Yes. ~d That is what he said, too.';
 yield '~q The place. Do they still leave it free?';
+const j = yield ['Every winter. They sweep it.', 'Nobody will say what it is for.'];
+yield j === 0 ? '~D Who does?' : '~y No. ~d They would have to say it to somebody.';
 ```
+She does not come with you. `~w If there is ever a lamp on it, I will see it. ~r I count very carefully.`
 
 **Eight verses.** Only with Tavik, after the last scene; otherwise as a letter in Guest.
 ```
@@ -781,7 +796,7 @@ yield '@mirrel ~D I taught you eight. ~y I counted them for you on my own pole. 
 ```
 publish: ['@ruvan ~D There. ~w It is a very small dot. ~d It is the best thing I have ever seen.', '@mirrel ~y They skip to the fourth verse now. It has a good rhythm for that.', '*In the morning three towns are gone. They have rolled up the washing lines and left them, neatly, at the edge.'],
 seal: ['@mirrel ~l Nine! ~w I can do it in one breath.', '@oddo ~d She is over there. I can see her ladle. ~D It is not the same, with a ladle.', '*A sledge leaves for the pass. On it are a man, a girl, and a kitchen chair.'],
-amend: ['@smew ~s The third piece is upside down. ~j No. The other third.', '@tolva ~D I have something to say at the Table. ~y It is short. It should have been shorter a long time ago.', '@esker ~q There is a lamp on it. On the place. ~D Who lit it?', '@ruvan ~s She goes with him as far as the Hinge. ~d As far as the pass. ~D ...As far as he needs.'],
+amend: ['@smew ~s The third piece is upside down. ~j No. The other third.', '@tolva ~D I have something to say at the Table. ~y It is short. It should have been shorter a long time ago.', '@esker ~q Forty-one. ~d I counted again. ~D Forty-one.', '@ruvan ~s She goes with him as far as the Hinge. ~d As far as the pass. ~D ...As far as he needs.'],
 ```
 
 ### What people say about the delta
@@ -821,7 +836,7 @@ Each has a stone with one line by Lim Ossa. **S** = the story needs it. Bare han
 | 7 | "A wave comes back from a wall." | Both Sides, in the crack | A latch 20 m off, out of reach. Run, stop: your wave lifts it, falls, lifts it again. The door needs both at the same moment as a second one. |
 | 8 | "Breath shows the draught." | Dry Socks, cellar | Four doors, one leads out. Breathe. The steam from the laundry lies about it. |
 | 9 | "What tilts one way can tilt the other." | Tilt | The whole floe is the balance. You are the weight, so are the nine people having dinner. |
-| 10 | "Ice can light a fire." | the Cutting Floor | A bowl of water, frozen, is a lens. It cannot be solved in the long night, and the stone says so: "Not today." After the Opening it can. |
+| 10 | "Ice can light a fire." | Keel, foot of the slip, on land | A bowl of water, frozen, is a lens. It cannot be solved in the long night, and the stone says so: "Not today." After the Opening it can. |
 
 ### Nine tales
 
@@ -870,7 +885,7 @@ A wrong note is one thing the old map says that your eyes deny within 30 m. Look
 | "Wreckage", Keel | seventeen households | | room under Lend Me | everything here is labelled "back on Thursday" |
 | "No fuel", the Hush | an axe, still sharp | | leaf, spoon stake 7 | "If this rings you are too late to read it." |
 | "Level ground", Tilt | put a ball down | | leaf, Ask Again | "Who asked this?" and under it: "Who asks?" |
-| "Uninhabited after dark" | listen | | leaf, last hull | a list of forty towns, each with "lamp lit", every night, for a hundred years |
+| "Uninhabited after dark" | listen | | leaf, the Count | forty notches on a rail, each worn smooth: a finger has gone along them every night for a hundred years |
 | "Kitchen 40: closed" | he is asleep, not closed | | shortcut, Thimble | the quilted tunnel, down to the street in five seconds |
 
 1. Finds: 16 benches with a view, 14 camps or rooms with a story, 22 stray leaves, 18 shortcuts. 34 in the city, 8 each at Keel, Breathing Hole and Hush, 12 on the ice.
@@ -909,7 +924,7 @@ A wrong note is one thing the old map says that your eyes deny within 30 m. Look
 | 2 | Smew (body, hands, socks) and Bexa (`f_kitchen` + lid) | people; kit makes the first 20 parts | ≤ 110 and ≤ 14 KB; told apart in black at 60 px; the hands looked at by somebody who signs |
 | 3 | Long Street in full; hull stamps; eight A towns | two place builders; people make the other seven; story runs with grey stand-ins | steps 1 to 3 play; limits hold |
 | 4 | the other towns (B 12, C 18, two A); Keel; Breathing Hole; the Hush | three place builders; proofs 1 to 3; teachers | the bot plays steps 1 to 6; `reach` in state 0 |
-| 5 | the Opening; states 2, 3, 4 | story and play; nobody else in the city | bot through all three answers, told and not told; `reach` in five states |
+| 5 | the Opening; states 2, 3, 4 | story and play; nobody else in the city | bot through all three answers, told and not told; `reach` seven times |
 | 6 | tales, seven proofs, creatures, finds, the Board, sound, music | all | one small thing a minute on every way, also on the ice |
 | 7 | whole-region pass | one judge, beside the delta and the Stair Country | limits, size, reading aloud |
 
@@ -939,5 +954,5 @@ A wrong note is one thing the old map says that your eyes deny within 30 m. Look
 - *Boats that bend, sledges that are tied, winter houses, boats as houses.* https://www.historymuseum.ca/cmc/exhibitions/aborig/watercraft/wau02eng.html · https://en.wikipedia.org/wiki/Umiak · https://en.wikipedia.org/wiki/Qamutiik · https://www.nps.gov/articles/analyzing-early-driftwood-houses-of-coastal-alaska.htm · https://www.messynessychic.com/2017/04/04/postcards-from-a-seaside-village-of-upturned-boat-homes · https://atlasobscura.com/places/holy-island-boat-sheds
 - *What is not ours to use.* https://wipo.int/documents/d/igc/docs-en-ngo-wssd_amauti.pdf · https://parks.canada.ca/culture/cseh-twih/202343 · https://www.cbc.ca/radio/unreserved/how-indigenous-traditional-knowledge-is-improving-our-understanding-of-aurora-borealis-1.7414899 · https://asiapacific.ca/publication/japan-air-self-defense-force-logo-sparks-debate · https://melbourneasiareview.edu.au/intellectual-property-japan-indigenous-ainu-should-be-better-protected/
 - *Light.* https://en.wikipedia.org/wiki/Polar_night
-- *What is said about other snow.* Steep: https://gamesradar.com/steep-is-beautiful-but-its-open-world-leaves-me-cold · Elden Ring, players about the snowfields (forum, opinion): https://steamcommunity.com/app/1245620/discussions/0/3279193518787454193 · Genshin Impact, the cold meter: https://screenrant.com/genshin-impact-sheer-cold-meter-warm-up-easy/ and https://tvtropes.org/pmwiki/pmwiki.php/ScrappyMechanic/GenshinImpact
-- *Cities of boats that exist already, to keep away from.* https://www.tvtropes.org/pmwiki/pmwiki.php/Main/CityOnTheWater · https://www.tvtropes.org/pmwiki/pmwiki.php/Main/BoatsIntoBuildings · a short story in which a boat city parts before a storm: https://blog.reedsy.com/short-story/0ega87
+- *What is said about other snow.* Steep: https://gamesradar.com/steep-is-beautiful-but-its-open-world-leaves-me-cold · Elden Ring, a player about the snowfield (forum, opinion): https://steamcommunity.com/app/1245620/discussions/0/3279193518787454193 · Genshin Impact, the cold meter: https://screenrant.com/genshin-impact-sheer-cold-meter-warm-up-easy/ and https://tvtropes.org/pmwiki/pmwiki.php/ScrappyMechanic/GenshinImpact
+- *Cities of boats that exist already, to keep away from.* https://www.tvtropes.org/pmwiki/pmwiki.php/Main/CityOnTheWater · https://www.tvtropes.org/pmwiki/pmwiki.php/Main/BoatsIntoBuildings · the short story with a boat city that parts: https://reedsy.com/short-story/0ega87
