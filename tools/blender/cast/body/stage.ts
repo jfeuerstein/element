@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { CAME, CREW, CROWD, NPCS, PLAYER } from '../../../../src/data/cast'; import { dressAs, OUTFITS } from '../../../../src/data/outfits'; import type { Look } from '../../../../src/models/people';
 import { animate, person, Pose, Rig } from '../../../../src/models/people';
+import { FAR, thinNow } from '../../../../src/models/far';
 import { mixPaint, U } from '../../../../src/render/ink';
 import { Post } from '../../../../src/render/post';
 import { Sky } from '../../../../src/render/sky';
@@ -17,5 +18,5 @@ Object.assign(window, { rigOf, stage(s: Shot) {
   const q = rigOf(s.id); if (now !== q) { if (now) sc.remove(now.root); sc.add(q.root); now = q; }
   const p: Pose = { mode: 'idle', ...s.pose }; if (s.warm !== 0) { const n = Math.round((s.warm ?? 1.2) * 30); for (let i = 0; i < n; i++) animate(q, { ...p, cast: 0 }, (t += 1 / 30), 1 / 30); } if (s.at) for (let i = 0; i < Math.round(s.at * 60); i++) animate(q, { ...p, cast: Math.max(0.01, 1 - i / 60) }, (t += 1 / 60), 1 / 60); if (s.head) q.head.rotation.set(...s.head); q.root.updateMatrixWorld(true);
   const a = (s.an * Math.PI) / 180, e = ((s.el ?? 4) * Math.PI) / 180, d = 14, f = new THREE.Vector3(s.x ?? 0, s.y ?? 0.92, s.z ?? 0); if (s.on) (q[s.on] as THREE.Object3D).localToWorld(f.set(s.x ?? 0, s.y ?? 0, s.z ?? 0)); cam.position.set(f.x + Math.sin(a) * Math.cos(e) * d, f.y + Math.sin(e) * d, f.z + Math.cos(a) * Math.cos(e) * d); cam.lookAt(f); cam.aspect = s.w / s.h; cam.fov = (2 * Math.atan((s.span ?? 2) / 2 / d) * 180) / Math.PI; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-  if (size.x !== s.w || size.y !== s.h) { size.set(s.w, s.h); r.setSize(s.w, s.h); post.resize(s.w, s.h); } U.uCam.value.copy(cam.position); sky.set(10, new THREE.Vector3(), 0); post.render(sc, cam); return true;
-}, ready: true, tris: (id: string) => rigs.get(id)!.mesh.geometry.index!.count / 3 });
+  if (size.x !== s.w || size.y !== s.h) { size.set(s.w, s.h); r.setSize(s.w, s.h); post.resize(s.w, s.h); } U.uCam.value.copy(cam.position); sky.set(10, new THREE.Vector3(), 0); post.render(sc, cam); if (FAR.pin > 0) { thinNow(); post.render(sc, cam); } return true;
+}, /** which list of triangles is drawn: 0 all, 1 and 2 the shorter ones, -1 by distance */ far: (k: number) => void (FAR.pin = k), ready: true, tris: (id: string) => rigs.get(id)!.mesh.geometry.index!.count / 3 });

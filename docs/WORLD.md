@@ -66,7 +66,7 @@ Hours are only worth having if they differ from one another. So: no two proofs i
 
 Three things the delta does without. They are built and tried in the delta first, before any new region is filled.
 
-1. **The world answers.** Today earth, water, fire and air mostly act on people and on places made for them. They must act on everything by the same few rules: fire runs through dry grass, warms air that lifts a glider and melts ice; water puts fire out, freezes, floats wood and makes stone slippery; wind pushes what is light, fans flames and turns wheels; stone blocks, holds, bridges and rolls. One table (`src/game/world/rules.ts`) of stuffs and forces, no exceptions written for one place. A player who has an idea should be right.
+1. **The world answers.** Today earth, water, fire and air mostly act on people and on places made for them. They must act on everything by the same few rules: fire runs through dry grass, warms air that lifts a glider and melts ice; water puts fire out, freezes, floats wood and makes stone slippery; wind pushes what is light, fans flames and turns wheels; stone blocks, holds, bridges and rolls. One table (`src/game/rules.ts`) of stuffs and forces, no exceptions written for one place. A player who has an idea should be right.
 2. **Proofs.** The first survey, a hundred years ago, left small built places all over the world, each with one line cut in stone: "Water finds its level." "No fire burns uphill in this valley." You prove it or break it with your hands. They are put together from one shared kit (plates, basins, wheels, sluices, bowls of fire, sails, weights, doors), written as data, and each one must be solved by a program before a person sees it, and have more than one answer wherever it can. They stand in the open and belong to their place; none is a room behind a loading screen.
 3. **Things that grow.** Breath (climbing, gliding, swimming) grows with every four proofs. Teachers each give one move, two to six for each of the five disciplines. Clothes for ice, heat and rain, made by the people of each region. Food and tea from what grows there, for warmth, breath and courage. Button learns snow and sand; a boat from stage 4. The atlas room on Halfway harbour fills with what you brought home, and the finished book is the picture of your own journey.
 
@@ -87,7 +87,7 @@ The delta's story stays whole. Finishing it is no longer the end of the game: Me
 
 ## How the ground is made and loaded
 
-What today's code does, measured here: the whole square is built at the start in one go (0.85 s, 9.9 MB); twelve source files assume there is only one square; the `Physics` grid cannot count past 6 km; there is one save mask for the whole world. All of that has to change before the first new hill.
+What today's code does, measured here: the whole square is built at the start in one go (0.85 s, 9.9 MB); some twenty source files assume there is only one square; the `Physics` grid cannot count past 6 km; heights are kept in numbers that step by half a metre above 512 m; there is one save mask for the whole world. All of that has to change before the first new hill.
 
 1. **Sheets.** The world is cut into sheets of 1280 m. The delta is sheet 0, 0 and keeps its coordinates, so its people, clues, tests and saves stay valid. `Terrain` becomes a class that builds any sheet from a description.
 2. **Three distances.** Near ground at 2 m steps in quarters of a sheet (640 m), about twelve of them in memory, 30 MB. Middle ground to 3 km at 8 m steps. The far world at 32 m steps, under 1 MB for all of it, made from `shape.mjs`, so mountains and cities stand on the horizon from the start.
@@ -130,7 +130,7 @@ Every stage ends with a game that can be played and delivered. It is fine to sto
 
 ### Stage 1, step by step
 1. Spike: two sheets side by side, one worker, one seam, walked and flown across. If crossing cannot be made smooth, stop and rethink the size.
-2. Take the single square out of the twelve files: `layout`, `terrain`, `terrainMesh`, `water`, `flora`, `ink`, `post`, `keys`, `survey`, `player`, `head`, `map`.
+2. Take the single square out of every file that assumes it. The list, the traps, the interfaces and the packages of work are in `docs/ENGINE.md`.
 3. Move the delta into `src/regions/delta`. All its tests, reach, abuse and bot runs must give the same result as before the move.
 4. Far world and middle ground, far models as grey blocks, horizon and fog for long views.
 5. Physics grid per sheet, people and animals per sheet, save version 4.

@@ -84,6 +84,9 @@ def calm_normals(P, F, it=6, k=.6):
     """Normals for shading: those of a smoothed copy, mixed in, so that small dents never break the light into tiles."""
     E = edges(F); n = len(P); return (lambda v: v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-9))(smooth_field(normals(P, F), E, n, it, .5) * k + normals(P, F) * (1 - k))
 def save(name, P, F, C, W, **k): np.savez(work(name + '.npz'), P=P, F=F, C=np.asarray(C), W=W, **k); print(f'{name}: {len(P)} points, {len(F)} faces, y {P[:, 2].min():.3f} to {P[:, 2].max():.3f}')
+def waist(P, W):
+    """Round the waist everything turns as the sash does, whatever the skin under it would do: otherwise the coat comes out through the sash as soon as the hips are tilted."""
+    ch = np.interp(P[:, 2] - JP['hips'][2], [.05, .15], [.20, .88]); k = 1 - sstep(1.02, 1.09, P[:, 2]); V = np.zeros_like(W); V[:, J['chest']] = ch; V[:, J['hips']] = 1 - ch; return W + (V - W) * k[:, None]
 def voxel(P, F, size, it=2, name='v'):
     """One skin round everything that overlaps."""
     o = new_mesh(name, P, tris4(F)); m = o.modifiers.new('r', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = size; m.adaptivity = 0; dg = bpy.context.evaluated_depsgraph_get(); e = o.evaluated_get(dg).to_mesh(); co = coords(e); Q = quads(e) if all(p.loop_total == 4 for p in e.polygons) else np.array([list(p.vertices) + [-1] * (4 - p.loop_total) for p in e.polygons]); bpy.data.objects.remove(o); co = smooth_field(co, edges(Q), len(co), it, .5); return co, Q
