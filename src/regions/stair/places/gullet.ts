@@ -4,7 +4,9 @@ import type { Kit } from '../../../models/kit';
 import type { Place } from '../../../world/contract';
 import type { V3 } from '../../../models/sdf';
 import { RIVER } from '../ground';
-export const LOOPS = 54, /** from one loop to the next */ STEP = 1.6, /** which of them still have somebody, counted from the front; the one that fits you */ TAKEN = [0, 1, 3, 4, 7, 11, 12, 16, 21, 22, 26, 30, 31, 37, 42, 52], YOURS = 46;
+export const LOOPS = 54, /** from one loop to the next */ STEP = 1.25;
+/** Which loops still have somebody, counted from the front as Veck counts them. The ones he names (2, 9, 12, 13, 20, 30, 31, 36, 40, 41, 53) belong to people who are gone, and seventeen walks. `YOURS` fits you. */
+export const TAKEN = [1, 3, 5, 7, 17, 19, 21, 23, 25, 27, 33, 35, 43, 45, 52, 54], YOURS = 48;
 /** The river as a line: where it is `s` metres up from the edge of the delta, how high, how wide to one side, and which way it comes from. */
 const LONG = [0]; for (let i = 1; i < RIVER.length; i++) LONG.push(LONG[i - 1] + Math.hypot(RIVER[i][0] - RIVER[i - 1][0], RIVER[i][1] - RIVER[i - 1][1]));
 export const END = LONG[LONG.length - 1];
@@ -14,22 +16,29 @@ export function beside(s: number, off: number, up = 0) { const q = river(s); ret
 /** The middle of the towpath, and its edge over the water. */
 export const path = (s: number, off = 0) => beside(s, -(river(s).w + 2.3) + off, 2.5);
 const at = (q: { x: number; y: number; z: number }, dy = 0): V3 => [q.x, q.y + dy, q.z];
-/** Where the first post stands; from there one for every second loop. */
-export const ROPE = 214, FROM = ROPE + LOOPS * STEP;
+/** Where the last loop hangs; the first is so much further up. */
+export const ROPE = 210, FROM = ROPE + LOOPS * STEP; const loopAt = (n: number) => FROM - (n - 0.5) * STEP;
+/** The posts the rope goes round, twenty-six of them, close together in the bend: twelve up to the bridge and fourteen after it. Five are tall and have names on the back; the others are stumps. */
+export const POSTS = Array.from({ length: 26 }, (_, i) => (i < 12 ? 203 + i * 12 : 353 + (i - 12) * 30)), NAMED = [0, 6, 12, 18, 21];
 
+const HEMP = 0xe6d8b0, WOOD = 0x9a8f80, BAND = 0xeadfbe, STICK = 0x7a6455, RED = 0xe0452c;
 function grey(k: Kit, hauling: boolean) {
-  const ROCK = 0x8d949a, WOOD = 0x9a8f80, HEMP = 0xd9c9a0, g = k.g; k.at(0, 0, 0, 0);
-  // the kerb over the water, with the groove of the rope in it, and a post for every second loop
-  for (let s = 150; s < 740; s += 3) { const a = path(s, 1.15), b = path(s + 3.02, 1.15); g.beam(at(a, 0.12), at(b, 0.12), 0.34, ROCK, 0.42); }
-  for (let i = 0; i <= LOOPS; i += 2) { const q = path(ROPE + i * STEP, -1.25) /* on the side of the rock: over the water the line to the barge has to swing free */; g.push(q.x, q.y, q.z, q.ry); g.cyl(0.17, 0.13, 1.95, 8, WOOD, 0, -0.1, 0); for (const s of [-1, 1]) g.beam([0, 1.45, 0], [0.34, 1.7, s * 0.16], 0.09, WOOD); g.pop(); }
-  // the rope: where it goes, and what hangs from it
-  const N = LOOPS * 4, line: V3[] = [], sag = (i: number) => 0.09 * Math.sin((i / 4) * Math.PI) ** 2; for (let i = 0; i <= N; i++) { const q = path(FROM - (i / 4) * STEP, hauling ? 0.1 : -0.93); line.push(at(q, (hauling ? 1.12 : 1.55) - sag(i))); }
-  g.tube(line, 0.05, 0.05, 6, HEMP); if (hauling) { const a = line[N], b = at(beside(ROPE - 34, 0.6, 2.4)), mid: V3[] = []; for (let i = 0; i <= 12; i++) { const t = i / 12; mid.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - 1.1 * Math.sin(Math.PI * t), a[2] + (b[2] - a[2]) * t]); } g.tube(mid, 0.05, 0.05, 6, HEMP); }
-  for (let i = 0; i < LOOPS; i++) { const p = line[i * 4 + 2], q = path(FROM - (i + 0.5) * STEP), who = TAKEN.includes(i), lean = hauling ? 0.35 : 0; g.push(p[0], p[1], p[2], q.ry); if (!hauling || !who) { const P: V3[] = []; for (let a = 0; a <= 12; a++) { const t = (a / 12) * Math.PI * 2; P.push([Math.sin(t) * 0.2, -0.46 - 0.44 * -Math.cos(t), -Math.sin(t * 0.5) * lean]); } for (let a = 0; a < 12; a++) g.beam(P[a], P[a + 1], 0.13, i === YOURS ? 0xc8553a : 0xb9a88a, 0.05); } g.pop(); if (hauling && who) hauler(k, q, i); }
+  const g = k.g; k.at(0, 0, 0, 0);
+  POSTS.forEach((s, i) => { const q = path(s, 1), tall = NAMED.includes(i); g.push(q.x, q.y - 0.3, q.z, q.ry); if (tall) { g.cyl(0.36, 0.3, 2.7, 10, 0x7d7266); for (let a = 0; a < 5; a++) g.cyl(0.38, 0.38, 0.07, 10, HEMP, 0, 1 + a * 0.2, 0); } else g.cyl(0.22, 0.18, 0.8, 8, 0xa39a8c); g.pop(); });
+  // thin forked sticks along the rock, one for every three or four loops: there the rope lies when nobody hauls
+  const N = 16; for (let i = 0; i < N; i++) { const q = path(FROM - ((i + 0.5) / N) * LOOPS * STEP, -1.2); g.push(q.x, q.y - 0.1, q.z, q.ry); g.beam([0, 0, 0], [0, 1.1, 0], 0.07, STICK); for (const s of [-1, 1]) g.beam([0, 1.1, 0], [s * 0.12, 1.32, 0], 0.05, STICK); g.pop(); }
+  // the rope hangs from whatever holds it: shoulders, or sticks; between two of them it sags, the deeper the longer nobody holds it
+  const held = hauling ? [...TAKEN.map(n => loopAt(n))] : Array.from({ length: N }, (_, i) => FROM - ((i + 0.5) / N) * LOOPS * STEP), hi = hauling ? 1.2 : 1.24, off = hauling ? 0.25 : -1.2, up = (s: number) => { let i = 0; while (i < held.length && held[i] > s) i++; if (!i || i === held.length) return hi; const a = held[i - 1], b = held[i], t = (a - s) / (a - b), deep = Math.min(0.46, 0.012 * (a - b) ** 1.9); return hi - deep * 4 * t * (1 - t); }, side = (s: number) => off + (hauling ? 0.3 * Math.max(0, 1 - Math.min(...held.map(h => Math.abs(h - s))) / 1.2) : 0);
+  const line: V3[] = []; for (let s = held[0]; s >= ROPE; s -= 0.35) line.push(at(path(s, side(s)), up(s))); g.tube(line, 0.055, 0.055, 6, HEMP);
+  if (hauling) { const a = line[line.length - 1], b = at(beside(ROPE - 34, 0.6, 2.4)), mid: V3[] = []; for (let i = 0; i <= 12; i++) { const t = i / 12; mid.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - 1.1 * Math.sin(Math.PI * t), a[2] + (b[2] - a[2]) * t]); } g.tube(mid, 0.055, 0.055, 6, HEMP); }
+  for (let n = 1; n <= LOOPS; n++) { const s = loopAt(n), q = path(s, side(s)); if (hauling && TAKEN.includes(n)) hauler(k, q, n); else band(k, q, up(s), n === YOURS ? RED : BAND, Math.sin(n * 7.3) * 0.7, Math.min(0.86, up(s) - 0.12)); }
 }
-/** Somebody who pulls, as a plain shape: coat, head, two legs, the strap. */
-function hauler(k: Kit, q: ReturnType<typeof path>, i: number) {
-  const g = k.g, c = [0x7a5a4c, 0x5d6b52, 0x8c4a3c, 0x54606e][i % 4], b = (i * 7) % 5 / 5, t = 0.72 + 0.12 * b; g.push(q.x, q.y, q.z, q.ry); const step = i % 2 ? 1 : -1; for (const s of [-1, 1]) g.beam([s * 0.11, 0.86, 0.02], [s * 0.12, 0.03, s === step ? 0.16 : -0.78], 0.17, 0x4a4540); g.push(0, 0.84, 0, 0, t); g.lathe([[0.24, -0.12], [0.2, 0.12], [0.24, 0.48], [0.13, 0.62], [0, 0.63]], 9, c, 0, 0, 0, 1, 0.8); g.lathe([[0, 0.62], [0.1, 0.68], [0.12, 0.8], [0.08, 0.9], [0, 0.93]], 8, 0xc99a78); g.beam([-0.22, 0.52, 0.08], [0.24, 0.16, 0.14], 0.1, 0xd9c9a0); for (const s of [-1, 1]) g.beam([s * 0.25, 0.5, 0], [s * 0.2, 0.02, 0.3], 0.12, c); g.pop(); g.pop();
+/** An empty breast band: a wide soft strap that hangs as a long narrow drop and has turned a little. */
+function band(k: Kit, q: { x: number; y: number; z: number; ry: number }, y: number, c: number, turn: number, long: number) { const g = k.g, P: V3[] = []; for (let a = 0; a <= 10; a++) { const t = a / 10, w = Math.sin(t * Math.PI * 2) * (0.05 + 0.09 * Math.sin(t * Math.PI)); P.push([0, -long * (0.5 - 0.5 * Math.cos(t * Math.PI * 2)), w]); } g.push(q.x, q.y + y, q.z, q.ry + turn); for (let a = 0; a < 10; a++) g.beam(P[a], P[a + 1], c === RED ? 0.26 : 0.2, c, 0.035); g.pop(); }
+/** Somebody who pulls, as a plain shape: shirt, headcloth, two legs, the band across the chest and back to the rope. */
+function hauler(k: Kit, q: ReturnType<typeof path>, n: number) {
+  const g = k.g, c = [0xefe6d2, 0xdfe4df, 0xf2e2c4, 0xe4dccb][n % 4], b = ((n * 7) % 5) / 5, lean = 0.66 + 0.14 * b, step = n % 4 < 2 ? 1 : -1; const f = path(loopAt(n), 0.1); g.push(f.x, f.y, f.z, f.ry); for (const s of [-1, 1]) { const foot: V3 = [s * 0.12, 0.04, s === step ? 0.1 : -0.8], knee: V3 = [s * 0.12, 0.46, s === step ? 0.3 : -0.32]; g.beam([s * 0.1, 0.88, 0], knee, 0.19, 0x57606b); g.beam(knee, foot, 0.14, 0xc99a78); }
+  g.push(0, 0.84, 0, 0, lean); g.lathe([[0.25, -0.16], [0.2, 0.1], [0.25, 0.46], [0.12, 0.62], [0, 0.63]], 9, c, 0, 0, 0, 1, 0.78); g.lathe([[0, 0.62], [0.1, 0.68], [0.12, 0.78], [0.1, 0.84]], 8, 0xc99a78); g.lathe([[0.135, 0.78], [0.14, 0.87], [0.08, 0.95], [0, 0.96]], 8, 0xfaf6ea); g.beam([-0.24, 0.54, 0.02], [0.26, 0.12, 0.16], 0.13, BAND, 0.05); g.beam([-0.24, 0.54, 0], [0.1, 0.3, -0.5], 0.08, BAND, 0.04); for (const s of [-1, 1]) g.beam([s * 0.26, 0.5, 0.02], [s * 0.16, 0.04, 0.34], 0.12, c); g.pop(); g.pop();
 }
 /** The bridge that hangs through: planks of old boats on two ropes, from the road's rim to the other. */
 export const BRIDGE = { s: 340, west: -34, east: 31, /** true heights of its two ends, and how far it hangs through */ a: 95.6, b: 91.4, sag: 5 };
