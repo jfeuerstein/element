@@ -58,6 +58,11 @@ def closing(surf, col, S=((1.39, .478), (1.18, .455), (.80, .425), (.52, .37), (
     for i in np.linspace(13, 48, toggles).astype(int): a, n, _, _ = surf.near(c[i]); t = c[i + 1] - c[i]; t /= np.linalg.norm(t); x = np.cross(n, t); q, f = rope([a + n * .0050 - x * .013, a + n * .0068, a + n * .0050 + x * .013], [.0030] * 6 + [.0044] * 4 + [.0030] * 6, n=16, m=7); out.append((q, f, PAL[knob or col]))
     if out: P, F, C = join(*out); add(name + 'T', P, F, C, surf.weights(P), N=calm_normals(P, F, 1, .3), L=np.full(len(P), .6))
 def yoke(P): return .010 * np.exp(-((np.abs(P[:, 0]) - .066) / .034) ** 2) * sstep(.40, .47, P[:, 2] - HY)      # the muscle that runs from the neck to the shoulder
+def shoulders(r=.0415, s1=.13):
+    """Smaller shoulders that slope, for somebody whose arms are bare to the top. Called before anything is cut, as `stoop` is: the ball of the joint is made r thick, and coat and arm are both cut from what is left. `ball` in `shell` narrows only the coat, and the arm comes through it."""
+    P = D_['P'].copy(); aw = np.clip(armw(D_['W']), 0, 1); E = edges(D_['F'])
+    for k in 'LR': s = (P - JP['a' + k]) @ AX[k]; o = JP['a' + k] + AX[k] * np.maximum(s, 0)[:, None]; d = P - o; R = np.maximum(np.linalg.norm(d, axis=1), 1e-6); m = np.clip(aw * 1.6, 0, 1) * sstep(s1, .05, s) * (P[:, 0] * JP['a' + k][0] > 0); m = smooth_field(m, E, len(m), 3, .5); P = o * m[:, None] + (d * np.minimum(1, r / R)[:, None]) * m[:, None] + P * (1 - m)[:, None]
+    D_['P'] = P; start({k: D_[k] for k in ('P', 'F', 'W', 'tag')})
 def fitted(gap=.0065, elbow=.0028, sleeve=.004, tuck=None, flare=None, w=1.):
     """How far a coat stands off the body: a little more at the elbow, less where a glove goes over it, more at the end of a short sleeve."""
     def f(P, s, a):
@@ -66,11 +71,11 @@ def fitted(gap=.0065, elbow=.0028, sleeve=.004, tuck=None, flare=None, w=1.):
         if flare: g = g + a * flare[1] * sstep(flare[0] - .10, flare[0], s)
         return g
     return f
-def jacket_skirt(surf, legs, hem, col='coat', trim='th', flare=(.046, .046), fl=1., h0=.058, band=.012, over=None, length=None, split=.10, wide=1.38, side=.24, back=.012, sides=(True, True), clear=.014, lay=.0, cape=False, names='skirt', round_=.02, lining=None, hung=True):
+def jacket_skirt(surf, legs, hem, col='coat', trim='th', flare=(.046, .046), fl=1., h0=.058, band=.012, over=None, length=None, split=.10, wide=1.38, side=.24, back=.012, sides=(True, True), clear=.014, lay=.0, cape=False, names='skirt', round_=.02, lining=None, hung=True, rise=.0):
     """The part of a coat below the belt, cut like the hero's: two fronts that meet a little off the middle, and a back that lies under them at the sides."""
     L = length or max(.28, .08 - hem); F = lambda s: [((lambda a: a if s > 0 else PI - a)(a), w, g * fl, st) for a, w, g, st in ((.28, .27, .013, .04), (.92, .22, .011, .08))]; ed = lambda u: hem + round_ * max(0, 1 - 4 * (1 - u)) ** 2
-    hang(names + 'L', surf, -side, PI / 2 + split, ed, col, trim, flutes=F(1), legs=legs, flare=flare, h0=h0, band=band, over=over, length=L, sides=(False, sides[1]), clear=clear, lay=lay, lining=lining, hung=hung); hang(names + 'R', surf, PI + side, PI / 2 + split * .55, ed, col, trim, flutes=F(-1), legs=legs, flare=flare, h0=h0, band=band, over=over, length=L, sides=(False, sides[1]), lay=lay - .003, clear=clear, lining=lining, hung=hung)
-    hang(names + 'B', surf, PI - .30, 2 * PI + .30, lambda u: hem - .004 + back * np.cos((u - .5) * PI), col, trim, flutes=[(PI + a, w, g * fl, s) for a, w, g, s in ((.5, .30, .012, .05), (1.25, .28, .015, .0), (1.95, .30, .013, .08), (2.7, .26, .011, .04))], front=False, legs=legs, flare=flare, h0=h0, band=band, sides=(False, False), lay=lay - .006, over=over, length=L * (3 if cape else 1), clear=clear, lining=lining, hung=hung)
+    hang(names + 'L', surf, -side, PI / 2 + split, ed, col, trim, flutes=F(1), legs=legs, flare=flare, h0=h0, band=band, over=over, length=L, sides=(False, sides[1]), clear=clear, lay=lay, lining=lining, hung=hung, rise=rise); hang(names + 'R', surf, PI + side, PI / 2 + split * .55, ed, col, trim, flutes=F(-1), legs=legs, flare=flare, h0=h0, band=band, over=over, length=L, sides=(False, sides[1]), lay=lay - .003, clear=clear, lining=lining, hung=hung, rise=rise)
+    hang(names + 'B', surf, PI - .30, 2 * PI + .30, lambda u: hem - .004 + back * np.cos((u - .5) * PI), col, trim, flutes=[(PI + a, w, g * fl, s) for a, w, g, s in ((.5, .30, .012, .05), (1.25, .28, .015, .0), (1.95, .30, .013, .08), (2.7, .26, .011, .04))], front=False, legs=legs, flare=flare, h0=h0, band=band, sides=(False, False), lay=lay - .006, over=over, length=L * (3 if cape else 1), clear=clear, lining=lining, hung=hung, rise=rise)
 def tied(surf, col, h, L, x=.012, r=.0050, z=.452, out=None, on=.53): cord('tie', surf, col, h, r); p = knot('tieknot', surf, col, x, h, r=(.0115, .0125, .0100), ears=1); tails('ties', p, col, L, out=out, z=z, on=on)
 def strap(name, path, surf, w, th, col, over=0., n=52):
     """A band of folded cloth with a thickness of its own: it bends with what it lies on, and goes flat under other cloth at both ends. over: how far it rises where it crosses another, half way."""
