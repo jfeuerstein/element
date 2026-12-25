@@ -6,9 +6,9 @@ import { spot, type Grow } from './tile';
 import { TILE } from './tiles';
 
 /** How thick a trunk or a stone is and how high one bumps into it, at size 1. What is not here can be walked through. */
-export const GIRTH: Record<string, [r: number, h: number]> = { mangrove: [0.45, 4], pine: [0.4, 7], broad: [0.42, 5], blossom: [0.36, 4], bamboo: [0.5, 5], palm: [0.3, 6], rock: [1.1, 1.2], crag: [1.1, 1.4] };
+export const GIRTH: Record<string, [r: number, h: number]> = { mangrove: [0.45, 4], pine: [0.4, 7], broad: [0.42, 5], blossom: [0.36, 4], bamboo: [0.5, 5], palm: [0.3, 6], poplar: [0.34, 7], willow: [0.5, 3.2], persimmon: [0.32, 4], rock: [1.1, 1.2], crag: [1.1, 1.4] };
 /** How wide the shade is that it leaves on far ground. */
-export const SHADE: Record<string, number> = { mangrove: 2.9, pine: 2.6, broad: 3.5, blossom: 2.7, bamboo: 1.7, palm: 2.3, bush: 1.2, thicket: 1.2, rock: 1.1, crag: 1.1 };
+export const SHADE: Record<string, number> = { mangrove: 2.9, pine: 2.6, broad: 3.5, blossom: 2.7, bamboo: 1.7, palm: 2.3, poplar: 1.5, willow: 2.9, persimmon: 2.5, bush: 1.2, thicket: 1.2, rock: 1.1, crag: 1.1 };
 /** The delta's own woods as a rule (`Flora` sets them down one by one): what grows just beyond its edge, before a neighbour's taste takes over. */
 export const HOME: Wild = { trees: [{ kind: 'broad', much: 0.4, high: [-9, 26] }, { kind: 'bamboo', much: 0.3, high: [-9, 26] }, { kind: 'pine', much: 0.2, high: [-9, 26] }, { kind: 'blossom', much: 0.1, high: [-9, 26] }, { kind: 'pine', much: 0.74, high: [26, 260] }, { kind: 'broad', much: 0.26, high: [26, 200] }] };
 /** How far into a sheet the delta's woods run on, and how far two sheets go over into each other. */
@@ -67,7 +67,8 @@ export function wild(ask: Ask): Grow {
     yield;
     const inside = (x: number, z: number) => { for (let i = 0; i < views.length; i++) { const v = views[i], d = Math.hypot(x - v.x, z - v.z); if (d < v.r) return v; } return null; };
     // trees along a road, where a sheet has planted them: counted from where the road begins, so two tiles go on with each other's row
-    for (const row of own?.wild?.rows ?? []) for (const q of own!.roads) { if (row.road && row.road !== q.id) continue; let s = 0, next = 0; for (let i = 1; i < q.pts.length; i++) { const A = q.pts[i - 1], B = q.pts[i], l = Math.hypot(B[0] - A[0], B[1] - A[1]), ux = (B[0] - A[0]) / l, uz = (B[1] - A[1]) / l; for (; next <= s + l; next += row.every) { const m = Math.round(next / row.every), f = (next - s), side = row.sides === 1 ? 1 : m % 2 ? 1 : -1, D = (n: number) => dice(m, q.id.length * 977 + q.id.charCodeAt(0) * 31 + i, n), o = (row.off + (D(1) - 0.5) * 0.8) * side, x = A[0] + ux * f - uz * o, z = A[1] + uz * f + ux * o; if (x < X0 || z < Z0 || x >= X0 + TILE || z >= Z0 + TILE || fbm(m * 0.055 + 3, q.pts[0][0] * 0.01, 2) < (row.gap ?? 0) - 0.02) continue; const h = at(r.h, x, z); if (!dry(x, z, h) || at(r.path, x, z) > 0.12 || steep(x, z) > 0.6 || shut(x, z, 2) || !free(x, z, 1.4)) continue; put(row.kind, x, z, lerp(0.85, 1.15, D(2)) * (row.size ?? 1), 0.15, n => D(n + 3)); } s += l; } }
+    for (const row of own?.wild?.rows ?? []) for (const q of own!.roads) { if (row.road && row.road !== q.id) continue; let s = 0, next = 0; for (let i = 1; i < q.pts.length; i++) { const A = q.pts[i - 1], B = q.pts[i], l = Math.hypot(B[0] - A[0], B[1] - A[1]), ux = (B[0] - A[0]) / l, uz = (B[1] - A[1]) / l; for (; next <= s + l; next += row.every) { const m = Math.round(next / row.every), f = (next - s), side = row.sides === 1 ? 1 : m % 2 ? 1 : -1, D = (n: number) => dice(m, q.id.length * 977 + q.id.charCodeAt(0) * 31 + i, n), o = (row.off + (D(1) - 0.5) * 0.8) * side; if (fbm(m * 0.055 + 3, q.pts[0][0] * 0.01, 2) < (row.gap ?? 0) - 0.02) continue;
+        for (const more of [0, 2.2, 4.4, 6.6]) /* where the road lies in a cutting its trees stand above it */ { const x = A[0] + ux * f - uz * (o + more * side), z = A[1] + uz * f + ux * (o + more * side); if (x < X0 || z < Z0 || x >= X0 + TILE || z >= Z0 + TILE) break; const h = at(r.h, x, z); if (!dry(x, z, h) || at(r.path, x, z) > 0.12 || steep(x, z) > 0.8) continue; if (!shut(x, z, 2) && free(x, z, 1.4)) put(row.kind, x, z, lerp(0.85, 1.15, D(2)) * (row.size ?? 1), 0.15, n => D(n + 3)); break; } } s += l; } }
     yield;
 
     // trees, bushes and single stones, one place in every 7.2 m

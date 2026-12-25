@@ -69,7 +69,7 @@ ${GROUND}${CLIFF}${BLOCKS}\nuniform float uTide; uniform sampler2D uShadeMap; fl
 
   // ── ground that comes and goes ──
   /** Tells where the pictures of new land go. Has to be called before the first frame. */
-  card(r: THREE.WebGLRenderer, x: number, z: number) { if (!this.stream || this.view) return; this.view = new LandWindow(r, { height: DELTA.height.value!, paint: DELTA.paint.value! }, this.stream); this.dark.value = this.view.shade; this.stream.clock.add('land', this.view.opening(x, z), -2, 'draw'); }
+  card(r: THREE.WebGLRenderer, x: number, z: number) { if (!this.stream || this.view) return; this.view = new LandWindow(r, { height: DELTA.height.value!, paint: DELTA.paint.value! }, this.stream); this.dark.value = this.view.shade; this.stream.clock.add('land', this.view.opening(x, z), -2, 'open'); }
   /** The shade of what grows on tiles. */ private dark = { value: NONE };
   /** The tiles that can be seen: their ground is drawn and has its colours. */
   drawn: Held[] = [];
