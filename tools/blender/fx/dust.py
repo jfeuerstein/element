@@ -1,73 +1,65 @@
-"""Dust in 24 drawings: 0-7 what a blow or a gust throws up, leaning the way it goes (z), 8-15 the low wedge left behind a foot that pushes off, nothing at the foot and highest at its far end (z), 16-23 what a fall sends up all round, open toward +z, where the eye is.
-Every drawing is two to four flat sheets one can see through. A sheet stands on a line on the ground that runs more or less the way of the force, so it is broad from the side. At the top it is torn into fins, as a wave has crests: a long full slope on the side the force comes from, a short hollow one behind, the tip carried on. No two of a size. It lets go of the ground from below, and what is left at the end are its crests, flying on.
-Tried and thrown away: round lobes (pebbles, then dough at ankle height: no gesture); sheets square to the force (a line from the side); tips as sharp as they are long (thorns, a crown).
-Painted: how far it is to a torn edge (0 on it, 1 a quarter of a metre inside, for a sheet one metre high), and whether it lies in the shade (over a half): low down and on the hollow side of a fin. Writes src/models/fx.dust.data.ts."""
+"""Dust in 40 drawings: 0-7 what a blow or a gust throws up, a plume that leans the way it goes (z); 8-15 what a foot leaves that pushes off, z is the way it is thrown; 16-23 what a fall sends up all round, open toward +z, where the eye is; 24-31 grass instead of dust: blades pressed over the way of the force, that stand up again; 32-39 what stone drives out of whoever it strikes.
+Dust is three or four round billows, one large and each of the next smaller, that melt into one mass: a round body with knobs over its upper half only, so the top edge is scalloped and the foot is plain. The knobs roll over the way the dust goes, the tail is gone first, and what is left at the end are a few crests that have come apart; the look (DUST_LOOK in src/models/air.ts) wears holes into it and lets the foot melt into the ground.
+Tried and thrown away: lobes with a line round each of them (pebbles, dough); torn sheets and a hump with torn tongues (folded paper, a dropped cloth: a sheet has a fold and a cut edge, dust has neither).
+Painted: how deep in a groove between two knobs, and how high up in its own billow. For grass: how far up the blade, and its tone. Writes src/models/fx.dust.data.ts."""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
-D = math.radians; way = lambda a: np.array((math.sin(a), 0., math.cos(a))); ease = lambda s, p=2.4: 1 - (1 - min(1., max(0., s))) ** p
+ease = lambda s, p=2.4: 1 - (1 - min(1., max(0., s))) ** p
 def ss(a, b, x): x = min(1., max(0., (x - a) / (b - a))); return x * x * (3 - 2 * x)
-def torn(ground, flow, out, fins, s, H, seed, sweep=.55, stand=.30, late=.40, drift=.35, rows=5, grow=1.9, free=.30, bumps=5., cols=27, body=lambda a: .42 * min(1., 7 * a, 7 * (1 - a)) ** .7):
-    """ground(a), a 0-1: the line it stands on. flow(a): the way of the force there, out(a): the side it falls over to (both level, unit). fins: where along the line the crest is, how long its slope, how short its back, how high (1 = H). sweep: how far a crest is carried on, stand: how far it leans over, in its own height. free: over what share of its far end it hangs clear of the ground, so that it ends in a flying tip and not in the cut edge of a sheet of paper. body(a): how high it is between the fins: they are crests of one mass, not leaves on a stalk."""
-    go = ss(late, 1.02, s); up = .55 + .45 * ease(s * grow, 2.2); fins = [(c + .015 * math.sin(s * 5 + i * 2.), wf * (1 - .30 * go), wb * (1 - .30 * go), h * (1 + .08 * math.sin(s * 4 + i * 1.7 + seed))) for i, (c, wf, wb, h) in enumerate(fins)]
-    def lobes(a): x = (a * bumps + .30 * math.sin(a * 6. + seed) + seed * .37) % 1. * 2 - 1; return math.sqrt(max(0., 1 - x * x))      # it billows: round lobes with a crease between them, all the way up a slope
-    def fin(a, p0=.55, p1=1.35): return max((h * (max(0., 1 - (c - a) / wf) ** p0 if a < c else max(0., 1 - (a - c) / wb) ** p1), (a - c) / (wf if a < c else wb)) for c, wf, wb, h in fins)
-    top = lambda a: H * up * max(fin(a)[0], body(a) * (1 - .55 * go)) * (1 - .15 * (1 - lobes(a)) * (1 - .4 * go))
-    low = lambda a: top(a) * min(1., max(0., .86 * ss(1 - free, 1., a) + go * (1.30 - .42 * min(1., fin(a)[0])) - .06 + .07 * math.sin(a * 21 + seed) * go))
-    A = {0., 1.} | {round(float(q), 4) for q in np.linspace(0, 1, cols)}
-    for c, wf, wb, h in fins: A |= {round(min(1., max(0., q)), 4) for q in (c, c - wf * .12, c + wb * .15, c + wb * .4, c + wb)}
-    A = sorted(A); keep = {round(min(1., max(0., c)), 4) for c, *_ in fins}; B = []
-    for a in A:
-        if B and a - B[-1] < .45 / cols:
-            if a in keep: B[-1] = a
-            continue
-        B.append(a)
-    A = B
-    def at(a, l):
-        q = l / H; f, o = np.array(flow(a), float), np.array(out(a), float); return np.array(ground(a), float) + f * (H * (sweep * q ** 1.5 + drift * s * (.5 + q))) + o * (H * stand * q * (.35 + .65 * q)) + np.array((0, l * (1 - .20 * q), 0))
-    V, E, I, rim = [], [], [], []
-    for a in A:
-        h1, h0 = top(a), low(a); x = fin(a)[1]
-        for k in range(rows): v = k / (rows - 1); l = h0 + (h1 - h0) * v; V.append(at(a, l)); E.append(.5 + .5 * max(-1., min(1., (max(-.9, min(.9, x)) * .8 + .92 - 1.25 * v) * 1.2)))
-    for a in np.linspace(0, 1, 110): rim.append(at(a, top(a))); (rim.append(at(a, low(a))) if low(a) > .05 * H else None)
-    V, rim = np.array(V), np.array(rim); near = np.array([np.sqrt(((rim - p) ** 2).sum(1)).min() for p in V])
-    for i in range(len(A) - 1):
-        for k in range(rows - 1): a, b, c, d = i * rows + k, (i + 1) * rows + k, (i + 1) * rows + k + 1, i * rows + k + 1; I += [(a, b, c), (a, c, d)]
-    I = np.array(I); c = np.cross(V[I[:, 1]] - V[I[:, 0]], V[I[:, 2]] - V[I[:, 0]]); I = I[np.linalg.norm(c, axis=1) > 2e-5]
-    V[:, 1] = np.maximum(V[:, 1], .004); return V, np.tile((0., 1., 0.), (len(V), 1)), I, np.stack([np.clip(near / .25, 0, 1), np.clip(E, 0, 1)], 1)
-def join(L):
-    V, N, I, A = [], [], [], []; o = 0
-    for v, n, i, a in L:
-        if len(i): V.append(v); N.append(n); I.append(i + o); A.append(a); o += len(v)
-    return tuple(map(np.concatenate, (V, N, I, A)))
-def wall(x0, z0, yaw, L, bow, k=1.):
-    """A line on the ground from x0, z0, L long, that sets out along `yaw` and bends by `bow`."""
-    def g(a): q = yaw + bow * (a - .5); return np.array((x0, 0., z0)) + way(q) * (L * a * k)
-    return g
-FORE = lambda a: np.array((0., 0., 1.))
+def turn(v, ax, a): v, ax = np.array(v, float), np.array(ax, float); return v * math.cos(a) + np.cross(ax, v) * math.sin(a) + ax * (ax @ v) * (1 - math.cos(a))
+def heap(L, count, s, vox=.021):
+    """L: billows as (centre, radius, the way it goes, seed). s: how old, 0-1."""
+    lo = np.min([c - r * 2. for c, r, *_ in L], 0); hi = np.max([c + r * 2. for c, r, *_ in L], 0); lo[1] = -.06; F = Field(lo, hi, vox); go = ss(.42, 1., s); B = []
+    for c, r, d, sd in L:
+        ax = np.cross((0., 1., 0.), d); F.ball(c, r * (.80 - .34 * go), .04, (1.08, .84, 1.08)); m = 17 if r > .12 else 10
+        for i in range(m):                                                 # knobs: only on the upper half, no two of a size, rolling over the way it goes
+            y = 1. - 1.12 * (i + .35) / m; a = i * 2.39996 + sd; q = math.sqrt(max(0., 1 - y * y)); n = turn((math.cos(a) * q, y, math.sin(a) * q), ax, .85 * s); n = n + d * .25 * max(0., n[1]); k = .27 + .25 * h(sd, i)
+            if n[1] < -.2: continue
+            p = c + n * r * (.72 + .30 * go) * np.array((1.04, .95, 1.04)); g = r * k * (1 - .42 * go * (.4 + h(i, sd + 3))); F.ball(p, g, .006 + .010 * r, (1, .95, 1)); B.append((p, g))
+    F.d += noise(F, 11., 5 + s * 2.) * .006; Y = F.ax[1][None, :, None]; F.d = np.maximum(F.d, -(Y + .02)).astype(F32); C = np.array([p for p, _ in B]); W = np.array([g for _, g in B])
+    def paint(P, N, th):
+        j = (np.linalg.norm(P[:, None] - C[None], axis=2) - W).argmin(1); return F.crease, .5 + .5 * (P[:, 1] - C[j, 1]) / W[j]
+    return mesh(F, count, .022, .16, paint, .00025)
+Z = np.array((0., 0., 1.))
+def way(a): return np.array((math.sin(a), 0., math.cos(a)))
+def grown(r, s, wait, tail): return r * (.42 + .58 * ease((s - wait) * 2.6)) * (1 - tail * ss(.45, 1., s)) if s >= wait - .05 else 0.
 def blow(f):
-    s = f / 7; k = .72 + .34 * ease(s, 2.)
-    return join([torn(wall(x, z, yaw, L, bow, k), lambda a, yaw=yaw: way(yaw * .5), lambda a, e=e: np.array((e, 0., 0.)), fins, max(0, s - dl) / (1 - dl), H, sd, .52, st, bumps=bp) for x, z, yaw, L, bow, e, H, fins, dl, sd, st, bp in (
-        (.16, -.30, .52, 1.25, .3, 1, .96, ((.40, .40, .20, .62), (.80, .46, .20, 1.)), 0, 3, .30, 3.6),
-        (-.14, -.22, -.62, 1.10, -.3, -1, .74, ((.74, .66, .24, 1.),), .05, 8, .34, 3.),
-        (.02, .20, -.08, .85, .5, -1, .46, ((.46, .42, .22, .72), (.86, .36, .13, 1.)), .10, 13, .24, 2.6))])
-def wedge(f):
-    """What a foot leaves that pushes off: one low hump, a point at the foot, broadest and highest at its far end, where it is torn into three tongues of its own length each. It has a body, so it is a wedge from every side: two walls like the wake of a boat were blades of grass, and nothing at all from above. It billows all over, and the holes it falls into are cut by the look."""
-    s = f / 7; far = .58 + .42 * ease(s * 1.6, 2.); up = (.60 + .40 * ease(s * 2.2, 2.)) * (1 - .22 * ss(.5, 1., s)); wide = .70 + .42 * s; tail = .30 * ss(.25, 1., s); n, m = 24, 19; V, E, rim, I = [], [], [], []
-    TIPS = ((.22, .14, .70), (.50, .12, .38), (.80, .13, 1.))
-    for i in range(n):
-        for k in range(m):
-            a, q = i / (n - 1), k / (m - 1); th = math.pi * q; tip = max(h * max(0., 1 - ((q - c) / w) ** 2) ** .8 for c, w, h in TIPS); g = a ** .75; end = .78 + .24 * tip
-            cu = a * 2.3 - s * .4 + .2; row = math.floor(cu); cv = q * 3.3 + (.5 if row % 2 else 0.) + .23 * math.sin(row * 2.1); fu, fv = cu - row - .5, cv % 1. - .5; b = math.sqrt(max(0., 1 - (fu * fu + fv * fv) * 2.1)); k1 = 1 - .34 * (1 - b) * min(1., a * 2.5); fade = 1 - .45 * ss(.72, 1., a) * (1 - tip)
-            z = (tail + (1 - tail) * a) * end * far; x = math.cos(th) * .30 * wide * g * k1 + .05 * math.sin(a * 5. + 1.); y = math.sin(th) ** .8 * .32 * up * g * k1 * fade * (1 + .24 * tip * a * a)
-            V.append((x, max(.004, y), z)); below = -fv if q < .5 else fv; E.append(min(1., max(0., .5 + (.34 - .80 * math.sin(th) + 1.0 * below + .25 * (1 - b)) * 1.1))); (rim.append(V[-1]) if i == n - 1 else None)
-    for i in range(n - 1):
-        for k in range(m - 1): a, b, c, d = i * m + k, i * m + k + 1, (i + 1) * m + k + 1, (i + 1) * m + k; I += [(a, b, c), (a, c, d)]
-    V, rim, I = np.array(V), np.array(rim), np.array(I); near = np.array([np.sqrt(((rim - p) ** 2).sum(1)).min() for p in V]); c = np.cross(V[I[:, 1]] - V[I[:, 0]], V[I[:, 2]] - V[I[:, 0]]); I = I[np.linalg.norm(c, axis=1) > 1e-6]
-    return V, np.tile((0., 1., 0.), (len(V), 1)), I, np.stack([np.clip(near / .25, 0, 1), np.array(E)], 1)
+    """A plume: it stands low where the force comes from and leans up and on, every billow smaller than the one behind it; a short one beside it."""
+    s = f / 7; e = ease(s * 1.5, 2.); L = []
+    for i, (x, y, z, r, w, t) in enumerate(((.02, .10, -.12, .270, 0, .30), (-.05, .27, .14, .235, .03, .25), (.05, .44, .38, .185, .07, .30), (.0, .58, .60, .135, .12, .42), (.05, .68, .77, .085, .18, .7), (.29, .06, .06, .165, .05, .4), (-.30, .05, -.02, .135, .08, .5))):
+        q = grown(r, s, w, t); L += [(np.array((x * (.8 + .5 * e), y * (.45 + .65 * e) + .07 * s, z * (.45 + .70 * e))), q, Z, 2.1 + i * 1.7)] if q > .03 else []
+    return heap(L, 900, s, .021)
+def push(f):
+    """Off a foot: the first billow at the heel is the large one, the others are flung out behind it, smaller and smaller, and are gone first."""
+    s = f / 7; e = ease(s * 1.4, 2.); L = []
+    for i, (x, z, r, w, t) in enumerate(((.0, .14, .215, 0, .18), (.05, .44, .165, .02, .34), (-.04, .69, .118, .06, .55), (.03, .88, .078, .12, .85))):
+        q = grown(r, s, w, t); L += [(np.array((x * (1 + s), q * .34 + .06 * s, z * (.50 + .58 * e))), q, Z, 4.3 + i * 2.3)] if q > .025 else []
+    return heap(L, 1250, s, .014)
 def fall(f):
-    """One low bank that runs round behind whoever has landed, with crests of its own size here and there, and a short one in front. Three separate sheets were the petals of a flower."""
-    s = f / 7; R = .26 + .30 * ease(s, 2.4); L = []
-    for i, (a0, span, H, fins, bp, bd) in enumerate(((3.05, 4.3, .64, ((.15, .19, .12, .74), (.40, .22, .13, 1.), (.62, .18, .12, .76), (.88, .22, .10, .92)), 8., .60), (6.15, 1.15, .24, ((.66, .56, .28, 1.),), 2.5, .6))):
-        an = lambda a, a0=a0, span=span: a0 + span * (a - .5); L.append(torn(lambda a, an=an: way(an(a)) * R * (1 + .12 * math.sin(an(a) * 2.)), lambda a, an=an: way(an(a) + 1.15), lambda a, an=an: way(an(a)), fins, max(0, s - .03 * i), H, 23 + i * 7, .34, .42, .36, .22, free=.12, bumps=bp, body=lambda a, bd=bd: bd * min(1., 12 * a, 12 * (1 - a)) ** .7, cols=52 if i == 0 else 22))
-    return join(L)
-if __name__ == '__main__': pack('dust', [fn(f) for fn in (blow, wedge, fall) for f in range(8)])
+    """Round whoever has landed: a bank of unequal billows that rolls outward, largest behind to one side, only a small one in front."""
+    s = f / 7; R = .26 + .36 * ease(s * 1.2, 2.2); L = []
+    for i, (a, r, w, t) in enumerate(((1.62, .095, .06, .7), (2.06, .150, .02, .4), (2.58, .200, 0, .22), (3.10, .160, .02, .4), (3.56, .125, .05, .6), (4.02, .170, 0, .3), (4.50, .120, .04, .5), (4.92, .080, .08, .8), (.45, .058, .10, .9))):
+        q = grown(r, s, w, t); d = way(a); L += [(d * R * (1 + .10 * math.sin(a * 3)) + np.array((0, q * .28 + .05 * s, 0)), q, d, 7.7 + i * 1.9)] if q > .025 else []
+    return heap(L, 1000, s, .018)
+def sward(f):
+    """Blades in a patch longer than wide, pressed flat along z by the force and on their way up again; they sink back into the hill at the end."""
+    s = f / 7; V, N, I, A = [], [], [], []; low = 1.42 * (ease(s * 3.) if s < .28 else 1 - .72 * ss(.28, 1., s)) + .10 * math.sin(s * 13) * (1 - s); tall = .55 + .45 * ease(s * 4) - .55 * ss(.75, 1., s)
+    for i in range(24):
+        z = .02 + .98 * (i + .5 * h(i, 1)) / 24; wd = .10 + .26 * math.sin(math.pi * min(1, z + .12)) ; x = (h(i, 2) * 2 - 1) * wd; L = (.19 + .17 * h(i, 3)) * tall * (1 - .35 * z); a = low * (.72 + .5 * h(i, 4)) * (1 - .25 * z); yaw = (h(i, 5) - .5) * .9 + x * 1.2; w = .020 + .016 * h(i, 6); d = way(yaw); e = np.cross((0, 1, 0), d); j = len(V); p = np.array((x, 0., z))
+        for k in range(5):
+            t = k / 4; b = a * (.25 + .75 * t); q = w * (1 - t) ** .7 * (.75 + .6 * t); n = d * math.cos(b) * -1 + np.array((0, math.sin(b), 0)) + np.array((0, .25, 0))
+            for sg in ((-1, 1) if k < 4 else (0,)): V.append(p + e * q * sg); N.append(n / np.linalg.norm(n)); A.append((t, h(i, 7)))
+            p = p + (d * math.sin(b) + np.array((0, math.cos(b), 0))) * L / 4
+        for k in range(3): o = j + k * 2; I += [(o, o + 1, o + 3), (o, o + 3, o + 2)]
+        I.append((j + 6, j + 7, j + 8))
+    return np.array(V), np.array(N), np.array(I), np.array(A)
+def jet(f):
+    """What stone drives out of the place it strikes: one flat wedge of dust along z, a point where it struck, wide and scalloped at its far end, which comes in five unequal lobes. It flies: its root is gone first and it falls into its lobes. Round puffs beside a body were wings, five separate fingers were antlers."""
+    s = f / 7; go = ease(s * 1.9, 2.2); out = ss(.15, .95, s); thin = 1 - .62 * ss(.45, 1., s); F = Field((-.95, -.35, -.12), (.95, .62, 1.55), .018)
+    for i, (yaw, up, L, r) in enumerate(((-.56, .16, .80, .125), (-.27, .27, 1.16, .165), (.02, .20, .96, .150), (.29, .25, 1.24, .170), (.57, .13, .72, .115))):
+        d = np.array((math.sin(yaw) * math.cos(up), math.sin(up), math.cos(yaw) * math.cos(up))); a, b = L * .90 * out, L * (.46 + .62 * go)
+        for k in range(9):
+            q = (a + (b - a) * k / 8) / L; F.ball(d * L * q, r * (.14 + .92 * min(1., q)) * thin, .07 * (1 - .8 * ss(.4, 1., s)), (1.12, .50, 1.12))
+        for k in range(4): F.ball(d * b + np.array((math.cos(k * 1.7 + i) * .85, .25 * math.sin(k * 2.3 + i), .30 * math.sin(k * 1.7 + i) + .15)) * r * thin, r * (.40 + .26 * h(i, k + 20)) * thin, .014, (1, .70, 1))
+    F.d += noise(F, 8., 3 + s) * .010; return mesh(F, 620, .024, .16, lambda P, N, th: (F.crease, .5 + .5 * N[:, 1]), .00015)
+if __name__ == '__main__': pack('dust', [fn(f) for fn in (blow, push, fall, sward, jet) for f in range(8)])

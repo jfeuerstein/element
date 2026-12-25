@@ -2,6 +2,7 @@
 blender -b --factory-startup --python-exit-code 1 --python tools/blender/fx/stone.py"""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fxkit import *
+from mathutils.bvhtree import BVHTree
 # the palette (colours are in src/models/stone.ts): 0-3 stone, 4 a fresh break, 14 the same where it must not shine, 5 crack, 6 paving top, 7 paving side, 8 the hole, 9 a line in the floor, 10 11 ice, 12 its pale top, 13 a flaw in it
 CR, HOLE, FLO = 5, 8, 9
 R = random.Random(5)
@@ -44,6 +45,26 @@ def box(c, r, yaw, lean, roll, kind=1):
     for f in bm.faces: f[lay] = kind
     bm.transform(Matrix.Translation(c) @ rot(yaw, lean, roll)); bmesh.ops.triangulate(bm, faces=bm.faces); return bm
 def copy(bm): return bm.copy()
+def split(pk, bm, M, H, side, whose):
+    """Where it has struck it is split: three dark cracks of unequal length start at the peak and run down over whatever faces they meet, one on each side, wide at the top and thinning to nothing. They belong to the rock: `whose` says which of its pieces a point lies on, so they part with it."""
+    tree = BVHTree.FromBMesh(bm); top = max((v.co for v in bm.verts), key=lambda p: p.y).copy()
+    def run(p, a, L, w, n, fall=1.5):
+        q = [tree.find_nearest(p)[:2]]
+        for k in range(n):
+            b = a + (.62 if k % 2 else -.62) * rnd(.5, 1.3); go = V((math.cos(b), -fall, math.sin(b))); no = q[-1][1]; go = (go - no * go.dot(no)).normalized() * L / n * rnd(.6, 1.4)
+            for j in range(3): c = tree.find_nearest(q[-1][0] + go / 3); q.append(c[:2])
+        m = len(q) - 1
+        for k in range(m):
+            (A, na), (B, nb) = q[k], q[k + 1]; t = B - A
+            if t.length < 1e-4: continue
+            oa, ob = na.cross(t).normalized() * w * (1 - k / m) ** .8, nb.cross(t).normalized() * w * (1 - (k + 1) / m) ** .8; A, B = A + na * .007, B + nb * .007; pc = whose((A + B) / 2)
+            for tri in ((A - oa, B - ob, B + ob), (A - oa, B + ob, A + oa)):
+                e = (tri[1] - tri[0]).cross(tri[2] - tri[0])
+                if e.length > 1e-7: tri = [M @ v for v in (tri if e.dot(na) > 0 else (tri[0], tri[2], tri[1]))]; pk.tri(*tri, CR, pc)
+        return [c[0] for c in q]
+    for i, (a, L, w) in enumerate(((3.1, .66, .038), (.1, .52, .033), (1.5, .36, .028))):
+        a += rnd(-.25, .25); q = run(top + V((math.cos(a) * .05, -.05, math.sin(a) * .05)), a, H * L, w, 6)
+        if i < 2: run(q[len(q) * 3 // 5], a + (1.5 if i else -1.5), H * L * .20, w * .5, 2, .25)      # a short one off to the side: two of a length side by side are legs
 def crag(pk, x, z, w, d, H, yaw, lean, roll, delay, col=0, side=1):
     """The stone that leads. Not a slab: rings of rough corners, wide at the root, each ring smaller, turned and pushed further to one side, up to a peak that stands off the middle. No two edges run alongside each other, so it is a rock and not a lid from every side. The old ground lies on its long slope.
     It comes up in one and breaks in three: the delays of the upper two carry 10 and 20 on top, and src/models/stone.ts throws them (`crackOff`) once the blow has landed."""
@@ -53,12 +74,12 @@ def crag(pk, x, z, w, d, H, yaw, lean, roll, delay, col=0, side=1):
     bm = hull(p); cut(bm, (side * w * .02, H * .80, 0), (side * 1.25, 1, rnd(-.25, .10)), 3)
     cs = [box((-side * w * 1.02, H * rnd(.50, .58), rnd(-.2, .2) * d), (w * .34, H * .10, d * 1.5), rnd(-.3, .3), .15, side * .5), box((side * w * .98, H * .30, d * rnd(.3, .6)), (w * .26, H * .08, d), rnd(-.5, .5), .2, -side * .7)]
     bm.normal_update(); lay = bm.faces.layers.int[KIND]; c1 = col % 4; bm = bite(bm, cs); crack(Pack(), bm, M, 0, H * .55, .024, 2); was = R.getstate(); paint = lambda k, nn: {0: c1, 1: 14, 2: CR, 3: 6}.get(k, c1); no = [V((side * .34, 1, .22)), V((-side * .30, 1, -.26))]; at = [V((0, H * .40, 0)), V((-side * w * .2, H * .67, 0))]
+    ids = [pc] + [pk.piece(M.to_3x3() @ V((0, 1, 0)), H + .3, delay + 10 * i) for i in (1, 2)]; split(pk, bm, M, H, side, lambda p: ids[2 if (p - at[1]).dot(no[1]) > 0 else 1 if (p - at[0]).dot(no[0]) > 0 else 0])
     for i in range(3):
         part = copy(bm)
         if i > 0: cut(part, at[i - 1], -no[i - 1], 1)
         if i < 2: cut(part, at[i], no[i], 1)
-        part.normal_update(); q = pc if i == 0 else pk.piece(M.to_3x3() @ V((0, 1, 0)), H + .3, delay + 10 * i)
-        if i < 2: crack(pk, part, M, q, H * .34, .022, 1)
+        part.normal_update(); q = ids[i]
         pk.add(part, M, q, paint)
     R.setstate(was); return pc
 def tooth(pk, x, z, w, d, H, yaw, lean, roll, delay, col=0, side=1, skin='', steps=1, cr=1, base=.45, lead=False):
@@ -178,39 +199,7 @@ def pillar():
             c = R.randrange(4); pk.add(bm, M, pc, lambda k, n, c=c: 4 if k else c); y += h
     for i in range(7): a = i / 7 * 6.283 + .4; r = rnd(1.05, 1.3); bm = lump(rnd(.18, .34), .7, 10, 2); pk.add(bm, Matrix.Translation((math.sin(a) * r, .66, math.cos(a) * r)), pc, lambda k, n: 4 if k and n.y > 0 else 2)
     return pk
-def prism(r, y0, y1, n, top, turn=0., tap=.0, bev=.0):
-    """A crystal: n flat sides, no two alike, the top laid over by `top`, its rim knocked off by `bev`."""
-    bm = cube((-r * 2, y0, -r * 2), (r * 2, y1 + r, r * 2))
-    for i in range(n): a = turn + i / n * 6.283 + rnd(-.16, .16); q = r * rnd(.90, 1.06); cut(bm, (math.sin(a) * q, y0, math.cos(a) * q), (math.sin(a), tap, math.cos(a)), 0)
-    cut(bm, (0, y1, 0), (top[0], 1, top[1]), 1)
-    if bev:
-        for i in range(n): a = turn + (i + .5) / n * 6.283; cut(bm, (math.sin(a) * r * .93, y1 - bev * .4, math.cos(a) * r * .93), (math.sin(a), 1.1, math.cos(a)), 1)
-    bm.normal_update(); return bm
-ICE = lambda c: (lambda k, n: 12 if k or n.y > .5 else c)
-def icicle():
-    """Ice that has grown out of the sea: crystals that stand against one another, a few let go below the top, small ones at its foot that lean away. As tall as the pillar, its top level."""
-    global R; R = random.Random(31); pk = Pack(); pc = pk.piece(); I = Matrix.Identity(4); H = 7.1; pk.add(prism(.74, -.4, H, 7, (0, 0), 0, .004), I, pc, ICE(10))
-    for i in range(7):
-        a = i / 7 * 6.283 + rnd(-.15, .15); full = i % 7 in (0, 2, 3, 5); y1 = H - rnd(0, .05) if full else H * rnd(.55, .86); lean = 0 if full else rnd(.01, .035); bm = prism(rnd(.36, .46), -.4, y1, 6, (0, 0) if full else (rnd(-.3, .3), rnd(.5, 1.1)), rnd(0, 1), rnd(.002, .02), 0 if full else .05); M = Matrix.Rotation(a, 4, 'Y') @ Matrix.Translation((0, 0, .72)) @ Matrix.Rotation(lean, 4, 'X')
-        if i % 2: crack(pk, bm, M, pc, rnd(.7, 1.3), .013, 1)
-        pk.add(bm, M, pc, ICE(10 + i % 2))
-    for i in range(9): a = i / 9 * 6.283 + rnd(-.2, .2); h = rnd(.45, 1.5); pk.add(prism(rnd(.13, .24), -.3, h, 5, (rnd(-.5, .5), rnd(.5, 1.4)), rnd(0, 1), .06, .04), Matrix.Rotation(a, 4, 'Y') @ Matrix.Translation((0, 0, rnd(1.0, 1.16))) @ Matrix.Rotation(rnd(.12, .42), 4, 'X'), pc, ICE(10 + i % 2))
-    return pk
-def floe():
-    """A plate of ice to stand on, its top at nought: a broken edge, a thinner sheet frozen on to it, flaws running in, crumbs beside it."""
-    global R; R = random.Random(12); pk = Pack(); pc = pk.piece(); I = Matrix.Identity(4)
-    def sheet(r, y0, y1, n, turn):
-        bm = cube((-2, y0, -2), (2, y1, 2))
-        for i in range(n): a = turn + i / n * 6.283 + rnd(-.2, .2); q = r * rnd(.84, 1.06); cut(bm, (math.sin(a) * q, y1, math.cos(a) * q), (math.sin(a), -rnd(.25, .8), math.cos(a)), 0); cut(bm, (math.sin(a) * (q - .035), y1, math.cos(a) * (q - .035)), (math.sin(a), 1.1, math.cos(a)), 1)
-        bm.normal_update(); return bm
-    pk.add(sheet(1.42, -.26, -.03, 9, 0), I, pc, ICE(11)); pk.add(sheet(1.12, -.06, 0, 7, .4), Matrix.Translation((.06, 0, -.05)), pc, ICE(10))
-    for i in range(5):
-        a = i * 1.257 + rnd(-.3, .3); p = [V((math.sin(a) * 1.06, .003, math.cos(a) * 1.06))]; d = a + 3.14 + rnd(-.5, .5); w = .022
-        for k in range(4): d += rnd(-.6, .6); p.append(p[-1] + V((math.sin(d), 0, math.cos(d))) * rnd(.12, .26))
-        for k in range(4): t = (p[k + 1] - p[k]).normalized(); o = V((t.z, 0, -t.x)); w0, w1 = w * (1 - k / 4), w * (1 - (k + 1) / 4); pk.poly([p[k] - o * w0, p[k] + o * w0, p[k + 1] + o * w1, p[k + 1] - o * w1][:4 if w1 > 0 else 3], 13, pc)
-    for i in range(4): a = i * 1.57 + rnd(-.4, .4); bm = lump(rnd(.10, .19), .5, 9, 1); pk.add(bm, Matrix.Translation((math.sin(a) * 1.56, -.10, math.cos(a) * 1.56)), pc, ICE(10))
-    return pk
-parts = {'HEAVE': [heave(0), heave(1)], 'BOULDER': boulder(), 'LUMPS': lumps(), 'PILLAR': pillar(), 'ICE': icicle(), 'FLOE': floe()}
+parts = {'HEAVE': [heave(0), heave(1)], 'BOULDER': boulder(), 'LUMPS': lumps(), 'PILLAR': pillar()}
 with open(os.path.join(OUT, 'stone.data.ts'), 'w') as f:
     f.write('// Made by tools/blender/fx/stone.py. Do not edit by hand.\n')
     for k, p in parts.items(): f.write(f"export const {k} = " + ('[' + ',\n'.join(q.data(k) for q in p) + ']' if isinstance(p, list) else p.data(k)) + ';\n')

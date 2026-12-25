@@ -26,6 +26,7 @@ export const surveyTex = new THREE.DataTexture(surveyData, SURVEY_N, SURVEY_N, T
 /** Uniforms shared by every material in the world. */
 export const U = {
   uTime: { value: 0 }, uSurvey: { value: surveyTex }, uNoise: { value: noiseTexture() }, uColorAll: { value: 0 },
+  /** whom the player must be able to see: the middle of the hero, and how much leaves give way to it (`CARD_OUT` in flora.ts) */ uSee: { value: new THREE.Vector4(0, 0, 0, 0) },
   uPaper: { value: c(0xeadfc6) }, uInk: { value: c(0x2a2a33) }, uFogCol: { value: c(0xb8cfd6) }, uFog: { value: 0.0011 }, uShadeMap: { value: null as THREE.Texture | null },
   uSunDir: { value: new THREE.Vector3(0.4, 0.8, 0.3) }, uSunCol: { value: c(0xffffff) }, /** how strong the sun or moon is: 3 at noon, 0.8 when the sun has just gone */ uSunK: { value: 3 }, /** 1 while the sun stands low: what faces it burns orange with a hard edge, everything else is violet shade */ uLow: { value: 0 }, uCam: { value: new THREE.Vector3() },
   uSkyTop: { value: c(0x3f7fa8) }, uSkyMid: { value: c(0x9cc8cf) }, uSkyLow: { value: c(0xf2dcb0) }, uNight: { value: 0 },

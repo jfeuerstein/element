@@ -137,13 +137,18 @@ const CARD_OUT = `if( aLeaf > .5 ){ float cs = length( modelMatrix[0].xyz );
   #ifdef USE_INSTANCING
     cs *= length( instanceMatrix[0].xyz );
   #endif
-  float rl = aCard.w + sin( uTime*1.1 + position.x*2.1 + position.z*1.7 )*.045; vec2 q = mat2( cos( rl ), sin( rl ), -sin( rl ), cos( rl ) )*aCard.xy*aCard.z*cs*( .12+.88*smoothstep( .8, 3.4, -mvPosition.z ) ) /* what comes close to the lens draws in, so from inside a crown one sees leaves and not one leaf */; mvPosition.xy += q; gl_Position = projectionMatrix*mvPosition; }`;
+  float rl = aCard.w + sin( uTime*1.1 + position.x*2.1 + position.z*1.7 )*.045; vec2 q = mat2( cos( rl ), sin( rl ), -sin( rl ), cos( rl ) )*aCard.xy*aCard.z*cs*( .12+.88*smoothstep( .8, 3.4, -mvPosition.z ) ) /* what comes close to the lens draws in, so from inside a crown one sees leaves and not one leaf */;
+  #ifdef SEE
+    vec3 hv = ( viewMatrix*vec4( uSee.xyz, 1. ) ).xyz; float ht = dot( mvPosition.xyz, hv )/max( .01, dot( hv, hv ) ); vec3 hd = ( mvPosition.xyz-hv*ht )*vec3( 1., .66, 1. ); q *= 1.-uSee.w*step( 0., ht )*smoothstep( 1.02, .9, ht )*smoothstep( .75, .1, length( hd )-.62*ht-aCard.z*cs*.5 ); /* and what stands between the lens and the hero shrinks to nothing, in a cone as wide as a person */
+  #endif
+  mvPosition.xy += q; gl_Position = projectionMatrix*mvPosition; }`;
 let LEAF: THREE.Texture | null = null; const leafTex = () => (LEAF ??= leafTexture());
 /** Coverage thins with distance as the sheet shrinks, so the cut moves with it. */
 const LEAF_CUT = 'vec4 lt = vec4( 1. ); if( vLeaf > .5 ){ lt = texture2D( uLeaf, vLuv ); vec2 lx = fwidth( vLuv )*1024.; float mip = max( 0., log2( max( lx.x, lx.y ) ) ); if( lt.a*( 1.+mip*( vLeaf > 3.5 ? .08 : .20 ) ) < .5 ) discard; }';
 function floraMat() {
   const m = inkMat({
-    vertexColors: true, key: 'flora', wind: 0.012, side: THREE.DoubleSide, uniforms: { uLeaf: { value: leafTex() } }, vertPars: `${CARD_PARS} varying vec3 vLn; varying vec3 vTree;`,
+    vertexColors: true, key: 'flora', wind: 0.012, side: THREE.DoubleSide, uniforms: { uLeaf: { value: leafTex() }, uSee: U.uSee }, vertPars: `#define SEE
+uniform vec4 uSee; ${CARD_PARS} varying vec3 vLn; varying vec3 vTree;`,
     vert: `${CARD_UV} vLn = normal;
       #ifdef USE_INSTANCING
         transformed.y -= smoothstep( 180., 460., distance( cameraPosition, instanceMatrix[3].xyz ) )*2.6; // far ground is drawn with fewer points; keep the trees rooted in it
