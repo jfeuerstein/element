@@ -2,7 +2,7 @@
 What a thing is for is told by its outline and its colour, everywhere alike (docs/world/proof-kit.md): grey stone that grows out of the ground stays; pale stone on four feet with a red belt can be moved; oak with arms that stand out turns; limewashed and roped floats; clay with green glaze inside carries water; shaggy and tied burns.
 Whatever moves has its origin in its hinge, its axle or its middle; whatever stays has it on the ground."""
 from kit import *
-GREY = [0x98948c, 0x8d8a83, 0xa29e95, 0x93908a]; PALE, PALE2 = 0xbfb092, 0xb0a184; RED, RED2 = 0x945a4a, 0x7f4c40; HOLE, DENT = 0x3a3531, 0x7c6f5b
+GREY = [0x98948c, 0x8d8a83, 0xa29e95, 0x93908a]; PALE, PALE2 = 0xbfb092, 0xb0a184; RED, RED2 = 0x7a3d31, 0x68352b; HOLE, DENT = 0x3a3531, 0x7c6f5b
 OAK = [0xa67c50, 0x9a7047, 0xb0875a, 0x91683f]; CLAY, CLAY2 = 0xa6745c, 0x92644f; GLAZE, GLAZE2 = 0x7b938c, 0x6a837c; LIME, TAR = 0xdcd4c0, 0x3f3833; HEMP = 0xc0a676; SOOT = 0x37312e
 T = lambda k=1.: ('T0', k)
 T1 = lambda k=1.: ('T1', k)
@@ -325,13 +325,13 @@ def _(p):
     moss(p, -.60, .54, -.34, .17); moss(p, -.38, .56, -.36, .10, 1); moss(p, .82, .12, -.30, .16, 1)
 from m_rock import hewn, weld, finer, plane, tone
 # ------------------------------------------------------------------ the boulder that is asked twice
-ROCK = [plane(-1.5, .9, 0, n=(-1, .16, .10)), plane(1.5, .9, 0, n=(1, .12, -.14)), plane(.55, .9, 1.17, n=(.30, .10, 1)), plane(-.55, .9, 1.20, n=(-.26, .22, 1)), plane(.1, 1.75, 1.08, n=(.05, .52, 1)), plane(-.5, .9, -1.17, n=(-.28, .12, -1)), plane(.6, .9, -1.19, n=(.24, .24, -1)), plane(0, 1.8, -1.06, n=(-.06, .55, -1)), plane(0, 2.38, 0, n=(.07, 1, 0)), plane(0, -.3, 0, n=(0, -1, 0)), plane(1.15, 1.95, .75, n=(.8, .85, .7)), plane(-1.22, 1.85, -.72, n=(-.9, .75, -.65)), plane(-1.22, .9, .92, n=(-.9, .12, .85)), plane(1.24, .7, -.92, n=(.85, .15, -.9)), plane(.5, 2.02, .98, n=(-.15, .8, .95)), plane(-.5, 2.05, -.98, n=(.25, .9, -.9)), plane(1.18, .9, .98, n=(.85, .05, .8)), plane(-1.20, 1.0, -.98, n=(-.8, .04, -.85)), plane(-1.0, 2.12, .72, n=(-.75, .95, .7)), plane(1.12, 1.98, -.70, n=(.8, .85, -.75)), plane(1.38, 1.7, 0, n=(1, .55, .05)), plane(-1.38, 1.8, .1, n=(-1, .6, .1)), plane(.2, .25, 1.13, n=(.05, -.45, 1)), plane(-.2, .3, -1.13, n=(.1, -.5, -1))]
+ROCK = [plane(-1.35, 0.9, 0, n=(-1, .16, .10)), plane(1.35, 0.9, 0, n=(1, .12, -.14)), plane(0.495, 0.9, 1.05, n=(.30, .10, 1)), plane(-0.495, 0.9, 1.08, n=(-.26, .22, 1)), plane(0.09, 1.75, 0.972, n=(.05, .52, 1)), plane(-0.45, 0.9, -1.05, n=(-.28, .12, -1)), plane(0.54, 0.9, -1.07, n=(.24, .24, -1)), plane(0, 1.8, -0.954, n=(-.06, .55, -1)), plane(0, 2.33, 0, n=(.07, 1, 0)), plane(0, -0.3, 0, n=(0, -1, 0)), plane(1.03, 1.95, 0.675, n=(.8, .85, .7)), plane(-1.1, 1.85, -0.648, n=(-.9, .75, -.65)), plane(-1.1, 0.9, 0.828, n=(-.9, .12, .85)), plane(1.12, 0.7, -0.828, n=(.85, .15, -.9)), plane(0.45, 2.02, 0.882, n=(-.15, .8, .95)), plane(-0.45, 2.05, -0.882, n=(.25, .9, -.9)), plane(1.06, 0.9, 0.882, n=(.85, .05, .8)), plane(-1.08, 1, -0.882, n=(-.8, .04, -.85)), plane(-0.9, 2.12, 0.648, n=(-.75, .95, .7)), plane(1.01, 1.98, -0.63, n=(.8, .85, -.75)), plane(1.24, 1.7, 0, n=(1, .55, .05)), plane(-1.24, 1.8, 0.09, n=(-1, .6, .1)), plane(0.18, 0.25, 1.02, n=(.05, -.45, 1)), plane(-0.18, 0.3, -1.02, n=(.1, -.5, -1))]
 HOLES = (-.80, 0, .80); FRESH = [0xd2bd9b, 0xc7b18e]
 def rock(p, b, fresh=None):
     g = p.r; p.bm(finer(b, 1.6), lambda f: FRESH[int(f.normal.y > .5)] if fresh and fresh(f) else tone(f, g, lambda c: False), 14)
 def holes(p, side=0):                                                        # three of them in a row along x, each ringed with red by whoever drilled them; side: which half of them is left
     for x in HOLES:
-        y = 2.38 - .07 * x + .008; o = lambda r, k: [(x + math.sin(i / 8 * TAU + .39) * r, y + k - .07 * math.sin(i / 8 * TAU + .39) * r, math.cos(i / 8 * TAU + .39) * r) for i in range(8) if not side or math.cos(i / 8 * TAU + .39) * side > 0]
+        y = 2.33 - .07 * x + .008; o = lambda r, k: [(x + math.sin(i / 8 * TAU + .39) * r, y + k - .07 * math.sin(i / 8 * TAU + .39) * r, math.cos(i / 8 * TAU + .39) * r) for i in range(8) if not side or math.cos(i / 8 * TAU + .39) * side > 0]
         flat(p, o(.17, 0), RED); flat(p, o(.085, .006), HOLE)
         if side: z = side * -.012; flat(p, [(x - .045, 1.62, z), (x + .045, 1.62, z), (x + .045, y - .01, z), (x - .045, y - .01, z)][::-side], DENT)                  # and the groove of the drill down the broken face
 @part('boulder', seed=784, ground=True, reach=.9, ao=.7)                      # three metres by 2.4 by 2.4: 9. Three holes along its top. Origin on the ground
@@ -380,9 +380,9 @@ def _(p):
     p.lathe([(.034, .455), (.046, .46), (.046, .49), (.034, .495)], 7, T(.8), ang=70); p.sheet([[[.03, .495, .03], [.04, .455, .035]], [[.12, .475, .055], [.10, .375, .05]], [[.215, .43, .035], [.17, .295, .055]], [[.30, .345, .065], [.225, .215, .03]]], T(.92))
 def ladle(p, L, r, k=0, fine=False):                                          # a wooden spoon along y, its bowl on top
     c = [OAK[2], 0xc29a68, OAK[0], 0xa88456][k % 4]
-    if fine: p.tube([[0, 0, 0], [0, .03, .002], [0, L * .5, .0], [0, L * .92, -.004]], [.010, .015, .010, .011], 6, c)
+    if fine: p.tube([[0, 0, 0], [0, .03, .002], [0, L * .5, .0], [0, L * .90, -.004], [0, L * .985, -.012]], [.010, .015, .010, .011, .009], 6, c)
     else: p.tube([[0, 0, 0], [0, L * .95, 0]], [.011, .009], 4, c)
-    if fine: p.push(0, L * 1.08, .012, math.pi / 2); p.lathe([(0, .030), (.55, .022), (.92, .004), (1, -.012), (.90, -.012), (.60, .006), (0, .014)][::-1], 10, [dim(c, .82)] * 3 + [c] * 3, ang=70, sx=r * .74, sz=r); p.pop()
+    if fine: p.push(0, L * 1.08, -.004, -math.pi / 2); p.lathe([(0, .030), (.55, .022), (.92, .004), (1, -.012), (.90, -.012), (.60, .006), (0, .014)][::-1], 10, [dim(c, .74)] * 2 + [c] * 4, ang=70, sx=r * .74, sz=r); p.pop()
     else: p.slab([(math.sin(-i / 7 * TAU) * r * .74, L * 1.08 + math.cos(-i / 7 * TAU) * r) for i in range(7)], .014, c, bev=0)
 @part('spoons', seed=793, reach=.12, gutter=1)                               # a dozen wooden spoons in a fan, to stand in the mouth of the `sack` that is there already: at y .50
 def _(p):
