@@ -3,25 +3,27 @@
 import * as THREE from 'three';
 import { MADE } from './made'; import { unpack, type Pack, type Raw } from './figure';
 import { LINE, mix, Skin } from './skin';
-import type { Look } from './people';
-const files = import.meta.glob('./bodies/*.ts', { eager: true }) as Record<string, { BODY: Pack }>, packs = new Map(Object.entries(files).map(([k, v]) => [k.replace(/^.*\/|\.ts$/g, ''), v.BODY])), raws = new Map<string, Raw>();
-export const hasBody = (l: Look) => !MADE.off && !l.made && !!l.id && packs.has(l.id);
+import type { Look, Rig } from './people'; import { dressDim, fitted, type Fit, type Wardrobe } from './dress';
+const files = import.meta.glob('./bodies/*.ts', { eager: true }) as Record<string, { BODY: Wardrobe }>, packs = new Map(Object.entries(files).map(([k, v]) => [k.replace(/^.*\/|\.ts$/g, ''), v.BODY])), raws = new Map<string, Raw>();
+/** The pack somebody is dressed from: their own, or the one their outfit is in. */
+const rack = new Map([...packs].flatMap(([k, h]) => Object.keys(h.sets ?? {}).map(o => [o, k] as const))), packOf = (l: Look) => { const d = l.dress; return d ? rack.get(d.id) ?? '' : l.id && packs.has(l.id) ? l.id : ''; };
+export const hasBody = (l: Look) => !MADE.off && !l.made && !!packOf(l);
 /** Unpacks a body ahead of time; `bodyGeo` uses it up. */
-export const bodyReady = (l: Look) => void (hasBody(l) && !raws.has(l.id!) && raws.set(l.id!, unpack(packs.get(l.id!)!)));
+export const bodyReady = (l: Look) => void (hasBody(l) && !raws.has(packOf(l)) && raws.set(packOf(l), unpack(packs.get(packOf(l))!)));
 /** Where cloth stands on the modelled figure: resting hands and hanging skirts are placed by it. */
-export const bodyDim = (l: Look) => packs.get(l.id!)?.dim ?? {};
+export const bodyDim = (l: Look, f: Fit): Partial<Rig['dim']> => (l.dress ? dressDim(packs.get(packOf(l))!, l.dress!, f) : packs.get(packOf(l))?.dim ?? {});
 /** Under modelled clothes the coded ones would be drawn only to be thrown away: until `clearSkin`, nothing is drawn at all. That is most of the time it takes to put somebody together. */
 export function restSkin(sk: Skin) { sk.loft = sk.ribbon = sk.sculpt = () => sk; }
 /** Leaves out all that was built in code so far: only what is added after this is drawn beside the modelled clothes. */
 export function clearSkin(sk: Skin) { for (const k of ['loft', 'ribbon', 'sculpt'] as const) delete (sk as Partial<Skin>)[k]; for (const k of ['p', 'n', 'c', 'si', 'sw', 'f', 'fo', 'i'] as const) sk[k].length = 0; }
 /** A colour by its name in a pack: one of the look's own (coat, trim, tn ...), `:50` mixed towards dark, `+30` towards white, or #rrggbb. */
 function colour(l: Required<Look>, name: string): number {
-  const [k, ...steps] = name.split(/(?=[:+])/), own: Record<string, number> = { line: LINE, sole: mix(l.boot, 0x1c1020, 0.45), steel: mix(l.coat, 0xb9c4c8, 0.45), glove: mix(l.boot, 0x8a5a38, 0.25), brass: 0xc9a25e, strap: 0x5a3422, leather: 0x7a4a2c, bootband: mix(l.boot, l.trim, 0.4) }, first = k[0] === '#' ? parseInt(k.slice(1), 16) : own[k] ?? (l as any)[k] ?? 0xff00ff;
+  const [k, ...steps] = name.split('@')[0].split(/(?=[:+])/), own: Record<string, number> = { ...(l.dress as any), line: LINE, sole: mix(l.boot, 0x1c1020, 0.45), steel: mix(l.coat, 0xb9c4c8, 0.45), glove: mix(l.boot, 0x8a5a38, 0.25), brass: 0xc9a25e, strap: 0x5a3422, leather: 0x7a4a2c, bootband: mix(l.boot, l.trim, 0.4) }, first = k[0] === '#' ? parseInt(k.slice(1), 16) : own[k] ?? (l as any)[k] ?? 0xff00ff;
   return steps.reduce((c, q) => mix(c, q[0] === ':' ? 0x1c1020 : 0xffffff, +q.slice(1) / 100), first);
 }
 /** The dressed body of one person, without a head. */
-export function bodyGeo(l: Required<Look>): THREE.BufferGeometry {
-  const h = packs.get(l.id!)!, r = raws.get(l.id!) ?? unpack(h), n = r.n, c = new Float32Array(n * 3), f = new Float32Array(n * 4), C = h.pal!.map(k => new THREE.Color(colour(l, k))); raws.delete(l.id!);
+export function bodyGeo(l: Required<Look>, fit: Fit): THREE.BufferGeometry {
+  const id = packOf(l), d = l.dress, h = packs.get(id)!, whole = raws.get(id) ?? unpack(h); if (d) raws.set(id, whole); /* many will ask for it again */ else raws.delete(id); const r = d ? fitted(h, whole, d, fit) : whole, n = r.n, c = new Float32Array(n * 3), f = new Float32Array(n * 4), C = h.pal!.map(k => new THREE.Color(colour(l, k)));
   for (let i = 0; i < n; i++) { const q = C[r.col[i]]; c[i * 3] = q.r; c[i * 3 + 1] = q.g; c[i * 3 + 2] = q.b; f[i * 4 + 3] = r.sh[i] / 255 + (r.kind[i] === 1 ? 2 : 0); if (!r.fold[i * 4 + 2] && !r.fold[i * 4 + 3]) r.fold[i * 4 + 1] = -1.5; /* read by SHOULDER in skin.ts */ }
   const g = new THREE.BufferGeometry(), F = (name: string, a: Float32Array | Uint16Array, size: number) => g.setAttribute(name, new THREE.BufferAttribute(a, size)); F('position', r.p, 3); F('normal', r.no, 3); F('aHull', r.hu, 3); F('color', c, 3); F('aFace', f, 4); F('aFold', r.fold, 4); F('skinIndex', r.si, 4); F('skinWeight', r.sw, 4); g.setIndex(new THREE.BufferAttribute(r.ix, 1)); return g;
 }

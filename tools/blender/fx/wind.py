@@ -51,13 +51,13 @@ def stroke(f, n=4):
     """The pale stroke of a tool."""
     a, l, k = ((1.75, .30, .8), (2.10, -.10, 1.), (1.25, -.22, .75), (.65, -.28, .36))[f]; return join([swing(SHO, HIT, BACK, 1.20, a, l, .36 * k, .020, .6, .10), swing(SHO, HIT, BACK, .84, a - .3, l + .35, .05 * k, .010, .9, .10, 14)])
 def rise(f, n=9):
-    """Up from the ground round somebody who leaves it: one broad sheet wound upward, wide below, its edge going first; a small one opposite and two lines, wound the same way."""
-    s = f / (n - 1); e = 1 - (1 - min(1, s * 1.5 + .25)) ** 2.4; thin = 1 - .85 * s ** 1.2; B = []; y0 = .10 + .95 * s * s
-    def wound(a0, turns, r0, r1, y, hh, W, g, us=ACROSS, k=30):
-        def at(t): a = a0 + 3.2 * s + turns * 6.2832 * t; return a, r0 + (r1 - r0) * t ** .8
-        def edge(t): a, r = at(t); return np.array([math.cos(a) * r, y + hh * e * t ** 1.15, -math.sin(a) * r])
-        return sheet(edge, lambda t: np.array([math.cos(at(t)[0]) * .42, -1., -math.sin(at(t)[0]) * .42]), W, .026 if W > .1 else .012, k, g, .85, .0, us)
-    B = [wound(0, .92 * (1 - .15 * s), 1.05 * (.78 + .5 * s), .40 * (.8 + .5 * s), y0, 2.05, .62 * thin, .80), wound(3.5, .50, .80 * (.78 + .5 * s), .46 * (.8 + .5 * s), y0 + .15, 1.25, .22 * thin, .9, k=20), wound(1.4, .42, 1.22, .86, y0 + .25, 1.5, .045 * thin, 1., THIN, 16), wound(4.9, .36, 1.12, .70, y0 + .75, 1.4, .038 * thin, 1., THIN, 16)]
+    """Up from the ground under somebody who leaves it: one broad band wound a turn and a half, widest at the bottom, its edge on top, drawn together to a point under the feet (y 2: the game stretches it to where they are). The lower end lets go of the ground and is drawn up after them. One band and no more: with a second one it was a twisted cord. Four thin blades round an empty middle were wire."""
+    s = f / (n - 1); e = 1 - (1 - min(1, s * 2.2 + .30)) ** 2.; go = max(0., s - .30) / .70
+    def wound(a0, turns, r0, r1, y0, y1, W, g, tail, th=.030, k=44, p=1.05):
+        def at(t): q = tail + (1 - tail) * t; return a0 + 2.6 * s + turns * 6.2832 * q, (r0 + (r1 - r0) * q ** .72) * (.80 + .28 * s), y0 + (y1 - y0) * e * q ** 1.12
+        def edge(t): a, r, y = at(t); return np.array([math.cos(a) * r, y, -math.sin(a) * r])
+        return sheet(edge, lambda t: np.array([math.cos(at(t)[0]) * .50, -1., -math.sin(at(t)[0]) * .50]), W, th, k, g, p, .10)
+    B = [wound(.4, 1.6, 1.0, .06, .32, 2., 1.0 * (1 - .72 * go ** 1.3), .74, .62 * go ** 1.2, p=1.15)]
     return join(B)
 def wake(f, n=4):
     """Behind the heels of somebody who runs on wind, z the way they go: one low sail that lies nearly flat and opens as it is left behind, and a short one inside it."""
