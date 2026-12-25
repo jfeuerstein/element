@@ -60,7 +60,7 @@ They must be told apart by rhythm. A second reader mixed up three pairs in the f
 | Tull | shouts, says one thing quietly, and shouts something on top of it |
 | Lo Wen | speaks as he writes: item, colon, number; never "I" |
 | Ondai | does not speak. She points; the clerk writes for her |
-| Dao, Tavik, Hanzei, Wick | as in the delta. They speak where the thing touches them: Dao wants to read it himself, Tavik knows singing, Hanzei knows signatures, Wick wants to throw it. Alone works everywhere |
+| Dao, Tavik, Hanzei, Wick | as in the delta. They speak where the thing touches them: Dao wants to read it herself, Tavik knows singing, Hanzei knows signatures, Wick wants to throw it. Alone works everywhere |
 
 # 3. How it is found out
 
@@ -152,7 +152,7 @@ Each thing is said once, in one place. The test guards the two that must wait.
 - At the table: Eda, Im Rae, Gant (gloves off, hands rubbed raw), Nesu, Sela, in coats; the ally sits by and says nothing.
 - After the haul Anka and Veck are at the hut (331, −1198). In seal, if Anka was told, the hut is empty and she stands at the First Post with mules; Veck stays.
 - Kori's cup has no handle. In amend it is the first to be poured out.
-- Min, about ten, holds the bakehouse door with one foot. He never speaks. The stonehand never speaks either.
+- Min, about ten, holds the bakehouse door with one foot. He speaks once in the whole story, on the bench, if the page of the Fourth is changed to five (`wall.ts`). The stonehand never speaks.
 - Ilo in publish pulls in loop 17, and stays angry with you for good; in amend he points at you; in seal the barge is his; Im Rae in publish is out of office.
 - Clothes and food by section 0 of the sheet: cloth shoes, wide round bread that is torn, buns.
 
@@ -184,7 +184,7 @@ Each thing is said once, in one place. The test guards the two that must wait.
 | Who | Hears | What was mended after it |
 |---|---|---|
 | Hurried, with Tavik | 4,100 words | came to the table without a single name: the table asks for one only if one was heard. After the ending met old talk: now people first say what the last page did to their day, and Ilo has a talk for somebody who comes to him last |
-| Thorough, with Dao | 7,500 | Dao explained what he saw; now he wants to read it himself. Eda sent people to the hole who had just been there |
+| Thorough, with Dao | 7,500 | Dao explained what she saw; now she wants to read it herself. Eda sent people to the hole who had just been there |
 | Contrary, with Hanzei | 5,400 | seals everything, tells Anka last. That way was a punishment; now it has its own scene and its own afterwards |
 | After a week, with Wick | 3,100 | the notebook knew things that the player had not seen |
 
