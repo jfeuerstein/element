@@ -42,7 +42,7 @@
    "imrae:0 imrae:0 anka:1,0 gant:2 gant",
    "kori:0,1 kori:1 look:tile:0 tull:0 tull:0 kori:0 =carried kori:0 tull:0 kori:0",
    "lowen:0,1 look:ledger lowen:0 ondai:0 look:round lowen:0 lowen lowen:0 ondai:0 =hat ondai:0 =!hat ondai ondai:0 ondai:0 imrae:0 sela:0 ?",
-   "sela =table look:table:0,0,0,1 =!table +1 anka:1 look:doorpost2 sela gant imrae nesu eda eda miryel:0 !pull_start",
+   "sela =table look:table:0,0,0,1 =!table +1 anka:1 look:doorpost2 sela gant imrae nesu eda eda miryel:0",
    "=raft veck anka:0 !pull_start !pull_4 !pull_5 !pull_6 !pull_7 !pull_10 !pull_11 !pull_12 !pull_grass !pull_done =stone_up =dawn eda:0",
    "=!dawn +3 look:sill anka anka veck eda eda eda imrae imrae gant gant kip kip sela sela ilo ilo nesu nesu miryel miryel kori tull ondai lowen"
   ]
@@ -89,7 +89,7 @@
    }
   },
   "steps": [
-   "kip:2 eda:1 eda imrae:1,1 eda:1,1 nesu:0 nesu:1 nesu:1,1 imrae:1 gant:1,1,1 gant:0 look:hinge gant:2 kip:1 gant kip:1 anka:0,0,2,1 !rope_start !rope_miss =hauled anka:0,3 anka:1 veck:1 veck:1 anka:0,0 veck anka kip:1 ilo:0 ilo:1 ilo:0 ilo kip sela:0 =flame sela =!flame sela:1 sela:1 imrae:1 imrae sela kori:1,0 kori:0 tull:1 tull:0 kori tull look:tile:1 look:tile:0 lowen:1,0 look:ledger lowen lowen:1 ondai:1 ondai:1 lowen gant:1 nesu miryel:1 miryel:1 ilo miryel",
+   "kip:2 eda:1 eda imrae:1,1 eda:1,1 nesu:0 nesu:1 nesu:1,1 imrae:1 gant:1,1,1 gant:0 look:hinge gant:2 kip:1 gant kip:1 anka:0,0,2,1 !rope_start !rope_miss =hauled anka:0,3 anka:1 veck:1 veck:1 anka:0,0 veck anka kip:1 ilo:0 ilo:1 ilo:0 ilo kip sela:0 =flame sela =!flame sela:1 sela:1 imrae:1 imrae sela kori:1,0 kori:0 tull:1 tull:0 kori tull look:tile:1 look:tile:0 lowen:1,0 look:ledger lowen lowen:1 ondai:1 ondai:1 lowen gant:1 nesu =night eda look:doorpost look:sink =!night miryel:1 miryel:1 ilo miryel",
    "eda:2,0,3 sela:1 =table look:table:1,1,2,2 =!table +1 anka:0,1 veck =raft anka:0 !pull_start !pull_7 !pull_grass !pull_done =stone_up anka:1 =dawn eda:1 eda:0 =!dawn +2 look:glass anka anka veck eda eda imrae imrae gant sela nesu kip kip ilo tull kori ondai lowen miryel"
   ]
  },
