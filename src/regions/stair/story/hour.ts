@@ -40,7 +40,8 @@ export const beats: Beat[] = [
     yield j === 0 ? '~n The office. There is a letter about it.' : '~D Every hour. ~F No. What? By itself.';
     yield '*~n He goes up. Over your head the Hour Bell fills, leans, and tells the whole river what time it is.'; yield k === 0 ? '~n Between a quarter past and ten to.' : '~n Yes. It has stopped.'; } },
   { id: 'gant_page', who: 'gant', when: c => said(c, 'gant_first'), *say(c) {
-    c.hear('sixth', 'a'); yield '~n The water does it. There is a pipe. It fills, it tips, it rings. ~q Can you not read? ~s It says so on the plate.'; const p = said(c, 'pipe'), i = yield [p ? 'There are birds in the pipe.' : 'You have holes in your gloves.', 'Since when do you do it by hand?'];
+    c.hear('sixth', 'a'); if (done(c) === 'seal') { yield '~n By itself. Really. ~n Eleven years I did it, with a bucket. ~w You could put that down somewhere.'; const i = yield ['And now?', 'What did you do with the bucket?']; yield '~n Or you put down the water. It is there now.'; yield i === 0 ? '~n Now I wake up, and stand next to it.' : '~n It is up there. I still carry it.'; return; }
+    yield '~n The water does it. There is a pipe. It fills, it tips, it rings. ~q Can you not read? ~s It says so on the plate.'; const p = said(c, 'pipe'), i = yield [p ? 'There are birds in the pipe.' : c.f.st_table ? 'Do your hands hurt?' : 'You have holes in your gloves.', 'Since when do you do it by hand?'];
     yield '~n On the plate, yes. Very good letters.'; const j = yield ['Is it heavy?', 'Does anybody help you?'];
     yield i === 0 ? (p ? '~w Wrens. ~n One has to go round them.' : '~n That is from the rope. It runs.') : '~n Since that night. ~q What day is it? ~n Then eleven years.';
     yield '~n The water came down from the top. One day it was six, and nothing rang. People stood in the street with one shoe on.'; yield '~n So I went up with a bucket. I thought, only this once. ~y And then it was seven.';

@@ -24,18 +24,22 @@ const THERE: Record<string, string> = { 'imrae:fourth': '*~n You take it down to
 /** Which pages a person can finish. The Twelfth is finished at the Sink and nowhere else (`page` in turn.ts). */
 export const VOICE: Record<string, string[]> = { anka: ['gullet'], veck: ['gullet'], kip: ['first', 'sixth'], ilo: ['first'], sela: ['fourth'], imrae: ['fourth'], gant: ['sixth', 'ninth'], nesu: ['ninth'], miryel: ['eleventh'], eda: ['eleventh'], kori: ['kilnback', 'halfmountain'], tull: ['kilnback'], lowen: ['halfmountain'] };
 
+/** Whom you have met: everybody's first talk is `<id>_first`, but for these two. */
+const MET: Record<string, string> = { eda: 'eda_meadow', anka: 'anka_size' };
 const fresh = (c: SC, b: Beat) => !said(c, b.id);
 /** One beat, and the memory of it. */
 export function* play(c: SC, b: Beat): Say { yield* b.say(c); c.f['t_st_' + b.id] = 1; }
-/** One talk with one person: first what cannot wait, then a page that is ready, then what is new, then the ordinary lines. */
+/** One talk with one person: first what cannot wait, then (once) how the last page has changed their day, then a page that is ready, then what is new, then the ordinary lines. */
 function* visit(c: SC, id: string): Say {
   const mine = BEATS.filter(b => b.who === id && b.when(c)), now = mine.find(b => b.now && (fresh(c, b) || b.again === 'always')); if (now) { yield* play(c, now); return; }
+  if (done(c) && !c.f['st_a_' + id] && said(c, MET[id] ?? id + '_first')) { c.f['st_a_' + id] = 1; c.f['st_n_' + id] = 0; yield* idle(c, id); return; }
   const ready = (VOICE[id] ?? []).filter(p => c.ready(p)); if (ready.length) {
     const i = yield ready.length === 1 ? ["I'm ready to finish this page.", 'Not yet.'] : [...ready.map(p => `The page of ${PAGES.find(q => q.id === p)!.title}.`), 'Not yet.'];
     if (i < ready.length) { const p = ready[i], ch: 'publish' | 'seal' | 'amend' = yield { decide: p }; const [line, ...rest] = REACT[p][ch]; yield line; if (THERE[`${id}:${p}`]) yield THERE[`${id}:${p}`]; for (const l of rest) yield l; return; } }
   const next = mine.find(b => fresh(c, b)) ?? mine.find(b => b.again === 'always') ?? (c.f['st_i_' + id] ? undefined : mine.find(b => b.again === 'turns')); if (next) { yield* play(c, next); if (!fresh(c, next) && next.again === 'turns') c.f['st_i_' + id] = 1; return; }
-  c.f['st_i_' + id] = 0; const all = IDLE[id](c), n = +(c.f['st_n_' + id] ?? 0) % all.length; c.f['st_n_' + id] = n + 1; const l = all[n]; if (typeof l === 'string') yield l; else for (const q of l) yield q;
+  c.f['st_i_' + id] = 0; yield* idle(c, id);
 }
+function* idle(c: SC, id: string): Say { const all = IDLE[id](c), n = +(c.f['st_n_' + id] ?? 0) % all.length; c.f['st_n_' + id] = n + 1; const l = all[n]; if (typeof l === 'string') yield l; else for (const q of l) yield q; }
 /** Short names of the region become 'stair.eda'; whoever comes from the delta keeps their name. */
 const OURS = new Set(CAST.map(p => p.id));
 export const lift = (y: Y): Y => typeof y === 'string' ? y.replace(/^@(\w+) /, (m, id: string) => OURS.has(id) ? `@stair.${id} ` : m) : y;

@@ -58,10 +58,10 @@
   },
   "steps": [
    "!gorge_in !gorge_near anka:1,1,2,0 !rope_start !rope_miss !rope_bend look:post4 look:mouth !rope_done =hauled anka:1,1,1 veck:1",
-   "!bench kip:2 !gate_first =gate1 kori:0,0 look:tare look:mugs sela gant:1,0,1 imrae:0,0",
+   "!bench kip:2 !gate_first =gate1 ilo:1 look:tare look:mugs sela gant:1,0,1 imrae:0,0",
    "look:tub look:song look:lip eda:0,0 look:sink eda:0,0 look:doorpost",
-   "nesu:0 nesu:1 nesu:0,0 tull:1 look:tile:0 kori:0 lowen:0,0 look:round look:ledger lowen:0 lowen:0",
-   "sela:0 =night =table look:table:0,0,0,0 =!table =!night anka:0,0 kori:0 kori:0 =next_day =raft anka:0 veck anka:0 !pull_start !pull_5 !pull_7 !pull_grass !pull_done =stone_up =dawn eda:0 =!dawn +1",
+   "nesu:0 nesu:1 nesu:0,0 kori:0,0 tull:1 look:tile:0 kori:0 lowen:0,0 look:round look:ledger lowen:0 lowen:0",
+   "sela:0 =night =table look:table:0,0,0,0 =!table =!night anka:0,0 kori:0 =next_day =raft veck anka:0 !pull_start !pull_5 !pull_7 !pull_grass !pull_done =stone_up =dawn eda:0 =!dawn +1",
    "look:names anka veck eda imrae sela ilo gant kip nesu kori"
   ]
  },
