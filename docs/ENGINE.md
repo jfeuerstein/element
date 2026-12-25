@@ -94,7 +94,7 @@ How it was run: the built page from `file://`, with worker and region script as 
 - A mesh without a `normal` attribute is drawn in flat facets, even if the shader never reads it.
 - From the air one sees where the loaded ground ends (680-1,300 m). Fog hides it only from about 1.3 km; package 8 has to put its middle ground there.
 
-**The middle of the drawing (package 3, built; off until package 7)**
+**The middle of the drawing (package 3; on since package 7 wherever there is land beside the delta)**
 - `src/core/origin.ts` says it in full. TRUE places are the simulation's; what a matrix, a shader or the screen holds is a DRAWN place, true - `O`. `root(scene, cam)` once, `follow(x, z)` at the start of a frame, before anything is updated. It moves in whole sheets and only 90 m past their edge.
 - Code: `trueAt`, `drawn`, `aim`, `toScreen`; a uniform with a place in it is a `Spot` (`.at` to read and write, `.value` is for the shader). Shader: `laid(p, 9.)` for `p/9.`, `laidK(p, .3)` for `p*.3`, `p+uOrg` against a list of places.
 - Pictures of the land are read through windows: `WIN.land` (height, paint, shade of the crowns), `WIN.survey`, `WIN.lamps`, each a middle and a size. The spike's 2 x 2 sheets with half a point more are `{ x: 1279, z: 1279, size: 2560 }` on a repeating picture.
@@ -102,7 +102,7 @@ How it was run: the built page from `file://`, with worker and region script as 
 - A region is built round the middle of its own sheet and its group stands there (`group.position`), never with thousands of metres in the corners of a mesh. The sway of its plants is counted within the group.
 - `npm test` fails when a new reader of a place goes past all this (`tools/world/readers.mjs`, known ones with their reasons in `readers.json`). A place renamed three lines earlier it cannot see: `tools/world/origin.mjs` compares pictures with the middle elsewhere, or with the whole delta carried 8 km out.
 - Only the brush strokes between 12 and 140 m and the hatching of what is not yet mapped are counted from the middle itself, because their scale grows with the distance. They change once at a step.
-- To turn it on (package 7): run `node tools/world/origin-game.mjs`. It changes what still reads past the middle: in `game.ts` the staff of a speaker and the lean of a head (`trueAt`), three marks on the screen (`toScreen`), `uSee` (`.at`), four `lookAt` of the camera (`aim`); in `people.ts` what a hand goes out for (`drawn`); in `beastmove.ts` the feet that stay where they stood (kept true); in `player.ts` how far one may walk (`RIM` instead of `HALF`). Every text has to be found as often as said, or nothing is written. Then `root` and `follow`, see above.
+- `Game.middle` calls `follow` at the start of a frame. The marks that are counted from the middle go over into the new ones within 8 s (`fade`); `settle` does it at once after a cut or a load; `pin` is for the tools.
 - A region has to bring its own paving and stage: which squares are paved and where the bout ring lies are lists of true places in `ink.ts` and `layout.ts`.
 - Measured: at 0 the same picture as before. With the whole delta 8.1 km out, 12 views and 17 short scenes are the same point for point, but for one foot (its two ways to stand flip at home too, after a shift of 1e-10 m). Without the middle all 12 views differ, by up to 6.9 % of the points. Going to another middle and back in every second picture leaves nothing behind.
 
@@ -161,19 +161,31 @@ The limit of 10 % holds for the delta alone; that is why `height` is swapped onl
 - The build must stay one script chunk, or the single file breaks: `?worker&inline`.
 - The delta's own ground is always kept (about 20 MB). The window (16.8 MB) is made only when a sheet is loaded.
 
-**Notes for package 7 (life and saves)**
-- One line keeps people inside: `const B = HALF - 14` in `Player.integrate` (`player.ts`), ±626 m, on foot, riding, gliding and swimming alike. `tools/world/cross.mjs` takes it out by its text and stops with a message when the text changes.
-- Herds, camera, glider and the called mount have no limit of their own. There are no boats to steer.
-- `game.ts`, the search for a story stone's place: within ±600.
-- `survey.ts` (`reveal`, `revealDistrict`, `update`, `colour`): one mask for the delta; outside it nothing is uncovered and `colour` says 0.
-- `ui/map.ts`: the drawn map is the delta's square, made once.
-- `effects.ts`, `airs.lit`: reads the delta's shade map; outside it there is none.
-- `tools/bot-page.js`: paths within ±636, places to look from within ±620.
-- Loading a save, and every `pl.place` outside the delta, must wait for `Terrain.ready(x, z)`. If it does not, the wall sets him down at the nearest ground that is there, which is the delta's edge. The same goes for people and animals who are moved with `resolve`.
-
 **Notes for package 8 (far world)**
 - More kinds of land go into `BASES` in `lay.ts`; there is one now, `hills`. A base is asked up to 160 m beyond its own sheet. `lakes` and `stamps` are not built yet: `Lie.tell` throws.
 - A tile is drawn with the delta's three meshes and not yet from `look` on the card. Its colours are wrong until the picture's window is in (package 3).
+
+### Packages 7 and 9, as built: life, saves, the map, and what grows
+
+**Where one may walk.** `Player.fence` stops him 14 m before ground that is not `ready`, and before a place whose walls have not come (`Player.open`, set to `Regions.ready`). In the delta alone that is +-626 m as before. Loading a save far out goes through `Game.arrive`: the page stays blank, the eye goes ahead, and he is set down when ground and houses are there; after 40 s he wakes up beside the ship.
+
+**People and herds** (`actors.ts`). `join(owner, people)` and `leave(owner)` are called by the regions. A name is known at once, the body comes when somebody is near. At most 25 bodies are on the card; whoever is let go is kept built in memory (`REST`, 48), because making one again costs 30 to 90 ms and taking it back nothing. While `Regions.busy` says so (talk, scene, bout, chapter, spyglass) nobody comes and nothing goes.
+
+**Save 4** (`state.ts`). `region`, `sheet`, `things`, `proofs`, `grow`, `answers`, and `seen`: 128 x 128 bits for every sheet one has set foot on. An empty text means "been there, nothing drawn". The delta's picture still follows from `fixed` and `pages`.
+
+**What is known** (`survey.ts`). One paper of 256 x 256 squares per sheet. With a neighbour the shaders read a picture of three by three sheets round the middle of the drawing (`WIN.survey`, 590 KB); it is laid anew when the middle moves. Where no sheet lies the edge of the nearest goes on. A finished page of a region is coloured with `Survey.page(id)`.
+
+**The atlas** (`ui/map.ts`). Three steps: this sheet, the land around, the whole atlas (13 x 11 sheets). Sheets one has been on are drawn where the ground is made (`sketch.ts`, `Stream.sketch`, 320 x 320 points a tile, one at a time, only while the atlas is open); the others are white paper, each with a white of its own. Alone, the delta's map is what it was.
+
+**What grows** (`growth.ts`, in the worker). Rules, no lists. A sheet says what it likes in `GroundData.wild` (`Wild`, `Taste` in `contract.ts`); without it, it grows what the delta grows. The dice hang on places of a grid over the whole world, so the same place always grows the same thing whichever tile is made first.
+- Grids: 7.2 m for trees, 3.9 m for small things, 128 m for sights (a lone tree, a group of stones, a clearing): that is the one-minute rule.
+- Borders: the delta's woods run 190 m out into the new land, two unlike sheets mix within 130 m.
+- Nothing stands on a road, in a site, in `clear`, in water it does not like. Doors and pages outside a site have to be named in `clear`.
+- `src/regions/stair/wild.ts` is the example. New kinds: wood in `tools/blender/props/trees` (a pack of its own, `src/models/trees.data.ts`), crown in `MODELS` (`flora.ts`), thickness and shade in `GIRTH` and `SHADE` (`growth.ts`); a test compares them.
+
+**How plants are drawn** (`flora.ts`, `field.ts`). Those of a tile stand in the same lists as the delta's, so a tile costs no draw call. Blocks of 160 m are asked first. A tree has four shapes: near, middle, far (beyond 200 m), and `dot` (beyond 400 m). `aReach` says for each piece of a shape between which distances it grows in and shrinks away, so no shape is put in the place of another at once. Their shade on far ground is the third picture of the land window (`Tile.shade`).
+
+**Tools.** `REGION=trial` before `reach.mjs`, `abuse.mjs` or `bot.mjs` runs them on that region instead of the delta. `MIDDLE=1` moves the middle while they play.
 
 ## 3. Interfaces
 
