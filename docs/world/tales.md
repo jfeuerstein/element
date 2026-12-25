@@ -1,0 +1,218 @@
+# Eight tales, written out
+
+The words are in `src/data/tales.ts`. This page says how they are switched on, what each needs from the world, and what was changed from the outlines in `delta-stage1.md`, part C. Nothing in the running game calls them yet.
+
+To read one as a player hears it: `READ=bell node tests/tales.test.mjs` (or `stone dock knock grass mule lamp harp`, or `all`). Three walks each: a thorough player, a hurried one, a contrary one.
+
+# 1. How it works
+
+A tale is a list of **beats**. A beat belongs to a person, or to a thing that is looked at (`who: 'you'`, with `at` and `label`). It is offered when its `when` holds. `when` asks the world (`c.is('bell_late')`) or the memory of the people (`said(c, 'bell_mind')`: has this been said?). It never asks which step was done last, so any order works.
+
+- Said once, unless `again`: `'always'` while it holds, `'turns'` every other visit, so that the lines of the main story stay alive between reminders. `now` goes before anything else (Bo with the saucepan).
+- What the talk changes is a deed: `c.act('tale:coax_pup')`.
+- `calls` are lines that are overheard, tied to an event. `note(c)` is one line for the notebook in every state, for whoever comes back after a week.
+- `told(id, TALK[id])` puts the tales in front of a person. The main story goes first: first meeting, and the page voice. If the page is ready and there is a tale as well, the person asks which ("Two things? Whisper the first one.").
+- `mend(c, line)` corrects old lines that a tale has made untrue: the mule's name, the third plank, Dru's frogs.
+
+**To switch it on** (`game.ts`, S): `talk(id, t = told(id, TALK[id]))`; three more fields in `ctx()` (`is`, `ally` = `s.ally`, `day` = `s.day`); one branch in `act()` for `tale:`; `sights(c)` as labels to look at, played with `talk('you', …)`; `calls` through `ui.hint`; a tab "Tales" in the journal.
+
+| Memory | Meaning |
+|---|---|
+| `t_<tale>_<beat>` | said. The outlines named the tales `t_bo`, `t_yun`; those are already the flags for "has met", so they could not be used |
+| `tale_<tale>` | how it ended: 0 not yet, else the number of the ending |
+| `tale_n_<person>` | whose turn it is, tale or main story |
+| `tale_mule`, `tale_map`, `tale_given`, `tale_rung`, `tale_knock_day`, `tale_harp_who` | the mule's name, Bo's maps, the last wrong bell, the day of the letter, who is to tell Somi |
+
+The 49 questions, 27 deeds and 18 events are listed with their meaning at the top of `tales.ts` (`WORLD`, `DEEDS`, `EVENTS`). The test fails if one is asked that is not on the list, or listed and never used.
+
+# 2. The voices
+
+Taken from the lines each person already has.
+
+| | How they talk |
+|---|---|
+| Yun | States what she has done as plain fact, and leaves the joke lying where it fell |
+| Pell | Offers, then corrects the offer; every bit of gossip is a finished small scandal |
+| Bo | A big claim, then a bigger one, then a serious question |
+| Zhan | A report that falls into an apology |
+| Pao | A shouted decree, and one quiet line slips out behind it |
+| Noro | Log entries. Feelings only as entries, and a little late |
+| Ommi | Prices and facts. Her kindest sentences are complaints |
+| Jin | Understates everything; polite to things that are dead |
+| Sool | Sells in the first line and worries in the second |
+| Ruyen | A dry old scholar with something on his conscience |
+| Rilla | Works while she talks; very polite about what she has plainly done |
+| Liang | Office language that keeps turning on itself |
+| Hesh | A parable that becomes practical; the dead are out in the field |
+| Brakka | Loud; affection comes as insult; then flat, about Oren |
+| Fen | Corrects first, thanks after |
+| Tam | Excuses, with contractions, and exact about what is true |
+| Sanna | Careful and tired; quotes letters |
+| Dru | Whispers; polite to frogs |
+| The Still One | No capitals; answers the question under the question |
+| Somi | Exact, corrects herself, means all of it |
+| Dobb | Patter, with a confession in the middle |
+
+# 3. The tales
+
+Sizes: S a day or less, M some days, L more. "Kit" is part B1 of `delta-stage1.md`, rules are A1. What several tales share is in section 4.
+
+## stone: The Twenty-First Stone
+Bo has a map to an ink stone. It has no words, only small Bos lying head to foot, and a pot at the top. North is Pell's kettle: she pointed with it while she was pouring.
+
+- **People:** Bo, Pell, Yun.
+- **Places:** well (-126.4, 322.4); kettle (-138.4, 322.6); 35 Bos of 1.2 m back and 37 left give the crane (-84.4, 366.8), top (-86, 366, y 13.4); the map read the usual way gives a tree at (-170.8, 364.4). Four later maps in `BO_MAPS`, checked by the test.
+- **Kit, rules:** none. Climbing, bearings.
+- **New code:** a count of Bos walked since the well (S); the map as a picture (S); pebble, rope rail (S); Yun at the foot of the crane from 6.0 to 7.5 (S).
+- **Endings:** 1 the stone is kept, the notebook says 21 of 20. 2 it is hidden again, with a new map and a new north every three days.
+- **For good:** a rope rail on the crane, which nobody ordered.
+- **Changed:** the outline had the riddle. Now there is a reason for it: people who get finished here go away on a boat. And Yun's morning inspections: she knows exactly who climbs that crane.
+
+## dock: It Has Not Been Stolen Once
+You take the corporal's watch for a night, and the tide takes the end of the dock.
+
+- **People:** Zhan, Pao; Bo and Yun if you leave the watch; Hanzei if he is with you.
+- **Places:** dock (-79.6, 339.6); pontoon (-64, 336); beacon (-516.6, 295.4); pack (-513.5, 298.5).
+- **Kit, rules:** O float, P push. The pontoon is one loose thing.
+- **New code:** the watch: Zhan up at dusk, back at first light (S); the pontoon comes off at 5.4, drifts, can be fetched with hook, ice or wind, or comes home on the next flood with a heron-seal (M); a barrel to sit on until something creaks, or the watch lasts ten real minutes (S); tiles at the beacon every second evening (S); Bo and a saucepan (S).
+- **Endings:** 1 he knows that it was stolen. 2 he does not; it rained seaweed.
+- **For good:** the third plank is nailed; every second evening off.
+- **Changed:** the outline had two stiff men. Now there is a pair of boots. Zhan missed the last march because he could not find them, and the sergeant helped him look, longer than anybody.
+
+## bell: Fifteen Minutes
+The bell is fifteen minutes late, and Noro thinks that it is his mind. A heron-seal pup is asleep on the weight, and growing.
+
+- **People:** Noro, Ommi.
+- **Places:** Stub (154.5, 543.4); Ommi's pole (98, 300); tide post (110, 318), ground 0.4; steeple (20, 404), ledge y 6.2, bell y 8.
+- **Kit, rules:** none. Tide, climbing. The pup moves only while you look away, as the note on heron-seals already says.
+- **New code:** the bell rings 0.25 h after low water while the pup is there (S); post with a tipping arm (S); weight on a chain that follows the tide, pup on it (S); mother on the ledge until the ebb (S); lamps at pole and Stub at low water (S); pup behind the ferry (S).
+- **Endings:** 1 the pup is led down. 2 it stays nine days, and two lamps answer each other across the water. They go on afterwards.
+- **For good:** the right bell; with 2, two lights at every low water at night.
+- **Changed:** what he is afraid of (his father lost the minutes first). That the log grows as the pup grows. That Ommi has known for three weeks and goes by his lamp, right or wrong. The two never meet; you may tell her what two flashes mean.
+
+## knock: Something Knocking
+Eleven knocks under the boilers at every high water. There are eleven of the old crew.
+
+- **People:** Jin, Sool; Ruyen.
+- **Places:** galley (-417, 372); hatch (-440, 400, y 1.2), bilge floor -0.7; pipe mouth (-361.5, 388), ground -0.5, bare within an hour of low water; chart table on the ship.
+- **Kit, rules:** pipe, cask; O float; anything that closes a gap (board, block, ice).
+- **New code:** the bilge, one room under the hull (M); its level follows the creek through the pipe (S once pipes exist); cask, eleven rungs, eleven knocks (S); galley bowl to sit by until high water (S); Sool's rope and sign (S).
+- **Endings:** 1 the roll is burned under the soup. 2 Ruyen writes "arrived" eleven times. A third answer, "It is your name. You say.", he puts on the shelf, and asks again.
+- **For good:** it is quiet; the galley door stands open at night; Sool sells the silence.
+- **Changed:** on this ship the watch was called by knocking on the pipe. The noise is a cask, but he has a reason to hear it: he did hear the last call, and stayed with the soup. The clue to the pipe is a lantern crab with one of his noodles.
+
+## grass: An Accident, Carefully Planned
+Old grass must burn before it burns by itself. Nine pegs stand in it. Rilla and Liang both want them gone, and each is sure that it would break the other's heart.
+
+- **People:** Rilla, Liang, Hesh.
+- **Places:** terrace (-312, 101); office (-228, 122); shrine (-347.4, 63.6); grass round (-430, 70), 24° uphill to the east; corner stones and meeting (-410, 60).
+- **Kit, rules:** B burn, D wet, fire grid A3; one of the five meadows.
+- **New code:** none for the fire if A3 is built; ground black, then green after three days (M, with A3); fox-hen and seven chicks who follow a slow walk (S); nine pegs, nine corner stones (S); the three people on the slope (S).
+- **Wind:** the free breeze swings between north and east-north-east, so the terraces are down the wind most of the time. The crest has to be wet, and north is the good moment. Rilla says so.
+- **Endings:** 1 the pegs go back where they were wrong. 2 the old stones do the work. 3 pegs at the old corners, with nine names, one of them "the man with the ladder".
+- **For good:** the slope is green, with one of the three on it.
+- **Changed:** the outline had one careless wish. Now both have rehearsed. Liang has never had an "other" on form thirty-one; Rilla has told four people that she will be at her aunt's. Neither ever finds out.
+
+## mule: Regret Stops
+The mule stands in the road, and will not say why.
+
+- **People:** Brakka, Tam, Fen.
+- **Places:** mule (-56, -206), Brakka beside her; hollow (-58, -212), ground 25.1; drain (-98, -256); school, Tam as today.
+- **Kit, rules:** K knock, P push, L lift, block; water runs in a runnel.
+- **New code:** **there is no mule in the game**: a beast that stands, steps back, can be led and is followed (M to L); a piece of road that falls in, although the ground is a height field, so it needs its own mesh and collider (M); boom of a hollow place (S); drain and stream past the school (M); carts that wait and go (S).
+- **Endings:** the name: 1 Biscuit, 2 Careful, 3 still Regret. The road is filled, or the drain is opened, or both: that is asked of the world and not counted.
+- **For good:** her name, in every line of the game; people walk where she walks; perhaps water at the school.
+- **Changed:** Oren went ahead on the pass to show the mule that it was safe. Tam has a true excuse for once, and fifty lines for it; then Fen has to write them herself. "Careful" is Tam's idea, because people stop when it is shouted.
+
+## lamp: The Wrong Light
+The moth deer have followed Sanna's lamp onto the lake, and the frogs are silent. Dru cannot ask her to put it out. He knows what it is for.
+
+- **People:** Sanna, Dru, the Still One.
+- **Places:** shore (317, 62); Dru (324, 40); Low House (404.5, 3.5); Old Grandmother (446, -52), branch y 29; home slope (380, 96). From that branch the horizon is open from 60° to 135°, so the sister's lane lies to the east.
+- **Kit, rules:** S step aside. Moth deer, your own lamp, slow walking.
+- **New code:** the herd out on the stones, one of them small, led home by a lamp and scattered by running (M); lamp in the hand and on the branch, seen from far off (S); frogs that can be silent (S).
+- **Endings:** 1 the shore is dark, and Dru sits down beside her. 2 the lamp hangs in the tree, a low star.
+- **For good:** one or the other. Eleven days later the sister writes; Sanna counts, and decides not to ask.
+- **Changed:** the small deer takes the Still One for its mother ("i do not have milk. i have looked."). One of the frogs has a cough. If the boy is well already (after the last page), she still lights it: she does not know how one stops.
+
+## harp: The Note That Was Spoons
+The Windharp has lost its fourth note. Somi thinks that she swept it.
+
+- **People:** Somi, Dobb.
+- **Places:** three to listen from: (-318, -330); the Doorstep (-416.3, -344.8, y 90); the Late Student (-405.5, -394.5, y 142). Slot outside at (-408, -408), y 137.
+- **Kit, rules:** none. Climbing, gliding, rising air, a push of wind.
+- **New code:** five notes on the wind, one missing, louder towards the slot (S); slot with a ledge outside (S to M); sack, forty spoons on strings (S); the rain of spoons (S); Dobb with a broom on Mondays (S).
+- **Endings:** 1 the slot is clear. 2 the spoons hang in it. Beside that: you tell her, or Dobb does, two days later.
+- **For good:** five notes, or five and a jingle.
+- **Changed:** she hums the missing note every evening, a little flat, so that it is not left out. He has heard it every evening for a year.
+
+# 4. New code, all together
+
+| What | Size | For |
+|---|---|---|
+| Switching on: `told`, `ctx`, `act`, labels, overheard lines | S | all |
+| The 49 questions and 27 deeds, saved with the game | M | all |
+| Tab "Tales" in the journal, from `note` | S | all |
+| Sit here until high water, or until something happens | S | dock, knock |
+| The rest | see above | bell and stone only S; harp S to M; lamp M; dock M; grass M on top of A3; knock M on top of pipes; mule L |
+
+**Words for the owner of `lexicon.ts`:** the eight titles; Biscuit, Careful; form thirty-one; the nine on the slope: Osa (exists), Benna, Old Kett, Young Kett, Ruo, Sefa, Marn, Little Osa, the man with the ladder (`NINE`). All other place and creature names are ones the game has already. **For the owner of `cast.ts`:** the child who has been in every pipe could say, once it is shut: "Not that one. That one has a lid now." The line about the cheap mule at (-16, -174) should go through `mend`.
+
+# 5. Read aloud as four players
+
+| Who | What stumbled | Mended |
+|---|---|---|
+| Hurried | Bo wanted to show his map while he had the watch and a saucepan | `now` |
+| Hurried | Yun gave thanks for a rail a minute after the rope was in the shed | asks whether it hangs there |
+| Hurried | Stood at the tide post before meeting Noro; he sent you there again | "You have two." |
+| Thorough | The page was asked for, and then asked for once more | asked once |
+| Thorough | Tam and Fen disagreed about what happened on Tuesday | one funeral, her own |
+| Thorough, with Hanzei | The sergeant asked him about the pass before anybody knew what happened there | comes after the boots |
+| Contrary | The same reminder twice running | taking turns, and second versions |
+| Contrary | Rilla was sorry about pegs that were whole | she is glad about them, with some effort |
+| Contrary | After the rain of spoons Somi rejoiced twice, and Dobb was asked to confess what she knew | own lines |
+| After a week | Dru praised the frogs on a night without any | `mend` |
+| After a week | "It is green!" could be lost between two other lines | a beat of its own |
+| All | Rilla waited for a wind that never blows there | see grass |
+
+# 6. Compared with known stories
+
+- *grass:* two people who each spare the other a feeling that neither has is an old comic shape. Here it is never cleared up, and the rehearsing is ours.
+- *mule:* an animal that sees what its master does not is as old as Balaam. The point here is who pulled, and the name.
+- *mule, Tam:* the child who cried wolf, turned round: the teacher does the lines.
+- *bell:* starlings once sat on the hand of a great clock in London and made it late. A pup that grows, and a man who doubts himself, are ours.
+- *knock:* a ghost with a plain cause is common. It is not the cask that keeps him awake.
+- *lamp:* a light in the window for somebody away is folk property. What it does to the frogs is ours.
+- *stone, dock, harp:* nothing close found from memory. No search was made.
+
+# 7. Numbers
+
+10,131 words in 792 lines; mean 13, longest 22; 56 lines have 21 or 22. All fit two rows of the talk box (716 px, measured with the two fonts at normal size).
+
+| | written | thorough | hurried | contrary |
+|---|---|---|---|---|
+| stone | 1220 | 698 | 211 | 533 |
+| dock | 1263 | 635 | 513 (leaves the watch) | 393 |
+| bell | 1403 | 707 | 284 | 511 |
+| knock | 1325 | 642 | 691 (shuts it at high water) | 313 |
+| grass | 1337 | 763 | 456 | 595 |
+| mule | 1187 | 778 | 222 | 408 |
+| lamp | 989 | 621 | 412 | 485 (after the last page) |
+| harp | 1137 | 616 | 326 | 414 |
+
+The test plays 260 random lives of at least 1000 steps, with every page choice, companion and ending mixed: every talk ends, every tale can be finished from any mess, every ending is reached, no line is dead.
+
+# 8. Which first, and what is weak
+
+**Build bell first.** Everything it needs is S, no rule and no kit has to exist, it uses the tide, the climbing and an animal that the game has, and it leaves something to look at every night. If it does not work with two old people and a pup, the form is wrong and the other seven should wait. Then stone, harp, lamp, dock, knock, grass, mule.
+
+**The three weakest places:**
+1. *stone, the first talk.* Three narrated lines describe a picture that the player should simply see. When the map is drawn, two of them can go.
+2. *grass, middle.* Rilla's talk and Liang's are built the same way, and whoever hears them one after the other knows the joke by the second question. The scene on the black slope has to earn it back.
+3. *mule, the hole.* Everything heavy is said in one talk of eight lines, in the road, while the player looks at a hole. It is the best of the tale and may come too fast.
+
+**Open questions:**
+- Nine and eleven days: a day is 24 real minutes, less with rests at fires. Is it right that some players never see the letter?
+- A child of seven climbs a 13 m crane, and the grown-up lets him and stands below. It is meant as trust. Is it wanted?
+- "With torches. There was a village on the list for that day." and Noro's father are the darkest lines. Are they right for this game?
+- Fourteen minutes each is a guess from the walking distances. Nobody has played one.
