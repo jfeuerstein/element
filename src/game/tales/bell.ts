@@ -2,13 +2,13 @@
 import * as THREE from 'three';
 import { clamp, damp, wrapAngle } from '../../core/math';
 import { animBeast, beast } from '../../models/animals'; import type { Rigged } from '../../models/beastmade'; import { heed } from '../../models/beastmove';
-import { Geo } from '../../models/geo';
 import { MATS } from '../../models/kit';
 import { loafMove, pupMove } from '../../models/pup';
 import { CROWD } from '../../data/cast';
 import type { Actor } from '../actors';
 import type { Co, Game } from '../game';
 import { Flare } from './lamp';
+import { putter } from './put';
 import type { Shot, Side, Tales } from './index';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), S = Math.sin, C = Math.cos;
@@ -24,8 +24,7 @@ const POST = { x: 110, z: 318 }, POLE = V(98, 0, 300), STUB = V(150, 0, 548), TO
 /** Away from that wall, and out along the channel, as turns. */ const toWall = TURN + Math.PI, AWAY = TURN + Math.PI * 1.25;
 
 export function bell(g: Game, T: Tales): Side {
-  const w = g.w, sc = w.sc, f = () => g.s.flags, h0 = (x: number, z: number) => w.t.height(x, z), all: THREE.Object3D[] = [];
-  const put = (build: (q: Geo) => void, o: THREE.Object3D = sc, mat = MATS.solid) => { const q = new Geo(); build(q); const m = new THREE.Mesh(q.build(), mat); m.castShadow = m.receiveShadow = true; o.add(m); if (o === sc) all.push(m); return m; };
+  const w = g.w, sc = w.sc, f = () => g.s.flags, h0 = (x: number, z: number) => w.t.height(x, z), { put, all } = putter(sc);
   // ── things that stand there from the first day
   const postY = h0(POST.x, POST.z), face = Math.atan2(X0 - POST.x, Z0 - POST.z) - Math.PI / 2; // the arm swings between the land and the steeple
   put(q => q.part('tidepost', POST.x, postY, POST.z, face + Math.PI)); w.ph.add({ x: POST.x, z: POST.z, y0: postY - 1, y1: postY + 3.7, hw: 0.3, hd: 0.3, s: 0, c: 1, r: 0.3, climb: false });
