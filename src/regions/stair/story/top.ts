@@ -8,7 +8,7 @@ export const beats: Beat[] = [
     else yield '~n The clover is early. ~t The hay is not. ~r That is all the news we have.';
     yield '~q Have they asked you not to come up here? ~n No? ~w Then go and let them. The weigher does it very nicely. There is a chair.'; } },
   { id: 'eda_meadow', who: 'eda', when: c => !!c.f.st_asked, *say(c) {
-    c.learn('s_door'); c.learn('s_sink'); c.hear('twelfth', 'a'); if (!said(c, 'eda_hello')) yield '*~n The Last Door opens before you have knocked. She is leaning on a ladle that is longer than she is.';
+    c.learn('s_sink'); c.hear('twelfth', 'a'); if (!said(c, 'eda_hello')) { c.learn('s_door'); yield '*~n The Last Door opens before you have knocked. She is leaning on a ladle that is longer than she is.'; }
     yield '~n So they have asked you not to. ~q Was there a chair?'; const i = yield ['There was a chair.', 'He was very polite.']; yield i === 0 ? '~r He is a good man. He has never once sat in it himself.' : '~r It is the only thing that they have never run short of, down there.';
     yield '~n I had the last gate. It was the one that mattered, because there was nothing behind it but the river.'; yield `~n There was flour in the air at ${W.grain}. ~t It burns like a thought. You could have read by it, up here.`; yield '~n So I opened. All of it. ~w The fire was out before the bell had finished.';
     const j = yield ['You saved the city.', 'Where did the water go?']; if (j === 0) { c.f.t_st_eda_cake = 1; yield '~n They baked me a cake. ~r It was a dry cake. ~D Now ask me where the water went.'; } else yield '~D In eleven years nobody has come up those stairs and asked me that.';

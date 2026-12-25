@@ -31,7 +31,7 @@ export const beats: Beat[] = [
 
   // ── Gant. He is always one question behind.
   { id: 'gant_first', who: 'gant', when: () => true, *say(c) {
-    c.learn('s_bell'); if (c.f.st_table) { yield '*~n He turns round before you have said anything.'; yield '~n You. From the table. ~w I can hear quite well, you know. ~D I could always hear quite well.'; return; }
+    c.learn('s_bell'); if (c.f.st_table) { yield '*~n He stands under the Hour Bell, and he turns round before you have said anything.'; yield '~n You. From the table. ~w I can hear quite well, you know. ~D I could always hear quite well.'; return; }
     yield '*~n He has his back to you. He turns one ear first, and then the rest of him.'; yield '~q What?'; const i = yield ['Is it always this loud?', 'I am drawing a map.'];
     yield '~s No. It rings by itself. ~n That is what we say.'; const j = yield ['Who is "we"?', 'Do you ring it yourself?'];
     yield i === 0 ? '~n Always. ~w One gets used to it. ~y I did not.' : '~n A map? Good. ~s Do not put me on it.'; const k = yield ['When do you sleep?', 'Can you hear me now?'];
