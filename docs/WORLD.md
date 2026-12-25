@@ -209,6 +209,7 @@ A region goes along a line of stations. Each station has one owner, writes only 
   3. Mend after each one, and explain nothing to the next.
   4. **Whoever has just lost something does not joke.** Print, for every answer of every page, what is said at once, what is said on the next visit and what is called out in passing (`READ=pay`), and write beside it who has lost something by this answer. That person ends without a joke, a shrug or a comfort, in all three answers. Somebody else may joke. Without this rule every choice feels forgiven, and nobody is afraid of the next one.
   5. In every region one clever third answer goes wrong, in front of the player, and somebody says so. Otherwise readers learn on the second page that the third answer is right, and stop reading the other two.
+  6. After the worst thing in a region it is quiet: until the player's next deed nobody near them jokes, sells or praises. And the story comes back to it at least three times: whoever walks along says one thing about it, unasked; somebody meets the player with it where they do not expect it; and at the last choice of the region the one who was harmed is named. Two readers called such a moment the best in the story and said in the same breath that the story got over it before they did.
 - Pictures are the narrow place: one machine takes three at a time. Checks by number run first, pictures only of what changed.
 - The Stair Country goes down the line alone and slowly. It shows what the line gets wrong. Only then do others follow close behind.
 

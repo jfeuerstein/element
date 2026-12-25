@@ -6,7 +6,7 @@ To read one walk as a player hears it: `READ=thorough node tests/delta-story.tes
 
 # 1. What may not change
 
-- The number and the order of the answers, the flags, and what a talk teaches or does. They stand in `tests/fixtures/delta-bones.json`, made from the text as it was before this order; the first test compares. One flag has been added since, `taken` (section 3, "The door that goes wrong"); the test names it. Do not make that file again to get a test green: old saves, the bot and abuse know the answers by their number.
+- The number and the order of the answers, the flags, and what a talk teaches or does. They stand in `tests/fixtures/delta-bones.json`, made from the text as it was before this order; the first test compares. Two flags have been added since, `taken` and `said_suri` (section 3, "The door that goes wrong"), and two answers, both only for whoever drew that door: one to Jin, one at the last table. They stand in helper functions above `TALK`, where the first test does not look; three tests of their own play them. Do not make that file again to get a test green: old saves, the bot and abuse know the answers by their number.
 - `tools/bot-page.js` takes the first answer with *ready*, *finish* or *come with me* in it, and with Pao *come through*, *Try me* or *convince*. No other answer may use these words.
 - `tools/abuse.mjs` looks for *Not yet*, *Not just now*, and for Ruyen's *pencil dents* or *Guo Sen*.
 - The tales listen for "Frogs are back at full strength.", "Mind the third plank." and the mule's name, Regret.
@@ -16,9 +16,9 @@ To read one walk as a player hears it: `READ=thorough node tests/delta-story.tes
 
 | Who | With | Pages | Words |
 |---|---|---|---|
-| Thorough | Dao | mends all eight, finds all clues and pins, looks after everybody again, divides the atlas | 4,750 |
-| Contrary | Hanzei | seals all eight, begins with the last ones, hands the atlas on unfinished | 3,450 |
-| Hurried | Tavik | prints seven, mends the Magpie, talks to those who stand in the way, comes past some of them later | 3,500 |
+| Thorough | Dao | mends all eight, finds all clues and pins, looks after everybody again, says Suri's name, divides the atlas | 4,970 |
+| Contrary | Hanzei | seals all eight, begins with the last ones, sees Suri late and safe, hands the atlas on unfinished | 3,580 |
+| Hurried | Tavik | prints seven, mends the Magpie, talks to those who stand in the way, comes past some of them later, prints the atlas | 3,850 |
 
 # 3. What was weak, by person (the writer as a critic, before any reader)
 
@@ -63,14 +63,16 @@ Nearly everybody ended a talk on a dry last sentence: a short flat fact with a j
 | Fen | a lesson: say that again, that way, so that they can hear it |
 | Jossa | orders; counts who comes |
 | Daro | confides, and swears you to silence |
-| Una | examines you while she talks |
-| Harl | asks what is in your bag, and does not wait for the answer |
+| Una | next to nothing, and then a finding ("Two toes.") |
+| Harl | the nosy one: asks what is in your bag, and does not wait for the answer |
 | Hanzei | tells on himself, with an example ("I said, wind.") |
 | Bo, Tam, Wick, Daro | shorten their words. Nobody else does, and a test watches it |
 
 A person names at most one place of the map in a talk. A test watches that too. A place whose name somebody has just explained has no caption on the map (`note: ''`).
 
-**Numbers.** Forty belongs to Noro's books. Eleven belongs to Jin's crew. Nine days belong to the barn. A hundred sails are Rukan's.
+**Numbers.** Forty belongs to Noro's books. Eleven belongs to Jin's crew. Nine days belong to the barn. A hundred sails are Rukan's. Nine hundred are the printed copies.
+
+**The season** is the end of winter in the hills and planting time on the steps: "Until the rice is planted the pass is under snow." No line about what came of a page says on which weekday it happened, because the player may come back an hour later.
 
 **Who has just lost something.** Whoever stands in this table does not close on a joke, neither at once nor on the next visit. `READ=pay` prints all of it.
 
@@ -79,28 +81,36 @@ A person names at most one place of the map in a talk. A test watches that too. 
 | Harbour | the town: "So did a grey one. It did not land." | Yun's daughter: "it is somebody else's town" | the old people: "You cannot see the board from the well." |
 | Flats | Ommi: "I do not know how many went in." | Dalt's customers: "They went by Tollgate." | Ommi: "I stand next to them. Nobody asks." |
 | Magpie | Jin: "I told them that I was dead. They wrote it down." | Sool: "I helped them carry." Suri stays inside | Suri, and with her Jin (below) |
-| Terns | Hesh: the peg "went through a name. It was Osa's." Rilla: rent on her own doorstep | Rilla: a man with a cart asked whose it was, "and he smiled while I told him" | three families who are not on the tree |
+| Terns | Hesh: the peg "went through a name. It was Osa's." Rilla: rent on her own doorstep | Rilla: a man with a cart asked whose it was, "and he smiled while I told him" | three families who are not on the tree. Liang Qu: "I had nothing to give them. One has gone already." It is not mended, and two fields stay unplanted on the last pages |
 | Tollgate | Fen: "Two of them will not sit near it." (the window) | Brakka: "I did not use to count." | the carters: "Nobody knocked." Fen: "Two of them still get under the desk." |
 | Mirrormere | the Still One, and Sanna: "Last night it did not come." | the next one who asks: "I said, a lake." | number twelve; Dru: "I say sorry as well." |
-| Fold | Jossa: "We have eaten with the lamp out since." | Daro: "There's a shelf." | Daro: "It isn't a name on a map." |
+| Fold | Jossa: "One warrant. It has Daro's name on it." Daro does not know | Daro: "There's a shelf." | Daro: "It isn't a name on a map." |
 | Windharp | Somi: "The others took six tiles." | Somi: nobody comes, she tells the harp about its day | Somi: "I let him pass." |
 
 Brakka is funny everywhere but in two places: when the tunnel stays off the map ("That is the pass that took Oren. He was twenty-two."), and on the visit after it. The mule is not in either.
 
-**The door that goes wrong.** Two readers found out by the second page that the clever answer is always right. So one is not. Suri has been behind the galley of the Magpie for two years. She offers the player an egg, she wants to go out and say good morning to the bones on the beach, and it is she who wishes that the hole in the hull were a door. Draw the second door, and she goes out. Somebody with the list comes, with the player's page in his hand, and she is taken up the river. Nobody makes it lighter.
+**The door that goes wrong.** Two readers found out by the second page that the clever answer is always right. So one is not. Suri has been behind the galley of the Magpie for two years; she had the second boiler, Jin the first. She offers the player an egg, she wants to go out and say good morning to the bones on the beach, and it is she who wishes that the hole in the hull were a door. Draw the second door, and she goes out. A man comes with a list in one hand and a copy of the player's page in the other, and she is taken up the river. Nobody makes it lighter.
 
 | | |
 |---|---|
-| Flag | `taken`: not there = nothing has happened; more than 0 = the day on which the page was drawn, plus one, and it has not been told; -1 = it has been told. The only new flag |
+| Flag | `taken`: not there = nothing has happened. More than 0 = the day on which the page was drawn, plus one, and it has not been told. **Less than 0 = it has been told**, and the number holds who has spoken of it since (1 the companion, 2 Noro, 4 Ruyen's silence) and, times eight, how many pages were done when it was told. Whoever asks from outside asks `< 0` |
 | It begins | when the Magpie page is finished with "Draw it, with the way out" |
 | It is told | (a) the next time the player talks to Jin or Sool on another day; or (b) instead of the next page, by whichever of its two voices the player asks: Jin has walked there; the page waits, and the next talk finishes it; or (c) if there is no next page, before Ruyen's confession |
-| Never | twice, or with an answer in it. A test plays every page and both voices of each |
+| The answer | one: "I am sorry.", or silence. Jin does not forgive: "I said 'all right'. I stood there, and I said it." |
+| Quiet | until the next page is done. "Not yet" is not followed by a remark, the companion does not feel like talking, Ruyen has the page before him and says nothing (once). At Liang Qu's desk the government is frightened: "We stopped the lists. I signed it myself. Who is paying that man?" |
+| Afterwards | when the next page is done, whoever walks along says one thing about it, unasked (`BESIDE`; without a companion, the first of the crew who is spoken to). Noro has written the boat down; she called over, would it stay sunny. Sool has asked at every stall who Vetta Orrel is, and one of them put his ladle down before he said no |
+| The last table | "The army came up this river with my handwriting in their coats." There the player may say her name (`said_suri` 1), or does not, and then Wick asks "Like Suri?" (`said_suri` 2). Ruyen's answer is the same: he cannot name one of his. It changes no ending. Liang Qu says where the boats go: to the city of stairs. After the end Ruyen has written there, and Jin knows who said her name, or that somebody else did |
+| If she is safe | printed or left out: once, late (at least one more page and six in all, or after the end), a small, broad woman sits beside the pot with her face in the sun, and Jin says that a man was there with a list and the player's page, and asked for a second door (`spared`; `t_jin` counts from 4 up and is 3 afterwards) |
+| Never | twice. Tests play every page and both voices of each, all four companions, and the last table with and without the name |
 | Old saves | page mended before, but not yet at the end: Jin introduces Suri on the next visit, and the day begins there. After the end: he introduces her, and nothing happens to her |
-| Afterwards | Jin: "I said it twice." Sool has taken the lantern down. The last pages of the book: a bowl on the step of the second door |
+
+Nobody knows whose list it is or who pays. Jin says that somebody still pays for every name; the government says that it does not know. That stays open here and is a question for the city of stairs.
+
+**How a page gets out.** Ruyen says it once, after the harbour: each page hangs on a board in its own place first, so that people can object, and anybody may copy it. That is an old rule of the House. The man at the second door had such a copy. So the last choice is about something: until then each page hangs in one place; printed, it is everywhere and for good.
 
 **Zhan and Pao meet** in Zhan's talk, once, when the player has met both (`t_pao2`), unless the later tale of the dock has begun (`t_dock_ask`). `t_zhan` is 2 afterwards; no new flag. Nobody relieves anybody. Each thought that the other had the letter.
 
-At the end Liang Qu says what the answer will cost, and it stands. Ruyen has no answer.
+At the end Liang Qu says what the answer will cost, and it stands. Ruyen has no answer. Printing costs too: "Five people did not go home, so that nobody could do this." Ruyen sends the player to the people on the quay, and they are there: in the last pages of the book, and in what Yun Qiao says afterwards.
 
 # 4. The years
 
@@ -108,8 +118,8 @@ One line of years. Every sentence has to fit it.
 
 | Years ago | What |
 |---|---|
-| 100 | the five surveyors come up the river. In their first month they send one chart home, of the river. Then they see who else wants the map. The war begins the same year. In this order: Sesi moves the channel; Rukan lights a fire for a fleet that is not there; Guo Sen breaks his bridge, with three hundred soldiers an hour behind him. That gives them three days. On the third morning Tenpa lets eight finished pages go from the Windharp. None of the five goes home: somebody would have asked them to draw it again |
-| 52 | Ruyen is nineteen and copies the one chart that was in a drawer. The army comes up the river with it, and draws its own map, with its own names. It paints "Port Vigilance" on the board |
+| 100 | the five surveyors come up the river. In their first month they send one chart home, of the river. Then they see who else wants the map. The war begins the same year. In this order: Sesi moves the channel; Rukan lights a fire for a fleet that is not there; Guo Sen breaks his bridge, with three hundred soldiers an hour behind him. That gives them three days. On the third morning Tenpa lets eight finished pages go from the Windharp. None of the five goes home: somebody would have asked them to draw it again. Their ship does, without them |
+| 52 | Ruyen is nineteen and copies the one chart that was in a drawer. The army comes up the river with it, and draws its own map, with its own names, and draws it anew every few years; some of the later ones are Hanzei's. It paints "Port Vigilance" on the board |
 | 40 | Keeper Noro begins his books. In his third year they shoot the top off his lighthouse |
 | 30 | the oldest claim in Liang Qu's file. The Still One goes away; it comes back shortly before today |
 | 9 | the snowstorm, and three patrols in one barn |
@@ -126,8 +136,8 @@ Each is one plain line about the person who says it.
 | Pell, first talk | the river smelled of toast once, for two whole days; she put the butter out, and nobody ever came | Stair Country: the loaves of the First; opens the question about the smell |
 | Sool, before the page is done | no water notes, "Payable in water"; she lives in a ship with a hole in it | Stair Country: the money of the Twelfth |
 | A woman on the Tern Steps | "Where I come from is all stairs. I still look for the next step." She is one of those who are not on the tree | Stair Country: the city itself |
-| Una, first talk | ran out after a carrier with a box of medicine, in daylight, and Jossa did not speak to her for a month | Floe Coast: the fever, and whom the box reached |
-| Jin, after the door | Suri, whose real name is Vetta Orrel, was taken up the river in a boat. A carter saw her go by, sitting up. Alive as far as anybody can tell | Stair Country, at the upper end of the river. Nothing has been written for it there. What one can know her by: she speaks through hatches and does not come out; she asks whether it is sunny; she offers an egg. Two things must hold: she is not dead, and she is not simply given back |
+| Una, later | honey and thyme, and steam, for the boy with the cough: "That is how we do it in the Floe Towns." | Floe Coast: that she comes from there. The carrier with the box of medicine is gone; two readers took it for a story that breaks off |
+| Liang Qu at the last table; Noro; Jin | Suri, whose real name is Vetta Orrel, was taken up the river in a flat boat with four men. The man who took her sends boats up every week, to the city of stairs. Ruyen has written there. `said_suri` says whether the player said her name | Stair Country. The first real reason to go there. Nothing has been written for it yet. What one can know her by: she speaks through hatches; she asks whether it is sunny; she offers an egg; she is small and broad. Three things must hold: she is not dead, she is not simply given back, and Jin has not forgiven anybody |
 | Tavik, now and then | taught somebody the whole way home once, eight verses, in one evening | Floe Coast: there are nine. Out of the main way, because the first reader found it "clearly means something, but not here" |
 
 # 6. What a reader found, and what it changed
@@ -151,6 +161,20 @@ For whoever writes the next region. One reader after the other. Each reads anoth
 | the sergeant learns that Zhan lives, and then nothing | they meet | whoever hears of somebody is owed the meeting |
 | the same turn eight times ("...All right.") | two are left | search for your own habits, not only for the people's |
 
+**Fourth reader** (the careful walk with Dao) **and fifth reader** (the hurried walk with Tavik), without knowing of each other. Both walks lacked the last pages of the book, because the printer swallowed them; a part of what they say about the end is about that. Both call Suri the best thing in the story, both say that it was fair because they had been warned, and both name the same fault.
+
+| What they found | What it changed | For the next region |
+|---|---|---|
+| the story gets over her before I do | quiet afterwards; companion, Noro, Sool; her name at the last table; where she is | plan the way back to it together with the blow |
+| I did the same as Ruyen, on a smaller scale, and nobody notices | the two stories meet in one sentence and one answer | the confession of the old one and the deed of the player belong on the same table |
+| how did the man get my page if nothing has been printed? | the board | how a thing gets into the world is part of the story, not of the machinery |
+| "tell the people on the quay", and nobody is there | they are there | send nobody anywhere where nothing is |
+| after Suri I looked for the trap on every page, and none came half as bad | the Tern Steps are not mended by a stamp any more | one more third answer may stay undone, without a scene |
+| the one that prints everything meets no resistance at the end | Ruyen's sentence about the five | |
+| goat and plums: a sillier game than the one it becomes | the plums are gone | the first ten minutes have the tone of the last ten |
+| the same sentence twice, word for word | no walk hears a line twice | print the walk and sort it |
+| three people at the barn, one voice | Una says nearly nothing, Harl asks | |
+
 # 7. The case under the map table (for the builder)
 
 The five pins give five keys, and the keys opened nothing. Now they open a flat case that stands under Ruyen's map table on the Patient Heron. The words are finished; nothing has to be rewritten. They are one block in `src/data/story.ts`, from `CASE` to `theCase`.
@@ -161,7 +185,7 @@ The five pins give five keys, and the keys opened nothing. Now they open a flat 
 2. It plays `theCase(ctx, save.keys)` as a talk of `'you'`, as `Game.pin()` does. Ruyen speaks in it as `@ruyen`; he stands beside it. It asks nothing, gives nothing, and calls no `act`.
 3. When the talk ends and `flags.case_open` has just become 1: open the lid, sound, `ui.toast(...CASE.toast)`, save. When a talk turned a lock (`flags.case_<pin>` has just become 1), that lock may show it.
 4. Notebook, tab "Pages", from `case_open` on: over each of the eight pages stands `COVERS[page].text`, and under it `COVERS[page].hand` ("Guo Sen"). Also over the pages that are still white. That is what the player keeps: their own pages sit in the covers of the five.
-5. Set `CASE.hung` to `true`. It turns on one more line: Ruyen, hearing about the bridge, sees the first key and says where to look.
+5. Set `CASE.hung` to `true`. It turns on one more line: Ruyen, when the player has a key and has not looked, says where to look.
 
 **The prop.** A flat case, about 1.1 wide, 0.75 deep, 0.18 high, old oak, on the deck under the table with its long side to the player. Five locks in a row on that side, from left to right: river stone (grey, square, heavy), whalebone (white, with a scratched wave), black iron (scorched wood round it), plain brass (dead level, while the other four are a little crooked; small pencil marks beside those), driftwood (pale, a yellow thread tied round it). The lid is hinged at the back. At four keys it stands open by the width of a sheet of paper. Inside: eight covers of blue-grey card, a little wider than a page, lying on each other.
 
@@ -176,7 +200,7 @@ The five pins give five keys, and the keys opened nothing. Now they open a flat 
 | none | what stands there; Ruyen, once: it was their ship; two locksmiths and a man with an axe; each of them took a key along |
 | each new one | its lock, and in it the person: "Let go." / a wave / "Careful. Hot." / how far the others are out of level / it was never locked |
 | the first | "It turned? Do that again. No. Do not do that again." |
-| fewer than five | Ruyen says how many are still lying about and roughly where, two to a line (`LOCKS[k].lack`). Also on every later look, and also without a single key |
+| fewer than five | Ruyen says how many are still lying about and roughly where two of them are (`LOCKS[k].lack`; other two after every page, and nearer the mark when only one or two are missing). Also on every later look, but not on the first one without a key |
 | four | the lid moves by a sheet of paper. Ruyen, not looking, asks which is missing, and says where he would look |
 | five | eight empty covers, titles in five hands. "You do not keep the covers of a thing that you have lost." |
 | later | one cover for each look |
@@ -187,7 +211,7 @@ The five pins give five keys, and the keys opened nothing. Now they open a flat 
 2. *Who speaks and is not here.* In `Game.next`, a named speaker who is not the one being talked to and is not near is fetched with `summon([id])`, and goes back when the talk is over, as at a decision. Not when a thing is looked at (`talkId === 'you'`): there the companion speaks from off the picture. Needed for Jin away from his ship and for Pao on the dock.
 3. *The decision.* A third answer that has not been found is not shown, not even as a question mark. Two answers fill the row.
 4. *The dock tale* ("It Has Not Been Stolen Once") begins with two men who have not met. If `t_zhan` is 2, they have; its first lines then need a second version. Once it has begun, the meeting in `story.ts` stays away.
-5. *The knock tale* says that there are eleven. After `taken === -1` there are ten.
+5. *The knock tale* says that there are eleven. As soon as `taken` is less than 0 there are ten.
 
 # 8. The column: how every talk ends
 
@@ -196,83 +220,73 @@ The five pins give five keys, and the keys opened nothing. Now they open a flat 
 ```
 ruyen
   If your two lines run close together they tell you nothing.     6 6 11
-  I believe I was cheated.                                        1 2 3 11 13 4 12 3 5
-+ I would like to hear that there are more.                       7 10 9
++ Seven pages to go.                                              7 14 5 4 7 12 3 5 4
++ Look under this table.                                          4 4
 + ...he left anything, it will be stone, and it will be stubborn. 7 6 9 7 2 13
-+ I wrote it.                                                     4 13 3
-+ ... army came up this river with my handwriting in their coats. 6 7 8 14 5 12
-+ The waves are very good.                                        4 2 10 4 5
-+ ...goat was on my feet, so I could not have got up in any case. 4 16
-  Raise the glass, hold it steady, and mark the line.             9 10
-  Your sevens are still a disgrace.                               4 6
-+ ...ll three marks, and ask the people here what they call them. 13
   I find I am sleeping badly.                                     6 6
++ I wrote it.                                                     5 13 3
 + There was one in a drawer, and I copied it.                     6 7 8 14 5 12 14 10
-+ I have decided to get used to them.                             2 1 8
++ It took me fifty-two years to write that letter.                11 9
+  Raise the glass, hold it steady, and mark the line.             9 10
+  There is something I should have said on the first morning.     10 11
++ ...goat was on my feet, so I could not have got up in any case. 4 16
++ ...ll three marks, and ask the people here what they call them. 13
   ...use I wanted it finished by someone who would argue with me. 6 7 8 14 5 12 5 13
-  There is something I should have said on the first morning.     4 2 10 11
-+ Look under this table.                                          4 13 3 9 4
++ ... army came up this river with my handwriting in their coats. 6 7 8 14 5 12
 
 dao
   Shall we go?                                                    15 2 9 4 6 3 17 3 3
   ...ne, and if I am still speaking to you, another one tomorrow. 7 4 8 11 6 1 14
   K is showing off.                                               7 4
-  You can feel it thinking.                                       3 5
   You build the whole thing hoping no one ever asks.              5 4 6 10
 + It does drain well.                                             7 4 8 11 6 3 4
 + It was me.                                                      7 3
 
 tavik
   If you forget a verse you get wet.                              1 7 15 8 8
-  Terrifying man.                                                 6 4 2
-+ Most maps pretend that nobody was there.                        8 6 7
-  It means both "lost" and "kept".                                7 8 6
 + I have never had another.                                       8 5 7 5
-  Then I go home and miss the noodles.                            8 6 7 3 8
+  Then I go home and miss the noodles.                            10 7 3 8
+  It means both "lost" and "kept".                                7 8 6
++ Most maps pretend that nobody was there.                        10 7
 
 hanzei
 + So is the mould in the hold.                                    1 7 2 11 7
   So did I.                                                       7 3
-  We only had to choose the adjectives.                           8 1 1 5 9 7
-  I recommend it.                                                 4 3 3
-+ I said, wind.                                                   12 9 9 8 3
-+ ...ndred of us in the drawing rooms, and I sharpened my pencil. 7 15
+  We only had to choose the adjectives.                           7 1 1 7 5 9 7
   Everyone else keeps being kind about it.                        12 9 1 1 7
++ ...ndred of us in the drawing rooms, and I sharpened my pencil. 7 15
++ I said, wind.                                                   12 9 9 8 3
   The sort with arrows on.                                        1 7 2 11 5
 
 wick
   It goes further than any of them can jump.                      1 4 14 4 7 9
-+ If it stops creaking, that's bad.                               6 5 6
+  She looks better in it.                                         4 2 5
   I packed.                                                       16 3 4 2 2
 + ...nk that's why nobody asks me to do the important things yet. 3 7 4 13
-  She looks better in it.                                         4 2 5
   ... for somewhere better, and see if I can tell the difference. 16 3 4 4 13
 
 yun
-+ Then people stayed.                                             3 7 4 6 7 7 1 8 3
++ Then people stayed.                                             10 6 4 6 11 7 1 8 3
 + As harbourmaster I do not lose.                                 6 9 6
 + It did not land.                                                5 7 5 4
++ He stood at the back.                                           9 3 5
 + She says that it is somebody else's town.                       11 5 8
-+ ...e here running from somewhere, and this is as far as we got. 3 7 4 6 7 7 5 16
++ ...e here running from somewhere, and this is as far as we got. 3 10 6 4 6 11 7 5 16
++ You cannot see the board from the well.                         13 8
++ Nobody wanted to be the first to go home.                       9 9
   He pretends not to watch the quay.                              10 7
-+ You cannot see the board from the well.                         11 7 8
 
 pell
-+ It was meant to be green.                                       2 6 1 30 6
-+ ...nd we are both right, because two of them were for the mule. 27
-+ ... worth the smell, and nobody will tell me what the smell is. 31
+  Here.                                                           2 6 1 34 5 6 1
 + More?                                                           26 1
-  Here.                                                           2 6 1 30 5 6 1
-+ ... down in a storm, and nobody had the heart to tell the bell. 33
++ It was meant to be green.                                       2 6 1 34 6
 
 zhan
-  I have decided to consider it again in the autumn.              1 1 5 4 3 4 6 4 10
+  I have decided to consider it again in the autumn.              1 5 4 3 4 6 7 4 10
   Mind the third plank.                                           4
-  I have written back to say no, thank you.                       3 5 9
 + He noticed.                                                     6 2
-  When it rings, the sea is coming back.                          10 8
-  It has not been stolen once.                                    1 1 5 4 3 4 6 2 6
-  I am fairly sure.                                               6 4
+  I have written back to say no, thank you.                       3 5 9
+  It has not been stolen once.                                    1 5 4 3 4 6 7 2 6
 
 bo
   Just write "Bo" really big across the middle.                   4 5 3 1 3 1 8
@@ -283,89 +297,95 @@ bo
 ommi
 + And when I run, they run.                                       5 3 11 8 9 1 6 5 6
 + When its feet are wet, you run.                                 6 7
-+ I do not know how many went in.                                 7 8
-  My shoulders ache.                                              2 2 3
-+ Nobody asks.                                                    4 10 5 2
++ I do not know how many went in.                                 6 8
++ Nobody asks.                                                    3 10 5 2
 + He has written down my hat.                                     3 11 8 9 2 5 13 4 6
+  My shoulders ache.                                              1 1 3
 
 dalt
   That is what sorry is for.                                      5 12 6 4 12 6 3 6
   I cannot, but I will.                                           3 3 5
 + I only wanted to see what an hour is.                           7 6 9
++ I would have gone.                                              10 4
++ I need one.                                                     5 12 6 4 12 6 5 3
 + They went by Tollgate.                                          8 7 5 4
-  Four times I would have gone.                                   11 6
-+ People can be told how long they have.                          5 12 6 4 12 6 3 8
 
 noro
-  Red is people.                                                  5 9 7 5 7 14 3 5 3
-  One was rude.                                                   5 3
+  Red is people.                                                  7 5 7 14 5 1 3 5 3
   Tell her anyway.                                                10 2 3
+  I have put that down.                                           7 5 7 3 5
 
 sool
   Talk to him.                                                    6 13 4 15 6 5 3 4 3
 + ...r", it says on them, and I live in a ship with a hole in it. 6 3 3 18
 + I have put a stall there.                                       15 6
-+ The door is on the map.                                         5 4 6
++ Then I hung it up again, in case she comes at night.            5 12
++ One of them put his ladle down before he said no.               10 11
 + They have eaten, and they would like to give something.         6 13 4 15 6 1 3 4 10
-+ In a ship that is lying down.                                   5 7
 + I helped them carry.                                            6 5 4
++ In a ship that is lying down.                                   5 7
 
 jin
-  I would rather be a wreck than an address.                      7 7 3 17 10 9
+  I would rather be a wreck than an address.                      7 7 3 16 7 4 6 9
 + ...She has asked me four times what it looks like from outside. 3 12
 + I said it twice.                                                7 4
++ There is one over every morning.                                7 6
++ I told the bones.                                               10 4
 + I still sleep in my boots.                                      8 4 9 6
-+ They wrote it down.                                             7 7 4
-+ Then I went back in for the pot.                                7 7 3 17 10 7 10 8
++ He did not want to tell me by whom.                             10 9
++ Then I went back in for the pot.                                7 3 16 7 4 6 7 10 8
 + It is mostly about the beach.                                   8 5 6
++ I said no.                                                      7 6 9 3
++ They wrote it down.                                             7 7 4
 
 pao
-+ It does not have my name on it.                                 4 2 1 5 19 4 10 7 8
++ It does not have my name on it.                                 3 3 8 5 19 4 10 7 8
 + He was always thin.                                             2 3 4
 + I have told the post.                                           11 5
 + I am going down to inspect.                                     2 10 6
 
 hesh
-  ...ople who have ever taken land from us arrived holding paper. 6 5 16 12 3 6 9 2 13
+  ...ople who have ever taken land from us arrived holding paper. 7 5 9 12 3 6 9 2 13
 + Do not ask about the fifth step.                                3 4 7
   She asked me how to say them.                                   8 5 7
-+ The third step is still angry with the fourth.                  16 12 3 6 9 7 4 1 9
++ The third step is still angry with the fourth.                  9 12 3 6 9 7 4 1 9
   The rice has not noticed.                                       7 5
 + It was Osa's.                                                   8 5 3
 
 rilla
-+ No, by the roots.                                               3 2 3 2 8 5 4 4 4
++ No, by the roots.                                               2 3 2 8 5 9 4 4 4
 + The edge!                                                       5 4 9 5 2
-  The holes where pegs used to be, that is me.                    3 2 3 2 8 5 5 10
+  The holes where pegs used to be, that is me.                    3 2 3 2 8 5 9 5 10
   She would have been unbearable about it.                        6 7
-+ He asked me whose it was, and he smiled while I told him.       8 5 13
++ He asked me whose it was, and he smiled while I told him.       6 5 13
 + The man says thank you, every time.                             8 2 7
 
 liang
-  Twice.                                                          10 7 4 5 13 7 7 5 1
++ I have seen it done.                                            12 10 7 4 5 13 7 7 5
   Though I admit it is blue.                                      13 4 6
-+ I gave each of them a sheet of paper with a stamp on it.        7 6 6 14
-+ I have been wrong twice.                                        12 6 5
-+ He thanked me, and went to fetch his cart.                      3 7 9
++ One has gone already.                                           6 13 6 4
++ The first complaint was mine.                                   4 4 5
   They keep pointing at a tree.                                   12 10 7 4 5 13 5 8 6
-+ The first complaint was mine.                                   3 4 5
++ He thanked me, and went to fetch his cart.                      3 7 9
++ I hope that I am wrong.                                         12 6
 + I have ticked it.                                               3 2 9 4
++ Who is paying that man?                                         4 7 5
 
 brakka
-  ... who knew about it was speaking to anybody who had a pencil. 6 13 8 5 8 2 4 7 14
+  ... who knew about it was speaking to anybody who had a pencil. 6 17 8 5 8 2 4 7 14
 + She is a mule.                                                  15 5 4
-+ Nobody knocked.                                                 7 13 2
+  It took hours.                                                  4 6 5 3
++ Nobody knocked.                                                 5 13 2
 + I did not use to count.                                         7 9 6
   I have not got past the school teacher.                         8 5 8 2 4 7 3 4 8
-  It took hours.                                                  4 6 5 3
 
 fen
   I am not saying no because it is easy.                          15 1 5 8 12 2 5 5 9
   Sit anywhere that is not Tam.                                   3 6
-+ Two of them still get under the desk.                           7 8
-  I am so pleased.                                                3 4
-+ They were a week painting that wall.                            15 1 5 8 12 2 4 8 7
 + Two of them will not sit near it.                               8 4 8
++ Two of them still get under the desk.                           7 8
++ They were a week painting that wall.                            15 1 5 8 12 2 4 8 7
+  I am so pleased.                                                3 4
 
 tam
 + There's a thing stuck in it with writing on.                    3 4 5 16 9
@@ -375,66 +395,65 @@ tam
 sanna
   I have been sitting here four days practising what to say.      5 6 15 14 12 6 11
   I have seen the light on the water.                             6 8
-+ ... had practised for four days, and then I only said his name. 2 13
++ Last night it did not come.                                     4 3 6
   "He ran down the lane."                                         6 4 5
   Would you be the one to tell them that you knew?                5 6 15 14 12 4 5 11
++ ... had practised for four days, and then I only said his name. 2 13
 + I said, a lake.                                                 9 12 4
-+ Last night it did not come.                                     4 3 6
 
 dru
   ... I would like it to still be here for the next ones who are. 4 7 3 2 2 2 10 1 15
   And bring nothing.                                              2 7 3
+  There is a man selling cups.                                    6
 + I say sorry as well.                                            12 5
   The stepping stones will hold you.                              3 2 2 2 10 10 8 2 6
   Lovely.                                                         6 2 1
-  There is a man selling cups.                                    6
 
 spirit
   i could do that for a long while.                               6 2 8 7 4 5 8
-  it is a very good sound.                                        3 6
-  you may stay.                                                   2 3
   i am trying.                                                    6 3
+  you may stay.                                                   2 3
+  it is a very good sound.                                        3 6
 
 jossa
   My mother has a medal.                                          18 4 4 16 14 4 2 8 5
   All right.                                                      4 3 2
-+ We have eaten with the lamp out since.                          2 2 2 8
-  And then ask which service.                                     7 18 4 4 16 14 4 9 5
   She says she always thought the medal looked cheap.             3 2 9
+  And then ask which service.                                     7 18 4 4 16 14 4 9 5
++ We eat with the lamp out.                                       2 2 2 6 6
 + You are counting.                                               3 2 2 3
 + Daro was there before me.                                       8 3 5
 
 daro
 + It depends who's been dreaming.                                 1 3 7 7 12 8 1 2 5
 + I didn't tell you that.                                         5 5
-  Then we ate it.                                                 3 6 6 4
-+ It isn't a name on a map.                                       9 6 4 7
++ It isn't a name on a map.                                       8 7 4 7
++ Do not tell her about the paper.                                3 6 6 4 7
 + There's a shelf.                                                5 5 3
 + She thinks we think it's flour.                                 7 7 12 8 3 4 9 2 6
 
 una
-  He was worried about his goat.                                  4 4 8 6 19 6
-+ And tell her she is doing well.                                 14 5 7
-+ Jossa did not speak to me for a month.                          16 4 10 9
+  He was worried about his goat.                                  4 1 17 2 6
++ That is how we do it in the Floe Towns.                         13 5 10
 
 harl
-+ Is that all?                                                    4 8 8 5 6 2 7 4 3
-+ Who sews your buttons?                                          3 6 4
-+ I bring flowers to both.                                        4 8 8 5 6 3 6 6 5
++ Is that all?                                                    4 8 9 6 7 2 4 3
++ Who sews your buttons?                                          3 5 4
   The envelopes are a scandal.                                    8 1 7 5
++ I bring flowers to both.                                        4 8 9 6 7 3 6 6 5
 
 somi
-  I can never read the middle line.                               4 11 8 9 9 7 4 9 7
+  I can never read the middle line.                               10 4 11 8 9 9 8 9 7
   All of it.                                                      4 3
++ I let him pass.                                                 7 9 3 4
 + The others took six tiles.                                      3 11 5
   Then I went up and told it about its day.                       2 3 10
-+ I let him pass.                                                 7 9 3 4
 
 dobb
   That is why I got the feathers.                                 8 7 20 5 4 8 2 4 7
 + All right, I heard somebody name it.                            9 3 7
+  My mother would be so relieved.                                 1 6 6
   I am out of hats!                                               5
   Who is harmed?                                                  3 8 7 20 5 4 8 7 3
   Two gold pieces.                                                13 6 3
-  My mother would be so relieved.                                 1 6 6
 ```
