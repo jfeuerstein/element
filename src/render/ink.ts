@@ -26,6 +26,7 @@ export const surveyTex = new THREE.DataTexture(surveyData, SURVEY_N, SURVEY_N, T
 /** Uniforms shared by every material in the world. */
 export const U = {
   uTime: { value: 0 }, uSurvey: { value: surveyTex }, uNoise: { value: noiseTexture() }, uColorAll: { value: 0 },
+  /** whom the player must be able to see: the middle of the hero, and how much leaves give way to it (`CARD_OUT` in flora.ts) */ uSee: { value: new THREE.Vector4(0, 0, 0, 0) },
   uPaper: { value: c(0xeadfc6) }, uInk: { value: c(0x2a2a33) }, uFogCol: { value: c(0xb8cfd6) }, uFog: { value: 0.0011 }, uShadeMap: { value: null as THREE.Texture | null },
   uSunDir: { value: new THREE.Vector3(0.4, 0.8, 0.3) }, uSunCol: { value: c(0xffffff) }, /** how strong the sun or moon is: 3 at noon, 0.8 when the sun has just gone */ uSunK: { value: 3 }, /** 1 while the sun stands low: what faces it burns orange with a hard edge, everything else is violet shade */ uLow: { value: 0 }, uCam: { value: new THREE.Vector3() },
   uSkyTop: { value: c(0x3f7fa8) }, uSkyMid: { value: c(0x9cc8cf) }, uSkyLow: { value: c(0xf2dcb0) }, uNight: { value: 0 },
@@ -63,9 +64,9 @@ vec3 inkStage(vec3 col, vec3 wp, vec3 nW, float force){
   float h = abs(fract(dot(wp, vec3(.62,1.25,.46))*hf + n*1.4) - .5)*2.;
   float hatch = smoothstep(.10,.42, h + smoothstep(.14,.32,t)*1.2) /* pencil strokes only where no light falls */;
   wash *= mix(.80, 1., mix(hatch, 1., smoothstep(14.,48.,dist)));
-  vec3 ink = mix(uInk, uPaper, wash);
+  vec3 pap = uPaper*mix(vec3(1.), vec3(.13,.19,.46), sqrt(uNight))*mix(vec3(1.), vec3(.95,.58,.60), uLow*(1.-uNight)); /* the bare sheet lies in the light of the hour: rosy at dusk, blue under the moon. White, it cut a hole into the night */ vec3 ink = mix(uInk*mix(1., .5, uNight), pap, wash);
   float f = 1. - exp(-pow(dist*uFog*1.4, 1.9));
-  ink = mix(ink, uPaper*(1.-uNight*.45), clamp(f*1.15,0.,.94));
+  ink = mix(ink, pap*(1.+.15*uNight), clamp(f*1.15,0.,.94));
   // wet pigment gathers at the edge of a wash
   float edge = rv*(1.-rv)*4.*(1.-force);
   vec3 c2 = col*(1.-edge*.45);
@@ -74,7 +75,7 @@ vec3 inkStage(vec3 col, vec3 wp, vec3 nW, float force){
   vec3 fogc = uFogCol*mix(vec3(1.), mix(vec3(.84,.82,1.02), vec3(1.42,1.04,.70), pow(.5+.5*dot(normalize(wp.xz-uCam.xz+1e-4), normalize(uSunDir.xz)), 2.)), uLow); /* the air is lit on the side of a low sun and violet on the other */ c2 = mix(c2, fogc, clamp(f*mix(.75,1.,gather),0.,.985)*(1.-uIndoor));
   vec3 outc = mix(ink, c2, rv);
   float rim = smoothstep(${(HALF - 74).toFixed(1)}, ${(HALF - 6).toFixed(1)}, max(abs(wp.x),abs(wp.z)) + (n-.5)*46.)*(1.-uIndoor);
-  outc = mix(outc, mix(uPaper*(1.-uNight*.5), uFogCol, smoothstep(30.,230.,dist)*rv), rim);
+  outc = mix(outc, mix(pap, uFogCol, smoothstep(30.,230.,dist)*rv), rim);
   return mix(outc, vec3(dot(outc, vec3(.35,.5,.15)))*vec3(1.16,.98,.74), uSepia);
 }
 `;

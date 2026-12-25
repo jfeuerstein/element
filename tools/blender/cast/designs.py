@@ -26,6 +26,12 @@ def tuft(h, c, dirs, L, w, th=None, sway=0., c0=.3, bend=.3, **k):
     c = np.array(c, float)
     for i, d in enumerate(dirs): d = np.array(d, float); n_ = np.linalg.norm(d); d = d / n_; l = L * n_; h.tail([c, c + d * l * .45 + [0, l * bend * .25, 0], c + d * l + [0, -l * bend * .3, 0]], w, th or w * .7, prof=((0, .7), (c0, 1), (1, 0)), n=9, m=8, sway0=sway if sway >= 1 else sway * .3, sway=sway, up=(0, 0, -1) if abs(d[2]) < .8 else (0, 1, 0), cen=c, **k)
 
+def locks(h, L, top, off, dy=lambda a: 0., rise=.012, p=1.8, **k):
+    """A bowl cut that has grown since: every lock its own piece from the crown to its own end, laid over its neighbours like shingles. L: (from, to, how low, where the point sits across it -1..1, how proud it lies). One level edge all round is a helmet."""
+    for a0, a1, low, tip, up in L:
+        def hem(a, i, a0=a0, a1=a1, low=low, tip=tip): u = 2 * (a - a0) / (a1 - a0) - 1; d = abs(u - tip) / (1 + abs(tip)); return low + dy(a) + rise * d ** p * min(1.4, (a1 - a0) / 22)
+        h.sheet([a0, a1], lambda a: top, hem, [(t, o + up * min(1, t * 2.5)) for t, o in off], notch=0., **k)
+
 @who('dao')
 def dao(h):
     # parted low over the left eye: one heavy wave thrown across to the right, the left side scraped flat behind the ear, a plait that starts in the nape and never hangs straight
@@ -182,7 +188,8 @@ def bo(h):
     # his mother cut the front round a bowl, he tied the top himself: a sprout like a turnip's, and fluff at the neck
     h.cap(line(h, mid=.152, high=.156, temple=.144, burn=.100, low=.056), th=.012, K=(180, .1955), soft_=.35)
     K = (180, .1945); pull(h, [(180, .056), (150, .062), (-150, .062), (120, .096), (-120, .096), (92, .116), (-92, .116), (66, .126), (-66, .126)], K, w=.026, off=.016, th=.012, end=.5)
-    h.sheet([-66, -12, 20, 64], lambda a: .189, lambda a, i: (.118, .1265, .1205)[i] + h.dy - .010 * float(clamp((abs(a) - 46) / 20)), [(0, .006), (.3, .019), (.7, .022), (1, .0125)], notch=.0085, step=3.5, n=12, th=.008)
+    locks(h, [(-76, -46, .0880, -.55, .0), (-55, -32, .1190, .45, .0034), (-37, -20, .1310, -.30, .0004), (-25, 2, .1055, .50, .0040), (-2, 12, .1330, -.10, .0002), (6, 33, .1150, -.55, .0036), (28, 47, .1275, .35, .0006), (42, 78, .0900, .45, .0030)], .189, [(0, .006), (.3, .018), (.7, .0205), (1, .0110)], dy=lambda a: h.dy, rise=.021, p=1.35, step=2.6, n=12, th=.007)
+    for P, w in (([(-8, .176, .016), (-14, .146, .0265), (-24, .116, .0225), (-33, .0985, .0165)], .0125), ([(20, .174, .016), (26, .146, .0265), (30, .120, .0215), (27, .1045, .0160)], .0105), ([(52, .164, .017), (60, .136, .0255), (67, .106, .0205), (74, .0800, .0190)], .0115), ([(-54, .160, .017), (-62, .130, .0250), (-66, .100, .0200), (-63, .0760, .0170)], .0095)): h.lock([(a, y + h.dy * (k > 1), o) for k, (a, y, o) in enumerate(P)], w, base=.5, th=.007, belly=.45, tp=1.3)      # four that go their own way
     c = np.array([.004, .2080, -.020]); h.band(c, [.1, 1, -.1], .0130, .0060, TIE)
     tuft(h, c + [0, .004, 0], [(1.0, .75, .15), (-.9, .85, .1), (.25, 1.25, .35), (-.2, 1.1, -.6), (.6, .8, -.75)], .048, .0125, bend=.7, c0=.45); two(h, [(166, .062, .006), (168, .044, .016), (164, .030, .030)], .010, th=.006, wild=1.); h.lock([(178, .064, .006), (178, .042, .018), (174, .024, .028)], .011, th=.006)
 
@@ -351,11 +358,11 @@ def harl(h):
 
 @who('somi')
 def somi(h):
-    # the temple's own cut: round as a mushroom, level all the way, shaved clean underneath, so that nothing is left to hide those ears; one lock objects
+    # the temple's own cut: round as a mushroom, shaved clean underneath, so that nothing is left to hide those ears; cut level once, and grown out since, each lock at its own pace
     h.cap(line(h, mid=.150, high=.152, temple=.146, burn=.104, low=.062), th=.0100, K=(180, .1955), soft_=.3, paint=lambda q, a: STUB if q[1] < .112 and abs(a) > 60 else HAIR)
-    rim = lambda b: float(np.interp(b, [0, 50, 75, 100, 180], [.1230, .1210, .1180, .1130, .1000]))
-    h.sheet([-62, -10, 18, 62, 108, 168, 236, 298], lambda a: .1935, lambda a, i: rim(abs((a + 180) % 360 - 180)) + h.dy * (abs(a) < 62) + (-.0035, .0040, -.0010, .0030, -.0030, .0020, -.0010)[i], [(0, .009), (.3, .020), (.72, .0255), (1, .0165)], notch=.0075, th=.010, n=13, step=4.5)
-    h.lock([(4, .150, .026), (6, .134, .021), (3, .110, .012)], .0075, th=.005, shade=True)
+    rim = lambda b: float(np.interp(b, [0, 50, 75, 100, 180], [.1240, .1215, .1160, .1100, .0970]))
+    locks(h, [(a0, a1, rim(abs(((a0 + a1) / 2 + 180) % 360 - 180)) + d, tip, up) for a0, a1, d, tip, up in ((-66, -36, -.0125, -.50, .0032), (-44, -22, .0035, .40, .0004), (-29, 1, -.0150, .45, .0038), (-6, 12, .0065, -.20, .0), (6, 36, -.0090, -.50, .0034), (30, 50, .0050, .20, .0004), (44, 80, -.0110, .45, .0034), (72, 98, .0040, -.20, .0002), (90, 132, -.0080, .40, .0036), (124, 148, .0050, -.30, .0), (140, 186, -.0110, .35, .0036), (178, 204, .0045, -.20, .0), (196, 240, -.0070, -.40, .0034), (232, 258, .0050, .30, .0002), (250, 298, -.0090, .30, .0030))], .1935, [(0, .008), (.3, .0185), (.72, .0240), (1, .0145)], dy=lambda a: h.dy * (abs(a) < 62), rise=.018, p=1.4, step=3., n=12, th=.008)
+    for P, w in (([(10, .180, .018), (5, .150, .0300), (-4, .122, .0265), (-13, .0990, .0190)], .0120), ([(-34, .172, .019), (-42, .142, .0300), (-49, .114, .0250), (-52, .0930, .0210)], .0110), ([(40, .170, .019), (48, .140, .0300), (52, .114, .0250), (48, .0960, .0190)], .0100), ([(92, .166, .020), (99, .134, .0300), (108, .106, .0270), (117, .0880, .0215)], .0125), ([(-100, .164, .020), (-108, .132, .0300), (-114, .104, .0270), (-122, .0850, .0225)], .0120), ([(172, .160, .021), (166, .126, .0300), (160, .096, .0270), (152, .0760, .0235)], .0130)): h.lock([(a, y + h.dy * (k > 1 and abs(a) < 62), o) for k, (a, y, o) in enumerate(P)], w, base=.5, th=.007, belly=.45, tp=1.3)      # and six that go their own way
 
 @who('dobb')
 def dobb(h):

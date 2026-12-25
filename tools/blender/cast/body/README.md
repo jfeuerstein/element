@@ -19,11 +19,27 @@ With `npm run dev` running and `HERO_BASE` set to the hero's `work/base.blend` (
 | `wear.py` | cloth that lies on the body: coats, stand collars, cuffs, gloves, folds |
 | `sewn.py` | armholes, lapels, closings, short skirts, sandals |
 | `hang.py` | padded jack, shoulder pieces, belts, sashes, hanging cloth, capes, trousers, shin wraps, boots |
+| `town.py`, `town_pack.py` | the six outfits of the crowd, see below |
+| `named.py` | Jin, Liang, Una, Somi and Sanna, and the small things they carry (ladle, towel, pegs, bandages, jar, notebook, rubbings, blanket roll, gourd); `tape`, `wrapped`, `leaned`, `drawn_up`, `tucked`, `painted` |
 | `kit.py` | measures, palette, small shapes |
 | `pack.py` | checks and packs |
 
+## The crowd
+
+`bash tools/blender/cast/body/town.sh o_tunic o_skirt o_smock o_robe o_apron o_child` builds the outfits of the people without a name and packs them into `src/models/bodies/town_m.ts` and `town_f.ts`, one file for each of the two grown figures they are cut on. Without names it only packs again what was built before. What is made inside `with piece(3)` is a loose piece; which are worn together is listed in `src/data/outfits.ts`. Piece 7 of the tunic is the guard's armour. `HIDES` in `town.py` says what a loose piece covers wholly: that cloth is left out while the piece is worn (`-5` in `sets`), so nothing can come through it. `panel()` colours a part of a skirt as a cloth tied over it. `sheet.mjs` and the stage know `h1:o_tunic:2`: that townsperson in the third way to wear the tunic. A child's outfit is cut on a grown figure too and only fitted to a child in the game.
+
 ## Worth knowing
 
+- **A band sewn on is a `tape`** (`named.py`). It is laid on the folded and thinned cloth that is really there, and is as high all across as the highest point under it. `band` follows every dent, and round a neck it comes out ragged. Thin the coat first, sew afterwards.
+- **A wrapped front is one band** (`wrapped`): up one side, round the edge of the neck, down the other. Two bands meeting at the nape show their ends.
+- **A belt is a straight tube, a back is not** (`leaned`): on a flat oval waist its upper half leans in to the coat, or it stands off the back like a shelf.
+- **No `ball` with thick bare arms.** It holds the cloth inside the arm, and the skin comes through at the armhole.
+- **Two skirts one over the other** take `two=True` in the person's row: the tube round a raised thigh is then as wide as two layers need.
+- **After `thin` comes `faced`.** Thinning turns a few triangles over, and the black outline shows through them as spots.
+- **A hem that does not run level** is a level `robe` first and then `drawn_up`: every point is moved up its own thread, and its weights and the place it hangs from (second number of a fold) with it. The length (last number) stays one for the whole piece, or the packer refuses it. Set `floor` so that the dark sheet inside lies above the highest part of the hem.
+- **A hard thing beside a long skirt hangs 4 cm clear of it** (`out` in `book`). In the game the cloth falls further out than it stands in Blender, and swallows whatever lies on it.
+- **Cloth pulled up through a belt has no lower edge** (`tucked`): it turns back in. With an edge it is a pocket.
+- **A black spot is found by asking, not by guessing.** Draw once without the outline: if the spot goes, a triangle there is turned over; if it stays, something dark from the layer below is coming through.
 - **The packing itself is shared** with the hero and the heads: `../../figure_pack.py`, see the hero's README.
 - **Nobody is packed undressed.** `pack.py` stops when a garment in `need` is missing or skin lies anywhere but on the arms, shins and feet a person's row allows. Nothing before the dressed figure is saved or drawn.
 - **Places are given on cloth, not in space.** Heights count from the hip joint, places on a leg from 0 (hip) over 1 (knee) to 2 (ankle), on an arm in metres from the shoulder. The same line then fits a boy and a sergeant.
@@ -37,17 +53,35 @@ With `npm run dev` running and `HERO_BASE` set to the hero's `work/base.blend` (
 - **An armhole stands nearly upright.** Cut square to the arm, it runs into the side of the chest.
 - **Colours are names from the person's row**: `coat`, `coat:50` (half way to the dark), `coat+30` (towards white). A change of colour in `cast.ts` needs no new build.
 - **After any change to `up` or `sy` in `people.ts`** the joints have moved: build with `MEASURE=1`, or the shoulders stand beside the arms.
-- **Hanging cloth is marked in the third number of a fold** (`hung=True` in `hang`): .04 sewn at the sides, .06 slit (`slit=True`), .05 one panel in the middle; minus for the back. The first number says how far out it lies: over 64 plates and sash ends, under -20 linings, -100 `underskirt`. The last two numbers are kept by kind, not by point: one value for each piece.
+- **Hanging cloth is marked in the third number of a fold** (`hung=True` in `hang`): .04 sewn at the sides, .06 slit (`slit=True`), .05 one panel in the middle; minus for the back. The first number says how far out it lies: over 64 plates and sash ends, under -20 linings, -82 a lower skirt and -88 its back (no leg moves that out, it stays behind its cloth), 74.5 to 80 an apron over a skirt, -100 `underskirt`. The last two numbers are kept by kind, not by point: one value for each piece.
 - Skirts leave the belt along the hip and widen lower down. `hung=True` in `hang()` does that by itself (curve `e4`, half the clearance near the belt), and `hung.ts` keeps the tube round a standing thigh narrow at the hip; nothing else is to be set. If trousers show through just under the belt, call `slim('trousers')` after the skirt.
 - `flare` for a hung piece: (.046, .046) for the skirt of a coat, up to (.074, .076) for a full one, (.056, .062) with `round_=.05` down to the ankle. `lay` only sorts neighbours: +.004 for the piece on top, -.003 to -.006 for the one below.
 - **A long skirt wants an `underskirt`**, a plain dark sheet across the inside: from below or in a deep lunge one sees cloth and no tube. Shoes under it reach up to where the trousers end (`top`).
 - **The coat turns with the belt at the waist** (`coat` in `wear.py` does it); let the shirt end above the lower edge of the belt.
-- **Elders, children and traders are in `folk.py`**: garments the others do not wear (`robe`, `bell`, `snug`, `mantle`, `patch`) and one function per person. `people.py` takes its rows in on its last line.
+- **Elders, children and traders are in `elders.py`** (one function and one row per person), the garments the others do not wear in `folk.py` (`robe`, `bell`, `snug`, `bindings`, `mantle`, `cowl`, `shawl`, `sling`, `laid`, `netting`, `feathers`, `smears`, `tallies`, `mapcase`). `people.py` takes the rows in on its last line. Before a new one is cut, write down the outline from 25 m, the one thing nobody else wears and the stance; no two may share an outline, and only two elders wear a long robe.
+- **What is always covered is left out**: `unseen()` keeps of a shirt under an open coat only the strip in front, the arms that show and a ring at the neck. A shirt that lies complete under a coat comes through it at the shoulder blades as soon as an arm goes forward.
+- **Children stay under 45 k triangles** with `thin()`, called last. It is for sculpted cloth, skin and shoes only: pieces made as a grid (skirts, bell sleeves, bands) pack best as they are, and thinned they take more kilobytes than before.
+- **A strap goes on with `sling()`**, dropped onto the clothes from outside; the nearest cloth may be the shirt under an open jacket.
+- **Say the trade with one large thing, not with five small ones.** A net over the back of the sash, two handprints in clay on an apron, feathers under a bag strap can be read from 10 m. Beads, tools and knots under 3 cm turn into specks there: keep them few and beside the large thing.
+- **What is caught in hanging cloth or sewn on it takes the marks of the cloth next to it** (`stick_to`): the net and the handprints go wherever the skirt or apron under them goes. Small hard things on a cord go all of a piece (`rides`).
+- **An apron or front panel is less than 1.9 wide** (`a1 - a0` in `hang`). From there on `hang` marks it as sewn at the sides, and together with a layer number over 64 the game takes it for the end of a sash: it moves as its middle does and a raised knee stands through it. `backed` lays the back of such a piece one layer further in.
+- **A cloth laid over a gap is drawn tight again** (`evened`): a bib over an open neck, a shawl beside the throat (`even=` in `shawl`) dips into the opening and its edge comes out torn. Do not cut a worn edge with `hidden`, it follows the triangles; let the grid end there (`open=` in `cowl`).
+- **A ray that meets no cloth gives a place in the air.** Whatever is laid on the clothes near the belt has the coat, the belt and the skirt in its surface (`over_all`, `PS`), and starts a few millimetres above the coat's lower edge: a bib that began below it stood out like a tray, a net flew off sideways.
+- **`shirtfront` is for a shirt under a closed coat.** It takes the sleeves off as well; where they show, use `unseen`.
+- **Who wears sandals needs feet**: `calves` down to the floor, even under wound shins.
+- **A belt on a child** follows the coat all round (`even=0`). Evened towards a circle it stands off a narrow back when the child leans forward.
+- **A closed robe needs slits** (`slit=`): without them the hem is one ring, and the heel that swings back drags a notch into the side of the other leg. Its front panel is narrow under the belt and wide at the hem, or it folds over the hip when he sits.
+- **Trousers take their colour from `pants`**, or the test that everyone is dressed does not find them.
+- **When the back of a shirt is left out, leave out its fold strokes too** (`S=()`): they are laid on the shirt, not on the coat, and come through it.
+- **Both sides of a shoulder cape are lifted to one height by the arm**, and the lining shows in spots. Its marks tell the lining of an arm 10 mm lower and 7 mm nearer in. The lining of a bell sleeve keeps away from the bent elbow for the same reason.
 - **A long robe is one closed ring of cloth** (`robe`), not three pieces, and a band down its front is sewn into it as a colour with its own edges. Cloth that hangs over other cloth swings less in a stride, and what is under it bites through at the knee.
 - **An elder's back is built, not posed** (`stoop`): the hump is filled between the shoulder blades, the hollow of the back closed and the shoulders lowered before any cloth is cut, so every garment follows it.
 - **Cloth round the neck keeps with the chest** (`still`), whatever the arms do. With both hands behind the head it would be drawn off the nape.
 - **A shoulder cape carries the marks of the coded one** (last number -.2 less half the shoulder width), then the arms lift it. The coded one is not drawn on a person with a modelled body.
 - **Drop what is never seen** (`hidden`, `linings`): trousers above the knee under a robe, the shirt under a coat, the lining above the underskirt.
-- **Look at `coat` below the belt on anyone small or broad in the hip.** Its hem is cut no wider than the shoulders; what hangs outside of that shows as a strip of coat on the trousers. `hemmed` takes it off.
+- **The hem of `coat` runs round the whole hip**, however wide it is beside the shoulders, so nothing is to be taken off below the belt.
 - **A jacket needs about 17 cm below the hip joint to lie on a lap** (`hung.ts` begins to turn it along the thigh 3 cm below the joint and takes 14 over it). Shorter, it stands up round the legs of whoever sits.
-- **On thin legs a skirt is marked thinner** (`light`): the thigh that pushes it out is a grown man's. Needed only for people who sit; under the belt the shared rule is right by itself.
+- **Hanging cloth lies on this person's own thighs.** `build.py` measures them (`dim.thigh` in the pack: how far cloth stands off near the hip and at the knee, and how far down the knee is) and `hung.ts` reads it as `uThigh`. A pack without it gets the hero's legs. No garment marks itself as `not moved` instead: such a mark (x under -90) means an underskirt, and the back of a short jacket marked so falls in at every kicked-up heel. Two skirts one over the other take the hero's wider thighs (`keep` in `town.py`): the lower one lies 16 mm further in, and the knee has to stay under that too.
+- **An edge that ends in the open gets a turned edge**: `rim=True` on a shoulder piece; at a neck `neckrim` draws the cloth itself into one clean line first and gives it back for `band`, `throat` and `post`. `stayed` keeps all layers at a neck with the chest when an arm goes up.
+- **The back of a fluted cloth follows its deepest folds** (`level` in `town.py`). Thinned out for the pack, a back that follows every fold comes through as dark specks.
+- **`slim(name, q, crease)`**: crease (.026 under a long skirt) takes the front of the trousers back at the bend of the hip, or it shows beside the belt when somebody sits.

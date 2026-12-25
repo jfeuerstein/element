@@ -28,7 +28,7 @@ def jack(name, surf, col, trim, n=14, gap=.012, puff=.0075, low=.085, neck=.415,
     for x in 'afhgku':
         for s in 'LR': W[:, J[x + s]] *= .25
     W = W / W.sum(1, keepdims=True); h_ = P[:, 2] - HY; ch = np.interp(h_, [.05, .15], [.20, .88]); lo = (1 - sstep(.115, .175, h_))[:, None]; B0 = W0(len(P)); B0[:, 1] = ch; B0[:, 0] = 1 - ch; W = W * (1 - lo) + B0 * lo  # its lower edge turns with the belt over it
-    add(name, P, F, C, W, N=calm_normals(P, F, 14, .94), L=np.where(np.tile(np.isin(np.arange(len(ang)) % k, (0, 1)), len(G)), .1, 1.) ); return Surf(P, F, W)
+    add(name, P, F, C, W, N=calm_normals(P, F, 60, 1.), L=np.where(np.tile(np.isin(np.arange(len(ang)) % k, (0, 1)), len(G)), .1, 1.) ); return Surf(P, F, W)
 def smooth_rows(R, it):
     for _ in range(it): R = np.concatenate([R[:1], (R[:-2] + R[1:-1] * 2 + R[2:]) / 4, R[-1:]])
     return R
