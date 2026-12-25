@@ -15,6 +15,10 @@ const MORE = {
     wrong: { gear: 'water', deeds: ['light s3 hands', 'end', 'hang trough', 'wet s1', 'light s1 hands?', 'light s5 hands', 'end', 'expect trough !12345', 'hang trough', 'light t5 fire?', 'end', 'take sail1', 'drop', 'expect holds nothing', 'carry sail1 low', 'light s1 hands', 'end'] },
     // at another turn of the wind the sail has to stand south of the row (CLOCK=440)
     south: { gear: 'tools', deeds: ['carry sail1 south1', 'carry sail2 south2', 'light s1 hands', 'end'] },
+    // whoever burns everything, both flanks at once and again, and only then begins to think
+    burner: { gear: 'fire', deeds: ['light s5 fire', 'light t1 fire', 'end', 'light s1 fire?', 'hang trough2', 'light t1 fire?', 'hang trough', 'light s3 fire', 'end', 'hang trough', 'carry sail1 top1', 'light s1 fire', 'end', 'expect trough 12345', 'chalk 1', 'expect chalk false'] },
+    // whoever goes to sleep over it and comes back in the morning: nothing is lost and nothing is stuck
+    nextday: { gear: 'tools', deeds: ['read', 'light s1 hands', 'end', 'light s4 hands', 'end', 'carry sail2 west1', 'sleep 6.8', 'expect sail2 sails', 'away', 'hang trough', 'light s1 hands', 'end', 'expect trough 1?', 'look', 'hang trough2', 'light t1 hands', 'end', 'expect trough2 12345', 'chalk 1', 'expect chalk false'] },
     helps: { gear: 'tools', deeds: ['read', 'quiet 245', 'expect helped 1', 'pic 4_smoke', 'quiet 245', 'expect helped 2', 'pic 5_hen', 'quiet 245', 'expect helped 3'] },
   },
 }[id] ?? {};

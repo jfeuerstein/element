@@ -50,7 +50,7 @@ export class Proofs {
 
   // ── once a frame, after the world has moved
   frame(dt: number, P: { x: number; y: number; z: number }) {
-    const g = this.g, w = g.w, p = g.pl; this.group.visible = !w.ph.indoor && !g.chapter; if (g.state === 'menu') dt = 0; else if (g.chapter || g.state === 'title') { if (g.chapter) { this.torch = 0; this.drop(); } } this.t += dt; if (dt > 0 && !g.chapter) this.gifts(); const C: Shelter[] = []; for (const s of this.sites) { if (dt > 0 && !g.chapter) s.frame(dt, P); if (s.far(w.cam.position.x, w.cam.position.z) < 130) C.push(...s.cover()); }
+    const g = this.g, w = g.w, p = g.pl; this.group.visible = !w.ph.indoor && !g.chapter; if (g.state === 'menu') dt = 0; else if (g.chapter || g.state === 'title') { if (g.chapter) { this.torch = 0; this.drop(); } } this.t += dt; if (dt > 0 && !g.chapter) this.gifts(); const C: Shelter[] = []; for (const s of this.sites) { if (dt > 0 && !g.chapter) s.frame(dt, P); s.seen(w.cam.position); if (s.far(w.cam.position.x, w.cam.position.z) < 130) C.push(...s.cover()); }
     /* a hop on a slope is nothing; a fall, water, a climb take it out of the hands */ this.fell = p.onFoot ? 0 : this.fell + dt; if (this.held && (this.fell > 0.7 || p.mode === 'swim' || p.mode === 'mount' || w.ph.indoor || g.fight)) this.drop(); this.fires.also.length = 0; for (const s of this.sites) if (s.far(w.cam.position.x, w.cam.position.z) < 160) s.also(this.fires.also); this.carry(dt, P); w.air.cover = C; this.fires.near.x = P.x; this.fires.near.z = P.z; this.fires.update(dt, w.time, w.cam.position, breezeAt(w.time), C); if (dt > 0) this.aside(dt, P);
   }
   /** What the hands hold is where the hands are. */

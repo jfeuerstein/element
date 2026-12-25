@@ -1,4 +1,5 @@
 // One proof set down in the world: the same numbers as in proof.ts, stepped ten times a second while somebody is near, and changed by hands and gifts through the same rules as everything else. What it looks like and says is in the file that carries its name.
+import * as THREE from 'three';
 import type { Meadow, Shelter } from '../rules';
 import { apply, FIRE, LIMITS, TENTH, BLACK, GREEN } from '../rules';
 import { bring, covers, hang, home, keep, moved, note, open, part, pass, pour, type Kept, type Part, type Proof, type Run } from '../proof';
@@ -14,7 +15,9 @@ export interface Saved extends Kept { burnt?: number[]; /** the answer in chalk 
 const GONE = 120, /** a burnt meadow is black for a day and green for two more */ GREENS = 1, DRIES_UP = 3;
 export abstract class Site {
   run: Run; turfs: Turf[] = []; keepsake: Saved = {}; awake = false; /** seconds in which nothing new has happened while somebody was there */ quiet = 0; protected acc = 0; private was = ''; private clock = NaN; private pillars = 0;
-  constructor(readonly of: Proofs, readonly p: Proof) { const w = of.g.w; this.run = open(p, w.t, { hour: w.hour, clock: w.time }); this.run.every = TENTH; }
+  constructor(readonly of: Proofs, readonly p: Proof) { const w = of.g.w; this.run = open(p, w.t, { hour: w.hour, clock: w.time }); this.run.every = TENTH; of.group.add(this.small, this.big); }
+  /** Nothing of it is drawn from where nobody can see it. */
+  seen(eye: { x: number; y: number; z: number }) { const d = this.far(eye.x, eye.z); this.small.visible = d < 65; this.big.visible = d < 280; }
   get g(): Game { return this.of.g; }
   /** What can be done here from where somebody stands. */ abstract uses(me: { x: number; y: number; z: number }, to: Use[]): void;
   /** Puts everything where the run says it is; `late`: how far the picture is ahead of the last step. */ protected abstract show(dt: number, late: number): void;
@@ -24,7 +27,7 @@ export abstract class Site {
   /** For the notebook. */ abstract title(): string; abstract note(): string;
   protected afterwards(): void {}
   /** Where small plants would hide what stands there: x, z, metres. */ round: number[][] = [];
-  bodies = new Map<string, Body>();
+  bodies = new Map<string, Body>(); /** what is only seen from near by, and what is seen from the next hill */ small = new THREE.Group(); big = new THREE.Group();
   part(id: string) { return part(this.run, id); }
   far(x: number, z: number) { let d = Math.hypot(this.p.at[0] - x, this.p.at[1] - z); for (const f of this.turfs) d = Math.min(d, Math.hypot(f.mid[0] - x, f.mid[2] - z)); return d; }
   burning() { return this.run.grass.some(m => m.lit.length > 0); }
