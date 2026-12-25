@@ -92,8 +92,8 @@ export const CALLS: Record<string, Calls> = {
 /** Which calls fit now. The game picks one of these for whoever stands near. */
 export function calls(c: SC, place: string, water = 1): Call[] { const k = CALLS[place], d = done(c), more = d ? k[d] : c.f.st_table ? k.stone ?? [] : []; return [...more, ...more, ...(water === 0 ? k.low ?? [] : water === 2 ? k.high ?? [] : []), ...(c.night ? k.night ?? [] : []), ...k.say]; }
 
-/** Lines that are overheard when something happens. `who` is a person, 'you', or 'crowd'. `if`: 1 when Anka knew, 0 when she did not. */
-export const HEARD: { on: Event; who: string; text: string; if?: 0 | 1 }[] = [
+/** Lines that are overheard when something happens. `who` is a person, 'you', or 'crowd'. `if`: 1 when Anka knew, 0 when she did not. `ally`: only with that companion. */
+export const HEARD: { on: Event; who: string; text: string; if?: 0 | 1; ally?: string }[] = [
   { on: 'gorge_in', who: 'anka', text: 'Lean.' },
   { on: 'gorge_near', who: 'you', text: 'A knock. Sixteen people breathe in. A knock. Sixteen people lean.' },
   { on: 'bench', who: 'you', text: 'Twelve steps of water, and a city on every one of them. All of them shine but the top one.' },
@@ -128,8 +128,9 @@ export const HEARD: { on: Event; who: string; text: string; if?: 0 | 1 }[] = [
   { on: 'pull_grass', who: 'veck', text: 'And... LEAN!', if: 1 },
   { on: 'pull_grass', who: 'you', text: 'Veck is singing. It is a very old voice, but it has found the beginning. The team answers him on the second note.', if: 1 },
   { on: 'pull_grass', who: 'you', text: 'The city stops at the sill. The last fifty metres are grass, and there are sixteen people and you.', if: 0 },
+  { on: 'pull_grass', who: 'you', text: 'Tavik walks in front, bent down, one hand in the grass. Where he has been it is white, and the stone slides.', ally: 'tavik' },
   { on: 'pull_done', who: 'anka', text: 'Down. ...Rope off. ...Is everybody there?', if: 1 },
   { on: 'pull_done', who: 'anka', text: 'Down. Stay in the loops. ...What is that hole?', if: 0 },
 ];
 /** What is overheard now, if this happens. */
-export const overheard = (c: SC, on: Event) => HEARD.filter(h => h.on === on && (h.if === undefined || h.if === (told(c) < 3 ? 1 : 0)));
+export const overheard = (c: SC, on: Event) => HEARD.filter(h => h.on === on && (h.if === undefined || h.if === (told(c) < 3 ? 1 : 0)) && (!h.ally || h.ally === c.ally));

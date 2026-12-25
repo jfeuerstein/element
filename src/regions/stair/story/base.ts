@@ -33,6 +33,7 @@ export const WORLD = {
   raft: 'the round stone lies on its raft in the foot pool, it is dusk, and the rope is laid out',
   stone_up: 'the round stone lies on the grass beside the Sink',
   dawn: 'it is the sunrise after the pull, and Eda, Im Rae, Anka and Kip stand at the Sink',
+  first_day: 'it is still the day on which the last page was printed',
   one_hand: 'the proof under the Twelfth is solved ("One hand from each is enough.")',
 } as const;
 export type Q = keyof typeof WORLD;
