@@ -18,15 +18,9 @@ def unseen(name, w=0., hem=0., s0=.0, neck=0.):
     def keep(P):
         x, h = np.abs(P[:, 0]), P[:, 2] - HY; s = np.max([(P - JP['a' + k]) @ AX[k] for k in 'LR'], 0); return (h < hem) | (s > s0) & (x > SH * .8) | (np.hypot(x, P[:, 1] - .012) < neck) & (h > .42) | (P[:, 1] < .0) & (x < w)
     hidden(name, keep)
-def lowered(top=-.070, front=.095, out=.0, side=None, name='trousers'):
-    """Trousers under a skirt that is always over them: cut off at top, and lower by `front` on the forward side of the thigh. There the skirt dips into the crease of the hip when the knee comes up, and the thigh would stand out of the dip. Only further out than `out`; side: only one leg (1 her left)."""
-    hidden(name, lambda P: (P[:, 2] - HY < top - front * sstep(.030, -.015, P[:, 1]) * (np.abs(P[:, 0]) > out)) | (P[:, 0] * side < .010 if side else False))
 def linings(names, h):
     """The inside of a long skirt above its underskirt is never seen."""
     for n in names: up = PARTS[n]['P'][:, 2] > HY + h; inn = np.arange(len(up)) >= len(up) // 2; hidden(n, lambda P: ~(up & inn))
-def light(names, free=False, front=None, back=58):
-    """hung.ts moves hanging cloth out of a raised thigh as thick as a grown man's: over the lap of the thin and the small it stands like an arch. These pieces keep nearer to the leg (the fronts still over the back); free: the back, or all of a short jacket, is not moved at all; back=30: less near, for thick thighs, which come through it beside the edge of the front."""
-    for n in names: G = PARTS[n]['G']; k = len(G) // 2; a = np.concatenate([np.arctan2(-PARTS[n]['P'][:k, 1], PARTS[n]['P'][:k, 0]) % (2 * PI)] * 2); fr = float(np.median(G[:k, 0])) > 25; f_ = free and not (fr and front); G[:, 0] = a - np.where(np.arange(2 * k) < k, 100 if f_ else (front or 36) if fr else back, 108 if f_ else 58 if fr else back)
 def still(sf, r0=.090, r1=.150):
     """Cloth round the neck stays with the chest, whatever the arms do: with both hands behind the head it would be drawn off the neck."""
     p = sf.P; k = sstep(r1, r0, np.hypot(p[:, 0], p[:, 1] - .012)) * sstep(.38, .45, p[:, 2] - HY); W = sf.W; ix = [J[x + s] for x in 'afhgku' for s in 'LR']; m = W[:, ix].sum(1) * k; W[:, ix] *= (1 - k)[:, None]; W[:, 1] += m; t = sstep(.10, .02, sf.along)[:, None]; sf.W = W * (1 - t) + smooth_field(W, edges(sf.F), len(W), 14, .5) * t; return sf      # and it bends in broad planes, or the edge of a shade has teeth
@@ -111,17 +105,14 @@ def snug(name, k, s0, s1, col, gap=.004, n=28, lining=None):
     """The narrow sleeve of a shirt inside a wide one: a tube with a turned edge at the wrist."""
     ax, o, f = armf(k); An = np.arange(n) / n * 2 * PI; bd = D_['body']; ss = np.concatenate([np.linspace(s0, s1 - .014, 7), [s1 - .0135, s1 - .012, s1 - .001, s1, s1 - .002]]); e = [0] * 7 + [.0004, .0022, .0022, .0008, -.0030]; R = np.array([cyc(np.array([bd.ray(JP['a' + k] + ax * s, o * np.cos(a) + f * np.sin(a), .12) or .03 for a in An]), 2, 2) for s in ss]); R = R * .5 + R.mean(1, keepdims=True) * .5
     G, P, F = lathe(lambda i, j: JP['a' + k] + ax * ss[i] + (o * np.cos(An[j]) + f * np.sin(An[j])) * (R[i, j] + gap + e[i]), range(len(ss)), range(n)); c = JP['a' + k] + np.outer((P - JP['a' + k]) @ ax, ax); F = F if (normals(P, F) * (P - c)).sum() > 0 else F[:, ::-1]; ri = np.repeat(np.arange(len(ss) - 1), n); return add(name + k, P, F, np.where(ri == 6, PAL['line'], PAL[col]), fore_w(P, k), N=calm_normals(P, F, 2, .5))
-def slim(name): import people; people.slim(name)
-def hemmed(name='coat', h=.045):
-    """Nothing of a coat goes on below its belt. coat() cuts the hem no wider than the shoulders, and on a child, as wide in the hip as there, a tongue of it is left hanging at each side."""
-    hidden(name, lambda P: P[:, 2] > HY + h)
+def slim(*a): import people; people.slim(*a)
 def shirtfront(): hidden('shirt', lambda P: (P[:, 1] < .0) & (np.abs(P[:, 0]) < .085) & (P[:, 2] > HY + .24) | (np.hypot(P[:, 0], P[:, 1] - .012) < .10) & (P[:, 2] > HY + .46))      # all of a shirt that a coat cut to a V leaves to be seen
 def patch(name, surf, s, t, a, w, h, col, turn=.12, lift=.0024):
     """A piece of other cloth sewn on a trouser leg, with a pen line round it: t down the leg, a round it."""
     c = V(surf, s, (t, a))[0]; n = surf.near(c)[1]; X = np.cross(n, [0, 0, 1.]); X /= np.linalg.norm(X); Y = np.cross(X, n); X, Y = X * np.cos(turn) + Y * np.sin(turn), Y * np.cos(turn) - X * np.sin(turn); u = np.array([-1.07, -1, -.93, -.5, 0, .5, .93, 1, 1.07]); hh = np.array([0, .3, 1, 1, 1, 1, 1, .3, 0]); G = np.array([[(lambda q, m: q + m * lift * min(p, r))(*surf.near(c + X * i * w + Y * j * h)[:2]) for i, p in zip(u, hh)] for j, r in zip(u, hh)]); P, F = grid(G, False); F = F if (normals(P, F) @ n).mean() > 0 else F[:, ::-1]; f = np.arange(8); e = (f == 0) | (f == 7); C = np.where((e[:, None] | e[None, :]).ravel(), PAL['line'], PAL[col]); return add(name, P, F, C, surf.weights(P), N=calm_normals(P, F, 1, .3))
 # ---- the skirt of a long robe
 def robe(name, surf, hem, col, trim='th', flare=(.075, .085), heavy=.020, flutes=None, deep=.020, h0=.060, band=.016, legs=None, panel=None, n=84, clear=.016, lining=None, floor=.15, wavy=.004, hip=.012, slit=None, mark=0):
-    """One closed ring of cloth from the belt to the ankles. A panel down the front is sewn into it, not hung over it: cloth that lies further out swings less in a stride, and what is under it bites through. heavy: how much more it opens at the hem. panel: (half its width as an angle, its lower end, colour, how wide it is under the belt beside that). slit: how far up it is open at both sides, with bound edges: a heel that comes up behind takes the back along and not the front, and a closed hem breaks there. mark: 58 for thin legs, see light()."""
+    """One closed ring of cloth from the belt to the ankles. A panel down the front is sewn into it, not hung over it: cloth that lies further out swings less in a stride, and what is under it bites through. heavy: how much more it opens at the hem. panel: (half its width as an angle, its lower end, colour, how wide it is under the belt beside that). slit: how far up it is open at both sides, with bound edges: a heel that comes up behind takes the back along and not the front, and a closed hem breaks there. mark: 58 for thin legs, the cloth lies 1.6 cm nearer."""
     e = env(surf, id(surf)); flutes = flutes or [(.18, .24, 1., .04), (.72, .22, .8, .10), (1.28, .17, .45, .16), (1.86, .17, .5, .12), (2.42, .22, .9, .06), (2.98, .24, 1., .12), (3.52, .22, .9, .03), (4.02, .20, 1., .09), (4.50, .19, .8, .0), (4.98, .20, 1., .07), (5.50, .22, .9, .02), (6.0, .20, .7, .12)]
     A_ = np.arange(n) / n * 2 * PI + .01; Lm = h0 + .01 - hem; k0 = 1 / .17
     ed = []
