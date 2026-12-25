@@ -161,9 +161,12 @@ export const runs = (wind: number, rise: number) => RULES.dry.fire!.spread! + RU
 export const CELL = 2, DRY = 0, FIRE = 1, BLACK = 2, GREEN = 3;
 /** An ellipse of dry grass: middle, half length, half width, and the angle of its length from +x. */
 export interface Field { id: string; x: number; z: number; a: number; b: number; yaw?: number }
-/** Where dry grass grows in the delta, and nowhere else: under 900 m² each, so a fire has an end. Belongs in layout.ts once the picture knows of it. */
+/** Where dry grass grows in the delta, and nowhere else: under 900 m² each, so a fire has an end. The first stake of each row on Liar's Hill stands at the lower end of its strip: what is lit there can only go up. */
 export const MEADOWS: Field[] = [
-  { id: 'liar-ne', x: -493.2, z: 265.2, a: 10.5, b: 3.2, yaw: Math.PI * 0.75 }, { id: 'liar-sw', x: -546.5, z: 318.5, a: 13, b: 4, yaw: -Math.PI / 4 },
+  { id: 'liar-ne', x: -493.2, z: 265.2, a: 10.5, b: 3.2, yaw: Math.PI * 0.75 }, { id: 'liar-sw', x: -545.9, z: 317.9, a: 9.8, b: 4, yaw: -Math.PI / 4 },
+];
+/** And where it will grow once those places are built: the picture knows nothing of them yet. */
+export const LATER: Field[] = [
   { id: 'tern-a', x: -430, z: 70, a: 17, b: 14 }, { id: 'tern-b', x: -452, z: 48, a: 15, b: 11, yaw: 0.7 }, { id: 'tern-c', x: -424, z: 104, a: 15, b: 10, yaw: -0.4 },
   { id: 'downs', x: 226, z: -10, a: 19, b: 14, yaw: 1.3 }, { id: 'north-road', x: -30, z: -420, a: 18, b: 13, yaw: 0.3 },
 ];

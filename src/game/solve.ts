@@ -1,8 +1,8 @@
 // Solves a proof by the rules of the world, to find out before anybody plays it whether it can be solved, in how many ways, with which gift, and what goes wrong. Runs in node; the game never loads it.
 // A deed is a line of words: what is done, to what, where to, and with what: "carry board gateA", "pull slab socket tools", "light bowl hands", "wait 60".
 // Every deed is first asked whether it can be done (`can` answers with the reason if not), then done (`make`) with the time it takes to walk there. Between deeds `pass` lets the world go on.
-import { cellsOf, copy, depthAt, filled, home, icy, lettersOf, liftOf, moved, note, open, part, pass, socket, strew, THIN, type Part, type Proof, type Run } from './proof';
-import { apply, BUNDLE, CARRY, DRAG, DRIES, GRIP, HOT, LIGHT, LIMITS, need, night, OUT, PILLAR, PLUG, raises, STRENGTH, TORCH, WADE, type At, type Land } from './rules';
+import { cellsOf, copy, depthAt, filled, hang, home, icy, lettersOf, liftOf, moved, note, open, part, pass, pour, socket, THIN, type Part, type Proof, type Run } from './proof';
+import { apply, BUNDLE, CARRY, DRAG, GRIP, HOT, LIGHT, LIMITS, need, night, OUT, PILLAR, PLUG, raises, STRENGTH, TORCH, WADE, type At, type Land } from './rules';
 
 export type Gear = 'hands' | 'earth' | 'water' | 'fire' | 'tools' | 'air';
 /** The four gifts one can start with, and the one that comes at the end of the story. */
@@ -58,7 +58,6 @@ export function can(r: Run, deed: string): string {
 /** Does a deed. Answers why not, and then only looking at it has cost nothing. */
 export function make(r: Run, deed: string): string {
   const no = can(r, deed); if (no) return no; const [v, x, y, z] = words(deed), q = part(r, x), S = r.p.spots;
-  const water = (at: At) => { for (const o of r.parts) if (!o.gone && dist(o.at, at) < 1.6 && o.kit !== 'field' && o.kit !== 'basin') { const c = o.cracks ?? 0, wedge = o.kit === 'wedge'; if (!(wedge && !o.tight) && !(o.kit === 'hole' && r.parts.some(w => w.kit === 'wedge' && !w.gone && w.spot === o.spot))) apply(o, 'water', 1, 0); if ((o.cracks ?? 0) > c) note(r, 'C'); } for (const o of r.parts) if (o.on && (o.fuel ?? 0) > 0 && dist(o.at, at) < OUT) { o.on = false; o.fuel = 0; } for (const m of r.grass) m.douse(at[0], at[1]); r.damp = r.damp.filter(o => dist([o.x, o.z], at) > 1); if (!r.p.sea) r.damp.push({ x: at[0], z: at[1], t: DRIES }); note(r, 'D'); };
   switch (v) {
     case 'wait': { if (x) { pass(r, +x); return ''; } const n = r.seen; pass(r, 720, true); return r.seen === n ? 'Nothing happens.' : ''; }
     case 'home': home(r); return '';
@@ -71,10 +70,10 @@ export function make(r: Run, deed: string): string {
     case 'untie': { go(r, q.at, q.spot, RUN); const o = part(r, q.tied!); q.tied = undefined; if (q.kit === 'cask') { /* it goes back where it lay */ q.spot = r.p.parts.find(p => p.id === x)!.spot; q.at = S[q.spot!]; } if (o.kit === 'bag') o.on = false; note(r); return ''; }
     case 'light': { const at = targetOf(r, x)!; if (y === 'hands') { if (r.torch - r.t <= dist(r.me, at) / RUN) { const f = r.p.fire!; go(r, f, undefined, RUN); r.torch = r.t + TORCH; r.me = [f[0], f[1]]; } go(r, at, q?.spot, RUN); } else go(r, at, q?.spot, RUN, REACH); if (q) { if (q.gone || q.on || (q.wet > 0 && q.kit !== 'bowl')) return 'It will not burn.'; if (q.kit === 'bowl') { q.on = true; q.fuel = BUNDLE; q.stock!--; } else apply(q, 'fire', 1, 1); } else for (const m of r.grass) if (m.light(at[0], at[1])) break; note(r, 'B'); return ''; }
     case 'heat': go(r, q.at, q.spot, RUN); pass(r, 10); apply(q, q.kit === 'bag' ? 'warm' : 'fire', 1, 10); q.side = y && S[y] ? [(q.at[0] - S[y][0]) / dist(q.at, S[y]), (q.at[1] - S[y][1]) / dist(q.at, S[y])] : undefined; note(r, 'W'); return '';
-    case 'wet': { const at = targetOf(r, x)!; if (y === 'hands') { go(r, r.p.water!, undefined, RUN); go(r, at, q?.spot, WALK); } else go(r, at, q?.spot, RUN, REACH); water(at); return ''; }
+    case 'wet': { const at = targetOf(r, x)!; if (y === 'hands') { go(r, r.p.water!, undefined, RUN); go(r, at, q?.spot, WALK); } else go(r, at, q?.spot, RUN, REACH); pour(r, at); return ''; }
     case 'freeze': { const at = targetOf(r, x)!; go(r, at, q?.spot, RUN, REACH); if (q?.kit === 'hole') { /* a frost is as wide as a plate: it takes the holes beside it too */ for (const h of r.parts) if (h.kit === 'hole' && h.level! > 0 && !h.cracks && !h.cold && dist(h.at, at) < 2) apply(h, 'cold', 1, 0); } else { r.ice = r.ice.filter(o => dist([o.x, o.z], at) > 0.5); if (r.ice.length >= LIMITS.skins) r.ice.shift(); r.ice.push({ x: at[0], z: at[1], t: PLUG }); } note(r, 'F'); return ''; }
     case 'raise': go(r, S[x], x, RUN); r.up.push({ x: S[x][0], z: S[x][1], t: PILLAR }); if (r.up.length > LIMITS.columns) r.up.shift(); pass(r, 1); note(r, 'L'); return '';
-    case 'hang': { const c = r.parts.filter(p => p.kit === 'cord' && p.in === x), t = r.parts.find(p => p.id === x)!; go(r, t.at, t.spot, RUN); pass(r, 20); for (const k of c) { const b = part(r, k.tied!); k.gone = k.on = false; k.fuel = undefined; k.heat = 0; b.spot = k.spot; b.at = k.at; b.away = undefined; } t.reads = ''; if (t.straw) strew(r, t.straw); const end = c.at(-1)!.at; r.me = [end[0], end[1]]; note(r, 'H'); return ''; }
+    case 'hang': { const c = r.parts.filter(p => p.kit === 'cord' && p.in === x), t = r.parts.find(p => p.id === x)!; go(r, t.at, t.spot, RUN); pass(r, 20); hang(r, x); const end = c.at(-1)!.at; r.me = [end[0], end[1]]; return ''; }
     case 'look': { /* from the first stone of the line, through its notch. What is not in line shows nothing new */ const l = r.p.links.find(l => l.how === 'sight' && l.to === x)!; go(r, part(r, l.from).at, undefined, RUN); pass(r, 1); if ((q.off ?? 9) > SEEN) return 'They do not stand in one line with it.'; q.on = true; note(r); return ''; }
     case 'loose': go(r, q.at, q.spot, RUN); q.away = 0; q.side = undefined; if (y === 'air') { const w = part(r, 'winch').at, d = dist(w, q.at); q.side = [((w[0] - q.at[0]) / d) * 1.7, ((w[1] - q.at[1]) / d) * 1.7]; } note(r, 'O'); return '';
   }
