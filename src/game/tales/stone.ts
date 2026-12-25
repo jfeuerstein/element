@@ -90,7 +90,7 @@ export function stone(g: Game, T: Tales): Side {
   const shots: Record<string, () => Shot> = {
     fox: () => ({ p: V(-168.2, w.t.height(-168.2, 367.6) + 1.5, 367.6), l: V(-170.8, w.t.height(-170.8, 364.4) + 4.2, 364.4), f: 50 }),
     /* the ladder, from below, on the side the hands take */ rust: () => { const y = w.t.height(CRANE.x, CRANE.z); return { p: V(CRANE.x + 1.5, y + 1.35, CRANE.z - 4.1), l: V(CRANE.x + 0.1, y + 3.1, CRANE.z - 1.3), f: 50 }; },
-    pebble: () => { const p = spot() ?? V(TOP[0], TOP[2], TOP[1]); return { p: p.clone().add(V(0.52, 0.52, 0.62)), l: p.clone().setY(p.y + 0.05), f: 36, alone: true }; },
+    pebble: () => { const p = spot() ?? V(TOP[0], TOP[2], TOP[1]); return { /* in from the ladder, where no railing stands in front of it */ p: p.clone().add(end() ? V(0.52, 0.52, 0.62) : V(0.12, 0.62, -0.66)), l: p.clone().setY(p.y + 0.04), f: 36, alone: true }; },
   };
   const reset = () => { if (busy) { g.hidePl = false; g.cutCam = null; } bo().lie = undefined; if (her) send(false); if (drawn) home(); ask = busy = false; mine.clear(); shown = -1; drawn = false; if (paper) { paper = false; g.ui.paper(null); } };
   return {
@@ -116,12 +116,12 @@ export function stone(g: Game, T: Tales): Side {
       old.m.visible = tea.m.visible = mine.m.visible = free && drawn && D < 170;
       // Bo
       const odd = free && drawn && !busy && g.state !== 'title' && end() === 0 && !held() && !n && !said('map') && !f().t_stone_tall && w.hour > 6.2 && w.hour < 20 && g.talkId !== 'bo' && !a.run;
-      if (busy) { /* the scene moves him */ } else if (odd && D < 105) { if (dt > 0) alone(Math.min(dt, 0.05)); if (!f().w_stone_odd && play && Math.hypot(P.x - a.x, P.z - a.z) < 24 && a.lie === 1 && sees(V(a.x, a.y + 0.5, a.z))) { f().w_stone_odd = 1; T.call('stone', 'bo_odd', 8); } }
+      if (busy) { /* the scene moves him */ } else if (odd && D < 105) { if (dt > 0) alone(Math.min(dt, 0.05)); if (!f().w_stone_odd && play && Math.hypot(P.x - a.x, P.z - a.z) < 32 && a.lie === 1 && sees(V(a.x, a.y + 0.5, a.z))) { f().w_stone_odd = 1; T.call('stone', 'bo_odd', 8); } }
       else if (a.lie !== undefined && g.chapter) { a.lie = undefined; a.hop = 0; up(a); }
       else if (a.lie !== undefined) { /* spoken to, he is up at once; the rest of the way back he goes when nobody looks */ a.lie = damp(a.lie, 0, 11, dt); a.hop = 0.13 * a.lie; if (a.lie < 0.02) { a.lie = 0; a.hop = 0; if (g.talkId !== 'bo' && !sees(V(a.x, a.y + 0.6, a.z)) && !sees(V(HOME.x, HOME.y + 0.6, HOME.z))) home(); } }
       // what the pencil counts
       if (hunting() && play) { if (cross() && near(WELL[0], WELL[1], 2.2)) forget(); if (!f().w_stone_paced && !cross() && bos() >= 35 && bos() < 44) { f().w_stone_paced = 1; T.call('stone', 'paced', 6); } }
-      const q = spot(); pebble.visible = !!q && Math.hypot(q.x - P.x, q.z - P.z) < 90; if (q) pebble.position.copy(q); rail.visible = !!f().w_stone_rail && T.now >= num('w_stone_rail') && near(CRANE.x, CRANE.z, 260);
+      const q = spot(); pebble.visible = !!q && Math.hypot(q.x - P.x, q.z - P.z) < 90; if (q) { pebble.position.copy(q); pebble.rotation.y = end() ? 0.5 : Math.PI + 0.2; /* the number stands up for whoever climbs the ladder */ } rail.visible = !!f().w_stone_rail && T.now >= num('w_stone_rail') && near(CRANE.x, CRANE.z, 260);
       if (early() !== !!her && !sees(V(SPOT.x, P.y + 1, SPOT.z)) && !sees(V(yun().x, yun().y + 1, yun().z)) && g.talkId !== 'yun') send(early());
     },
   };
