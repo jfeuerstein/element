@@ -14,7 +14,8 @@ export interface Course { head: number[][]; run: number[][]; rest: number[][] }
  * Only the bed changes (and on the plateau what stood in it); what grows is dealt out on the land as it was (`plain`), so no tree elsewhere moves.
  */
 export function cutRiver(t: Terrain): Course {
-  const old = t.rivers.find(r => r.id === 'upper')!.pts as number[][], P = FALL.pool; t.plain.riverLevel = t.riverLevel.slice();
+  const old = t.rivers.find(r => r.id === 'upper')!.pts as number[][], P = FALL.pool; for (const k of ['riverLevel', 'wood', 'field', 'sand'] as const) t.plain[k] = t[k].slice(); // `plain` is made of this very terrain and shares all it has no copy of: whatever is written to below it needs for itself, or the dice fall differently and every tree on the map moves
+ 
   const each = (x0: number, x1: number, z0: number, z1: number, f: (x: number, z: number, k: number) => void) => { const c = (v: number) => clamp(Math.round((v + HALF) / CELL), 0, N - 1); for (let j = c(z0); j <= c(z1); j++) for (let i = c(x0); i <= c(x1); i++) f(-HALF + i * CELL, -HALF + j * CELL, j * N + i); };
   each(-20, 60, 20, 60, (_x, z, k) => { if (t.riverLevel[k] > -50) t.riverLevel[k] = Math.min(t.riverLevel[k], lerp(0.6, -1.5, smooth(20, 50, z))); });
   // the head: down to the lip, never uphill, a hand under the grass
@@ -40,4 +41,4 @@ export function cutRiver(t: Terrain): Course {
   return { head, run, rest };
 }
 /** Where nothing grows any more since the bed was cut and the rock of the fall set in. */
-export const drowned = (t: Terrain, x: number, z: number) => t.fresh(x, z) > t.height(x, z) - 0.15 || (Math.abs(x - FALL.x) < 19 - Math.max(0, z + 494) * 0.7 && z > -514.5 && z < -482);
+export const drowned = (t: Terrain, x: number, z: number) => (x > -20 && x < 130 && z < 60 && t.fresh(x, z) > t.height(x, z) - 0.15) || (Math.abs(x - FALL.x) < 19 - Math.max(0, z + 494) * 0.7 && z > -514.5 && z < -482);

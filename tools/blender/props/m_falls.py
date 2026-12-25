@@ -15,14 +15,14 @@ def wet(c):
 def _(p):
     A = [slab(-8.4, 3.0, 23.75, -1.1, l0=.02, l1=.02, pitch=.035, yaw=-.05, more=[plane(-3, 23.3, -.95, 0, .85), plane(-7.4, 12, -.6, -.7, .05)]),                 # the wall the broad water falls down, its edge worn round
          slab(4.6, 10.6, 23.75, -3.0, l0=.03, l1=.06, pitch=.05, yaw=.08, more=[plane(8, 23.3, -2.85, 0, .85)]),                                               # and the one of the narrow water, further back
-         # the shoulders the river is set into: slabs that lean one on the other and go down with the hill, each with a foot of broken rock before it
-         slab(-13.4, -7.7, 26.0, .7, l0=.20, l1=.05, yaw=-.12, pitch=.08, sl=-.14, up=-.10, more=[plane(-12.6, 21.5, .4, n=(-.85, .42, .34)), plane(-9.4, 24.8, .5, .1, .75), plane(-13.6, 8, .4, -.8, .1), plane(-11.4, 25.2, -7, n=(-.55, .8, -.12))]),
+         # the shoulders the river is set into: slabs that lean one on the other and go down with the hill, each with a foot of broken rock before it. Their backs dive into the turf, or they lie on the plateau like planks
+         slab(-13.4, -7.7, 26.0, .7, l0=.20, l1=.05, yaw=-.12, pitch=.08, sl=-.14, up=-.10, more=[plane(-12.6, 21.5, .4, n=(-.85, .42, .34)), plane(-9.4, 24.8, .5, .1, .75), plane(-13.6, 8, .4, -.8, .1), plane(-11.4, 25.2, -7, n=(-.55, .8, -.12)), plane(-11.5, 25.2, -8, n=(-.25, .75, -.6))]),
          slab(-15.6, -11.0, 17.2, 2.3, l0=.24, l1=.16, yaw=-.34, pitch=.17, sl=-.22, up=.46, more=[plane(-14.6, 13, 2.0, n=(-.7, .5, .5))]),
-         slab(-18.6, -12.8, 23.4, -1.3, l0=.26, l1=.14, yaw=-.42, pitch=.21, sl=-.24, up=-.02, more=[plane(-17.6, 19, -1.6, n=(-.7, .6, .4))]),
+         slab(-18.6, -12.8, 23.4, -1.3, l0=.26, l1=.14, yaw=-.42, pitch=.21, sl=-.24, up=-.02, more=[plane(-17.6, 19, -1.6, n=(-.7, .6, .4)), plane(-15.5, 22.6, -5, n=(-.2, .75, -.5))]),
          slab(-23.0, -17.4, 18.8, -3.2, l0=.30, l1=.20, yaw=-.60, pitch=.27, sl=-.24, up=.10),
-         slab(9.8, 15.0, 26.9, .2, l0=.05, l1=.12, yaw=.16, pitch=.07, sl=.14, up=-.12, more=[plane(13.6, 23.6, .1, n=(.80, .58, .30)), plane(11.2, 25.6, .1, -.1, .8), plane(14.6, 10, .0, .8, .08), plane(13.2, 25.8, -7, n=(.5, .8, -.15))]),
+         slab(9.8, 15.0, 26.9, .2, l0=.05, l1=.12, yaw=.16, pitch=.07, sl=.14, up=-.12, more=[plane(13.6, 23.6, .1, n=(.80, .58, .30)), plane(11.2, 25.6, .1, -.1, .8), plane(14.6, 10, .0, .8, .08), plane(13.2, 25.8, -7, n=(.5, .8, -.15)), plane(12, 26.2, -7, n=(.2, .75, -.55))]),
          slab(11.8, 16.6, 19.4, 1.9, l0=.18, l1=.20, yaw=.36, pitch=.18, sl=.20, up=.50, more=[plane(15.4, 15, 1.6, n=(.7, .5, .5))]),
-         slab(14.4, 21.0, 25.0, -2.3, l0=.12, l1=.24, yaw=.46, pitch=.22, sl=.12, up=-.04, more=[plane(18.6, 21, -2.6, n=(.6, .7, .4))]),
+         slab(14.4, 21.0, 25.0, -2.3, l0=.12, l1=.24, yaw=.46, pitch=.22, sl=.12, up=-.04, more=[plane(18.6, 21, -2.6, n=(.6, .7, .4)), plane(17.6, 24.6, -5, n=(.2, .75, -.45))]),
          # the prow: it leans out over the pool towards the broad water, and its back is an edge that parts the river
          hewn([plane(2.9, 8, 1.8, n=(-1, -.045, .23)), plane(6.9, 8, 1.8, n=(1, .165, .24)), plane(4.6, 14, 2.7, -.14, -.03), plane(5.4, 17, 2.3, .72, .12), plane(3.9, 26, -7.5, n=(.1, .55, -1)), plane(3.1, 29.3, 1, n=(.62, 1, -.40)), plane(2.5, 28.6, 1, n=(-.9, .7, .2)), plane(4.2, 25.6, 2.2, n=(.35, .55, 1)), plane(0, -2.6, 0, n=(0, -1, 0))], 60)]
     L = [slab(4.2, 10.9, 14.55, 3.5, back=-9, l0=.10, l1=.14, yaw=.06, pitch=.07, sl=.02, up=.03, more=[plane(8, 14.1, 3.35, .1, .8), plane(10.2, 9, 3.2, .75, .12)]), slab(10.2, 14.4, 11.6, 3.2, back=-9, l0=.10, l1=.24, yaw=.40, pitch=.16, sl=.20, up=.30),                                  # the ledge that breaks the narrow water
