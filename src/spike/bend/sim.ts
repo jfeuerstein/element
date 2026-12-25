@@ -18,7 +18,7 @@ export type Event = { k: 'note' | 'star' | 'open' | 'in' | 'edge' | 'roll' | 'up
 export const DEEP = 0.13, LIFE = 45 /* a hole skins over after this many seconds */, MOST = 12;
 const PACE = { creep: 1.8, boots: { black: 6, white: 14 }, slide: { black: 2.6, white: 11 }, runners: { push: 6.5, slide: 0.35, run: 9.6, fast: 13 }, edge: 26, /** through deep snow */ deep: 4.8 }, LAG = 0.4;
 /** Out of a hole: how long the arms pull, how fast one rolls, how long one lies there before getting up. */
-export const UP = { heave: 1.3, v: 1.6, lie: 1.7 };
+export const UP = { heave: 1.6, v: 1.6, lie: 2.2 };
 /** Thick ice gives less when a wave runs under it. */
 export const gives = (c: number) => c >= SHORE || c <= 0 ? 0 : c <= 9 ? 1 : Math.max(0.12, (9 / c) ** 1.2);
 
@@ -72,7 +72,7 @@ export class Bend {
     const { pl } = this, p = pl.p, wet = (x: number, z: number) => !!this.hole(x, z, 0.35) || (laid(x, z) <= 0 && laid(x + Math.sign(x - ox) * 0.3, z + Math.sign(z - oz) * 0.3) <= 0); if (this.swimT === 0) this.say('in', clamp(-pl.v.y / 6, 0.4, 1)); this.swimT += dt; this.log.wet += dt;
     if (!wet(p.x, p.z) && wet(ox, oz)) { if (wet(p.x, oz)) p.z = oz; else if (wet(ox, p.z)) p.x = ox; else { p.x = ox; p.z = oz; } } else if (!wet(p.x, p.z)) { const h = this.hole(p.x, p.z); if (h) { const d = Math.hypot(p.x - h.x, p.z - h.z), k = (h.r - 0.4) / d; if (k < 1) { p.x = h.x + (p.x - h.x) * k; p.z = h.z + (p.z - h.z) * k; } } }
     if (pl.mode !== 'swim') return; const lx = inp?.lx ?? 0, ly = inp?.ly ?? 0, mag = Math.hypot(lx, ly), a = mag > 0.2 ? Math.atan2(lx * Math.cos(yaw) - ly * Math.sin(yaw), -lx * Math.sin(yaw) - ly * Math.cos(yaw)) : pl.yaw, near = this.rim(a, 0.95) < 0.95; if (near && !this.atEdge) this.say('edge'); this.atEdge = near; this.push = near && mag > 0.2 ? this.push + dt : 0;
-    if (this.swimT > 1.6 && (inp?.hit('jump') || inp?.down('jump') && near || this.push > 2.2)) this.out(a);
+    if (this.swimT > 2.1 && (inp?.hit('jump') || inp?.down('jump') && near || this.push > 2)) this.out(a);
   }
   /** How far it is to the edge that way. */
   private rim(a: number, most: number) { const p = this.pl.p, s = Math.sin(a), c = Math.cos(a); for (let d = 0.1; d < most; d += 0.1) if (!this.water(p.x + s * d, p.z + c * d)) return d; return most; }
