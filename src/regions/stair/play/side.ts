@@ -1,0 +1,116 @@
+import type { Pose } from '../../../models/people';
+import type { Actor } from '../../../game/actors';
+import type { Co, Game } from '../../../game/game';
+import { sit, type Seat } from '../../../game/pass';
+import { answer, give } from '../../../game/state';
+import type { Side, Tales } from '../../../game/tales';
+import { ASKS, look, overheard, says, sights, type Beat, type Event, type SC } from '../story';
+import { water, type FirstLife } from '../places';
+import { barge, MOOR } from '../places/gullet';
+import { B, F4, YARD } from '../places/plan';
+import { idOf } from './cast';
+import { haul } from './haul';
+import { lock, seen as view } from './lock';
+import { lay } from './props';
+import { AFTER, EYE, GATE, HATS, HEAR, LANE, lane, LOOK, RINGS, SEAT, STAND, type Spot } from './where';
+/** The first chapter of the city as it is played: from the first step into the gorge to the wall in the Fourth. The words are in `story`, the places in `where.ts`; here is what the talks ask, what they do, and who stands where at which hour.
+ * What has to be remembered lies in the flags of the save under `w_stair_…` (what the hands did) and `st_…` (what the talks know). Nothing is written half way: a haul that was left in the middle has not been. */
+export function side(g: Game, T: Tales): Side {
+  const w = g.w, A = w.actors, f = () => g.s.flags as Record<string, number | string | undefined>, num = (k: string) => Number(f()[k] ?? 0), said = (id: string) => !!f()['t_st_' + id], way = (p: string) => answer(g.s, 'stair', p).way, ctx = () => g.ctx() as SC, h = () => w.hour, day = () => g.s.day;
+  const near = (q: Spot, r: number, up = 2.6) => Math.hypot(g.pl.p.x - q[0], g.pl.p.z - q[1]) < r && Math.abs(g.pl.p.y - q[3]) < up, in4 = () => F4.into(g.pl.p.x, g.pl.p.z);
+  const PAGE = new Set(['gullet', 'first', 'fourth', 'sixth', 'ninth', 'eleventh', 'kilnback', 'halfmountain', 'twelfth']), hers = () => !!f().taken;
+
+  // ── where one is
+  /** Along the whole bench, before the wall. */ const bench = () => { const [x, z] = in4(), d = -x - B.W; return d > 9 && d < 18 && z > 8 && z < 60 && Math.abs(g.pl.p.y - B.quay) < 2; };
+  /** In the yard behind the ovens, or in its gate. */ const yard = () => { const [x, z] = in4(), d = -x - B.W; return d > YARD.d0 - 4 && d < YARD.d1 + 1 && z > YARD.z0 - 2 && z < YARD.z1 + 2 && Math.abs(g.pl.p.y - B.two) < 2; };
+  const noon = () => h() >= 11.8 && h() < 13.2, two = () => h() >= 1.9 && h() < 5;
+
+  // ── the day on which one is the gate
+  const LOADS: [at: Spot, seen: string, label: string][] = [[STAND.ilo, 'gate_onions', 'Let the onions up'], [LOOK.gate_chair, 'gate_chair', 'Let the chair up'], [LOOK.gate_sheets, 'gate_sheets', 'Let the sheets up']];
+  const first = () => w.regions.place('stair', 'b1')?.life as FirstLife | undefined;
+  const gate = () => !!f().st_gate && day() >= num('w_stair_gday'), up = (n: number) => [1, 2, 3].some(i => num('st_g' + i) === n), holding = () => gate() && !f().st_g3, theDay = () => gate() && day() === num('w_stair_gday');
+  const IS: Record<string, () => boolean> = {
+    hauled: () => !!f().w_stair_hauled, gate1: () => !!f().w_stair_gate1, low4: () => water.mark[4] === 0,
+    noon: () => noon() && bench(), yard: () => two() && yard(), hats: () => num('w_stair_hats') === 31 && HATS.some(q => near(q, 7)), rings: () => RINGS.some(q => near(q, 5.4, 1.2)),
+    gate_day: holding, gate_shut: () => !!f().st_g3 && (!way('first') || theDay()), gate_dark: () => theDay() && !!way('first') && h() >= 20.5 && near(GATE.peg, 26, 4),
+  };
+
+  // ── who stands where, and when
+  type At = { at: Spot; pose?: Pose['mode'] } | null;
+  const sat = (q: Spot): At => ({ at: q, pose: 'sitlow' });
+  /** She only comes out when somebody has written what everybody knows. */ let out = false;
+  const WHO: Record<string, () => At> = {
+    anka: () => ({ at: IS.hauled() ? STAND.ankaHut : STAND.anka }), veck: () => ({ at: IS.hauled() ? STAND.veckHut : STAND.veck }),
+    kip: () => (holding() ? null : { at: STAND.kip }),
+    ilo: () => { if (Math.hypot(g.pl.p.x - STAND.ilo4[0], g.pl.p.z - STAND.ilo4[1]) < 90) return { at: STAND.ilo4 }; return up(1) ? null : { at: STAND.ilo }; },
+    teel: () => (said('noon') && h() > 9 && h() < 17 ? { at: STAND.teel } : null),
+    suri: () => (hers() && h() > 1 && h() < 5.2 ? sat(STAND.step) : null), harrit: () => (!hers() && num('st_door') !== 2 && h() > 1 && h() < 5.2 ? sat(STAND.step) : null),
+    sela: () => ({ at: out ? STAND.selaOut : STAND.sela }),
+  };
+  /** The stones there may lie a hand higher or lower than the plan says. */ const floor = (q: Spot) => { const y = q[3] < -100 ? q[3] : w.ph.ground(q[0], q[1], q[3] + 0.6, 0.6).y; return Math.abs(y - q[3]) < 0.7 ? y : q[3]; };
+  const now = new Map<string, Spot | null>(); let peopleT = 0;
+  /** Whether somebody would be seen to come or go. */ const seen = (a: Actor, q: Spot | null) => { const p = g.pl.p, open = (x: number, y: number, z: number) => { const X = x - p.x, Z = z - p.z, L = Math.hypot(X, Z); return Math.abs(y - p.y) < 40 && L < 60 && (L < 6 || (X * -Math.sin(g.yaw) + Z * -Math.cos(g.yaw)) / L > 0.35); }; return (!a.hide && open(a.x, a.y, a.z)) || (!!q && open(q[0], q[3], q[1])); };
+  /** Puts everybody where they belong at this hour. `cut`: the picture is dark, so it may be done at once. */
+  const people = (cut = false) => { for (const id in WHO) { const a = A.by.get(idOf(id)); if (!a || !A.list.includes(a)) { now.delete(id); continue; } const q = WHO[id](), at = q?.at ?? null, was = now.get(id); if (was === at && a.hide === !at) continue; if (!cut && now.has(id) && seen(a, at)) continue; if (at && !w.regions.ready(at[0], at[1])) continue; now.set(id, at); a.hide = !at; a.pose = q?.pose ?? 'idle'; if (at) A.place(a, at[0], floor(at), at[1], at[2]); else if (a.rig) a.rig.root.visible = false; } };
+  /** The three at the gate, and the barge in the gorge. A place that has just come knows nothing yet. */
+  let moored: unknown = null, below: unknown = null; const things = () => { const b = w.regions.place('stair', 'gullet'), a = w.regions.place('stair', 'b1'); if (b !== moored) { moored = b; if (b) barge.to(IS.hauled() ? MOOR[2] : MOOR[0]); } if (a !== below) { below = a; first()?.run.put([up(1), up(2), up(3)]); } };
+  /** The water of the city and everything on it goes on, all in one moment: only while the picture is dark. */ const fast = (till: () => boolean, most = 400) => { const c = w.regions.place('stair', 'city')?.life, a = first(); for (let i = 0; i < most * 10 && !till(); i++) { c?.step?.(0.1, g.pl.p); a?.step?.(0.1, g.pl.p); } };
+  /** The boat without a lamp: how far up the lock it is, and where it is going. */ let dark: { z: number; to: number } | null = null;
+  const boat = (dt: number) => { if (!dark && IS.gate_dark() && !f().st_boat && first()) dark = { z: LANE.wait, to: LANE.wait }; if (!dark) return; const d = dark.to - dark.z; dark.z += Math.sign(d) * Math.min(Math.abs(d), 2.4 * dt); if ((dark.to === LANE.wait && !IS.gate_dark() && g.state === 'play') || dark.z <= LANE.gone) { dark = null; lay(null); return; } lay(lane(dark.z, dark.z > 75.5 ? water.level(0) : dark.z > 45.5 ? water.chamber(1).y : water.level(1))); };
+
+  // ── what is heard and shown
+  const line = (e: Event) => { const l = overheard(ctx(), e)[0]; return l ? (l.who === 'you' ? l.text : `"${l.text}"`) : ''; }, hear = (e: Event, sec = 7) => { f()['w_stair_e_' + e] = 1; g.ui.hint(line(e), sec); }, once = (e: Event) => { if (!f()['w_stair_e_' + e]) hear(e); };
+  let list: Beat[] = [], listT = 0; const fresh = () => { listT = 0; };
+  const spot = (b: Beat): [number, number, number?] | undefined => { const q = LOOK[b.id]; return q ? [q[0], q[1], q[3]] : b.at; };
+  /** Looks at one thing: a talk with nobody. */ const watch = (b: Beat, then?: () => void) => T.watch('stair', b.id, spot(b), look(b), () => { fresh(); then?.(); });
+  /** A scene that begins by itself, because one is already sitting there. */ const begins = (...ids: string[]) => { const b = sights(ctx()).find(q => ids.includes(q.id)); if (b) watch(b); };
+  /** What only happens once the talk is over. */ const after = (co: () => Co) => T.then(co);
+  /** Hours go by in the dark. */ const hours = function* (n: number, also?: () => void): Co { const t = h() + n; yield* T.until(t % 24, () => { also?.(); people(true); things(); }); };
+
+  // ── the haul, the lock
+  const hauling = function* (): Co {
+    yield* haul(g, { say: e => g.ui.say(line(e)) });
+    yield* g.cut(() => { f().w_stair_hauled = 1; const t = h() + 5; if (t >= 24) g.s.day++; w.hour = t % 24; g.cutCam = null; g.camSnap = 0; g.ui.letterbox(false); g.pl.place(AFTER[0], AFTER[3] + 0.05, AFTER[1], AFTER[2]); g.yaw = AFTER[2] + Math.PI; g.pitch = -0.08; barge.to(MOOR[2]); people(true); const a = g.s.ally && A.by.get(g.s.ally); if (a) beside(a); }, '#1d1820'); };
+  /** Whoever walks along is set down beside the player: on the path there is no room behind. */ const beside = (a: Actor) => { const p = g.pl.p, s = Math.sin(g.pl.yaw + 2.2) * 1.6, c = Math.cos(g.pl.yaw + 2.2) * 1.6; a.hide = false; a.run = 0; A.place(a, p.x + s, w.ph.ground(p.x + s, p.z + c, p.y + 0.6, 0.8).y, p.z + c, g.pl.yaw); };
+  const opening = (who: number | 'boat' | null) => lock(g, first()!, { who, on: fast, say: e => g.ui.say(line(e)), boat: to => { if (dark) { if (to === 'in') dark.z = dark.to = LANE.in; else dark.to = LANE.gone; } } });
+  const letUp = (n: number) => T.scene(function* () { yield* opening(n - 1); const k = [1, 2, 3].find(i => !f()['st_g' + i])!; yield* hours(k === 3 ? Math.max(1, 18.4 - h()) : 3.2, () => { f()['st_g' + k] = n; fast(() => false, 90); }); fresh(); });
+
+  // ── sitting
+  const seat = (q: Spot, r: number): Seat => ({ x: q[0], z: q[1], y: q[3], yaw: q[2], r }), rest = (q: Spot, to: number, o: { days?: number; also?: () => void; then?: () => void } = {}) => { T.scene(() => sit(g, { to, at: seat(q, 2.4), days: o.days, also: () => { o.also?.(); people(true); things(); fresh(); } })); begin = o.then ?? null; }; let begin: (() => void) | null = null;
+  type Use = { x: number; y: number; z: number; r: number; label: string; fn: () => void; pri?: number };
+  const uses = (U: Use[]) => {
+    if (performance.now() - listT > 200) { listT = performance.now(); list = sights(ctx()); } const p = g.pl.p, put = (q: Spot, r: number, label: string, fn: () => void, pri = 0) => { if (Math.hypot(q[0] - p.x, q[1] - p.z) < r) U.push({ x: q[0], y: q[3], z: q[1], r, label, fn, pri }); };
+    for (const b of list) { const q = spot(b); if (!q || Math.hypot(q[0] - p.x, q[1] - p.z) > 3.6) continue; U.push({ x: q[0], z: q[1], y: q[2] ?? w.ph.ground(q[0], q[1], p.y + 1).y, r: 3.4, label: b.label!, fn: () => watch(b), pri: b.now ? 3 : 1 }); }
+    // the gate of the First
+    if (first()) { if (f().st_windle && !IS.gate1()) put(GATE.peg, 2.4, 'Put the windle on the peg', () => T.scene(function* () { yield* opening(null); f().w_stair_gate1 = 1; fresh(); }), 1);
+    if (holding()) for (const n of [1, 2, 3]) { const [at, id, label] = LOADS[n - 1]; if (!up(n) && said(id)) put(at, 2.4, label, () => letUp(n), 2); }
+    if (theDay() && f().st_g3 && way('first')) { if (h() < 20.5 && h() > 12) put(SEAT.gate, 2.4, 'Sit here until it is dark', () => rest(SEAT.gate, 21)); else if (IS.gate_dark()) { if (said('gate_boat') && !f().st_boat) put(GATE.peg, 2.6, 'Open the gate', () => T.scene(function* () { yield* opening('boat'); f().st_boat = 1; begin = () => begins('gate_through'); }), 2); put(SEAT.gate, 2.4, said('gate_boat') && !f().st_boat ? 'Leave it shut, and sit here until it gets light' : 'Sit here until it gets light', () => rest(SEAT.gate, 6.2)); } } }
+    // the bench and the yard
+    if (bench()) { if (!noon()) put(SEAT.bench, 2.2, 'Sit in the sun until noon', () => rest(SEAT.bench, 11.95, { then: () => begins('noon', 'shut', 'asks', 'eight') })); if (said('noon') && !two()) put(SEAT.late, 2.2, 'Sit here until the bell says two', () => rest(SEAT.late, 1.95)); }
+    if (yard() && (h() < 5.6 || h() > 22)) put(SEAT.yard, 1.6, 'Sit here until it gets light', () => rest(SEAT.yard, 6));
+  };
+
+  const told = (what: string) => {
+    const [deed, page, word] = what.split(':');
+    if (deed === 'settle') { give(g.s, 'stair', page, word); fresh(); if (page === 'fourth' && word !== 'eight' && A.by.get('stair.sela')) { out = true; const a = A.by.get('stair.sela')!, q = STAND.selaOut; if (w.regions.ready(q[0], q[1])) { a.hide = false; A.place(a, q[0], q[3], q[1], q[2]); now.set('sela', q); } } }
+    if (deed === 'give_loop') after(hauling);
+    if (deed === 'gate_day') { const late = h() > 9.5; f().w_stair_gday = late ? day() + 1 : day(); after(function* () { yield* T.until(late || h() < 7 ? 7 : h() + 0.1, () => { people(true); things(); fresh(); }); }); }
+    if (deed === 'sold') f().taken = day();
+  };
+
+  return {
+    is: {}, act: {}, asks: q => (q in ASKS ? IS[q]?.() ?? false : undefined), told, uses,
+    give(c) { const was = c.page; c.page = p => (PAGE.has(p) ? (answer(g.s, 'stair', p).way || undefined) as ReturnType<typeof was> : was(p)); },
+    shot: b => (b === 'gate_chair' ? view(EYE.chair, 34) : b === 'gate_sheets' ? view(EYE.sheets, 34) : b === 'gate_boat' ? view(EYE.boat, 40) : null),
+    mum: id => id === 'suri' || id === 'harrit' || (id === 'teel' && !says(ctx(), 'teel')) || (id === 'stair.sela' && out) || (id === 'stair.ilo' && holding() && said('gate_onions')),
+    tick(dt) {
+      if (begin && g.state === 'play') { const b = begin; begin = null; b(); }
+      boat(dt);
+      if ((peopleT -= dt) > 0) return; peopleT = 0.3; things(); if (out && g.state === 'play' && !bench()) out = false; if (g.state === 'play' || g.state === 'menu') people(!now.size); if (g.state !== 'play') return;
+      HATS.forEach((q, i) => { if (near(q, 9)) f().w_stair_hats = num('w_stair_hats') | (1 << i); });
+      if (said('gate_boat') && !f().st_boat && !theDay()) f().st_boat = 2;
+      if (!said('anka_size') && !IS.hauled()) { if (near(STAND.anka, 170, 60)) once('gorge_in'); if (f().w_stair_e_gorge_in && near(STAND.anka, 75, 40)) once('gorge_near'); } if (near(HEAR.bench, 14, 6)) once('bench');
+    },
+    reset() { now.clear(); out = false; begin = null; dark = null; lay(null); moored = below = null; peopleT = 0; fresh(); }, peek: () => ({ now: [...now].map(([k, q]) => [k, !!q]), list: sights(ctx()).map(b => b.id), hour: h(), day: day() }),
+  };
+}

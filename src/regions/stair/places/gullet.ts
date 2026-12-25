@@ -69,11 +69,14 @@ function mouth(k: Kit) { bank(k, MOUTH); const y = path(MOUTH).y + 1.5, g = k.g,
 export const MOOR = [174, 474, 760];
 function moor(k: Kit, s: number) { bank(k, s); const q = path(s), y = q.y, w = q.w; for (const z of [-5, 5]) { k.solid(0.42, 0.95, 0.42, WOOD, w + 1.5, y - 0.1, z); k.g.box(0.56, 0.14, 0.56, WOOD, w + 1.5, y + 0.72, z); } k.ramp(2.2, w + 0.3, 1.4, y - 2.6, 5.2, y, ROCK); }
 
+/** The barge, for whoever hauls it: `to(s)` lays it `s` metres up the river (play/side.ts). */
+export const barge: { to(s: number): void } = { to() {} };
+
 /** The wind comes up the gorge and is pressed up where it narrows: from the Bench to the First Post is one breath, but only over these. */
 const LIFT = [500, 415];
 
 export const gullet: Place = {
   id: 'gullet', at: [240, -1050], r: 420, near: 700, later: true,
   *build(kit): Generator<void, null> { grey(kit('gullet.rope'), false); yield; bridge(kit('gullet.bridge')); yield; const k = kit('gullet.stairs'); down(k); up(k); yield; const h = kit('gullet.hut'); hut(h); mouth(h); for (const s of MOOR) moor(h, s); yield; const b = kit('the barge'); b.loose = true; b.at(0, 0, 0, 0); b.part('barge', 0, 0, 0, 0, 1, [0x6e5a44, 0x8a7355, 0x4f463c]); b.col(3.9, 1.65, 15.4, 0, -0.9, -0.6, { dyn: true, surf: 'wood' }); return null; },
-  *live(here): Generator<void, Life> { const m = here.mover('the barge'), q = beside(MOOR[0], 0.4); m.to(q.x, q.y, q.z, q.ry + Math.PI, 0, 0); for (const s of LIFT) { const w = beside(s, 0); here.updraft(w.x, w.y, w.z, 15, 46, 4.5); } return {}; },
+  *live(here): Generator<void, Life> { const m = here.mover('the barge'), q = beside(MOOR[0], 0.4); m.to(q.x, q.y, q.z, q.ry + Math.PI, 0, 0); barge.to = s => { const w = beside(s, 0.4); m.to(w.x, w.y, w.z, w.ry + Math.PI, 0, 0); }; for (const s of LIFT) { const w = beside(s, 0); here.updraft(w.x, w.y, w.z, 15, 46, 4.5); } return {}; },
 };

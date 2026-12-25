@@ -1,0 +1,50 @@
+import { beside, HUT, MOUTH, NAMED, path, POSTS } from '../places/gullet';
+import { AUNTS, B, basin, F4, FRAMES, GAP, HATCH, LOCK1, ONE, QUAY, YARD, type Frame } from '../places/plan';
+import { ROOM } from '../places/breadwater';
+
+/** Where everything of the first chapter happens. This is the only place where that is written down: the talks do not know it, and whoever moves a post, a hut or a bench moves it here with it, because each spot is counted from the numbers the places are built from.
+ * x, z, which way one looks, and the true height one stands at. */
+export type Spot = [x: number, z: number, yaw: number, y: number];
+const PI = Math.PI, H = PI / 2, F1 = FRAMES[0], F3 = FRAMES[2], Q1 = basin(1).level + QUAY, Q3 = basin(3).level + QUAY;
+/** In a basin: x to the right as one looks up the river, z down it. `yaw` 0 looks down the river, a quarter turn looks to the right. */
+const at = (f: Frame, x: number, z: number, y: number, yaw = 0): Spot => { const [X, Z] = f.out(x, z); return [X, Z, yaw + f.ry, y]; };
+/** On the towpath, `s` metres up the river, `off` to the water. `yaw` 0 looks up the river. */
+const tow = (s: number, off = 0, yaw = 0): Spot => { const q = path(s, off); return [q.x, q.z, q.ry + yaw, q.y]; };
+/** At a piece of rock beside the river: x to the rock, z up the river. */
+const bank = (s: number, x: number, z: number, y: number, yaw = 0): Spot => { const q = beside(s, 0), c = Math.cos(q.ry), d = Math.sin(q.ry); return [q.x + x * c + z * d, q.z - x * d + z * c, q.ry + yaw, y]; };
+const left = -B.W, L1 = LOCK1.x0;
+
+/** Where people stand. */
+export const STAND = {
+  // before the haul by the First Post, afterwards before the hut
+  anka: tow(197.5, -0.3, PI), veck: tow(204.5, -1, PI), ankaHut: tow(HUT.door - 1.2, -0.5, PI), veckHut: tow(HUT.door - 3.8, -0.8, PI + 0.5),
+  // the First, on top of its wall, between the keeper's door and the lock. Whoever waits lies below in the river; he has come up to shout
+  kip: at(F1, L1 - 4.4, 71.8, Q1, H), ilo: at(F1, L1 - 12, 76.6, Q1, 0.3),
+  // Breadwater
+  sela: at(F4, -136.2, 33.4, ROOM, H), selaOut: at(F4, left - 14.2, 29.6, B.quay, H), ilo4: at(F4, left - 13.6, 13.6, B.quay, H), iloWet: at(F4, left - 3.2, 9, B.quay, -H), teel: at(F4, left - 12.4, 25.3, B.quay, H), step: at(F4, left - YARD.step[0] + 0.3, YARD.step[1] - 0.2, B.two + 0.37, H),
+} as const;
+
+/** The gate of the First: the peg where the windle goes on, and where one stands to turn it. */
+export const GATE = { peg: at(F1, L1 - 1.4, 70.4, Q1, H), stand: at(F1, L1 - 2.7, 70.9, Q1, H) };
+/** Along the lock: in the river before the gate, in the chamber, out in the basin (z in the frame of the First). `lane`: a place in it. */
+export const LANE = { wait: 89, in: 61, out: 30, gone: -30 }, lane = (z: number, y: number): Spot => at(F1, (LOCK1.x0 + LOCK1.x1) / 2, z, y);
+/** From where the lock is seen while it is worked: over the shoulder of whoever turns the windle. And from the wall down to those who wait. */
+export const EYE = { lock: [at(F1, L1 - 5.4, 76.6, Q1 + 3.1), at(F1, L1 + 9, 60, Q1 - 3.6)], chair: [at(F1, L1 + 3, 78, Q1 + 1.2), at(F1, -9.6, 101, 75.2)], sheets: [at(F1, L1 + 8, 78, Q1 + 1.2), at(F1, -4.4, 92, 75.2)], boat: [at(F1, L1 - 1, 80, Q1 + 0.6), lane(LANE.wait - 1, 74.6)] } as const;
+/** Where one can sit until something happens. */
+export const SEAT = { bench: at(F4, left - 14.6, 21.6, B.quay, H), /** at the end of the bench, by the way round to the yard */ late: at(F4, left - 14.6, 31.4, B.quay, H), yard: at(F4, left - YARD.step[0] + 1.3, YARD.step[1] - 2, B.two, H), /** on the bench before the keeper's house, over the river */ gate: at(F1, ONE.kip[0], 75.9, Q1, 0), hut: tow(HUT.door - 6.4, -0.8, -H) };
+/** Where one stands after the haul: at the hut, before Anka. */
+export const AFTER = tow(HUT.door - 3, 0.3, 0);
+
+const POST = (i: number) => tow(POSTS[NAMED[i]], 0.15), BENCH: Spot = at(F4, left - HATCH.seat + 0.6, HATCH.z, B.quay, H), PAGE = at(F4, left - 14, HATCH.page + 0.4, B.quay, -H), GO: Spot = at(F4, left - YARD.d0 + 0.6, YARD.gate, B.two, -H);
+/** Everything one looks at, by the name of its scene. What is not in here keeps the place that its scene says (`at`). */
+export const LOOK: Record<string, Spot> = {
+  post1: POST(0), post2: POST(1), post3: POST(2), post4: POST(3), post5: POST(4), mouth: tow(MOUTH, -1.4), plate: bank(780, 27.4, 13.2, 83.9), kip_log: at(F1, L1 - 5.2, 75.6, Q1, -H),
+  gate_chair: at(F1, L1 - 0.8, 77.1, Q1), gate_sheets: at(F1, L1 - 3.6, 77.1, Q1), gate_boat: at(F1, L1 - 2.2, 76.8, Q1), gate_through: at(F1, L1 - 2.2, 70, Q1),
+  noon: BENCH, shut: BENCH, asks: BENCH, eight: BENCH, down: PAGE, copied: PAGE, yard: GO, out: GO, again: GO, nights: GO, harrit_no: GO, harrit_news: GO, harrit_home: GO, sold: GO, behind8: GO, behind5: GO, kind: GO, shared: GO,
+};
+/** What is seen in passing, and from how near. */
+export const PASS: Record<string, Spot> = { order_after: at(F1, L1 - 14, 74, Q1), chair_again: at(F3, -F3.b.wide / 2 - 2.5, 8, Q3) };
+/** The five granaries as one walks past them, and the three black rings. */
+export const HATS: Spot[] = AUNTS.map(([, z]) => at(F4, B.W + 5, z, B.quay)), RINGS: Spot[] = GAP.z.map(z => at(F4, left - GAP.d, z, B.quay));
+/** The places where one hears something before anybody speaks to one: how far up the river, or a spot. */
+export const HEAR = { gorge_in: 62, gorge_near: 150, bench: [300, -1180, 0, 118] as Spot };

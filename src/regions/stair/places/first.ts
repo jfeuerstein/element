@@ -80,10 +80,11 @@ export class Wetfoot {
   call(i: number) { this.next = i; }
   /** Where each of them is: 0 still below, 1 in the chamber or on the way into it, 2 through and out in the basin. */
   get state() { return this.boats.map(b => (b.i < 1 ? 0 : b.i < 3 ? 1 : 2)); }
-  /** All three lie below again, as on a morning. */
-  morning() { this.next = -1; this.boats.forEach((b, i) => { [b.x, b.z, b.ry] = CRAFT[i].wait; b.i = b.v = 0; }); }
-  /** They have all been through, as in the evening. */
-  evening() { this.next = -1; this.boats.forEach((b, i) => { [b.x, b.z, b.ry] = CRAFT[i].to; b.i = 9; b.v = 0; }); }
+  /** One of them lies in the chamber, and waits for the water. */
+  inside(i: number) { return this.boats[i].i === 2; }
+  /** Who has been through, and who lies below: all of them on a morning, none in the evening. */
+  put(up: readonly boolean[]) { this.next = -1; this.boats.forEach((b, i) => { [b.x, b.z, b.ry] = up[i] ? CRAFT[i].to : CRAFT[i].wait; b.i = up[i] ? 9 : 0; b.v = 0; }); }
+  morning() { this.put([false, false, false]); } evening() { this.put([true, true, true]); }
   /** One of them lies where that gate goes, or anywhere in the chamber. */
   at(gate: 'low' | 'high') { const z = gate === 'low' ? 75.5 : 45.5; return this.boats.some(b => Math.abs(b.x - MID) < 9 && Math.abs(b.z - z) < 8.4); } get held() { return this.boats.some(b => b.i === 2 && b.z > 46); }
   step(w: Locks, dt: number, level: (x: number, z: number) => number) {

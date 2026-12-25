@@ -39,10 +39,6 @@ export const beats: Beat[] = [
     c.f.st_rope = 1; c.learn('s_breath'); yield '~s Sit. ~q Is anything broken?'; yield '*~n She hands you tea in the lid of something. It is the lid that people here use for guests.'; yield '~n This is the Long Breath. ~s So breathe.';
     yield* asks([['Who was knocking?', ['~n Rin, with a stick, on the rail. We had a caller. Now we have a stick. ~s Drink.']], ['You could hire more people.', ['~q For which loop?', '*~n You both look at the rope.']], ['Do you pull at night, too?', ['~n We did. The flour had to be up there before they lit the ovens. ~s Not any more.']]], 'Good tea.');
     yield '~q Is it?'; } },
-  { id: 'anka_page', who: 'anka', when: c => said(c, 'anka_rest'), *say(c) {
-    c.hear('gullet', 'a'); if (done(c) === 'seal' && told(c) < 3) { yield '~n It is mules that walk that path now. ~s Ask Veck.'; return; }
-    yield '~q You draw things? ~s Then draw this path. Open, and people pay us to use the rope, and stand in the wrong loop.'; yield '~n Or closed, and nobody pays us. ~q Which is it?'; const i = yield ['What do you want?', 'I do not know yet.'];
-    yield i === 0 ? '~n To be asked before it is printed. ~q Is that so much?' : '~s Then walk it again. With your eyes open.'; } },
   /** She does not tell it again. She says how she wants it told. */
   { id: 'anka_face', who: 'anka', when: c => c.is('hauled') && said(c, 'sink') && said(c, 'eda_meadow') && !c.f.st_table, *say() {
     yield '~q You have been up there? ~s Sit.'; const i = yield ['It was not a cloudburst.', 'How do you know?'];
@@ -55,12 +51,11 @@ export const beats: Beat[] = [
     yield i === 0 ? '~p Quiet is better than sorry. ~n Two. Three.' : "~p It was fifty-four yesterday. That's no reason. ~n Two. Three."; yield '*~n You wait. He goes all the way through it, and gets to fifty-four.';
     if (done(c) && done(c) !== 'seal') { yield '~n And now I say who. That takes longer. Seventeen is yours, he went home, eighteen is Duan Ake, nineteen walks, twenty...'; return; }
     yield "~n Fifty-four loops. And walking, that's another number, that's sixteen. And one is yours, he went home, so that leaves..."; yield '*~n He stops there. His fingers go on for a while.'; } },
-  { id: 'veck_page', who: 'veck', when: c => said(c, 'veck_first'), *say(c) {
-    c.hear('gullet', 'b'); c.learn('s_bridge'); yield "~n Twelve posts as far as the Swaybacked Bridge, and fourteen after it, that's twenty-six. ~t Or do I count the broken one twice? ~q Have you put your hand in one? In the groove?";
-    if (postsRead(c) > 0) { yield '*~n You say what you found there. He looks at his knife, and puts it away.'; yield "~w At night, when they're asleep. The first one took me a winter. The second..."; } else yield "~n No. People don't. It's wet in there.";
-    const i = yield ['Should people stop and look?', 'Should the page leave it alone?']; yield i === 0 ? "~t They would stop, and the carts behind them would stop, and somebody would shout, and get down to see what they're all looking at, ~q what was I saying?" : "~n Then it's only me who knows where they are. I'm eighty. ~t Eighty-one. ~q What month is it?"; } },
+  { id: 'veck_posts', who: 'veck', when: c => said(c, 'veck_first'), *say(c) {
+    c.learn('s_bridge'); yield "~n Twelve posts as far as the Swaybacked Bridge, and fourteen after it, that's twenty-six. ~t Or do I count the broken one twice? ~q Have you put your hand in one? In the groove?";
+    if (postsRead(c) > 0) { yield '*~n You say what you found there. He looks at his knife, and puts it away.'; yield "~w At night, when they're asleep. The first one took me a winter. The second..."; } else yield "~n No. People don't. It's wet in there."; } },
   /** One loop a visit. He never adds them up. */
-  { id: 'veck_loops', who: 'veck', again: 'turns', when: c => said(c, 'veck_page') && !done(c), *say(c) {
+  { id: 'veck_loops', who: 'veck', again: 'turns', when: c => said(c, 'veck_posts') && !done(c), *say(c) {
     const n = +(c.f.st_loops ?? 0) % 8; c.f.st_loops = +(c.f.st_loops ?? 0) + 1; if (n === 3) { yield '~n Twenty. Bae Soto. He sang as if somebody was paying him. It went, ~t wait. It went...'; yield '*~n He moves his lips. Nothing comes.'; return; }
     yield ["~n Nine. That's Old Fei. He owes me a hat. ~p It was a good hat, it had a, all the way round, what do you call it...", '~n Forty. Hoa Lin. With a basket on her back. ~p It never cried, that basket. ~n Forty-one, Gwon Ji. Forty-two...', "~n Thirty and thirty-one, that's the Ruan brothers. They didn't speak, and they walked next to each other so that everybody should notice it. Thirty-two...", '', "~n Two. Noh Bai. Left-handed, so I turned the loop round for him. ~D I keep meaning to turn it back, and then I'm already at three.", '~n Thirty-six. Little Mo. He was enormous. We had to, ~q have you ever seen a loop with a second loop in it?', "~n Twelve. Tuya Sen. She said every day that her shoes were wet. Thirteen. Iru Kan. He said every day that they weren't. Fourteen...", "~w Fifty-three. Dorai Ren. He was nineteen. ~D Not so loud, you don't ask Anka about that one, ~n and fifty-four, and I turn round."][n]; } },
   { id: 'mouth', who: 'you', at: [318, -1172], label: 'Look into the opening', when: c => !done(c), *say(c) { yield '*~n A round opening in the rock, higher than you are, and dry. There are iron bars in front of it. They are bent, all of them, outwards.'; yield '*~t The air that comes out of it smells of hay.'; if (c.ally === 'tavik') yield '@tavik ~n Ice can bend iron like that. ~D It would have to be a great deal of ice.'; } },
@@ -78,19 +73,19 @@ export const beats: Beat[] = [
 
 export const idle: Record<string, Idle> = {
   anka: c => {
-    const p = c.page('gullet'), d = done(c), page = p ? [by(c, 'gullet', '~n Nine strangers on the rope today. I have painted the loops red that they may not take. ~q Do you know what they ask me?', '~n Closed. It is quiet. ~q Do you like cabbage?', '~n They get off their carts, and put a hand in the post, and then they stand there. ~q How long does one let somebody stand?')!] : [];
-    if (d === 'publish') return told(c) < 3 ? ['~n We got hay. Eleven years of it. ~s Smell.', ...page] : ['~n I read it on a stone, like everybody. ~q You have a mouth, have you not?', ...page];
-    if (d === 'seal') return told(c) < 3 ? ['~n We pull carts for the delta now. On the flat. ~q Can you hear anything coming? ~n No. ~s Then lean.', '~n You stood here with bread, and said it out loud. ~q And then you go and write "full"? ~s Go back to the party.'] : ['~n I put that lid on. With my own back. ~s "Lean," I said.', ...page];
-    if (d === 'amend') return told(c) < 3 ? ['~n I went up on my free day. Kip let it down for me, so that I could read them. ~q Did you tell her to?', ...page] : ['~n I went up to read the names. They are under water. ~q Whose idea was that?', ...page];
-    if (c.f.st_table) return c.f.st_pullyes ? ['~s At dusk, at the pool. Eat first.', ...page] : ['~n Veck says that there are lights on the stair, all the way down. ~q Who walks about at this hour?', ...page];
-    return ['~n Rin wants to knock faster. ~s Tell her no.', '~q Is your shoulder still red? ~s Then put fat on it.', '~n Up there they send us soup, at New Year. ~q What have they done, that they send soup?', ...page];
+    const d = done(c);
+    if (d === 'publish') return told(c) < 3 ? ['~n We got hay. Eleven years of it. ~s Smell.'] : ['~n I read it on a stone, like everybody. ~q You have a mouth, have you not?'];
+    if (d === 'seal') return told(c) < 3 ? ['~n We pull carts for the delta now. On the flat. ~q Can you hear anything coming? ~n No. ~s Then lean.', '~n You stood here with bread, and said it out loud. ~q And then you go and write "full"? ~s Go back to the party.'] : ['~n I put that lid on. With my own back. ~s "Lean," I said.'];
+    if (d === 'amend') return told(c) < 3 ? ['~n I went up on my free day. Kip let it down for me, so that I could read them. ~q Did you tell her to?'] : ['~n I went up to read the names. They are under water. ~q Whose idea was that?'];
+    if (c.f.st_table) return c.f.st_pullyes ? ['~s At dusk, at the pool. Eat first.'] : ['~n Veck says that there are lights on the stair, all the way down. ~q Who walks about at this hour?'];
+    return ['~n Rin wants to knock faster. ~s Tell her no.', '~q Is your shoulder still red? ~s Then put fat on it.', '~n Up there they send us soup, at New Year. ~q What have they done, that they send soup?'];
   },
   veck: c => {
-    const p = c.page('gullet'), d = done(c), page = p ? [by(c, 'gullet', "~n Seventeen strangers, eighteen, they don't stay where I've counted them. ~d Nineteen. No.", '~n Sixteen. I can do that asleep. ~w I do, Anka says that one can hear it through the wall, one, two...', '~n A woman has read all twenty-six posts. And then she came in here and asked me about the hat, and I said, well, it was brown, ~t or was it...')!] : [];
-    if (d === 'publish') return ['~w I say all of it now, in the morning, and then Rin says it, and then somebody on the path says it, and so it goes all the way down to, ~n listen.', ...page];
-    if (d === 'seal') return told(c) < 3 ? ['~n I stayed. Somebody has to tell the mules where to walk. ~w This is Noh Bai\'s place, I tell them, and this is Tuya\'s, and this one...', "~n Fifty-four. ~D Nobody in it. ~y It's very light, for a rope, you could, you can carry it by yourself."] : ["~n I say it to the posts. One. Two, that's Noh Bai. ~D They're making such a noise up there, I can't...", ...page];
-    if (d === 'amend') return ["~n They're in the right order. I went and felt. Noh Bai. Tuya Banh. Goh Ama. ~w And then my hands were so cold that I had to...", ...page];
-    if (c.f.st_table && told(c) < 3) return ['~n People keep coming down and asking me which loop. Baker, from the Fourth, ~t thirty-two. Teacher, forty-one. ~q And you? No, you, behind him.', ...page];
-    return ['~n Twelve, thirteen, ~q do you want something? ~n Thirteen.', '~p I dreamed that it was fifty-five. So I got up and looked, and it was, ~t what was it...', ...page];
+    const d = done(c);
+    if (d === 'publish') return ['~w I say all of it now, in the morning, and then Rin says it, and then somebody on the path says it, and so it goes all the way down to, ~n listen.'];
+    if (d === 'seal') return told(c) < 3 ? ['~n I stayed. Somebody has to tell the mules where to walk. ~w This is Noh Bai\'s place, I tell them, and this is Tuya\'s, and this one...', "~n Fifty-four. ~D Nobody in it. ~y It's very light, for a rope, you could, you can carry it by yourself."] : ["~n I say it to the posts. One. Two, that's Noh Bai. ~D They're making such a noise up there, I can't..."];
+    if (d === 'amend') return ["~n They're in the right order. I went and felt. Noh Bai. Tuya Banh. Goh Ama. ~w And then my hands were so cold that I had to..."];
+    if (c.f.st_table && told(c) < 3) return ['~n People keep coming down and asking me which loop. Baker, from the Fourth, ~t thirty-two. Teacher, forty-one. ~q And you? No, you, behind him.'];
+    return ['~n Twelve, thirteen, ~q do you want something? ~n Thirteen.', '~p I dreamed that it was fifty-five. So I got up and looked, and it was, ~t what was it...'];
   },
 };

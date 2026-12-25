@@ -1,5 +1,5 @@
 import type { Talk, Y } from '../../../data/story';
-import { CAST, FIVE, done, five as allFive, pieces, said, told, type Beat, type Idle, type SC, type Say } from './base';
+import { CAST, FIVE, WORLD, done, five as allFive, pieces, said, told, type Beat, type Idle, type SC, type Say } from './base';
 import * as gullet from './gullet';
 import * as five from './five';
 import * as low from './low';
@@ -9,6 +9,9 @@ import * as top from './top';
 import * as out from './out';
 import * as turn from './turn';
 import * as things from './things';
+import * as sheet from './sheet';
+import * as wall from './wall';
+import * as asked from './asked';
 import { PAGES } from './pages';
 /** Everything of the Stair Country that is said, put together: who answers, in which order, and what there is to look at. */
 export * from './base';
@@ -18,38 +21,46 @@ export { REACT } from './turn';
 export { PROPS } from './things';
 import { REACT } from './turn';
 
-/** The turn goes first, so that nobody chats while something waits. */
-export const BEATS: Beat[] = [turn, gullet, five, low, hour, high, top, out, things].flatMap(m => m.beats);
+/** The turn goes first, so that nobody chats while something waits, and then the pages that have scenes of their own: the Gullet, the First, the Fourth. The scenes of the other five wait in asked.ts until their people come; until then those pages are asked in the old form (`VOICE`). */
+export const BEATS: Beat[] = [...turn.beats, ...[...sheet.scenes, ...wall.scenes, ...asked.scenes.filter(b => /^(kip_away|gate_|order_after|chair_again|ilo_soft)/.test(b.id))] as unknown as Beat[], ...[gullet, five, low, hour, high, top, out, things].flatMap(m => m.beats)];
 export const IDLE: Record<string, Idle> = { ...gullet.idle, ...low.idle, ...hour.idle, ...high.idle, ...top.idle, ...out.idle };
 /** A page can be finished with either voice, as in the delta. But what happens then happens at the first one's place, so you take it there. */
-const THERE: Record<string, string> = { 'imrae:fourth': '*~n You take it down to Sela.', 'kip:sixth': '*~n You take it up to the bell house.', 'gant:ninth': '*~n You take it up to the print shop.', 'eda:eleventh': '*~n You take it down to the gardens.', 'kori:halfmountain': '*~n You take it over to the quarry.' };
+const THERE: Record<string, string> = { 'kip:sixth': '*~n You take it up to the bell house.', 'gant:ninth': '*~n You take it up to the print shop.', 'eda:eleventh': '*~n You take it down to the gardens.', 'kori:halfmountain': '*~n You take it over to the quarry.' };
 /** Which pages a person can finish. The Twelfth is finished at the Sink and nowhere else (`page` in turn.ts). */
-export const VOICE: Record<string, string[]> = { anka: ['gullet'], veck: ['gullet'], kip: ['first', 'sixth'], ilo: ['first'], sela: ['fourth'], imrae: ['fourth'], gant: ['sixth', 'ninth'], nesu: ['ninth'], miryel: ['eleventh'], eda: ['eleventh'], kori: ['kilnback', 'halfmountain'], tull: ['kilnback'], lowen: ['halfmountain'] };
+export const VOICE: Record<string, string[]> = { kip: ['sixth'], gant: ['sixth', 'ninth'], nesu: ['ninth'], miryel: ['eleventh'], eda: ['eleventh'], kori: ['kilnback', 'halfmountain'], tull: ['kilnback'], lowen: ['halfmountain'] };
 
-/** Whom you have met: everybody's first talk is `<id>_first`, but for these two. */
-const MET: Record<string, string> = { eda: 'eda_meadow', anka: 'anka_size' };
+/** Whom you have met: everybody's first talk is `<id>_first`, but for these. */
+const MET: Record<string, string> = { eda: 'eda_meadow', anka: 'anka_size', ilo: 'ilo_soup' };
 const fresh = (c: SC, b: Beat) => !said(c, b.id);
 /** One beat, and the memory of it. */
 export function* play(c: SC, b: Beat): Say { yield* b.say(c); c.f['t_st_' + b.id] = 1; }
 /** One talk with one person: first what cannot wait, then (once) how the last page has changed their day, then a page that is ready, then what is new, then the ordinary lines. */
 function* visit(c: SC, id: string): Say {
   const mine = BEATS.filter(b => b.who === id && b.when(c)), now = mine.find(b => b.now && (fresh(c, b) || b.again === 'always')); if (now) { yield* play(c, now); return; }
-  if (done(c) && !c.f['st_a_' + id] && said(c, MET[id] ?? id + '_first')) { c.f['st_a_' + id] = 1; c.f['st_n_' + id] = 0; yield* idle(c, id); return; }
+  if (IDLE[id] && done(c) && !c.f['st_a_' + id] && said(c, MET[id] ?? id + '_first')) { c.f['st_a_' + id] = 1; c.f['st_n_' + id] = 0; yield* idle(c, id); return; }
   const ready = (VOICE[id] ?? []).filter(p => c.ready(p)); if (ready.length) {
     const i = yield ready.length === 1 ? ["I'm ready to finish this page.", 'Not yet.'] : [...ready.map(p => `The page of ${PAGES.find(q => q.id === p)!.title}.`), 'Not yet.'];
     if (i < ready.length) { const p = ready[i], ch: 'publish' | 'seal' | 'amend' = yield { decide: p }; const [line, ...rest] = REACT[p][ch]; yield line; if (THERE[`${id}:${p}`]) yield THERE[`${id}:${p}`]; for (const l of rest) yield l; return; } }
   const next = mine.find(b => fresh(c, b)) ?? mine.find(b => b.again === 'always') ?? (c.f['st_i_' + id] ? undefined : mine.find(b => b.again === 'turns')); if (next) { yield* play(c, next); if (!fresh(c, next) && next.again === 'turns') c.f['st_i_' + id] = 1; return; }
-  c.f['st_i_' + id] = 0; yield* idle(c, id);
+  if (!IDLE[id]) return; c.f['st_i_' + id] = 0; yield* idle(c, id);
 }
 function* idle(c: SC, id: string): Say { const all = IDLE[id](c), n = +(c.f['st_n_' + id] ?? 0) % all.length; c.f['st_n_' + id] = n + 1; const l = all[n]; if (typeof l === 'string') yield l; else for (const q of l) yield q; }
 /** Short names of the region become 'stair.eda'; whoever comes from the delta keeps their name. */
 const OURS = new Set(CAST.map(p => p.id));
 export const lift = (y: Y): Y => typeof y === 'string' ? y.replace(/^@(\w+) /, (m, id: string) => OURS.has(id) ? `@stair.${id} ` : m) : y;
 function lifted(t: (c: SC) => Say): Talk { return function* (c0) { const g = t(c0 as SC); let r = g.next(); while (!r.done) r = g.next(yield lift(r.value)); }; }
+/** Whether somebody has anything to say now. Those who have no ordinary lines (Teel) are not spoken to without this. */
+export const says = (c: SC, id: string) => !!IDLE[id] || BEATS.some(b => b.who === id && (fresh(c, b) || !!b.again) && b.when(c));
+/** People who come from outside the city and keep their short names. */
+export const STRANGERS = [{ id: 'teel', name: 'Teel', role: 'Office of Years' }, { id: 'suri', name: 'Suri', role: 'Second boiler' }, { id: 'harrit', name: 'Harrit', role: 'Third boiler' }] as const;
 /** For the region's `talk`: ids as the game knows them. */
-export const TALK: Record<string, Talk> = Object.fromEntries(CAST.map(p => ['stair.' + p.id, lifted(c => visit(c, p.id))]));
+export const TALK: Record<string, Talk> = Object.fromEntries([...CAST.map(p => ['stair.' + p.id, lifted(c => visit(c, p.id))]), ['teel', lifted(c => visit(c, 'teel'))]]);
 /** Things to look at now: the game shows the label near `at` and plays `look(beat)` with `talk('you', …)`. */
-export const sights = (c: SC): Beat[] => BEATS.filter(b => b.who === 'you' && (fresh(c, b) || b.again === 'always') && b.when(c));
+export const sights = (c: SC): Beat[] => BEATS.filter(b => b.who === 'you' && !b.pass && (fresh(c, b) || b.again === 'always') && b.when(c));
+/** What is only seen in passing, and can be now. */
+export const passed = (c: SC): Beat[] => BEATS.filter(b => b.pass && fresh(c, b) && b.when(c));
+/** Every question that any scene may ask the world. */
+export const ASKS: Record<string, string> = { ...WORLD, ...wall.ASK, ...asked.ASK };
 export const look = (b: Beat): Talk => lifted(c => play(c, b));
 
 /** The notebook, in the hand of whoever comes back after a week. Each line says where something is, not what to do. */

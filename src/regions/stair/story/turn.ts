@@ -93,23 +93,8 @@ function* twelfth(c: SC, ch: Choice): Say {
   const a = c.ally; if (a === 'dao') yield { publish: '@dao ~t Meadow. ~W M. E. A. ~n I can read most of that.', seal: '@dao ~n It holds. I looked.', amend: '@dao ~w Hands and thumbs. ~p I can read that.' }[ch]; if (a === 'tavik') yield { publish: '@tavik ~n A basin with no water in it, and it says so. ~q Is that allowed?', seal: '@tavik ~n I helped to lift it. ~D It was easy.', amend: '@tavik ~n I have never seen water go uphill because it was asked.' }[ch];
   if (a === 'hanzei') yield { publish: '@hanzei ~n One word. And it is the right one.', seal: '@hanzei ~D I know this silence.', amend: '@hanzei ~n A figure, with a date on it.' }[ch]; if (a === 'wick') yield { publish: "@wick ~n It's still a good field. ~p You could land on it.", seal: "@wick ~j It's so shiny! ~d ...I thought it'd feel better.", amend: '@wick ~q Is that it? It only comes up to my knees!' }[ch];
 }
-/** What happens when one of the other eight pages is done. The line in print comes first. Three of these are talks (Gullet, First, Sixth, each in its third answer); in the rest somebody does something, or nobody says anything. */
+/** What happens when one of the five pages is done that are still asked in the old form (the Gullet, the First and the Fourth have scenes of their own: sheet.ts, asked.ts, wall.ts). The line in print comes first. One of these is a talk (the Sixth, in its third answer); in the rest somebody does something, or nobody says anything. */
 export const REACT: Record<string, Record<Choice, string[]>> = {
-  gullet: {
-    publish: ['*~W You write: "Towpath: open. Rope for hire, by the day."', '*~n Anka reads it, and goes out with a pot of red paint. You hear her stop at one loop after the other.'],
-    seal: ['*~W You write: "Towpath: closed. Hauling team only."', '*~n Anka folds the sheet until it is as small as a stamp, and pushes it under the short leg of the table.'],
-    amend: ['*~W You write: "Twenty-six posts. Put a hand in."', '@veck ~n And then the names, front to back, as they walked. ~w Noh Bai. Tuya Banh. Goh Ama. Shen Ro...', '*~n He goes on. When he gets near the end of the rope, Anka goes out to see to the kettle.'],
-  },
-  first: {
-    publish: ['*~W You write: "Grain first. People after."', '*~n Kip reads it out from the top of the gate, very loudly. Nine barges begin to move at once. On the bank forty people sit down.'],
-    seal: ['*~W You leave the line about the gate empty.', '*~n Kip looks at it for a while. Then she looks at you, and picks up her crank, because somebody is shouting.'],
-    amend: ['*~W You write: "From supper to midnight: people."', '@kip ~O At NIGHT, with lamps, on all the gates?', '*~n She has gone. You can hear her run up from gate to gate, and bang on every one of them.'],
-  },
-  fourth: {
-    publish: ['*~W You write: "Granaries: five."', '*~n Sela dries her hands, takes the old map off the wall, and wraps a loaf in it for you.'],
-    seal: ['*~W You write: "Granaries: eight."', '*~n It says so on the old map as well. Sela has turned round to the oven.'],
-    amend: ['*~W You write: "Bread today: two thousand and forty."', '*~n Sela is already outside with a piece of chalk. When you leave, people are standing in front of the Warm Wall, and reading it.'],
-  },
   sixth: {
     publish: ['*~W You write: "The Hour Bell. Rung by hand, by Gant."', '*~n Under the window somebody reads it out. Then they call his name. He looks at the window, and does not go to it.'],
     seal: ['*~W You write: "The Hour Bell. It rings by itself."', '*~n He nods. It is ten to. He takes the bucket, and goes up.'],
