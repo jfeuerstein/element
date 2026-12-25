@@ -131,9 +131,14 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - Feathers on a back lie like tiles from small to broad, with one line of pale drops, and the wing tips crossed over the tail. A straight row at the bottom is the hem of a cloak: let the lowest ones curl in under the belly, no two of one length.
 - A shell, a sleeve or a burrow opens towards whoever lives in it. The body must come out of the middle of the opening.
 - A flat sole on a pillar of a leg stays nearly level in the air too (`foot` in `beastmove.ts`).
-- A foot that stands does not slide: it is held to a point in the world and laid there on every picture, even though the body is only drawn 12 to 16 times a second (`beastmove.ts`). Weight is in the back coming down on each step, and in the tail and ears that follow late. In a turn an animal takes more and shorter steps, and what is heavy turns slowly (`TURN` in `actors.ts`).
+- A foot that stands does not slide: it is held to a point in the world and laid there on every picture, even though the body is only drawn 12 to 16 times a second (`beastmove.ts`). Weight is in the back coming down on each step, and in the tail and ears that follow late. In a turn an animal takes more and shorter steps, and what is heavy turns slowly (`turn` in `herds.ts`).
 - Light inside a thing (the crab's thin shell) is a colour that shines by night, `lit` in `kit.py`, with one weak lamp that goes along on the ground. No windows, no lines of light.
-- Animals of a kind keep their distance from each other (`ROOM` in `actors.ts`): two big ones in one place look like one broken one.
+- Animals keep their distance from each other (`size` in `herds.ts`): two big ones in one place look like one broken one.
+- An animal stands where such an animal stands (`NATURE` in `src/game/herds.ts`): an ox to the belly in water, a crab at the water's edge wherever the tide has put it, goats and birds dry, and nobody with a bush, a trunk, a rock or a wall inside the circle it needs to turn round in. The rule is asked when it is set down, before it sets out, and at every step; `node tools/world/herds.mjs` checks it. The numbers in `HERDS` (`cast.ts`) say only about where a herd lives.
+- Every kind stands about, looks up when somebody comes, and then does what its kind does: hare, deer, seal and fox hen run, goat and hen come to somebody who stands still, the deer to a lamp, the crab lifts its claw and draws in, the owl turns its whole face and then flies a little way off. Looking is the head first; only what is behind it makes it turn round.
+- A run is not a fast walk. On two legs the whole body leans in, neck out in front, tail streaming behind, wings held off, long steps with both feet in the air between them (`dash` in `beastmove.ts`).
+- A folded wing cannot be unfolded: the open one is another drawing. The owl carries both, and the one that is not wanted is shrunk to nothing inside the shoulder.
+- A head that faces you needs a dark place behind it and is lighter than the body: the tortoise has a hollow in the shell round its neck, and no moss hangs there.
 
 ## Light in the world
 - By day the sun stands no higher than 45 degrees (`set` in `sky.ts`), except near the bout ring, whose stage is painted for a high one. Under a high sun every wall lies in the shade of its own eaves.
