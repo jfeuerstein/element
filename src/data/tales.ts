@@ -11,7 +11,7 @@ import { X } from './lexicon';
 /** Questions a tale may ask the world. The world answers yes or no; it does not know why it is asked. */
 export const WORLD = {
   // 1. stone
-  crane_stone: 'the ink stone on top of the Quarrelling Sisters is already in the pocket',
+  crane_stone: 'the ink stone at the foot of the Quarrelling Sisters is already in the pocket',
   all_stones: 'all twenty ink stones are in the pocket',
   pebble_up: 'the painted pebble lies on top of the Quarrelling Sisters',
   pebble_held: 'the painted pebble is in the pocket',
