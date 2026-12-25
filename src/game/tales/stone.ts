@@ -18,7 +18,10 @@ const AT = TALES.find(t => t.id === 'stone')!.places, WELL = AT.well, /** beside
 /** The ink stone that lies up there. */ const STONE = INKSTONES.findIndex(([x, z]) => Math.hypot(x - TOP[0], z - TOP[1]) < 3);
 /** The crane with the ladder that he climbs: the western one of the two (places.ts), its foot at the height of the ground between them. */ const CRANE = { x: -84 - 4 * C(0.2), z: 366 + 4 * S(0.2) };
 /** One Bo. */ const BO = 1.2; /** From the tea to where he stands by the well: ten of them. */ const LONG = Math.hypot(WELL[0] - TEA[0], WELL[1] - TEA[1]), DX = (WELL[0] - TEA[0]) / LONG, DZ = (WELL[1] - TEA[1]) / LONG, EAST = Math.atan2(DX, DZ);
-/** What he measured yesterday, and has forgotten: from the tea across the square, towards the boat. */ const OLD: [number, number][] = [[-124.2, 324.2], [-113, 329.5], [-100, 334.2], [-88.5, 336.6]];
+/** A line that he lies along: where it begins, and which way. */ interface Way { x: number; z: number; dx: number; dz: number; yaw: number; l: number }
+const along = (a: readonly [number, number, number?], b: readonly [number, number, number?]): Way => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l; return { x: a[0], z: a[1], dx, dz, yaw: Math.atan2(dx, dz), l }; };
+/** What he measures by himself: from the tea out across the open square, towards the boat. There he can be seen from the road, with no stall before him. */ const ROW = along([-115.5, 331.4], [-103.2, 335]), COUNT = along(TEA, WELL);
+/** The crosses of yesterday, that lead to where he is. */ const OLD: [number, number][] = [[-134.2, 325], [-127, 329.4], [-115.5, 331.4]];
 
 /** Chalk on the ground: two strokes each, that follow whatever they lie on. */
 class Crosses {
@@ -49,25 +52,25 @@ export function stone(g: Game, T: Tales): Side {
   const forget = () => { delete f().w_stone_x; delete f().w_stone_z; delete f().w_stone_a; mine.clear(); };
   // ── lying down
   /** Upright again, also a body that has been put away meanwhile (`rest` in actors.ts). */ const up = (a: ReturnType<typeof bo>) => { const r = a.rig ?? a.rest; if (r) r.root.rotation.x = 0; };
-  let k = 0, ph = 'stand', t = 0, x = 0, ask = false, busy = false, paper = false;
+  let way = COUNT, k = 0, ph = 'stand', t = 0, x = 0, ask = false, busy = false, paper = false;
   /** Bo with his heels at this many metres from the tea, his back to the well, and how far he has gone down. */
-  const lay = (at: number, lie: number, yaw = EAST + Math.PI, speed = 0) => { const a = bo(), X = TEA[0] + DX * at, Z = TEA[1] + DZ * at; a.x = a.tx = X; a.z = a.tz = Z; a.y = damp(a.y, w.ph.ground(X, Z, a.y + 0.5, 0.5).y, 18, 0.03); a.yaw = a.hyaw = yaw; a.lie = lie; a.hop = 0.13 * lie; a.speed = speed; };
+  const lay = (at: number, lie: number, yaw = way.yaw + Math.PI, speed = 0) => { const a = bo(), X = way.x + way.dx * at, Z = way.z + way.dz * at; a.x = a.tx = X; a.z = a.tz = Z; a.y = damp(a.y, w.ph.ground(X, Z, a.y + 0.5, 0.5).y, 18, 0.03); a.yaw = a.hyaw = yaw; a.lie = lie; a.hop = 0.13 * lie; a.speed = speed; };
   const home = () => { const a = bo(); a.lie = undefined; a.hop = 0; a.speed = 0; up(a); HOME.y ||= w.ph.ground(HOME.x, HOME.z, w.t.height(HOME.x, HOME.z) + 2, 0.6).y; w.actors.place(a, HOME.x, HOME.y, HOME.z, HOME.yaw); k = 0; x = START; ph = 'stand'; t = 0; };
-  const START = 0, thump = (v = 1) => { const a = bo(), hx = a.x + DX * BO * 0.8, hz = a.z + DZ * BO * 0.8; g.au.play('land', a.x, a.y, a.z, 0.55 * v); w.fx.puff(hx, a.y + 0.1, hz, 5, 0xd9cdb4, { v: 0.9, up: 0.5, g: 0.4, s: 0.13, life: 0.7 }); };
+  const START = 0, thump = (v = 1) => { const a = bo(), hx = a.x + way.dx * BO * 0.8, hz = a.z + way.dz * BO * 0.8; g.au.play('land', a.x, a.y, a.z, 0.55 * v); w.fx.puff(hx, a.y + 0.1, hz, 5, 0xd9cdb4, { v: 0.9, up: 0.5, g: 0.4, s: 0.13, life: 0.7 }); };
   const ease = (q: number) => { q = clamp(q); return q * q * (3 - 2 * q); }, drop = (q: number) => clamp(q) ** 2.2;
   /** By himself he never gets far: when he gets up, he no longer knows where his head was. */
-  const alone = (dt: number) => {
-    t += dt; if (ph === 'stand') { lay(x, 0, EAST + Math.PI + S(t * 3) * 0.12); if (t > 0.7) { ph = 'fall'; t = 0; } }
-    else if (ph === 'fall') { lay(x, drop(t / 0.62)); if (t > 0.62) { ph = 'lie'; t = 0; if (near(WELL[0], WELL[1], 40)) thump(0.7); } }
+  const alone = (dt: number) => { way = ROW;
+    t += dt; if (ph === 'stand') { lay(x, 0, ROW.yaw + Math.PI + S(t * 3) * 0.12); if (t > 0.7) { ph = 'fall'; t = 0; } }
+    else if (ph === 'fall') { lay(x, drop(t / 0.62)); if (t > 0.62) { ph = 'lie'; t = 0; if (near(bo().x, bo().z, 40)) thump(0.7); } }
     else if (ph === 'lie') { lay(x, 1); if (t > 1.7) { ph = 'rise'; t = 0; } }
     else if (ph === 'rise') { lay(x, 1 - ease(t / 0.5)); if (t > 0.5) { ph = 'look'; t = 0; } }
-    else if (ph === 'back') { /* and all over again */ x = Math.max(START, x - 1.9 * dt); lay(x, 0, EAST + Math.PI, x > START ? 1.9 : 0); if (x <= START) { ph = 'stand'; k = 0; t = 0; } }
-    else if (ph === 'look') { /* round, and round again: it was here somewhere */ lay(x, 0, EAST + Math.PI * (1 - ease(t / 0.35)) + S(t * 2.6) * 0.9 * clamp(t)); if (t > 2.4) { ph = 'walk'; t = 0; } }
-    else { const far = k % 3 === 1 ? BO * 0.7 : BO * 1.1, q = clamp(t / 0.7); lay(x + far * q, 0, EAST, q < 1 ? 1.7 : 0); if (t > 0.7) { x += far; k++; ph = x > LONG - BO * 0.6 ? 'back' : 'stand'; t = 0; } }
+    else if (ph === 'back') { /* and all over again */ x = Math.max(START, x - 1.9 * dt); lay(x, 0, ROW.yaw + Math.PI, x > START ? 1.9 : 0); if (x <= START) { ph = 'stand'; k = 0; t = 0; } }
+    else if (ph === 'look') { /* round, and round again: it was here somewhere */ lay(x, 0, ROW.yaw + Math.PI * (1 - ease(t / 0.35)) + S(t * 2.6) * 0.9 * clamp(t)); if (t > 2.4) { ph = 'walk'; t = 0; } }
+    else { const far = k % 3 === 1 ? BO * 0.7 : BO * 1.1, q = clamp(t / 0.7); lay(x + far * q, 0, ROW.yaw, q < 1 ? 1.7 : 0); if (t > 0.7) { x += far; k++; ph = x > ROW.l - BO * 0.6 ? 'back' : 'stand'; t = 0; } }
   };
   // ── and with somebody who has chalk
   function* measure(): Co {
-    busy = true; const key = () => g.inp.hit('use') || g.inp.hit('jump') || g.inp.hit('strike') || g.skip, look = (at: number): Shot => { const p = V(TEA[0] + DX * (at + 2.35) - DZ * 1.05, 0, TEA[1] + DZ * (at + 2.35) + DX * 1.05), l = V(TEA[0] + DX * (at + 0.25), 0, TEA[1] + DZ * (at + 0.25)); p.y = bo().y + 1.62; l.y = bo().y + 0.42; return { p, l, f: 54 }; };
+    busy = true; way = COUNT; const key = () => g.inp.hit('use') || g.inp.hit('jump') || g.inp.hit('strike') || g.skip, look = (at: number): Shot => { const p = V(TEA[0] + DX * (at + 2.35) - DZ * 1.05, 0, TEA[1] + DZ * (at + 2.35) + DX * 1.05), l = V(TEA[0] + DX * (at + 0.25), 0, TEA[1] + DZ * (at + 0.25)); p.y = bo().y + 1.62; l.y = bo().y + 0.42; return { p, l, f: 54 }; };
     let at = 0, n = 0, eye = 0, played = false, last = w.time; tea.clear(); const see = (q: number) => { eye = q; g.cutCam = { ...look(eye), k: 1e3 }; }, step = () => { const dt = Math.min(0.05, w.time - last); last = w.time; return dt; };
     yield* g.cut(() => { g.hidePl = true; g.ui.letterbox(true); bo().y = HOME.y || bo().y; lay(0, 0); see(0); mark0(); }, '#1d1820'); T.call('stone', 'chalk', 9); g.skip = false; g.inp.flush(); last = w.time;
     while (at < LONG - 0.35) {
@@ -87,7 +90,7 @@ export function stone(g: Game, T: Tales): Side {
   let perch = -1, gaze = 0, gazed = 0; const sat = () => V(TX + S(BOUGH[perch].a) * BOUGH[perch].l, TY + BOUGH[perch].y + 0.07, TZ + C(BOUGH[perch].a) * BOUGH[perch].l);
   /** She looks at whoever has come, and then up, to see what there is. */ const roost = (dt: number) => {
     const P = g.pl.p, by = near(TX, TZ, 90); fox.root.visible = boughs.visible = by; if (!by) { perch = -1; return; } const on = g.state === 'talk' && g.talkId === 'you' && beat === 'fox', want = said('fox1') && !on ? 1 : 0; if (perch < 0) perch = want; else if (perch !== want && !sees(sat()) && g.state === 'play') perch = want;
-    const p = sat(), a = Math.atan2(P.x - p.x, P.z - p.z), d = Math.hypot(P.x - p.x, P.z - p.z); fox.root.position.copy(p); fox.root.rotation.y += wrapAngle((d < 16 ? a : BOUGH[perch].a + 1.2) - fox.root.rotation.y) * Math.min(1, dt * 3); animBeast(fox, w.time, 0, 2.1);
+    const p = sat(), who = on ? w.cam.position : P, a = Math.atan2(who.x - p.x, who.z - p.z) + (on ? 0.35 : 0), d = Math.hypot(P.x - p.x, P.z - p.z); fox.root.position.copy(p); fox.root.rotation.y += wrapAngle((d < 16 ? a : BOUGH[perch].a + 1.2) - fox.root.rotation.y) * Math.min(1, dt * 3); animBeast(fox, w.time, 0, 2.1);
     gazed = on ? gazed + dt : 0; const up = gazed ? gazed > 1.7 && gazed % 5.2 < 4.2 : Math.sin(w.time * 0.6) > 0.8; gaze = damp(gaze, up ? -0.95 : d < 16 ? 0.35 : 0, 9, dt); fox.neck.rotation.x = gaze * 0.6; fox.head.rotation.x = gaze * 0.7; fox.head.rotation.z = up ? 0.12 : -0.05;
   };
   // ── Yun, who only inspects the crane
@@ -98,7 +101,7 @@ export function stone(g: Game, T: Tales): Side {
   const seat: Seat = { x: FOOT[0] + 1.6, z: FOOT[1] + 5.2, yaw: Math.atan2(TOP[0] - FOOT[0] - 1.6, TOP[1] - FOOT[1] - 5.2), label: 'Sit here until morning', when: () => said('rust') && !said('insp') && end() === 0 && (w.hour > 15 || w.hour < 5.8) };
   let look = '', beat = '';
   const shots: Record<string, () => Shot> = {
-    /* from below, across the bough, so that she stands before the sky */ fox: () => { const q = BOUGH[Math.max(0, perch)], c = q.a + 1.15, x = TX + S(c) * 3.5, z = TZ + C(c) * 3.5; return { p: V(x, w.t.height(x, z) + 1.35, z), l: V(TX + S(q.a) * q.l * 0.7, TY + q.y + 0.35, TZ + C(q.a) * q.l * 0.7), f: 44 }; },
+    /* from below, across the bough, so that she stands before the sky */ fox: () => { const q = BOUGH[Math.max(0, perch)], c = q.a + 1.15, x = TX + S(c) * 3.5, z = TZ + C(c) * 3.5; return { p: V(x, w.t.height(x, z) + 1.35, z), l: V(TX + S(q.a) * q.l * 0.7, TY + q.y + 0.35, TZ + C(q.a) * q.l * 0.7), f: 44, alone: true }; },
     /* the ladder, from below, on the side the hands take */ rust: () => { const y = w.t.height(CRANE.x, CRANE.z); return { p: V(CRANE.x + 1.5, y + 1.35, CRANE.z - 4.1), l: V(CRANE.x + 0.1, y + 3.1, CRANE.z - 1.3), f: 50 }; },
     pebble: () => { const p = spot() ?? V(TOP[0], TOP[2], TOP[1]); return { /* in from the ladder, where no railing stands in front of it */ p: p.clone().add(end() ? V(0.52, 0.52, 0.62) : V(0.12, 0.62, -0.66)), l: p.clone().setY(p.y + 0.04), f: 36, alone: true }; },
   };
@@ -126,7 +129,7 @@ export function stone(g: Game, T: Tales): Side {
       old.m.visible = tea.m.visible = mine.m.visible = free && drawn && D < 170;
       // Bo
       const odd = free && drawn && !busy && g.state !== 'title' && end() === 0 && !held() && !n && !said('map') && !f().t_stone_tall && w.hour > 6.2 && w.hour < 20 && g.talkId !== 'bo' && !a.run;
-      if (busy) { /* the scene moves him */ } else if (odd && D < 105) { if (dt > 0) alone(Math.min(dt, 0.05)); if (!f().w_stone_odd && play && Math.hypot(P.x - a.x, P.z - a.z) < 32 && a.lie === 1 && sees(V(a.x, a.y + 0.5, a.z))) { f().w_stone_odd = 1; T.call('stone', 'bo_odd', 8); } }
+      if (busy) { /* the scene moves him */ } else if (odd && D < 105 && (a.lie !== undefined || (!sees(V(a.x, a.y + 0.6, a.z)) && !sees(V(ROW.x, a.y + 0.6, ROW.z))))) { if (dt > 0) alone(Math.min(dt, 0.05)); if (!f().w_stone_odd && play && Math.hypot(P.x - a.x, P.z - a.z) < 32 && a.lie === 1 && sees(V(a.x, a.y + 0.5, a.z))) { f().w_stone_odd = 1; T.call('stone', 'bo_odd', 8); } }
       else if (a.lie !== undefined && g.chapter) { a.lie = undefined; a.hop = 0; up(a); }
       else if (a.lie !== undefined) { /* spoken to, he is up at once; the rest of the way back he goes when nobody looks */ a.lie = damp(a.lie, 0, 11, dt); a.hop = 0.13 * a.lie; if (a.lie < 0.02) { a.lie = 0; a.hop = 0; if (g.talkId !== 'bo' && !sees(V(a.x, a.y + 0.6, a.z)) && !sees(V(HOME.x, HOME.y + 0.6, HOME.z))) home(); } }
       // what the pencil counts

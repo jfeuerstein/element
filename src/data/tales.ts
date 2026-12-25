@@ -801,7 +801,7 @@ function* finds(c: TC): Generator<Y, void, any> { c.f.t_harp_knows = 1; yield '*
 
 export const TALES: Tale[] = [stone, dock, bell, knock, grass, mule, lamp, harp];
 /** The tales whose world side is built (src/game/tales). Nobody says a word about the others. */
-export const BUILT: string[] = ['bell'];
+export const BUILT: string[] = ['bell', 'stone'];
 const built = () => TALES.filter(t => BUILT.includes(t.id));
 
 /** Which page a person speaks for in the main story. That always comes first. */

@@ -32,6 +32,9 @@ export interface Side {
 }
 const MAKE: Record<string, (g: Game, t: Tales) => Side> = { bell, stone };
 
+const told = new Set<string>();
+/** Stops the dev server and the tests. In a built copy somebody may be playing: there it is said once in the console, where the checks read it, and the answer is no. */
+function nameless(what: string) { if (import.meta.env.DEV) throw new Error(what); if (!told.has(what)) { told.add(what); console.error(what); } }
 export class Tales {
   private side = new Map<string, Side>(); private seen: { id: string; beat: string } | null = null; private list: [Tale, Beat][] = []; private listT = 0;
   /** A talk is always one line ahead of its reader (`next` in game.ts), so what is to be seen with a line waits here until the line before it (`at`) has been put away. */ private due: { n: string; at: string }[] = [];
@@ -47,8 +50,8 @@ export class Tales {
   }
   /** Days and hours as one number of hours, for "since" and "until". */
   get now() { return this.g.s.day * 24 + this.g.w.hour; }
-  /** A name that is in no list is a slip of the pen: the game itself cannot make one (the compiler knows the names), a tool that asks from outside can, and `false` would hide it. */ is(q: Q): boolean { if (!(q in WORLD)) throw new Error(`no such fact in WORLD: ${q}`); for (const s of this.side.values()) { const f = s.is[q]; if (f) return f(); } return false; }
-  act(a: string) { const d = a.slice(5) as Deed; if (a.startsWith('beat:')) { this.live = { id: d as string, at: this.g.s.secs, main: this.story }; this.onT = 0; return; } if (a.startsWith('cue:')) { const n = a.slice(4), u = this.g.ui; if (u.read === 0 && !u.done) this.due.push({ n, at: u.saying }); else this.show(n); return; } if (!(d in DEEDS)) throw new Error(`no such deed in DEEDS: ${a}`); for (const s of this.side.values()) { const f = s.act[d]; if (f) { f(); return; } } }
+  /** A name that is in no list is a slip of the pen: the game itself cannot make one (the compiler knows the names), a tool that asks from outside can, and `false` would hide it. */ is(q: Q): boolean { if (!(q in WORLD)) { nameless(`no such fact in WORLD: ${q}`); return false; } for (const s of this.side.values()) { const f = s.is[q]; if (f) return f(); } return false; }
+  act(a: string) { const d = a.slice(5) as Deed; if (a.startsWith('beat:')) { this.live = { id: d as string, at: this.g.s.secs, main: this.story }; this.onT = 0; return; } if (a.startsWith('cue:')) { const n = a.slice(4), u = this.g.ui; if (u.read === 0 && !u.done) this.due.push({ n, at: u.saying }); else this.show(n); return; } if (!(d in DEEDS)) { nameless(`no such deed in DEEDS: ${a}`); return; } for (const s of this.side.values()) { const f = s.act[d]; if (f) { f(); return; } } }
   /** While something is looked at, whose it is; in a talk with a person, the tale they have just begun. */ private show(n: string) { this.side.get(this.seen?.id ?? this.live.id)?.cue?.(n); }
   /** What a tale sees beyond what every talk sees. */
   give(c: C): C { const g = this.g; return Object.assign(c, { is: (q: Q) => this.is(q), ally: g.s.ally, day: g.s.day }); }
