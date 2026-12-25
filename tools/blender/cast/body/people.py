@@ -80,4 +80,4 @@ CAST = dict(
     zhan=dict(wear=zhan, need=('coat', 'jack', 'trousers', 'skirtB', 'boots', 'gloveL', 'collar'), body=dict(waist=0.95, t=0, arm=1.06, fore=1.12, thigh=1.06, calf=1.06, hand=1.08, trunk=[(-.12, 1.12, 1.06, 1.06), (.0, 1.20, 1.10, 1.10), (.10, 1.20, 1.18, 1.10), (.20, 1.08, 1.14, 1.08), (.32, .98, 1.08, 1.05)], armline=[(0, 1.02), (.10, 1.04), (.262, 1.0), (.32, 1.08), (.45, 1.02)])),
     brakka=dict(wear=brakka, need=('coat', 'trousers', 'skirtB', 'boots', 'gloveL', 'collar'), body=dict(waist=0.88, t=.70, arm=1.12, fore=1.10, thigh=1.04, calf=1.04, hand=1.05, trunk=[(-.12, 1.08, 1.04, 1.06), (.0, 1.10, 1.06, 1.06), (.10, 1.10, 1.12, 1.06), (.20, 1.08, 1.10, 1.06), (.34, 1.02, 1.02, 1.04)])),
 )
-import folk; CAST.update(folk.CAST)      # elders, children, traders: folk.py
+import elders; CAST.update(elders.CAST)      # elders, children, traders: elders.py, their clothes folk.py
