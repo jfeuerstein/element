@@ -11,7 +11,7 @@ export interface Lock {
 export const seen = ([p, l]: readonly [Spot, Spot], f = 46) => ({ p: new THREE.Vector3(p[0], p[3], p[1]), l: new THREE.Vector3(l[0], l[3], l[1]), f });
 export function* lock(g: Game, L: FirstLife, o: Lock): Co {
   const key = g.inp.label('use'), C = () => water.chamber(1), DARK = '#1d1820', turn = (up: boolean) => { L.turn({ kind: 'lock', n: 1 }, up); }, [x, z, yaw, y] = GATE.stand;
-  const press = function* (say: string): Co { yield 0.25; g.inp.flush(); g.ui.say(`${key}: ${say}`); let t = 0, last = g.w.time; yield () => { t += g.w.time - last; last = g.w.time; return t > 0.2 && g.inp.tapped('use'); }; g.ui.say(''); g.au.play('step-wood', x, y, z, 1.6); };
+  const press = function* (say: string): Co { yield 0.25; g.inp.flush(); g.ui.say(`${key}: ${say}`); let held = true; /* `tapped` is over before a scene looks */ yield () => { const d = g.inp.down('use'), hit = d && !held; held = d; return hit; }; g.ui.say(''); g.au.play('step-wood', x, y, z, 1.6); };
   const n = o.who, there = () => (n === null || n === 'boat' ? true : L.run.inside(n));
   yield* g.cut(() => { g.ui.letterbox(true); g.seated = false; g.pl.place(x, y + 0.05, z, yaw); g.cutCam = { ...seen(EYE.lock), k: 1e3 }; if (n === null) { turn(false); o.on(() => C().low > 0.98); } }, DARK);
   if (n === null) { yield* press('put the windle on.'); g.au.play('no'); o.say('gate_upside'); yield 2.4; yield* press('the other way round.'); turn(true); o.say('gate_first'); }

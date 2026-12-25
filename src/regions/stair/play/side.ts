@@ -43,7 +43,7 @@ export function side(g: Game, T: Tales): Side {
     anka: () => ({ at: IS.hauled() ? STAND.ankaHut : STAND.anka }), veck: () => ({ at: IS.hauled() ? STAND.veckHut : STAND.veck }),
     kip: () => (holding() ? null : { at: STAND.kip }),
     ilo: () => { if (Math.hypot(g.pl.p.x - STAND.ilo4[0], g.pl.p.z - STAND.ilo4[1]) < 90) return { at: STAND.ilo4 }; return up(1) ? null : { at: STAND.ilo }; },
-    teel: () => (said('noon') && h() > 9 && h() < 17 ? { at: STAND.teel } : null),
+    teel: () => (h() > 9.5 && h() < 17 ? { at: STAND.teel } : null),
     suri: () => (hers() && h() > 1 && h() < 5.2 ? sat(STAND.step) : null), harrit: () => (!hers() && num('st_door') !== 2 && h() > 1 && h() < 5.2 ? sat(STAND.step) : null),
     sela: () => ({ at: out ? STAND.selaOut : STAND.sela }),
   };
@@ -79,7 +79,7 @@ export function side(g: Game, T: Tales): Side {
   const seat = (q: Spot, r: number): Seat => ({ x: q[0], z: q[1], y: q[3], yaw: q[2], r }), rest = (q: Spot, to: number, o: { days?: number; also?: () => void; then?: () => void } = {}) => { T.scene(() => sit(g, { to, at: seat(q, 2.4), days: o.days, also: () => { o.also?.(); people(true); things(); fresh(); } })); begin = o.then ?? null; }; let begin: (() => void) | null = null;
   type Use = { x: number; y: number; z: number; r: number; label: string; fn: () => void; pri?: number };
   const uses = (U: Use[]) => {
-    if (performance.now() - listT > 200) { listT = performance.now(); list = sights(ctx()); } const p = g.pl.p, put = (q: Spot, r: number, label: string, fn: () => void, pri = 0) => { if (Math.hypot(q[0] - p.x, q[1] - p.z) < r) U.push({ x: q[0], y: q[3], z: q[1], r, label, fn, pri }); };
+    if (w.time > listT) { listT = w.time + 0.2; list = sights(ctx()); } const p = g.pl.p, put = (q: Spot, r: number, label: string, fn: () => void, pri = 0) => { if (Math.hypot(q[0] - p.x, q[1] - p.z) < r) U.push({ x: q[0], y: q[3], z: q[1], r, label, fn, pri }); };
     for (const b of list) { const q = spot(b); if (!q || Math.hypot(q[0] - p.x, q[1] - p.z) > 3.6) continue; U.push({ x: q[0], z: q[1], y: q[2] ?? w.ph.ground(q[0], q[1], p.y + 1).y, r: 3.4, label: b.label!, fn: () => watch(b), pri: b.now ? 3 : 1 }); }
     // the gate of the First
     if (first()) { if (f().st_windle && !IS.gate1()) put(GATE.peg, 2.4, 'Put the windle on the peg', () => T.scene(function* () { yield* opening(null); f().w_stair_gate1 = 1; fresh(); }), 1);

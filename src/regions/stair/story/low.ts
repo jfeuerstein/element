@@ -9,7 +9,7 @@ export const beats: Beat[] = [
   { id: 'kip_first', who: 'kip', when: () => true, *say(c) {
     c.learn('s_thumb');
     yield c.is('hauled') ? '~J You came up on the ROPE, I saw you, everybody saw you, you have a red shoulder, that goes away, you have to put butter on it!' : "~j You came by the ROAD, I saw you, you stopped at the bench for ages, everybody does, it's because of the top one, it's all right, you can look.";
-    yield '~p You can leave your things here, by the Thumb, that big post, nobody ever takes anything from there, and this is my basket.';
+    yield '~p You can leave your things over there, by the Thumb, that big post, nobody ever takes anything from there, and this is my basket.';
     yield '*~n It is a basket for carrying on the back. There is a loop of hauling rope on it, worn dark. She keeps her cranks in there.'; yield `*~n She takes out the newer one, a ${W.crank}, and gives it to you with both hands.`;
     deed(c, 'lend_windle'); c.f.st_windle = 1;
     yield* asks([['What do the marks mean?', ["~j Fish is low, hand is standing, bird is high, so up is fish hand bird, and down is bird hand fish, and don't put your foot there!", ...(c.ally === 'dao' ? ['@dao ~O Fish. Hand. Bird. ~W I can read that.', "~q Everybody can read that, that's what it's FOR.", '*~n Dao reads the whole post, from the bottom to the top, and then once more for pleasure.'] : [])]], ['Where is the basket from?', ["~t I came up the gorge in it, when I was very small, I don't remember it, they set me down here and I stayed."]]], 'Which gate is first?');
