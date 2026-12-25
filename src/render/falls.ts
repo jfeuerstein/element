@@ -47,7 +47,7 @@ const vert = `attribute vec4 aA, aC; varying vec4 vA, vC; varying vec3 vWP, vN; 
 void main(){
   vA = aA; vC = aC; vec3 q = position, n = normal; float t = floor(uTime*${DRAWN}.)/${DRAWN}.;
   if(aC.y > 1.5){ // spray: a scrap of water thrown up, that turns to the eye, opens and is gone. aA: corner, size, how long it lives. normal: how it is thrown
-    float a = t/aA.w+aC.z*7.31, k = floor(a), ph = a-k, h = fract(sin(k*12.98+aC.z*78.23)*43758.5), life = aA.w; vec3 v = n*(.75+.5*h); q += vec3((h-.5)*1.1, 0., 0.)+v*ph*life+vec3(0., -${(4.6 / 2).toFixed(2)}*ph*ph*life*life, 0.); vC.x = ph; vC.w = h; vec4 mv = modelViewMatrix*vec4(q, 1.); float r = aA.z*(.42+.75*sqrt(ph)); mv.xy += aA.xy*r; mv.z += .25; vWP = (modelMatrix*vec4(q, 1.)).xyz; vN = vec3(0., 1., 0.); gl_Position = projectionMatrix*mv; return; }
+    float a = t/aA.w+aC.z*7.31, k = floor(a), ph = a-k, h = fract(sin(k*12.98+aC.z*78.23)*43758.5), life = aA.w; vec3 v = n*(.75+.5*h); q += vec3((h-.5)*1.1, 0., 0.)+v*ph*life+vec3(0., -${(4.6 / 2).toFixed(2)}*ph*ph*life*life, 0.); vC.x = ph; vC.w = h; vec4 mv = modelViewMatrix*vec4(q, 1.); float r = aA.z*(.50+.80*sqrt(ph)); vec2 way = (modelViewMatrix*vec4(v-vec3(0., 4.6*ph*life, 0.), 0.)).xy; way = normalize(way+vec2(0., .6*length(v))); /* it leans the way it flies */ mv.xy += mat2(way.y, -way.x, way.x, way.y)*aA.xy*r; mv.z += .25; vWP = (modelMatrix*vec4(q, 1.)).xyz; vN = vec3(0., 1., 0.); gl_Position = projectionMatrix*mv; return; }
   if(aC.y < .5){ float g = min(1., aA.z*.12); q += n*(.075*sin(aC.x*9.-t*7.+aA.x*1.9)+.05*sin(aC.x*17.-t*11.-aA.x*3.1+aC.z))*g; }
   vWP = (modelMatrix*vec4(q, 1.)).xyz; vN = n; gl_Position = projectionMatrix*viewMatrix*vec4(vWP, 1.);
 }`;
@@ -60,6 +60,8 @@ float PX = .01;
 float ed(float d){ return smoothstep(-PX, PX, d); }
 /** Long strokes that run with the water: q.x across in metres, q.y the time it has been under way. W how far apart, P how often one comes, keep how many of them there are. Each is a needle, blunt in front, that thins out behind. */
 float needles(vec2 q, float t, float W, float P, float keep, float seed){ float i = q.x/W, id = floor(i), h = h1(id*.731+seed*17.), h2 = h1(id*.377+seed*5.), a = (q.y-t*(.8+.4*h2))/P+h*9., k = floor(a), f = a-k, hk = h1(fract(k*.0137)+id*.519+seed), x = abs(i-id-.5-(h1(hk*3.1)-.5)*.5)*W, w = W*(.09+.13*h1(hk*7.3))*smoothstep(0.,.50,f)*sqrt(1.-smoothstep(.66,.95,f)); return step(hk, keep)*ed(w-x)*step(.004, w); }
+/** A scrap of thrown water, like the splash drawings of a blow: a few tongues of unlike length that fan out of one torn foot, each drawn to a point. Above 0 inside; q from -1 to 1, y the way it flies, open from 0 whole to 1 all gone in shreds. */
+float scrap(vec2 q, float h, float open){ vec2 p = q+vec2(0.,.72); float a = atan(p.x, p.y), r = length(p), e = -1., few = h1(h*9.1); for(int i=0;i<5;i++){ float f = float(i), b = h1(h*3.7+f*.31), c = h1(h*5.1+f*.57), at = (f-2.)*mix(.18,.30,few)+(b-.5)*.26+(h-.5)*.34 /* no wider, or the edge of the card cuts them straight */, L = mix(.55, 1.55, c*c)*(1.-.12*abs(f-2.)), u = clamp(r/L, 0., 1.), w = (.10+.13*b)*(.55+.45*u)*(1.-u*u*u); if(r < L) e = max(e, w-abs(a-at-.30*(b-.5)*u*u)*r); } e = max(e, .26-length((p-vec2(0.,.16))*vec2(.60,1.))); return e-.34*open*(.35+ns(q*.30+h*7.))-.10*max(0., ns(q*.55+h*3.)-.5); }
 void main(){
   float t = floor(uTime*${DRAWN}.)/${DRAWN}., dist = distance(uCam, vWP), px = dist*.0011, lum = dot(uSunCol, vec3(.33))*(1.-uNight*.82), white = 0.; PX = max(px*.75, .004); vec3 N = normalize(vN); if(!gl_FrontFacing) N = -N;
   float rim = 9.; if(vC.y > 1.5 || vC.y < .5 && abs(vN.y) < .55){ /* it parts for the eye: who stands on a ledge has the camera behind him in the fall. Never the sheet he stands in */ vec3 m = uMe+vec3(0.,.9,0.)-uCam, w = vWP-uCam; float L = length(m); if(L < 8.){ float a = dot(w, m)/L; rim = a < L-.4 ? length(w-m/L*a)-1.05-.7*ns(vec2(atan(w.x-m.x/L*a, w.y-m.y/L*a)*.21, t*.31)) : 9.; if(rim < 0.) discard; } }
@@ -85,9 +87,8 @@ void main(){
     float d = vA.z, l = vA.x, n = ns(vec2(l*.085+sd1*3., d*.10-t*.05)), n2 = ns(vec2(l*.24+sd1, d*.21-t*.14+.3)), R = vA.y, big = smoothstep(1.4, 4., R); float thick = mix(.40, 1.15, big)*(.45+1.2*n)-d; white = cut(0., thick);
     for(int i=0;i<3;i++){ float ph = fract(t*mix(.55,.24,big)+float(i)/3.+sd1), at = mix(.2,.8,big)+ph*(R-.6), w = mix(.05,.15,big)*(1.-ph)*(.5+n2)+px*.6; float q = d-at+(n-.5)*mix(.7,1.9,big)+(n2-.5)*.5; white = max(white, (1.-cut(w, abs(q)))*cut(.34+.30*ph, n2)); }
     if(white < .5) discard; col = mix(foam, foam2, (1.-cut(.42, n2))*.55*step(.1, thick)); if(big > .5) col = mix(col, foam2, .35*smoothstep(.5, 3., d));
-  } else { // a scrap of spray: a cloud of round lobes, lit from above, that shrinks to nothing; a small one is a drop
-    vec2 q = vA.xy; float ph = vC.x, k = 1.-smoothstep(.40, 1., ph), body = -1., top = -1., h = floor(vC.w*512.+.5)/512.; for(int i=0;i<5;i++){ float a = h*40.+float(i)*2.4, b = h1(h*3.7+float(i)*.31), r = (.24+.26*b)*k; vec2 c = vec2(cos(a), sin(a)*.72)*(.18+.34*h1(h+float(i)*.77)); body = max(body, r-length(q-c)); top = max(top, r*.80-length(q-c-vec2(-.05,.09))); }
-    if(body < 0.) discard; col = mix(foam2, foam, ed(top*vA.z)); }
+  } else { // a scrap of spray in two flat tones: white where it flies ahead and a pale blue underside, cut off along one edge. No line round it: over the white at the foot of the fall that was a drawing of a thistle
+    float ph = vC.x, h = floor(vC.w*512.+.5)/512., op = smoothstep(.25, 1., ph), e = scrap(vA.xy, h, op); if(e < 0. || ph > .97) discard; float under = scrap(vA.xy+vec2(.13, .17), h, op); col = mix(foam2, foam, ed(under*vA.z)); }
   gl_FragColor = vec4(inkStage(col, vWP, N, uForce), .785);
 }`;
 
@@ -121,7 +122,7 @@ function water() {
     for (let r = 0; r <= rows; r++) for (let i = 0; i <= n; i++) { // round the line the water goes in on, like a track round a field
       const a = (i / n) * TAU, d = out * (r / rows) ** 1.3, sx = Math.sin(a), cz = Math.cos(a), px = clamp(sx * 1.6, -1, 1) * half; P.push(x + px + sx * d, y, z + cz * d * 0.92); NN.push(0, 1, 0); A.push((i / n) * (4 * half + 5), out, d, 9); C.push(0, 1, (fi * 0.217 + 0.11) % 1, 1); }
     for (let r = 0; r < rows; r++) for (let i = 0; i < n; i++) { const a = base + r * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; I.push(a, c, b, b, c, d); }
-    const m = Math.round(3 + half * 2.4); for (let i = 0; i < m; i++) { const big = i % 3 === 0, s = up * (big ? R.range(0.75, 1.1) : R.range(0.28, 0.55)), k = P.length / 3, X = x + R.range(-1, 1) * half, Z = z + R.range(0.1, 0.7), vx = (X - x) * 0.25 + R.range(-0.5, 0.5), vy = up * R.range(2.1, 3.3) * (big ? 0.72 : 1), vz = R.range(0.3, 1.4), life = R.range(0.75, 1.15) * (0.7 + 0.3 * up), sd = R.next();
+    const m = Math.round(3 + half * 1.7); for (let i = 0; i < m; i++) { const big = i % 3 === 0, s = up * (big ? R.range(0.75, 1.1) : R.range(0.28, 0.55)), k = P.length / 3, X = x + R.range(-1, 1) * half, Z = z + R.range(0.1, 0.7), vx = (X - x) * 0.25 + R.range(-0.5, 0.5), vy = up * R.range(2.1, 3.3) * (big ? 0.72 : 1), vz = R.range(0.3, 1.4), life = R.range(0.75, 1.15) * (0.7 + 0.3 * up), sd = R.next();
       for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(X, y, Z); NN.push(vx, vy, vz); A.push(a, b, s, life); C.push(0, 2, sd, 0); } I.push(k, k + 1, k + 2, k, k + 2, k + 3); }
   });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(NN, 3)); g.setAttribute('aA', new THREE.Float32BufferAttribute(A, 4)); g.setAttribute('aC', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(I); g.computeBoundingSphere(); g.boundingSphere!.radius += 2; return g;
