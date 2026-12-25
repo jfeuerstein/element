@@ -46,7 +46,7 @@ export function check(L = readers(), book = ledger()) {
   return bad;
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const L = readers(); if (process.argv.includes('--write')) { let old = {}; try { old = ledger(); } catch { /* the first time */ } const o = {}; for (const r of L) if (!r.right) { const q = (o[r.file] ??= {}); q[r.kind] = [(q[r.kind]?.[0] ?? 0) + 1, old[r.file]?.[r.kind]?.[1] ?? '?']; } writeFileSync(LEDGER, '{\n' + Object.entries(o).map(([f, k]) => `  ${JSON.stringify(f)}: {\n${Object.entries(k).map(([a, b]) => `    ${JSON.stringify(a)}: ${JSON.stringify(b)}`).join(',\n')}\n  }`).join(',\n') + '\n}\n'); }
+  const L = readers(); if (process.argv.includes('--write')) { let old = {}; try { old = ledger(); } catch { /* the first time */ } const o = {}; for (const r of L) if (!r.right) { const q = (o[r.file] ??= {}); q[r.kind] = [(q[r.kind]?.[0] ?? 0) + 1, old[r.file]?.[r.kind]?.[1] ?? '?']; } writeFileSync(LEDGER, '{\n' + Object.entries(o).map(([f, k]) => `  ${JSON.stringify(f)}: {\n${Object.entries(k).map(([a, b]) => `    ${JSON.stringify(a)}: [${b[0]}, ${JSON.stringify(b[1])}]`).join(',\n')}\n  }`).join(',\n') + '\n}\n'); }
   if (process.argv.includes('--all')) for (const r of L) console.log(`${r.right ? '  ' : '! '}${r.file}:${r.line} ${r.kind} ...${r.text}`);
   const bad = check(L); console.log(bad.length ? bad.join('\n') + '\n\n' + RULE : `${L.length} readers of a place, ${L.filter(r => r.right).length} through the origin, the rest known`); process.exit(bad.length ? 1 : 0);
 }
