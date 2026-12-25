@@ -98,7 +98,8 @@ A broken ring of land round the Middle Sea, open to the south. The Lantern Delta
 
 The delta's story stays whole. Finishing it is no longer the end of the game: Meridian House has an atlas of the entire world, it is a hundred years old, and the delta has just shown you how a page can lie. You are asked to check the rest.
 
-- Each region is one sheet of the atlas: four to nine pages with a question and three answers, as in the delta (publish, seal, amend), and one great question that runs through all of them. Every answer changes its place; the great one changes the region.
+- Each region is one sheet of the atlas: four to nine pages, and one great question that runs through all of them. Every answer changes its place; the great one changes the region.
+- Each region has its own way of asking. The delta teaches one form (two voices, three answers, a clue); it comes at most once in each later region, as something one knows from home. No form is used more than twice within one region. Whoever is hurt is met again, and no answer is the clever one. The forms of the Stair Country: `docs/world/stair-country.md`, section 6.
 - Each region's story takes four to five hours and stands on its own. They can be done in any order, and people in one have heard what you did in another.
 - The roads out of the delta open after the first finished page, not after the last one. Someone who wants to walk to the far ice on the first evening can.
 - Each region has its own thing to do that no other region has (`verb` in the atlas data). Bearings, climbing, gliding and the four hands work everywhere.
@@ -207,6 +208,9 @@ A region goes along a line of stations. Each station has one owner, writes only 
   1. Before anybody else reads it, print the last sentence of every talk in one column for each person, with the number of words in each sentence beside it (`READ=last`, see `docs/world/stair-story.md`, section 12). Whoever's column could belong to somebody else is rewritten, the person and not the line.
   2. Then three readers, one after the other, each of them new. Each gets the played text of a different walk and nothing else, and says where they stopped caring, whom they could not tell apart, what they were told twice, and what they did not understand.
   3. Mend after each one, and explain nothing to the next.
+  4. **Whoever has just lost something does not joke.** Print, for every answer of every page, what is said at once, what is said on the next visit and what is called out in passing (`READ=pay`), and write beside it who has lost something by this answer. That person ends without a joke, a shrug or a comfort, in all three answers. Somebody else may joke. Without this rule every choice feels forgiven, and nobody is afraid of the next one.
+  5. In every region one clever third answer goes wrong, in front of the player, and somebody says so. Otherwise readers learn on the second page that the third answer is right, and stop reading the other two.
+  6. After the worst thing in a region it is quiet: until the player's next deed nobody near them jokes, sells or praises. And the story comes back to it at least three times: whoever walks along says one thing about it, unasked; somebody meets the player with it where they do not expect it; and at the last choice of the region the one who was harmed is named. Two readers called such a moment the best in the story and said in the same breath that the story got over it before they did.
 - Pictures are the narrow place: one machine takes three at a time. Checks by number run first, pictures only of what changed.
 - The Stair Country goes down the line alone and slowly. It shows what the line gets wrong. Only then do others follow close behind.
 
