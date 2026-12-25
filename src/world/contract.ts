@@ -162,7 +162,7 @@ export type Solve = (p: Proof, o?: { gear?: string[]; limit?: number; hour?: num
 // ── the save ────────────────────────────────────────────────────────────────────────────────────
 
 export interface Growth { breath: number; moves: string[]; wear: { head: string; body: string; feet: string }; bag: Record<string, number> }
-/** `pos` is in true metres. `seen` holds 128 x 128 bits a sheet as base64. Every other field of version 3 stays, with `fire0` to `fire8` in `flags` and the numbers in `stones`: both are places in a list of the delta, so these lists may only grow at the end. */
-export interface Save4 extends Omit<Save, 'v' | 'seen'> { v: 4; region: string; sheet: string; seen: Record<string, string>; things: Record<string, number[]>; proofs: string[]; grow: Growth }
+/** Written out in src/game/state.ts. `pos` is in true metres. `seen` holds 128 x 128 bits a sheet as base64. Every other field of version 3 stays, with `fire0` to `fire8` in `flags` and the numbers in `stones`: both are places in a list of the delta, so these lists may only grow at the end. */
+export type Save4 = Save;
 /** From any older version, or nothing if it is none. */
 export type Lift = (s: { v: number }) => Save4 | null;
