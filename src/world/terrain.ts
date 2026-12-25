@@ -1,7 +1,7 @@
 import { clamp, fbm, lerp, noise2, ridged, segDist, smooth, spline, TAU } from '../core/math';
 import { cut, drift, KNOLLS } from './knolls';
 import { type Course, cutRiver } from './river';
-import { Tiles } from './tiles';
+import { type Hear, Tiles } from './tiles';
 import type { Ground, Tint } from './contract';
 import { CELL, FLATS, FOLD, HALF, HARP, LAKES, N, RAMPS, RIVERS, ROADS, SITES, TERN } from './layout';
 
@@ -203,7 +203,10 @@ export class Terrain implements Ground {
   tiles: Tiles | null = null;
   get beyond(): Tiles { return this.tiles ?? this.open(new Tiles(this)); }
   /** From here on the window of `tiles` answers for the height everywhere. Until then `height` is the plain look-up it always was, without so much as a question whether there is more. */
-  open(tiles: Tiles): Tiles { this.tiles = tiles; this.plain.height = Terrain.prototype.height; this.height = (x, z) => tiles.height(x, z); return tiles; }
+  open(tiles: Tiles): Tiles { this.tiles = tiles; for (const f of this.ears) tiles.hear(f); this.plain.height = Terrain.prototype.height; this.height = (x, z) => tiles.height(x, z); return tiles; }
+  private ears: Hear[] = [];
+  /** Tells `f` of every tile that comes or goes, now and once there are any. */
+  hear(f: Hear) { if (this.tiles) this.tiles.hear(f); else this.ears.push(f); }
   private outside(x: number, z: number) { return x < -HALF || x > HALF || z < -HALF || z > HALF; }
 
   height(x: number, z: number): number { return this.bed(this.h, x, z); }

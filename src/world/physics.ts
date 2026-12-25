@@ -24,13 +24,16 @@ function within(L: Lot, i: number, x: number, z: number, pad: number, y?: number
 /** What lies in one square of the grid, of whomever it is. Looked up once and kept until somebody comes or goes. */
 interface Here { i: number; j: number; age: number; lot: Lot[]; at: number[]; roof: Lot[]; ra: number[]; cols: Col[] | null }
 const KEEP = 1024;
+/** What somebody runs into where the ground is not loaded yet. */
+const EDGE: Col = Object.freeze({ x: 0, z: 0, y0: -1e4, y1: 1e4, hw: 0, hd: 0, s: 0, c: 1, climb: false, tag: 'edge' });
 /**
  * What stands in the way. Every solid belongs to somebody (`owner`): the towns and plants of a sheet, a tile that was loaded, a house that comes and goes. `add` puts down one, `put` a whole tile full that came as numbers, `drop` takes away all that somebody owns.
  * Inside there are only numbers (solids.ts). Whoever is handed a solid gets it with its names, and an object that was put down with `add` is one of those from then on: what is written to it later, `off` or a new height, holds. Two of them may stand for the same solid, so they are not compared.
  */
 export class Physics {
   private lots: Lot[] = []; private moving = new Lot('', true); private kept: Here[] = Array.from({ length: KEEP }, () => ({ i: 1e9, j: 0, age: -1, lot: [], at: [], roof: [], ra: [], cols: null })); private age = 0; indoor = false; /** a group a ray goes through for the moment */ through = ''; /** whose it is that is put down now */ owner = 'delta';
-  constructor(public t: Terrain) {}
+  /** Whatever stands on a tile comes and goes with it. */
+  constructor(public t: Terrain) { t.hear?.((h, on) => { if (on) this.put(h.owner, h.t.solids); else this.drop(h.owner); }); }
   private lot(owner: string) { let L = this.lots.find(l => l.owner === owner); if (!L) { this.lots.push((L = new Lot(owner))); L.moved = () => { this.age++; }; } return L; }
   add(c: Col, owner = this.owner): Col { if (c instanceof Live) this.remove(c); const L = c.dyn ? this.moving : this.lot(owner), i = L.add(c); L.adopt(c, i); if (!c.dyn) this.age++; return L.col(i); }
   /** Everything a tile brings along, as it came out of the worker. */
@@ -68,9 +71,10 @@ export class Physics {
   above(x: number, z: number, lo: number, hi: number): Col | null {
     let best: Lot | null = null, at = 0, low = 0; const q = this.here(x, z); for (let k = 0; k < q.ra.length; k++) { const L = q.roof[k], i = q.ra[k], n = L.n, o = i * W, y = n[o + 2]; if (L.flag[i] & OFF || y < lo || y > hi || (best && low < y)) continue; const dx = x - n[o], dz = z - n[o + 1]; if (Math.abs(dx * n[o + 7] - dz * n[o + 6]) < n[o + 4] && Math.abs(dx * n[o + 6] + dz * n[o + 7]) < n[o + 5]) { best = L; at = i; low = y; } } return best && best.plain(at);
   }
-  /** Pushes a vertical capsule out of walls. Returns the strongest wall normal hit. `only` hewn stones, for whoever looks into those. */
+  /** Pushes a vertical capsule out of walls. Returns the strongest wall normal hit. Where the ground is not loaded there is a wall too: it goes away when the tile comes. `only` hewn stones, for whoever looks into those. */
   resolve(p: { x: number; y: number; z: number }, r: number, h: number, step = 0.55, only = 0): { nx: number; nz: number; col: Col; /** how far the wall leans back: the height of its normal */ up?: number } | null {
-    let who: Lot | null = null, at = 0, nX = 0, nZ = 0, lean: number | undefined; const M = this.moving;
+    let who: Lot | null = null, at = 0, nX = 0, nZ = 0, lean: number | undefined, held = false; const M = this.moving, T = this.t.tiles;
+    if (T && !this.indoor && !T.ready(p.x, p.z)) { const q = T.nearest(p.x, p.z), x = q.x - p.x, z = q.z - p.z, l = Math.hypot(x, z) || 1; nX = x / l; nZ = z / l; p.x = q.x + Math.sign(x) * 1e-3; p.z = q.z + Math.sign(z) * 1e-3; /* a hair inside, so that he stands on ground that is there */ held = true; }
     for (let it = 0; it < 2; it++) { const q = this.here(p.x, p.z), still = q.at.length, all = still + M.size; for (let k = 0; k < all; k++) {
       const L = k < still ? q.lot[k] : M, i = k < still ? q.at[k] : M.order![k - still], n = L.n, o = i * W, f = L.flag[i]; if (only && !(f & only)) continue;
       if (f & HULL) { if (f & OFF || p.y + h < n[o + 2] || p.y + step > n[o + 3]) continue; const dx = p.x - n[o], dz = p.z - n[o + 1]; if (Math.abs(dx * n[o + 7] - dz * n[o + 6]) > n[o + 4] + r || Math.abs(dx * n[o + 6] + dz * n[o + 7]) > n[o + 5] + r) continue; const lo = p.y + step; let hi = Math.min(p.y + Math.min(h, 1.5) /* the same for who walks and who climbs, or he is let in under an overhang as he changes over */, n[o + 3]), u = 0, t = 0;
@@ -81,7 +85,7 @@ export class Physics {
       const s = n[o + 6], c = n[o + 7], lx = dx * c - dz * s, lz = dx * s + dz * c, ox = n[o + 4] + r - Math.abs(lx), oz = n[o + 5] + r - Math.abs(lz); if (ox <= 0 || oz <= 0) continue;
       let nx = 0, nz = 0; if (ox < oz) nx = Math.sign(lx) || 1; else nz = Math.sign(lz) || 1; const u = Math.min(ox, oz), wx = nx * c + nz * s, wz = -nx * s + nz * c; p.x += wx * u; p.z += wz * u; who = L; at = i; nX = wx; nZ = wz; lean = undefined;
     } }
-    return who && (lean === undefined ? { nx: nX, nz: nZ, col: who.col(at) } : { nx: nX, nz: nZ, col: who.col(at), up: lean });
+    if (!who) return held ? { nx: nX, nz: nZ, col: EDGE } : null; return (lean === undefined ? { nx: nX, nz: nZ, col: who.col(at) } : { nx: nX, nz: nZ, col: who.col(at), up: lean });
   }
   /** The first solid a point lies in. */
   private hit(x: number, y: number, z: number, pad: number, through: string): { L: Lot; i: number } | null {
