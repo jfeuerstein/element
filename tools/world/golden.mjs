@@ -1,4 +1,4 @@
-/** A fingerprint of the world as it stands: heights, what can be walked on, solid shapes, plants, and where people, animals, clues, stones and landmarks are, all rounded to a millimetre.
+/** A fingerprint of the world as it stands: heights and paint at every point of the ground, what can be walked on, solid shapes, plants, and where people, animals, clues, stones and landmarks are, all rounded to a millimetre.
  *  Whatever is done to how the world is drawn, this has to stay the same. usage: node tools/world/golden.mjs [--write] [--file tools/world/golden.json] [url]
  *  Without --write it compares with the file and names the 40 m squares that differ, and ends with an error if any does. */
 import { readFileSync, writeFileSync } from 'node:fs'; import { fileURLToPath } from 'node:url'; import { open } from '../browser.mjs';
@@ -10,6 +10,8 @@ const got = await p.evaluate(() => {
   // rows of [x, z, whatever]; they are put in order first, so it does not matter how they are kept
   const part = (name, rows) => { const M = new Map(), all = []; for (const [x, z, ...r] of rows) { const k = Math.floor(x / SQ) + ',' + Math.floor(z / SQ), s = [mm(x), mm(z), ...r.map(mm)].join(' '); all.push(s); M.has(k) ? M.get(k).push(s) : M.set(k, [s]); } out[name] = { n: all.length, all: hash(all.sort().join('|')), by: Object.fromEntries([...M].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([k, l]) => [k, hash(l.sort().join('|'))])) }; };
   const H = 640, rows = []; for (let z = -H; z <= H; z += 4) for (let x = -H; x <= H; x += 4) rows.push([x, z, t.height(x, z), t.fresh(x, z), t.sample(t.path, x, z)]); part('ground', rows);
+  // and every point the ground is made of, with all that is painted on it: what a worker or a tile hands over has to be this
+  const nodes = [], C = 2; for (let j = 0, k = 0; j <= H * 2 / C; j++) for (let i = 0; i <= H * 2 / C; i++, k++) nodes.push([i * C - H, j * C - H, t.h[k], t.sand[k], t.field[k], t.path[k], t.wood[k], t.riverLevel[k]]); part('nodes', nodes);
   const walk = []; for (let z = -H + 2; z < H; z += 2.5) for (let x = -H + 2; x < H; x += 2.5) { const a = ph.ground(x, z, 300, 0.55), b = ph.ground(x, z, t.height(x, z) + 1, 0.55); walk.push([x, z, a.y, b.y, a.col?.surf]); } part('footing', walk);
   const col = c => [c.x, c.z, c.y0, c.y1, c.hw, c.hd, c.s, c.c, c.r, c.ramp, String(c.climb), String(c.solid), c.surf, c.group, c.tag, ...(c.cut ? [c.heads, ...c.cut] : []), ...(c.over ? [-0.8, -0.4, 0, 0.4, 0.8].flatMap(u => [-0.6, 0, 0.6].map(v => c.over(u * c.hw, v * c.hd))) : [])]; part('solids', ph.all.map(col)); part('roofs', [...new Set([...ph.tops.values()].flat())].map(col));
   // what is near a place comes in the order it was put down, and yards and sheds ask for it while the towns are laid out
