@@ -207,6 +207,8 @@ A region goes along a line of stations. Each station has one owner, writes only 
   1. Before anybody else reads it, print the last sentence of every talk in one column for each person, with the number of words in each sentence beside it (`READ=last`, see `docs/world/stair-story.md`, section 12). Whoever's column could belong to somebody else is rewritten, the person and not the line.
   2. Then three readers, one after the other, each of them new. Each gets the played text of a different walk and nothing else, and says where they stopped caring, whom they could not tell apart, what they were told twice, and what they did not understand.
   3. Mend after each one, and explain nothing to the next.
+  4. **Whoever has just lost something does not joke.** Print, for every answer of every page, what is said at once, what is said on the next visit and what is called out in passing (`READ=pay`), and write beside it who has lost something by this answer. That person ends without a joke, a shrug or a comfort, in all three answers. Somebody else may joke. Without this rule every choice feels forgiven, and nobody is afraid of the next one.
+  5. In every region one clever third answer goes wrong, in front of the player, and somebody says so. Otherwise readers learn on the second page that the third answer is right, and stop reading the other two.
 - Pictures are the narrow place: one machine takes three at a time. Checks by number run first, pictures only of what changed.
 - The Stair Country goes down the line alone and slowly. It shows what the line gets wrong. Only then do others follow close behind.
 
