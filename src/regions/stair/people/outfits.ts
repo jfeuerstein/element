@@ -6,7 +6,16 @@ export interface Dye { coat: number; trim: number; sash: number; pants: number; 
 const base = { seed: 5, build: 'plain', coat: 0xd6a85f, trim: 0x7a3a34, under: 0xf0e4c8, pants: 0x5d5148, sash: 0x5a4632, edge: 'all' } as const;
 /** `s_mill`: bakers and potters. 1 apron, 2 flour cloth over the shoulder, 3 sack. */
 export const OUTFITS: Outfit[] = [
-  { id: 's_mill', look: { ...base }, is: { length: 'knee', cut: 'robe', sleeve: 'tight', legs: 'loose', foot: 'slipper', neck: 'cross' }, ways: [{ on: [1] }, { on: [1, 2] }, { on: [2] }, { on: [3], bag: true }, { on: [1, 3], bag: true }, { on: [] }] },
+  { id: 's_mill', look: { ...base }, is: { length: 'knee', cut: 'robe', sleeve: 'tight', legs: 'loose', foot: 'slipper', neck: 'cross' }, ways: [{ on: [1] }, { on: [1, 2] }, { on: [2] }, { on: [3], bag: true }, { on: [1, 3], bag: true }, { on: [] }] },  /** `s_rope`: whoever pulls. 1 the coil of rope. */
+  { id: 's_rope', look: { ...base }, is: { length: 'short', cut: 'robe', sleeve: 'short', legs: 'loose', foot: 'slipper', neck: 'cross' }, ways: [{ on: [1] }, { on: [] }] },
+  /** `s_desk`: whoever writes. */
+  { id: 's_desk', look: { ...base }, is: { length: 'long', cut: 'robe', sleeve: 'tight', legs: 'loose', foot: 'slipper', neck: 'high' }, ways: [{ on: [] }] },
+  /** `s_vat`: whoever stands at a vat. */
+  { id: 's_vat', look: { ...base }, is: { length: 'short', cut: 'robe', sleeve: 'short', legs: 'loose', foot: 'slipper', neck: 'cross' }, ways: [{ on: [] }] },
+  /** `s_oil`: whoever stands in the spray. */
+  { id: 's_oil', look: { ...base }, is: { length: 'knee', cut: 'robe', sleeve: 'short', legs: 'loose', foot: 'boot', neck: 'cross' }, ways: [{ on: [] }] },
+  /** `s_small`: children. */
+  { id: 's_small', kid: true, look: { ...base }, is: { length: 'knee', cut: 'robe', sleeve: 'tight', legs: 'loose', foot: 'slipper', neck: 'cross' }, ways: [{ on: [] }] },
 ];
 export const DYES: Record<string, Dye[]> = {
   s_mill: [
@@ -15,6 +24,11 @@ export const DYES: Record<string, Dye[]> = {
     { coat: 0xa98f92, trim: 0x4c5a3c, sash: 0x5c4650, pants: 0x4e4a50, over: 0xe0d4c0, shawl: 0x5e6b48, boot: 0x3e363a }, // grey rose
     { coat: 0xc9a596, trim: 0x3c5560, sash: 0x6a4a44, pants: 0x5a4c4a, over: 0x8d7c70, shawl: 0x3c5560, boot: 0x4a3c38 }, // biscuit, for the kiln
   ],
+  s_rope: [{ coat: 0x93806e, trim: 0x8a4a34, sash: 0x4e4438, pants: 0x5c5a48, over: 0x7a6a52, shawl: 0x6d7a4c, boot: 0x4a3c30 }],
+  s_desk: [{ coat: 0x6d5f7e, trim: 0xb08a4a, sash: 0x3c3648, pants: 0x4a4550, over: 0xcdbd98, shawl: 0x8a7f9a, boot: 0x35303a }],
+  s_vat: [{ coat: 0x4f7a86, trim: 0xb5654a, sash: 0x3a4648, pants: 0x6a6456, over: 0x35424a, shawl: 0xb5654a, boot: 0x3f3a36 }],
+  s_oil: [{ coat: 0x5f6e74, trim: 0xb98f3e, sash: 0x3e4448, pants: 0x50565a, over: 0x93b3ae, shawl: 0xb98f3e, boot: 0x37383a }],
+  s_small: [{ coat: 0xc08a3e, trim: 0x3f6f78, sash: 0x6a4a34, pants: 0x5e5648, over: 0xa85a44, shawl: 0x3f6f78, boot: 0x4a3c30 }],
 };
 /** Somebody in one of the ways to wear an outfit, in one of its dyes. */
 export function wear(l: Look, id: string, way = 0, dye = 0): Look {

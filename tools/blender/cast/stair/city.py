@@ -11,11 +11,13 @@ def sleeve_free(name, t0=.105, t1=.150, r=.092):
     q = PARTS[name]; W, P = q['W'], q['P']; band = name not in ('coat', 'shirt')
     for k in 'LR':
         ax, *_ = armf(k); t = (P - JP['a' + k]) @ ax; rad = np.linalg.norm(P - JP['a' + k] - np.outer(t, ax), axis=1); i = [J[x + k] for x in 'afh']; s = W[:, i].sum(1); mine = P[:, 0] * JP['a' + k][0] > 0; p = mine * 1. if band else sstep(t0, t1, t) * (mine & (rad < r) & (s > .5)); A_ = np.zeros_like(W); A_[:, i] = W[:, i] / np.maximum(s, 1e-6)[:, None]; A_[s < .05] = 0; A_[s < .05, J['a' + k]] = 1; W[:] = W * (1 - p)[:, None] + A_ * p[:, None]
-def limbs(fore=True, low=.42):
-    """Hands, forearms, trousers and shoes: the same for every outfit, so that the city keeps them once (SHARED in ../body/town_pack.py finds what is equal to the last point). fore=False: long sleeves. Trousers are drawn in at the ankle; under a closed bell only what is below `low` of the leg is kept.
+def limbs(fore=True, shod=True):
+    """Hands, forearms, trousers and shoes: the same for every outfit, so that the city keeps them once (SHARED in ../body/town_pack.py finds what is equal to the last point). fore=False: long sleeves; shod=False: boots of its own. Trousers are drawn in at the ankle; `limbs_done` keeps of them what is below `low` of the leg: higher up a closed bell covers them.
     Do not give one outfit its own number here: that costs a second pair of trousers. What must be shorter or wider lies over them. Call `limbs_done` at the end, before `finish`."""
     hands('skin', .420, name='hands', kind=1)
     if fore: forearms(.270)
-    legs = trousers('trousers', 'pants', 'loose', rows=[(-.12, .062), (.10, .0650), (.30, .0670), (.60, .0640), (.95, .0620), (1.30, .0610), (1.62, .0580), (1.80, .0500), (1.88, .0455)], full=1.0, folds=.8); shoes('boots', 'boot', 'slim', top=1.84, trim='boot:30', band=.010); return legs
+    legs = trousers('trousers', 'pants', 'loose', rows=[(-.12, .062), (.10, .0650), (.30, .0670), (.60, .0640), (.95, .0620), (1.30, .0610), (1.62, .0580), (1.80, .0500), (1.88, .0455)], full=1.0, folds=.8)
+    if shod: shoes('boots', 'boot', 'slim', top=1.84, trim='boot:30', band=.010)
+    return legs
 def limbs_done(low=.42):
     q = PARTS['trousers']; only('trousers', q['P'][np.where(q['F'] >= 0, q['F'], q['F'][:, :1])][:, :, 2].min(1) < ty(low))
