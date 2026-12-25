@@ -47,10 +47,11 @@ export function stone(g: Game, T: Tales): Side {
   const mark = () => { const p = g.pl.p, n = bos(), had = num('w_stone_a'); f().w_stone_a = cross() ? had : n; f().w_stone_x = Math.round(p.x * 10) / 10; f().w_stone_z = Math.round(p.z * 10) / 10; T.act('beat:stone'); mine.add(p.x + S(g.pl.yaw) * 0.45, p.z + C(g.pl.yaw) * 0.45, p.y); g.au.play('tick', p.x, p.y, p.z, 1.4); };
   const forget = () => { delete f().w_stone_x; delete f().w_stone_z; delete f().w_stone_a; mine.clear(); };
   // ── lying down
+  /** Upright again, also a body that has been put away meanwhile (`rest` in actors.ts). */ const up = (a: ReturnType<typeof bo>) => { const r = a.rig ?? a.rest; if (r) r.root.rotation.x = 0; };
   let k = 0, ph = 'stand', t = 0, x = 0, ask = false, busy = false, paper = false;
   /** Bo with his heels at this many metres from the tea, his back to the well, and how far he has gone down. */
   const lay = (at: number, lie: number, yaw = EAST + Math.PI, speed = 0) => { const a = bo(), X = TEA[0] + DX * at, Z = TEA[1] + DZ * at; a.x = a.tx = X; a.z = a.tz = Z; a.y = damp(a.y, w.ph.ground(X, Z, a.y + 0.5, 0.5).y, 18, 0.03); a.yaw = a.hyaw = yaw; a.lie = lie; a.hop = 0.13 * lie; a.speed = speed; };
-  const home = () => { const a = bo(); a.lie = undefined; a.hop = 0; a.speed = 0; if (a.rig) a.rig.root.rotation.x = 0; HOME.y ||= w.ph.ground(HOME.x, HOME.z, w.t.height(HOME.x, HOME.z) + 2, 0.6).y; w.actors.place(a, HOME.x, HOME.y, HOME.z, HOME.yaw); k = 0; x = START; ph = 'stand'; t = 0; };
+  const home = () => { const a = bo(); a.lie = undefined; a.hop = 0; a.speed = 0; up(a); HOME.y ||= w.ph.ground(HOME.x, HOME.z, w.t.height(HOME.x, HOME.z) + 2, 0.6).y; w.actors.place(a, HOME.x, HOME.y, HOME.z, HOME.yaw); k = 0; x = START; ph = 'stand'; t = 0; };
   const START = 0, thump = (v = 1) => { const a = bo(), hx = a.x + DX * BO * 0.8, hz = a.z + DZ * BO * 0.8; g.au.play('land', a.x, a.y, a.z, 0.55 * v); w.fx.puff(hx, a.y + 0.1, hz, 5, 0xd9cdb4, { v: 0.9, up: 0.5, g: 0.4, s: 0.13, life: 0.7 }); };
   const ease = (q: number) => { q = clamp(q); return q * q * (3 - 2 * q); }, drop = (q: number) => clamp(q) ** 2.2;
   /** By himself he never gets far: when he gets up, he no longer knows where his head was. */
@@ -116,7 +117,7 @@ export function stone(g: Game, T: Tales): Side {
       // Bo
       const odd = free && drawn && !busy && g.state !== 'title' && end() === 0 && !held() && !n && !said('map') && !f().t_stone_tall && w.hour > 6.2 && w.hour < 20 && g.talkId !== 'bo' && !a.run;
       if (busy) { /* the scene moves him */ } else if (odd && D < 105) { if (dt > 0) alone(Math.min(dt, 0.05)); if (!f().w_stone_odd && play && Math.hypot(P.x - a.x, P.z - a.z) < 24 && a.lie === 1 && sees(V(a.x, a.y + 0.5, a.z))) { f().w_stone_odd = 1; T.call('stone', 'bo_odd', 8); } }
-      else if (a.lie !== undefined && g.chapter) { a.lie = undefined; a.hop = 0; if (a.rig) a.rig.root.rotation.x = 0; }
+      else if (a.lie !== undefined && g.chapter) { a.lie = undefined; a.hop = 0; up(a); }
       else if (a.lie !== undefined) { /* spoken to, he is up at once; the rest of the way back he goes when nobody looks */ a.lie = damp(a.lie, 0, 11, dt); a.hop = 0.13 * a.lie; if (a.lie < 0.02) { a.lie = 0; a.hop = 0; if (g.talkId !== 'bo' && !sees(V(a.x, a.y + 0.6, a.z)) && !sees(V(HOME.x, HOME.y + 0.6, HOME.z))) home(); } }
       // what the pencil counts
       if (hunting() && play) { if (cross() && near(WELL[0], WELL[1], 2.2)) forget(); if (!f().w_stone_paced && !cross() && bos() >= 35 && bos() < 44) { f().w_stone_paced = 1; T.call('stone', 'paced', 6); } }

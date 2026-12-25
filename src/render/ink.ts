@@ -300,7 +300,7 @@ vec3 groundColor(vec2 p, float h, vec3 n, float tide, out float grassy, out floa
   if(rk > .002){ float band = texture2D(uNoise, vec2(p.x*.004+p.y*.004+fract((uOrg.x+uOrg.y)*.004), h*.03)).r;
   vec3 rock = mix(${glsl3(0xa58c78)}, ${glsl3(0xc6a888)}, smoothstep(.34,.64,band)*.5+.25); rock = mix(rock, ${glsl3(0x8c8283)}, smoothstep(.5,.72,band*.25+b*.75)*.5);
   g = mix(g, rock, rk); } rocky = rk;
-  if(kn > .01){ /* a step has a pale lip where the grass ends and a dark foot where the next begins, both with an edge */ vec2 dn = n.xz/max(length(n.xz), .02)*2.4; float hu = texture2D(uHeight, inWin(p-dn, uWin)).r, hd = texture2D(uHeight, inWin(p+dn, uWin)).r, c = (hu+hd-2.*h)*min(1., length(n.xz)*6.)+(d-.5)*.45+(b-.5)*.5, k1 = min(kn*7.7, 1.); g = mix(g, g*vec3(.50,.52,.62), k1*smoothstep(.50,.56,c)); float lp = k1*smoothstep(-.52,-.58,c); g = mix(g, g*vec3(1.22,1.17,1.05), lp);
+  if(kn > .01){ /* a step has a pale lip where the grass ends and a dark foot where the next begins, both with an edge */ vec2 dn = n.xz/max(length(n.xz), .02)*2.4; float hu = lieAt(uHeight, p-dn).r, hd = lieAt(uHeight, p+dn).r, c = (hu+hd-2.*h)*min(1., length(n.xz)*6.)+(d-.5)*.45+(b-.5)*.5, k1 = min(kn*7.7, 1.); g = mix(g, g*vec3(.50,.52,.62), k1*smoothstep(.50,.56,c)); float lp = k1*smoothstep(-.52,-.58,c); g = mix(g, g*vec3(1.22,1.17,1.05), lp);
 #ifdef DRAWN
     gLip = k1*smoothstep(-1.5,-1.8,c);
 #endif

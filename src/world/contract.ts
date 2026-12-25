@@ -82,7 +82,7 @@ export interface Plot { t: Terrain; ph: Physics }
  * `build` runs in the worker, or in the page if there is none: kits and numbers, no mesh, no texture, nothing that remembers. As a generator it can stop between two houses. What it returns has to be plain (crosses) and comes back as `here.data`.
  * `live` runs in the page, when the kits stand there: whatever moves, glows or is drawn in a way of its own. Each step takes a millisecond at the most.
  */
-export interface Place { id: string; at: [x: number, z: number]; r: number; near?: number; build?(k: (name: string) => Kit, plot: Plot): unknown | Generator<void, unknown>; live?(here: Here): Generator<void, Life | void> }
+export interface Place { id: string; at: [x: number, z: number]; r: number; near?: number; /** for what is only seen: one may walk there before it stands */ later?: boolean; build?(k: (name: string) => Kit, plot: Plot): unknown | Generator<void, unknown>; live?(here: Here): Generator<void, Life | void> }
 /** What a place has to do while it is there. `who`: whoever is played. */
 export interface Life { step?(dt: number, who: { x: number; y: number; z: number }): void; look?(eye: Sight, sun: Vector3): void; /** height of its water, -99 where it has none */ level?(x: number, z: number): number; close?(): void }
 /** A place in the page. What is shown through `show` and `lamp` goes when the place goes. Everything is written in true metres. Buffers of your own are built round `mid`, with their object standing there, or their numbers would be too coarse far from the middle of the world. A material of your own that shall go with the place says so: `material.userData.region = true`. */
@@ -100,7 +100,7 @@ export interface Region {
   /** models of its own, by name, on both sides (`addPack`) */ packs?: Record<string, Pack>; /** roofs one stands on, by name: they are made from their numbers where they are needed, since a function cannot cross */ roofs?: Record<string, (...n: number[]) => Over>; /** what grows on its sheets */ grow?: Grow;
   open?(): unknown; close?(): void;
 }
-/** What a region's script is given, since it can import nothing: `atlas.region('stair', engine => ({ ... }))`. Nobody writes that by hand: a region imports what it needs like everything else, and the build turns it into this (`tools/regions/pack.mjs`). */
+/** What a region's script is given, since it can import nothing: `atlas.region('stair', engine => ({ ... }))`. Nobody writes that by hand: a region imports what it needs like everything else, and the build turns it into this (`tools/pack.mjs`). */
 export interface Atlas<Engine = unknown> { region(id: string, make: (engine: Engine) => Region): void }
 /** Somebody or a herd. Ids of the delta stay as they are, others carry their region: 'stair.una'. For a beast `herd` is the kind, `n` how many, `spread` how far from `at`. */
 export interface Spawn { id: string; kind: 'person' | 'beast'; sheet: string; at: At; who?: Who; herd?: string; n?: number; spread?: number; when?: string }
@@ -157,7 +157,7 @@ export type Solve = (p: Proof, o?: { gear?: string[]; limit?: number; hour?: num
 // ── the save ────────────────────────────────────────────────────────────────────────────────────
 
 export interface Growth { breath: number; moves: string[]; wear: { head: string; body: string; feet: string }; bag: Record<string, number> }
-/** `pos` is in true metres. `seen` holds 128 x 128 bits a sheet as base64. Every other field of version 3 stays, with `fire0` to `fire8` in `flags` and the numbers in `stones`: both are places in a list of the delta, so these lists may only grow at the end. */
-export interface Save4 extends Omit<Save, 'v' | 'seen'> { v: 4; region: string; sheet: string; seen: Record<string, string>; things: Record<string, number[]>; proofs: string[]; grow: Growth }
+/** Written out in src/game/state.ts. `pos` is in true metres. `seen` holds 128 x 128 bits a sheet as base64. Every other field of version 3 stays, with `fire0` to `fire8` in `flags` and the numbers in `stones`: both are places in a list of the delta, so these lists may only grow at the end. */
+export type Save4 = Save;
 /** From any older version, or nothing if it is none. */
 export type Lift = (s: { v: number }) => Save4 | null;
