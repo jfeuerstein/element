@@ -46,5 +46,6 @@ export function houseCols(k: Kit, id: string, x = 0, y = 0, z = 0, ry = 0) {
   box(6, Q, 9, 0, 0, 0); if (n > 1) box(6 + K, top - Q, 9 + JETTY, K / 2, Q, JETTY / 2);
   { const [w, d] = G ? [r.half * 2 + K, 10.8] : [6.3, r.half * 2], [px, pz] = at(G ? K / 2 : 0, G ? 0.45 : r.z), [wx, wz] = k.w(px, pz), a = k.ry + ry; k.cols.push(k.ph.add({ x: wx, z: wz, y0: k.y + y + top, y1: k.y + y + top + r.h, hw: w / 2, hd: d / 2, s: Math.sin(a), c: Math.cos(a), solid: false, surf: 'wood', group: k.name, over: hullOver(w > 7 ? w / 2 : r.half, r.h, !G) })); }
   if (id[0] === 'C' && n > 3) { box(5.8, 0.06, 0.9, 0, top - UP - 0.03, FRONT + JETTY + 0.45, { climb: false }); box(5.8, 0.9, 0.08, 0, top - UP, FRONT + JETTY + 0.9); }
+  if (K) { const [bx, bz] = at(3 + JETTY - 0.22, FRONT + JETTY - 0.22); k.colCyl(1.15, UP + 0.4, bx, y + top - UP, bz); } // the bay
   return k;
 }
