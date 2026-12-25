@@ -1,5 +1,5 @@
 // Puts modelled clothes on a person of the crowd. An outfit is cut once, on a grown figure; here it is fitted to this person's joints, girth and neck, and the loose pieces they do not wear are left out.
-// Several outfits share a pack (tools/blender/cast/body/town_pack.py): a colour of its 7th group is called `sash@7`, and `sets` says which groups an outfit always has (0), which each loose piece adds (5) and which it hides (-5). Who wears what is decided in src/data/outfits.ts.
+// Several outfits share a pack (tools/blender/cast/body/town_pack.py): a colour of its 7th group is called `sash@7`, and `sets` says which groups an outfit always has (0), which each loose piece adds (5) and what is left out under it (-5, or -45: under either). Who wears what is decided in src/data/outfits.ts.
 import type { Dress } from '../data/outfits';
 import type { Pack, Raw } from './figure';
 import type { Look, Rig } from './people';
@@ -15,7 +15,7 @@ function girth(m: Record<string, any>, f: Fit) { const w = m.was as number[], D 
 /** The person's own measures over these clothes, so that hands and skirts lie on them. */
 export function dressDim(h: Wardrobe, o: Dress, f: Fit): Partial<Rig['dim']> { const d = h.dim![o.id], g = girth(d, f); return { front: d.front * g.front(0.27), belly: d.belly * g.front(0.16), back: d.back * g.back(0.1), hip: d.hip * g.wide(0.09), hem: [d.hem[0] * g.wide(-0.02), d.hem[1] * g.front(-0.02), d.hem[2]] }; }
 export function fitted(h: Wardrobe, r: Raw, d: Dress, f: Fit): Raw {
-  const dim = h.dim![d.id], set = h.sets![d.id], on = new Set(Object.keys(set).filter(k => +k < 0 ? !d.on.includes(-k) /* cloth that is wholly under piece k */ : k === '0' || d.on.includes(+k)).flatMap(k => set[k])), [hy0, leg0, sh0, sy0, jh0] = dim.cut as number[], n = r.n, wears = h.pal!.map(k => on.has(+k.split('@')[1])), to = new Int32Array(n).fill(-1), ix = new Uint32Array(r.ix.length); let m = 0, t = 0;
+  const dim = h.dim![d.id], set = h.sets![d.id], on = new Set(Object.keys(set).filter(k => k[0] === '-' ? ![...k.slice(1)].some(c => d.on.includes(+c)) /* cloth that lies wholly under one of these pieces */ : k === '0' || d.on.includes(+k)).flatMap(k => set[k])), [hy0, leg0, sh0, sy0, jh0] = dim.cut as number[], n = r.n, wears = h.pal!.map(k => on.has(+k.split('@')[1])), to = new Int32Array(n).fill(-1), ix = new Uint32Array(r.ix.length); let m = 0, t = 0;
   for (let i = 0; i < r.ix.length; i += 3) { if (!wears[r.col[r.ix[i]]]) continue; for (let q = 0; q < 3; q++) { const v = r.ix[i + q]; ix[t++] = to[v] < 0 ? (to[v] = m++) : to[v]; } }
   const take = <A extends Float32Array | Uint8Array | Uint16Array>(a: A, k: number): A => { const o = new (a.constructor as any)(m * k) as A; for (let i = 0; i < n; i++) if (to[i] >= 0) for (let q = 0; q < k; q++) o[to[i] * k + q] = a[i * k + q]; return o; };
   const o: Raw = { n: m, t: t / 3, p: take(r.p, 3), no: take(r.no, 3), hu: take(r.hu, 3), col: take(r.col, 1), sh: take(r.sh, 1), kind: take(r.kind, 1), fold: take(r.fold, 4), si: take(r.si, 4), sw: take(r.sw, 4), ix: ix.slice(0, t) };

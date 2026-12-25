@@ -1,5 +1,5 @@
 """Packs the outfits of the crowd (town.py): python3 town_pack.py. Those cut on one figure share a file, src/models/bodies/town_<figure>.ts, and what they have in common (hands, trousers, shoes) is in it once.
-Every loose piece and every outfit's own part is a group, `coat@7` its colour; `sets` says which groups an outfit always has (0), which each of its loose pieces adds (5) and which cloth it hides (-5). src/models/dress.ts reads them."""
+Every loose piece and every outfit's own part is a group, `coat@7` its colour; `sets` says which groups an outfit always has (0), which each of its loose pieces adds (5) and what is left out under it (-5, or -45: under either). src/models/dress.ts reads them."""
 import glob, os, pickle, sys, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', '..')); import figure_pack as fp
 GRAIN = dict(step=float(os.environ.get('STEP', 4e-4)), shade=float(os.environ.get('SHADE', 2)))                                        # people seen from further off than the named ones: 0.4 mm, two degrees

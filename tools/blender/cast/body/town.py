@@ -22,7 +22,7 @@ def thin(name, ratio):
         for i in range(3): e = (min(f[i], f[(i + 1) % 3]), max(f[i], f[(i + 1) % 3])); ed.setdefault(e, []).append(c)
     for e, c in ed.items():
         if len(c) == 1 or min(c) != max(c): keep[list(e)] = np.maximum(keep[list(e)], np.where(seen[list(e)] > 0, 1, .3))
-    keep[keep == 0] = .10; deep = seen == 0; deep[np.unique(F[~np.isin(cn, dark)])] = False; near = np.zeros(n)
+    keep[keep == 0] = .22 if name.rstrip('LRFB') in ('skirt', 'under', 'apron') else .10; deep = seen == 0; deep[np.unique(F[~np.isin(cn, dark)])] = False; near = np.zeros(n)
     for a, b in ed: near[a] += not deep[b]; near[b] += not deep[a]
     P = P + normals(P, q['F']) * (.0045 * (deep & (near == 0)))[:, None] * (1 if name.rstrip('LRFB') in ('skirt', 'under', 'shawl', 'apron', 'vest', 'cloth', 'pocket', 'hips') else 0)      # a thinned lining cuts corners: it lies a little further in
     me = bpy.data.meshes.new('t'); me.from_pydata(P.tolist(), [], F.tolist()); me.update(); D = {}; all_ = {**q, 'Z': normals(P, q['F'])}
@@ -59,35 +59,59 @@ def inside(r, dark):
                 if h is not None and h < .0265: bad.update((int(i), tuple(m)) for i in q); break
         if not bad: break
         for i, m in bad: P[i] = P[i] + np.array(m) * .0014
+def level(q, k):
+    """The back of a hanging cloth does not follow its flutes: it lies as far in as the deepest of them near by, or its long triangles come out through the hollows. At the hem and at bound edges it meets the face."""
+    P = q['P']; r = np.hypot(P[k:, 0], P[k:, 1]); a = np.arctan2(P[k:, 1], P[k:, 0]); z = P[k:, 2]; n = np.empty(k)
+    for i in range(k): m = (np.abs(np.angle(np.exp(1j * (a - a[i])))) < .17) & (np.abs(z - z[i]) < .045); n[i] = r[m].min()
+    d = (n - .0015 - r) * sstep(.012, .050, z - np.array([z[np.abs(np.angle(np.exp(1j * (a - b)))) < .06].min() for b in a])); P[k:, 0] += np.cos(a) * d; P[k:, 1] += np.sin(a) * d
 def finish(**r):
     """Folds are drawn, then every part is thinned: by its own number, or by `rest`. What comes out is not packed at once but kept, dressed as it is, for town_pack.py."""
     marks(); MARK.clear(); crumbs('coat')
+    if 'rollBL' in PARTS and 'cuffL' in PARTS: relabel('marks', 2, lambda c: along(c) > .238)      # the folds of a long sleeve
+    for n in ('hips', 'cloth'):                                           # plates and the cloth on an apron lie as far out as the ends of a sash, but are not narrow: another mark, see `tail` in hung.ts
+        if n in PARTS: PARTS[n]['G'][:, 2] = .0455
     for q in (q for n, q in PARTS.items() if n != 'hips'):                # the back of hanging cloth lies a layer further in than its face, see hung.ts
-        if q.get('G') is not None and np.abs(q['G'][:, 2]).min() > .03 and q['G'][0, 0] > -99 and not q.pop('open', False): G = q['G']; k = len(G) // 2; G[k:, 0] = np.where(G[:k, 0] < -60, -100, np.where(G[:k, 0] > 25, -30, G[k:, 0]))
+        if q.get('G') is not None and np.abs(q['G'][:, 2]).min() > .03 and q['G'][0, 0] > -99 and not q.pop('open', False): G = q['G']; k = len(G) // 2; G[k:, 0] = np.where(G[:k, 0] < -60, -100, np.where(G[:k, 0] > 25, -65, G[k:, 0])); level(q, k)
+    for n in ('coat', 'vest'): n in PARTS and _w.back(n)
+    _w.back = lambda n: None                                             # shoulder blades are drawn on the full cloth, not again on the thinned one
     for n in list(PARTS): thin(n, r.get(n, r.get(n.rstrip('LRFB'), r.get('rest', .55))))
     pack.pack = keep
-HIDES = dict(shawl=('coat', 'collar', 'collarB', 'lapelL', 'lapelR', 'close', 'closeT', 'vest', 'marks'), vest=('coat', 'close', 'closeT', 'marks'), jack=('coat', 'close', 'closeT', 'marks'), plateL=('coat', 'marks'), plateR=('coat', 'marks'))
+HIDES = dict(lapelL=('coat',), shawl=('coat', 'collar', 'collarB', 'lapelL', 'close', 'vest', 'marks'), vest=('coat', 'close', 'marks'), quilt=('coat', 'marks'), plateL=('coat', 'marks'), plateR=('coat', 'marks'), hips=('skirtF', 'skirtB'), bib=('coat', 'lapelL', 'marks'), apron=('skirtF',), pocket=('apron',), cloth=('apron',))
 def hidden():
-    """Cloth that lies wholly under a loose piece moving with it is called `coat@-5`: the game leaves it out while piece 5 is worn, so nothing can come through."""
-    names = {v: n for n, v in PAL.items()}
+    """Cloth that lies wholly under a loose piece moving with it is called `coat@-5` (`-45`: under two of them): the game leaves it out while that piece is worn, so nothing can come through. What lies under something always worn is not kept at all."""
+    lie = {}
     for over, low in HIDES.items():
         if over not in PARTS: continue
-        o = Surf(PARTS[over]['P'], PARTS[over]['F']); k = names[int(PARTS[over]['C'][0])].split('@')[1]
+        names = {v: n for n, v in PAL.items()}; o = Surf(PARTS[over]['P'], PARTS[over]['F']); k = (names[int(PARTS[over]['C'][0])].split('@') + ['0'])[1]
         for name in low:
             if name not in PARTS: continue
-            q = PARTS[name]; N = normals(q['P'], q['F']); s = np.zeros(len(N), bool)
+            q = PARTS[name]; N = normals(q['P'], q['F']); s = np.zeros(len(N), bool); hold = lie.setdefault(name, [set() for _ in q['F']])
             for i, (p, n) in enumerate(zip(q['P'], N)):
                 a = np.cross(n, [0, 0, 1.]); a /= max(np.linalg.norm(a), 1e-6); b = np.cross(n, a); s[i] = all(o.ray(p - n * .006, d / np.linalg.norm(d), .062) is not None for d in [n] + [n + .8 * (a * np.cos(t) + b * np.sin(t)) for t in np.arange(8) / 8 * 2 * PI])
-            f = q['F']; m = s[np.where(f >= 0, f, f[:, :1])].all(1) & np.array(['@' not in names[int(c)] for c in q['C']])
-            if m.any(): C = np.array(q['C']).copy(); [C.__setitem__(m & (q['C'] == c), PAL[names[int(c)] + f'@-{k}']) for c in np.unique(q['C'][m])]; q['C'] = C
-            print(f'{name} under {over}: {m.sum()} of {len(f)}')
+            f = q['F']; s = s if over not in ('apron', 'pocket', 'cloth', 'hips') else smooth_field((~s).astype(float), edges(f), len(s), 2, .9) < .01; m = s[np.where(f >= 0, f, f[:, :1])].all(1); [hold[i].add(k) for i in np.where(m)[0]]; print(f'{name} under {over}: {m.sum()} of {len(f)}')
+    if 'quilt' in PARTS:                                                # nobody sees how a coat is tied under a jack or an over-jacket
+        for name, k in (('close', '47'), ('tie0', '457'), ('tie1', '47')): hold = lie.setdefault(name, [set() for _ in PARTS[name]['F']]); [h.update(k) for h in hold]
+    names = {v: n for n, v in PAL.items()}
+    for name, hold in lie.items():
+        q = PARTS[name]; ok = np.array(['0' not in h for h in hold]); q['C'] = np.array([PAL[n + '@-' + ''.join(sorted(h))] if h and '@' not in n else c for h, c in zip(hold, q['C']) for n in [names[int(c)]]])[ok]; q['F'] = q['F'][ok]
+def panel(k, **col):
+    """Where a cloth is marked as a panel it is there twice: in its own colour, and in the panel's while piece k is worn."""
+    for q in PARTS.values():
+        for mark, (plain, c) in col.items():
+            m = q['C'] == PAL[mark]
+            if m.any(): q['F'] = np.concatenate([q['F'], q['F'][m]]); q['C'] = np.concatenate([np.where(m, PAL[f'{plain}@-{k}'], q['C']), np.full(m.sum(), PAL[f'{c}@{k}'])])
+def hemmed(name, h):
+    """Over another skirt a cloth needs no back but at its hem."""
+    q = PARTS[name]; f = q['F']; k = len(q['P']) // 2; q['G'][k:, 0] = -65; only(name, (f[:, :3].min(1) < k) | (q['P'][np.where(f >= 0, f, f[:, :1])][:, :, 2].min(1) - HY < h)); q['open'] = True
 def upto(name, h):
     """A lower skirt is only made where it can be seen: what lies high under the upper one is left out."""
-    q = PARTS[name]; f = q['F']; ok = q['P'][np.where(f >= 0, f, f[:, :1])][:, :, 2].min(1) - HY < h; u = np.unique(f[ok][f[ok] >= 0]); r = np.full(len(q['P']), -1); r[u] = np.arange(len(u)); n = len(q['P']); q['F'] = np.where(f[ok] >= 0, r[f[ok]], -1); q['C'] = q['C'][ok]
+    f = PARTS[name]['F']; only(name, PARTS[name]['P'][np.where(f >= 0, f, f[:, :1])][:, :, 2].min(1) - HY < h)
+def only(name, ok):
+    q = PARTS[name]; f = q['F']; u = np.unique(f[ok][f[ok] >= 0]); r = np.full(len(q['P']), -1); r[u] = np.arange(len(u)); n = len(q['P']); q['F'] = np.where(f[ok] >= 0, r[f[ok]], -1); q['C'] = q['C'][ok]
     for k in list(q):
         if k not in ('F', 'C') and q[k] is not None and len(q[k]) == n: q[k] = np.asarray(q[k])[u]
 def keep(sp):
-    pack.covered(sp); hidden(); names = {v: n for n, v in PAL.items()}; out = {}
+    pack.covered(sp); hidden(); panel(5, panel=('coat', 'shawl'), paneledge=('coat', 'shawl:30'), panelline=('trim', 'shawl')); names = {v: n for n, v in PAL.items()}; out = {}
     for name, d in PARTS.items(): n = len(d['P']); N0 = normals(d['P'], d['F']); g = lambda k, v: np.asarray(d[k], float) if d.get(k) is not None else v; out[name] = dict(P=b2g(d['P']), F=d['F'], C=[names[int(c)] for c in d['C']], N=b2g(g('N', N0)), U=b2g(g('U', N0)), L=g('L', np.ones(n)), S=g('S', np.zeros(n)), K=g('K', np.zeros(n)), G=g('G', np.zeros((n, 4))), W=d['W'])
     f = lambda v: [round(float(x), 5) for x in v] if isinstance(v, (list, tuple)) else round(float(v), 4); fig = 'f' if LOOK.get('fem', 0) > .5 else 'm'
     pickle.dump(dict(id=ID, figure=fig, parts=out, dim={k: f(v) for k, v in sp['dim'].items()}), open(os.path.join(HERE, '..', 'work', f'town_{ID}.pkl'), 'wb')); print('points', sum(len(d['P']) for d in PARTS.values()), 'kept')
@@ -136,29 +160,32 @@ def kerchief(name, sf, col, r0=.056, front=.360, back=.250, side=.445, thick=.00
     add(name, PP, FF, CC, W, **x); p = knot(name + 'K', PS(name, 'coat'), col, 0, front + .012, r=(.0150, .0150, .0120), ears=0); parts = []
     for s in (1, -1): q, f = blob(p + B2(s * .017, -.030, .002), (.0105, .030, .0050), 12, 7, rot=-s * .38); parts.append((q, f, PAL[col]))
     P, F, C = join(*parts); add(name + 'E', P, F, C, sf.weights(P), N=calm_normals(P, F, 1, .3), L=np.full(len(P), .8))
+def strokes(name, M):
+    """The drawn folds of one garment as a part of its own, so that they go when it goes."""
+    out = [leaf(*m) for m in M]; P, F, C = join(*[o[:3] for o in out]); N = np.concatenate([o[4] for o in out]); add(name, P, F, C, np.concatenate([o[3] for o in out]), N=N, U=N, L=np.zeros(len(P)), S=np.ones(len(P)))
 def waistcoat(sf, col, trim, hem=.110, x0=.050, x1=.052, gap=.0185):
     """A sleeveless over-jacket, open in front: one broad band runs round the neck and down both edges."""
-    s = shell('vest', lambda P, u, a: gap + yoke(P) * .8 + .001 * a, 60, ball=.055, tags=(6, 258, 259, 260, 263, 262, 256)); coat('vest', s, col, bare=.022, hem=hem, S=few(s, 0, .8, False), cuts=opening(x0, .505, x1, hem - .02), hole=.074, nape=-.006, depth=.0055)
+    k0 = len(MARK); s = shell('vest', lambda P, u, a: gap + yoke(P) * .8 + .001 * a, 60, ball=.055, tags=(6, 258, 259, 260, 263, 262, 256)); coat('vest', s, col, bare=.022, hem=hem, S=few(s, 0, .8, False), cuts=opening(x0, .505, x1, hem - .02), hole=.074, nape=-.006, depth=.0055); strokes('vestmarks', MARK[k0:]); del MARK[k0:]
     for k in 'LR': armhole('vestarm', s, k, .022, trim, w=.0048)
     for k, u in (('L', 1), ('R', -1)): band('vestedge' + k, line_on(s, u, x0 - .003, .492, x1, hem + .004, n=16, out=.006), s, .0092, .0034, trim, n=36)
     band('vestneck', neckline(s, neckedge('vest', .001), a0=PI - .62, a1=2 * PI + .62), s, .0082, .0034, trim, n=40, lift=.0022); return s
-def sash(sf, h0, h1, x, out, L=(-.130, -.180), on=.53, more=True):
+def sash(sf, h0, h1, x, out, L=(-.130, -.180), on=.53, gap=.008):
     """A broad sash, wound twice and tied at the side. Its knot and ends are piece 1: without them the end is tucked in."""
-    girdle('belt', sf, 'sash', h0, h1, gap=.007, bulge=.004, out=True, S=WOUND(h0, h1), n=48)
-    with piece(1): p = knot('knot', PS('belt'), 'sash', x, (h0 + h1) / 2 - .002, ears=1); d = -1 if x < 0 else 1; tails('ends', p, 'sash', [(x - .012, L[0], .0125, .0215, 1, .022, 0), (x + .026 * d, L[1], .0125, .0205, -1, .026, .004)], out=PS(*out), on=on)
+    girdle('belt', sf, 'sash', h0, h1, gap=gap, bulge=.004, out=True, S=WOUND(h0, h1), n=48)
+    with piece(1): p = knot('knot', PS('belt'), 'sash', x, (h0 + h1) / 2 - .002, ears=1); d = -1 if x < 0 else 1; tails('ends', p, 'sash', [(x - .012, L[0], .0125, .0215, 1, .030, 0), (x + .026 * d, L[1], .0125, .0205, -1, .034, .004)], out=PS(*out), on=on)
 # ---- the six
-CALM = dict(coat=.30, trousers=.34, hands=.62, arms=.6, shinwrap=.7, boots=.42, skirt=.46, under=.40, vest=.25, jack=.34, plate=.34, hips=.42, belt=.55, collar=.42, marks=.6, bag=.6, bagstrap=.5, shawl=.5, strings=.5, apron=.5, bib=.6)      # how much of each part is kept
+CALM = dict(coat=.30, trousers=.34, hands=.62, arms=.6, shinwrap=.7, boots=.42, skirt=.50, under=.40, vest=.25, quilt=.50, plate=.40, lapel=.85, close=.7, hips=.42, belt=.55, collar=.42, marks=.6, bag=.6, bagstrap=.5, shawl=.5, strings=.5, apron=.5, bib=.6)      # how much of each part is kept
 def tunic():
     """A man's short coat: a narrow standing collar, closed on a slant from the throat to the armpit and tied there, sleeves that widen to the wrist, a broad sash; loose trousers bound at the shin, low shoes."""
-    _w.ID = 'c_clerk'; g0 = easy(end=.80); sf = shell('coat', lambda P, s, a: g0(P, s, a) + a * .0125 * sstep(.27, .440, s), 60, ball=.050); coat('coat', sf, 'coat', end=.436, hem=.080, S=few(sf, .40)); stand('collar', 'coat', 'tn', h1=.522, r=(.058, .054), h0=.480, foot=.016, band=.0085)
+    _w.ID = 'c_clerk'; g0 = easy(sleeve=.0030, elbow=.001, end=.80); sf = shell('coat', lambda P, s, a: g0(P, s, a) + a * .0125 * sstep(.27, .440, s), 60, ball=.050); coat('coat', sf, 'coat', end=.436, hem=.080, S=few(sf, .40)); stand('collar', 'coat', 'tn', h1=.522, r=(.058, .054), h0=.480, foot=.016, band=.0085)
     closing(sf, 'trim', S=((1.42, .482), (1.16, .452), (.84, .410), (.55, .362), (.33, .312), (.22, .262), (.20, .190), (.22, .110)), w=.0088, toggles=0, name='close')
     for i, (a, h) in enumerate(((.86, .412), (.40, .330))):              # tied with two short cloth bands, their ends hang
         p = T(sf, (a, h))[0]; n = sf.near(p)[1]; q = [(*blob(p + n * .0052, (.0085, .0062, .0070), 10, 7), PAL['trim'])] + [(*blob(p + n * .0044 + B2(s * .0085, -.0190, 0), (.0046, .0170, .0026), 8, 6, rot=-s * .36), PAL['trim']) for s in (1, -1)]
         P, F, C = join(*q); add(f'tie{i}', P, F, C, sf.weights(P), N=calm_normals(P, F, 1, .3), L=np.full(len(P), .8))
     hands('skin', .420, name='hands', kind=1); sleeves(sf, .238, 2, 3, 'ts', end=.440, wide=.030); legs = trousers('trousers', 'pants', 'gather', full=1.10); shins(t0=1.24, turns=5, n=10); shoes('boots', 'boot', 'boot', top=1.84, trim='boot:30', band=.012)
-    hem = -.215; fl = [(.35, .30, .012, .04), (1.15, .26, .010, .08), (2.0, .27, .012, .05), (2.8, .28, .011, .06)]; kw = dict(legs=legs, flare=(.040, .042), h0=.070, band=.020, slit=True, hung=True, length=.29)
-    hang('skirtF', sf, -.20, PI + .20, lambda u: hem + .006 * abs(2 * u - 1) ** 3, 'coat', 'th', flutes=fl, sides=(True, True), lay=.003, **kw); hang('skirtB', sf, PI - .16, 2 * PI + .16, lambda u: hem - .006, 'coat', 'th', flutes=[(PI + a, w, g, s) for a, w, g, s in fl], front=False, sides=(False, False), lay=-.005, **kw)
-    sash(sf, .060, .112, .072, ('skirtF',), (-.110, -.165))
+    hem = -.215; fl = [(.35, .30, .012, .04), (1.15, .26, .010, .08), (2.0, .27, .012, .05), (2.8, .28, .011, .06)]; kw = dict(legs=legs, flare=(.040, .042), h0=.070, band=.020, hung=True, length=.29)
+    hang('skirtF', sf, -.12, PI + .12, lambda u: hem, 'coat', 'th', flutes=fl, sides=(True, True), lay=.003, **kw); hang('skirtB', sf, PI - .10, 2 * PI + .10, lambda u: hem - .004, 'coat', 'th', flutes=[(PI + a, w, g, s) for a, w, g, s in fl], front=False, sides=(False, False), lay=-.005, **kw)
+    sash(sf, .056, .118, .072, ('skirtF',), (-.110, -.165))
     with piece(4): waistcoat(sf, 'over', 'over:40')
     with piece(5): kerchief('shawl', sf, 'shawl')
     with piece(6): carried(sf, -1, ('skirtF', 'skirtB'))
@@ -166,25 +193,27 @@ def tunic():
     finish(**CALM)
 def plates(sf, legs):
     """What the garrison puts over it: a quilted jack, a plate on each shoulder, and a stiff ring of hip plates under the belt."""
-    jk = jack('jack', sf, 'armor', 'trim', n=10, gap=.010, puff=.0065, belly=.006, neck=.418, low=.100)
-    for k in 'LR': pauldron('plate', sf, k, 'steel', 'trim', t0=-.058, t1=.090, half=1.80, lift=(-.007, .022, .038, .054), thick=.007, lines=(.020,))
-    hang('hips', PS('coat', 'belt'), -PI / 2, PI * 1.5, lambda u: -.040, 'armor', 'armor:40', flare=(.034, .040), h0=.060, stiff=True, legs=legs, clear=.020, lay=.018, band=.008, length=.35, hung=True, seams=12, sides=(False, False))
+    jack('quilt', sf, 'armor', 'trim', n=8, gap=.010, puff=.0070, belly=.006, neck=.436, low=.100)
+    for k in 'LR': pauldron('plate', sf, k, 'steel', 'trim', t0=-.058, t1=.090, half=1.42, lift=(-.007, .022, .038, .054), thick=.007, lines=(.020,))
+    hang('hips', PS('coat', 'belt'), -PI / 2, PI * 1.5, lambda u: -.040, 'armor', 'armor:40', flare=(.034, .040), h0=.078, stiff=True, legs=legs, clear=.024, lay=.022, band=.008, length=.35, hung=True, seams=12, sides=(False, False))
 def skirt():
     """A woman's long wrapped coat with crossed collar and widening sleeves, and over it from the waist a shorter skirt that wraps round and laps over in front; a broad sash tied at the side, slim trousers."""
-    _w.ID = 'c_weaver'; g0 = easy(.0070, .004, .0, end=.80, w=.6); sf = shell('coat', lambda P, s, a: g0(P, s, a) + a * .0155 * sstep(.24, .430, s), 60, ball=.046); coat('coat', sf, 'layer', end=.424, hem=.080, S=few(sf, .40), hole=.069, nape=.012); crossed('coat', sf, .0125)
-    hands('skin', .420, name='hands', kind=1); sleeves(sf, .238, 2, 3, 'ts', end=.430, lining='layer:45', wide=.028)
+    _w.ID = 'c_weaver'; g0 = easy(.0070, .004, .0, end=.80, w=.6); sf = shell('coat', lambda P, s, a: g0(P, s, a) + a * .0155 * sstep(.24, .430, s), 60, ball=.046); coat('coat', sf, 'layer', end=.424, hem=.080, S=few(sf, .40), hole=.069, nape=-.004); crossed('coat', sf, .0145, col='coat')
+    hands('skin', .420, name='hands', kind=1); sleeves(sf, .238, 2, 3, 'coat', end=.430, lining='layer:45', wide=.028)
     for n in ('rollA', 'rollB'):
         for k in 'LR': PARTS[n + k]['C'] = np.where(np.isin(PARTS[n + k]['C'], [PAL['coat:14@3'], PAL['coat:22@3']]), PAL['layer:14@3'], PARTS[n + k]['C'])
     legs = trousers('trousers', 'pants', 'slim', full=1.0); shins(t0=1.24, turns=5, n=10); shoes('boots', 'boot', 'slim', top=1.84, trim='boot:30', band=.012)
-    dn = lambda t: ty(t) - HY; low = dn(1.62); top = dn(1.02); FL = lambda g, d=0.: [(a + d, .30, g, s) for a, s in ((.30, .06), (.95, .02), (1.57, .09), (2.2, .03), (2.85, .06))]
-    kw = dict(legs=legs, h0=.056, hung=True); hang('underF', sf, -.06, PI + .06, lambda u: low, 'layer', 'th', flutes=FL(.013), flare=(.068, .066), sides=(False, False), lay=-.008, over=-82, length=.52, band=.012, **kw); hang('underB', sf, PI - .06, 2 * PI + .06, lambda u: low, 'layer', 'th', flutes=FL(.015, PI), flare=(.068, .072), front=False, sides=(False, False), lay=-.010, over=-82, length=.52, band=.012, **kw)
+    dn = lambda t: ty(t) - HY; low = dn(1.62); top = dn(1.02); FL = lambda g, d=0.: [(a + d, .30, g, s) for a, s in ((.30, .06), (.95, .02), (1.57, .09), (2.2, .03), (2.85, .06))]; LO = lambda g, d=0.: [(a + d, .30, g, .44) for a in (.30, .95, 1.57, 2.2, 2.85)]
+    kw = dict(legs=legs, h0=.070, hung=True); hang('underF', sf, -.06, PI + .06, lambda u: low, 'layer', 'th', flutes=LO(.016), flare=(.066, .064), sides=(False, False), lay=-.010, over=-82, length=.52, band=.012, **kw); hang('underB', sf, PI - .06, 2 * PI + .06, lambda u: low, 'layer', 'th', flutes=LO(.018, PI), flare=(.066, .070), front=False, sides=(False, False), lay=-.012, over=-82, length=.52, band=.012, **kw)
     underskirt('floor', ('underF', 'underB'), low + .12, 'layer:60')
-    for n in ('underF', 'underB'): G = PARTS[n]['G']; k = len(G) // 2; G[k:, 0] = -100; upto(n, top + .085); PARTS[n]['open'] = True
-    jacket_skirt(sf, legs, top, trim='trim', flare=(.073, .077), fl=1.35, h0=.056, band=.0150, over=50, length=.40, split=.52, lay=.010, round_=.055, back=.0)
-    sash(sf, .050, .120, -.070, ('skirtL', 'skirtR'), (-.150, -.215), on=.47)
+    for n in ('underF', 'underB'): G = PARTS[n]['G']; k = len(G) // 2; G[k:, 0] = -100; upto(n, top + .045); PARTS[n]['open'] = True
+    up = dict(legs=legs, h0=.080, hung=True, over=50, length=.40, flare=(.073, .076)); hang('skirtF', sf, -.10, PI + .10, lambda u: top, 'coat', 'trim', flutes=FL(.013, .1), sides=(False, False), lay=.010, band=.015, **up); hang('skirtB', sf, PI - .08, 2 * PI + .08, lambda u: top - .003, 'coat', 'trim', flutes=FL(.014, PI + .15), front=False, sides=(False, False), lay=.009, band=.015, **up)
+    q = PARTS['skirtF']; k = len(q['P']) // 2; f = q['F']; an = np.arctan2(-q['P'][:, 1], q['P'][:, 0]); m = (np.abs(an[f].mean(1) - PI / 2 - .47) < .0375) & (f.max(1) < k) & (f[:, 3] >= 0) & (q['C'] == PAL['coat']); q['C'][m] = PAL['trim']; print('wrap', m.sum())      # the bound edge of the cloth where it laps over
+    sash(sf, .050, .120, -.070, ('skirtF',), (-.150, -.215), on=.47, gap=.0135)
     with piece(4): kerchief('shawl', sf, 'shawl', r0=.050, front=.330, back=.190, side=.430, trim='shawl:30', lift=.008)
-    with piece(5): hang('apron', sf, PI / 2 - .74, PI / 2 + .74, lambda u: top + .115, 'shawl', 'shawl:30', flutes=[(PI / 2 - .3, .25, .010, .03), (PI / 2 + .35, .25, .010, .05)], flare=(.076, .078), sides=(True, True), lay=.022, over=74.5, length=.30, band=.008, **kw)
-    with piece(6): carried(sf, 1, ('skirtL', 'skirtR', 'skirtB'))
+    a, h = np.abs(an[f].mean(1) - PI / 2 + .10), q['P'][:, 2][f].mean(1) - HY; m = (a < .80) & (h > top + .125) & (f.max(1) < k) & (f[:, 3] >= 0) & np.isin(q['C'], [PAL['coat'], PAL['trim']]); q['C'][m] = np.where(q['C'][m] == PAL['trim'], PAL['panelline'], PAL['panel']); q['C'][m & (q['C'] == PAL['panel']) & ((a > .725) | (h < top + .150))] = PAL['paneledge']      # piece 5: a short cloth tied on in front. It is the skirt itself in another colour there, so that nothing can come through it
+    for n in ('skirtF', 'skirtB'): hemmed(n, top + .06)
+    with piece(6): carried(sf, 1, ('skirtF', 'skirtB'))
     finish(**CALM)
 def bib(name, sf, col, a=.62, h0=.080, h1=.385, top=.40, trim=None):
     """The upper part of an apron: a flat piece on the chest, narrower above, on a band round the neck."""
@@ -194,23 +223,23 @@ def bib(name, sf, col, a=.62, h0=.080, h1=.385, top=.40, trim=None):
         for j, u in enumerate(us): G[i, j] = B(np.cos(PI / 2 + u * w) * (r[j] + .0075), h, np.sin(PI / 2 + u * w) * (r[j] + .0075))
     for _ in range(3): G[1:-1, 1:-1] = (G[1:-1, 1:-1] * 2 + G[:-2, 1:-1] + G[2:, 1:-1] + G[1:-1, :-2] + G[1:-1, 2:]) / 6
     P, F = grid(G, False); F = outward(P, F, np.array([0, .03, HY + .25]) + 0 * P); rf = np.repeat(np.arange(m - 1), n - 1); PP, FF, CC, x = cloth2(P, F, np.where(rf >= m - 2, PAL[trim or col], PAL[col]), .0042, col + ':45', soft=(3, .4)); add(name, PP, FF, CC, sf.weights(PP), **x)
-    for s, k in ((1, 'L'), (-1, 'R')): q = PI / 2 - s * top * .86; band(name + 'S' + k, [*T(sf, (q, h1 - .010), (q - s * .06, h1 + .035)), B(s * .066, .492, .030), B(s * .066, .507, -.020), B(s * .030, .507, -.074), B(0, .500, -.084)], sf, .0068, .0036, trim or col + ':25', n=30, lift=.0024)
+    for s, k in ((1, 'L'), (-1, 'R')): m = (lambda a: a) if s > 0 else (lambda a: PI - a); band(name + 'S' + k, [*T(sf, (m(PI / 2 - top * .80), h1 - .012), (m(PI / 2 - top * 1.15), h1 + .035)), B(s * .094, .480, .012), B(s * .088, .490, -.030), *T(sf, (m(2 * PI - .92), .400), (m(2 * PI - 1.30), .300), (m(2 * PI - 1.80), .200), (m(2 * PI - 2.10), .098))], sf, .0085, .0036, trim or col + ':25', n=44, lift=.0024 + .002 * (s > 0))      # over the shoulders, crossed on the back
 def bow(name, sf, col, h, kw, L=(-.130, -.170)):
     """Apron strings tied at the back: a knot, two loops, and two ends that hang on the skirt there."""
     r = reach(sf, 3 * PI / 2, h); c = B(0, h, -r - .010); q = [(*blob(c, (.0110, .0095, .0115), 12, 8), PAL[col])] + [(*blob(c + B2(s * .031, .004, -.003), (.0240, .0070, .0135), 14, 8, rot=s * .32), PAL[col]) for s in (1, -1)]
     P, F, C = join(*q); W = W0(len(P)); W[:, 0] = .75; W[:, 1] = .25; add(name, P, F, C, W, N=calm_normals(P, F, 1, .3), L=np.full(len(P), .8)); k = {**kw, 'h0': h - .012}
     for i, (s, l) in enumerate(zip((1, -1), L)): m = 3 * PI / 2 + s * .10; hang(f'{name}{i}', sf, m - .062, m + .062, lambda u, l=l, s=s: l + .012 * s * u, col, None, flare=(.030, .032), front=False, sides=(False, False), lay=.010 + .003 * i, over=60, length=h - l + .03, band=.006, **k)
-def crossed(name, sf, w, ends=(1.10, 2.02)):
-    """Two edges that cross over the chest, the shirt between them, and the inside of the open neck."""
-    for s, e, l in ((-1, ends[0], 0), (1, ends[1], .0032)): lapel('lapel' + 'R L'[s + 1], sf, s, e, 'tn', w=w, lift=l)
-    m = lambda h: np.interp(h, [.300, .354, .441, .500], [0, .029, .061, .072]); q = PARTS[name]; f = q['F']; c = q['P'][np.where(f >= 0, f, f[:, :1])].mean(1); h = c[:, 2] - HY; q['C'] = np.where((h > .300) & (np.abs(c[:, 0]) < m(h)) & (c[:, 1] < .0), PAL['under'], q['C']); throat(sf, .073, 'under')
+def crossed(name, sf, w, end=2.02, col='tn'):
+    """A collar that crosses over the chest, the shirt between them, and the inside of the open neck. It is one band: from where it goes under, up, round the nape and down over the other side to the belt."""
+    r = .0730; band('lapelL', T(sf, (1.80, .272), (1.82, .354), (2.14, .441)) + neckline(sf, r, 36, PI - .52, 2 * PI + .52) + T(sf, (1.0, .441), (1.32, .354), (1.76, .254), (end, .118)), sf, w, .0045, col, n=112, lift=.0058, L=.7)
+    m = lambda h: np.interp(h, [.300, .354, .441, .500], [0, .020, .052, .064]); q = PARTS[name]; f = q['F']; c = q['P'][np.where(f >= 0, f, f[:, :1])].mean(1); h = c[:, 2] - HY; q['C'] = np.where((h > .300) & (np.abs(c[:, 0]) < m(h)) & (c[:, 1] < .0), PAL['under'], q['C']); throat(sf, .073, 'under')
 def smock():
     """A woman's tunic: crossed at the throat, wide short sleeves, slit at both sides to the hip, narrow trousers to the ankle."""
-    _w.ID = 'c_weaver'; g0 = easy(.0070, .004, .0, end=.60, w=.6); sf = shell('coat', lambda P, s, a: g0(P, s, a) + a * .0190 * sstep(.10, .345, s), 60, ball=.046); coat('coat', sf, 'coat', end=.340, hem=.080, S=few(sf, .30), hole=.069, nape=.012); crossed('coat', sf, .0120)
+    _w.ID = 'c_weaver'; g0 = easy(.0070, .004, .0, end=.60, w=.6); sf = shell('coat', lambda P, s, a: g0(P, s, a) + a * .0190 * sstep(.10, .345, s), 60, ball=.046); coat('coat', sf, 'coat', end=.340, hem=.080, S=few(sf, .30), hole=.069, nape=-.004); crossed('coat', sf, .0140)
     for k in 'LR': cuff('cuff', sf, k, .318, .344, 'ts', gap=.0030, flare=.0022, lining='coat:50')
     hands('skin', .420, name='hands', kind=1); forearms(.228); legs = trousers('trousers', 'pants', 'slim', full=1.0); shins(t0=1.24, turns=5, n=10); shoes('boots', 'boot', 'slim', top=1.84, trim='boot:30', band=.012)
-    hem = ty(.86) - HY; fl = [(.35, .30, .012, .04), (1.10, .27, .012, .08), (1.95, .28, .014, .04), (2.75, .28, .012, .07)]; kw = dict(legs=legs, flare=(.050, .054), h0=.068, band=.016, slit=True, hung=True, length=.36)
-    hang('skirtF', sf, -.16, PI + .16, lambda u: hem + .008 * abs(2 * u - 1) ** 3, 'coat', 'th', flutes=fl, sides=(True, True), lay=.003, **kw); hang('skirtB', sf, PI - .14, 2 * PI + .14, lambda u: hem - .008, 'coat', 'th', flutes=[(PI + a, w, g, s) for a, w, g, s in fl], front=False, sides=(False, False), lay=-.005, **kw)
+    hem = ty(.86) - HY; fl = [(.35, .30, .012, .04), (1.10, .27, .012, .08), (1.95, .28, .014, .04), (2.75, .28, .012, .07)]; kw = dict(legs=legs, flare=(.050, .054), h0=.068, band=.016, hung=True, length=.36)
+    hang('skirtF', sf, -.12, PI + .12, lambda u: hem, 'coat', 'th', flutes=fl, sides=(True, True), lay=.003, **kw); hang('skirtB', sf, PI - .10, 2 * PI + .10, lambda u: hem - .004, 'coat', 'th', flutes=[(PI + a, w, g, s) for a, w, g, s in fl], front=False, sides=(False, False), lay=-.005, **kw)
     sash(sf, .054, .116, -.068, ('skirtF',), (-.140, -.200), on=.47)
     with piece(4): kerchief('shawl', sf, 'shawl', r0=.050, front=.330, back=.190, side=.430, lift=.010)
     with piece(5): waistcoat(sf, 'over', 'over:40', hem=.084)
@@ -218,7 +247,7 @@ def smock():
     finish(**CALM)
 def robe():
     """A long robe, crossed over the chest, with wide sleeves: for elders, and for anybody whose work is done sitting."""
-    _w.ID = 'c_clerk'; g0 = easy(.0095, .006, .0, end=.80, w=.8); sf = shell('coat', lambda P, s, a: g0(P, s, a) + a * .0230 * sstep(.14, .440, s), 60, ball=.050); coat('coat', sf, 'coat', end=.436, hem=.080, S=few(sf, .30), hole=.069, nape=.012); crossed('coat', sf, .0135)
+    _w.ID = 'c_clerk'; g0 = easy(.0095, .003, .0, end=.80, w=.8); sf = shell('coat', lambda P, s, a: g0(P, s, a) + a * .0230 * sstep(.14, .440, s), 60, ball=.050); coat('coat', sf, 'coat', end=.436, hem=.080, S=few(sf, .30), hole=.069, nape=-.004); crossed('coat', sf, .0135)
     for k in 'LR': cuff('cuff', sf, k, .404, .440, 'ts', gap=.0030, flare=.0025, lining='coat:50')
     hands('skin', .420, name='hands', kind=1); legs = trousers('trousers', 'pants', 'gather', full=1.10); shins(t0=1.24, turns=5, n=10); shoes('boots', 'boot', 'boot', top=1.84, trim='boot:30', band=.012); dn = lambda t: ty(t) - HY
     jacket_skirt(sf, legs, dn(1.66), trim='th', flare=(.060, .064), band=.0160, split=-.30, fl=1.4, round_=.03, length=.58); underskirt('floor', ('skirtL', 'skirtR', 'skirtB'), dn(1.66) + .12, 'coat:60')
@@ -229,11 +258,11 @@ def robe():
     finish(**CALM)
 def apron():
     """For work: sleeves rolled above the elbow, loose trousers, and an apron from the chest to the knee, tied at the back."""
-    _w.ID = 'c_clerk'; sf = shell('coat', easy(.0095, .008, .004, puff=(.18, .004, .06), end=.80), 60, ball=.050); coat('coat', sf, 'coat', end=.236, hem=.080, S=few(sf, .20), hole=.069, nape=.012); crossed('coat', sf, .0115)
+    _w.ID = 'c_clerk'; sf = shell('coat', easy(.0095, .008, .004, puff=(.18, .004, .06), end=.80), 60, ball=.050); coat('coat', sf, 'coat', end=.236, hem=.080, S=few(sf, .20), hole=.069, nape=-.004); crossed('coat', sf, .0135)
     for k in 'LR': cuff('rollA', sf, k, .206, .240, 'coat:14', gap=.0045, flare=.0030, fold=.0060, lining='coat:45'); cuff('rollB', sf, k, .232, .258, 'coat:22', gap=.0010, flare=.0020, fold=.0050, lining='coat:45')
     hands('skin', .420, name='hands', kind=1); forearms(.228); legs = trousers('trousers', 'pants', 'straight', full=1.08, end=1.70); shoes('boots', 'boot', 'heavy', top=1.70, trim='boot:30', band=.012); fl = [(.35, .30, .010, .04), (1.15, .26, .008, .08), (2.0, .27, .010, .05), (2.8, .28, .009, .06)]; kw = dict(legs=legs, h0=.070, hung=True)
     girdle('belt', sf, 'coat:40', .078, .098, gap=.004, bulge=.001, out=True, n=40); hang('skirtF', sf, -.10, PI + .10, lambda u: -.105, 'coat', None, flutes=fl, sides=(False, False), lay=.0, flare=(.030, .030), band=.012, slit=True, length=.19, **kw); hang('skirtB', sf, PI - .10, 2 * PI + .10, lambda u: -.115, 'coat', None, flutes=[(PI + a, w, g, s) for a, w, g, s in fl], front=False, sides=(False, False), lay=-.004, flare=(.030, .032), band=.012, slit=True, length=.19, **kw)
-    bib('bib', sf, 'over', trim='over:30'); hem = ty(1.06) - HY; hang('apron', sf, PI / 2 - 1.24, PI / 2 + 1.24, lambda u: hem + .05 * abs(2 * u - 1) ** 6, 'over', 'over:30', flutes=[(.75, .28, .013, .04), (1.45, .26, .011, .08), (2.25, .28, .014, .05)], flare=(.036, .036), sides=(True, True), lay=.008, over=70, length=.44, band=.010, **kw)
+    bib('bib', sf, 'over', trim='over:30', top=.46); hem = ty(1.06) - HY; hang('apron', sf, PI / 2 - .94, PI / 2 + .94, lambda u: hem + .05 * abs(2 * u - 1) ** 6, 'over', 'over:30', flutes=[(.85, .26, .013, .04), (1.45, .26, .011, .08), (2.15, .26, .014, .05)], flare=(.040, .044), sides=(True, True), lay=.008, over=70, length=.44, band=.010, **kw)
     girdle('strings', PS('coat', 'belt', 'bib'), 'over:22', .072, .096, gap=.005, bulge=.002, out=True, n=48); bow('bow', Surf(sf.P, sf.F, sf.W), 'over:22', .084, kw)
     with piece(1): hang('cloth', sf, .18, .74, lambda u: -.135 + .03 * u, 'under', 'under:20', flutes=[(.46, .16, .010, .02)], flare=(.036, .036), sides=(True, True), lay=.022, over=74.5, length=.22, band=.010, **kw)
     with piece(2): hang('pocket', sf, PI / 2 - .30, PI / 2 + .52, lambda u: -.165, 'over:16', 'over:36', flutes=[], flare=(.036, .036), sides=(True, True), lay=.0135, over=74.5, length=.24, band=.008, legs=legs, h0=-.045, hung=True)
@@ -241,10 +270,10 @@ def apron():
     finish(**CALM)
 def child():
     """A child's smock over wide trousers to the calf, soft shoes. Cut on the same slight grown figure as the rest and only fitted to a child in the game."""
-    _w.ID = 'c_clerk'; g0 = easy(.0120, .008, .002, puff=(.30, .004, .07), end=.80); sf = shell('coat', lambda P, s, a: g0(P, s, a) + a * .0140 * sstep(.20, .390, s), 60, ball=.050); coat('coat', sf, 'coat', end=.398, hem=.080, S=few(sf, .34), hole=.069, nape=.012); crossed('coat', sf, .0125)
+    _w.ID = 'c_clerk'; g0 = easy(.0120, .008, .002, puff=(.30, .004, .07), end=.80); sf = shell('coat', lambda P, s, a: g0(P, s, a) + a * .0140 * sstep(.20, .390, s), 60, ball=.050); coat('coat', sf, 'coat', end=.398, hem=.080, S=few(sf, .34), hole=.069, nape=-.004); crossed('coat', sf, .0140)
     for k in 'LR': cuff('cuff', sf, k, .378, .404, 'ts', gap=.0030, flare=.0015, lining='coat:45')
     hands('skin', .420, name='hands', kind=1); forearms(.228); legs = trousers('trousers', 'pants', 'loose', full=1.05, end=1.36); shins(t0=1.24, turns=5, n=10); shoes('boots', 'boot', 'boot', top=1.84, trim='boot:30', band=.012)
-    hem = -.165; fl = [(.35, .30, .015, .02), (1.10, .26, .014, .04), (1.95, .27, .016, .03), (2.75, .28, .014, .03)]; kw = dict(legs=legs, flare=(.054, .056), h0=.070, band=.020, hung=True, length=.25, sides=(False, False))
+    hem = -.165; fl = [(.45, .34, .008, .05), (1.35, .34, .007, .08), (2.45, .34, .008, .06)]; kw = dict(legs=legs, flare=(.054, .056), h0=.070, band=.020, hung=True, length=.25, sides=(False, False))
     hang('skirtF', sf, -.10, PI + .10, lambda u: hem, 'coat', 'th', flutes=fl, lay=.0, **kw); hang('skirtB', sf, PI - .10, 2 * PI + .10, lambda u: hem - .006, 'coat', 'th', flutes=[(PI + a, w, g, s) for a, w, g, s in fl], front=False, lay=-.003, **kw)
     sash(sf, .062, .110, .066, ('skirtF',), (-.100, -.145))
     with piece(4): waistcoat(sf, 'over', 'over:40', gap=.0170)
@@ -257,9 +286,9 @@ MAN = dict(waist=.94, t=.12, arm=.94, fore=.94, thigh=.94, calf=.94, hand=1.03, 
 WOMAN = dict(waist=.80, t=.95, arm=.88, fore=.88, thigh=.90, calf=.92, hand=.98, trunk=[(-.12, 1., .98, .98), (.0, 1., .98, .98), (.12, 1., 1., 1.), (.36, 1., .97, 1.)])
 CAST = {
     'o_tunic': dict(wear=tunic, armfree=.20, need=('coat', 'trousers', 'skirtF', 'skirtB', 'boots', 'collar', 'belt'), dim=_dim(), body=MAN),
-    'o_skirt': dict(wear=skirt, armfree=.20, need=('coat', 'trousers', 'skirtL', 'skirtR', 'skirtB', 'underF', 'underB', 'boots', 'belt'), dim=_dim(), body=WOMAN),
+    'o_skirt': dict(wear=skirt, armfree=.20, need=('coat', 'trousers', 'skirtF', 'skirtB', 'underF', 'underB', 'boots', 'belt'), dim=_dim(), body=WOMAN),
     'o_smock': dict(wear=smock, armfree=.20, need=('coat', 'trousers', 'skirtF', 'skirtB', 'boots', 'belt'), dim=_dim(), body=WOMAN),
     'o_robe': dict(wear=robe, need=('coat', 'trousers', 'skirtL', 'skirtR', 'skirtB', 'boots', 'belt'), dim=_dim(), body=MAN),
-    'o_apron': dict(wear=apron, armfree=.20, need=('coat', 'trousers', 'skirtF', 'skirtB', 'apron', 'bib', 'boots', 'lapelL', 'lapelR'), dim=_dim(), body=MAN),
+    'o_apron': dict(wear=apron, armfree=.20, need=('coat', 'trousers', 'skirtF', 'skirtB', 'apron', 'bib', 'boots', 'lapelL'), dim=_dim(), body=MAN),
     'o_child': dict(wear=child, armfree=.20, need=('coat', 'trousers', 'skirtF', 'skirtB', 'boots', 'belt'), dim=_dim(), body=MAN),
 }
