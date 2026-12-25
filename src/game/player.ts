@@ -3,7 +3,7 @@ import { eave, lean, pull, type Haul } from './eave';
 import * as THREE from 'three';
 import { clamp, damp, dampAngle, lerp, wrapAngle } from '../core/math';
 import type { Input } from '../core/input';
-import { HALF } from '../world/layout';
+import { RIM } from '../core/origin';
 import type { Col, Physics } from '../world/physics';
 import { TU } from './tuning';
 import { HAND, OUT } from './effects';
@@ -97,7 +97,7 @@ export class Player {
   private ride: { x: number; z: number; b: number; h: number; t: number; hop: number; vx: number; vz: number } | null = null; rescue = false; wantDismount = false; private pushT = 0;
   /** Wind already in v while gliding, so airspeed is measured without it. */
   private gw: [number, number] = [0, 0];
-  private integrate(dt: number, step: number) { const p = this.p, v = this.v, L = Math.hypot(v.x, v.z) * dt, n = Math.max(1, Math.ceil(L / 0.3)); let hit: any = null; for (let i = 0; i < n; i++) { p.x += (v.x * dt) / n; p.z += (v.z * dt) / n; const h = this.ph.resolve(p, this.mode === 'mount' ? 0.6 : 0.34, 1.6, step); if (h) { hit = h; const d = v.x * h.nx + v.z * h.nz; if (d < 0) { v.x -= d * h.nx; v.z -= d * h.nz; } } } p.y += v.y * dt; if (v.y > 0 && this.ph.indoor && p.y > 22.6 - 300 + 10) v.y = 0; const B = HALF - 14; p.x = clamp(p.x, -B, B); p.z = clamp(p.z, -B, B); return hit as { nx: number; nz: number; col: Col } | null; }
+  private integrate(dt: number, step: number) { const p = this.p, v = this.v, L = Math.hypot(v.x, v.z) * dt, n = Math.max(1, Math.ceil(L / 0.3)); let hit: any = null; for (let i = 0; i < n; i++) { p.x += (v.x * dt) / n; p.z += (v.z * dt) / n; const h = this.ph.resolve(p, this.mode === 'mount' ? 0.6 : 0.34, 1.6, step); if (h) { hit = h; const d = v.x * h.nx + v.z * h.nz; if (d < 0) { v.x -= d * h.nx; v.z -= d * h.nz; } } } p.y += v.y * dt; if (v.y > 0 && this.ph.indoor && p.y > 22.6 - 300 + 10) v.y = 0; p.x = clamp(p.x, RIM.x0 + 14, RIM.x1 - 14); p.z = clamp(p.z, RIM.z0 + 14, RIM.z1 - 14); return hit as { nx: number; nz: number; col: Col } | null; }
   private land(y: number) { const f = Math.max(0, this.apex - y), vy = -this.v.y; this.p.y = y; this.v.y = 0; this.fallV = vy; this.mode = 'ground'; this.airTime = 0; this.fx.sound('land', this.p.x, y, this.p.z, clamp(vy / 22, 0.15, 1)); this.fx.ring(this.p.x, y, this.p.z, 0, clamp(1.2 + vy * 0.09, 1.3, 3.6)); /* dust runs out round the feet: a heap would hide them */ if (vy > 27 && f > 20) { this.stun = 0.9; this.v.x *= 0.2; this.v.z *= 0.2; this.hard = true; } }
   hard = false;
   private enterWater(l: number) { this.mode = 'swim'; this.fx.sound('splash', this.p.x, l, this.p.z, clamp(-this.v.y / 14, 0.3, 1)); this.fx.splash(this.p.x, l, this.p.z, clamp(-this.v.y / 9, 0.6, 1.3)); this.v.y *= 0.3; this.v.x *= 0.5; this.v.z *= 0.5; }
