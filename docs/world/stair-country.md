@@ -705,9 +705,9 @@ Each has a stone with one line by Orsa Pike, who surveyed this sheet a hundred y
 | First: from the air / from the foot pool, noon and 19 h | 2.66 M, 322 and 2.74 M, 348 / 2.60 M, 318 and 2.70 M, 343 |
 | First: soup square / sheds / the Second's quay | 1.26 M, 232 / 1.36 M, 256 / 2.45 M, 360 |
 | Breadwater: quay noon / quay dusk / square noon | 1.64 M, 330 / 1.91 M, 372 / 2.00 M, 378 to 388, by who walks past |
-| Memory, in and out | flat: 870.3 to 870.9 MB, the same number of geometries and textures |
+| Memory, ten visits in and out | 870.3 to 871.5 MB: about 0.1 MB more each time, the same number of geometries and textures. Of 0.6 MB in four visits 0.1 was found (sheets of ground and grass), nothing of it made by the places |
 | Water, 200 random turns | 0 stuck, wet or in the air; longest way out 45 s |
-| Load step | the First at most 1.2 ms, the Gullet 0.6; people: one step of 6 to 8 ms each (`sk.build`), the very first 14 |
+| Load step, middle of five visits on a busy machine | **not kept:** 54 of 3450 steps take over 4 ms, 51 of them while the people of Breadwater are made (`sk.build`), the longest 34 (at its best 13.5). The First 1.5, the Gullet 0.6 |
 | On foot, with keys | the road, the landing, the towpath, both stairs, the hut, the opening, three moorings, the First on both banks, the Long Stair |
 | Frame on the Mac | not tried |
 
