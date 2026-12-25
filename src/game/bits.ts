@@ -5,9 +5,9 @@ import { flipFrames } from '../models/flip';
 import { BITS } from '../models/fx.bits.data';
 import { U } from '../render/ink';
 /** What `one` and `puff` can throw. Dust is no bit: it is a film (airs.ts). */
-export const SH = { dust: 0, fire: 1, water: 2, air: 3, mote: 4, chunk: 5, spike: 6, leaf: 7, slip: 8 };
+export const SH = { dust: 0, fire: 1, water: 2, air: 3, mote: 4, chunk: 5, spike: 6, leaf: 7, slip: 8, blade: 9 };
 /** For each of them: which solids, how broad for its size, how long, whether it tumbles, and how much its way through the air slows it. */
-const KIND: { f: number[]; w: number; l: number; spin?: boolean; drag: number }[] = [{ f: [6], w: 1, l: 1, drag: 1.4 }, { f: [2, 3], w: 1.5, l: 1.0, drag: 2.6 }, { f: [0, 0, 1], w: 1.9, l: 0.95, drag: 1.4 }, { f: [10], w: 0.9, l: 0.85, drag: 1.4 }, { f: [4], w: 4.2, l: 1.5, drag: 1.4 }, { f: [6, 7], w: 1.25, l: 1.25, spin: true, drag: 1.4 }, { f: [5], w: 3.6, l: 1, drag: 1.4 }, { f: [8], w: 1.4, l: 1.4, spin: true, drag: 2.2 }, { f: [9], w: 1, l: 1.2, spin: true, drag: 2.2 }];
+const KIND: { f: number[]; w: number; l: number; spin?: boolean; drag: number }[] = [{ f: [6], w: 1, l: 1, drag: 1.4 }, { f: [2, 3], w: 1.5, l: 1.0, drag: 2.6 }, { f: [0, 0, 1], w: 1.9, l: 0.95, drag: 1.4 }, { f: [10], w: 0.9, l: 0.85, drag: 1.4 }, { f: [4], w: 4.2, l: 1.5, drag: 1.4 }, { f: [6, 7], w: 1.25, l: 1.25, spin: true, drag: 1.4 }, { f: [5], w: 3.6, l: 1, drag: 1.4 }, { f: [8], w: 1.4, l: 1.4, spin: true, drag: 2.2 }, { f: [9], w: 1, l: 1.2, spin: true, drag: 2.2 }, { f: [8], w: 0.8, l: 2.1, spin: true, drag: 1.8 }];
 const CAP = [220, 90, 120, 120, 260, 70, 140, 140, 40, 40, 60], N = 852, C = new THREE.Color(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), P = new THREE.Vector3(), S = new THREE.Vector3();
 interface Bit { x: number; y: number; z: number; vx: number; vy: number; vz: number; s: number; t: number; life: number; g: number; r: number; gr: number; b: number; k: number; f: number; st: number; rot: number; sp: number; ax: THREE.Vector3; u: number }
 export class Bits {

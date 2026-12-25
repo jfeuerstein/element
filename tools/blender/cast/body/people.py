@@ -83,3 +83,4 @@ CAST = dict(
 )
 import folk; CAST.update(folk.CAST)      # elders, children, traders: folk.py
 import valley, valley2; CAST.update(valley.CAST); CAST.update(valley2.CAST)      # towns and valley
+import town; CAST.update(town.CAST)      # the outfits of the crowd

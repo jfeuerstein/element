@@ -1,5 +1,5 @@
 """The mark a blow leaves at the moment it lands: four drawings for each kind, gone in a quarter of a second. Nobody shares it, so one knows what has struck before one has seen the rest.
-0-3 stone: it cracks. Jagged forks that run out from a broken star, and chips with flat sides. 4-7 fire: flames that burst away from the spot and bend upward, no two of a size. 8-11 water: a crown thrown back toward whoever threw it, beads on its tips. 12-15 wind: one sheet bent round the spot, and a small one. 16-19 anything else (a stone from a sling): a small hard star.
+0-3 stone: a short burst of splinters with flat sides, no light in it; the cracks are on the rock (stone.py) and the dust that goes with it is thrown by the game. 4-7 fire: flames that burst away from the spot and bend upward, no two of a size. 8-11 water: a crown thrown back toward whoever threw it, beads on its tips. 12-15 wind: one sheet bent round the spot, and a small one. 16-19 anything else (a stone from a sling): a small hard star.
 All of them have a body, so they are the same thing from every side; z is the way of the blow. Painted: how thick the skin of colour round it is, and the tone: 0 white, a half the light colour, 1 the full one. Writes src/models/fx.flash.data.ts."""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
@@ -36,23 +36,18 @@ class Heap:
         for f in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
             p = [B[i] for i in f]; n = unit(np.cross(p[1] - p[0], p[2] - p[0])); m = sum(p) / 4; p = p if n @ (m - c) > 0 else p[::-1]; n = n if n @ (m - c) > 0 else -n; j = len(s.V); s.V.extend(p); s.N.extend([n] * 4); s.A.extend([(.5, tone)] * 4); s.I.extend([(j, j + 1, j + 2), (j, j + 2, j + 3)])
     def out(s): return np.array(s.V, float), np.array([unit(n) for n in s.N]), np.array(s.I, int), np.array(s.A, float)
-def fork(o, d, r0, L, w, seed, t0=0., steps=5):
-    """A crack: a jagged bar that goes left and right as it runs out, thinner at every corner, with a short branch."""
-    d = unit(d); u = side(d); v = np.cross(d, u); a = h(seed, 1) * 6.28; e = u * math.cos(a) + v * math.sin(a); P, R = [], []
-    for i in range(steps + 1): t = i / steps; P.append(d * (r0 + L * t) + e * ((1 if i % 2 else -1) * (.11 + .06 * h(seed, i + 3)) * L * (0 if i == 0 else 1) * (1 - .35 * t)) + np.cross(d, e) * (h(seed, i + 9) - .5) * .16 * L * t); R.append(w * (1 - t) ** .8 + .004)
-    for i in range(steps): x, y = P[i], P[i + 1]; q = unit(y - x); o.tube([x - q * R[i] * .5, y + q * R[i + 1] * .4], [R[i], R[i + 1]], [t0 + .5 * i / steps, t0 + .5 * (i + 1) / steps], 4, .7, e)
-    o.spike(P[2], P[2] + unit(d + e * (1.1 if h(seed, 2) > .5 else -1.1)) * L * .34, w * .42, .12, 0, 4, .2, .7)
+def shard(o, c, d, L, w, seed, tone=.96):
+    """A splinter of rock: a blunt broken end, a crooked middle, a slanting break at the other; flat sides, none like another."""
+    c = np.array(c, float); d = unit(d); u = side(d); v = np.cross(d, u); a0 = h(seed, 1) * 6.28; n = 4 if h(seed, 2) > .35 else 3; f = .45 + .4 * h(seed, 3); lean = u * (h(seed, 5) - .5) + v * (h(seed, 6) - .5); R = []
+    for j, (t, k) in enumerate(((-.46, .74), (-.05, 1.), (.40, .20 + .4 * h(seed, 4)))): R.append([c + lean * w * 1.2 * t + d * L * t + (u * math.cos(a) + v * math.sin(a) * f) * w * k * (.72 + .5 * h(seed, i + 13 * j + 3)) + d * L * (.26 if j == 2 else .10) * (h(seed, i + 7 * j) - .5) for i in range(n) for a in (a0 + .5 * j * h(seed, 9) + 6.2832 * (i + .35 * (h(seed, i + 40) - .5)) / n,)])
+    F = [R[0], R[2]] + [t for j in (0, 1) for i in range(n) for t in ([R[j][i], R[j][(i + 1) % n], R[j + 1][(i + 1) % n]], [R[j][i], R[j + 1][(i + 1) % n], R[j + 1][i]])]; mid = sum(sum(r) for r in R) / (3 * n)
+    for q in F:
+        m = sum(q) / len(q); e = unit(np.cross(q[1] - q[0], q[2] - q[0])); q, e = (q, e) if e @ (m - mid) > 0 else (q[::-1], -e); j = len(o.V); o.V.extend(q); o.N.extend([e] * len(q)); o.A.extend([(.12, tone)] * len(q)); o.I.extend([(j, j + k, j + k + 1) for k in range(1, len(q) - 1)])
 def stone(f):
-    o = Heap(); W = ways(7, .8, .2)
-    if f < 2:
-        g = (.74, 1.)[f]
-        for i, d in enumerate(W): o.spike(-d * .05, d * (.17 + .15 * h(i, 5)), .10 + .04 * h(i, 6), .34, h(i, 7) * 3, 3, 0., .1)
-        for i in (0, 2, 3, 4, 6): fork(o, W[i] * np.array((1, 1, .8)) + Zd * .25, .06, (.55 + .62 * h(i, 15)) * g, .080 - .008 * f, 31 + i, .22, 4)
-        for i, d in enumerate(ways(8, 2.9)): o.chip(d * (.46 + .34 * h(i, 25)) * (.8 + .5 * f), .055 + .075 * h(i, 26) ** 1.5, 51 + i, .96)
-    else:
-        for i, d in enumerate(ways(11 if f == 2 else 7, 2.9)): r = (.80 + .45 * h(i, 25)) * (1 if f == 2 else 1.35); o.chip(d * r + Zd * .2 * r, (.060 + .075 * h(i, 26) ** 1.5) * (1 if f == 2 else .72), 51 + i, .96)
-        if f == 2:
-            for i in (2, 4, 6): fork(o, W[i] + Zd * .25, .62, .46, .030, 31 + i, .3, 3)
+    """Rock has no light of its own: splinters thrown out, more of them on the way of the blow (z) and upward than back, one large, two middling, the rest small, none touching another. Joined to one bright star they were a small white figure with arms and legs."""
+    o = Heap(); far, k = ((.24, .80), (.50, 1.), (.84, .80), (1.16, .52))[f]
+    for i, (x, y, z, L, w, r) in enumerate(((.15, .75, .75, .40, .125, 1.), (-.85, .30, .55, .27, .090, .95), (.80, .10, .85, .30, .080, 1.15), (.45, .95, -.10, .17, .062, 1.30), (-.40, 1.0, .35, .15, .055, .80), (.95, .55, .20, .12, .052, .85), (-.60, -.35, .80, .14, .050, 1.1), (.35, -.45, .90, .20, .060, .9), (-.95, .75, -.05, .10, .042, 1.25), (.10, .35, 1.0, .12, .048, 1.45))[:(8, 10, 9, 6)[f]]):
+        d = unit((x, y, z)); shard(o, d * far * r - np.array((0, .05 * f * f, 0)), unit(d + .5 * np.array((h(i, 8) - .5, h(i, 9) - .5, h(i, 10) - .5)) * (1 + f)), L * k, w * k, 71 + i)
     return o.out()
 def flame(o, d, r0, L, w, seed, bend=.42, t0=0., n=8, bite=0.):
     """One lick: full near its root, drawn out to a curled tip, always turning upward."""

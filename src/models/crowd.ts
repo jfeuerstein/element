@@ -1,13 +1,15 @@
 // Puts a modelled head on a person of the crowd: leaves off the pieces they do not wear, turns it over, and presses the hair flat under their hat.
 // A colour number in these packs is 16 * piece + colour (`opt` in tools/blender/cast/hair.py). Who wears what is decided in src/data/crowd.ts.
 import * as THREE from 'three';
-import { HEADS, pick, type Seat } from '../data/crowd';
+import { HEADS, pick, type Seat } from '../data/crowd'; import { dressUp } from '../data/outfits';
 import type { Raw } from './figure';
 import type { Look } from './people';
 export const crowdIds = new Set(HEADS.map(h => h.id));
 /** The look of somebody who has no head of their own, with one of the crowd's; everybody else stays as they are. */
-export const crowdLook = (l: Look): Look => (l.head || crowdIds.has(l.id ?? '') ? l : pick(l));
+export const crowdLook = (l: Look): Look => { const q = l.head || crowdIds.has(l.id ?? '') ? l : pick(l); return q.dress ? q : dressUp(q); };
 export const seatOf = (l: Look): Seat | undefined => l.head ?? (crowdIds.has(l.id ?? '') ? { id: l.id!, side: 1, wide: 1, tall: 1, on: HEADS.find(h => h.id === l.id)!.wear[0].on } : undefined);
+/** Half the width of the neck these heads stand on, half way down, in head space: collars are fitted to it. */
+export const neckOf = (l: Look) => ({ c_porter: 0.0372, c_lass: 0.0236, c_weaver: 0.0265, c_gran: 0.0236, c_kid: 0.0222 } as Record<string, number>)[seatOf(l)?.id ?? ''] ?? 0.03;
 /** Head space, stretched to this person's proportions. */
 export const stretch = (m: THREE.Matrix4, s?: Seat) => (s ? m.clone().scale(new THREE.Vector3(s.wide, s.tall, 1)) : m);
 const inner = [[0.149, 0.158], [0.152, 0.150], [0.179, 0.124], [0.205, 0.076], [0.226, 0.014], [0.2275, 0]] /* the inside of a cone hat: height, how wide */;
