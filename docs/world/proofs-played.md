@@ -9,7 +9,7 @@ Written from the rules and the solver, before anything was built: what is seen f
 **Then** the board. It fits the gate so well that I feel clever for a moment, and nothing happens. I look into the basin. It creeps. Fifty seconds later the *second* basin, twelve metres off, runs over, and the lower field goes dark and then green. The upper one: nothing. It never will. The third basin is full too, to the same height, a hand below its lip.
 **What goes wrong:** I wait for the third. I wait quite long. Then I pull its lip stone out to help it, and now it runs and the second stops. For somebody that is the moment: they are all one water, and it goes where it is lowest.
 **I learn** to take the stone from the lip I do not want and put it in the lip I want. Or to be a dam myself, with ice, running to and fro between two places every half minute. That is silly and I would do it.
-**Dull?** The waiting is. Fifty seconds till it runs and sixty for each field is three minutes, two of them standing about after I have understood. Twenty seconds a field would say the same. A strip of wet stone that shows how high the water stood would save the first fifty.
+**Dull?** The waiting was. Fifty seconds till it runs and sixty for each field was three minutes, two of them standing about after I had understood. Twenty seconds a field say the same, and that is what it takes now. A strip of wet stone shows how high the water once stood, the same height in all three: whoever sees it knows before the first deed that they are one.
 
 ## 2. The Bet: "It cannot be moved." "It can."
 
@@ -18,7 +18,7 @@ Written from the rules and the solver, before anything was built: what is seen f
 **Then** nothing, for a while. I walk to the Old Heron because there is a house, and under it, wedged between the posts, lie casks. Whoever has been here at high water has seen one of them pull at its rope. If not, this is where the proof stands still, and the first help (a cask works loose and nudges the slab) has to do it.
 **What goes wrong:** I tie on four casks, the flood comes, and the slab gets up and leaves. It sits on a shoal eighteen metres off, with me running after it. I had not tied the rope. I have laughed at worse.
 **I learn** that heavy is not a number but a question of where the thing stands. With ice it is the same answer in another language: wet the sand is already, freeze it, and a slab of six goes up a ramp by the hook.
-**Dull?** Four minutes of tide between the idea and the proof. With "sit until the water turns" it is one of the best, without it the worst. And the casks need no counting: one and the winch are enough. Whoever ties on five has understood just as well, but nobody will ever find out what three do. I would leave that.
+**Dull?** Four minutes of tide between the idea and the proof. With "sit until the water turns", which will be built, it is one of the best, without it the worst. And the casks need no counting: one and the winch are enough. Whoever ties on five has understood just as well, but nobody will ever find out what three do. I would leave that.
 
 ## 3. The Honest Side: "No fire burns uphill on this hill."
 
@@ -38,7 +38,7 @@ Written from the rules and the solver, before anything was built: what is seen f
 **Then** everything here is a hint: a bowl means fire, a basin means water, wedges mean holes. I light the bowl, because I can. After seven seconds the edge is dull red. I fetch the pail to put it out, and it cracks like a shot, a dark line from the first hole. *Oh.* Twice more.
 **What goes wrong:** it splits, beautifully, and the lower half thinks for a moment and rolls into the ditch. Harl stops counting. Now I need the winch and the rope and half a minute of shame. The second time, in another valley, I shall put the block there first.
 **I learn** that hot stone hates cold water, that dry wood drinks and swells, that ice needs room. Three rules, one stone, and they mix: one hole by fire, two by wedge.
-**Dull?** It is loud and good and hardly a riddle. With water as my gift every second sequence of deeds splits it, whatever I thought. The one real thought is the block before the last crack. As the first of its kind it is right; a second one like it must take something away: no bowl, or no water.
+**Dull?** It is loud and good and hardly a riddle. With water as my gift every second sequence of deeds splits it, whatever I thought. The one real thought is the block before the last crack. As the first of its kind it is right; a second one like it takes something away: no bowl, or no water. That is decided.
 
 ## 5. The First Thread: "I can carry a bridge over this in one hand."
 
@@ -58,7 +58,7 @@ Written from the rules and the solver, before anything was built: what is seen f
 **What goes wrong:** three thrown stones would do; I throw five. A tortoise that has been leaning on it all this time looks at me.
 **Or** I make a fire on its east side because it is evening and cold, and three minutes later the tortoise has come for the warm stone, leant on it, and pushed it home into its old hole. I had nothing to do with it. I shall say it was a plan.
 **I learn** that three things can agree and all be wrong, and that to find the one that lies you need a fourth.
-**Dull?** The thinking is good, the doing is nothing: two deeds. Whoever warms the stone for no reason has solved it without a thought (one in five with the ember). I like that story too much to forbid it, but then the proof should *ask*: chalk only after I have looked through the notch at the Needle. That is one check in the game, not a rule, so it is not in the data.
+**Dull?** The thinking is good, the doing is nothing: two deeds. Whoever warms the stone for no reason has solved it without a thought (one in five with the ember). I like that story too much to forbid it, so the proof *asks*: no chalk until I have looked through the notch and seen the Needle stand behind all three. It is in the data now (`look eye`).
 
 ## All six
 

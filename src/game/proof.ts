@@ -1,34 +1,9 @@
 // A proof: a sentence cut in a low grey stone, and the things beside it with which it can be shown to be true, or not. Data and logic only (docs/world/delta-stage1.md, part B).
 // `open` sets one up, `pass` lets time go by in it. What somebody does to it by hand or by a gift is in solve.ts for the solver, and will be in the game for the player: both change the same few numbers and then let `pass` do the rest.
 import { apply, breezeAt, CREAK, DRAFT, FIRE, fills, HOT, idle, LETTERS, MEADOWS, Meadow, need, next, night, PLUG, RED, settle, STRENGTH, swing, TENTH, tideAt, WADE, WARMS, type Air, type At, type Basin, type Land, type Lip, type Shelter, type Thing } from './rules';
+import type { Goal, Link, Part, Piece, Proof } from '../world/contract';
 
-export type Piece = 'plate' | 'weight' | 'basin' | 'pipe' | 'gate' | 'runnel' | 'wheel' | 'winch' | 'rope' | 'bowl' | 'sail' | 'cask' | 'bag' | 'waystone'
-  | /* not among the fourteen of B1 */ 'hole' | 'wedge' | 'cord' | 'trough' | 'field' | 'beast' | 'sign';
-export interface Part extends Thing {
-  id: string; kit?: Piece; loose?: boolean; /** where it stands, a name from `spots` */ spot?: string; /** where else it can be set down, pushed or pulled to: names of spots */ fits?: string;
-  /** what its free end, or its eyes, can be made fast to; and what they are made fast to now */ ties?: string; tied?: string; /** a rope: what its other end hangs on */ of?: string;
-  /** one of several that are the same: the solver tries only the first of them */ like?: string; /** a hole or a half: what it is part of */ in?: string;
-  /** a cask or a bag: what it lifts */ lifts?: number; /** a basin: square metres, and what runs into it */ area?: number; feed?: number; /** a bowl: bundles left beside it */ stock?: number;
-  /** a ball: its number; a trough: the numbers that lie in it, in the order they came */ reads?: string; /** a trough: the meadow by it is straw laid by hand, fresh whenever the balls are hung up again */ straw?: string; /** it can be moved anywhere, not only from spot to spot */ free?: boolean;
-  /** a sight line: how far the worst of its stones stands off it, metres */ off?: number; /** the side its warmth came from */ side?: [number, number]; /** seconds it has been adrift, a ball still rolls, or a bag flies */ away?: number;
-}
-export interface Link { from: string; to: string;
-  /** `pipe`: one water. `flow`: what runs over here wets that. `sight`: the stone belongs to a line that runs to that mark. `leg`: something heavy can be moved from this spot to that one. `falls`: what hangs on the one ends up in the other. `halves`: what it splits into. `drift`: where it goes aground if nothing holds it. `rolls`: where a half ends up that nothing stops.
-   *  Ropes are not links but things with two ends (`of`, `tied`), and what lies in the lee of what is measured, not listed. */
-  how: 'pipe' | 'flow' | 'sight' | 'leg' | 'falls' | 'halves' | 'drift' | 'rolls';
-  /** flow: how high the lip is, the gap in it, and how high it is with something in the gap */ y?: number; gap?: string; shut?: number; /** a leg that goes uphill */ up?: boolean; /** rolls: the spot that has to be filled to stop it */ stop?: string }
-export interface Goal { /** or several names with | between them: any of these */ part: string; key: keyof Part; min?: number; max?: number; is?: unknown; /** seconds it has to stay so; once it has, it counts for good */ hold?: number }
-export interface Proof {
-  id: string; sheet: string; at: At; by: string; line: string; truth: 'true' | 'false' | 'once';
-  parts: Part[]; /** x, z, yaw, and the height of its floor where that matters */ spots: Record<string, At>; links: Link[]; goal: Goal[];
-  /** Deeds that must not solve it, and one list of deeds for every way the text names. */ naive: string[][]; shown: string[][];
-  ways: number; min: number; help: [string, string, string]; after: string;
-  /** Hour of the day the solver comes at. */ hour: number;
-  /** The nearest fire a torch can be lit at, and water a pail can be filled from. */ fire?: At; water?: At;
-  /** Meadows it stands in. */ grass?: string[]; /** Whether the tide, or the wind, has a say in it: the solver then looks at them */ sea?: boolean; windy?: boolean;
-  /** Places on foot apart from each other: which spot lies where, and the ways between, with seconds and a name. */ zone?: Record<string, string>; trips?: [from: string, to: string, secs: number, how: string][];
-  /** Where a pillar makes sense, and where somebody would light the grass. */ posts?: string[]; lights?: string[]; /** The solver looks no deeper than so many deeds. */ deep?: number;
-}
+export type { Goal, Link, Part, Piece, Proof };
 
 /** Ice or damp on the ground, or in a gap. */
 export interface Patch { x: number; z: number; t: number }
@@ -105,7 +80,7 @@ function horizon(r: Run, hot: Part[]): number {
   if (burning(r)) return TENTH; const N = night(hourOf(r)); let s = r.p.sea ? 4 : r.p.windy ? 5 : 30; const at = (v: number) => { s = Math.min(s, Math.max(0.05, v)); };
   for (const q of r.parts) { if (q.gone) continue; const warm = beside(hot, q); if (q.away !== undefined) at(q.kit === 'bag' ? 1 : q.kit === 'weight' && !q.loose ? q.away : 2); if (q.kit === 'beast') { if (stirred(r, hot)) at(1); continue; } if (q.heat || q.wet || q.cold || q.on) at(next(q, { night: N, warm })); if (warm && q.heat < 1) at((q.heat < HOT ? HOT - q.heat : q.heat < RED ? RED - q.heat : 1 - q.heat) * 10); }
   for (const q of r.ice) at(q.t > THIN ? q.t - THIN : q.t > CREAK ? q.t - CREAK : q.t); for (const l of [r.damp, r.up]) for (const q of l) at(q.t); const w = plan(r.p); if (w.basins.length) at(fills(w.basins.map(i => r.parts[i] as unknown as Basin), w.pipes, lipsOf(r, w)));
-  r.p.goal.forEach((g, i) => { if (r.held[i] > 0 && !r.done[i]) at((g.hold ?? 0) - r.held[i]); }); return s;
+  r.p.goal.forEach((g, i) => { if (!r.done[i] && (r.held[i] > 0 || g.hold! > 5 /* a long hold can begin with the step */)) at((g.hold ?? 0) - r.held[i]); }); return s;
 }
 /** One step: everything a proof does by itself, in this order. */
 function step(r: Run, dt: number, hot: Part[]) {
@@ -133,7 +108,7 @@ function ground(r: Run, dt: number, hot: Part[]) {
   if (r.damp.length) { for (const q of r.damp) q.t -= dt; r.damp = r.damp.filter(q => q.t > 1e-9); }
   if (r.up.length) { for (const q of r.up) q.t -= dt; const n = r.up.length; r.up = r.up.filter(q => q.t > 1e-9); if (r.up.length < n) note(r); }
 }
-function water(r: Run, dt: number, w: Plan) { const ran = settle(w.basins.map(i => r.parts[i] as unknown as Basin), w.pipes, lipsOf(r, w), dt); let now = ''; ran.forEach((s, i) => { if (s <= 0) return; if (w.flows[i].to) apply(part(r, w.flows[i].to), 'water', 1, dt); if (s >= dt * 0.999) now += i; }); if (now && now !== r.lips) { r.lips = now; note(r, 'D'); } }
+function water(r: Run, dt: number, w: Plan) { const ran = settle(w.basins.map(i => r.parts[i] as unknown as Basin), w.pipes, lipsOf(r, w), dt); for (const i of w.basins) { const q = r.parts[i]; if (q.level! > (q.mark ?? 0)) q.mark = q.level; } let now = ''; ran.forEach((s, i) => { if (s <= 0) return; if (w.flows[i].to) apply(part(r, w.flows[i].to), 'water', 1, dt); if (s >= dt * 0.999) now += i; }); if (now && now !== r.lips) { r.lips = now; note(r, 'D'); } }
 /** The tide, and what it takes along if no rope holds it. */
 function sea(r: Run, dt: number) {
   const m = seaMarks(r); if (m !== r.sea) { r.sea = m; note(r); }
@@ -183,20 +158,20 @@ export const PROOFS: Proof[] = [
     id: 'level', sheet: '6,5', at: [-288, 96], by: 'sesi', line: 'Water finds its level.', truth: 'true', hour: 9, water: [-296, 95], fire: [-300, 82], deep: 4,
     spots: { aside: [-299, 93], gateA: [-297.5, 95], inA: [-296, 95], lipB: [-284, 98], lipC: [-286, 85], down: [-284, 103], above: [-286, 80], B: [-284, 97], C: [-286, 86], besideC: [-288, 87] },
     parts: [
-      { id: 'A', kit: 'basin', stuff: 'stone', at: o0, spot: 'inA', level: 0.9, area: 9, feed: 0.1, ...dry }, { id: 'B', kit: 'basin', stuff: 'stone', at: o0, spot: 'B', level: 0.9, area: 4, ...dry }, { id: 'C', kit: 'basin', stuff: 'stone', at: o0, spot: 'C', level: 0.9, area: 4, ...dry },
+      { id: 'A', kit: 'basin', stuff: 'stone', at: o0, spot: 'inA', level: 0.9, mark: 1.2, area: 9, feed: 0.1, ...dry }, { id: 'B', kit: 'basin', stuff: 'stone', at: o0, spot: 'B', level: 0.9, mark: 1.2, area: 4, ...dry }, { id: 'C', kit: 'basin', stuff: 'stone', at: o0, spot: 'C', level: 0.9, mark: 1.2, area: 4, ...dry },
       { id: 'board', kit: 'gate', stuff: 'wood', at: o0, spot: 'aside', loose: true, mass: 0.4, fits: 'gateA lipB lipC aside', ...dry }, { id: 'lipstone', kit: 'gate', stuff: 'stone', at: o0, spot: 'lipC', loose: true, mass: 0.4, fits: 'gateA lipB lipC besideC', ...dry },
       { id: 'block1', like: 'block', kit: 'weight', stuff: 'stone', at: o0, spot: 'aside', loose: true, mass: 2, fits: 'gateA lipB lipC inA aside', ...dry }, { id: 'block2', like: 'block', kit: 'weight', stuff: 'stone', at: o0, spot: 'aside', loose: true, mass: 2, fits: 'gateA lipB lipC inA aside', ...dry },
       { id: 'lower', kit: 'field', stuff: 'earth', at: o0, spot: 'down', ...dry }, { id: 'upper', kit: 'field', stuff: 'earth', at: o0, spot: 'above', ...dry },
     ],
     links: [{ from: 'A', to: 'B', how: 'pipe' }, { from: 'A', to: 'C', how: 'pipe' }, { from: 'A', to: '', how: 'flow', y: 0.9, gap: 'gateA', shut: 1.5 }, { from: 'B', to: 'lower', how: 'flow', y: 1.2, gap: 'lipB', shut: 1.5 }, { from: 'C', to: 'upper', how: 'flow', y: 0.95, gap: 'lipC', shut: 1.35 }],
-    goal: [{ part: 'lower', key: 'wet', min: 0.9, hold: 60 }, { part: 'upper', key: 'wet', min: 0.9, hold: 60 }],
+    /* the wet strip (`mark`) stands as high in all three as the water did when the gate was whole, at the lip of B: they are one water, and nobody has to wait to see it */ goal: [{ part: 'lower', key: 'wet', min: 0.9, hold: 20 }, { part: 'upper', key: 'wet', min: 0.9, hold: 20 }],
     naive: [['push block1 inA earth', 'wait 60', 'push block2 inA earth', 'wait 300']],
     shown: [['carry board gateA', 'wait 120', 'push block1 lipB earth', 'end'], ['carry board gateA', 'carry lipstone besideC', 'wait 80', 'carry lipstone lipC', 'end'],
       ['freeze gateA', 'wait 20', 'freeze gateA', 'wait 20', 'freeze gateA', 'wait 20', 'freeze gateA', 'wait 20', 'freeze gateA', 'wait 20', 'freeze gateA', 'wait 15', 'freeze lipB', 'wait 5', 'freeze gateA', 'wait 15', 'freeze lipB', 'wait 5', 'freeze gateA', 'wait 15', 'freeze lipB', 'wait 5', 'freeze gateA', 'wait 15', 'freeze lipB', 'wait 5', 'freeze gateA', 'end']],
     ways: 4, min: 2, help: ['level-leaf', 'level-bucket', 'level-tavik'], after: 'level:green',
   },
   {
-    id: 'bet', sheet: '6,5', at: [216, 376], by: 'guo', line: 'It cannot be moved. G.S.', truth: 'false', hour: 9, sea: true, fire: [268, 276], posts: ['hole'],
+    id: 'bet', sheet: '6,5', at: [216, 376], by: 'guo', line: 'It cannot be moved. G.S.', truth: 'false', hour: 9, sea: true, sit: [[229, 363], [212, 414], [268, 276]], fire: [268, 276], posts: ['hole'],
     spots: { hole: [216, 376, 0, -0.85], flat: [221, 371, 0, -0.3], socket: [226, 366, 0, 0.3], heron: [212, 414], shoal: [232, 384, 0, -0.3], by: [229, 363] },
     parts: [
       { id: 'slab', kit: 'weight', stuff: 'stone', at: o0, spot: 'hole', loose: true, mass: 6, fits: 'hole flat socket shoal', ...dry }, { id: 'winch', kit: 'winch', stuff: 'wood', at: o0, spot: 'by', ...dry }, { id: 'rope', kit: 'rope', stuff: 'rope', at: o0, spot: 'by', loose: true, mass: 0.3, of: 'winch', ties: 'slab', ...dry },
@@ -223,6 +198,7 @@ export const PROOFS: Proof[] = [
     ways: 3, min: 2, help: ['honest-smoke', 'honest-hen', 'honest-hanzei'], after: 'honest:stone',
   },
   {
+    /* the first of its kind, so everything lies ready. The next stone of this sort takes the bowl or the water away */
     id: 'twice', sheet: '6,5', at: [286, -289], by: 'guo', line: 'Hit it for a year, or ask it twice.', truth: 'true', hour: 9, fire: [302, -292], water: [290, -285], posts: ['below'], deep: 7,
     spots: { place: [286, -289], hole1: [285.3, -289.3], hole2: [286, -289], hole3: [286.7, -288.7], under: [286, -289.2], seat1: [284.9, -289.4], seat2: [287.3, -288.4], below: [289.2, -287.6], ditch: [293, -285.5], tin: [300, -293], fence: [299, -290.5], by: [280, -292] },
     parts: [
@@ -252,9 +228,9 @@ export const PROOFS: Proof[] = [
     spots: { socket: [226.35, -10], e2: [230.75, -8.8], w2: [227.85, -9.6], store: [216, 21], herd: [210, -20] },
     parts: [{ id: 'way1', kit: 'waystone', stuff: 'stone', at: [218, 23], loose: true, free: true, mass: 4, ...dry }, { id: 'way2', kit: 'waystone', stuff: 'stone', at: [229.3, -9.2], loose: true, free: true, mass: 4, fits: 'socket', ...dry }, { id: 'way3', kit: 'waystone', stuff: 'stone', at: [234.7, -43], loose: true, free: true, mass: 4, ...dry },
       { id: 'eye', kit: 'sign', stuff: 'stone', at: [300, -300], ...dry }, ...[1, 2].map(i => ({ id: 'bowl' + i, like: 'bowl', kit: 'bowl', stuff: 'metal', at: o0, spot: 'store', loose: true, mass: 0.5, stock: 1, fits: 'e2 w2', ...dry }) as Part), { id: 'tortoise', kit: 'beast', stuff: 'beast', at: o0, spot: 'herd', mass: 6, ...dry }],
-    links: [1, 2, 3].map(i => ({ from: 'way' + i, to: 'eye', how: 'sight' as const })), goal: [{ part: 'eye', key: 'off', max: 0.4, hold: 1 }],
+    links: [1, 2, 3].map(i => ({ from: 'way' + i, to: 'eye', how: 'sight' as const })), goal: [{ part: 'eye', key: 'off', max: 0.4, hold: 1 }, /* and somebody has looked through the notch of the first stone while they stood so */ { part: 'eye', key: 'on', is: true }],
     /* the third stone, moved until the three agree */ naive: [Array.from({ length: 7 }, () => ['wet way3 water', 'freeze way3', 'push way3 E water']).flat()],
-    shown: [['wet way2 water', 'freeze way2', 'wet socket water', 'freeze socket', 'pull way2 socket tools', 'end'], ['push way2 W earth', 'push way2 W earth', 'push way2 W earth', 'end'], ['carry bowl1 e2', 'light bowl1 hands', 'end']],
-    ways: 3, min: 2, help: ['line-tortoise', 'line-traveller', 'line-ruyen'], after: 'line:true',
+    shown: [['wet way2 water', 'freeze way2', 'wet socket water', 'freeze socket', 'pull way2 socket tools', 'look eye', 'end'], ['push way2 W earth', 'push way2 W earth', 'push way2 W earth', 'look eye', 'end'], ['carry bowl1 e2', 'light bowl1 hands', 'wait 330', 'look eye', 'end']],
+    ways: 3, min: 3, help: ['line-tortoise', 'line-traveller', 'line-ruyen'], after: 'line:true',
   },
 ];

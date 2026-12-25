@@ -80,24 +80,48 @@ export interface Spawn { id: string; kind: 'person' | 'beast'; sheet: string; at
 export type Stuff = 'stone' | 'earth' | 'sand' | 'clay' | 'wood' | 'cloth' | 'paper' | 'rope' | 'pitch' | 'dry' | 'grass' | 'water' | 'ice' | 'snow' | 'steam' | 'metal' | 'glass' | 'beast' | 'person';
 /** The five things a hand can do (air is the wind, earth a thrown or raised stone), and three that nobody does. */
 export type Force = Discipline | 'warm' | 'cold' | 'weight';
-export interface Rule { to?: Stuff; after?: number; gives?: Force; push?: number; spread?: number; holds?: number }
+export interface Rule { /** which of the twelve answer, by their letters in rules.ts, in this order */ r: string; to?: Stuff; /** seconds until it happens */ after?: number; gives?: Force; /** the farthest it goes, metres */ push?: number; /** metres a second it adds to a fire in dry grass */ spread?: number; /** how long it stays so, seconds; for weight: how much it bears */ holds?: number }
 export type Rules = Record<Stuff, Partial<Record<Force, Rule>>>;
-export interface Thing { stuff: Stuff; at: At; heat: number; wet: number; on?: boolean; mass?: number; level?: number; cracks?: number }
-/** Pure: the game and the solver call the same one. */
-export type Act = (t: Thing, f: Force, k: number, dt: number) => Thing;
+export interface Thing {
+  stuff: Stuff; at: At; /** 0 to 1; dull red above 0.7 */ heat: number; /** 0 to 1; 1 is dripping */ wet: number;
+  /** in its working state: fuel burns, a plate is down, a wheel turns, a bag is shut, clay is baked red */ on?: boolean;
+  /** a game number: a person is 1 */ mass?: number; /** water in it, metres over its floor */ level?: number; cracks?: number;
+  /** seconds of flame left in it */ fuel?: number; /** seconds its ice or its skin of ice will last */ cold?: number; /** seconds a wedge has been swelling, or a hole full of ice pushing */ soak?: number; /** driven in dry */ tight?: boolean;
+  /** how the ground holds it just now, one of GRIP */ grip?: number; /** what casks under water take off its mass */ lift?: number; /** burnt up, melted or broken */ gone?: boolean;
+}
+/** Pure: the game and the solver call the same one. `from` is where the force comes from: only the side that is warm on a stone needs it. */
+export type Act = (t: Thing, f: Force, k: number, dt: number, from?: At) => Thing;
 
-export type Piece = 'plate' | 'weight' | 'basin' | 'pipe' | 'gate' | 'runnel' | 'wheel' | 'winch' | 'rope' | 'bowl' | 'sail' | 'cask' | 'bag' | 'waystone';
-export interface Part extends Thing { id: string; kit?: Piece; loose?: boolean; spot?: string }
-export interface Link { from: string; to: string; how: 'rope' | 'pipe' | 'flow' | 'lee' | 'sight' | 'fuel' }
-export interface Goal { part: string; key: keyof Part; min?: number; is?: unknown; /** seconds */ hold?: number }
+/** The fourteen a proof is made of, and what else can stand by one: a hole or a wedge in a stone, a cord something hangs on, a trough, a meadow, a beast, a place where one looks. */
+export type Piece = 'plate' | 'weight' | 'basin' | 'pipe' | 'gate' | 'runnel' | 'wheel' | 'winch' | 'rope' | 'bowl' | 'sail' | 'cask' | 'bag' | 'waystone' | 'hole' | 'wedge' | 'cord' | 'trough' | 'field' | 'beast' | 'sign';
+export interface Part extends Thing {
+  id: string; kit?: Piece; loose?: boolean; /** where it stands, a name from `spots` */ spot?: string; /** where else it can be set down, pushed or pulled to: names of spots */ fits?: string;
+  /** what its free end, or its eyes, can be made fast to; and what they are made fast to now */ ties?: string; tied?: string; /** a rope: what its other end hangs on */ of?: string;
+  /** one of several that are the same: the solver tries only the first of them */ like?: string; /** a hole or a half: what it is part of */ in?: string;
+  /** a cask or a bag: what it lifts */ lifts?: number; /** a basin: square metres, and what runs into it */ area?: number; feed?: number; /** a bowl: bundles left beside it */ stock?: number;
+  /** a basin: how high its water has stood, metres: the wet strip on its wall. It never goes down, only the water does */ mark?: number;
+  /** a ball: its number; a trough: the numbers that lie in it, in the order they came */ reads?: string; /** a trough: the meadow by it is straw laid by hand, fresh whenever the balls are hung up again */ straw?: string; /** it can be moved anywhere, not only from spot to spot */ free?: boolean;
+  /** a sight line: how far the worst of its stones stands off it, metres */ off?: number; /** the side its warmth came from */ side?: [number, number]; /** seconds it has been adrift, a ball still rolls, or a bag flies */ away?: number;
+}
+export interface Link { from: string; to: string;
+  /** `pipe`: one water. `flow`: what runs over here wets that. `sight`: the stone belongs to a line that runs to that mark. `leg`: something heavy can be moved from this spot to that one. `falls`: what hangs on the one ends up in the other. `halves`: what it splits into. `drift`: where it goes aground if nothing holds it. `rolls`: where a half ends up that nothing stops.
+   *  Ropes are not links but things with two ends (`of`, `tied`), and what lies in the lee of what is measured, not listed. */
+  how: 'pipe' | 'flow' | 'sight' | 'leg' | 'falls' | 'halves' | 'drift' | 'rolls';
+  /** flow: how high the lip is, the gap in it, and how high it is with something in the gap */ y?: number; gap?: string; shut?: number; /** a leg that goes uphill */ up?: boolean; /** rolls: the spot that has to be filled to stop it */ stop?: string }
+export interface Goal { /** or several names with | between them: any of these */ part: string; key: keyof Part; min?: number; max?: number; is?: unknown; /** seconds it has to stay so; once it has, it counts for good */ hold?: number }
 export interface Proof {
   id: string; sheet: string; at: At; by: string; line: string; truth: 'true' | 'false' | 'once';
-  parts: Part[]; spots: Record<string, At>; links: Link[]; goal: Goal[];
-  /** moves that must not solve it */ naive: string[][]; ways: number; min: number;
-  /** ids of small scenes */ help: [string, string, string]; /** the kit that is switched on for good */ after: string;
+  parts: Part[]; /** x, z, yaw, and the height of its floor where that matters */ spots: Record<string, At>; links: Link[]; goal: Goal[];
+  /** Deeds that must not solve it, and one list of deeds for every way the text names. */ naive: string[][]; shown: string[][];
+  ways: number; min: number; /** ids of small scenes */ help: [string, string, string]; /** the kit that is switched on for good */ after: string;
+  /** Hour of the day the solver comes at. */ hour: number;
+  /** The nearest fire a torch can be lit at, and water a pail can be filled from. */ fire?: At; water?: At;
+  /** Meadows it stands in. */ grass?: string[]; /** Whether the tide, or the wind, has a say in it: the solver then looks at them */ sea?: boolean; windy?: boolean; /** Where one can sit down until the water turns. */ sit?: At[];
+  /** Places on foot apart from each other: which spot lies where, and the ways between, with seconds and a name. */ zone?: Record<string, string>; trips?: [from: string, to: string, secs: number, how: string][];
+  /** Where a pillar makes sense, and where somebody would light the grass. */ posts?: string[]; lights?: string[]; /** The solver looks no deeper than so many deeds. */ deep?: number;
 }
-/** Breadth first, in node. */
-export type Solve = (p: Proof, gear: Force[], limit: number) => { ways: string[][]; states: number };
+/** Breadth first, in node; `solve.ts` gives back more than this. A way is a list of deeds in words ("light s5 fire"), `least` how few there were. */
+export type Solve = (p: Proof, o?: { gear?: string[]; limit?: number; hour?: number; clock?: number }) => { ways: { ideas: string[]; with: string[]; deeds: string[]; least: number }[]; states: number };
 
 // ── the save ────────────────────────────────────────────────────────────────────────────────────
 
