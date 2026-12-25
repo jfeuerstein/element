@@ -24,8 +24,8 @@ export const lock: Place = {
     for (const [n, w, d] of [['barge', 4.4, 2.6], ['raft', 3, 3]] as const) { const q = kit(n); q.loose = true; q.at(0, 0, 0, 0); q.g.box(w, 0.9, d, WOOD, 0, -0.5, 0); q.g.box(w + 0.1, 0.12, d + 0.1, 0x8a6a48, 0, 0.36, 0); q.col(w, 0.98, d, 0, -0.5, 0, { dyn: true, surf: 'wood' }); }
   },
   *live(here: Here): Generator<void, LockLife> {
-    const { floor, tank: T, chamber: K, pool: P } = LOCK, box = (of: string, [a, b, c, d]: readonly number[], first = false) => { const [x, z] = out((a + b) / 2, (c + d) / 2); here.pool({ of, x, z, ry: LOCK.ry, hw: (b - a) / 2, hd: (d - c) / 2, first }); }, was = here.kept<{ mark: number }>('water');
-    const st = { mark: was?.mark ?? 1, want: 0 as 0 | 1, open: { high: 0, low: 1 }, tank: 0, chamber: floor + LOCK.low }; const target = () => floor + LOCK.high + LOCK.mark[st.mark]; st.tank = target(); here.level('trial.tank', st.tank); here.level('trial.chamber', st.chamber); here.level('trial.low', floor + LOCK.low);
+    const { floor, tank: T, chamber: K, pool: P } = LOCK, box = (of: string, [a, b, c, d]: readonly number[], first = false) => { const [x, z] = out((a + b) / 2, (c + d) / 2); here.pool({ of, x, z, ry: LOCK.ry, hw: (b - a) / 2, hd: (d - c) / 2, first }); }, was = here.kept('water');
+    const st = { mark: was?.[0] ?? 1, want: 0 as 0 | 1, open: { high: 0, low: 1 }, tank: 0, chamber: floor + LOCK.low }; const target = () => floor + LOCK.high + LOCK.mark[st.mark]; st.tank = target(); here.level('trial.tank', st.tank); here.level('trial.chamber', st.chamber); here.level('trial.low', floor + LOCK.low);
     /* up to the leaves on both sides */ box('trial.tank', [T[0], T[1] + 0.4, T[2], T[3]]); box('trial.chamber', [K[0] - 0.4, K[1] + 0.4, K[2], K[3]], true); box('trial.low', [P[0] - 0.4, P[1], P[2], P[3]]); yield;
     const leaves = LEAVES.map(([gate, x, z, s], i) => ({ gate, x, z, s, m: here.mover('leaf' + i) })), barge = here.mover('barge'), raft = here.mover('raft'); let t = 0;
     /** Whoever is where a leaf goes: it turns a quarter round its hinge, out of the chamber. */ const inWay = (gate: 'high' | 'low') => { const s = gate === 'high' ? -1 : 1, [x, z] = out((gate === 'high' ? 16.4 : 24.4) + s * 2, 0); return here.within(x, z, LOCK.ry, 2.4, 4, floor - 1, floor + LOCK.wall - 0.1).length > 0; }, onIt = (gate: 'high' | 'low') => leaves.some(l => l.gate === gate && here.on(l.m));
@@ -37,6 +37,6 @@ export const lock: Place = {
       for (const l of leaves) { const e = st.open[l.gate] ** 2 * (3 - 2 * st.open[l.gate]), [x, z] = out(l.x, l.z); l.m.to(x, floor, z, LOCK.ry + (l.z < 0 ? 0 : Math.PI) + l.s * -e * 1.5); }
       const sway = Math.sin(t * 0.7) * 0.02, float = (m: Mover, x: number, z: number, y: number) => { const [X, Z] = out(x, z); m.to(X, Math.max(y, floor + 0.55) + sway, Z, LOCK.ry); }; float(barge, 20.4, 0, st.chamber); float(raft, -8, 2, st.tank);
     }; step(0); yield;
-    return { state: st, movers: [...leaves.map(l => l.m), barge, raft], step, turn(what) { if (what === 'up' || what === 'down') { const m = st.mark + (what === 'up' ? 1 : -1); if (m < 0 || m > 2) return false; st.mark = m; here.keep('water', { mark: m }); return true; } const w = what === 'lift' ? 1 : 0; if (st.want === w) return false; st.want = w; return true; } };
+    return { state: st, movers: [...leaves.map(l => l.m), barge, raft], step, turn(what) { if (what === 'up' || what === 'down') { const m = st.mark + (what === 'up' ? 1 : -1); if (m < 0 || m > 2) return false; st.mark = m; here.keep('water', [m]); return true; } const w = what === 'lift' ? 1 : 0; if (st.want === w) return false; st.want = w; return true; } };
   },
 };

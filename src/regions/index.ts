@@ -46,7 +46,7 @@ class Stand implements Here {
   mover(name: string) { const q = this.kits.get(name); if (!q?.k.loose) throw new Error(`${this.owner}: ${name} is no kit that may move`); const m = new Mover(`${this.owner}/${name}`, q.k.cols, q.g); this.back.push(this.door.movers.add(m)); return m; }
   on(m: Mover) { return this.door.movers.on(m); }
   within(x: number, z: number, ry: number, hw: number, hd: number, y0: number, y1: number) { return [...this.door.movers.within(x, z, ry, hw, hd, y0, y1)]; }
-  private thing(name: string) { return `${this.region.head.id}.${name}`; } kept<T>(name: string) { return this.door.things[this.thing(name)] as T | undefined; } keep(name: string, what: unknown) { this.door.things[this.thing(name)] = what; }
+  private thing(name: string) { return `${this.region.head.id}.${name}`; } kept(name: string) { return this.door.things[this.thing(name)]; } keep(name: string, what: number[]) { this.door.things[this.thing(name)] = what; }
   /** Sets up what was built: solids first, then what is seen of it, then what moves and glows. */
   *raise(b: Built, up: (g: THREE.BufferGeometry) => number): Job {
     this.data = b.data; for (const [kit, s] of b.solids) { this.ph.put(`${this.owner}/${kit}`, s); yield; }
@@ -77,7 +77,7 @@ export const scripted: Run = (id, text) => new Promise((done, no) => { (globalTh
  * A region that is missing or broken is never laid down: the ground ends there as it does everywhere else, its roads are shut (`gates`), and everything else goes on.
  */
 export class Regions {
-  /** everything that moves and takes people along; `movers.riders` is set by whoever knows who is there */ movers: Movers; /** what a save remembers of all regions, by name (`Here.keep`): the game puts the save's own here */ things: Record<string, unknown> = {};
+  /** everything that moves and takes people along; `movers.riders` is set by whoever knows who is there */ movers: Movers; /** what a save remembers of all regions, by name (`Here.keep`): the game puts the save's own here */ things: Record<string, number[]> = {};
   private all: Held[]; /** while this says so nobody comes and nothing goes: a talk, a bout, a cut, a proof (set by the game) */ busy: () => boolean = () => false; private x = 0; private z = 0; private up: ((g: THREE.BufferGeometry) => number); private pending = 0; /** what has happened, for the tools */ log: string[] = [];
   constructor(private w: House, H: RegionHead[] = known(), private get: Get = fetched, private run: Run = scripted) {
     this.movers = new Movers(w.ph); this.all = H.map(head => ({ head, state: 'away', region: null, shared: null, stands: [], crowds: [], d: Infinity })); this.up = w.r ? uploader(w.r) : () => 0; /* its shader is made now, behind the loading picture, and not in the first frame that needs it */ if (w.r && H.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); this.up(g); g.dispose(); }
