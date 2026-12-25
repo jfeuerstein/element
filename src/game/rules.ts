@@ -1,24 +1,12 @@
 // The rules of the larger world: what fire, warmth, water, cold, wind, stone, tools and weight do to every stuff there is (docs/world/delta-stage1.md, part A).
 // Numbers only: nothing is drawn here, nothing is left to chance, nothing knows the browser. The game and the solver (solve.ts) call the same functions.
 
-// ---- types: section 3 of docs/ENGINE.md, with what part A adds. They move to world/contract.ts when that is there.
-export type At = [x: number, z: number, yaw?: number, y?: number];
-export type Stuff = 'dry' | 'grass' | 'wood' | 'cloth' | 'paper' | 'rope' | 'pitch' | 'water' | 'ice' | 'snow' | 'stone' | 'earth' | 'sand' | 'metal' | 'clay' | 'glass' | 'steam' | 'beast' | 'person';
+import type { At, Force, Rule, Rules, Stuff, Thing } from '../world/contract';
+export type { At, Force, Rule, Rules, Stuff, Thing };
 export const STUFFS: Stuff[] = ['dry', 'grass', 'wood', 'cloth', 'paper', 'rope', 'pitch', 'water', 'ice', 'snow', 'stone', 'earth', 'sand', 'metal', 'clay', 'glass', 'steam', 'beast', 'person'];
-/** The five disciplines by the names they have in player.ts (`air` is wind, `earth` is thrown and raised stone), and what comes from the world itself. */
-export type Force = 'fire' | 'warm' | 'water' | 'cold' | 'air' | 'earth' | 'tools' | 'weight';
 export const FORCES: Force[] = ['fire', 'warm', 'water', 'cold', 'air', 'earth', 'tools', 'weight'];
 /** The twelve rules of A1: burn, warm, wet, freeze, melt, crack, push, lift, knock, float, hold, step aside. */
 export const LETTERS = 'BWDFMCPLKOHS';
-export interface Rule { /** which of the twelve answer, in this order */ r: string; to?: Stuff; /** seconds until it happens */ after?: number; gives?: Force; /** the farthest it goes, metres */ push?: number; /** metres a second it adds to a fire in dry grass */ spread?: number; /** how long it stays so, seconds; for weight: how much it bears */ holds?: number }
-export type Rules = Record<Stuff, Partial<Record<Force, Rule>>>;
-export interface Thing {
-  stuff: Stuff; at: At; /** 0 to 1; dull red above 0.7 */ heat: number; /** 0 to 1; 1 is dripping */ wet: number;
-  /** in its working state: fuel burns, a plate is down, a wheel turns, a bag is shut, clay is baked red */ on?: boolean;
-  /** a game number: a person is 1 */ mass?: number; /** water in it, metres over its floor */ level?: number; cracks?: number;
-  /** seconds of flame left in it */ fuel?: number; /** seconds its ice or its skin of ice will last */ cold?: number; /** seconds a wedge has been swelling, or a hole full of ice pushing */ soak?: number; /** driven in dry */ tight?: boolean;
-  /** how the ground holds it just now, one of GRIP */ grip?: number; /** what casks under water take off its mass */ lift?: number; /** burnt up, melted or broken */ gone?: boolean;
-}
 
 // ---- A1 in numbers
 /** How long each fuel burns, seconds. */
@@ -40,6 +28,8 @@ export const LIMITS = { cells: 64, columns: 12, plates: 27, skins: 8, floating: 
 // ---- the world's two clocks: the same sums as in world.ts, which should read them from here
 /** Height of the sea by the hour. High at 5.4 and 17.4, low at 11.4 and 23.4. */
 export const tideAt = (hour: number) => Math.sin(((hour - 2.4) / 12) * Math.PI * 2) * 0.82;
+/** "Sit until the water turns": the hour of the next high or low water, more than a minute away. */
+export const turns = (hour: number) => { let h = 5.4 + Math.ceil((hour + 1 / 60 - 5.4) / 6) * 6; if (h - hour < 1 / 60) h += 6; return h; };
 /** Where the free breeze blows to and how fast, metres a second, by the seconds of the world's clock. It swings between north by east and east, once in ten and a half minutes. */
 export const breezeAt = (time: number): [number, number] => { const a = swing(time); return [Math.sin(a) * 1.7, -Math.cos(a) * 1.7]; };
 /** The same as an angle: 0 is north, a right angle is east. */

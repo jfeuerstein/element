@@ -173,12 +173,12 @@ What it found, starting at nine in the morning. *Luck* is how often somebody who
 
 | Proof | Ways | Least deeds | Luck | earth | water | fire | tools |
 |---|---|---|---|---|---|---|---|
-| 1 fields | 4 | 2 | 8–12% | * | * | | * |
+| 1 fields | 4 | 2 | 17–26% | * | * | | * |
 | 2 bet | 4 | 4 | 4–10% | * | * | | |
 | 3 honest side | 3 + the cheat | 2 | 1–2% | * | | | |
 | 4 ask twice | 15 | 3 | 5–48% | * | * | * | * |
 | 5 thread | 4 | 4 | 9–20% | | | * | |
-| 6 checked twice | 3 + ice and hook | 2 | 1–20% | * | | * | |
+| 6 checked twice | 3 + ice and hook | 3 | 0–17% | * | | * | |
 
 **In every proof** the line is cut in a low grey stone. Settled, you chalk *true* or *not so* beneath it. **Help** comes after 4, 8 and 12 minutes without a new state, as something that happens: the place shows it, somebody does it by accident, a companion remembers.
 
@@ -195,9 +195,10 @@ What it found, starting at nine in the morning. *Luck* is how often somebody who
 | basin C, lip 1.35, its loose lip stone off: 0.95; upper field | (−286, 86) |
 | two pipes from A; one board, two half blocks (2, too much for bare hands) beside A | |
 
-**Goal:** each field wet for 60 s. **Naive:** stones into A. It spills, and rises not at all.
-**Ways:** (a) Board in the gate: B runs, C never. Stop B's lip with a block, C runs. (b) Board in, C's lip stone off: C runs first. Put it back: B runs. (c) Freeze gate and lip, a new frost every half minute: ten of them, going to and fro between two places 14 m apart. (d) The shortest, found by the solver: board in, B runs; then carry C's own lip stone over into B's lip. Two deeds, bare hands.
+**Goal:** each field wet for 20 s. **Naive:** stones into A. It spills, and rises not at all.
+**Ways:** (a) Board in the gate: B runs, C never. Stop B's lip with a block, C runs. (b) Board in, C's lip stone off: C runs first. Put it back: B runs. (c) Freeze gate and lip, a new frost every half minute: six of them, going to and fro between two places 14 m apart. (d) The shortest, found by the solver: board in, B runs; then carry C's own lip stone over into B's lip. Two deeds, bare hands.
 *Changed:* any stopper fits any gap, and the basins are sunk until their lips lie level with the ground: only so can one step up to them and set a stone, and the water is seen from above. After the board goes in it takes 50 seconds until anything runs. The water must be seen to rise, or people take the board out again.
+*Decided:* twenty seconds a field, not sixty: the second minute only made people wait who had understood. And a **wet strip** on the wall of each basin shows how high the water has stood (`mark` in the data). It stands at 1.2 in all three before anybody has touched anything, a hand over the water in A and level with the lip of B: one water, once, and a gate that was whole. It never sinks; the water does.
 **Used later:** tale 4, every mill and lock. **Help:** 1. A leaf turns at the open gate and goes no further. 2. Rilla dents her bucket; it pours at the dent. 3. Tavik: "~t We filled two boats from one hose once. The low one sank first."
 **For good:** two brown fields turn green; two people work there.
 
@@ -214,7 +215,7 @@ What it found, starting at nine in the morning. *Luck* is how often somebody who
 **Goal:** slab in the socket, for two seconds, not afloat. **Naive:** the winch; a pillar beneath it.
 **Ways:** (a) At low water tie on four casks. The flood lifts it, you steer it by rope, whip or wind, the ebb sets it down. (b) At low water freeze ramps and sand, then pull. (c) Three casks make it weightless: at flood the hook drags it along the bottom and up the ramp; so do bare hands. (d) Found by the solver: *one* cask and the winch, at flood (6 − 2 = 4, uphill 5.2, the winch has 6).
 *Changed:* a rope must hold the slab before it floats, or it drifts onto the shoal (232, 384) within 20 seconds; pull it back from there. The hole is dry only for a minute and a half at low water, but casks can be tied on in water up to the waist; over the socket the water is deep enough for the slab to float for 50 seconds, so the last pull has to be ready. The winch stands at (229, 363), beyond the socket.
-**New, S:** "Sit until the water turns", here, on the Old Heron, at the ferry fire. **Used later:** wrecks, tale 2. **Help:** 1. A cask works loose at flood and nudges the slab. 2. A seal sleeps on a stranded log; an hour later both float. 3. Dao: "~r Never move a stone you can get a river to move."
+**New, S, decided, will be built** (tales need it as well): "Sit until the water turns", here at the winch, on the Old Heron, at the ferry fire (`sit` in the data, `turns(hour)` in `rules.ts` says until when). **Used later:** wrecks, tale 2. **Help:** 1. A cask works loose at flood and nudges the slab. 2. A seal sleeps on a stranded log; an hour later both float. 3. Dao: "~r Never move a stone you can get a river to move."
 **Surprise:** under the slab, in Sesi's hand: *"I moved it already. I put it back."*
 **For good:** a dry seat above the flood. Ommi moors there, annoyed.
 
@@ -250,6 +251,7 @@ What it found, starting at nine in the morning. *Luck* is how often somebody who
 **Goal:** split, both halves at rest within 4 m. **Naive:** hitting it. It rings, and Harl counts aloud.
 **Ways:** (a) Fire till the edge is dull red, then the pail; three times. (b) Dry wedges in, wet them, walk away. (c) Fill the holes and freeze them: one pail, one frost, twenty seconds. Mixtures count. **The catch:** unless chocked first with block, pillar or rope, the lower half rolls into the ditch and must be winched back.
 *Changed:* the winch stood in the ditch, but a winch cannot pull something out of the hole it stands in. A pillar holds the half for 26 seconds only, so *at rest* means three seconds; after that nobody asks what held it.
+*Decided:* it stays as it is, because it is the first of its kind and everything may lie ready. **The next stone of this sort takes the bowl or the water away,** and nobody builds one that has both: with both, every second sequence of deeds splits it.
 **Used later:** blocked roads, ice walls. **Help:** 1. A gatepost has split round its own swollen peg. 2. Harl tips cold tea on a hot hearthstone. Crack. 3. Dao: "~y In the quarry we lit fires and carried water. ~r Nobody swung anything. I was very disappointed."
 **For good:** two flat halves face each other over the road: two benches. Harl sits. "~r Thirty years I have been standing next to a bench."
 
@@ -283,6 +285,7 @@ What it found, starting at nine in the morning. *Luck* is how often somebody who
 **Goal:** all three within 0.4 m of the line that runs on to the Needle's Eye. **Naive:** moving 1 or 3 until the three agree. They agree, and point at nothing: to know which one is wrong you need a fourth.
 **Ways to know:** the notch of stone 1 (3 stands in the Needle, 2 does not); at night, light 1 and 3 and walk until one hides the other; from the air. **To move it:** ice and hook; three thrown stones; or warm its east side and let the tortoise lean.
 *Changed:* with stone 3 at (234, −43) it stood 0.7 m off the line to the Needle's Eye itself, so Qiu Lan had been wrong from the first day and the sentence never true; and the socket lay 0.35 m off. Moved, all by less than a metre. A stone drops into its old socket when it comes within 0.45 m of it. From here the Needle stands at a slant: the hole itself cannot be seen, only the arch against the sky, so aim at the arch.
+*Decided:* the proof **asks for a look through the notch before the chalk.** Standing right is not enough: somebody has to have looked through the notch of stone 1 while all three stood in line with the arch. To have looked before does not count, then it was not so. Otherwise whoever warms a stone because the evening is cold has proved something in their sleep: with the ember one in five did, now one in six does it by looking at everything all the time, and with bare hands nobody.
 **Used later:** tales 1 and 7, errors in the first survey. **Help:** 1. The tortoise scratches, and stone 2 gives a finger's width. 2. A traveller sights along the stones, shrugs, walks on. 3. Ruyen: "~t She checked everything twice. ~w It never occurred to her to check it a hundred years later."
 **For good:** a true line, if the tortoise gets the half block to lean on. If not, stone 2 is out again next morning, once.
 
