@@ -73,6 +73,7 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - Boots have a low forefoot, a heel and a crease (fold set 7). Each shoe's own sole is measured (`dim.sole`) and the hips are set down by it, so nobody hovers.
 - The shaft of a boot goes with the shin and only the foot with the ankle, so a leg is one line down to the heel in a wide stance.
 - A planted foot lies flat. `flat()` in `people.ts` levels both soles, brings the hips down to the lower one and solves each leg to the floor; the dark touch under the sole goes with it. A staff passes through the hollow of the fist and the wrist turns to suit.
+- **Far away, fewer triangles, the same picture.** Every modelled figure carries two shorter lists of triangles over the same points (`src/models/far.ts`), worked out in the game a few milliseconds a picture after somebody is first seen: the first from about 7 m, the second from about 17 m and for every shadow. No point is moved, so colour, line and shade stay. Judge a new figure with `stage.far(1)` and `stage.far(2)` on the body stage, at the size it has at 7 and 17 m, never from close by: small loose pieces and a layer less than 1 cm under another are what goes first.
 
 ## Clothes
 - A long skirt goes out over the hip and then falls (`hipOut` in `clothes.ts`): straight from the belt it is a cone. Under armour plates it lies in. A sash has its own dark backing, so its line is there over any cloth.
