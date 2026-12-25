@@ -39,7 +39,8 @@ The delta and the city are one people. The delta was settled from here: its hous
 | Twelve basins | section 2 | 82 to 176 | |
 | Intake | 925, −2540 | 181 | 12 |
 | | 850, −2650 | 190 | 8 |
-| Next region | 620, −3100 | 236 | 6 |
+| Next region: the road's side | 620, −3100 | 236 | 6 |
+| Next region: the water, in its slot (`WATER` in `folds.mjs`) | 736, −2870; 664, −2990; 562, −3096 | 197; 202; 211 | cut 38 wide, up to 27 deep |
 
 **The Race** carries the river past the city; the basins only sip from it. A chain of falls, 6 wide, with grilles across. Points: intake; (1109, −2379) 170; (1039, −2226) 158; (951, −2064) 141; (856, −1793) 118; (718, −1622) 101; (609, −1371) 80; foot pool.
 

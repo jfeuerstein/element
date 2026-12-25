@@ -210,7 +210,7 @@ export const PINS: { id: string; who: string; x: number; z: number; y?: number; 
   { id: 'tenpa', who: 'Tenpa, windhand', x: -392, z: -391, y: 142.2, gift: 'A key of driftwood', note: ['A pin at the highest point, tied with a strip of yellow cloth that should have rotted long ago:', '"We let them go from here. I kept nothing. Listen for the tenth string."'] },
 ];
 /** The case under the map table: five locks, one for each of the five. Nobody needs it for the end, and nobody says so. What the builder has to know: docs/world/delta-story.md, section 7. `hung` turns on the one line outside this block (Ruyen, after the bridge). */
-export const CASE = { hung: false, id: 'case', shut: 'Look under the map table', open: 'Look into the case', toast: ['Eight covers', 'Your pages sit in them now. Look in the notebook.'] };
+export const CASE = { hung: true, id: 'case', shut: 'Look under the map table', open: 'Look into the case', toast: ['Eight covers', 'Your pages sit in them now. Look in the notebook.'] };
 /** What the five wrote on the covers. `text` is for the notebook, over the player's own page; `look` is what one sees in the case. */
 export const COVERS: Record<string, { hand: string; text: string; look: string }> = {
   tollgate: { hand: 'Guo Sen', text: '"Tollgate. With bridge."', look: '*~n Guo Sen, in small square letters: "Tollgate. With bridge."' },

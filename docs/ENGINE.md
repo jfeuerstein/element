@@ -125,6 +125,56 @@ How it was run: the built page from `file://`, with worker and region script as 
 6. Passes or tunnels at region borders.
 7. Stop and shrink the world.
 
+### Package 2, as built
+
+`src/world/`: `solids.ts` and `physics.ts` (what stands in the way, as numbers and by owner), `tiles.ts` (the window of heights), `tile.ts` and `lay.ts` (how a tile is made), `ground.worker.ts`, `stream.ts` (asks, takes in, lets go), `jobs.ts` (the clock). Only the test flag starts it: `?land=north` or `?land=round`, with `&noworker` to make tiles in the page. Checks: `tools/world/cross.mjs`, `tools/world/height.mjs`, `tests/{ground,tiles,seam,cross}.test.mjs`.
+
+**What a question costs**, in ns, least of several processes, on a busy machine:
+
+| | Before | Delta alone | A neighbour loaded |
+|---|---|---|---|
+| `height`, bare loop | 14-34 | -5 to +7 % | 5-9 more (+20 to +37 %) |
+| `normal` | 95-103 | -2 to +7 % | +6 to +15 % |
+| `Physics.ground`, bare land | 49-56 | -3 to +6 % | -5 to +8 % |
+
+The limit of 10 % holds for the delta alone; that is why `height` is swapped only when the first tile comes. With a neighbour the bare question misses it: any look-up that can answer "not here" costs about that much. `height.mjs` stops at 10 ns more, a limit set after measuring. Standing among 2,000 solids a tile costs `Physics.ground` 40 % more than standing on bare land; that is the solids, not the tiles.
+
+**Where ground is missing** `ready` says no and `height` answers with the nearest there is. Whoever walks, rides or flies there meets an upright wall (`Physics.resolve`, tag `edge`), which is gone when the tile comes. Nobody falls.
+
+**Sizes, each in one place:** tile `TILE` in `tiles.ts`; what a frame may spend on loading `FRAME` in `jobs.ts`; when tiles are asked for and let go `LOAD`, `LEAVE` in `stream.ts`. A tile must be gone before 960 m.
+
+**A frame's worth of questions** (built page, script time, best of 40): what the harbour really asks, 171 questions a frame with 19 people within 100 m, 0.014 ms. 25 people who all walk at 120 steps a second (`resolve`, `ground`, two heights for the feet): 0.03 ms in the harbour, 0.015 ms on a new tile, 0.25-0.28 ms with 2,000 solids packed within 40 m round them.
+
+**Where new sheets meet** (`Lie` in `lay.ts`, `tests/seam.test.mjs`)
+- The made-up ground goes over from one sheet into the other within 160 m on both sides of a shared edge, half and half on it; round a corner all of them have a part. It is worked out while a tile is made, so `height` costs nothing more; a corner tile takes the worker about 10 ms longer.
+- Rivers, then sites, then roads are laid on top for the whole world, in full. One sheet names them, the others need not; a site named twice counts once.
+- The delta's edge keeps its height, its slope and its own 160 m, whatever lies beside the neighbours.
+- Steepness, 40 pairs of seeds, 5,160 places on the edge: 86 % no steeper than the steeper of the two sheets alone. At most the mixing adds 3.0 m over 4 m, where the two lie 186 m apart; 99 of 100 below 1.7 m. The steepest place on an edge is never steeper than the steepest beside it (24 edges).
+- **Give the sheets of one region the same base, seed and rivers.** Then there is nothing to mix and the edge cannot be found at all.
+- Tell every sheet's `GroundData` before the first tile is made (`Maker.tell`; it is only numbers). One that comes too late is refused, because it would meet its neighbours in a cliff.
+
+**Notes for package 6 (regions)**
+- `Physics.put(owner, solids)` and `drop(owner)`: a region's solids go as they came. Make them with `packing` in the worker; it stops at every 128.
+- Whoever builds something for a tile listens with `Terrain.hear((tile, came) => …)` and puts the work on `stream.clock`, in steps under 4 ms.
+- `Maker.know(sheet, { ground, grow })` takes functions, which cannot cross. So a region's script has to run in the worker as well. `forget` takes back what stands there, not the ground.
+- `resolve` and `near` may give two objects for one solid. Compare by what they say, never with `===`.
+- The build must stay one script chunk, or the single file breaks: `?worker&inline`.
+- The delta's own ground is always kept (about 20 MB). The window (16.8 MB) is made only when a sheet is loaded.
+
+**Notes for package 7 (life and saves)**
+- One line keeps people inside: `const B = HALF - 14` in `Player.integrate` (`player.ts`), ±626 m, on foot, riding, gliding and swimming alike. `tools/world/cross.mjs` takes it out by its text and stops with a message when the text changes.
+- Herds, camera, glider and the called mount have no limit of their own. There are no boats to steer.
+- `game.ts`, the search for a story stone's place: within ±600.
+- `survey.ts` (`reveal`, `revealDistrict`, `update`, `colour`): one mask for the delta; outside it nothing is uncovered and `colour` says 0.
+- `ui/map.ts`: the drawn map is the delta's square, made once.
+- `effects.ts`, `airs.lit`: reads the delta's shade map; outside it there is none.
+- `tools/bot-page.js`: paths within ±636, places to look from within ±620.
+- Loading a save, and every `pl.place` outside the delta, must wait for `Terrain.ready(x, z)`. If it does not, the wall sets him down at the nearest ground that is there, which is the delta's edge. The same goes for people and animals who are moved with `resolve`.
+
+**Notes for package 8 (far world)**
+- More kinds of land go into `BASES` in `lay.ts`; there is one now, `hills`. A base is asked up to 160 m beyond its own sheet. `lakes` and `stamps` are not built yet: `Lie.tell` throws.
+- A tile is drawn with the delta's three meshes and not yet from `look` on the card. Its colours are wrong until the picture's window is in (package 3).
+
 ## 3. Interfaces
 
 They are in `src/world/contract.ts`: types and nothing else (`tests/contract.test.mjs` checks that no line of it runs), so a worker, a region script, a test and the game can all hold it. `src/spike/fits.ts` puts today's data into them without a change.
@@ -164,7 +214,7 @@ Kept as it is and easy to trip over: `INKSTONES` are x, z, y and no `At`. `fire0
 | # | Goal | Owns | Needs | Accepted when | What could go wrong |
 |---|---|---|---|---|---|
 | 1 Spike, contracts, golden | Prove loading; freeze the interfaces; hash delta heights, paint, colliders, plant matrices, people and stone positions | `src/spike/*`, `world/contract.ts`, `tools/world/{ride,golden}.mjs`, a v3 save fixture | nothing | Table in 2; golden equal twice running | Browsers differ in the last digit: round to 1 mm |
-| 2 Ground | Sheets, tiles, worker, removable colliders | `world/{layout,terrain,physics,knolls,stream}.ts`, `terrainMesh.ts` | 1 | GATE; every seam 0 cm; `new Terrain()` still works in tests | Dispatch slows `height`: ≤ 10 % |
+| 2 Ground | Sheets, tiles, worker, removable colliders | `world/{layout,terrain,physics,knolls,stream}.ts`, `terrainMesh.ts` | 1 | GATE; every seam 0 cm; `new Terrain()` still works in tests | Dispatch slows `height`: delta alone ≤ 10 %; with a neighbour loaded about 6 ns more, accepted (below, "Package 2, as built") |
 | 3 Picture | Origin, window look-ups, rim off beside a neighbour | `ink`, `post`, `water`, `sky`, `keys`, `surface`; `game/{bits,effects,airs}.ts`; `models/{flip,air,ice,stone,skin,hung,lips,breath,smear}.ts`; `core/origin.ts` with `aim`, `toScreen`, `trueAt` | 1 | Origin 0: same pixels, bar the edge shift. The same scene at 0 and at 8 km: < 0.1 % of pixels differ | One forgotten reader |
 | 4 Weight | Harbour to 3 M / 400 | `models/{kit,parts,places}.ts`, `flora.ts`, `crags.ts`, `outcrops.ts`, `tools/world/weigh.mjs` | far people merged | Every place ≤ 3 M and ≤ 400 calls; colliders and plants golden | Popping house shells |
 | 5 Rules and solver | Table, `act`, `solve`, then six proofs | `game/{rules,proof,solve}.ts`, `tests/rules.test.mjs` | contract | Every pair defined; each proof ≥ `ways` solutions, ≥ `min` moves, < 5 s | States explode: round positions to 0.5 m |
@@ -182,13 +232,74 @@ Kept as it is and easy to trip over: `INKSTONES` are x, z, y and no `At`. `fire0
 
 ## 5. Regions as packages, both builds
 
-- **One format for both:** each region becomes a classic script that calls `atlas.region(id, engine => Region)`, plus packed data as text. It imports nothing; the engine is passed in.
-- **Server:** the script by `<script src>`, the data by `fetch`.
-- **One file:** `<script type="text/plain" id="r-stair">`, unread until needed. Then its text goes into a new script element. This needs no `import()` from a blob, which is the part I trust least in Safari.
-- **Sizes:** 2 MB shared + 5 MB delta + 12 x 2.2 MB = ~33.4 MB, against a limit of 36. The one file is 8.5 MB today, so 1.5 MB must move or shrink.
-- **Loading:** begin 900 m before the border (37 s at 24 m/s). The worker unpacks and runs `build`, so `Kit.mesh()` must be split into arrays (worker) and meshes (main thread). It needs its own `Physics`, because yards read colliders.
-- **Without a hitch:** one `Jobs` clock of 4 ms. Today three things spend separately: up to two ground pieces a frame (`terrainMesh.ts`), `actors.pump()`, and up to 4 ms in the unfinished `far.ts`. Compile materials with `compileAsync` before anything is shown.
-- **Throwing away:** at 1600 m, by owner tag: geometry, textures, skeletons, colliders, lamps, updrafts, `raws` in `heads.ts` and `bodies.ts`. Never while a talk, bout or proof runs.
+**Package 6, as built** (`src/regions/index.ts`, `src/world/{contract,builder,jobs,stream}.ts`, `tools/{pack,single,regions}.mjs`)
+- A region is a folder `src/regions/<id>`: `head.ts` is always there (name, sheets with their ground, gates), `index.ts` is the package and gives out one `Region`. `tools/pack.mjs` turns it into one classic script, `atlas.region("<id>", engine => …)`. It imports nothing: whatever it takes from the game is handed in, and the packer stops when it asks for something the game does not hand out.
+- **Server:** `regions/<id>.js?<its hash>`, fetched as text and run through a blob address. **One file:** the same text in `<script type="text/plain" id="r-<id>">`, unread until somebody comes near. Both ways end in the same line of code, so what works in one works in the other.
+- The script runs twice, in the page and in the worker. There `build` makes a place on the very ground the page will have, and arrays cross. `live` runs in the page only.
+- **Coming**, by the distance to the region's sheets: 900 m the script; then the ground; a place at its own distance (`near`, else 660 m) once no tile is missing; solids before what is seen; people last. **Going:** a place at 1.15 times that, the region at 1600 m. Everything is given back by the name of its owner, `<region>/<place>`.
+- All of it goes through `stream.clock` (3 ms or 700 KB a frame). A single step has to be short by itself: no clock can stop one.
+- **Missing or broken:** nothing of it is laid down, the ground ends there in the mist as it does everywhere, a bar with a board stands across the road (`gates`), and one line goes to the console. Whoever comes back later finds the road open if the script can be had by then.
+- `ready(x, z)` says whether somebody may be set down there. After a jump or a load wait for it.
+
+**The delta as a region:** `src/regions/delta` holds its head and a door for the others (`door.ts`). It stays in the main bundle, because moving it out saves nothing at the start: everybody begins there. What weighs, of 13.8 MB of script: people 6.69, hero and effects 2.14, engine 1.40, beasts 1.17, props 1.13, three.js 0.91, words 0.27, places 0.11.
+
+**Measured** (`node tools/regions.mjs`, in and out ten times on a built copy; this machine has no graphics card and is shared by many jobs, so a step is judged by the time the script itself had, and the clock's count stands beside it)
+
+| | |
+|---|---|
+| Memory after ten times | +0.8 %, flat on the way (557.8 to 558.1 MB); geometries, textures, listeners, solids, lamps the same each time |
+| Load work in one frame, script's own time | 3.1 ms the first time, 2.7 ms later; the longest single step 2.8 ms by the clock |
+| Frames over 4 ms by the clock, collector apart | 19 of 509 the first time, 16 of 224 later, each with less than 1 ms of script in its longest step |
+| Coming in, going out | 1.2 to 1.7 s, 0.2 to 0.3 s |
+| Missing, broken, there again, no worker, `file://` | all pass. |
+
+**How large it may get** (decided 25 December): the one file may grow with the world, up to 45 MB. What may not grow is the start. So the delta and the engine stay under 14 MB of what is parsed at the start (13.0 now), and every other region lies in the file as text that nobody reads until it is called for. The builder for the worker costs 0.31 MB once, as soon as there is a region at all.
+
+**What the start costs**, in processor time until the first picture stands (a shared machine without a graphics card: the clock scatters by 12 s, processor time by half a second; five runs of the split builds, four of the files, in turn):
+
+| | the page's own thread, middle value (range) | all of the page, worker too |
+|---|---|---|
+| split build before there were regions | 5.65 s (5.36 to 5.92) | 9.67 s |
+| split build with the door | 5.53 s (5.38 to 5.79) | 9.43 s |
+| one file, 13.0 MB | 5.83 s (5.68 to 5.84) | 9.49 s |
+| one file with eleven more regions of 2.2 MB, 37.2 MB | 5.82 s (5.74 to 6.15) | 9.37 s |
+
+So neither the door nor eleven more regions cost anything that can be told from chance here (the means of the two files lie 0.1 s apart), and gzip is not needed. Not in these numbers: reading 24 MB more from the disk, and Safari. If a file ever has to be smaller: gzip brings 13.0 MB to 9.0, every browser since 2023 unpacks it by itself (`DecompressionStream`).
+
+**When there is no worker:** only if the browser refuses to make one, if it dies or answers with something that cannot be read, if it says nothing for 8 s (`PATIENCE`, `src/world/stream.ts`), or with `?noworker`. No browser we know of does that, neither from a server nor from disk. Then the page builds places itself, and one step of that takes up to 834 ms by the clock: a hitch when a place is brought in, and nothing is missing. It is left like that.
+
+**A new region in an hour**
+1. Copy `src/regions/trial` to `src/regions/<id>` and change the id everywhere. Names of people, pages, clues and marks begin with `<id>.`; words go into the region's own lexicon.
+2. In `head.ts` give its sheets one base, one seed and the same rivers. Every road point has its height. A site is a flat place: x, z, r, height, and how far it fades out.
+3. Put the gates on the delta's side, about 55 m before the end of the land (z -584 at the north edge). Further out the mist hides the board.
+4. Look at the ground before anything stands on it: put its tables into `ground.ts` (as `src/regions/stair/ground.ts`), then `node tools/world/relief.mjs <id>` for the wide land and `node tools/world/ground.mjs <id> <picture.png> walk`. No browser, ten seconds.
+5. A place is `{ id, at, r, build, live }`. `build(kit)` runs in the worker: only `k.g`, `k.col`, `PARTS`, `k.part`; no `document`, no material of your own. `yield` after each house. What it gives back is `here.data` in `live`.
+6. Whatever moves is a kit of its own with `loose = true`, built round 0,0,0, and `here.mover('<kit>')` in `live`; at most 20 moving solids at once. Water with a level is `here.level` and `here.pool`, a fall over a sill `here.weir`. The same thing many times is `k.many`.
+7. People are `Spawn`s with `who`; talk is a generator by id; pages stand in `pages`, their clues in the places.
+8. Nothing has to be registered: the packer takes every folder that has both files. `npm run dev` with `?trial` shows how the made-up one behaves.
+9. `node --test tests/regions.test.mjs`, then a built copy and `node tools/regions.mjs <url> --region <id> --at <x,z> --look <eye,target> --shot <dir>`: in and out, memory, long steps, pictures.
+10. Before it is handed over: `tools/world/readers.mjs` finds whoever reads a place past the drawing's middle; `weigh.mjs` counts triangles and calls.
+
+### Package 6b, as built: water with levels, a whole city, high land
+
+| What | Where | How it works |
+|---|---|---|
+| Levels | `src/world/waters.ts`, `here.level/pool/strip` | A level has a name, a piece of water (turned rectangle, or a line) names its level. Swimming, boats, splashes and the picture all ask `Terrain.fresh`, which asks here first |
+| Saving | `here.keep('water', [2, 1, 0])` | Only the marks the water goes to, never a height on the way. It lies in `Save.things` under `<region>.water` |
+| Water, drawn | `src/render/pools.ts` | One mesh for each place, in the delta's own pond water. Only pieces whose level moved are sent again |
+| Falls | `src/render/weirs.ts`, `here.weir` | By sill, level above, level below, and `open` for a gate. 1.3 m over the sill it runs full. One mesh, one call, at most 24 in a place |
+| Smoke, fire | `src/render/smoke.ts`, `here.smoke`, `here.fire` | One mesh and one call each for a place. Alpha .785 and .018, see STYLE.md |
+| What moves | `src/world/movers.ts`, `here.mover/on/within` | Each step: who stands on what, then water and things move, then riders are taken along, then people walk. Whoever is in the way is eased out by 2 cm a step, and a still wall has the last word. A gate asks `within` first and waits |
+| The same thing often | `src/render/copies.ts`, `k.many`, `here.many` | One geometry for each form. Lists are written again only when the eye changes its cell |
+| Forms by distance | `Region.swap` | From how far off its places are drawn plainly. The delta keeps its own numbers |
+| Seen from afar | `Place.instead` | A plain model with a larger `near`; it steps aside, solids and all, while the real place stands |
+| Ground | base `relief`, `lakes`, `stamps`, `River.wall` in `src/world/lay.ts` | Wide land from a grid of heights (80 m); cut into it: rivers in rock that climbs in ledges, round pools, basins with a town on both banks, a quarry in steps, a lookout nothing stands before |
+| Ceiling, wind | `Terrain.lift`, `World.ceiling` | How much higher the wide land lies than in the delta, exactly 0 there. 230 m over the delta stays 230; over the Bench it is 294, over the Twelfth 366, over the pass 436 |
+
+- **`GroundData.basins` does not exist, on purpose.** The order asked for it. But the ground is data that is sent to the worker once and never changes, and a level changes all the time, so levels belong to the place that turns the water (`live`). The ground holds only the bed.
+- **The shared pack:** the delta's props are loaded once, in the main bundle, and once in the worker with the builder. A region takes them by name (`k.part`, `PARTS`) and brings only its own (`Region.packs`).
+- **Measured in node:** 30 movers with 60 solids and 60 riders 0.10 ms a step, 0.09 when nothing moves. 3,100 copies: 0.27 ms a frame in the middle, 99 of 100 frames under 0.73 ms, 69 KB sent a frame, 145 KB at the most. 200 random turns of the lock with 19 bodies in it, on it, under it and between its gates: nobody thrown, stuck, crushed or under the floor (five seeds, `tests/regions.test.mjs`).
+- **The Stair Country's ground** (`src/regions/stair/ground.ts`, four sheets, one ground, no seam): seven ways of 5.4 km together, every point on its height, all walked there and back by the player's own legs, no step of it climbed or swum; water in every river; from the Bench all twelve basins can be seen. It has no `head.ts` and `index.ts` yet, so nothing of it reaches the game.
 
 ## 6. Frame budget
 

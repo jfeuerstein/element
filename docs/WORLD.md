@@ -15,7 +15,7 @@ The plan for growing the game from one delta to a whole world. Nothing here is b
 |---|---|---|
 | Sheet of paper | 1.28 x 1.28 km | 16.6 x 14.1 km (13 x 11 sheets of the same size) |
 | Land | 1.6 km² | 106 km² |
-| Ground shaped by hand | 1.6 km² | 7.4 km² more, in 47 places |
+| Ground shaped by hand | 1.6 km² | 8.8 km² more, in 48 places |
 | Longest trip between two places | 2 minutes riding | 21 minutes riding |
 | Typical gap between neighbouring places | | 1.05 km: 80 seconds riding, under 3 minutes running |
 
@@ -143,7 +143,7 @@ Every stage ends with a game that can be played and delivered. It is fine to sto
 |---|---|---|---|---|---|
 | 1 A table big enough | The engine above; the delta unchanged on it; grey ground for the whole world, so all of it can be crossed | | | | |
 | 2 The city on the river | The Stair Country | 6.9 km² | 1.5 km² | 4 | 14 |
-| 3 North to the ice | The Folds, the Floe Coast | 23.4 km² | 1.7 km² | 9 | 18 |
+| 3 North to the ice | The Folds, the Floe Coast | 23.4 km² | 3.1 km² | 10 | 18 |
 | 4 Out to sea | The Middle Sea, the Quarrel Isles; sailing | 2.5 km² | 1.1 km² | 7 | 14 |
 | 5 West to the fire | The Truce Orchards, the Kettle Hills, the Cinder Coast | 26.9 km² | 2.0 km² | 12 | 22 |
 | 6 East to the blank | The Answering Wood, the Blank, the Hour Valley | 32.7 km² | 0.9 km² | 11 | 16 |
@@ -268,21 +268,22 @@ The river comes down from the mountains in steps, and people have moved onto eve
 - **The Gullet** (wild, 1.8 min). The gorge between the delta and the city. Teams haul barges upstream by rope, and there is always a place on the rope for one more. *To model: towpath, hauling posts, rope bridge.*
 
 ### The Folds (stage 3)
-The mountains between the farms and the ice. One road goes over them and it is made of rope. 11.9 km² of land. Lives here: Rope folk and the Wind Houses. Its own thing to do: hook lines from pillar to pillar. Its question: Which pass do you print, and who does that ruin?
+The mountains between the farms and the ice. Three ways go over them, somebody lives off each, and the old map shows none. 11.9 km² of land. Lives here: Rope folk and the Wind Houses. Its own thing to do: hook lines from pillar to pillar. Its question: Which pass do you print, and who does that ruin?
 
-- **Ropewalk** (town, 6.8 min). A town hung on ropes between three rock pillars. No two houses touch, and moving house means exactly that. *To model: hanging houses, net streets, rope lifts, three pillars.*
-- **Letter Pass** (place, 4.5 min). The one road north. Travellers leave letters on the lines here and the wind takes them. Sometimes it brings one back. *To model: letter lines, wayside hut.*
-- **The Slow River** (wild, 5.3 min). A glacier, and the true source of the delta. A hundred years of lost things stand in the ice in the order they fell in. *To model: ice walls, frozen wagons, an old survey sledge.*
-- **The Loft** (wind house, 6.7 min). A wind house made of ribs and sails that turns to face the weather, so the way in is never where you left it. *To model: turning house, sail ribs, saddle rocks.*
-- **Last Lamp** (place, 8.8 min). The inn before the snow. It has one rule: whoever arrives last tells the story. *To model: inn, lamp mast.*
+- **Ropewalk** (town, 7 min). A town hung on ropes between three rock pillars. No two houses touch, and moving house means exactly that. *To model: hanging houses, net streets, rope lifts, three pillars.*
+- **Letter Pass** (place, 4.5 min). The shortest of three ways north. Travellers leave letters on the lines here and the wind takes them. Sometimes it brings one back. *To model: letter lines, wayside hut.*
+- **The Slow River** (wild, 5.4 min). A glacier, and the true source of the delta. A hundred years of lost things stand in the ice in the order they fell in. *To model: ice walls, frozen wagons, an old survey sledge.*
+- **The Loft** (wind house, 5.3 min). A wind house made of ribs and sails that turns to face the weather, so the way in is never where you left it. *To model: turning house, sail ribs, nail, nine doorsteps.*
+- **Last Lamp** (place, 8 min). The inn before the snow. It has one rule: whoever arrives last tells the story. *To model: inn, lamp mast.*
+- **The Post** (place, 3.9 min). A signpost whose arms were taken down in the war. Whoever wants to go over the mountains waits under it, some of them long enough to have learnt to walk. *To model: signpost trunk, camp, practice line.*
 
 ### The Floe Coast (stage 3)
 Snow country, and beyond it a city that is only there in winter. 11.5 km² of land. Lives here: Floe Towns. Its own thing to do: reading ice before it opens. Its question: How do you print a city that moves?
 
-- **Wintermeet** (city, 7.1 min). Forty towns on forty ice floes. In the long night they freeze together into one city, with streets along the seams. In spring the streets open and the city sails apart. Its houses are upturned hulls, sailcloth and snow brick, lit from inside under the northern lights. *To model: hull houses, seam bridges, snow-brick halls, floes in three sizes, sledges, sky lights.*
-- **Keel** (town, 7 min). A shipwright village that launches one boat a year and lives under the ones that failed. *To model: slipway, ribs of a ship, hull roofs.*
+- **Wintermeet** (city, 7.2 min). Forty towns on forty ice floes. In the long night they freeze together into one city, with streets along the seams. In spring the streets open and the city sails apart. Its houses are upturned hulls, sailcloth and snow brick, lit from inside under the northern lights. *To model: hull houses, seam bridges, snow-brick halls, floes in three sizes, sledges, sky lights.*
+- **Keel** (town, 7.1 min). A shipwright village that launches one boat a year and lives under the ones that failed. *To model: slipway, ribs of a ship, hull roofs.*
 - **The Breathing Hole** (wild, 9.2 min). A pool that never freezes. Everything in the northern sea comes up here to breathe, and they take turns. *To model: ice pool, heron seals, one very large back.*
-- **The Hush** (wild, 10.7 min). Birch forest under deep snow that swallows every sound. You track by eye, and so does whatever is tracking you. *To model: snow birches, tracks, a hidden cabin.*
+- **The Hush** (wild, 9.9 min). Birch forest under deep snow that swallows every sound. You track by eye, and so does whatever is tracking you. *To model: snow birches, tracks, a hidden cabin.*
 
 ### The Middle Sea (stage 4)
 The water everyone shares. You sail it yourself, on the Patient Heron. 1 km² of land. Lives here: All four peoples at one table. Its own thing to do: sailing, with the real wind. Its question: Whose names go on open water?
