@@ -17,7 +17,7 @@ export function bakeTextures(t: Terrain) {
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const k = j * N + i, l = t.h[k - (i ? 1 : 0)], r = t.h[k + (i < N - 1 ? 1 : 0)], u = t.h[k - (j ? N : 0)], d = t.h[k + (j < N - 1 ? N : 0)];
     let nx = (l - r) / (2 * CELL), nz = (u - d) / (2 * CELL); const q = 1 / Math.hypot(nx, 1, nz); nx *= q; nz *= q;
-    hd[k * 4] = hf(t.h[k]); hd[k * 4 + 1] = hf(nx); hd[k * 4 + 2] = hf(nz); hd[k * 4 + 3] = hf(t.h[k] - THREE.DataUtils.fromHalfFloat(hd[k * 4]));
+    hd[k * 4] = hf(t.h[k]); hd[k * 4 + 1] = hf(nx); hd[k * 4 + 2] = hf(nz); /* what a half float lacks of the height (up to 3 cm here) is left out: with it every blade of grass and every shore of the delta would lie a little elsewhere than it always did. New tiles have it */ hd[k * 4 + 3] = 0;
     md[k * 4] = t.sand[k] * 255; md[k * 4 + 1] = t.field[k] * 255; md[k * 4 + 2] = t.path[k] * 255; md[k * 4 + 3] = t.wood[k] * 255;
   }
   const mk = (d: any, type: THREE.TextureDataType) => { const x = new THREE.DataTexture(d, N, N, THREE.RGBAFormat, type); x.magFilter = x.minFilter = THREE.LinearFilter; x.needsUpdate = true; return x; };
