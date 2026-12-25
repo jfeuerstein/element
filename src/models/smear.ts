@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { drawn } from '../core/origin';
 import { U } from '../render/ink';
 
 const N = 40, vT = new THREE.Vector3(), vA = new THREE.Vector3(), vB = new THREE.Vector3(), vE = new THREE.Vector3(), vC = new THREE.Vector3(), vD = new THREE.Vector3(), vY = new THREE.Vector3();
@@ -41,7 +42,7 @@ export class Smear {
   }
   /** It is turned to the eye where it is drawn, so it is one stroke from every side; and where its whole round lies edge on to the eye it is swung out to the side its arm is on, or from behind it is a straight blade. */
   private lay() {
-    const eye = this.root.worldToLocal(vE.copy(U.uCam.value as THREE.Vector3)); this.pos.fill(0); this.way.fill(0);
+    const eye = this.root.worldToLocal(drawn(vE.copy(U.uCam.at))); this.pos.fill(0); this.way.fill(0);
     this.ways.forEach(({ p, w, out }, k) => { const path = open(p, eye, out);
       for (let i = 0; i <= N; i++) { vT.copy(path[Math.min(N, i + 1)]).sub(path[Math.max(0, i - 1)]).normalize(); for (let s = 0; s < 2; s++) { const q = (k * (N + 1) + i) * 2 + s; path[i].toArray(this.pos, q * 3); vT.toArray(this.way, q * 4); this.way[q * 4 + 3] = (s ? -1 : 1) * w * thick(i / N); } }
     });

@@ -1,25 +1,28 @@
 import * as THREE from 'three';
 import { smooth } from '../core/math';
+import { O, Spot, Spots } from '../core/origin';
 import { HALF, LAKES } from '../world/layout';
 import { RIVER_STONES } from '../world/river';
 import type { Terrain } from '../world/terrain';
 import { INK_PARS, U } from './ink';
 
 const frag = `varying vec3 vWP; varying float vFlow; varying vec4 vLie; uniform sampler2D uHeight; uniform vec3 uStones[STONES]; uniform vec3 uMe,uSkyTop,uSkyMid,uSkyLow; ${INK_PARS}
-float land(vec2 q){ return max(abs(q.x),abs(q.y))>${HALF}. ? -12. : texture2D(uHeight, q/${(HALF * 2).toFixed(1)}+.5).r; }
+/** height, slope and evenness of the ground; beyond the picture of it there is only sea */
+vec4 bed(vec2 q){ vec2 u = inWin(q, uWin); return max(abs(u.x-.5),abs(u.y-.5)) > .5 ? vec4(-12.,0.,0.,1.) : texture2D(uHeight, u); }
+float land(vec2 q){ return bed(q).r; }
 /** Everything on the water is a shape with an edge: one pixel soft, at any distance. */
 float cut(float e, float x){ float w = clamp(fwidth(x)*.8, .0015, .12); return smoothstep(e-w, e+w, x); }
 /** How far off the line e = 0 is, in metres on the water, whatever the bed does under it: a line drawn with this has one width everywhere. */
 float off0(float e, vec2 p){ vec2 a = dFdx(p), b = dFdy(p); float D = a.x*b.y-a.y*b.x, ex = dFdx(e), ey = dFdy(e); vec2 g = abs(D) > 1e-9 ? vec2(ex*b.y-ey*a.y, ey*a.x-ex*b.x)/D : vec2(1.,0.); return abs(e)/clamp(length(g), .04, 6.); }
 void main(){
-  vec2 p = vWP.xz; vec4 H = max(abs(p.x),abs(p.y))>${HALF}. ? vec4(-12.,0.,0.,1.) : texture2D(uHeight, p/${(HALF * 2).toFixed(1)}+.5);
+  vec2 p = vWP.xz; vec4 H = bed(p);
   float dep = vWP.y - H.r; if(dep < -.02) discard; if(vFlow > .97) dep = min(dep, 2.8);
   float t = uTime, river = step(.5,vFlow), run1 = smoothstep(.55,.97,vFlow), still = 1.-run1; /* at its mouth a river becomes the sea by degrees: one drawing runs over into the other */ vec3 V = normalize(uCam-vWP); float dist = distance(uCam,vWP), up = max(uCam.y-vWP.y, .7);
-  float n1 = texture2D(uNoise, p/31. + vec2(t*.011, t*.007)).r, n2 = texture2D(uNoise, p/9.3 - vec2(t*.021,-t*.013)).r;
+  float n1 = texture2D(uNoise, laid(p,31.) + vec2(t*.011, t*.007)).r, n2 = texture2D(uNoise, laid(p,9.3) - vec2(t*.021,-t*.013)).r;
   /* a river has a way it runs: its patches are drawn out along it, and go with it */ if(river > .5){ n1 = mix(n1, texture2D(uNoise, vec2(vLie.x/15.+.3, (vLie.y-t*1.1)/74.)).r, run1); n2 = mix(n2, texture2D(uNoise, vec2(vLie.x/5.6+(n1-.5)*.5, (vLie.y-t*1.7)/33.)).r, run1); }
   // the swell. Its shapes keep one size on the page: further off they are drawn larger in the world, or they would shrink to a grey shimmer. The eye's low angle flattens them into level strokes, long and thin towards the horizon
-  float S = log2(max(1.5, .062*pow(dist,1.42)/pow(up,.42))), k = floor(S), f = S-k, s0 = exp2(-k)*.25; vec2 st = vec2(.80,1.15), u0 = p*st*s0, u1 = p*st*s0*.5+.37, dr = vec2(t*.0060,t*.0038); float nm = 1./sqrt(f*f+(1.-f)*(1.-f));
-  float a = .5+(mix(texture2DLodEXT(uNoise, u0+dr, 2.2).r, texture2DLodEXT(uNoise, u1+dr, 2.2).r, f)-.5)*nm, b = .5+(mix(texture2DLodEXT(uNoise, u0*vec2(.92,1.55)-dr*1.7+.11, 2.).r, texture2DLodEXT(uNoise, u1*vec2(.92,1.55)-dr*1.7+.11, 2.).r, f)-.5)*nm; if(river > .5){ a = mix(a, n2, run1); b = mix(b, n1, run1); }
+  float S = log2(max(1.5, .062*pow(dist,1.42)/pow(up,.42))), k = floor(S), f = S-k, s0 = exp2(-k)*.25; vec2 st = vec2(.80,1.15), u0 = p*st*s0, u1 = p*st*s0*.5+.37, o0 = uOrg*st*s0, w3 = vec2(.92,1.55), dr = vec2(t*.0060,t*.0038); float nm = 1./sqrt(f*f+(1.-f)*(1.-f));
+  float a = .5+(mix(texture2DLodEXT(uNoise, u0+fract(o0)+dr, 2.2).r, texture2DLodEXT(uNoise, u1+fract(o0*.5)+dr, 2.2).r, f)-.5)*nm, b = .5+(mix(texture2DLodEXT(uNoise, u0*w3+fract(o0*w3)-dr*1.7+.11, 2.).r, texture2DLodEXT(uNoise, u1*w3+fract(o0*.5*w3)-dr*1.7+.11, 2.).r, f)-.5)*nm; if(river > .5){ a = mix(a, n2, run1); b = mix(b, n1, run1); }
   float fr = pow(1.-max(V.y,0.), 4.), pond = step(.05,vFlow)*(1.-river), calm = max(uNight, pond*.45), lum = dot(uSunCol,vec3(.33))*(1.-uNight*.82), dusk = clamp((uSkyLow.r-uSkyLow.b)*2.,0.,1.)*(1.-uNight);
   vec3 deep = mix(uFogCol, mix(uSkyMid, uSkyTop, .72)*vec3(.45,.53,.90), dusk); /* what it goes to far off. In the evening that is violet-blue and darker than the sky it stands against: a blue sea let go into orange haze is brown */
   // three flat blues by depth, their borders drawn by the swell
@@ -35,10 +38,10 @@ void main(){
     vec3 sun = uSunCol/max(max(uSunCol.r,uSunCol.g),.01), lit = mix(mix(far, uSkyLow*mix(vec3(1.), sun, .35), .6+.4*path), vec3(.86,.93,.93), .42*day1*smoothstep(.15,.5,uSunDir.y))*(1.-(.26+.14*pond)*dusk); col = mix(col, lit, gl*mix(.50+.25*fr, .86, path)*(1.-.45*calm*(1.-path))); }
   { float hz = log2(max(dist,1.)/38.)*.95+(a-.5)*1.6+(n1-.5)*1.3, dk = dusk*still*(1.-.45*pond); col = mix(col, mix(mix(day, deep, .60), far*.84, .62*cut(.68,b)), dk*.90*cut(0.,hz)); /* the first step keeps the colour of the sea and lays the evening on it in strokes: the two stirred together are a strip of mauve dust */ col = mix(col, deep*vec3(.84,.96,1.16)*mix(1., 1.26, cut(.60,b))*mix(1., .86, cut(.60,a)), dk*.97*cut(1.,hz)); } // and in the evening the far sea is a violet band, in two steps, with a few strokes in it
   // the shore. How far off the edge is comes from the depth and the slope of the bed, so a line is as wide on a flat beach as on a steep bank
-  float ds = dep/max(length(H.gb)/max(H.a,.2), .045), n3 = texture2D(uNoise, p/3.7+vec2(-t*.016,t*.012)).r, br = sin(t*.55+n1*11.)*.5+.5, thin = dist*.0011;
+  float ds = dep/max(length(H.gb)/max(H.a,.2), .045), n3 = texture2D(uNoise, laid(p,3.7)+vec2(-t*.016,t*.012)).r, br = sin(t*.55+n1*11.)*.5+.5, thin = dist*.0011;
   col = mix(col, col*vec3(.62,.72,.78), 1.-cut(1.05+.5*n2, ds));
   /* the edge of a wave that has run up: a white line no wider than a hand is long, torn open in places, a thinner one that lags behind it, and a wash of paler water between it and the sand. A white sheet as wide as the wave ran is a piece of paper */
-  float run = .22+.40*br+(n3-.5)*.55+(n2-.5)*.5, e1 = off0(ds-run, p), n4 = texture2D(uNoise, p/1.3+vec2(t*.010,-t*.013)).r; col = mix(col, col*1.12+vec3(.035,.045,.042)*(.35+.65*lum), .75*(1.-cut(0., ds-run)));
+  float run = .22+.40*br+(n3-.5)*.55+(n2-.5)*.5, e1 = off0(ds-run, p), n4 = texture2D(uNoise, laid(p,1.3)+vec2(t*.010,-t*.013)).r; col = mix(col, col*1.12+vec3(.035,.045,.042)*(.35+.65*lum), .75*(1.-cut(0., ds-run)));
   float foam = (1.-cut(.020+.075*smoothstep(.35,.62,n4)+thin, e1))*cut(.41,n3+.16*br); foam = max(foam, (1.-cut(.012+.020*n4+thin*.6, off0(ds-run*.45, p)))*cut(.54,n4)); foam = max(foam, (1.-cut(.030+thin, off0(ds-1.0-1.5*br-(n2-.5)*1.6, p)))*cut(.50,n3)*(1.-smoothstep(70.,150.,dist))); foam = max(foam, .7*(1.-cut(.022+thin, off0(ds-3.1-1.2*br-(n1-.5)*3., p)))*cut(.56,n2)*(1.-smoothstep(40.,90.,dist))); foam *= still;
   { /* round whoever wades or swims: a line that breaks and gives, and a wider one going out from it */ float in1 = vWP.y-uMe.y, me = distance(p,uMe.xz); if(me < 3. && in1 > .12 && in1 < 2.2){ float R0 = mix(.36,.62,smoothstep(.7,1.2,in1)), pu = fract(t*.42), wv = (n3-.5)*.42; foam = max(foam, (1.-cut(.030,abs(me-R0-wv)))*cut(.43,n3+.10*sin(t*1.7))); foam = max(foam, .8*(1.-pu)*(1.-cut(.026*(1.-pu)+.006,abs(me-R0-.15-1.35*pu-wv*1.6)))*cut(.47,n2)); } }
   if(river > .5){ float shore = foam; // running water: a few pale needles that go with it, a torn line along the bank, and white only where something stands in its way
@@ -52,25 +55,25 @@ void main(){
   col = mix(col, min(vec3(.90,.95,.92)*(.40+.52*lum), mix(max(uSkyLow,uSkyMid)*1.04+.03, vec3(.115,.175,.225), uNight))*mix(vec3(1.), uSunCol, .3*(1.-uNight)), foam*.92);
   // ink reading
   float rv = revealAt(p); f = 1.-exp(-pow(dist*uFog*1.4,1.9));
-  float iw = smoothstep(.05,.0,abs(fract(p.y*.11+p.x*.013+n1*1.5-t*.03)-.5))*smoothstep(.48,.6,n2);
+  float iw = smoothstep(.05,.0,abs(fract(p.y*.11+p.x*.013+fract(uOrg.y*.11+uOrg.x*.013)+n1*1.5-t*.03)-.5))*smoothstep(.48,.6,n2);
   float bnd = smoothstep(.09,.0,abs(fract(dep*.55-t*.08+n1*.4)-.5))*smoothstep(3.4,.6,dep);
   vec3 pap = uPaper*mix(vec3(1.), vec3(.13,.19,.46), sqrt(uNight))*mix(vec3(1.), vec3(.95,.58,.60), uLow*(1.-uNight)); vec3 ink = mix(pap*.95, uInk*mix(1., .5, uNight), .10+.12*smoothstep(0.,7.,dep)+iw*.42*(1.-f)+bnd*.34*(1.-f)); ink = mix(ink, pap*(1.+.15*uNight), clamp(f*1.1,0.,.92));
   col = mix(col, deep, clamp(f*.95,0.,.9));
   float edge = rv*(1.-rv)*4.; vec3 o = mix(ink, col*(1.-edge*.35), rv);
-  float rim = smoothstep(${(HALF - 74).toFixed(1)}, ${(HALF - 6).toFixed(1)}, max(abs(p.x),abs(p.y))+(n1-.5)*46.); o = mix(o, mix(pap, deep, smoothstep(30.,230.,dist)*rv), rim);
+  float rim = smoothstep(${(HALF - 74).toFixed(1)}, ${(HALF - 6).toFixed(1)}, rimAt(p)+(n1-.5)*46.); o = mix(o, mix(pap, deep, smoothstep(30.,230.,dist)*rv), rim);
   o = mix(o, vec3(dot(o,vec3(.35,.5,.15)))*vec3(1.16,.98,.74), uSepia);
   float al = max(mix(mix(.58,.84,cut(.30,dep+(a-.5)*.5)), 1., max(cut(1.0,dep+(a-.5)*1.2), rim)), foam); gl_FragColor = vec4(o, al);
 }`;
-const vert = `varying vec3 vWP; varying float vFlow; varying vec4 vLie; attribute float flow; attribute vec4 lie; uniform float uTime; void main(){ vLie = lie; vec4 w = modelMatrix*vec4(position,1.); vFlow = flow; if(flow<.5) w.y += .05*sin(w.x*.21+uTime*.9)+.05*sin(w.z*.17-uTime*.7); vWP = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`;
+const vert = `varying vec3 vWP; varying float vFlow; varying vec4 vLie; attribute float flow; attribute vec4 lie; uniform float uTime; uniform vec2 uOrg; void main(){ vLie = lie; vec4 w = modelMatrix*vec4(position,1.); vFlow = flow; if(flow<.5) w.y += .05*sin((w.x+uOrg.x)*.21+uTime*.9)+.05*sin((w.z+uOrg.y)*.17-uTime*.7); vWP = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`;
 
 /** Where the hero is, for whatever water parts round him. */
-export const ME = { value: new THREE.Vector3(0, -99, 0) };
+export const ME = new Spot(new THREE.Vector3(0, -99, 0));
 export class Water {
   sea: THREE.Mesh; group = new THREE.Group(); mat: THREE.ShaderMaterial;
   /** While a burst stands behind somebody the water is painted before both: it is see-through and comes last otherwise, and went straight across the burst in a pale band. */
   under(b: boolean) { if (b === !this.mat.transparent) return; this.mat.transparent = !b; for (const m of this.group.children) m.renderOrder = b ? 0.3 : 2; }
   constructor(t: Terrain) {
-    this.mat = new THREE.ShaderMaterial({ transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.ConstantAlphaFactor, blendAlpha: 0.8, uniforms: { ...U, uForce: { value: 0 }, uMe: ME, uStones: { value: RIVER_STONES.map(s => new THREE.Vector3(...s)) } } as any, defines: { STONES: RIVER_STONES.length }, vertexShader: vert, fragmentShader: frag });
+    this.mat = new THREE.ShaderMaterial({ transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.ConstantAlphaFactor, blendAlpha: 0.8, uniforms: { ...U, uForce: { value: 0 }, uMe: ME, uStones: new Spots(RIVER_STONES.map(s => new THREE.Vector3(...s)), true) } as any, defines: { STONES: RIVER_STONES.length }, vertexShader: vert, fragmentShader: frag });
     const mk = (g: THREE.BufferGeometry, flow: number) => { if (!g.attributes.flow) g.setAttribute('flow', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(flow), 1)); const m = new THREE.Mesh(g, this.mat); m.renderOrder = 2; return m; };
     const g = new THREE.PlaneGeometry(HALF * 3, HALF * 3, 90, 90); g.rotateX(-Math.PI / 2); this.sea = mk(g, 0); this.sea.frustumCulled = false; this.group.add(this.sea);
     for (const L of LAKES) { const d = new THREE.CircleGeometry(L.r + 18, 48); d.rotateX(-Math.PI / 2); const m = mk(d, 0.1 /* a pond: calmer than the sea */); m.position.set(L.x, L.level, L.z); this.group.add(m); }
@@ -85,5 +88,5 @@ export class Water {
             for (let k = 0; k <= K; k++) { const m = w ? 1 - k / K : k / K, c = (r * (K + 1) + k) * 3; pos[c] = x0 + (x1 - x0) * m; pos[c + 2] = z0 + (z1 - z0) * m; } } } });
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('lie', new THREE.Float32BufferAttribute(lie, 4)); g.setAttribute('flow', new THREE.Float32BufferAttribute(flow, 1)); g.setIndex(ix); this.group.add(mk(g, 1)); }
   }
-  update(level: number, me?: { x: number; y: number; z: number }) { this.sea.position.y = level; U.uTide.value = level; me && ME.value.set(me.x, me.y, me.z); }
+  update(level: number, me?: { x: number; y: number; z: number }) { this.sea.position.set(O.x, level, O.z) /* the sea goes along: it has no end */; U.uTide.value = level; me && ME.at.set(me.x, me.y, me.z); }
 }

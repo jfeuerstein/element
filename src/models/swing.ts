@@ -23,7 +23,7 @@ export class Swing {
   start(x: number, y: number, z: number, dx: number, dz: number, left: number) { if (this.on.length > 2) this.on.shift(); this.on.push({ x: x + dx * 0.07, y: y - 0.02, z: z + dz * 0.07, c: new THREE.Vector3(-dz * left * 0.18 + dx * 1.72, -0.98, dx * left * 0.18 + dz * 1.72).normalize(), side: new THREE.Vector3(dz * left + dx * 0.3, 0.6, -dx * left + dz * 0.3).normalize(), t: 0, sg: 0 }); }
   update(dt: number) {
     this.f.begin(); for (let i = this.on.length - 1; i >= 0; i--) { const s = this.on[i]; s.t += dt; const k = Math.floor(s.t * 24); if (k > 2) { this.on.splice(i, 1); continue; }
-      E.copy(U.uCam.value as THREE.Vector3).sub(A.set(s.x, s.y, s.z).addScaledVector(s.c, -L / 2)).normalize(); Y.crossVectors(s.c, E); if (Y.lengthSq() < 1e-3) Y.crossVectors(s.c, SIDE.set(0, 1, 0)); Y.normalize(); const q = Y.dot(s.side); if (!s.sg || q * s.sg < -0.1 /* it does not flicker from one side to the other */) s.sg = q < 0 ? -1 : 1; Y.multiplyScalar(s.sg); C.copy(s.c); this.f.put(k, s.x, s.y, s.z, C.x, C.y, C.z, 1, { up: [Y.x, Y.y, Y.z], a: [k, 0.28 * U.uGraze.value * (1 - U.uNight.value) /* in the last light it would glow */, 0, 0] }); }
+      E.copy(U.uCam.at).sub(A.set(s.x, s.y, s.z).addScaledVector(s.c, -L / 2)).normalize(); Y.crossVectors(s.c, E); if (Y.lengthSq() < 1e-3) Y.crossVectors(s.c, SIDE.set(0, 1, 0)); Y.normalize(); const q = Y.dot(s.side); if (!s.sg || q * s.sg < -0.1 /* it does not flicker from one side to the other */) s.sg = q < 0 ? -1 : 1; Y.multiplyScalar(s.sg); C.copy(s.c); this.f.put(k, s.x, s.y, s.z, C.x, C.y, C.z, 1, { up: [Y.x, Y.y, Y.z], a: [k, 0.28 * U.uGraze.value * (1 - U.uNight.value) /* in the last light it would glow */, 0, 0] }); }
     this.f.end();
   }
   clear() { this.on = []; }
