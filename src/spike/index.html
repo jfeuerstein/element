@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Unfinished Atlas: loading test</title>
+<style>
+  html,body{margin:0;height:100%;background:#eadfc6;color:#2a2a33;font:17px/1.45 Georgia,'Times New Roman',serif;overflow:hidden} canvas{display:block;width:100vw;height:100vh}
+  #say{position:fixed;left:0;right:0;bottom:22px;text-align:center;pointer-events:none} #say span{background:#eadfc6e6;padding:7px 16px;border-radius:3px}
+  #end{position:fixed;inset:0;background:#eadfc6;overflow:auto;padding:4vh 6vw;box-sizing:border-box} #end[hidden]{display:none} h1{font-size:22px;font-weight:normal;margin:0 0 2vh}
+  dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.35em 1em;font-size:clamp(26px,5.2vw,64px);line-height:1.15} dt{opacity:.7} dd{margin:0;font-weight:bold} .bad{color:#a3271b} .small{font-size:15px;margin-top:3vh;max-width:70em;white-space:pre-wrap}
+  button{font:inherit;padding:8px 18px;margin:2vh 12px 0 0;border:1px solid #2a2a33;background:none;color:inherit;border-radius:3px;cursor:pointer}
+</style></head>
+<body><canvas id="view"></canvas><div id="say"><span>Making the ground</span></div>
+<div id="end" hidden></div>
+<script type="text/plain" id="region"></script>
+<script type="module" src="./page.ts"></script></body></html>
