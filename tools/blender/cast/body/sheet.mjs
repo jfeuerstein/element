@@ -1,9 +1,9 @@
 // Pictures of people on the bare stage (stage.ts), many views on one sheet.
-// node sheet.mjs out.png <stand|walk|guard|blow|body|close|neck|top|sit|seats|low|fight|move|hands> ids...      PORT=5199 OUT=folder CW CH QUERY=?hero=old AN=0,45,..
+// node sheet.mjs out.png <stand|walk|guard|blow|body|close|neck|top|sit|seats|low|fight|move|hands> ids...      PORT=5199 OUT=folder CW CH QUERY=?hero=old AN=0,45,.. FAR=1
 import { mkdirSync } from 'node:fs'; import { open } from '../../../browser.mjs';
 const [out, what = 'body', ...ids] = process.argv.slice(2), cw = +(process.env.CW ?? 260), ch = +(process.env.CH ?? 460), dir = (process.env.OUT ?? 'shots').replace(/\/?$/, '/'); mkdirSync(dir, { recursive: true });
 const { b, p, errs } = await open(`http://127.0.0.1:${process.env.PORT ?? 5199}/tools/blender/cast/body/stage.html${process.env.QUERY ?? ''}`, cw, ch); await p.waitForFunction(() => window.ready, null, { timeout: 120000 }).catch(e => { console.log(errs.join('\n')); throw e; });
-const AN = (process.env.AN ?? '0,45,90,135,180,270').split(',').map(Number), DISC = (process.env.DISC ?? 'earth,fire,water,air').split(','), SETS = {
+await p.evaluate(k => window.far(k), +(process.env.FAR ?? 0)); /* the camera stands 14 m off, where the game draws the shorter list: here all of it, or FAR=1, 2 */ const AN = (process.env.AN ?? '0,45,90,135,180,270').split(',').map(Number), DISC = (process.env.DISC ?? 'earth,fire,water,air').split(','), SETS = {
   body: AN.map(an => ({ an })),
   ...Object.fromEntries(Object.entries({ stand: {}, walk: { warm: 0.9, pose: { mode: 'walk', speed: 1.6 } }, guard: { y: 0.8, span: 2.1, pose: { mode: 'guard', disc: DISC[0], cam: 1 } }, blow: { y: 0.8, span: 2.3, at: 0.1, pose: { mode: 'guard', disc: DISC[0], cam: 1, castKind: 'strike' } } }).map(([k, q]) => [k, [...[0, 45, 90, 135, 180, 225, 270, 315].map(an => ({ an, ...q })), { an: 30, el: 50, ...q }, { an: 30, el: -30, ...q }]])),
   sit: AN.map(an => ({ an, y: 0.75, span: 1.5, pose: { mode: 'sit' } })),

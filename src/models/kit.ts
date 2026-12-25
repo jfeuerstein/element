@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { lerp } from '../core/math';
 import { Col, Physics } from '../world/physics';
 import type { Terrain } from '../world/terrain';
-import { inkMat, U } from '../render/ink';
+import { FIGURE, inkMat, U } from '../render/ink';
 import { Geo } from './geo';
 import { FAR, stamp } from './parts';
 import { gableOver, hipOver, type Over } from './rooftop';
@@ -57,14 +57,14 @@ export class Kit {
 /** An outline of its own for a thing that is drawn like the people, such as stone thrown up in a bout or a staff in the hand: the same shape again, pushed out a line's width behind itself. */
 const lineMat = (a: number) => { const m = new THREE.MeshBasicMaterial({ color: 0x2c2624, side: THREE.BackSide, fog: false }); m.onBeforeCompile = s => { s.uniforms.uPxM = U.uPxM; s.uniforms.uLineW = U.uLineW; s.vertexShader = 'attribute vec3 aOut; uniform float uPxM, uLineW;\n' + s.vertexShader.replace('#include <project_vertex>', 'vec4 mvPosition = modelViewMatrix*vec4(position,1.); mvPosition.xyz += normalize((modelViewMatrix*vec4(aOut,0.)).xyz+vec3(0.,0.,1e-4))*max(uLineW*1.15, 1.3*-mvPosition.z/uPxM); gl_Position = projectionMatrix*mvPosition;'); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.a = ' + a.toFixed(1) + ';'); }; m.customProgramCacheKey = () => 'ownline' + a; return m; };
 /** For stone and the like, which belong to the world, and for what is held, which belongs to the figure. */
-export const OWN_LINE = lineMat(1), HELD_LINE = lineMat(0);
+export const OWN_LINE = lineMat(1), HELD_LINE = Object.assign(lineMat(0), FIGURE);
 export const ownLine = (g: THREE.BufferGeometry) => { const h = g.index ? g.toNonIndexed() : g.clone(), P = h.attributes.position, sum = new Map<string, THREE.Vector3>(), key = (i: number) => [P.getX(i), P.getY(i), P.getZ(i)].map(v => Math.round(v * 500)).join(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), O = new Float32Array(P.count * 3);
   for (let i = 0; i < P.count; i += 3) { a.fromBufferAttribute(P, i); b.fromBufferAttribute(P, i + 1).sub(a); c.fromBufferAttribute(P, i + 2).sub(a); b.cross(c).normalize(); for (let k = 0; k < 3; k++) { const q = key(i + k); sum.set(q, (sum.get(q) ?? new THREE.Vector3()).add(b)); } }
   for (let i = 0; i < P.count; i++) { const n = sum.get(key(i))!; a.copy(n).normalize().toArray(O, i * 3); } h.setAttribute('aOut', new THREE.BufferAttribute(O, 3)); return h; };
 export const MATS = {
   solid: inkMat({ vertexColors: true, key: 'solid' }),
   char: inkMat({ vertexColors: true, key: 'char', force: 1 }),
-  /** in somebody's hand: cut out like the figure, never brushed into what is behind it */ held: inkMat({ vertexColors: true, key: 'char', force: 1, ink: 0 }),
+  /** in somebody's hand: cut out like the figure, never brushed into what is behind it */ held: Object.assign(inkMat({ vertexColors: true, key: 'char', force: 1, ink: 0 }), FIGURE),
   lit: inkMat({ vertexColors: true, key: 'lit', force: 1, uniforms: { uLit: { value: 1 } }, colorFrag: 'totalEmissiveRadiance = vColor.rgb*(.55+uNight*1.45)*(.9+.1*sin(uTime*5.+vWP.x*3.+vWP.z*2.));' }),
   /** Paper windows: dim and cool by day, warm once the lamps are lit. */
   win: inkMat({ vertexColors: true, key: 'win', uniforms: { uLit: { value: 1 } }, colorFrag: 'float wn = smoothstep(.04,.45,uNight); diffuseColor.rgb = mix(vec3(.74,.65,.49)*vColor.r*(1.-.6*max(0.,vColor.b-vColor.r))*(1.+.28*texture2D(uPaint, vWP.xy*.6+vWP.z*.4).r) /* paper by day: as pale as the plaster beside it, never a hole */, mix(vec3(1.), vColor.rgb/max(vColor.r,.01), .35)*vec3(.88,.62,.27), wn); totalEmissiveRadiance = diffuseColor.rgb*vec3(1.12,.74,.42)*wn*.72; /* one flat warm shape, a colour of its own beside the pale plaster, and it gives no haze */' }),

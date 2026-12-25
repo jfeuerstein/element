@@ -74,7 +74,7 @@ export class Player {
     }
     if (hit('rise') && !mt) this.tryRise(aim, camYaw, camPitch, lvl);
     if (hit('strike') && !mt && this.cast < 0.2) { this.doCast('strike', 0.42); const d = aim.clone(); d.y = clamp(d.y, -0.35, 0.5); d.normalize(); this.yaw = Math.atan2(d.x, d.z); { const k = this.disc, [f, y, w] = HAND[k], sx = Math.sin(this.yaw), cz = Math.cos(this.yaw); /* out of the fist, and on to wherever the eye was aimed */ fx.after(OUT, () => fx.bolt(new THREE.Vector3(p.x + sx * f + cz * w, p.y + y + d.y * f, p.z + cz * f - sx * w), d, k)); } fx.strike?.(p, this.yaw, this.disc); fx.sound('strike-' + this.disc, p.x, p.y, p.z, 0.7); }
-    if (hit('down') && grounded && !mt && this.dodge <= 0) { this.dodge = 0.7; const a = mag > 0.1 ? Math.atan2(wx, wz) : this.yaw + Math.PI; v.x = Math.sin(a) * 13; v.z = Math.cos(a) * 13; fx.sound('cloth', p.x, p.y, p.z, 0.5); fx.kick?.(p.x, p.y, p.z, -Math.sin(a), -Math.cos(a), 2.0, undefined, p); }
+    if (hit('down') && grounded && !mt && this.dodge <= 0) { this.dodge = 0.7; const a = mag > 0.1 ? Math.atan2(wx, wz) : this.yaw + Math.PI; v.x = Math.sin(a) * 13; v.z = Math.cos(a) * 13; fx.sound('cloth', p.x, p.y, p.z, 0.5); fx.kick?.(p.x, p.y, p.z, -Math.sin(a), -Math.cos(a), 1.7, undefined, p); }
     if (grounded && !['air', 'grapple'].includes(this.mode) && !(mt && this.airTime > 0)) { // a lift, a hook or a jump on the mount has already left the ground
       v.y = 0; const wall = this.integrate(dt, 0.6); const g = ph.ground(p.x, p.z, p.y, 0.65); this.ground = g.col; const drop = p.y - g.y; if (drop > (this.speed > 7 ? 0.9 : 0.6)) { if (mt) this.airTime = 0.01; else { this.mode = 'air'; this.airTime = 0; } this.apex = p.y; } else p.y = damp(p.y, g.y, g.col?.ramp !== undefined || !g.col ? 60 : 26, dt);
       if (wall && !mt && wall.col.climb && mag > 0.3 && !this.tired && ph.topAt(wall.col, p.x, p.z) > p.y + 0.9) { this.pushT += dt * (-(wx * wall.nx + wz * wall.nz) > 0.5 ? 1 : -2); if (this.pushT > 0.13) { this.pushT = 0; this.mode = 'climb'; this.climbWall = true; this.climbN.set(wall.nx, 0, wall.nz); } } else this.pushT = Math.max(0, this.pushT - dt);
@@ -92,6 +92,8 @@ export class Player {
     }
     if (mt && lvl > p.y + 1.7) this.wantDismount = true;
   }
+  /** Something comes up under the feet and takes them along, whoever raised it. */
+  carry(x: number, z: number, b: number, h: number, hop: number) { this.ride = { x, z, b, h, t: 0, hop, vx: 0, vz: 0 }; this.p.x = x; this.p.z = z; this.v.set(0, 0, 0); this.mode = 'air'; this.airTime = 0; this.apex = this.p.y; }
   private ride: { x: number; z: number; b: number; h: number; t: number; hop: number; vx: number; vz: number } | null = null; rescue = false; wantDismount = false; private pushT = 0;
   /** Wind already in v while gliding, so airspeed is measured without it. */
   private gw: [number, number] = [0, 0];

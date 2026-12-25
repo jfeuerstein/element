@@ -3,7 +3,7 @@
 // In `frag`: vN normal and vE direction to the eye (both in the world), vP the point as sculpted (z is the way it flies), vT the two baked values 0-1, uA uB uC four free numbers each; `look()` returns colour and cover.
 import * as THREE from 'three';
 import { unzlibSync } from 'three/examples/jsm/libs/fflate.module.js';
-import { U } from '../render/ink';
+import { NOT_FIGURE, U } from '../render/ink';
 /** `f` lists the points and triangles of each drawing, `lo` and `hi` the box they lie in. */
 export interface FlipPack { f: number[][]; lo: number[]; hi: number[]; z: string }
 const DONE = new Map<FlipPack, THREE.BufferGeometry[]>();
@@ -33,12 +33,15 @@ export interface FlipLook {
   /** with `clear`: cover under this only tints what is behind, which keeps its own drawing, lines and light; from this on it is a body with a mark of its own */ veil?: number; /** a single sheet, seen from both sides */ both?: boolean;
   /** when it is drawn: 4.7 goes over people and sea, true to its depth */ order?: number;
   /** drawn after the world but before the people: whoever it breaks on is read against it, from every side. The sea must be drawn before it (`Effects.backed`) */ behind?: boolean;
+  /** never laid over a person, whichever of the two is nearer the eye: dust at somebody's heels lies round them and hides nothing of them */ under?: boolean;
   /** true to its depth but that many metres further off: a leg kicked into it is drawn in front, not swallowed with the boot left over */ back?: number;
   /** more code for the points: may move `p` and turn `n`, both as sculpted, and set `vCut` to 1 where nothing is to be drawn */ bend?: string;
 }
 type Four = [number, number, number, number];
 export interface FlipPut { /** turned round the way it flies */ roll?: number; /** which way its y points, square to the way it flies: without it, up */ up?: [number, number, number]; /** a picture for `bend`, as `uMap` */ map?: THREE.Texture; a?: Four; b?: Four; c?: Four; /** a surface it stops at: which way that looks, and how far along that the origin is. What is drawn behind people is laid on whatever stands before it, so it must not reach into a wall */ wall?: Four }
 const VERT = (bend: string) => `attribute vec2 aT; varying vec3 vN, vE, vP; varying vec2 vT; varying float vCut, vWall; uniform vec4 uA, uB, uC, uWall; uniform sampler2D uMap; uniform float uWide, uPull, uTime; void main(){ vec3 p = position, n = normal; vT = aT; vCut = 0.; vP = position; ${bend} p += n*uWide*mix(.45, 1., aT.x); vec4 w = modelMatrix*vec4(p,1.); vWall = dot(w.xyz, uWall.xyz)-uWall.w; vN = normalize(mat3(modelMatrix)*n); vE = cameraPosition-w.xyz; vec4 e = viewMatrix*w; gl_Position = projectionMatrix*e; if(uPull != 0.){ vec4 f = projectionMatrix*vec4(e.xy, min(e.z+uPull, -.2), 1.); gl_Position.z = f.z/f.w*gl_Position.w; } }`;
+/** What is drawn behind people leaves a 2 where one sees it (people write their 1 over it afterwards, ink.ts), and its mark goes only there. */
+const SEEN = { stencilWrite: true, stencilRef: 2, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp } as const, ONLY_SEEN = { stencilWrite: true, stencilRef: 2, stencilFunc: THREE.EqualStencilFunc } as const;
 const HEAD = 'varying vec3 vN, vE, vP; varying vec2 vT; varying float vCut, vWall; uniform vec4 uA, uB, uC; uniform float uTime, uNight; ';
 interface Slot { w: THREE.Vector4; map: { value: THREE.Texture | null }; m: THREE.Mesh[]; a: THREE.Vector4; b: THREE.Vector4; c: THREE.Vector4 }
 /** One kind of effect and a few places to show it at once. Every place is a handful of meshes that share the drawing: the colour round it, the line round it, the body, and the mark that tells `post.ts` this is an effect. */
@@ -46,17 +49,17 @@ export class Flip {
   private s: Slot[] = []; private n = 0; private g: THREE.BufferGeometry[];
   constructor(group: THREE.Group, pack: FlipPack, look: FlipLook, slots = 4) {
     this.g = flipFrames(pack); // while the game loads: unpacked at the first blow it would hold that blow up
-    const od = look.order ?? (look.behind ? 0.5 : 4.7), tr = !look.behind, base = { transparent: tr, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor } as const, vertexShader = VERT(look.bend ?? '');
+    const od = look.order ?? (look.behind ? 0.5 : 4.7), tr = !look.behind, base = { transparent: tr, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, ...(look.under ? NOT_FIGURE : {}) } as const, vertexShader = VERT(look.bend ?? '');
     for (let i = 0; i < slots; i++) {
       const a = new THREE.Vector4(), b = new THREE.Vector4(), c = new THREE.Vector4(), wl = new THREE.Vector4(0, 0, 0, -1), map = { value: null as THREE.Texture | null }, uni = (wide: number, pull: number) => ({ uA: { value: a }, uB: { value: b }, uC: { value: c }, uWall: { value: wl }, uMap: map, uWide: { value: wide }, uPull: { value: pull }, uTime: U.uTime, uNight: U.uNight }), ms: THREE.ShaderMaterial[] = [], near = look.behind ? 0.45 : -(look.back ?? 0);
       if (look.halo) ms.push(new THREE.ShaderMaterial({ ...base, blendDstAlpha: THREE.OneFactor, depthWrite: false, uniforms: uni(look.wide ?? 0.1, near), vertexShader, fragmentShader: HEAD + look.halo + ' void main(){ vec4 o = halo(clamp(dot(normalize(vN), normalize(vE)),0.,1.)); if(o.a < .01 || vCut > .5 || vWall < 0.) discard; gl_FragColor = o; }' }));
       const rim = () => ms.push(new THREE.ShaderMaterial({ ...base, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.ZeroFactor, depthWrite: false, uniforms: uni(look.line ?? 0.02, near), side: look.clear ? THREE.BackSide : THREE.FrontSide, vertexShader, fragmentShader: HEAD + look.edge + ' void main(){ vec4 o = edge(); if(o.a < .5 || vCut > .5 || vWall < 0.) discard; gl_FragColor = vec4(o.rgb, .018); }' })); if (look.edge && !look.clear) rim();
       const thick = look.veil ? `if(o.a < ${look.veil.toFixed(3)} || vCut > .5 || vWall < 0.) discard;` : '', cut = look.clear ? 'if(o.a < .02 || vCut > .5 || vWall < 0.) discard;' : 'if(o.a < .5 || vCut > .5 || vWall < 0.) discard; o.a = 1.;', body = HEAD + look.frag;
       if (look.clear) ms.push(new THREE.ShaderMaterial({ ...base, colorWrite: false, uniforms: uni(0, near), vertexShader, fragmentShader: body + ` void main(){ vec4 o = look(); ${thick || cut} gl_FragColor = o; }` })); // its near side first, into the depth alone
-      ms.push(new THREE.ShaderMaterial({ ...base, blendDstAlpha: look.veil ? THREE.OneFactor : THREE.OneMinusSrcAlphaFactor, depthWrite: !look.veil, uniforms: uni(0, near), vertexShader, fragmentShader: body + ` void main(){ vec4 o = look(); ${cut} gl_FragColor = o; }` }));
+      ms.push(new THREE.ShaderMaterial({ ...base, ...(look.behind ? SEEN : {}), blendDstAlpha: look.veil ? THREE.OneFactor : THREE.OneMinusSrcAlphaFactor, depthWrite: !look.veil, uniforms: uni(0, near), vertexShader, fragmentShader: body + ` void main(){ vec4 o = look(); ${cut} gl_FragColor = o; }` }));
       if (look.edge && look.clear) rim(); /* round something one sees through it comes after it, and only what stands out past it */
-      // the mark: nothing in the colour, .018 in the alpha. Behind people it also moves the depth back, so that anyone standing inside the burst is drawn in front of it
-      ms.push(new THREE.ShaderMaterial({ ...base, blendSrc: THREE.ZeroFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.ZeroFactor, depthFunc: look.behind ? THREE.AlwaysDepth : THREE.LessEqualDepth, uniforms: uni(0, look.behind ? -2.4 : near), vertexShader, fragmentShader: body + ` void main(){ vec4 o = look(); ${thick || cut} gl_FragColor = vec4(0.,0.,0.,.018); }` })); if (look.both) for (const k of ms) if (k.side !== THREE.BackSide) k.side = THREE.DoubleSide;
+      // the mark: nothing in the colour, .018 in the alpha. Behind people it also moves the depth back, so that anyone standing inside the burst is drawn in front of it; and it marks only what was seen, or the pen draws round what the ground or a wall hides
+      ms.push(new THREE.ShaderMaterial({ ...base, ...(look.behind ? ONLY_SEEN : {}), blendSrc: THREE.ZeroFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.ZeroFactor, depthFunc: look.behind ? THREE.AlwaysDepth : THREE.LessEqualDepth, uniforms: uni(0, look.behind ? -2.4 : near), vertexShader, fragmentShader: body + ` void main(){ vec4 o = look(); ${thick || cut} gl_FragColor = vec4(0.,0.,0.,.018); }` })); if (look.both) for (const k of ms) if (k.side !== THREE.BackSide) k.side = THREE.DoubleSide;
       const m = ms.map((k, j) => { const q = new THREE.Mesh(undefined, k); q.frustumCulled = false; q.matrixAutoUpdate = false; q.visible = false; q.renderOrder = od + (j - (look.halo ? 1 : 0) - (look.edge ? 1 : 0)) * 0.01; group.add(q); return q; }); this.s.push({ w: wl, map, m, a, b, c });
     }
   }
