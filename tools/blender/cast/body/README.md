@@ -19,8 +19,13 @@ With `npm run dev` running and `HERO_BASE` set to the hero's `work/base.blend` (
 | `wear.py` | cloth that lies on the body: coats, stand collars, cuffs, gloves, folds |
 | `sewn.py` | armholes, lapels, closings, short skirts, sandals |
 | `hang.py` | padded jack, shoulder pieces, belts, sashes, hanging cloth, capes, trousers, shin wraps, boots |
+| `town.py`, `town_pack.py` | the six outfits of the crowd, see below |
 | `kit.py` | measures, palette, small shapes |
 | `pack.py` | checks and packs |
+
+## The crowd
+
+`bash tools/blender/cast/body/town.sh o_tunic o_skirt o_smock o_robe o_apron o_child` builds the outfits of the people without a name and packs them into `src/models/bodies/town_m.ts` and `town_f.ts`, one file for each of the two grown figures they are cut on. Without names it only packs again what was built before. What is made inside `with piece(3)` is a loose piece; which are worn together is listed in `src/data/outfits.ts`. `sheet.mjs` and the stage know `h1:o_tunic:2`: that townsperson in the third way to wear the tunic. A child's outfit is cut on a grown figure too and only fitted to a child in the game.
 
 ## Worth knowing
 

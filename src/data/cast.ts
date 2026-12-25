@@ -1,6 +1,6 @@
 import type { Look } from '../models/people';
 import type { Discipline } from '../game/player';
-import { RING } from '../world/layout'; import { giveHeads } from './crowd';
+import { RING } from '../world/layout'; import { giveHeads } from './crowd'; import { giveDress } from './outfits';
 export interface Who { /** Only here once a page was finished this way, as page:choice. */ when?: string; id: string; name: string; role: string; look: Look; at?: [number, number, number?, number?]; pose?: 'idle' | 'talk' | 'lean' | 'sit' | 'sweep' | 'write' | 'point' | 'sitlean' | 'sitfold' | 'cheer'; pitch?: number; bark?: string[]; home?: string; walk?: number }
 const c = (id: string, name: string, role: string, at: [number, number, number?, number?] | undefined, look: Look, o: Partial<Who> = {}): Who => ({ id, name, role, at, look: { id, seed: [...id].reduce((a, q) => (a * 31 + q.charCodeAt(0)) % 997, 7), ...look }, ...o }); // each id gives its own blink, brow, mouth and cut of coat
 export const PLAYER: Look = { made: true, build: 'plain', panel: 0, face: 3, own: { mc: 1.1, ms: 0.9, mp: -1.9 }, bangs: 'side', skin: 0xc68b61, eye: 0x57475e, fem: 0.45, hairStyle: 'shag', age: 'teen', gear: 'tube', cut: 'vest', neck: 'open', caps: 'cap', belt: 'wide', sleeve: 'short', legs: 'wrap', coat: 0x2f6a60, trim: 0xe8bf62, under: 0xe9dcbc, pants: 0x4b3a44, sash: 0x7a2f4a, wrap: 0xe6d8b6, boot: 0x4a2f26, scarf: 0xe08a4a, hair: 0x4a2c20, bag: 1.12, edge: 'all', fore: 'wrap', foot: 'boot' };
@@ -104,7 +104,7 @@ export const CAME: Who[] = [
   W('windharp:amend', -300, -314, 0.8, ['I carried down a broken cup and a story. I am to say that you told me.'], 'talk'), W('windharp:amend', -306, -317, -0.6, ['You put a stone on. Then you have been here.'], 'idle'),
   W('windharp:seal', -310, -322, 2.2, ['Unclimbable. It says so on the map. What a relief, I was dreading it.'], 'idle'),
 ];
-giveHeads([...CROWD, ...CAME]);
+giveHeads([...CROWD, ...CAME]); giveDress([...CROWD, ...CAME]);
 export const SPIRIT = { id: 'spirit', name: 'The Still One', pitch: 1.3 };
 export const nameOf = (id: string) => id === 'spirit' ? SPIRIT.name : id === 'you' ? 'You' : (NPCS.find(n => n.id === id) ?? CREW.find(n => n.id === id))?.name ?? id;
 export const pitchOf = (id: string) => id === 'spirit' ? 1.3 : (NPCS.find(n => n.id === id) ?? CREW.find(n => n.id === id))?.pitch ?? 1;
