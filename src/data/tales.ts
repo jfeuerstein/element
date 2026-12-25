@@ -184,7 +184,7 @@ const stone: Tale = {
       if (j === 1) { c.f.t_stone_tall = 1; yield '~s Taller people do not lie down. ~t I asked.'; return; }
       deed(c, 'lay_bos'); yield "~p From the tea to the well. ~s I lie down, and you make a cross at my head. ~! Only when I'm FLAT.";
     } },
-    { id: 'map', who: 'bo', when: c => !said(c, 'stone_found') && !c.is('pebble_held'), *say(c) {
+    { id: 'map', who: 'bo', when: c => !said(c, 'stone_found') && !c.is('pebble_held') && /* the chalk was taken, but the game was closed before the last cross: he asks for his head again first */ (c.is('bos_laid') || !said(c, 'stone_lay') || !!c.f.t_stone_tall), *say(c) {
       const n = +(c.f.w_stone_tea ?? 10), laid = c.is('bos_laid');
       if (laid) yield n < 11 ? '~J TEN! ~p It was ten yesterday as well. ~w You are good with my head.' : n < 13 ? `~q ${BOS[n]}? ~t It was ten yesterday. ~s Then the tea has moved.` : `~q ${BOS[Math.min(n, 16)]}? ~s It was ten yesterday. ~r I think you measured my knees.`;
       if (c.is('all_stones')) { yield '~q You have got twenty? ~F Already? ~d All of them?'; yield '*~n He looks at the ground, and then round the corner, and then at you.'; yield '~s There is one more. ~t I have a map.'; }

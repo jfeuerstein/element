@@ -20,8 +20,8 @@ const AT = TALES.find(t => t.id === 'stone')!.places, WELL = AT.well, /** beside
 /** One Bo. */ const BO = 1.2; /** From the tea to where he stands by the well: ten of them. */ const LONG = Math.hypot(WELL[0] - TEA[0], WELL[1] - TEA[1]), DX = (WELL[0] - TEA[0]) / LONG, DZ = (WELL[1] - TEA[1]) / LONG, EAST = Math.atan2(DX, DZ);
 /** A line that he lies along: where it begins, and which way. */ interface Way { x: number; z: number; dx: number; dz: number; yaw: number; l: number }
 const along = (a: readonly [number, number, number?], b: readonly [number, number, number?]): Way => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l; return { x: a[0], z: a[1], dx, dz, yaw: Math.atan2(dx, dz), l }; };
-/** What he measures by himself: from the tea out across the open square, towards the boat. There he can be seen from the road, with no stall before him. */ const ROW = along([-115.5, 331.4], [-103.2, 335]), COUNT = along(TEA, WELL);
-/** The crosses of yesterday, that lead to where he is. */ const OLD: [number, number][] = [[-134.2, 325], [-127, 329.4], [-115.5, 331.4]];
+/** What he measures by himself: from the tea across the lawn and on towards the boat. There, on the open pavement, everybody passes who comes up from the ship, and no stall stands before him. */ const ROW = along([-102.4, 331], [-90.4, 334.2]), COUNT = along(TEA, WELL);
+/** The crosses of yesterday, that lead to where he is. */ const OLD: [number, number][] = [[-134.2, 325], [-127, 328.9], [-118, 329.8], [-102.4, 331]];
 
 /** Chalk on the ground: two strokes each, that follow whatever they lie on. */
 class Crosses {
@@ -58,6 +58,7 @@ export function stone(g: Game, T: Tales): Side {
   const home = () => { const a = bo(); a.lie = undefined; a.hop = 0; a.speed = 0; up(a); HOME.y ||= w.ph.ground(HOME.x, HOME.z, w.t.height(HOME.x, HOME.z) + 2, 0.6).y; w.actors.place(a, HOME.x, HOME.y, HOME.z, HOME.yaw); k = 0; x = START; ph = 'stand'; t = 0; };
   const START = 0, thump = (v = 1) => { const a = bo(), hx = a.x + way.dx * BO * 0.8, hz = a.z + way.dz * BO * 0.8; g.au.play('land', a.x, a.y, a.z, 0.55 * v); w.fx.puff(hx, a.y + 0.1, hz, 5, 0xd9cdb4, { v: 0.9, up: 0.5, g: 0.4, s: 0.13, life: 0.7 }); };
   const ease = (q: number) => { q = clamp(q); return q * q * (3 - 2 * q); }, drop = (q: number) => clamp(q) ** 2.2;
+  /** Near enough to make out, in the picture, and not behind whoever walks there. */ const shown1 = (a: ReturnType<typeof bo>) => { const c = w.cam.position, p = g.pl.p, u = V(a.x - c.x, a.y + 0.3 - c.y, a.z - c.z), v = V(p.x - c.x, p.y + 0.7 - c.y, p.z - c.z); return u.length() < 24 && u.angleTo(v) > 0.11 && sees(V(a.x, a.y + 0.5, a.z), 0.9); };
   /** By himself he never gets far: when he gets up, he no longer knows where his head was. */
   const alone = (dt: number) => { way = ROW;
     t += dt; if (ph === 'stand') { lay(x, 0, ROW.yaw + Math.PI + S(t * 3) * 0.12); if (t > 0.7) { ph = 'fall'; t = 0; } }
@@ -70,7 +71,7 @@ export function stone(g: Game, T: Tales): Side {
   };
   // ── and with somebody who has chalk
   function* measure(): Co {
-    busy = true; way = COUNT; const key = () => g.inp.hit('use') || g.inp.hit('jump') || g.inp.hit('strike') || g.skip, look = (at: number): Shot => { const p = V(TEA[0] + DX * (at + 2.35) - DZ * 1.05, 0, TEA[1] + DZ * (at + 2.35) + DX * 1.05), l = V(TEA[0] + DX * (at + 0.25), 0, TEA[1] + DZ * (at + 0.25)); p.y = bo().y + 1.62; l.y = bo().y + 0.42; return { p, l, f: 54 }; };
+    busy = true; way = COUNT; const key = () => g.inp.hit('use') || g.inp.hit('jump') || g.inp.hit('strike') || g.skip, look = (at: number): Shot => { const p = V(TEA[0] + DX * (at + 3.0) - DZ * 1.25, 0, TEA[1] + DZ * (at + 3.0) + DX * 1.25), l = V(TEA[0] + DX * (at + 0.75), 0, TEA[1] + DZ * (at + 0.75)); p.y = bo().y + 1.75; l.y = bo().y + 0.2; return { p, l, f: 52 }; };
     let at = 0, n = 0, eye = 0, played = false, last = w.time; tea.clear(); const see = (q: number) => { eye = q; g.cutCam = { ...look(eye), k: 1e3 }; }, step = () => { const dt = Math.min(0.05, w.time - last); last = w.time; return dt; };
     yield* g.cut(() => { g.hidePl = true; g.ui.letterbox(true); bo().y = HOME.y || bo().y; lay(0, 0); see(0); mark0(); }, '#1d1820'); T.call('stone', 'chalk', 9); g.skip = false; g.inp.flush(); last = w.time;
     while (at < LONG - 0.35) {
@@ -124,12 +125,12 @@ export function stone(g: Game, T: Tales): Side {
     tick: dt => {
       const play = g.state === 'play', free = !!f().open && !g.chapter, P = g.pl.p, D = Math.hypot(P.x - WELL[0], P.z - WELL[1]), a = bo(); if (paper && g.state !== 'talk') { paper = false; g.ui.paper(null); }
       if (ask && play) { ask = false; g.talk('bo'); return; }
-      /* the crosses are laid the first time somebody comes near, when the ground under them is there */ if (D < 120 && !drawn && free) { drawn = true; HOME.y = a.hy; old.clear(); let c = 0; for (let i = 1; i < OLD.length; i++) { const [x0, z0] = OLD[i - 1], [x1, z1] = OLD[i], L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / BO); for (let q = 0; q < n; q++, c++) { const u = q / n, X = x0 + (x1 - x0) * u + S(c * 1.9) * 0.16, Z = z0 + (z1 - z0) * u + S(c * 2.7) * 0.2, y = w.ph.ground(X, Z, w.t.height(X, Z) + 1.2, 0.3); if (c % 11 !== 7) old.add(X, Z, y.y, 0.24); } } }
+      /* the crosses are laid the first time somebody comes near, when the ground under them is there */ if (D < 120 && !drawn && free) { drawn = true; HOME.y = a.hy; old.clear(); let c = 0; for (let i = 1; i < OLD.length; i++) { const [x0, z0] = OLD[i - 1], [x1, z1] = OLD[i], L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / BO); for (let q = 0; q < n; q++, c++) { const u = q / n, X = x0 + (x1 - x0) * u + S(c * 1.9) * 0.16, Z = z0 + (z1 - z0) * u + S(c * 2.7) * 0.2, y = w.ph.ground(X, Z, w.t.height(X, Z) + 1.2, 0.3); if (c % 11 !== 7 && w.t.sample(w.t.path, X, Z) > 0.5 /* chalk does not stay on grass */) old.add(X, Z, y.y, 0.24); } } }
       const n = num('w_stone_tea'); if (drawn && !busy && shown !== n) { shown = n; tea.clear(); if (n) for (let i = 0; i <= n; i++) tea.add(TEA[0] + DX * (LONG * i) / n, TEA[1] + DZ * (LONG * i) / n, HOME.y, 0.17); }
       old.m.visible = tea.m.visible = mine.m.visible = free && drawn && D < 170;
       // Bo
       const odd = free && drawn && !busy && g.state !== 'title' && end() === 0 && !held() && !n && !said('map') && !f().t_stone_tall && w.hour > 6.2 && w.hour < 20 && g.talkId !== 'bo' && !a.run;
-      if (busy) { /* the scene moves him */ } else if (odd && D < 105 && (a.lie !== undefined || (!sees(V(a.x, a.y + 0.6, a.z)) && !sees(V(ROW.x, a.y + 0.6, ROW.z))))) { if (dt > 0) alone(Math.min(dt, 0.05)); if (!f().w_stone_odd && play && Math.hypot(P.x - a.x, P.z - a.z) < 32 && a.lie === 1 && sees(V(a.x, a.y + 0.5, a.z))) { f().w_stone_odd = 1; T.call('stone', 'bo_odd', 8); } }
+      if (busy) { /* the scene moves him */ } else if (odd && D < 105 && (a.lie !== undefined || (!sees(V(a.x, a.y + 0.6, a.z)) && !sees(V(ROW.x, a.y + 0.6, ROW.z))))) { if (dt > 0) alone(Math.min(dt, 0.05)); if (!f().w_stone_odd && play && a.lie === 1 && shown1(a)) { f().w_stone_odd = 1; T.call('stone', 'bo_odd', 8); } }
       else if (a.lie !== undefined && g.chapter) { a.lie = undefined; a.hop = 0; up(a); }
       else if (a.lie !== undefined) { /* spoken to, he is up at once; the rest of the way back he goes when nobody looks */ a.lie = damp(a.lie, 0, 11, dt); a.hop = 0.13 * a.lie; if (a.lie < 0.02) { a.lie = 0; a.hop = 0; if (g.talkId !== 'bo' && !sees(V(a.x, a.y + 0.6, a.z)) && !sees(V(HOME.x, HOME.y + 0.6, HOME.z))) home(); } }
       // what the pencil counts

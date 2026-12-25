@@ -72,7 +72,7 @@ Sizes: S a day or less, M some days, L more. "Kit" is part B1 of `delta-stage1.m
 Bo has a map to an ink stone. It has no words, only small Bos lying head to foot, and a pot at the top. North is Pell's kettle: she pointed with it while she was pouring.
 
 - **People:** Bo, Pell, Yun.
-- **Noticed by:** a row of chalk crosses across the square and out towards the boat, and at the end of it a small boy who lies down flat, gets up, and no longer knows where his head was.
+- **Noticed by:** a row of chalk crosses from the tea across the square, and at the end of it, on the open pavement where one comes up from the ship, (-102.4, 331) to (-90.4, 334.2), a small boy who lies down flat, gets up, and no longer knows where his head was. The line comes only when he lies in the picture, within 24 m of the camera and not behind the hero. With somebody to hold the chalk he measures from the tea to the well; if the game is closed in the middle of that, he asks for his head again before he speaks of the map.
 - **For the hands:** the chalk. Bo lies down from the tea to the well, ten times; the key makes a cross at his head, but only when he is flat. Too early, and the Bo is short: then it is eleven or twelve, and he says so. Whoever presses nothing gets a perfect ten.
 - **Places:** tea (-138.2, 320.3), beside Pell's counter; well (-126.4, 322.4), ten Bos of 1.2 m; 35 Bos back and 37 left give the cranes (-84.4, 366.8); the pebble lies on the deck of the western one (-87.3, 366.4, y 15.4); the map read the usual way gives a tree at (-170.8, 364.4). There was none: it is set down in `flora.ts`, last of all plants so that no other one moves, and the fox-hen sits in it on a bough of her own. Four later maps in `BO_MAPS`, checked by the test.
 - **Kit, rules:** none. Climbing, bearings.
@@ -238,7 +238,7 @@ The Windharp has lost its fourth note. Somi thinks that she swept it.
 | thorough, second ending | 6.1 | 5.9 | 3.9 | 1.6 | 4 |
 | hurried, first ending | 1.7 | 1.6 | 1.4 | 0.3 | 1 |
 | contrary, first ending | 4.5 | 4.3 | 3.0 | 1.1 | 4 |
-| back after a week, first ending | 3.5 | @WA@ | 2.7 | 0.7 | 2 |
+| back after a week, first ending | 3.5 | 3.3 | 2.7 | 0.7 | 2 |
 
 The walks know where they are going. Somebody who looks round takes longer; nobody has tried.
 
