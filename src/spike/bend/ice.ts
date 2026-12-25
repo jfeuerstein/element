@@ -26,4 +26,4 @@ export function cm(x: number, z: number) {
 export function rise(x: number, z: number) { const u = land(x, z); if (u <= 0) return 0; const n = noise2(x * 0.03, z * 0.03) * 0.5 + noise2(x * 0.11, z * 0.11) * 0.16; return smooth(0, 3, u) * 0.35 + smooth(2, 26, u) * (1.7 + n * 1.8) + smooth(18, 110, u) * (7 + 9 * noise2(x * 0.013, z * 0.02 + 4)); }
 export const BED = -7, SEA = -0.12;
 /** Where the mate goes, and how: creeping over black, walking over white. */
-export const WAY: [number, number][] = [[3, 104], [2, 82], [0, 60], [4, 48], [6, 28], [2, 12], [-3, -6], [-6, -22], [0, -36], [11, -46], [16, -58], [18, -72], [12, -88], [9, -103], [9.4, -110]];
+export const WAY: [number, number][] = [[3, 96], [2, 82], [0, 60], [4, 48], [6, 28], [2, 12], [-3, -6], [-6, -22], [0, -36], [11, -46], [16, -58], [18, -72], [12, -88], [9, -103], [9.4, -110]];
