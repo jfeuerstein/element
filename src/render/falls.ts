@@ -3,6 +3,7 @@ import { clamp, lerp, RNG, smooth, TAU } from '../core/math';
 import { Geo } from '../models/geo';
 import type { Physics } from '../world/physics';
 import { FALL, RIVER_STONES } from '../world/river';
+import { stones } from '../world/stones';
 import type { Terrain } from '../world/terrain';
 import { FLORA } from './flora';
 import { INK_PARS, U } from './ink';
@@ -35,12 +36,6 @@ const FEET: [x: number, y: number, z: number, half: number, out: number, up: num
   [-3.1, 7.32, 3.4, 4.1, 1.5, 1.15], [7.3, 14.95, -0.2, 1.9, 1.0, 0.8], [7.9, 7.28, 5.6, 1.8, 1.0, 0.8], [-10.0, 11.18, 3.0, 0.5, 0.7, 0.5], [-8.9, 7.4, 6.0, 0.7, 0.7, 0.5],
   [-7.1, 0.03, 10.7, 2.5, 4.6, 1.3], [-1.4, 0.045, 11.9, 1.9, 5.2, 1.3], [8.1, 0.035, 10.95, 1.6, 4.2, 1.1],
 ];
-/** What one stands on: x, z from FALL, half sizes, foot, top, and how it is turned. The bed at the lip is the ground itself (river.ts). */
-const SOLID: [x: number, z: number, hw: number, hd: number, y0: number, y1: number, yaw: number][] = [
-  [-2.8, -4.6, 5.0, 3.4, 0, 23.7, 0], [7.8, -5.4, 2.7, 2.4, 0, 23.7, 0], [-10.8, -6.5, 3.0, 7.2, 0, 26.2, -0.12], [-16.2, -8, 2.9, 5.6, 0, 23.6, -0.3], [12.6, -6.8, 2.3, 7.2, 0, 27.2, 0.12], [17.2, -8.4, 2.9, 5.8, 0, 25.0, 0.3], [3.8, -2.4, 1.4, 4.4, 0, 27.6, 0],
-  [7.6, -2.6, 3.3, 5.9, 0, 14.6, 0], [12.4, -3, 1.9, 5.6, 0, 12.2, 0.2], [-9.2, -2, 2.1, 6.3, 0, 10.9, -0.1], [-7.5, 1, 3.2, 7.1, -2, 6.95, -0.08], [-1.5, 1.6, 3.1, 7.7, -2, 6.72, 0], [3.4, 0.6, 2.1, 6.4, -2, 8.3, 0], [8.2, 1.2, 3.2, 7.2, -2, 6.88, 0.06], [-12.8, 0, 2.6, 6, -2, 6.0, -0.3], [13.2, -0.4, 2.5, 6, -2, 7.4, 0.3],
-];
-
 /** How many drawings a second the water is made of. */
 const DRAWN = 14;
 const vert = `attribute vec4 aA, aC; varying vec4 vA, vC; varying vec3 vWP, vN; uniform float uTime;
@@ -101,7 +96,8 @@ export class Falls {
     this.group.updateMatrixWorld(true); this.group.traverse(o => { o.matrixAutoUpdate = false; });
   }
   /** What stands there, for feet. Goes in after the trees, which are dealt out on the land as it was. */
-  static solids(ph: Physics) { for (const [x, z, hw, hd, y0, y1, a] of SOLID) ph.add({ x: FALL.x + x, z: FALL.z + z, y0: FALL.y + y0 - 2, y1: FALL.y + y1, hw, hd, s: Math.sin(a), c: Math.cos(a), climb: true, tag: 'falls', surf: 'stone' }); }
+  /** The rock as it is drawn, block for block (world/stones.ts). The bed at the lip is the ground itself (river.ts). */
+  static solids(ph: Physics, t: Terrain) { const M = new THREE.Matrix4().makeTranslation(FALL.x, FALL.y, FALL.z); for (const c of [...stones('fall', M, { tag: 'falls' }), ...stones('fallfoot', M, { tag: 'falls' })]) ph.add(c); RIVER_STONES.forEach(([x, z, r], i) => ph.add({ x, z, y0: t.fresh(x, z) - 1.5, y1: t.fresh(x, z) + (i % 2 ? 1.0 : 0.75) * r, hw: 0.86 * r, hd: 0.86 * r, s: 0, c: 1, r: 0.86 * r, climb: true, tag: 'falls', surf: 'stone' })); }
 }
 
 function water() {
