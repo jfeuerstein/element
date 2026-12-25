@@ -55,23 +55,54 @@ New files only: `src/spike/`, `tools/world/ride.mjs`.
 - The neighbour takes the delta's edge heights and slopes and blends over 160 m.
 - A moving point rides z -500 to -1780 and back ten times at 24 m/s, then flies it once. (24 is the sledge; riding is 13.5.)
 
-| Measure | Must reach |
-|---|---|
-| Height step at the seam | 0; fail at 5 cm |
-| Normal step | ≤ 2° |
-| Longest load job on the main thread | ≤ 4 ms |
-| Frames without ground | 0 |
-| Tile ready ahead of the rider | ≥ 320 m |
-| Worker time per tile | ≤ 250 ms (0.85 s for the delta suggests ~215) |
-| Upload | ≤ 1 MB a frame (a tile is ~1.2 MB: spread it over two or more) |
-| Memory and `renderer.info.memory` after ten crossings | start ±5 % |
-| Ground memory | ≤ 60 MB |
+| Measure | Must reach | Measured, 25 December |
+|---|---|---|
+| Height step at the seam | 0; fail at 5 cm | 0 (84,153 pairs of points, inside and across sheets) |
+| Normal step | ≤ 2° | 0.000° for the same point from both sides; the two facets that meet there differ by 1.53° at worst |
+| Longest load job on the main thread | ≤ 4 ms | **Not reached to the last piece.** Middle 0.1 ms, 95 of 100 at most 0.6 ms; the longest of a ride 0.7-14.9 ms, over 4 ms 14 of 2,708 pieces at 24 m/s. The late ones are mostly the browser clearing up memory (below) |
+| Frames without ground | 0 | 0 |
+| Tile ready ahead of the rider | ≥ 320 m | 631 m in any direction at 24 m/s. At 150 m/s with 4-5 frames a second, as hard as 24 m/s with fewer than one, 53-381 m |
+| Worker time per tile | ≤ 250 ms | 147-189 ms for the delta's four, 238 at worst; 52-60 for the neighbour's. Computing time of the thread; by the clock up to 678 while others used the machine |
+| Upload | ≤ 1 MB a frame | 0.98 MB |
+| Memory and `renderer.info.memory` after ten crossings | start ±5 % | +1.9 to +3.1 % after 20 crossings, +2.3 % after 60 and levelling off; geometries, textures, buffers and solids exactly as before |
+| Ground memory | ≤ 60 MB | 26.7 MB (28.4 with neighbours on all sides), 35-41 with plants and solids |
+
+The same tile made alone is `new Terrain()` to the last digit: heights, paint and rivers. What lies on the card differs from what the simulation stands on by 0.18 mm at most, and no pixel seen from above showed a hole (12 places, 1.2 km across).
+
+How it was run: the built page from `file://`, with worker and region script as text inside the page. At 24 m/s four times there and back, once of them from the air; at 150 m/s ten times in one go, more than once. Software drawing, 4-5 frames a second, so frame times mean nothing here. Commands: `node src/spike/build.mjs`, then `node tools/world/ride.mjs dist/spike.html` with `laps=10 speed=150`, `seam`, `tiles`, `hops` or `costs`.
+
+**Not tried:** a real graphics card, Safari, and the game's own scene (shadows, `post.ts`, water, the true plants, houses, people) while tiles come in. For the first two there is `dist/spike.html`: it opens with a double click, rides for a minute and shows four lines. Where the worker is refused it goes on without one, as it does when the region's script may not be read by address.
+
+**The late pieces.** A trace of three laps: six pieces over 3 ms, four of them on a garbage collection that took 5.7-9.5 ms by the clock and 0.4-3.7 ms of computing; the rest was waiting for a core that others were using. So 4 ms is likely to hold on a machine of its own, but only the Mac can say. The surest cure is less garbage: each tile unpacks up to 3,400 solids into objects. Package 2 should let `Physics` read them as numbers, as they come.
+
+**Steps under "If it fails".** Step 2, pieces half as large (`fine=2`): 11 of 900 over 4 ms, longest 8.7; no help, since size is not the cause. Step 1 was not needed, but measured: a 320 m tile of the delta takes 69-107 ms, so the same ground costs twice the work. Step 5 is built as the way out (`?noworker`): at 4 frames a second the ground never ran out under the rider, but came as near as 226 m. The delta's old recipe cannot be cut into slices: it is made before the ride and kept.
+
+**Notes for package 2 (ground)**
+- *Exact delta tiles.* Roads and the upper river read the ground along their whole length. `src/spike/delta.ts` runs them once on the few points they ask for, notes the answers and reads them back for every tile (190-400 ms with the edge, once per worker).
+- `cutRiver` looks at its whole corridor for every tile: 53-57 ms of each. Give it the list of wanted points and a delta tile should take 90-135 ms (reckoned, not tried).
+- *Paint is bytes now.* The game asks `path` and `sand` for thresholds, and the fingerprint is finer than a byte. Let the simulation keep floats in the delta, or it does not play exactly as before.
+- *`height`* costs what it does today inside a tile (27 ns against 27.5) and about twice that where the questions jump across a border. One window of 2048 x 2048 heights read with `& 2047` costs 26 ns everywhere, 16.8 MB, and 0.14 ms to copy a tile in.
+- A tile has to be let go before 960 m, or two of them want the same place in the window. Asked for at 680, let go at 760.
+- three.js sends plants when they are first *drawn*. Draw a new one once with `frustumCulled = false` in the frame of its job, or it is sent when the rider turns round.
+- `copyTextureToTexture` with a part of a `DataTexture` that was never used otherwise sends just that part. Never set `needsUpdate` on the window.
+- Where no neighbour is loaded the last row of points is missing: the edge is pulled in by one square (`aEnd`).
+- Every 5 m square throws its own dice, so tiles may be made in any order. The delta's plants are one long stream and have to stay a finished list.
+
+**Notes for package 3 (picture)**
+- Every `/1280.0+.5` of the ground shader became `*1/2560 + .5/1280` on a repeating texture, the paper rim measures from the edge of the loaded sheets, and the slope comes from channels g and b. `groundMat` in `src/spike/land.ts` lists the places; it throws when the shader has changed.
+- `uShadeMap`, `uLampMap` and `uSurvey` are still one square. The spike leaves them empty.
+- A mesh without a `normal` attribute is drawn in flat facets, even if the shader never reads it.
+- From the air one sees where the loaded ground ends (680-1,300 m). Fog hides it only from about 1.3 km; package 8 has to put its middle ground there.
+
+**Notes for package 6 (regions)**
+- A region of 1.9 MB as an inline script stops the page for 14-16 ms in one piece. By a blob address the longest stop was 0.7-3.4 ms, and that works from `file://` too.
+- Leave packed data as text and hand it to the worker (0.8 ms). Unpacking it on the main thread takes 9-14 ms.
 
 **Measuring without a graphics card**
 - Headless, with `__hold` and `__step`, steps paced by the wall clock because the worker needs real time.
 - Wrap every load job in `performance.now()`, count uploaded bytes instead of GPU time, and compare edge rows by number.
 - Also test from `file://`: the worker, and a region script injected as text.
-- The 25 ms frame and Safari can only be judged on the user's Mac.
+- The 25 ms frame and Safari can only be judged on the user's Mac (`dist/spike.html`).
 
 **If it fails, in this order**
 1. 320 m tiles.
