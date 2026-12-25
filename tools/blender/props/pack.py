@@ -1,9 +1,12 @@
-"""Builds every part and packs them into src/models/parts.data.ts. blender -b --python pack.py -- [names...]: given names, only these are built again and the rest is taken from the last run."""
+"""Builds every part and packs them into src/models/parts.data.ts. blender -b --python pack.py -- [names...]: given names, only these are built again and the rest is taken from the last run.
+A region has a pack of its own: with REGION=stair the models are tools/blender/props/stair/m_*.py and the file is src/regions/stair/parts.data.ts, in the same form. Nothing of one pack is in the other."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 import base64, zlib, json, pickle, time, glob
-for f in sorted(glob.glob(os.path.join(HERE, 'm_*.py'))): __import__(os.path.basename(f)[:-3])
-from m_rock import CUTS
+REGION = os.environ.get('REGION', ''); FROM = os.path.join(HERE, REGION); sys.path.insert(0, FROM)
+for f in sorted(glob.glob(os.path.join(FROM, 'm_*.py'))): __import__(os.path.basename(f)[:-3])
+if REGION: CUTS, WORK = [], os.path.join(FROM, 'work'); os.makedirs(WORK, exist_ok=True)
+else: from m_rock import CUTS
 SOLID = ('fall', 'fallfoot', 'cliffA', 'cliffB', 'cliffC')                    # rocks whose cuts are packed too, as the bodies one runs into (src/world/stones.ts)
 only = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []; out = {}
 for name, f, k in PARTS:
@@ -26,6 +29,6 @@ for name, d in out.items():
     ang = np.round(d['A'][ok]).astype(int); W, g = corners(Q, T, ang); s = np.round(np.bincount(g, d['S'][ok].ravel()) / np.bincount(g) * 31).astype(int); X.append(zz(np.diff(Q, axis=0, prepend=0))); I.append(np.maximum.accumulate(np.concatenate([[-1], f]))[:-1] + 1 - f); S.append(s); C.append(d['C'][ok]); A.append(ang)
     N = W / np.linalg.norm(W, axis=1, keepdims=True); far.append(np.degrees(np.arccos(np.clip((N * d['N'][ok].reshape(-1, 3)).sum(1), -1, 1))))
     head[name] = [len(Q), [int((d['M'][ok] == m).sum()) for m in range(4)], len(s), step, [round(float(x), 4) for x in lo], [c if isinstance(c, (int, np.integer)) else list(c) for c in d['pal']]]
-X, I = np.concatenate(X), np.concatenate(I); assert X.max() < 65536 and I.max() < 65536; z = zlib.compress(b''.join([planes(X[:, k]) for k in range(3)] + [planes(I)] + [np.concatenate(q).astype(np.uint8).tobytes() for q in (S, C, A)]), 9); b = base64.b64encode(z).decode(); dst = os.environ.get('PARTS_OUT') or os.path.join(HERE, '..', '..', '..', 'src', 'models', 'parts.data.ts')
+X, I = np.concatenate(X), np.concatenate(I); assert X.max() < 65536 and I.max() < 65536; z = zlib.compress(b''.join([planes(X[:, k]) for k in range(3)] + [planes(I)] + [np.concatenate(q).astype(np.uint8).tobytes() for q in (S, C, A)]), 9); b = base64.b64encode(z).decode(); dst = os.environ.get('PARTS_OUT') or os.path.join(HERE, '..', '..', '..', 'src', *(['regions', REGION] if REGION else ['models']), 'parts.data.ts')
 open(dst, 'w').write("// Made by tools/blender/props (blender -b --python pack.py). Do not edit by hand.\n/** places, triangles of each kind, shades, step, lowest corner, colours */\nexport const PARTS_HEAD: Record<string, [number, number[], number, number, number[], (number | [string, number])[]]> = " + json.dumps(head, separators=(',', ':')) + ";\n/** the rocks one runs into, as blocks: for each its cuts a, b, c, d, inside where a*x + b*y + c*z < d */\nexport const PARTS_CUTS: Record<string, number[][][]> = " + json.dumps({n: [[[round(v, 4) + 0. for v in c] for c in q] for q in d['cuts']] for n, d in out.items() if d.get('cuts')}, separators=(',', ':')) + ";\nexport const PARTS_Z = '" + b + "';\n")
 far = np.concatenate(far); print('parts', len(out), 'places', len(X), 'triangles', len(I) // 3, 'shades', sum(len(s) for s in S), 'packed', len(b)); print('corners turned by leaving out hidden sides: over 5 degrees %.1f%%, over 15 %.1f%%' % (100 * (far > 5).mean(), 100 * (far > 15).mean()))
