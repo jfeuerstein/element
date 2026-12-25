@@ -28,7 +28,7 @@ const ROCKS = 48, ICE: [number, number, number] = [1.35, 2.3, 3.9];
 /** The films of wind: first drawing, how many, how many a second. */
 const WINDS = { rise: [0, 9, 14] } as const;
 /** What dust is made of, by the ground it is kicked off. Always a shade darker than that ground, or it is lost on it. */
-export const DUSTS: Record<Ground, number> = { stone: 0xc3b49f, sand: 0xd2b787, grass: 0x8f8d5c, dirt: 0xbfa583 };
+export const DUSTS: Record<Ground, number> = { stone: 0xc3b49f, sand: 0xd2b787, grass: 0x6f7245, dirt: 0xbfa583 };
 export class Airs {
   private clouds: Cloud[] = []; private rocks: Rock[][] = [[], [], []]; private dust: Flip; private wind: Flip; private star: Flip; private jet: Flip; private jets: { x: number; y: number; z: number; s: number; t: number; r: number }[] = []; /** seconds since the last picture on the clock on the wall: a blow stops the game for a moment, not its flash */ real = 0; private blows: Blow[] = []; /** who was struck last, and for how long yet no stone may fly across their face */ private who: Struck | null = null; private whoT = 0; private stars: Flash[] = []; private rk: [THREE.InstancedMesh, THREE.InstancedMesh][];
   /** does the sun or the moon reach that place: 1 or 0 */ lit = (_x: number, _y: number, _z: number) => 1;
