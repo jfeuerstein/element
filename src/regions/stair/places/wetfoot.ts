@@ -1,7 +1,7 @@
 // The small things of the First: soup and bowls under the Ladle, boats being mended on the other bank, the keeper's house on the wall. In the frame of its basin. Big things and everything one can walk into by plan are in first.ts.
 import type { Kit } from '../../../models/kit';
 import { bench, type Dress, line, post, pot, sacks, table } from './dress';
-import { H, PI } from './lay';
+import { DRY, H, pave, PI } from './lay';
 import { basin, ONE, QUAY, RISE, X } from './plan';
 
 type P3 = [number, number, number];
@@ -36,6 +36,7 @@ const coil = (k: Kit, x: number, y: number, z: number, r: number, i: number) => 
 /** The soup square and the rest of the left quay. Whoever comes in from the gorge smells it before they see it. */
 export function soup(d: Dress) {
   const k = d.k, g = k.g, x = (m: number) => X(-1, m);
+  pave(k, -125.8, -114.8, ONE.square[0], ONE.square[1], q - 0.03, DRY, 'flags');
   // the hearth: a ring of stones, the hook the kettle hangs from, a ladle as long as an arm
   for (let i = 0; i < 11; i++) { const a = (i / 11) * 2 * PI; g.push(-123 + Math.cos(a) * 1.32, q - 0.05, 9 + Math.sin(a) * 1.32, -a); g.box(0.42, 0.34 + 0.08 * by(i), 0.68, [0x8a8375, 0x97907f, 0x7c7568][i % 3], 0, 0, 0, 0.9); g.pop(); } g.lathe([[0.93, 0], [0.98, 0.07], [0.86, 0.09], [0.84, 0.01]], 12, 0x5a5450, -123, q + 1.42, 9); g.cyl(0.84, 0.84, 0.03, 12, 0xc98a3c, -123, q + 1.36, 9); g.beam([-123, q + 1.4, 9], [-123, q + 2.62, 9], 0.05, DARK); g.beam([-122.7, q + 1.2, 8.8], [-121.9, q + 2.2, 8.2], 0.05, COPPER);
   // the counter: bowls right side up, soup in some of them; behind it three slanted boards of bowls that dry
@@ -55,6 +56,8 @@ export function soup(d: Dress) {
 /** The vaults of the Underquay are under water two thirds of the day: nothing stands in them that could swim away. Tables of stone, worn in the middle; hooks in the walls; a green line as high as the wet stays. */
 export function vaults(k: Kit) {
   const g = k.g, [a, b] = ONE.cave, low = 78.2, n = 6, w = (b - a - 1.2) / n; for (let i = 0; i < n; i++) { const z = a + 0.6 + (i + 0.5) * w; for (const s of [-1, 1]) g.box(0.8, 0.72, 0.34, [0x6f6d5e, 0x7a7768][i % 2], -114.4, low, z + s * 1.05); g.box(1.15, 0.2, 2.7, [0x8d8a7b, 0x97948a, 0x858270][i % 3], -114.4, low + 0.72, z, 0.97); g.box(0.7, 0.03, 1.7, 0xa39f8e, -114.4, low + 0.905, z); k.col(1.1, 0.9, 2.7, -114.4, low, z, { surf: 'stone' }); for (const s of [-1, 1]) { g.box(6.6, 0.5, 0.04, 0x5f6a48, -113.6, low + 0.02, z + s * (w / 2 - 0.6)); g.beam([-111.6, low + 2.9, z + s * (w / 2 - 0.62)], [-111.6, low + 2.75, z + s * (w / 2 - 1.0)], 0.06, 0x4a4644); } g.beam([-113, 82.8, z], [-113, 82.2, z], 0.05, 0x4a4644); }
+  // the face over the water: cut stones up the piers and round each arch, one course set back behind the other
+  const F = -109.9, D = [0x9a9686, 0x8d8a7b, 0xa5a090, 0x848172]; for (let i = 0; i <= n; i++) { const z = a + 0.6 + i * w; for (let r = 0; r < 6; r++) { const y = low + 0.04 + r * 0.55; if (r % 2) g.box(0.12, 0.51, 1.3, r < 2 ? 0x7a7a62 : D[(i + r) % 4], F, y, z); else for (const s of [-1, 1]) g.box(0.12, 0.51, 0.6, r < 1 ? 0x6f7258 : D[(i * 3 + r + (s > 0 ? 1 : 0)) % 4], F, y, z + s * 0.33); } if (i === n) break; const A: [number, number][] = [[0.6, -1.3], [2.1, 0]], m = z + w / 2; for (const s of [-1, 1]) for (let j = 0; j < 3; j++) { const u = (j + 0.5) / 3, h = w / 2 - A[0][0] - 1.5 * u, y = 82.85 + A[0][1] * (1 - u); g.push(F, y, m + s * h, 0, s * 0.714); g.box(0.16, 0.5, 0.62, D[(i + j) % 4], 0, -0.06, 0); g.pop(); } g.box(0.2, 0.62, 0.6, 0xb0ab9b, F, 82.76, m); }
 }
 /** The right bank: three roofs under which boats are mended, the lift, and the yard where the stone comes down from the hill. */
 export function sheds(d: Dress) {
