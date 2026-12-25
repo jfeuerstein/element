@@ -15,7 +15,7 @@ export class Post {
   bright: THREE.ShaderMaterial; brush: THREE.ShaderMaterial; blur: THREE.ShaderMaterial; comp: THREE.ShaderMaterial;
   constructor(private r: THREE.WebGLRenderer, w: number, h: number, samples = 4) {
     const o = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
-    this.rt = new THREE.WebGLRenderTarget(w, h, { ...o, samples }); this.rt.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
+    this.rt = new THREE.WebGLRenderTarget(w, h, { ...o, samples, stencilBuffer: true /* where a person is (`FIGURE`, ink.ts) */, resolveStencilBuffer: false }); this.rt.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedInt248Type, undefined, undefined, undefined, undefined, undefined, undefined, THREE.DepthStencilFormat);
     this.pt = new THREE.WebGLRenderTarget(w >> 1, h >> 1, o); this.b1 = new THREE.WebGLRenderTarget(w >> 2, h >> 2, o); this.b2 = this.b1.clone(); this.out = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
     const M = (fs: string, u: any) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false });
     this.bright = M('varying vec2 vUv; uniform sampler2D t; void main(){ vec3 c = min(texture2D(t,vUv).rgb, vec3(6.)); float l = max(c.r,max(c.g,c.b)); gl_FragColor = vec4(c*smoothstep(1.02,1.7,l),1.); }', { t: { value: null } });
