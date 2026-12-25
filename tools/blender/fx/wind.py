@@ -1,4 +1,4 @@
-"""Wind, drawn by drawing: broad sheets of air one sees through, each hanging from one bright edge that leads, a point at both ends. Few of them: one that carries the blow, one a third of its size, and at most four thin lines, all wound the same way. Fifteen ribbons of one width were a tangle of wire with no push in it. Five little films in one pack (see SETS at the end).
+"""Wind, drawn by drawing: broad sheets of air one sees through, each hanging from one bright edge that leads, a point at both ends. Few of them: fifteen ribbons of one width were a tangle of wire with no push in it. One little film in this pack (SETS at the end).
 Each point carries how far it lies behind the leading edge, as a share of the width there, and that width in metres; edge, lines and the soft inside are drawn from that in src/models/air.ts. Writes src/models/fx.wind.data.ts."""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
@@ -19,20 +19,6 @@ def join(bl):
     for v, n, i, a in bl: V.append(v); N.append(n); I.append(i + o); A.append(a); o += len(v)
     V, N, I, A = map(np.concatenate, (V, N, I, A)); c = np.cross(V[I[:, 1]] - V[I[:, 0]], V[I[:, 2]] - V[I[:, 0]]); I = I[np.linalg.norm(c, axis=1) > 1e-9]; c = np.cross(V[I[:, 1]] - V[I[:, 0]], V[I[:, 2]] - V[I[:, 0]]); bad = (c * N[I].mean(1)).sum(1) < 0; I[bad] = I[bad][:, ::-1]; return V, N, I, A
 D = math.radians
-def moon(tip, az, R, a0, a1, W, bowl=.45, lean=.30, over=.25, th=.03, n=34, g=1., p=.80, us=ACROSS):
-    """The sail of a blow: a crescent on a round bow, its belly first. tip: where the belly is. az: which way the plane it lies in is turned, 0 straight along the wind (broad from the side, a line from in front), a quarter turn square to it; in between it is broad from both. a0, a1: how far it reaches below and above the belly, in radians. lean: how far its upper point falls over to the side away from `az`, over: how far on, past whoever stands there. bowl: how hollow it is, so that no eye sees it edge on."""
-    u = np.array((math.sin(az), 0., math.cos(az))); v = unit(np.array((-lean * math.copysign(1, math.sin(az)), 1., over))); v = unit(v - u * (u @ v)); q = np.cross(u, v); q = q if q[2] < 0 else -q; c = np.array(tip, float) - u * R; out = lambda t: u * math.cos(a0 + (a1 - a0) * t) + v * math.sin(a0 + (a1 - a0) * t)
-    return sheet(lambda t: c + out(t) * R, lambda t: -out(t) + q * bowl, W, th, n, g, p, 0., us)
-def swing(c, end, start, R, a0, a1, w, th=.022, tip=.55, bend=0., n=22, g=.75):
-    """A sheet inside the circle round c that something has just swept from the direction `start` to the direction `end` (both x side, y up, z ahead): bright on the circle, soft toward the middle, its point at the end. a0, a1: from which angle to which, nought is `end`. tip: how far it leans out of the plane of the swing."""
-    c, u, v = (np.array(q, float) for q in (c, end, start)); u = unit(u); v = unit(v - u * (u @ v)); q = np.cross(u, v)
-    def out(t): a = a0 + (a1 - a0) * t; return u * math.cos(a) + v * math.sin(a), a
-    def edge(t): d, a = out(t); return c + d * (R + bend * math.sin(a))
-    return sheet(edge, lambda t: -out(t)[0] * math.cos(tip) + q * math.sin(tip), w, th, n, g, .85)
-SHO, HIT, BACK = (-.22, 1.12, .02), (.08, -.30, 1.), (-.35, .62, -.75)      # and the hand with a tool in it, over the shoulder and down in front
-def stroke(f, n=4):
-    """The pale stroke of a tool."""
-    a, l, k = ((1.75, .30, .8), (2.10, -.10, 1.), (1.25, -.22, .75), (.65, -.28, .36))[f]; return join([swing(SHO, HIT, BACK, 1.20, a, l, .36 * k, .020, .6, .10), swing(SHO, HIT, BACK, .84, a - .3, l + .35, .05 * k, .010, .9, .10, 14)])
 def rise(f, n=9):
     """Up from the ground under somebody who leaves it: one broad band wound a turn and a half, widest at the bottom, its edge on top, drawn together to a point under the feet (y 2: the game stretches it to where they are). The lower end lets go of the ground and is drawn up after them. One band and no more: with a second one it was a twisted cord. Four thin blades round an empty middle were wire."""
     s = f / (n - 1); e = 1 - (1 - min(1, s * 2.2 + .30)) ** 2.; go = max(0., s - .30) / .70
@@ -42,5 +28,5 @@ def rise(f, n=9):
         return sheet(edge, lambda t: np.array([math.cos(at(t)[0]) * .50, -1., -math.sin(at(t)[0]) * .50]), W, th, k, g, p, .10)
     B = [wound(.4, 1.6, 1.0, .06, .32, 2., 1.0 * (1 - .72 * go ** 1.3), .74, .62 * go ** 1.2, p=1.15)]
     return join(B)
-SETS = [(rise, 9), (stroke, 4)]           # 0-8, 9-12
+SETS = [(rise, 9)]           # 0-8; the swing of a tool is made in src/models/swing.ts
 if __name__ == '__main__': pack('wind', [fn(f) for fn, n in SETS for f in range(n)])
