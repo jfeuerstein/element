@@ -56,7 +56,7 @@ function down(k: Kit) {
   const g = k.g; for (const z of [1.6, 3.6]) { g.beam([4, y - 0.4, z], [14.2, y - 7, z], 0.32, STICK); g.beam([9, y - 0.4, z], [14.6, y - 4.2, z], 0.26, STICK); } for (const [a, b] of [[[4, 3.75], [12.8, 3.75]], [[4, 1.45], [12.8, 1.45]], [[12.9, -3], [12.9, 1.4]]] as [number, number][][]) { g.beam([a[0], y + 0.95, a[1]], [b[0], y + 0.95, b[1]], 0.09, STICK); for (const e of [0, 0.5, 1]) { const x = a[0] + (b[0] - a[0]) * e, z = a[1] + (b[1] - a[1]) * e; g.beam([x, y, z], [x, y + 0.95, z], 0.09, STICK); } }
 }
 /** Up out of the gorge at its upper end, to the gate of the First. */
-function up(k: Kit) { bank(k, 780); const foot = path(778).y, top = 83.9; k.ramp(1.5, 23.7, -1.5, foot, 11, top, ROCK); k.solid(5.6, 1.4, 2.6, ROCK, 25.8, top - 1.4, 12.3); }
+function up(k: Kit) { bank(k, 780); const foot = path(778).y, top = 86.4; k.ramp(1.5, 23.7, -5.2, foot, 11, top, ROCK); k.solid(5.6, 1.4, 2.6, ROCK, 25.8, top - 1.4, 12.3); }
 /** The hut at the Long Breath, half in the rock; its door looks down the river. */
 export const HUT = { s: 634.8, door: 631.4 };
 function hut(k: Kit) {

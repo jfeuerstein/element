@@ -16,13 +16,13 @@ export const RIVER: number[][] = bend([[92, -640, 57.66, 6.6], [97, -670, 57.9, 
 /** Above the city it comes out of the pass; the last points are those of the next region. */
 export const UPPER: number[][] = [[925, -2540, 181, 12], [850, -2650, 190, 8], [736, -2870, 197, 6], [708, -2918, 199, 5], [664, -2990, 202, 5], [618, -3062, 207, 5], [556, -3098, 211, 5], [500, -3200, 216, 5]];
 export const RACE: number[][] = [[925, -2540, 181, 3], [1109, -2379, 170, 3], [1039, -2226, 158, 3], [951, -2064, 141, 3], [856, -1793, 118, 3], [718, -1622, 101, 3], [609, -1371, 80, 3], [424, -1360, 74, 3]];
-/** The twelve basins, out of the city's own plan (`places/plan.ts`: `backOf`, `topOf`), from the First up. Under the banks the ground lies 16 m below the water, there the walls have their feet. */
+/** The twelve basins, out of the city's own plan (`places/plan.ts`: `backOf`, `topOf`), from the First up. Under the banks the ground lies 16 m below the water, there the walls have their feet. In the First, the Fourth and the Fifth it also lies lower than the bed one sees (that belongs to the places), because the chambers of their locks go down to the water below. */
 export const TOWNS: Stamp[] = [
-  ['terrace', 456, -1431, -0.384, 70, 110, 68, 44.5, 77.3, 66, 98.36, 94.2], // Wetfoot
+  ['terrace', 456, -1431, -0.384, 70, 110, 68, 44.5, 71.2, 66, 98.36, 94.2], // Wetfoot
   ['terrace', 492, -1533, -0.401, 30, 55, 80, 80, 84.3, 73, 109.52, 101.2], // Weighhouse
   ['terrace', 526, -1603, -0.471, 40, 70, 80, 80, 93.3, 82, 110.2, 110.2], // Clatter
-  ['terrace', 577, -1698, -0.506, 60, 110, 68, 44.5, 101.3, 90, 118.2, 118.2], // Breadwater
-  ['terrace', 628, -1790, -0.524, 37.5, 70, 80, 80, 108.3, 97, 125.2, 125.2], // Blueing
+  ['terrace', 577, -1698, -0.506, 60, 110, 68, 44.5, 95.2, 90, 118.2, 118.2], // Breadwater
+  ['terrace', 628, -1790, -0.524, 37.5, 70, 80, 80, 103.2, 97, 125.2, 125.2], // Blueing
   ['terrace', 686, -1890, -0.524, 70, 140, 78, 44, 118.3, 107, 150.28, 130], // Hourwater
   ['terrace', 739, -1985, -0.506, 30, 60, 92, 62, 126.3, 115, 158.28, 138], // Haggle
   ['terrace', 776, -2053, -0.489, 40, 75, 92, 62, 133.3, 122, 165.28, 145], // Softwater
