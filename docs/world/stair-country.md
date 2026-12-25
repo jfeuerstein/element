@@ -49,11 +49,11 @@ The delta and the city are one people. The delta was settled from here: its hous
 | Way | Points (x, z, height) | Slope |
 |---|---|---|
 | Delta road, west rim of the gorge | (60, −640) 62; (70, −800) 76; (120, −960) 94; (210, −1090) 108; **the Bench** (300, −1180) 118 | 1 in 11 |
-| Bench to city | (250, −1270) 107; (330, −1300) 98; (290, −1380) 88; First's gate (355, −1400) 84 | 1 in 9 |
+| Bench to city | (250, −1270) 107; (330, −1300) 98; (290, −1380) 88; forecourt of the First (335, −1393) 85.1, a few steps above its wall | 1 in 9 |
 | Towpath, west bank, 2.5 above the water, 2.2 wide | along the river, 820 long | rises 16 |
 | Kilnback road | Fourth's west gate (445, −1770) 108; (100, −1750) 112; (−260, −1640) 120; (−430, −1560) 128; on west to (−1000, −1700) | 1 in 40 |
 | Halfmountain road | Sixth's east gate (843, −1801) 125; bridge over the Race; (1200, −1750) 138; (1545, −1500) 148; trail on to (2000, −1000) | 1 in 32 |
-| Sledge way, 6 wide | (1545, −1470) 148; (1250, −1400) 128; (900, −1330) 104; (600, −1320) 84; slip at the foot pool (480, −1345) 76 | 1 in 15, always down |
+| Sledge way, 6 wide | (1545, −1470) 148; (1250, −1400) 128; (900, −1330) 104; (600, −1320) 83.8, the yard on the right bank of the First; from there a slip goes down into the basin | 1 in 15, always down |
 | Pass road | Twelfth's rim (751, −2440) 178; (745, −2560) 186; (720, −2850) 215; (620, −3100) 242 | 1 in 11 |
 
 The atlas runs the pass road through the Twelfth at (820, −2500): move that point to (745, −2560).
@@ -136,7 +136,7 @@ From the middle outwards, both sides: water; quay wall; **quay street 4.5 wide, 
 
 **What stands where in the four A basins** (points in sections 5 and 6):
 
-- **First.** Left: the Thumb, Kip's lock office, the soup square under the Ladle, the Underquay below. Right: Yes and No, barge sheds, Ilo's barge. Bottom right: the stone slip.
+- **First.** Its lower wall stands in the mouth of the gorge: the lock, Kip's house beside it, two falls; whoever comes up the river sees the gate first. Stairs go up beside it, the road comes in over a forecourt further left. Left: the Thumb, the soup square under the Ladle, the Underquay below, dry only at fish. Right: Yes and No, barge sheds, Ilo's barge. Bottom right: the yard and the stone slip.
 - **Fourth** (built, `src/regions/stair/places`). Left: the Warm Wall with eleven ovens along a square of 32×15, the bakehouse behind it, the Polite Gap, west gate. Right: the Aunts on a loading quay, 13 to 18 m from its edge. Under the lower wall: six mills. The chamber to the Fifth lies at the right end of the upper wall, x 48 to 68 of the basin. The second terrace begins 18.3 m from the water on the left (26 at the Gap). It has no culverts. In the Warm Wall a bench runs along the sun side and a hatch as wide as a hand opens beside it (`HATCH`); behind the ovens lies the yard with the ash buckets (`YARD`). Both wall tops are streets: five shelters each, now on one side and now on the other (`SHELTERS`), so nobody sees one from end to end.
 - **Sixth.** Left: the Hour Bell. Right: the Twelve Handles, note office, guild hall, east gate. Middle: the Lily, float bridges to both quays.
 - **Twelfth.** Grass wall to wall. One mown path from the gate past the Sink to the Last Door on the left. Eleven ricks on the right. Empty houses on the rim, shutters painted every year. Pass road upper left.
@@ -345,7 +345,7 @@ Eda, Im Rae, Kip and Anka get their own bodies. The other ten wear an outfit plu
 | Eda | 798, −2371 | own | to be asked properly, once | slow, exact, plain. She alone has the dry last word | "It is a very good meadow. I would swap it." |
 | Im Rae | 800, −1795 | own | nobody hungry on his watch | one long, whole, courteous sentence, and then he stops. No names | "There are four million of these, and people marry on them, and pay the midwife with them." |
 | Gant | 577, −1992 | `s_oil` + flaps, gloves | one whole night's sleep | short; answers the question before this one, also one that nobody heard | "Between a quarter past and ten to." |
-| Kip | 327, −1420 | own | to be first through every gate | one breath, commas, no full stop until the end | "Up is fish hand bird, and down is bird hand fish, and do not put your foot there!" |
+| Kip | on the wall beside the lock, `first.kip` in `places/spots.ts` | own | to be first through every gate | one breath, commas, no full stop until the end | "Up is fish hand bird, and down is bird hand fish, and do not put your foot there!" |
 | Sela | 461, −1730 | `s_mill` + loaf cap | to be told off, at last | talks to three at once: you, the dough, and Min behind you. Asks how you slept and does not wait | "Is your tea hot? In with it, in, in!" |
 | Ilo | 571, −1407 | `s_rope` + tray | the last ten of 400 notes: his barge | complains, at length, and takes nothing back | "And my own cousin! He waved!" |
 | Nesu | 743, −2155 | `s_vat` + floor apron | to print one true thing | explains steps, first this, then that, and hides in them; when they run out she is silent, and when somebody knocks she goes out at the back | "First you lay the paper on. Then you take a soft pencil, flat. Then you do not press." |
@@ -696,17 +696,18 @@ Each has a stone with one line by Orsa Pike, who surveyed this sheet a hundred y
 | Picture: quay at noon beside the delta harbour | nobody can say which is newer | mend the stamps before any other basin |
 | 200 random turns of the water | nobody stuck, wet or in the air | fixed boats only |
 
-**Measured on 25 December** (Breadwater dressed, `tools/stair`):
+**Measured on 25 December, in the region itself** (`tools/stair/enter.mjs`, `walk.mjs`, `keys.mjs`; the Gullet and the First in grey, Breadwater dressed):
 
 | Test | Result |
 |---|---|
-| Bench | 1.95 M triangles, 162 calls |
-| Upper wall top | 1.5 M, 301 to 313 calls at noon; 333 at dusk, 13 too many: the lit panes (see "Where calls can still be saved" in `stair-kit.md`) |
-| Street, the fullest view | 2.8 M, 390 calls at night: over the numbers above, inside the game's own 3 M and 400 |
-| Memory of the whole stage | 81 MB, Breadwater alone 64 (counted in node) |
-| Water, 200 random turns | 0 stuck, wet or in the air; longest way out 39 s |
-| Load step | not measured: the stage loads at once. Building the place takes 0.8 s of script and belongs in the worker |
-| Frame on the Mac | open: the page from `tools/stair/build.mjs`, key P |
+| Bench, noon | 2.16 M triangles, 239 calls |
+| First: from the air / from the foot pool / soup square | 2.62 M, 337 / 2.54 M, 328 / 1.94 M, 311 |
+| Breadwater: quay noon / quay dusk / wall of the Fifth at dusk / square noon | 1.65 M, 326 / 1.91 M, 366 / 2.01 M, 373 / 2.15 M, 398 |
+| Memory, in and out | flat: 865.4 to 865.9 MB, the same number of geometries and textures |
+| Water, 200 random turns | 0 stuck, wet or in the air; longest way out 45 s |
+| Load step | places at most 2.8 ms, the First 1.3; people: one step of 6 to 8 ms each (`sk.build`), the very first 14 |
+| On foot, with keys | the road, the landing, the towpath, both stairs, the hut, the opening, three moorings, the First on both banks, the Long Stair |
+| Frame on the Mac | not tried |
 
 **What would change the plan.** If a frame still takes over 15 ms, lock walls get closed gatehouses; only the Bench and the Twelfth keep the long view. If a body cannot be packed under 130 KB, only Eda and Anka keep their own and one outfit goes.
 
