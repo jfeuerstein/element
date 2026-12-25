@@ -3,7 +3,7 @@ export interface Landmark { id: string; page: string; x: number; z: number; y: n
 export const LM: Landmark[] = [
   { id: 'tower', page: 'harbour', x: -182, z: 262, y: 15, name: 'The Long Candle', crown: 'Signal Tower 1', r: 105, note: 'Lit every dusk, war or no war.' },
   { id: 'cranes', page: 'harbour', x: -84, z: 366, y: 14, name: 'The Quarrelling Sisters', crown: 'Cranes A and B', r: 85, note: '' },
-  { id: 'bell', page: 'harbour', x: 20, z: 404, y: 8, name: 'Low Water Bell', crown: 'Obstruction', r: 95, note: 'A chapel, under water. The bell rings when the tide turns.' },
+  { id: 'bell', page: 'harbour', x: 20, z: 404, y: 8, name: 'Low Water Bell', crown: 'Obstruction', r: 95, note: 'A chapel, under water. Nobody had the heart to tell the bell. It rings when the tide turns.' },
   { id: 'pole', page: 'flats', x: 98, z: 300, y: 11, name: "Ommi's Finger", crown: 'Mooring 9', r: 90, note: '' },
   { id: 'rock', page: 'flats', x: 214, z: 420, y: 9, name: 'The Old Heron', crown: 'Hazard Rock', r: 115, note: 'At low water you can walk round it. At high water only the top shows.' },
   { id: 'stub', page: 'flats', x: 150, z: 548, y: 11, name: 'The Stub', crown: 'Coast Light South', r: 105, note: '' },
