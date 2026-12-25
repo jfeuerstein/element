@@ -6,7 +6,7 @@ import type { Look } from '../../../models/people';
 import type { Stance } from '../../../models/stance';
 import type { Hand } from '../../../models/moves';
 import { wear } from '../people/outfits';
-import { B, basin, QUAY, HATCH, WARM, X } from './plan';
+import { B, basin, flightOf, QUAY, HATCH, WARM, X } from './plan';
 const PI = Math.PI, H = PI / 2, Q = B.quay, L = (m: number) => -B.W - m, R = (m: number) => B.W + m;
 /** What somebody does all day. `knead`, `haul`: a stance of two drawings that changes with the work. `walk`: along `way`, there and back, with a rest at both ends. */
 export type Doing = 'stand' | 'talk' | 'sit' | 'sweep' | 'rake' | 'knead' | 'haul' | 'lean' | 'walk';
@@ -26,7 +26,7 @@ export const PEOPLE: Person[] = [
   P('bread', 'stand', L(6.4), Q, 43.15, PI, mill(2, 0, fem)), P('greens', 'stand', L(10.8), Q, 11.65, 0, face({ ...fem, stout: 1.1 })),
   P('broom', 'sweep', L(8.6), Q, 1.4, 0.6, face(old)),
   // sacks from the barge to the ovens, and bread out to the west road
-  P('sack1', 'walk', L(5.2), Q, 36, 0, mill(3, 0, { stout: 1.14 }), { way: [[L(2.6), 24], [L(2.6), 33.4], [L(5.4), 35.4], [L(12.4), 37.4], [L(14.4), 45.2]], pace: 1.15, rest: 5 }), P('sack2', 'walk', L(5.2), Q, 36, 0, mill(4, 3), { way: [[L(14.8), 37.4], [L(12.6), 34.4], [L(5.2), 33.6], [L(3), 24.4], [L(3), 12], [L(2.9), 3], [L(5.8), 0.9], [L(30), 0.6], [L(47), 1]], pace: 1.25, rest: 6 }),
+  P('sack1', 'walk', L(5.2), Q, 36, 0, mill(3, 0, { stout: 1.14 }), { way: [[L(2.6), 24], [L(2.6), 33.4], [L(5.4), 35.4], [L(12.4), 37.4], [L(14.4), 45.2]], pace: 1.15, rest: 5 }), P('sack2', 'walk', L(5.2), Q, 36, 0, mill(4, 3), { way: [[L(14.8), 37.4], [L(12.6), 34.4], [L(5.2), 33.6], [L(3), 24.4], [L(3), 12], [L(2.9), 3], [L(5.8), 0.9], [L(30), 0.6], [L(38.6), 1]], pace: 1.25, rest: 6 }),
   P('run1', 'walk', L(5), Q, 30, 0, face(kid), { way: [[L(3.2), 15], [L(2.6), 21], [L(4.6), 30.6], [L(9.4), 34], [L(12.2), 30], [L(11.8), 24.6], [L(9.2), 24.8], [L(5.4), 24.8]], pace: 3.3, rest: 2.4 }), P('run2', 'walk', L(5), Q, 30, 0, face({ ...kid, fem: 1 }), { way: [[L(4.4), 10.4], [L(3), 20.4], [L(5), 30], [L(9.2), 33.4], [L(12), 30.4], [L(12.2), 19.4], [L(9), 14.8], [L(5), 11.8]], pace: 3.2, rest: 2.6 }),
   // up on the terrace, over the roofs
   P('look1', 'sit', L(WARM.d + 0.86), B.two, 16.4, H, face({ ...fem, ...old })), P('look2', 'lean', L(WARM.d + 0.86), B.two, 36.2, H, mill(0, 2)),
@@ -36,19 +36,21 @@ export const PEOPLE: Person[] = [
   P('tea1', 'sit', R(5.7), Q, 46.1, -H, face({})), P('tea2', 'sit', R(4.1), Q, 50.3, H, face({ ...fem })), P('wall1', 'lean', -24.6, B.up, -B.L - 1.0, 0, face({ ...fem })), P('wall2', 'lean', -22.8, B.up, -B.L - 1.0, 0.25, face({})), P('gate', 'stand', 46.2, Q, 62.6, -H, face({ ...old, stout: 1.1 })), P('wait', 'sit', 36.4, Q, B.L + 1.15, 0, face({ ...fem })),
   P('fish', 'sit', -34, B.water, 38, 1.1, face(old), { afloat: -0.02 }), P('raft', 'sit', -71.2, B.water, 12.7, -H + 0.18, face({ ...fem }), { afloat: 0.06 }),
 ];
-{ const all: Who[] = PEOPLE.filter(p => p.look.skin).map(p => ({ id: p.id, name: '', role: '', look: { ...p.look, dress: undefined }, at: [p.x, p.z] }) as Who), own = new Map(PEOPLE.map(p => [p.id, p.look.dress?.on])); giveHeads(all); giveDress(all.filter(w => !own.get(w.id))); for (const w of all) { const p = PEOPLE.find(q => q.id === w.id)!, m = own.get(w.id); p.look = { ...(m ? wear(w.look, 's_mill', m[0], m[1]) : w.look), id: w.id }; } }
+/** In the worker, where this is read along with the crane, nobody is drawn and the tables of heads and clothes are missing. */
+const PAGE = typeof document !== 'undefined';
+if (PAGE) { const all: Who[] = PEOPLE.filter(p => p.look.skin).map(p => ({ id: p.id, name: '', role: '', look: { ...p.look, dress: undefined }, at: [p.x, p.z] }) as Who), own = new Map(PEOPLE.map(p => [p.id, p.look.dress?.on])); giveHeads(all); giveDress(all.filter(w => !own.get(w.id))); for (const w of all) { const p = PEOPLE.find(q => q.id === w.id)!, m = own.get(w.id); p.look = { ...(m ? wear(w.look, 's_mill', m[0], m[1]) : w.look), id: w.id }; } }
 
 /** Twelve who walk about: near by they are people, further off figures of a few faces in the same colours. */
 export const WALKERS: Who[] = ([mill(0, 0), face({ ...fem }), face({ stout: 1.12 }), mill(3, 1), face({ ...fem, ...old }), face({}), face(kid), mill(1, 2, fem), face({ ...old }), face({ ...fem, hat: 'cone', hatCol: 0xd8b878 }), face({ hat: 'cone', hatCol: 0xd8b878 }), face({ ...kid, fem: 1 })] as Look[]).map((look, i) => ({ id: 'bw.w' + i, name: '', role: '', look, at: [i * 3, 0] }) as Who);
-{ const own = WALKERS.map(w => w.look.dress?.on); WALKERS.forEach(w => (w.look = { ...w.look, dress: undefined })); giveHeads(WALKERS); giveDress(WALKERS.filter((_, i) => !own[i])); WALKERS.forEach((w, i) => (w.look = { ...(own[i] ? wear(w.look, 's_mill', own[i]![0], own[i]![1]) : w.look), id: w.id })); }
+if (PAGE) { const own = WALKERS.map(w => w.look.dress?.on); WALKERS.forEach(w => (w.look = { ...w.look, dress: undefined })); giveHeads(WALKERS); giveDress(WALKERS.filter((_, i) => !own[i])); WALKERS.forEach((w, i) => (w.look = { ...(own[i] ? wear(w.look, 's_mill', own[i]![0], own[i]![1]) : w.look), id: w.id })); }
 /** Where people walk: a line of points in the frame of a basin, how high, and how many are on it. None of it crosses anything that stands there (tools/stair/walk.mjs goes along all of Breadwater's). */
 export interface Walk { frame: number; y: number; at: [number, number][]; many: number }
 export const WALKS: Walk[] = [
-  { frame: 4, y: Q, many: 15, at: [[L(2.4), 58], [L(2.4), -46.5]] }, { frame: 4, y: Q, many: 7, at: [[L(5.2), 0.8], [L(26), 1.0], [L(47), 0.8]] }, { frame: 4, y: Q, many: 5, at: [[L(3), 34.6], [L(9), 34.8], [L(14.6), 34.2]] },
+  { frame: 4, y: Q, many: 15, at: [[L(2.4), 58], [L(2.4), -46.5]] }, { frame: 4, y: Q, many: 7, at: [[L(5.2), 0.8], [L(26), 1.0], [L(38.6), 0.8]] }, { frame: 4, y: Q, many: 5, at: [[L(3), 34.6], [L(9), 34.8], [L(14.6), 34.2]] },
   { frame: 4, y: Q, many: 14, at: [[R(1.9), 58], [R(1.9), 28], [R(2.6), 20], [R(4.5), 12.6], [R(4.5), 7], [R(2.6), 2], [R(2.6), -21.8], [R(8), -25.5], [R(8), -33.5], [R(2.6), -38.6], [R(2.6), -56]] },
   { frame: 4, y: Q, many: 12, at: [[-104, B.L + 3.9], [-92, B.L + 5.6], [-77, B.L + 5.6], [-66, B.L + 2.6], [-49, B.L + 2.6], [-46, B.L + 4.4], [-34, B.L + 5.4], [-17, B.L + 5.4], [-8, B.L + 3.6], [18, B.L + 3.2], [22, B.L + 2.2], [37, B.L + 2.2], [43.4, B.L + 3.4]] }, { frame: 4, y: B.up, many: 11, at: [[-104, -B.L - 3.8], [-76, -B.L - 4.6], [-72, -B.L - 5.7], [-59, -B.L - 5.7], [-54, -B.L - 3.6], [-44, -B.L - 2.6], [-29, -B.L - 2.6], [-17, -B.L - 4.0], [-14, -B.L - 5.5], [-2, -B.L - 5.5], [4, -B.L - 3.4], [17, -B.L - 2.9], [31, -B.L - 2.7], [43.4, -B.L - 3.2]] },
   { frame: 4, y: B.two, many: 4, at: [[L(WARM.d + 1.9), 57], [L(WARM.d + 1.9), 5]] }, { frame: 4, y: B.three, many: 4, at: [[L(34.7), 57], [L(34.7), 5]] }, { frame: 4, y: B.two, many: 4, at: [[R(17.8), 57], [R(17.8), 27]] }, { frame: 4, y: B.three, many: 4, at: [[R(32.3), 57], [R(32.3), -57]] },
-  ...[1, 2, 3, 5, 6, 7, 8, 9, 10, 11].flatMap(n => { const b = basin(n), y = b.level + QUAY, l = b.len / 2 - 3, many = { 3: 6, 5: 7, 6: 6, 7: 6 }[n] ?? 3; return ([-1, 1] as const).map(s => ({ frame: n, y, many, at: [[X(s, 2.3, b.wide), l], [X(s, 2.3, b.wide), 8 - l]] as [number, number][] })); }),
+  ...[1, 2, 3, 5, 6, 7, 8, 9, 10, 11].flatMap(n => { const b = basin(n), y = b.level + QUAY, l = b.len / 2 - 3, many = { 3: 6, 5: 7, 6: 6, 7: 6 }[n] ?? 3; return ([-1, 1] as const).map(s => ({ frame: n, y, many, at: [[X(s, 2.3, b.wide), l], [X(s, 2.3, b.wide), s < 0 && n !== 4 ? Math.max(8 - l, flightOf(n + 1).foot + 1.4) /* there the Long Stair begins */ : 8 - l]] as [number, number][] })); }),
 ];
 /** The crane on the loading quay, which two people work: how high the load hangs, 0 to 1, and how far they are through a pull. */
 export const CRANE = { x: B.W - 3.2, z: -31, top: Q + 6.2, low: B.water + 1.3, high: Q + 2.9 };
