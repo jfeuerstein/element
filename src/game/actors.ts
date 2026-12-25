@@ -30,7 +30,7 @@ export class Actors {
   /** One piece of work per frame so walking somewhere new never stalls: unpack a head, unpack a body, or put one waiting person together. */
   pump() { const f = this.queue.shift(); f?.(); return this.queue.length; }
   place(a: Actor, x: number, y: number, z: number, yaw = a.yaw) { a.x = a.tx = a.hx = x; a.y = a.hy = y; a.z = a.tz = a.hz = z; a.yaw = a.hyaw = yaw; if (a.rig) { a.rig.root.position.set(x, y, z); a.rig.root.rotation.y = yaw; } }
-  lit(x: number, y: number, z: number): number { if (this.ph.indoor) return 0; const d = U.uSunDir.value; return this.ph.ray(x, y, z, d.x, d.y, d.z, 26, 0.6) < 26 ? 0 : 1; }
+  lit(x: number, y: number, z: number): number { if (this.ph.indoor) return 0; const d = U.uSunDir.value; this.ph.through = U.uFore.value > 0.2 ? 'ringside' : ''; /* the backdrop of a bout takes no light from the two in front of it */ const r = this.ph.ray(x, y, z, d.x, d.y, d.z, 26, 0.6); this.ph.through = ''; return r < 26 ? 0 : 1; }
   update(dt: number, t: number, cam: THREE.Vector3, me: { x: number; y: number; z: number; speed: number }, talking: string, cine = false) {
     const ph = this.ph; for (const a of this.list) {
       const d = (a.near = Math.hypot(a.x - me.x, a.z - me.z, (a.y - me.y) * 0.5)), dc = Math.hypot(a.x - cam.x, a.z - cam.z), vis = !a.hide && !(a.who.id !== talking && dc < 1.5 && !cine) && Math.min(d, dc) < 105 && (Math.abs(a.y - me.y) < 90); if (!vis) { if (a.rig) a.rig.root.visible = false; if (a.run) this.step(a, dt); continue; } if (!a.rig) { if (!(a as any).q) { (a as any).q = 1; this.queue.push(...readyJobs(a.who.look), () => this.ensure(a)); } continue; }

@@ -7,6 +7,7 @@ import type { Col, Physics } from '../world/physics';
 import type { Terrain } from '../world/terrain';
 import { Geo } from './geo';
 import { Kit } from './kit';
+import { ringside } from './ringside';
 type V3 = [number, number, number];
 
 const TAU2 = Math.PI * 2, WOOD = 0x8b6c52, DARK = 0x5c483b, PLASTER = 0xc9bca3, STONE = 0xa39a8c, MOSS = 0x7f8a6a, STEEL = 0x5d6670, RUST = 0x9a5a3e, TEAL = 0x2f7f7a, CORAL = 0xcf5f45, PLUM = 0x6a4468, OCHRE = 0xd79a3e, INDIGO = 0x35507e, JADE = 0x5a9a78, CREAM = 0xf2e6cc;
@@ -396,6 +397,7 @@ continue; }
     const k = K('past'); k.at(48, -246, 0); const by = 37.35 - k.y; for (let i = 0; i < 20; i++) { const x = -38 + i * 4; k.g.box(4.1, 0.9, 5, STONE, x, by, 0); for (const s of [-1, 1]) k.g.box(4.1, 1, 0.5, 0x8f8a86, x, by + 0.9, s * 2.3); } k.col(80, 0.9, 5, 0, by, 0, { surf: 'stone' }); for (const x of [-24, -8, 8, 24]) { const b = k.gy(x, 0); k.g.box(3, by - b + 1, 4.4, 0x8f8a86, x, b - 1, 0, 0.9); }
     k.at(-14, -262, 0); k.g.push(9, 0, -8); k.g.roof(9.6, 9.6, 3.4, 0x54606e, 9.6, 0.2, 0.7); k.g.pop(); k.g.push(-15, 0, -6); k.g.roof(9.6, 9.6, 3.4, 0x54606e, 15.4, 0.2, 0.7); k.g.pop(); for (const [x, z] of [[-6, 8], [2, 10]]) { k.g.push(x, 0, z); k.awning(4, 3, 2.4, OCHRE, CREAM); k.g.pop(); }
     k.at(HARP.x + 9, HARP.z + 5, 0, HARP.top); k.g.lathe([[2.62, -0.4], [2.62, 2.6]], 14, 0xd9cdb4); k.g.lathe([[3.4, 2.5], [2.7, 3.5], [1.2, 4.3], [0.1, 4.7]], 14, 0xe0a040); }
+  { const k = new Kit(t, { add: (c: Col) => c } as unknown as Physics, 'ringside'); ringside(k); M.set('ringside', k); } /* its collision is added after the planting (world.ts), or every tree in the delta would move */
   M.get('tollgate')!.g.push(0, 0, 0).pop();
   return M;
 }

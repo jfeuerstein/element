@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { HALF } from '../world/layout';
 import { CELL, N, Terrain } from '../world/terrain';
+import { KNOLLS } from '../world/knolls';
+import { smooth } from '../core/math';
 import { CLIFF, BLOCKS, GROUND, inkMat, U } from './ink';
 
 const CH = 10, Q = (N - 1) / CH; // 10x10 chunks of 64 quads
@@ -21,7 +23,7 @@ export class TerrainMesh {
   private chunks: { x: number; z: number; lods: (THREE.BufferGeometry | null)[]; mesh: THREE.Mesh; lod: number }[] = [];
   constructor(private t: Terrain) {
     const mat = inkMat({
-      paint: 0.5, key: 'terrain', uniforms: { uMat: U.uMat, uTide: U.uTide }, pre: `#define DRAWN
+      paint: 0.5, key: 'terrain', vertPars: 'attribute float aKn; varying float vKn;', vert: 'vKn = aKn;', uniforms: { uMat: U.uMat, uTide: U.uTide }, pre: `#define DRAWN
 uniform sampler2D uHeight; float gLip = 0.;
 ${GROUND}${CLIFF}${BLOCKS}\nuniform float uTide; uniform sampler2D uShadeMap; float gRk = 0.; vec4 gCl = vec4(0.);`,
       colorFrag: `float gr; vec3 gN = inverseTransformDirection(normalize(vNormal), viewMatrix); diffuseColor.rgb = groundColor(vWP.xz, vWP.y, gN, uTide, gr, gRk);
@@ -43,10 +45,11 @@ ${GROUND}${CLIFF}${BLOCKS}\nuniform float uTide; uniform sampler2D uShadeMap; fl
     }
   }
   private geo(ci: number, cj: number, step: number) {
-    const n = Q / step + 1, t = this.t, i0 = ci * Q, j0 = cj * Q, vc = n * n + n * 4, pos = new Float32Array(vc * 3), nor = new Float32Array(vc * 3), ix: number[] = [];
+    const n = Q / step + 1, t = this.t, i0 = ci * Q, j0 = cj * Q, vc = n * n + n * 4, pos = new Float32Array(vc * 3), nor = new Float32Array(vc * 3), kn = new Float32Array(vc), ix: number[] = [];
     const put = (v: number, i: number, j: number, drop: number) => {
       const k = j * N + i, l = t.h[k - (i ? 1 : 0)], r = t.h[k + (i < N - 1 ? 1 : 0)], u = t.h[k - (j ? N : 0)], d = t.h[k + (j < N - 1 ? N : 0)], nx = (l - r) / (2 * CELL), nz = (u - d) / (2 * CELL), q = 1 / Math.hypot(nx, 1, nz);
-      pos.set([-HALF + i * CELL, t.h[k] - drop, -HALF + j * CELL], v * 3); nor.set([nx * q, q, nz * q], v * 3);
+      const x = -HALF + i * CELL, z = -HALF + j * CELL; for (const q of KNOLLS) kn[v] = Math.max(kn[v], (0.13 + (q.bare ?? 0)) * (1 - smooth(q.r1 - 6, q.r1 + 4, Math.hypot(x - q.x, z - q.z))));
+      pos.set([x, t.h[k] - drop, z], v * 3); nor.set([nx * q, q, nz * q], v * 3);
     };
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) put(j * n + i, i0 + i * step, j0 + j * step, 0);
     for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i; ix.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
@@ -54,7 +57,7 @@ ${GROUND}${CLIFF}${BLOCKS}\nuniform float uTide; uniform sampler2D uShadeMap; fl
       for (let k = 0; k < n; k++) { const [i, j] = f(k); put(v + k, i0 + i * step, j0 + j * step, step * 1.6); if (k < n - 1) { const [p, q] = f(k + 1), a = j * n + i, b = q * n + p, c = v + k, d = v + k + 1; flip ? ix.push(a, b, c, b, d, c) : ix.push(a, c, b, b, c, d); } } v += n;
     };
     edge(k => [k, 0], true); edge(k => [k, n - 1], false); edge(k => [0, k], false); edge(k => [n - 1, k], true);
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setIndex(ix); g.computeBoundingSphere(); return g;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('aKn', new THREE.BufferAttribute(kn, 1)); g.setIndex(ix); g.computeBoundingSphere(); return g;
   }
   update(x: number, z: number) {
     let built = 0;
