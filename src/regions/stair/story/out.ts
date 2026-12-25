@@ -67,7 +67,7 @@ export const beats: Beat[] = [
 
 export const idle: Record<string, Idle> = {
   kori: c => {
-    const d = done(c), p = c.page('kilnback'), page = p ? [by(c, 'kilnback', '~n The sign is down. He sits outside, and tells people about the other hundred and eighty-nine.', '~n Two hundred years and four months. I have done the last nine months in a row.', '~p I have been there. I put my foot in the milk. ~w It itches.')!] : [];
+    const d = done(c), p = c.page('kilnback'), page = p ? [by(c, 'kilnback', '~n The sign is down. He sits outside, and tells people about the other hundred and eighty-nine.', '~n Two hundred years. I have done the last nine nights in a row.', '~p I have been there. I put my foot in the milk. ~w It itches.')!] : [];
     if (d === 'publish') return ['~n A woman came up with her savings, and asked if they would burn. I said, yes. She stayed for supper.', ...page];
     if (d === 'seal') return ['~n There are twelve lights now, from the chimney. I was used to eleven.', ...page];
     if (d === 'amend') return ['~n They write the date on it. The year and the day. ~w Nobody here has ever written down a date.', ...page];
