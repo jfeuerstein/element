@@ -187,6 +187,12 @@ The limit of 10 % holds for the delta alone; that is why `height` is swapped onl
 
 **Tools.** `REGION=trial` before `reach.mjs`, `abuse.mjs` or `bot.mjs` runs them on that region instead of the delta. `MIDDLE=1` moves the middle while they play.
 
+**Still tied to the delta.** None of it is wrong abroad, it only knows nothing there. A region that wants one of these has to open it:
+- `airs.lit` reads the delta's own picture of shade, `districtAt` picks the music and the name of the district, `toFire` ("I am stuck") goes to the nearest of the delta's `FIRES`.
+- `Game.spot`, where the camera stands for a bearing, looks only within 600 m of the middle of the delta.
+- `objective`, `LIES`, `CLUES`, `PINS`, `INKSTONES` and the journal's 'Pages' read the delta's lists. `MORE.pages` and `MORE.lm` hold what the regions add; the atlas and the spyglass read those already.
+- `tools/world/origin-move.js` blocks what must not be asked while the middle moves; a new reader of true places belongs in its list.
+
 ## 3. Interfaces
 
 They are in `src/world/contract.ts`: types and nothing else (`tests/contract.test.mjs` checks that no line of it runs), so a worker, a region script, a test and the game can all hold it. `src/spike/fits.ts` puts today's data into them without a change.
