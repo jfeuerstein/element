@@ -61,7 +61,7 @@ def tavik():
     sf = shell('coat', fitted(.0060, elbow=.0005, sleeve=.002), 60, ball=.042); coat('coat', sf, 'coat', end=.408, hem=.082); stand('collar', 'coat', 'tn', h1=.532, r=(.057, .054), h0=.480, foot=.012); post(); closing(sf, 'trim', toggles=0, w=.006)
     for k in 'LR': cuff('cuff', sf, k, .398, .452, 'ts', gap=.0010, flare=.0005, fold=.0026, lining='coat:50')
     hands('skin', .436, name='hands', kind=1); legs = trousers('trousers', 'pants', 'gather', full=1.0); shoes('boots', 'boot', 'slim', top=1.27, trim='bootband', band=.026, shaft=TALL)
-    girdle('belt', sf, 'sash', .062, .118, gap=.010, bulge=.006, S=WOUND(.062, .118)); jacket_skirt(sf, legs, -.105, trim='th', fl=1.15, flare=(.036, .036), band=.030, cape=True); tied(sf, 'trim', .064, [(-.030, -.110, .0125, .020, 1, .02, 0), (.034, -.150, .0125, .021, -1, .024, .004)], out=PARTSURF('skirtL', 'skirtR'))
+    girdle('belt', sf, 'sash', .062, .118, gap=.010, bulge=.006, S=WOUND(.062, .118)); jacket_skirt(sf, legs, -.105, trim='th', fl=1.15, flare=(.036, .036), band=.030, cape=True); slim('trousers', .14, .026, side=.045); tied(sf, 'trim', .064, [(-.030, -.110, .0125, .020, 1, .02, 0), (.034, -.150, .0125, .021, -1, .024, .004)], out=PARTSURF('skirtL', 'skirtR'))
     cape('cape', sf, 'cape', low=-.34, edges=((0, .10), (.12, -.12), (.4, -.26), (.7, -.20), (1, -.12)), gap=.026, flare=.125)
 def hanzei():
     sf = shell('coat', fitted(.0062, elbow=0., sleeve=.002), 60, ball=.046); coat('coat', sf, 'coat', end=.408, hem=.082); stand('collar', 'coat', 'tn', h1=.540, r=(.059, .056), h0=.462, foot=.024); post(); closing(sf, 'trim', w=.0085)
