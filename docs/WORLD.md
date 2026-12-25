@@ -140,6 +140,8 @@ Every stage ends with a game that can be played and delivered. It is fine to sto
 9. The kit for proofs, the program that solves them, and the first six, in the delta. Growth, clothes and food. Eight tales for people who already live there.
 10. Given to the player. What they say about these six proofs and eight tales decides how the other hundred of each are made.
 
+The rules, the kit, the first six proofs and the eight tales are written out in `docs/world/delta-stage1.md`.
+
 ### Stages 2 to 7, the same steps each time
 1. Ground and roads of the region, crossed on foot, riding and in the air.
 2. A kit of parts in Blender (`tools/blender/props`), listed per place as `model` in the atlas data. Judged on the bare stage from all sides first.
