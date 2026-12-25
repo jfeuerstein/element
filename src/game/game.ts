@@ -189,7 +189,7 @@ export class Game {
   /** How far the eye can go back behind somebody who stands at P, over the shoulder. `pv` gets the place it goes back from. With a wall at the shoulder that lies nearer to the neck; with one at the back the eye comes in close, and up, so it looks over the head and never stands in the wall. */
   room(P: { x: number; y: number; z: number }, hh: number, yaw: number, back: { x: number; y: number; z: number }, dist: number, pv: { x: number; y: number; z: number }) {
     const ph = this.w.ph, sx = Math.cos(yaw), sz = -Math.sin(yaw), from = (y: number) => { const s = clamp(ph.ray(P.x, y, P.z, sx, 0, sz, 0.64, 0.04) - 0.28, 0, 0.36); pv.x = P.x + sx * s; pv.y = y; pv.z = P.z + sz * s; const L = ph.ray(pv.x, y, pv.z, back.x, back.y, back.z, dist + 0.3, 0.25, 0.1) - 0.3; return L < 0.9 ? clamp(ph.ray(pv.x, y, pv.z, back.x, back.y, back.z, 1.3, 0.04, 0.1) - 0.2, 0.02, 1.1) : Math.min(L, dist); };
-    let L = from(P.y + hh); if (L < 0.9) { const up = Math.min(ph.ray(P.x, P.y + hh, P.z, 0, 1, 0, 0.8, 0.05) - 0.25, (0.9 - L) * 0.6); if (up > 0) L = from(P.y + hh + up); } return L;
+    let L = from(P.y + hh); if (L < 0.5) /* any sooner and he drops out of the picture */ { const up = Math.min(ph.ray(P.x, P.y + hh, P.z, 0, 1, 0, 0.8, 0.05) - 0.25, (0.5 - L) * 0.9); if (up > 0) L = from(P.y + hh + up); } return L;
   }
   private camera(dt: number, P: THREE.Vector3) {
     const c = this.w.cam, ph = this.w.ph; const want = V(0, 0, 0), look = V(0, 0, 0); let fov = this.set.fov, k = 1; this.spyK = this.spy ? 1 : 0;
