@@ -51,9 +51,10 @@ export const roofFit = (id: string): [number, number, number] => { if (id[0] ===
 /** One stamp in one form, poured into as many geometries as it has surfaces: walls and roof, and the panes that light up at night. For InstancedMesh with WALLS and MATS.win. */
 export function houseGeo(id: string, form: Form, glaze: readonly number[] = GLAZES.fourth) {
   const to = [new Geo(), new Geo(), new Geo(), new Geo()], M = new THREE.Matrix4(), N = new THREE.Matrix3(), T = [LIME, ...glaze, CLOTHS[(id.charCodeAt(0) + +id[1]) % 5]]; for (const [n, x, y, z, ry, w = 1, d = 1] of rows(id, form)) { M.makeRotationY(ry).scale(new THREE.Vector3(w, 1, d)).setPosition(x, y, z); N.getNormalMatrix(M); stamp(to, n, M, N, T); }
-  const pour = (g: Geo) => { const n = g.p.length / 3, P = g.p.done, S = new Int8Array(n * 4), C = new Uint16Array(n * 4), a = g.n.a, c = g.c.a; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { S[i * 4 + k] = Math.round(a[i * 3 + k] * 127); C[i * 4 + k] = Math.min(65535, c[i * 3 + k] * 65535); } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.BufferAttribute(P, 3)); o.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(S, 4), 3, 0, true)); o.setAttribute('color', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(C, 4), 3, 0, true)); return o; };
-  return { solid: pour(to[0]), win: pour(to[2]) };
+  const pour = poured; return { solid: pour(to[0]), win: pour(to[2]) };
 }
+/** A finished list of triangles as the graphics card takes it. */
+export function poured(g: Geo) { const n = g.p.length / 3, P = g.p.done, S = new Int8Array(n * 4), C = new Uint16Array(n * 4), a = g.n.a, c = g.c.a; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { S[i * 4 + k] = Math.round(a[i * 3 + k] * 127); C[i * 4 + k] = Math.min(65535, c[i * 3 + k] * 65535); } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.BufferAttribute(P, 3)); o.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(S, 4), 3, 0, true)); o.setAttribute('color', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(C, 4), 3, 0, true)); return o; }
 /** The surface of these houses: large lime walls keep a few broad stains and no specks. Shared by all of them; made at the first call. */
 let walls: THREE.Material | null = null; export const wallMat = () => (walls ??= inkMat({ vertexColors: true, key: 'solid', calm: true }));
 /** The same for what is set down with `k.part`: call it with what `k.mesh()` gave. */
