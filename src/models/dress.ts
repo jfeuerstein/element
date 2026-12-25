@@ -5,7 +5,7 @@ import type { Pack, Raw } from './figure';
 import type { Look, Rig } from './people';
 /** The body somebody would have in code, and what else an outfit is fitted to: height of the hips, length of a leg, height of the neck joint over the hips, how thick arms, hands and legs are beside a plain person's, half the width of the neck in metres. */
 export interface Fit { dim: Rig['dim']; hy: number; leg: number; jh: number; arm: number; hand: number; thigh: number; neck: number }
-export type Wardrobe = Pack & { sets?: Record<string, Record<string, number[]>> };
+export type Wardrobe = Pack & { sets?: Record<string, Record<string, number[]>>; /** colours of cloth that is seen from both sides, and the colour of its back */ back?: Record<number, number> };
 const within = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x)), ease = (a: number, b: number, x: number) => { const t = within((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 /** Values given at heights, between which it goes evenly. */
 const along = (at: number[], v: number[]) => (x: number) => { if (x <= at[0]) return v[0]; for (let i = 1; i < at.length; i++) if (x < at[i]) return v[i - 1] + ((v[i] - v[i - 1]) * (x - at[i - 1])) / (at[i] - at[i - 1]); return v[v.length - 1]; };
@@ -15,8 +15,8 @@ function girth(m: Record<string, any>, f: Fit) { const w = m.was as number[], D 
 /** The person's own measures over these clothes, so that hands and skirts lie on them. */
 export function dressDim(h: Wardrobe, o: Dress, f: Fit): Partial<Rig['dim']> { const d = h.dim![o.id], g = girth(d, f), thick = (1 + f.thigh) / 2 /* half of it is cloth */; return { front: d.front * g.front(0.27), belly: d.belly * g.front(0.16), back: d.back * g.back(0.1), hip: d.hip * g.wide(0.09), hem: [d.hem[0] * g.wide(-0.02), d.hem[1] * g.front(-0.02), d.hem[2]], ...(d.thigh && { thigh: [d.thigh[0] * thick, d.thigh[1] * thick, d.thigh[2] * (f.leg / d.cut[1])] }) }; }
 export function fitted(h: Wardrobe, r: Raw, d: Dress, f: Fit): Raw {
-  const dim = h.dim![d.id], set = h.sets![d.id], on = new Set(Object.keys(set).filter(k => k[0] === '-' ? ![...k.slice(1)].some(c => d.on.includes(+c)) /* cloth that lies wholly under one of these pieces */ : k === '0' || d.on.includes(+k)).flatMap(k => set[k])), [hy0, leg0, sh0, sy0, jh0] = dim.cut as number[], n = r.n, wears = h.pal!.map(k => on.has(+k.split('@')[1])), to = new Int32Array(n).fill(-1), ix = new Uint32Array(r.ix.length); let m = 0, t = 0;
-  for (let i = 0; i < r.ix.length; i += 3) { if (!wears[r.col[r.ix[i]]]) continue; for (let q = 0; q < 3; q++) { const v = r.ix[i + q]; ix[t++] = to[v] < 0 ? (to[v] = m++) : to[v]; } }
+  const dim = h.dim![d.id], set = h.sets![d.id], on = new Set(Object.keys(set).filter(k => k[0] === '-' ? ![...k.slice(1)].some(c => d.on.includes(+c)) /* cloth that lies wholly under one of these pieces */ : k === '0' || d.on.includes(+k)).flatMap(k => set[k])), [hy0, leg0, sh0, sy0, jh0] = dim.cut as number[], n = r.n, wears = h.pal!.map(k => on.has(+k.split('@')[1])), back = h.pal!.map((_, i) => h.back?.[i] ?? -1), to = new Int32Array(n).fill(-1), ix = new Uint32Array(r.ix.length); let m = 0, t = 0, both = 0;
+  for (let i = 0; i < r.ix.length; i += 3) { if (!wears[r.col[r.ix[i]]]) continue; if (back[r.col[r.ix[i]]] >= 0) both += 3; for (let q = 0; q < 3; q++) { const v = r.ix[i + q]; ix[t++] = to[v] < 0 ? (to[v] = m++) : to[v]; } }
   const take = <A extends Float32Array | Uint8Array | Uint16Array>(a: A, k: number): A => { const o = new (a.constructor as any)(m * k) as A; for (let i = 0; i < n; i++) if (to[i] >= 0) for (let q = 0; q < k; q++) o[to[i] * k + q] = a[i * k + q]; return o; };
   const o: Raw = { n: m, t: t / 3, p: take(r.p, 3), no: take(r.no, 3), hu: take(r.hu, 3), col: take(r.col, 1), sh: take(r.sh, 1), kind: take(r.kind, 1), fold: take(r.fold, 4), si: take(r.si, 4), sw: take(r.sw, 4), ix: ix.slice(0, t) };
   const g = girth(dim, f), kl = f.leg / leg0, sy1 = f.dim.sy + 0.12, nk = within(f.neck / (dim.neck), 0.72, 1.3), low0 = hy0 - 0.03, low1 = f.hy - 0.03;
@@ -32,5 +32,12 @@ export function fitted(h: Wardrobe, r: Raw, d: Dress, f: Fit): Raw {
     if (o.fold[i * 4 + 2] || o.fold[i * 4 + 3]) o.fold[i * 4 + 1] += f.hy - Y - (hy0 - y);
     o.p[a] = X; o.p[a + 1] = Y; o.p[a + 2] = Z; const nx = o.no[a] / kx, ny = o.no[a + 1], nz = o.no[a + 2] / kz, L = Math.hypot(nx, ny, nz) || 1; o.no[a] = nx / L; o.no[a + 1] = ny / L; o.no[a + 2] = nz / L;
   }
-  return o;
+  return both ? lined(o, back, both) : o;
+}
+/** The back of hanging cloth: the same triangles once more, turned over, in the colour of the lining and all in shade. Both sides hang by the same threads, so neither ever comes through the other. */
+function lined(o: Raw, back: number[], more: number): Raw {
+  const to = new Int32Array(o.n).fill(-1), from: number[] = [], ix = new Uint32Array(o.ix.length + more); ix.set(o.ix); let t = o.ix.length;
+  for (let i = 0; i < o.ix.length; i += 3) if (back[o.col[o.ix[i]]] >= 0) for (const q of [0, 2, 1]) { const v = o.ix[i + q]; if (to[v] < 0) { to[v] = o.n + from.length; from.push(v); } ix[t++] = to[v]; }
+  const n = o.n + from.length, grow = <A extends Float32Array | Uint8Array | Uint16Array>(a: A, k: number, turn = 1): A => { const b = new (a.constructor as any)(n * k) as A; b.set(a as any); for (let j = 0, t = o.n * k; j < from.length; j++) for (let q = 0, v = from[j] * k; q < k; q++) b[t++] = a[v + q] * turn; return b; };
+  const r: Raw = { n, t: t / 3, p: grow(o.p, 3), no: grow(o.no, 3, -1), hu: grow(o.hu, 3, -1), col: grow(o.col, 1), sh: grow(o.sh, 1, 0), kind: grow(o.kind, 1), fold: grow(o.fold, 4), si: grow(o.si, 4), sw: grow(o.sw, 4), ix }; for (let j = o.n; j < n; j++) r.col[j] = back[r.col[j]]; return r;
 }

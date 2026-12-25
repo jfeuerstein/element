@@ -12,7 +12,7 @@ let line: THREE.BufferGeometry[] = [], job: Generator<void, void> | null = null,
 /** Gives a figure room for its shorter lists behind the full one; they are filled in when they are first wanted. */
 export function thinned(g: THREE.BufferGeometry): THREE.BufferGeometry {
   const ix = g.index; if (!ix || g.groups.length || cutOf(g) || ix.count < 9000) return g;
-  const full = ix.count, room = GOAL.map(([k, m]) => Math.min(m, Math.ceil(full / 3 * k)) * 3 + 300), a = new Uint32Array(full + room[0] + room[1]); a.set(ix.array as Uint32Array); g.setIndex(new THREE.BufferAttribute(a, 1));
+  const full = ix.count, room = GOAL.map(([k, m]) => Math.ceil(Math.min(m, full / 3 * k) * 1.2) * 3 + 300 /* whoever has much that cannot be thinned gets a little more, or the last of the list, the head, is cut off */), a = new Uint32Array(full + room[0] + room[1]); a.set(ix.array as Uint32Array); g.setIndex(new THREE.BufferAttribute(a, 1));
   g.userData.cut = { full, ready: false, at: [full, full + room[0]], n: room.slice() } as Cut; g.setDrawRange(0, full); return g;
 }
 const wanted = (g: THREE.BufferGeometry, c: Cut, r: THREE.WebGLRenderer) => { if (c.ready) return true; if (!line.includes(g)) line.push(g); const f = r.info.render.frame; if (f !== frame) { frame = f; spent = 0; } const t0 = performance.now(); due = t0 + FAR.ms - spent; while (spent < FAR.ms && line.length) { job ??= thin(line[0]); if (job.next().done) { job = null; line.shift(); } spent = FAR.ms - due + performance.now(); } return c.ready; };
@@ -38,7 +38,7 @@ function* thin(g: THREE.BufferGeometry): Generator<void, void> {
   for (let i = 0; i < N; i++) { if (!(i & 1023) && performance.now() > due) yield; const x = bits[i * 3], y = bits[i * 3 + 1], z = bits[i * 3 + 2]; let h = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791)) >>> 0; h = ((h ^ (h >>> 15)) >>> 0) & (size - 1); for (; ; h = (h + 1) & (size - 1)) { const q = slot[h]; if (q < 0) { slot[h] = M; at[M] = i; P[i] = M++; break; } const j = at[q]; if (bits[j * 3] === x && bits[j * 3 + 1] === y && bits[j * 3 + 2] === z) { P[i] = q; break; } } }
   yield;
   let T = 0; const tv = new Int32Array(cut.full), tp = new Int32Array(cut.full); for (let i = 0; i < cut.full; i += 3) { if (!(i % 24576) && performance.now() > due) yield; const a = all[i], b = all[i + 1], c = all[i + 2]; if (P[a] === P[b] || P[b] === P[c] || P[c] === P[a]) continue; const f = T++ * 3; tv[f] = a; tv[f + 1] = b; tv[f + 2] = c; tp[f] = P[a]; tp[f + 1] = P[b]; tp[f + 2] = P[c]; }
-  yield;
+  yield; const twin = yield* sheets(tv, tp, T, N); if (twin) T -= twin.n;
   const Q = new Float64Array(M * 11), debt = new Float64Array(M), pr = new Int32Array(M), vm = new Int32Array(N), lock = new Uint8Array(M), flag = new Uint8Array(M), first = new Int32Array(M + 1), round = new Int32Array(T * 3), kind = new Uint8Array(T * 3), ca = new Int32Array(T * 3), cb = new Int32Array(T * 3), cc = new Float32Array(T * 3), key = new Uint32Array(cc.buffer), order = new Int32Array(T * 3), heap = new Int32Array(4097);
   const X = (p: number, k: number) => ps[at[p] * 3 + k];
   const plane = (p: number, a: number, b: number, c: number, d: number, w: number) => { const q = p * 11; Q[q] += a * a * w; Q[q + 1] += b * b * w; Q[q + 2] += c * c * w; Q[q + 3] += a * b * w; Q[q + 4] += a * c * w; Q[q + 5] += b * c * w; Q[q + 6] += a * d * w; Q[q + 7] += b * d * w; Q[q + 8] += c * d * w; Q[q + 9] += d * d * w; };
@@ -50,7 +50,7 @@ function* thin(g: THREE.BufferGeometry): Generator<void, void> {
   for (let i = 0; i < T * 3; i += 3) { if (!(i % 3072) && performance.now() > due) yield; const a = tp[i], b = tp[i + 1], c = tp[i + 2], x = X(a, 0), y = X(a, 1), z = X(a, 2), ex = X(b, 0) - x, ey = X(b, 1) - y, ez = X(b, 2) - z, fx = X(c, 0) - x, fy = X(c, 1) - y, fz = X(c, 2) - z; let u = ey * fz - ez * fy, v = ez * fx - ex * fz, w = ex * fy - ey * fx; const l = Math.hypot(u, v, w); if (l < 1e-14) continue; u /= l; v /= l; w /= l; const d = -(u * x + v * y + w * z), s = l / 6; for (const p of [a, b, c]) { plane(p, u, v, w, d, s); Q[p * 11 + 10] += s; } }
   yield;
   for (let step = 0; step < GOAL.length; step++) {
-    const goal = Math.min(GOAL[step][1], Math.floor(cut.full / 3 * GOAL[step][0])), most = GOAL[step][2] ** 2;
+    const goal = Math.floor(Math.min(GOAL[step][1], Math.floor(cut.full / 3 * GOAL[step][0])) * (twin ? 1 - twin.n * 3 / cut.full : 1)), most = GOAL[step][2] ** 2;
     for (let pass = 0; pass < 40 && T > goal; pass++) {
       yield* table(); flag.fill(0); let n = 0;
       // the edges: 1 between two colours, 2 with nothing on the other side
@@ -74,7 +74,19 @@ function* thin(g: THREE.BufferGeometry): Generator<void, void> {
     for (let i = 0; i < M; i++) pr[i] = i; const top = (i: number) => { while (pr[i] !== i) i = pr[i] = pr[pr[i]]; return i; }; for (let i = 0; i < T * 3; i += 3) { const a = top(tp[i]); pr[top(tp[i + 1])] = a; pr[top(tp[i + 2])] = a; }
     yield; const box = new Map<number, number[]>(); for (let i = 0; i < T * 3; i++) { if (!(i & 8191) && performance.now() > due) yield; const p = tp[i], r = top(p); let b = box.get(r); if (!b) box.set(r, (b = [9, 9, 9, -9, -9, -9])); for (let k = 0; k < 3; k++) { const x = X(p, k); if (x < b[k]) b[k] = x; if (x > b[k + 3]) b[k + 3] = x; } }
     yield; const cap = Math.floor(((step ? all.length : cut.at[1]) - cut.at[step]) / 3) * 3; let m = 0; for (let i = 0; i < T * 3 && m < cap; i += 3) { const b = box.get(top(tp[i]))!; if (Math.hypot(b[3] - b[0], b[4] - b[1], b[5] - b[2]) < GOAL[step][3]) continue; const o = cut.at[step] + m; all[o] = tv[i]; all[o + 1] = tv[i + 1]; all[o + 2] = tv[i + 2]; m += 3; }
+    if (twin) for (let i = 0; i < T * 3 && m < cap; i += 3) { const x = twin.of[tv[i]], y = twin.of[tv[i + 2]], z = twin.of[tv[i + 1]]; if (x < 0 || y < 0 || z < 0) continue; const b = box.get(top(tp[i]))!; if (Math.hypot(b[3] - b[0], b[4] - b[1], b[5] - b[2]) < GOAL[step][3]) continue; const o = cut.at[step] + m; all[o] = x; all[o + 1] = y; all[o + 2] = z; m += 3; }
     cut.n[step] = m; yield;
   }
   const ix = g.index!; ix.addUpdateRange(cut.full, all.length - cut.full); ix.needsUpdate = true; cut.ready = true;
+}
+/** Cloth drawn from both sides has every triangle twice, once turned over (`lined` in dress.ts). Only the outside is thinned, or no edge of it could be moved; the inside is made again from what is left. Gives for every point the one on the other side, and takes the turned triangles out of the list. */
+function* sheets(tv: Int32Array, tp: Int32Array, T: number, N: number): Generator<void, { n: number; of: Int32Array } | null> {
+  let size = 1; while (size < T * 2) size *= 2; const slot = new Int32Array(size).fill(-1), off = new Uint8Array(T), of = new Int32Array(N).fill(-1); let n = 0;
+  const first = (i: number) => (tp[i] < tp[i + 1] ? (tp[i] < tp[i + 2] ? 0 : 2) : tp[i + 1] < tp[i + 2] ? 1 : 2), hash = (a: number, b: number, c: number) => { const h = Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791); return ((h ^ (h >>> 15)) >>> 0) & (size - 1); };
+  for (let t = 0; t < T; t++) { if (!(t & 2047) && performance.now() > due) yield; const i = t * 3, k = first(i), a = i + k, b = i + (k + 1) % 3, c = i + (k + 2) % 3; let found = -1;
+    for (let h = hash(tp[a], tp[c], tp[b]); slot[h] >= 0; h = (h + 1) & (size - 1)) { const j = slot[h] * 3, q = first(j); if (!off[slot[h]] && tp[j + q] === tp[a] && tp[j + (q + 1) % 3] === tp[c] && tp[j + (q + 2) % 3] === tp[b]) { found = j; break; } }
+    if (found >= 0) { const q = first(found); of[tv[found + q]] = tv[a]; of[tv[found + (q + 1) % 3]] = tv[c]; of[tv[found + (q + 2) % 3]] = tv[b]; off[t] = 1; n++; continue; }
+    let h = hash(tp[a], tp[b], tp[c]); while (slot[h] >= 0) h = (h + 1) & (size - 1); slot[h] = t; }
+  if (n < 1000) return null; // somebody's few loose leaves are left as they are
+  let m = 0; for (let t = 0; t < T; t++) { if (off[t]) continue; for (let q = 0; q < 3; q++) { tv[m * 3 + q] = tv[t * 3 + q]; tp[m * 3 + q] = tp[t * 3 + q]; } m++; } return { n, of };
 }

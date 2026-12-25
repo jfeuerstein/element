@@ -42,10 +42,11 @@ def post(edge=None, z=-.012, n=44, low=.476):
     P, F = grid(np.array(rows)); F = outward(P, F, np.array([0, -z, 0]) + P * [0, 0, 1]); y = (P[:, 2] - HY - jh) / s; W = W0(len(P)); W[:, J['head']] = np.clip((y + .050) / .069, 0, 1); W[:, 1] = 1 - W[:, J['head']]; k = np.repeat(np.arange(len(rows)), n); a = np.tile(A, len(rows))
     N = calm_normals(P, F, 6, .5); m = (.7 * np.clip((y + .055) / .03, 0, 1))[:, None]; N = N * (1 - m) + np.stack([np.cos(a), -np.sin(a), 0 * a], 1) * m; N /= np.linalg.norm(N, axis=1)[:, None]      # lit as one post, like the neck above
     return add('neck', P, F, 'skin', W, N=N, K=np.ones(len(P)), L=np.where(k < 4, 0, 1.), S=np.clip(.5 + (y - nk.chin + .012 + .036 * (1 - np.sin(a)) ** 1.15) / .020, 0, 1))      # the shade the jaw throws ends in one curve that runs round the neck
-def throat(surf, r, col):
-    """The inside of an open neck: without it one looks past the neck into nothing."""
+def throat(surf, r, col, deep=(), lap=0.):
+    """The inside of an open neck: without it one looks past the neck into nothing. `deep`: more rows further in, for a neck that may be thin. `lap`: it begins this many times further out, under the cloth, whose clean edge then lies on it; at the same height the two cut each other into teeth."""
     p = np.array(neckline(surf, r, a1=2 * PI * 43 / 44, n=43) if np.isscalar(r) else r); c = np.array([0, .012]); rows = []
-    for k, d in ((1.02, -.0016), (.95, .001), (.84, .012), (.62, .034)): q = p.copy(); q[:, :2] = c + (p[:, :2] - c) * k; q[:, 2] -= d; rows.append(q)
+    for k, d in (((1.02, -.0016), (.95, .001)) if not lap else ((1.0, .0035), (.95, .0040))) + ((.84, .012), (.62, .034), *deep): q = p.copy(); q[:, :2] = c + (p[:, :2] - c) * k; q[:, 2] -= d; rows.append(q)
+    if lap: q = np.array(neckline(surf, r * lap, a1=2 * PI * 43 / 44, n=43)); q[:, 2] -= .0055; rows.insert(0, q)
     P, F = grid(np.array(rows)); F = F if normals(P, F)[44:88, 2].mean() > 0 else F[:, ::-1]; return add('throat', P, F, col, surf.weights(P), S=np.ones(len(P)), L=np.zeros(len(P)))
 def armhole(name, surf, k, bare, col, w=.0055, th=.003):
     ax = AX[k]; n = hole_dir(k); return band(name + k, round_path(surf, JP['a' + k] + ax * bare - n * w * .8, n), surf, w, th, col, n=44)
