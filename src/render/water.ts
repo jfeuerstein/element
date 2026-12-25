@@ -8,7 +8,7 @@ import { INK_PARS, U } from './ink';
 
 const frag = `varying vec3 vWP; varying float vFlow; varying vec4 vLie; uniform sampler2D uHeight; uniform vec3 uStones[STONES]; uniform vec3 uMe,uSkyTop,uSkyMid,uSkyLow; ${INK_PARS}
 /** height, slope and evenness of the ground; beyond the picture of it there is only sea */
-vec4 bed(vec2 q){ vec2 u = inWin(q, uWin); return max(abs(u.x-.5),abs(u.y-.5)) > .5 ? vec4(-12.,0.,0.,1.) : texture2D(uHeight, u); }
+vec4 bed(vec2 q){ return known(q) ? lieAt(uHeight, q) : vec4(-12.,0.,0.,1.); }
 float land(vec2 q){ return bed(q).r; }
 /** Everything on the water is a shape with an edge: one pixel soft, at any distance. */
 float cut(float e, float x){ float w = clamp(fwidth(x)*.8, .0015, .12); return smoothstep(e-w, e+w, x); }

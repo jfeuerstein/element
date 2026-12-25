@@ -1,7 +1,7 @@
 // Plays the game the way nobody planned: out of order, half way, twice, and with things switched off. usage: node tools/abuse.mjs [k/n] [url]
-import { open } from './browser.mjs';
+import { open } from './browser.mjs'; import { moving } from './middle.mjs';
 const [k, n] = (process.argv[2] ?? '0/1').split('/').map(Number), url = process.argv[3] ?? 'http://127.0.0.1:5199/';
-const { b, p, errs } = await open(url, 640, 400); await p.waitForFunction(() => window.__g, null, { timeout: 180000 });
+const { b, p, errs } = await open(url, 640, 400); await p.waitForFunction(() => window.__g, null, { timeout: 180000 }); if (process.env.MIDDLE) await moving(p);
 await p.evaluate(() => {
   window.__hold = window.__fixed = true; const g = __g, W = g.w; g.clean ??= () => {}; const step = (n, d = 1 / 30) => __step(n, d, false); const A = (window.__a = { g, W, step });
   A.btn = (sel, re) => { const e = [...document.querySelectorAll(sel + ' button')].find(q => re.test(q.textContent)); if (!e) throw new Error('no button ' + re + ' in ' + sel + ': ' + [...document.querySelectorAll(sel + ' button')].map(q => q.textContent).join(' | ')); e.click(); };

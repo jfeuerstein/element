@@ -1,0 +1,2 @@
+/** From now on the middle of the drawing jumps between five sheets, every so many frames. Nothing may come of it: bot and abuse play like that with MIDDLE=1. */
+export const moving = (p, every = 90) => p.evaluate(every => { const g = __g, L = [[0, 0], [7680, -5120], [0, -1280], [-2560, 1280], [1280, 0]]; let n = 0; g.mid.pin(true); g.middle = () => { if (++n % every === 0) g.mid.shift(...L[(n / every) % L.length]); }; }, every);
