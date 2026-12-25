@@ -1,7 +1,7 @@
-"""Packs every animal in work/ into src/models/beasts.data.ts. Runs in Blender's own Python or any other that has numpy."""
+"""Packs every animal in work/ into src/models/beasts.data.ts (BEAST_WORK and BEAST_OUT name another folder and another file). Runs in Blender's own Python or any other that has numpy."""
 import base64, glob, json, os, sys, zlib
 import numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); WORK = os.environ.get('BEAST_WORK', os.path.join(HERE, 'work')); DST = os.path.join(HERE, '..', '..', '..', 'src', 'models', 'beasts.data.ts')
+HERE = os.path.dirname(os.path.abspath(__file__)); WORK = os.environ.get('BEAST_WORK', os.path.join(HERE, 'work')); DST = os.environ.get('BEAST_OUT') or os.path.join(HERE, '..', '..', '..', 'src', 'models', 'beasts.data.ts')
 def oct(v, m): v = v / np.maximum(np.abs(v).sum(1, keepdims=True), 1e-9); x, y, z = v.T; f = z < 0; X = np.where(f, (1 - np.abs(y)) * np.where(x < 0, -1, 1), x); Y = np.where(f, (1 - np.abs(x)) * np.where(y < 0, -1, 1), y); return np.clip(np.round((np.stack([X, Y], 1) * .5 + .5) * m), 0, m)
 def planes(a): a = np.ascontiguousarray(a); return a.view(np.uint8).reshape(len(a), -1).T.tobytes()          # like bytes together: packs smaller
 def zig(a, m=0):

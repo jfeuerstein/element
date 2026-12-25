@@ -1,6 +1,6 @@
 # Eight tales, written out
 
-The words are in `src/data/tales.ts`. This page says how they are switched on, what each needs from the world, and what was changed from the outlines in `delta-stage1.md`, part C. Nothing in the running game calls them yet.
+The words are in `src/data/tales.ts`. This page says how they are switched on, what each needs from the world, and what was changed from the outlines in `delta-stage1.md`, part C. They are switched on in the game, and those whose world side is built are offered: so far *bell* (`BUILT` in `tales.ts`).
 
 To read one as a player hears it: `READ=bell node tests/tales.test.mjs` (or `stone dock knock grass mule lamp harp`, or `all`). Three walks each: a thorough player, a hurried one, a contrary one.
 
@@ -14,7 +14,13 @@ A tale is a list of **beats**. A beat belongs to a person, or to a thing that is
 - `told(id, TALK[id])` puts the tales in front of a person. The main story goes first: first meeting, and the page voice. If the page is ready and there is a tale as well, the person asks which ("Two things? Whisper the first one.").
 - `mend(c, line)` corrects old lines that a tale has made untrue: the mule's name, the third plank, Dru's frogs.
 
-**To switch it on** (`game.ts`, S): `talk(id, t = told(id, TALK[id]))`; three more fields in `ctx()` (`is`, `ally` = `s.ally`, `day` = `s.day`); one branch in `act()` for `tale:`; `sights(c)` as labels to look at, played with `talk('you', …)`; `calls` through `ui.hint`; a tab "Tales" in the journal.
+**How it is switched on.** `src/game/tales/index.ts` (class `Tales`) is all that the game knows: `game.ts` calls it from `talk` (`told`), `ctx` (`give`: the three fields), `act` (everything with a colon), `interact` (`uses`: labels to look at), `world` (`clock`), `frame` (`tick`), `adopt` (`reset`) and the journal (`notes`). Each tale is one file beside it that gives back a `Side`: its questions, its deeds, what it does in every picture, on the clock, and from where a thing is filmed.
+
+**To build the next one:** write `src/game/tales/<id>.ts`, add it to `MAKE` in `index.ts`, add its name to `BUILT` in `tales.ts`, add its walks to `tools/tale.mjs`. Things to know:
+- A talk runs one line ahead of its reader. A deed is done as soon as the line *before* it is on the page. What is to be *seen* with a line is a cue: `cue(c, 'close')` waits until that line is put away. The words must make sense without it.
+- What has to be remembered goes into `s.flags` as `w_<id>_...`; an old save has none of them, and that has to mean "at the beginning". Times are `Tales.now`, in hours since the first midnight, so that a skipped night counts.
+- Nobody waits for nothing: where a tale needs an hour of the day, the thing looked at offers to let it go by (`then`, `until`).
+- While something is looked at, words cover the lower third and answers the left; `tick` moves the picture up and to the right for that, so a `shot` puts what it shows in the middle.
 
 | Memory | Meaning |
 |---|---|
@@ -23,7 +29,7 @@ A tale is a list of **beats**. A beat belongs to a person, or to a thing that is
 | `tale_n_<person>` | whose turn it is, tale or main story |
 | `tale_mule`, `tale_map`, `tale_given`, `tale_rung`, `tale_knock_day`, `tale_harp_who` | the mule's name, Bo's maps, the last wrong bell, the day of the letter, who is to tell Somi |
 
-The 49 questions, 27 deeds and 18 events are listed with their meaning at the top of `tales.ts` (`WORLD`, `DEEDS`, `EVENTS`). The test fails if one is asked that is not on the list, or listed and never used.
+The 52 questions, 32 deeds and 19 events are listed with their meaning at the top of `tales.ts` (`WORLD`, `DEEDS`, `EVENTS`). The test fails if one is asked that is not on the list, or listed and never used.
 
 # 2. The voices
 
@@ -83,8 +89,9 @@ You take the corporal's watch for a night, and the tide takes the end of the doc
 The bell is fifteen minutes late, and Noro thinks that it is his mind. A heron-seal pup is asleep on the weight, and growing.
 
 - **People:** Noro, Ommi.
-- **Places:** Stub (154.5, 543.4); Ommi's pole (98, 300); tide post (110, 318), ground 0.4; steeple (20, 404), ledge y 6.2, bell y 8.
+- **Places:** Stub (154.5, 543.4); Ommi's pole (98, 300); tide post (110, 318), ground 0.4; steeple (20, 404), floor y 6.2, bell y 8; the weight outside its wall (23.6, 405.6); three ledges on the side of the land, y 4.3, 2.2, 1.0; Ommi's boat (101.6, 323.4), which did not exist.
 - **Kit, rules:** none. Tide, climbing. The pup moves only while you look away, as the note on heron-seals already says.
+- **Built in:** `src/game/tales/bell.ts`, `lamp.ts`; `src/models/pup.ts`; `tools/blender/props/m_tales.py`, `tools/blender/beasts/b_sealpup.py`.
 - **New code:** the bell rings 0.25 h after low water while the pup is there (S); post with a tipping arm (S); weight on a chain that follows the tide, pup on it (S); mother on the ledge until the ebb (S); lamps at pole and Stub at low water (S); pup behind the ferry (S).
 - **Endings:** 1 the pup is led down. 2 it stays nine days, and two lamps answer each other across the water. They go on afterwards.
 - **For good:** the right bell; with 2, two lights at every low water at night.
@@ -150,9 +157,9 @@ The Windharp has lost its fourth note. Somi thinks that she swept it.
 
 | What | Size | For |
 |---|---|---|
-| Switching on: `told`, `ctx`, `act`, labels, overheard lines | S | all |
-| The 49 questions and 27 deeds, saved with the game | M | all |
-| Tab "Tales" in the journal, from `note` | S | all |
+| Switching on: `told`, `ctx`, `act`, labels, overheard lines | S, **built** | all |
+| The questions and deeds, saved with the game | M, **built for bell** | all |
+| Tab "Tales" in the journal, from `note` | S, **built** | all |
 | Sit here until high water, or until something happens | S | dock, knock |
 | The rest | see above | bell and stone only S; harp S to M; lamp M; dock M; grass M on top of A3; knock M on top of pipes; mule L |
 
@@ -187,24 +194,42 @@ The Windharp has lost its fourth note. Somi thinks that she swept it.
 
 # 7. Numbers
 
-10,131 words in 792 lines; mean 13, longest 22; 56 lines have 21 or 22. All fit two rows of the talk box (716 px, measured with the two fonts at normal size).
+10,315 words in 805 lines; mean 13, longest 22; 59 lines have 21 or 22. All fit two rows of the talk box (716 px, measured with the two fonts at normal size).
 
 | | written | thorough | hurried | contrary |
 |---|---|---|---|---|
 | stone | 1220 | 698 | 211 | 533 |
 | dock | 1263 | 635 | 513 (leaves the watch) | 393 |
-| bell | 1403 | 707 | 284 | 511 |
+| bell | 1587 | 751 | 335 | 566 |
 | knock | 1325 | 642 | 691 (shuts it at high water) | 313 |
 | grass | 1337 | 763 | 456 | 595 |
 | mule | 1187 | 778 | 222 | 408 |
 | lamp | 989 | 621 | 412 | 485 (after the last page) |
 | harp | 1137 | 616 | 326 | 414 |
 
+*Bell* played with keys at reading pace (`tools/tale.mjs`), in minutes, in the middle of the story and after the ending; of these, on the way from one person to the other:
+
+| | middle | after | on the way |
+|---|---|---|---|
+| thorough, second ending | 10.6 | 11.0 | 5.2 to 5.7 |
+| hurried, first ending | 4.3 | 4.4 | 2.0 to 2.3 |
+| contrary, first ending | 7.4 | 8.0 | 3.3 to 4.0 |
+| back after a week, second ending | 8.2 | 8.5 | 3.8 to 4.3 |
+
+The walks know where they are going. Somebody who looks round takes longer; nobody has tried.
+
 The test plays 260 random lives of at least 1000 steps, with every page choice, companion and ending mixed: every talk ends, every tale can be finished from any mess, every ending is reached, no line is dead.
 
 # 8. Which first, and what is weak
 
-**Build bell first.** Everything it needs is S, no rule and no kit has to exist, it uses the tide, the climbing and an animal that the game has, and it leaves something to look at every night. If it does not work with two old people and a pup, the form is wrong and the other seven should wait. Then stone, harp, lamp, dock, knock, grass, mule.
+**Bell was built first.** Then stone, harp, lamp, dock, knock, grass, mule.
+
+**What bell taught, for the other seven:**
+1. *Something to do with the hands.* As written it was four talks and a list of answers. It came alive with the one thing that is played: go down first, do not look round, and it follows. Every tale needs one such half minute, and it is not in the outlines.
+2. *The way is half of it.* Two people 250 m apart cost the thorough player eight crossings. Where two people talk about each other, at most three crossings; the rest is seen or heard on the way.
+3. *Say less, show it.* Where the camera shows the thing, the told line can go. A look should have a picture of its own, and the pup answers better with one eye than with a sentence.
+4. *Nobody waits, nobody guesses.* An hour of the day can be passed on the spot. Fifteen minutes are counted aloud.
+5. *Whoever has been told does not tell again.* With two people and any order, look at what each says to somebody who knows it already.
 
 **The three weakest places:**
 1. *stone, the first talk.* Three narrated lines describe a picture that the player should simply see. When the map is drawn, two of them can go.
