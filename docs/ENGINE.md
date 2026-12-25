@@ -255,16 +255,16 @@ Kept as it is and easy to trip over: `INKSTONES` are x, z, y and no `At`. `fire0
 
 **How large it may get** (decided 25 December): the one file may grow with the world, up to 45 MB. What may not grow is the start. So the delta and the engine stay under 14 MB of what is parsed at the start (13.0 now), and every other region lies in the file as text that nobody reads until it is called for. The builder for the worker costs 0.31 MB once, as soon as there is a region at all.
 
-**What the start costs**, in processor time until the first picture stands (a shared machine without a graphics card: the clock scatters by 12 s, processor time by 0.4 s; three or four runs each, in turn):
+**What the start costs**, in processor time until the first picture stands (a shared machine without a graphics card: the clock scatters by 12 s, processor time by half a second; five runs of the split builds, four of the files, in turn):
 
-| | the page's own thread, mean (range) | all of the page, worker too |
+| | the page's own thread, middle value (range) | all of the page, worker too |
 |---|---|---|
-| split build before there were regions | 5.59 s (5.36 to 5.75) | 9.63 s |
-| split build with the door | 5.58 s (5.39 to 5.79) | 9.64 s |
-| one file, 13.0 MB | 5.78 s (5.68 to 5.84) | 9.45 s |
-| one file with eleven more regions of 2.2 MB, 37.2 MB | 5.88 s (5.74 to 6.15) | 9.51 s |
+| split build before there were regions | 5.65 s (5.36 to 5.92) | 9.67 s |
+| split build with the door | 5.53 s (5.38 to 5.79) | 9.43 s |
+| one file, 13.0 MB | 5.83 s (5.68 to 5.84) | 9.49 s |
+| one file with eleven more regions of 2.2 MB, 37.2 MB | 5.82 s (5.74 to 6.15) | 9.37 s |
 
-So eleven more regions cost about 0.1 s, and gzip is not needed. Not in these numbers: reading 24 MB more from the disk, and Safari. If a file ever has to be smaller: gzip brings 13.0 MB to 9.0, every browser since 2023 unpacks it by itself (`DecompressionStream`).
+So neither the door nor eleven more regions cost anything that can be told from chance here (the means of the two files lie 0.1 s apart), and gzip is not needed. Not in these numbers: reading 24 MB more from the disk, and Safari. If a file ever has to be smaller: gzip brings 13.0 MB to 9.0, every browser since 2023 unpacks it by itself (`DecompressionStream`).
 
 **When there is no worker:** only if the browser refuses to make one, if it dies or answers with something that cannot be read, if it says nothing for 8 s (`PATIENCE`, `src/world/stream.ts`), or with `?noworker`. No browser we know of does that, neither from a server nor from disk. Then the page builds places itself, and one step of that takes up to 834 ms by the clock: a hitch when a place is brought in, and nothing is missing. It is left like that.
 
