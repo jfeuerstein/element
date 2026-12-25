@@ -11,9 +11,9 @@ await close();
 const talks = (...l) => Object.fromEntries(l.map(i => ['t_st_' + i, 1])), GORGE = { taken: -30, dao_letters: 1, jin: 1, w_stair_hauled: 1, w_stair_e_gorge_in: 1, w_stair_e_gorge_near: 1, ...talks('anka_size', 'anka_rest', 'anka_sheet', 'veck_first', 'veck_sheet') }, FIRST = { st_windle: 1, w_stair_gate1: 1, st_gate: 1, w_stair_gday: 41, st_g1: 2, st_g2: 3, st_g3: 1, st_boat: 1, st_wrote: 1, w_stair_e_bench: 1, ...talks('plate', 'kip_first', 'kip_log', 'kip_gate', 'kip_away', 'gate_onions', 'gate_chair', 'gate_sheets', 'gate_evening', 'gate_boat', 'gate_through', 'gate_nobody') };
 const chapter = {
   names: ['suri', 'harrit'], at: [46, -560], hour: 8.5, shores: [],
-  /** where the shorter walks begin, and what has been by then */ from: { first: { at: [...tow(640), 73], hour: 15.6 }, fourth: { at: [...one(-88, 74), 83.8], hour: 7.5 } },
+  /** where the shorter walks begin, and what has been by then */ from: { order: { at: [...one(-31.5, 74), 83.8], hour: 18.5 }, pencil: { at: [...P.F4.out(-113.5, 22), 107.8], hour: 13.6 }, hut: { at: [...tow(612), 73.2], hour: 14 }, first: { at: [...tow(640), 73], hour: 15.6 }, fourth: { at: [...one(-88, 74), 83.8], hour: 7.5 } },
   s: { suri: { ally: 'dao', day: 40, pages: { harbour: 'amend', magpie: 'amend', flats: 'amend' } }, harrit: { ally: 'hanzei', day: 40, pages: { harbour: 'seal', magpie: 'seal', flats: 'seal' } } },
-  flags: { suri: { taken: -30, dao_letters: 1, jin: 1 }, harrit: { jin: 1, t_jin: 3 }, first: GORGE, fourth: { ...GORGE, ...FIRST } },
+  flags: { suri: { taken: -30, dao_letters: 1, jin: 1 }, harrit: { jin: 1, t_jin: 3 }, hut: { ...GORGE, t_st_anka_sheet: 0, t_st_veck_sheet: 0 }, order: { ...GORGE, ...FIRST, w_stair_gday: 40, t_st_gate_evening: 0, st_boat: 0, t_st_gate_boat: 0, t_st_gate_nobody: 0 }, pencil: { ...GORGE, ...FIRST, st_rings: 1, ...talks('sela_first', 'noon', 'sela_eight', 'rings') }, first: GORGE, fourth: { ...GORGE, ...FIRST } },
   help: `const T = ${JSON.stringify(T)}, D = 1 / 30, f = g.s.flags; k.T = T; k.peek = () => JSON.stringify(g.tales.side.get('stair')?.peek() ?? 0);
     const said = () => { const c = document.querySelector('.cine'); return c && c.style.opacity !== '0' ? c.textContent : ''; }; let since = 0, idle = 0, was = '', log = '';
     // what the hands do under the picture: they hold the key until the rope is done, and press where the words ask for a press
@@ -23,11 +23,13 @@ const chapter = {
     k.see = function* (id, label, ...a) { const q = T.LOOK[id]; yield* k.look(label, [q[0], q[3], q[1]], ...a); }; k.at = function* (q, label, ...a) { yield* k.look(label, [q[0], q[3], q[1]], ...a); };
     k.door = function* (id, i = 0) { const d = g.w.regions.all.flatMap(h => h.stands).find(s => s.id === id).ways[i]; yield* k.at(d.at, d.label ? new RegExp(d.label) : /Go in/); yield* k.rest(1); }; k.out = function* (id, i = 0) { const d = g.w.regions.all.flatMap(h => h.stands).find(s => s.id === id).ways[i]; yield* k.at(d.to, /Go outside/); yield* k.rest(1); };
     const S = T.S; Object.assign(k, PARTS);
-    /** A walk that begins in the middle: stand there once there is ground. */ k.start = function* ([x, z, y]) { for (let n = 0; n < 6000 && !g.w.regions.ready(x, z, 40); n++) { g.pl.place(x, y + 0.5, z, 0); yield; } g.pl.place(x, g.w.ph.ground(x, z, y + 1, 1).y + 0.1, z, 0); yield* k.quiet(); };
+    /** A walk that begins in the middle: stand there once there is ground. */ k.start = function* ([x, z, y]) { const R = g.w.regions, up = () => R.ready(x, z, 4) && !R.pending && R.all.some(h => h.state === 'here') && R.all.flatMap(h => h.stands).every(s => s.state === 'here' || Math.hypot(s.p.at[0] - x, s.p.at[1] - z) > s.p.r + 30); for (let n = 0; n < 40000 && !up(); n++) { g.pl.place(x, y + 0.5, z, 0); yield; } g.pl.place(x, g.w.ph.ground(x, z, y + 1, 1).y + 0.1, z, 0); yield* k.quiet(); };
     /** At the bench at noon: sits down in the sun if it is not noon yet. */ k.noon = function* (id, ...a) { const h = g.w.hour; if (h >= 11.8 && h < 12.9) yield* k.see(id, /Sit down/, ...a); else yield* k.at(T.SEAT.bench, /until noon/, ...a); };
     /** Out of the yard again by the way one came, not over its wall. */ k.back = function* () { const a = T.SEAT.late, b = T.LOOK.yard, P = __bot.path(a[0], a[3], a[1], b[0], b[3], b[1], 1.6) ?? []; yield* k.quiet(); yield* k.way([[b[0], b[1]], ...P.reverse().map(q => [q[0], q[2]])], 'down out of the yard', 1); };
     k.people = ids => k.log('      ' + ids.map(i => { const a = g.w.actors.by.get(i); return i + (a ? a.hide ? ' (hidden)' : ' ' + [a.x, a.y, a.z].map(v => v.toFixed(0)) : ' (not there)'); }).join(', '));`,
   suri: function* (k, g) { yield* k.gorge(); yield* k.first(); yield* k.fourth(); },
+  hut: function* (k) { yield* k.start(); yield* k.talk('stair.anka', 'Yes', '"The city'); yield* k.talk('stair.veck', 'It is'); },
+  /** the other two sheets of paper alone */ order: function* (k) { yield* k.start(); yield* k.talk('stair.kip', 'It was'); }, pencil: function* (k) { yield* k.start(); yield* k.see('eight', /Take out/, 'What burned', '(Take', '(Put'); yield* k.see('eight', /Take out/, '(Take', 'Five. Three', 'I am'); },
   first: function* (k) { yield* k.start(); yield* k.first(); }, fourth: function* (k) { yield* k.start(); yield* k.fourth(); },
   parts: { gorge: function* () {
     yield* k.way(T.road, 'the road from the delta to the gorge', 3); yield* k.way(T.down, 'down the stairs in the rock'); k.people(['stair.anka', 'stair.veck']); yield* k.to(S['gullet.post1'], 'the First Post', 3); yield* k.pic('1_rope');
@@ -46,5 +48,5 @@ const chapter = {
     yield* k.at(T.SEAT.late, /says two/); yield* k.rest(1); yield* k.pic('11_two'); yield* k.see('yard', /Go into the yard/, 'I am', 'He says', 'Why is', 'What does', 'Shall'); yield* k.pic('12_yard'); yield* k.see('out', /Take her with you/, 'It is sunny', 'There is a boat'); yield* k.at(T.SEAT.yard, /until it gets light/); yield* k.back(); yield* k.see('down', /Take the page down/, '(Leave'); yield* k.pic('13_morning');
   } },
 };
-const dao = chapter.s.suri; Object.assign(chapter.s, { first: dao, fourth: { ...dao, day: 42 } });
+const dao = chapter.s.suri; Object.assign(chapter.s, { hut: dao, order: dao, pencil: { ...dao, day: 42 }, first: dao, fourth: { ...dao, day: 42 } });
 chapter.help = chapter.help.replace('PARTS', () => '{ ' + Object.entries(chapter.parts).map(([n, fn]) => `${n}: ${fn}`).join(', ') + ' }'); for (const n in chapter.from) chapter[n] = eval(`(${String(chapter[n]).replace('k.start()', `k.start(${JSON.stringify(chapter.from[n].at)})`)})`); export default chapter;

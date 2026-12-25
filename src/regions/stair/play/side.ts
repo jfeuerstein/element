@@ -5,12 +5,14 @@ import { sit, type Seat } from '../../../game/pass';
 import { answer, give } from '../../../game/state';
 import type { Side, Tales } from '../../../game/tales';
 import { ASKS, look, overheard, says, sights, type Beat, type Event, type SC } from '../story';
+import type { Sheet } from '../story/sheet';
 import { water, type FirstLife } from '../places';
 import { barge, MOOR } from '../places/gullet';
 import { B, F4, YARD } from '../places/plan';
 import { idOf } from './cast';
 import { haul } from './haul';
 import { lock, seen as view } from './lock';
+import { Paper } from './paper';
 import { lay } from './props';
 import { AFTER, EYE, GATE, HATS, HEAR, LANE, lane, LOOK, RINGS, SEAT, STAND, type Spot } from './where';
 /** The first chapter of the city as it is played: from the first step into the gorge to the wall in the Fourth. The words are in `story`, the places in `where.ts`; here is what the talks ask, what they do, and who stands where at which hour.
@@ -75,6 +77,8 @@ export function side(g: Game, T: Tales): Side {
   const opening = (who: number | 'boat' | null) => lock(g, first()!, { who, on: fast, say: e => g.ui.say(line(e)), boat: to => { if (dark) { if (to === 'in') dark.z = dark.to = LANE.in; else dark.to = LANE.gone; } } });
   const letUp = (n: number) => T.scene(function* () { yield* opening(n - 1); const k = [1, 2, 3].find(i => !f()['st_g' + i])!; yield* hours(k === 3 ? Math.max(1, 18.4 - h()) : 3.2, () => { f()['st_g' + k] = n; fast(() => false, 90); }); fresh(); });
 
+  const paper = new Paper(g);
+
   // ── sitting
   const seat = (q: Spot, r: number): Seat => ({ x: q[0], z: q[1], y: q[3], yaw: q[2], r }), rest = (q: Spot, to: number, o: { days?: number; also?: () => void; then?: () => void } = {}) => { T.scene(() => sit(g, { to, at: seat(q, 2.4), days: o.days, also: () => { o.also?.(); people(true); things(); fresh(); } })); begin = o.then ?? null; }; let begin: (() => void) | null = null;
   type Use = { x: number; y: number; z: number; r: number; label: string; fn: () => void; pri?: number };
@@ -102,8 +106,10 @@ export function side(g: Game, T: Tales): Side {
     is: {}, act: {}, asks: q => (q in ASKS ? IS[q]?.() ?? false : undefined), told, uses,
     give(c) { const was = c.page; c.page = p => (PAGE.has(p) ? (answer(g.s, 'stair', p).way || undefined) as ReturnType<typeof was> : was(p)); },
     shot: b => (b === 'gate_chair' ? view(EYE.chair, 34) : b === 'gate_sheets' ? view(EYE.sheets, 34) : b === 'gate_boat' ? view(EYE.boat, 40) : null),
+    shows(what, read) { const s = what as Sheet; if (!s.sheet) return false; paper.show(s); read(); return true; },
     mum: id => id === 'suri' || id === 'harrit' || (id === 'teel' && !says(ctx(), 'teel')) || (id === 'stair.sela' && out) || (id === 'stair.ilo' && holding() && said('gate_onions')),
     tick(dt) {
+      paper.tick(dt);
       if (begin && g.state === 'play') { const b = begin; begin = null; b(); }
       boat(dt);
       if ((peopleT -= dt) > 0) return; peopleT = 0.3; things(); if (out && g.state === 'play' && !bench()) out = false; if (g.state === 'play' || g.state === 'menu') people(!now.size); if (g.state !== 'play') return;
@@ -111,6 +117,6 @@ export function side(g: Game, T: Tales): Side {
       if (said('gate_boat') && !f().st_boat && !theDay()) f().st_boat = 2;
       if (!said('anka_size') && !IS.hauled()) { if (near(STAND.anka, 170, 60)) once('gorge_in'); if (f().w_stair_e_gorge_in && near(STAND.anka, 75, 40)) once('gorge_near'); } if (near(HEAR.bench, 14, 6)) once('bench');
     },
-    reset() { now.clear(); out = false; begin = null; dark = null; lay(null); moored = below = null; peopleT = 0; fresh(); }, peek: () => ({ now: [...now].map(([k, q]) => [k, !!q]), list: sights(ctx()).map(b => b.id), hour: h(), day: day() }),
+    reset() { paper.away(); now.clear(); out = false; begin = null; dark = null; lay(null); moored = below = null; peopleT = 0; fresh(); }, peek: () => ({ now: [...now].map(([k, q]) => [k, !!q]), list: sights(ctx()).map(b => b.id), hour: h(), day: day() }),
   };
 }
