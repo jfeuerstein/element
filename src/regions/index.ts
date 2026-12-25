@@ -80,7 +80,7 @@ export class Regions {
   /** everything that moves and takes people along; `movers.riders` is set by whoever knows who is there */ movers: Movers; /** what a save remembers of all regions, by name (`Here.keep`): the game puts the save's own here */ things: Record<string, unknown> = {};
   private all: Held[]; /** while this says so nobody comes and nothing goes: a talk, a bout, a cut, a proof (set by the game) */ busy: () => boolean = () => false; private x = 0; private z = 0; private up: ((g: THREE.BufferGeometry) => number); private pending = 0; /** what has happened, for the tools */ log: string[] = [];
   constructor(private w: House, H: RegionHead[] = known(), private get: Get = fetched, private run: Run = scripted) {
-    this.movers = new Movers(w.ph); this.all = H.map(head => ({ head, state: 'away', region: null, shared: null, stands: [], crowds: [], d: Infinity })); this.up = w.r ? uploader(w.r) : () => 0;
+    this.movers = new Movers(w.ph); this.all = H.map(head => ({ head, state: 'away', region: null, shared: null, stands: [], crowds: [], d: Infinity })); this.up = w.r ? uploader(w.r) : () => 0; /* its shader is made now, behind the loading picture, and not in the first frame that needs it */ if (w.r && H.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); this.up(g); g.dispose(); }
     if (w.stream) { w.stream.may = s => { const h = this.of(s); return !h || h.state === 'here'; }; w.stream.hold = () => this.busy(); }
   }
   /** What the ground has to know from the start: all sheets of all regions. Nothing if there is only the delta. */
