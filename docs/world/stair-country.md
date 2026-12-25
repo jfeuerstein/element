@@ -125,7 +125,9 @@ Basins 1135 m, twelve lock walls of 8 m, lifts 102 m. A lock wall stands at the 
 
 ### One basin, cut across
 
-From the middle outwards, both sides: water; quay wall; **quay street 4.5 wide, 1.8 above Standing** (7 at a loading quay); houses 9 deep; alley 2.4; second terrace 5.2 higher; alley; third terrace. Stairs between terraces are 2.4 wide, one every 40 m or less. Squares: First 24×18, Fourth 20×16, Sixth 26×26. **The Long Stair**, 3.2 wide, runs up the left quays and takes each lock wall by its wet stair. Bottom to top at a run: about four minutes.
+From the middle outwards, both sides: water; quay wall; **quay street 4.5 wide, 1.8 above Standing** (7 at a loading quay); houses 9 deep; alley 2.4; second terrace 5.2 higher; alley; third terrace. Stairs between terraces are 2.4 wide, one every 40 m or less. Squares: First 24×18, Fourth 32×15, Sixth 26×26. **The Long Stair**, 3.2 wide, runs up the left quays and takes each lock wall by its wet stair. Bottom to top at a run: about four minutes.
+
+**The two banks are not alike** (`tiersOf`, `topOf` in `places/plan.ts`; built). From the Sixth up the left bank climbs in five terraces, 25 m above its quay and 92 m deep; the right one has two, then gardens and the hill. The first two basins do the same at 19 m. That is what gives the city a shape from the Bench: high on the left with the Hour Bell on it, green on the right. The ground behind a bank must lie at `topOf(n, side)`.
 
 - *Whole houses:* 456, by basin 70, 24, 30, 64, 30, 84, 20, 26, 32, 20, 36, 20. About 900 more behind them as far forms.
 - *What repeats:* sixteen house stamps (five heights, 5.2 to 15.6, × three fronts, plus a corner).
@@ -135,7 +137,7 @@ From the middle outwards, both sides: water; quay wall; **quay street 4.5 wide, 
 **What stands where in the four A basins** (points in sections 5 and 6):
 
 - **First.** Left: the Thumb, Kip's lock office, the soup square under the Ladle, the Underquay below. Right: Yes and No, barge sheds, Ilo's barge. Bottom right: the stone slip.
-- **Fourth.** Left: the Warm Wall with eleven ovens, the bakehouse behind it, the Polite Gap, west gate. Right: the Aunts on a loading quay. Under the lower wall: six mills.
+- **Fourth** (built, `src/regions/stair/places`). Left: the Warm Wall with eleven ovens along a square of 32×15, the bakehouse behind it, the Polite Gap, west gate. Right: the Aunts on a loading quay, 13 to 18 m from its edge. Under the lower wall: six mills. The chamber to the Fifth lies at the right end of the upper wall, x 48 to 68 of the basin. The second terrace begins 18.3 m from the water on the left (26 at the Gap). It has no culverts. In the Warm Wall a bench runs along the sun side and a hatch as wide as a hand opens beside it (`HATCH`); behind the ovens lies the yard with the ash buckets (`YARD`). Both wall tops are streets: five shelters each, now on one side and now on the other (`SHELTERS`), so nobody sees one from end to end.
 - **Sixth.** Left: the Hour Bell. Right: the Twelve Handles, note office, guild hall, east gate. Middle: the Lily, float bridges to both quays.
 - **Twelfth.** Grass wall to wall. One mown path from the gate past the Sink to the Last Door on the left. Eleven ricks on the right. Empty houses on the rim, shutters painted every year. Pass road upper left.
 
@@ -279,7 +281,7 @@ Half a mountain. The other half is downriver, and people live in it.
 | washing pole | 3.4×1.3×0.2 | 60 | 200 | out over the quay from any gallery |
 | Warm Wall, three pieces | 4×5.2×2.9 | 2,800 | 24 | clay ovens as tall as a room |
 | chimney | 1×1.6×1 | 350 | 300 | a limed stack under its own small roof |
-| Hour Bell house | 9×46×9 | 9,000 | 1 | bell hangs mouth up, fills, tips and rings |
+| Hour Bell house | 13×63×13 | 9,000 | 1 | bell hangs mouth up, fills, tips and rings |
 | granary | 11×29×11 | 4,600 | 5 | three bellied bins with an eave round each waist, a wide straw hat |
 | mill wheel | 6×6×1.6 | 1,900 | 6 | paddles are bread shovels |
 | pontoon | 3×1.2×8 | 950 | 24 | floats on sealed jars |
@@ -693,6 +695,18 @@ Each has a stone with one line by Orsa Pike, who surveyed this sheet a hundred y
 | Picture: Bench, small, black and white | a stranger counts ten steps, and says the top one is different | falls wider, fewer houses near them |
 | Picture: quay at noon beside the delta harbour | nobody can say which is newer | mend the stamps before any other basin |
 | 200 random turns of the water | nobody stuck, wet or in the air | fixed boats only |
+
+**Measured on 25 December** (Breadwater dressed, `tools/stair`):
+
+| Test | Result |
+|---|---|
+| Bench | 1.95 M triangles, 162 calls |
+| Upper wall top | 1.5 M, 301 to 313 calls at noon; 333 at dusk, 13 too many: the lit panes (see "Where calls can still be saved" in `stair-kit.md`) |
+| Street, the fullest view | 2.8 M, 390 calls at night: over the numbers above, inside the game's own 3 M and 400 |
+| Memory of the whole stage | 81 MB, Breadwater alone 64 (counted in node) |
+| Water, 200 random turns | 0 stuck, wet or in the air; longest way out 39 s |
+| Load step | not measured: the stage loads at once. Building the place takes 0.8 s of script and belongs in the worker |
+| Frame on the Mac | open: the page from `tools/stair/build.mjs`, key P |
 
 **What would change the plan.** If a frame still takes over 15 ms, lock walls get closed gatehouses; only the Bench and the Twelfth keep the long view. If a body cannot be packed under 130 KB, only Eda and Anka keep their own and one outfit goes.
 
