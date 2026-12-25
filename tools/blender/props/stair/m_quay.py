@@ -76,7 +76,12 @@ def _(p):
         for (a, u), (b, v) in zip(K, K[1:]): r = 1.55; V = [(s * a * r, 1.68 + u * .95, 1.95), (s * b * r, 1.68 + v * .95 - .05, 1.95), (s * b * r, 1.68 + v * .95 - .05, -1.85), (s * a * r, 1.68 + u * .95, -1.85)]; V += [(x, y - .10, z) for x, y, z in V]; F = [[0, 1, 2, 3], [4, 5, 1, 0], [3, 2, 6, 7], [7, 6, 5, 4]]; F += [[1, 5, 6, 2]] if b == 1. else []; p.add(V, F if s > 0 else [f[::-1] for f in F], [dim(ROOF, [1., 1.12, .94, 1.06][K.index((a, u))]), TIM, TIM, 0x5d4f40, ROOF][:len(F)], 12)
     p.box(.14, .12, 3.9, OLD, 0, 2.62, .05, bev=0); p.pop()
     p.tube([[.0, 1.35, -7.2], [.25, 1.55, -8.0], [.7, .4, -9.3], [.95, -.35, -9.9]], [.05, .055, .05, .045], 6, RAW); p.push(.95, -.35, -9.9, .5, -.3); p.box(.10, .75, .5, 0x7d6c56, 0, -.5, 0, bev=.02); p.pop()
-from m_house import door
+def door(p, x, w, h, y=.56, col=None, port=True):
+    c = col or T1(.9); I = arched(w, h, .17); O = grow(I, .13); at = lambda P: [(x + a, y + b) for a, b in P]; ring(p, at(O), at(I), .0, .13, TIM); n = 4
+    for i in range(n): a, b = lerp(-w / 2, w / 2, i / n), lerp(-w / 2, w / 2, (i + 1) / n); t = lambda u: h - .17 * w * (2 * u / w) ** 2; plate(p, at([(a + .006, .02), (b - .006, .02), (b - .006, t(b)), (a + .006, t(a))]), 0, .05, dim(c, [1., 1.08, .95, 1.03][i]), .010)
+    for v in (.30, h - .62): front(p, w * .82, .07, .02, IRN, x - w * .06, y + v, .05, .006, sides='')
+    if port: r = .17; C = [(math.cos(i / 8 * TAU) * r, math.sin(i / 8 * TAU) * r) for i in range(8)]; P = [(x + a, y + h * .70 + b) for a, b in C]; ring(p, grow(P, .05), P, .055, .085, BRASS, .05); flat(p, P, .058, WINP[0], 2)
+    p.tube([[x + w * .33, y + 1.0, .05], [x + w * .33, y + 1.0, .11], [x + w * .33, y + .88, .12]], .016, 4, BRASS)
 @part('tub', seed=305, reach=.3, gutter=1)                                    # 2 x .9 x 1.4, water at y = 0: half a barrel with one oar
 def _(p):
     sx, sz, n = 1.0, .70, 18; R = [(.80, -.32), (.92, .05), (.97, .50)]

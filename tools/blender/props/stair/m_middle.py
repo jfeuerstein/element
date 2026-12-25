@@ -1,7 +1,14 @@
 """The same houses from 32 metres on: one box, a roof, and openings that are painted on. Names end in M. And from 160 metres on: one stamp for each house, at most 70 triangles."""
 from base import *
 import re
-from m_house import Q, U, J, SL, RG, RE, hull, KEEL
+Q, U, J = 3.2, 2.6, .45; SL = 9.45; RG = (3.32, 2.3); RE = (5.45, 2.3, .225)
+KEEL = [(0, 1.), (.05, .875), (.13, .765), (.26, .68), (.42, .605), (.58, .495), (.72, .35), (.84, .19), (.93, .07), (1., .01)]
+ROWS = [0, .055, .14, .26, .39, .51, .62, .72, .82, .91, 1.]
+def hull(s):
+    """Height of the roof, 0..1, at s = 0 (keel) .. 1 (eave)."""
+    s = min(1, abs(s))
+    for (a, u), (b, v) in zip(KEEL, KEEL[1:]):
+        if s <= b: return lerp(u, v, (s - a) / (b - a))
 WINP = [dim(c, .84) for c in WINP]                                            # no reveal shades them here, so they are painted darker
 K5 = [(0, 1.), (.12, .775), (.42, .605), (.74, .32), (1., .01)]
 def lid(p, x, y, w, h, z=.04, k=.14, pane=WINP[0], shelf=None, up=None, green=True, frame=.10):
