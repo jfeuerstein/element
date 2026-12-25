@@ -1,10 +1,10 @@
 /** What a picture of the world costs: triangles and draw calls, by place, hour and direction, and which things they go to, each with and without its shadow.
  *  Nothing has to be hidden for that: every draw call is caught on its way to the card and written down under the thing it belongs to. Numbers are for one whole frame, shadow map and brush passes included.
- *  usage: node tools/world/weigh.mjs [url] [--places square,ship] [--hours 10,18.4,23] [--dirs 6] [--detail] [--mesh 12] [--real] [--json out.json]
+ *  usage: node tools/world/weigh.mjs [url] [--places square,ship] [--at "x,z;x,z"] [--hours 10,18.4,23] [--dirs 6] [--detail] [--mesh 12] [--real] [--json out.json]
  *  --detail lists the groups for the heaviest direction of every place, --mesh the heaviest single meshes, --real lets the card draw them too (slow, the numbers are the same). */
 import { writeFileSync } from 'node:fs'; import { open } from '../browser.mjs'; import { PLACES } from './places.mjs';
 const A = process.argv.slice(2), opt = (n, d) => { const i = A.indexOf('--' + n); return i < 0 ? d : A[i + 1]; }, has = n => A.includes('--' + n), url = A.find(a => a.startsWith('http')) ?? 'http://127.0.0.1:5199/';
-const names = opt('places', Object.keys(PLACES).join()).split(','), hours = opt('hours', '10,18.4,23').split(',').map(Number), dirs = +opt('dirs', 6), bout = names.includes('ring') || has('bout');
+for (const q of opt('at', '').split(';').filter(Boolean)) PLACES[q] = q.split(',').map(Number); /* --at "x,z;x,z" adds places */ const names = has('at') ? opt('at').split(';') : opt('places', Object.keys(PLACES).join()).split(','), hours = opt('hours', '10,18.4,23').split(',').map(Number), dirs = +opt('dirs', 6), bout = names.includes('ring') || has('bout');
 const { b, p, errs } = await open(url, 480, 270); await p.waitForFunction(() => window.__g, null, { timeout: 240000 });
 await p.evaluate(async real => {
   window.__hold = window.__fixed = true; const g = __g, w = g.w, r = w.r; g.noSave = true; g.sv.reveal(0, 0, 1300); g.sv.update(1, 0, 0, true); document.querySelector('.title .menu button').click(); for (let i = 0; i < 16; i++) { g.skip = true; __step(12, 1 / 30, false); } Object.assign(g.s.flags, { begun: 1, glass: 1, open: 1, chose: 1, q: 'open' }); g.setAlly?.('');
