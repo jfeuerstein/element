@@ -10,6 +10,7 @@ import { Breath } from '../models/breath';
 import { MATS } from '../models/kit';
 import { inkMat, U } from '../render/ink';
 import { CHIP, face, Surface, type Face } from '../render/surface';
+import { HALF } from '../world/layout';
 import type { Col, Physics } from '../world/physics';
 import type { Discipline, FX } from './player';
 import { TU } from './tuning';
@@ -31,7 +32,7 @@ export class Effects implements FX {
   group = new THREE.Group(); private airs = new Airs(this.group); private bits = new Bits(this.group); readonly surface = new Surface(); private gl = { x: 0, y: 0, z: 0, k: 0, c: GLOWS.fire }; private pillars: { m: THREE.Mesh; c: Col; t: number; h: number; life: number; y: number; ice: boolean }[] = []; private floes: { m: THREE.Mesh; c: Col; t: number }[] = []; private rope: THREE.Mesh; bolts: Bolt[] = []; thermals: Thermal[] = []; statics: Thermal[] = []; private thT = 0; private thN = 0; onSound: (n: string, x?: number, y?: number, z?: number, v?: number) => void = () => {}; onBolt: (b: Bolt) => boolean = () => false; /** who the last blow landed on */ struck: Struck | null = null; cam = new THREE.Vector3(); /** thrown fire and water, sculpted: src/models/breath.ts */ breath = new Breath(this.group, this.surface);
   private boltGeo: Record<string, THREE.BufferGeometry> = {}; private iceMat = iceMat();
   constructor(public ph: Physics) {
-    this.airs.lit = (x, y, z) => { if (ph.indoor || U.uFore.value > 0.2) return 1; const d = U.uSunDir.value as THREE.Vector3; return ph.ray(x, y, z, d.x, d.y, d.z, 26, 0.6) < 26 ? 0 : 1; };
+    this.airs.lit = (x, y, z) => { if (ph.indoor || U.uFore.value > 0.2) return 1; const d = U.uSunDir.value as THREE.Vector3; const m = (U.uShadeMap.value as THREE.DataTexture | null)?.image; if (m?.data) for (const h of [3, 5]) { const q = h / Math.max(0.35, d.y), W = m.width, i = Math.floor(((x + d.x * q) / (HALF * 2) + 0.5) * W), j = Math.floor(((z + d.z * q) / (HALF * 2) + 0.5) * W); if ((m.data as Uint8Array)[j * W + i] > 70) return 0; } /* a crown stops no ray: its shade is read from the picture of them (flora.ts) */ return ph.ray(x, y, z, d.x, d.y, d.z, 26, 0.6) < 26 ? 0 : 1; };
     const wt = new Geo(); wt.blob(0.3, 0x9ad4e4, 0, 0, 0, 1, 0.12, 1); wt.blob(0.22, 0xbfe6ee, 0, 0, -0.4, 1, 0.12, 1); wt.blob(0.14, 0xe6f7fa, 0, 0, -0.75, 1, 0.1, 1); this.boltGeo.water = wt.build(); const fg = new Geo(); fg.blob(0.32, 0xff8a34, 0, 0, 0, 1, 0.2, 1); fg.blob(0.2, 0xffd070, 0, 0, 0.18, 1, 0.1, 1); this.boltGeo.fire = fg.build(); const ar = new Geo(); ar.blob(0.4, 0xffffff, 0, 0, 0, 0.5, 0.1, 1); this.boltGeo.air = ar.build();
     this.rope = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1, 5), new THREE.MeshBasicMaterial({ color: 0x3a2a24 })); this.rope.visible = false; this.group.add(this.rope);
     for (let i = 0; i < 4; i++) { const q = stone(HEAVES[i % 2] ??= stoneGeo(HEAVE[i % 2])); q.m.visible = false; this.cracks.push({ ...q, t: 9, s: 1, k: q.t }); this.group.add(q.m); }
