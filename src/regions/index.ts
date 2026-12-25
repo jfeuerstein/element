@@ -57,7 +57,7 @@ class Stand implements Here {
     this.data = b.data; this.off = false; if (this.p.instead) this.stone = b.solids; for (const [kit, s] of b.solids) { this.ph.put(`${this.owner}/${kit}`, s); yield; }
     for (const c of b.cuts) { const k = new Kit(this.t, this.ph, `${this.owner}/${c.name}`); if (this.region.region?.swap) k.swap = { ...PLAIN, ...this.region.region.swap }; const g = k.take(c), free = b.loose[c.name]; if (free) { k.loose = true; k.cols = free.map(q => this.ph.add({ ...q }, `${this.owner}/${c.name}`)); } this.kits.set(c.name, { k, g }); yield; const seen = new Set<unknown>(), M: THREE.Mesh[] = []; g.traverse(m => { if ((m as THREE.Mesh).geometry) M.push(m as THREE.Mesh); }); for (const m of M) { const a = m.geometry.attributes.position; if (seen.has(a)) continue; seen.add(a); yield up(m.geometry); } if (free) { this.stage.add(g); this.back.push(() => k.drop(g)); } else this.w.place(`${this.owner}/${c.name}`, k, g); for (const [x, y, z, r] of c.lamps) this.lamp(x, y, z, r); yield; }
     if (this.p.live) { const l = yield* this.p.live(this); if (l) this.life = l; }
-    if (this.wet.length && this.w.water) { this.pools = new Pools(this.wet, this.t.waters, this.w.water.mat, this.mid); yield up(this.pools.mesh.geometry); }
+    if (this.wet.length && this.w.water) { this.pools = yield* Pools.make(this.wet, this.t.waters, this.w.water.mat, this.mid); yield up(this.pools.mesh.geometry); }
     if (this.sills.length) { this.weirs = yield* Weirs.make(this.sills, n => this.t.waters.level(n), this.mid); this.show(this.weirs.mesh); yield up(this.weirs.mesh.geometry); } if (this.reek.length) this.show(smoke(this.reek, this.mid)); if (this.burn.length) this.show(fires(this.burn, this.mid));
   }
   /** Out of the way while what it stands for is there, and back again. Its meshes stay on the card: they are small, and it must be quick. */
@@ -72,8 +72,8 @@ interface Crowd { owner: string; tile: [number, number]; stand: Stand | null; pe
 interface Held { head: RegionHead; state: 'away' | 'fetched' | 'opening' | 'here' | 'going' | 'broken'; why?: string; region: Region | null; shared: unknown; stands: Stand[]; crowds: Crowd[]; d: number }
 
 
-/** Which regions a page knows: all that were built in, the dummy only behind `?trial`. */
-export const known = (q = typeof location === 'undefined' ? '' : location.search) => { const P = new URLSearchParams(q); return heads.filter(h => h.id !== 'trial' || P.has('trial')); };
+/** Which regions a page knows: all that were built in, those with `only` when the address names them (`?stair`, `?trial`). Two that lie on the same sheets cannot both be there: the first that is named has them. */
+export const known = (q = typeof location === 'undefined' ? '' : location.search) => { const P = new URLSearchParams(q), S = new Set<string>(); return heads.filter(h => { if ((h.only && !P.has(h.id)) || h.sheets.some((s: { id: string }) => S.has(s.id))) return false; for (const s of h.sheets) S.add(s.id); return true; }); };
 /** The text of a region's script: out of the page itself where it is one file, or from beside it. */
 export const fetched: Get = async id => { const e = typeof document === 'undefined' ? null : document.getElementById('r-' + id); if (e) return e.textContent ?? ''; const f = files[id], a = new AbortController(), t = setTimeout(() => a.abort(), 20000); try { const r = await fetch(new URL(f.url, document.baseURI), { signal: a.signal }); if (!r.ok) throw new Error(`${f.url}: ${r.status}`); return await r.text(); } finally { clearTimeout(t); } };
 const MADE = new Map<string, (e: unknown) => Region>();

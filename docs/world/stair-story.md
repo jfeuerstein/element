@@ -26,7 +26,9 @@ The form is that of `src/data/tales.ts`. A **beat** belongs to a person, or to a
 | `top.ts` | Eda, the doorpost, the Sink, the ricks, and what stands there afterwards |
 | `out.ts` | Kori, Tull, Lo Wen, the tile, the ledger, the round stone, the grass on the Hat |
 | `things.ts` | what the rope has left lying about: two things to look at, and five that only stand there (`PROPS`) |
+| `five.ts` | what each of the five has kept from that night, and puts into your hand: a lamp, a plane, a bolt, a handle, a belt of corks |
 | `turn.ts` | the table, how Anka hears of it, the pull, the page at the Sink, what follows each of the other pages |
+| `sheet.ts`, `wall.ts`, `asked.ts` | the nine pages in their new form, not switched on yet (stair-country.md, section 6) |
 | `pages.ts`, `crowd.ts`, `index.ts` | pages, landmarks, the end of the book; the calls; the order of a visit and the notebook |
 
 | Memory | Meaning |
@@ -36,6 +38,7 @@ The form is that of `src/data/tales.ts`. A **beat** belongs to a person, or to a
 | `st_tile st_stone st_block` | the three pieces |
 | `st_table`, `st_told` | the table has been; who tells Anka: 1 you, 2 the five, 3 nobody before the top |
 | `st_pullyes st_inloop` | Anka has said yes; your ally has a loop |
+| `t_st_five_lamp` and the other four | the thing has been in your hand; all five of them (`five(c)`) before Sela sends the buns |
 | `st_heavy`, `st_smell`, `st_see` | what you answered Anka, Kori and Nesu, who come back to it |
 | `st_cup` | Kori's cup is in your bag |
 | `st_loops`, `st_n_<who>`, `st_i_<who>`, `st_a_<who>` | which loop Veck tells next; whose turn it is among the ordinary lines; whether they have said what the last page did |
@@ -49,7 +52,7 @@ They must be told apart by rhythm. A second reader mixed up three pairs in the f
 | Anka | gives orders and asks short questions, and ends on one or the other |
 | Veck | counts, loses the count, starts again, and stops in the middle. He gets to the end once, before the pull |
 | Kip | one breath with commas; the full stop comes when the air is gone |
-| Ilo | complains at length, with exclamation marks, and takes nothing back |
+| Ilo | complains at length and takes nothing back. He has shouted himself hoarse at the gate: he works while he talks, and whispers, and it is the only thing about him that is quiet. No exclamation marks; those are Tull's. The voice comes back once, when the barge is his |
 | Sela | talks to you, to the dough, and to Min behind you, in one line; asks how you slept and does not wait for the answer; no "I" about the fire until the table |
 | Im Rae | one long whole courteous sentence, and then he stops; no names |
 | Gant | hears badly: answers the question before this one, also when nobody heard it asked ("Fine, thank you.") |
@@ -62,13 +65,17 @@ They must be told apart by rhythm. A second reader mixed up three pairs in the f
 | Ondai | does not speak. She points; the clerk writes for her |
 | Dao, Tavik, Hanzei, Wick | as in the delta. They speak where the thing touches them: Dao wants to read it herself, Tavik knows singing, Hanzei knows signatures, Wick wants to throw it. Alone works everywhere |
 
+**Who says "don't".** Two readers said that nobody ever did, and that it sounded like a translation. So it is decided by person, and then it means something: Kip, Rin, Veck, Ilo, Sela, Min, Harrit, Wick, the bench at the Warm Wall and most people in the streets always shorten their words; Anka, Im Rae, Teel, Suri and all others never do (`LOOSE` in `tests/box.mjs`, watched by both tests). In the streets the baths, the scales, the drifting gardens, the Sixth and the Twelfth stay formal.
+
+**Three who were one voice.** Anka gives orders. Teel says weights, prices and rules, and no small saying after them. Suri asks: she is quick and curious, and nearly every line of hers has a question in it.
+
 # 3. How it is found out
 
 Each thing is said once, in one place. The test guards the two that must wait.
 
 | What | Where it is found | Before that |
 |---|---|---|
-| Something is wrong with the rope | 54 loops, 16 people; names at the bottom of the grooves | "Whose was it?" gets an answer only for your own loop |
+| Something is wrong with the rope | 54 loops, 16 people; names on the back of the posts | "Whose was it?" gets an answer only for your own loop |
 | Eda did something for the fire | the meadow | everybody says "dry" and nobody signs |
 | Where the water went | Eda, in one plain line; the opening in the gorge that smells of hay | the bars in it are bent outwards |
 | Who was in the way of it | the Sink, standing still: the knock, and sixteen people breathing in | Eda sends you there and does not say why |
@@ -125,7 +132,7 @@ Each thing is said once, in one place. The test guards the two that must wait.
 **Places**
 - **The Sink must be heard.** A worked ring 4.4 m across, broken nowhere that shows, a hole that goes straight down. By day the knock and a breath, at night one voice, very quiet, only when one stands still. It is the key of the story: without the sound a player has to wait for the table. After seal and amend the hole is shut and silent.
 - The rope: 54 loops on about 60 m, 16 people among them, the empty loops where `NAMES` says; yours is number 17. In the bend one sees all of it. People step round empty loops.
-- Posts at (85, −742), (102, −860), (171, −982), (271, −1112), (321, −1180), with a groove one can put a hand in. The fifth is deeper and clean.
+- Posts at (85, −742), (102, −860), (171, −982), (271, −1112), (321, −1180), with a groove one can put a hand in, and follow round to the names on the back. The fifth is deeper and clean.
 - Doorpost (789, −2366): 38 cuts, seven bundles and three, the last a little apart; after the table 37 and a waxed patch. An empty hook above.
 - Two oiled hinges on the Long Stair (602, −2018), and no gate. A wren's nest on ten old ones in the pipe (589, −1997), only at fish. Three black floors and a small lamp in glass (502, −1778), only at fish. Mooring rings under the gardens (925, −2221), only at fish. The pool full of bricks, the bench facing away from it (745, −2127).
 - The tile in the wall (−552, −1653) comes out and leaves a gap with light in it. The round stone (1655, −1640) lies polished side up, a cloth over the middle and a pebble on each corner; it is the size of the Sink. After it has gone, a white ring in the grass and the cloth.
@@ -140,7 +147,8 @@ Each thing is said once, in one place. The test guards the two that must wait.
 - The haul is the way in, and it can be walked past: everything works for somebody who comes by the road.
 - The Fourth, the Sixth and the Eleventh must be able to stand at fish, or three clues are lost.
 - Flame near flour is a rule, not a line: ten paces, and Sela puts it out.
-- The table is at night after `send_buns`; if the player does not come, it waits, every night.
+- The table is at night after `send_buns`; if the player does not come, it waits, every night. How it is played: section 5a.
+- The five things stand where the five of them work, and can be picked up: a lamp on the shelf over Sela's door, a plane between two weights on Im Rae's table, a bolt in the hollow beside Gant's hinge, the handle that holds Eda's door open (without it the door falls shut), a belt of corks on Nesu's table.
 - The pull has two forms. If Anka knows (`st_told` 1 or 2), every loop is filled, townspeople take the names' places, and Veck sings on the grass. If not, 17 people pull and the city stands and watches. Sixteen people cannot drag 60 tons over grass: give them rollers, a wet track and a block and tackle that one can see.
 - The page can only be done at sunrise beside the Sink, with Eda, Im Rae, Anka and Kip there.
 - `toast` is best set by one line of Pell's in the delta.
@@ -155,6 +163,38 @@ Each thing is said once, in one place. The test guards the two that must wait.
 - Min, about ten, holds the bakehouse door with one foot. He speaks once in the whole story, on the bench, if the page of the Fourth is changed to five (`wall.ts`). The stonehand never speaks.
 - Ilo in publish pulls in loop 17, and stays angry with you for good; in amend he points at you; in seal the barge is his; Im Rae in publish is out of office.
 - Clothes and food by section 0 of the sheet: cloth shoes, wide round bread that is torn, buns.
+
+# 5a. The table, played
+
+Before anybody writes lines. `table` in `turn.ts` is three minutes of sitting still; most of it goes, and hands take its place. Nothing here is explained. About seven minutes, 350 words at the most.
+
+**What one sees.** The bakehouse at night, one oven door open, no other light. A long table, white with flour. Along the beam hang fifty-four numbered mugs: sixteen wet, the others with their faces to the wall. Sela takes one of those down, wipes it, and pours your tea into it. It is number seventeen. Nobody remarks on it. Your chair is the one beside the door, so it is you who gets up when somebody knocks.
+
+**Who comes, and with what.** The player has held all five things before, one at a time (`five.ts`); without that nobody is asked to the table. Nobody says again what they are.
+
+| Who | How they come | What they bring |
+|---|---|---|
+| Sela | is there | the small lamp, not lit |
+| Im Rae | three knocks, all the same length, and two chairs, because he has counted | the plane |
+| Eda | no knock. A ladle taps along the wall, past the door and back: the bakery used to be four steps further on. One goes out and fetches her | the handle |
+| Gant | with the fist, although it is open. He shuts the door behind him and lays the bolt across it, as he does with every door, and does not notice | the bolt |
+| Nesu | twice, with two fingers | the belt of corks |
+
+**1. The door.** Gant sits; one chair is empty. Two soft knocks. No mark on the screen, no line, nobody looks up. The tea shivers in your mug, and under the door stand two shoes. After half a minute, twice more. After a minute the shoes go away. Whoever gets up has to lift the bolt out with both hands, and puts it down on the table: that is how it gets there. Whoever did not finds her on the lowest step of the yard, and she comes along without a word. Nobody mentions it, then or later. (`st_soft`: 1 at once, 2 at the second time, 3 fetched.) It is what Gant did that night, and the player does it too, or nearly, before anybody has told it.
+
+**2. The table.** Sela draws twelve lines across the flour with a finger. Each puts down what they have where they stood that night: the lamp on the fourth, the bolt on the sixth, the handle on the twelfth. Im Rae looks for a line and finds none; his was afterwards. Nobody touches the belt. So the player takes it, at the twelfth line, and pushes it down the table with the stick, and Eda counts under her breath, in the time of small feet, up to three hundred: about forty seconds. At the sixth lies the bolt. The belt stops, and pushing does not help. Eda goes on counting. At three hundred she stops, and only then does Gant take off his gloves, and take the bolt away. Now the belt goes on, over all the other lines, to the edge of the table. There the player lets go, and Nesu picks it up, and says her sentence.
+
+**3. The beam.** "How many, then? I never asked." Nobody answers. The mugs with their faces to the wall can be taken down, and put on the table. The first six the player takes alone. If a post or Veck has told you whose loop that was, somebody says the name, and nothing more. After the sixth the others get up, one by one, and help. It takes a while. When the beam is empty, the table is full, between the lamp, the plane, the bolt, the handle and the belt. Eda says the number from her door, looks at Nesu, and says the right one. It is the only number of the evening.
+
+**4. The bread.** Sela tears the loaf, a piece for each, and one is left. No question comes. The hands decide: into the bag (`st_told` 1), to Eda (2, they go themselves), or up on the empty hook of number seventeen (3, later).
+
+**What is still said.** Sela: "Eat first." "It was my lamp. I went in to see how much was left." "That one is for down there." Im Rae: that it was his doing. Eda: "I would open it again." "Only, I would open it a hand, and wait."; that she sent word, and the slip; "I have often thought, four hundred." "You have grown." "I have you on my door." Gant: "What? No. I shut the stair. That was me." "I thought, whoever knocks like that can wait until six." Nesu: "I was told that one knocks twice, and then one waits." "If I had banged." The player says nothing and is asked nothing; the companion sits on the sacks. Tile, ledger and rubbing are what Sela has seen before she sends the buns, and stay in the bag.
+
+**What stays.** The thirty-seven mugs hang with their faces to the room. The hollow beside the hinge is empty. Kip has the belt. Min has swept the flour, and one line can still be seen, the sixth.
+
+**What it needs.** Fifty-four single mugs, thirty-seven to take; lines in flour; a bolt in two brackets; a thing that is pushed along with the stick, and that another thing can stop; two knocks that can also be seen. `st_tableat` (1 to 4) is saved after each part: whoever leaves finds them all there the next night. Nothing can go wrong, and only the shoes at the door do not wait.
+
+**How to try it.** A bare room, boxes for mugs, no words but Eda's counting, three people who do not know the story. After the door: "What happened just now?" After the table: "Who shut what, and who was behind it?" After the beam: "What are they?" If two of the three can say it, the lines stay as few as here. If not, the fault is in the hands, and no sentence is added.
 
 # 6. What was changed from the outline, and why
 
@@ -213,7 +253,7 @@ Each thing is said once, in one place. The test guards the two that must wait.
 | Overheard in events | 470 words |
 | Pages and landmarks | 950 words |
 | The end of the book, the notebook | 520 and 640 words |
-| **Sum** | **19,300 words** (the order said about 14,000) |
+| **Sum** | **19,300 words** (the order said about 14,000; with the nine new pages: stair-country.md, section 6) |
 | Beats | 105, of them 32 to look at |
 | One walk hears | 3,100 to 7,500 words |
 
@@ -225,7 +265,7 @@ What is over the order is in the answers: every page of the delta, all nine endi
 
 1. **The Sink hangs on a sound.** If it is too quiet the player learns at the table what they should have found; if it is too loud it is a trick. Try it with somebody who does not know.
 2. **Kilnback and Halfmountain** touch the great question only through a tile and a page. Kori, Tull and Lo Wen have good small stories of their own, but none of them has anything to lose at the table. Kori's cup is the bridge, and one can walk past it.
-3. **The table is long:** about forty lines, three minutes, four choices of little weight. It carries that when the player has seen Gant with his can and Nesu going out at the back. Somebody who comes without having met one of them gets more from the hands than from the words.
+3. **The table is long:** about forty lines, three minutes, four choices of little weight. Two readers of the pages could name two of the five who sit there. So now nobody comes to it without having held all five things (`five.ts`), and it is going to be played and not listened to (section 5a). The lines in `turn.ts` are still the old ones.
 
 # 11. Open questions
 
