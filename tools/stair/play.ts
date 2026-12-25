@@ -2,8 +2,8 @@
 import { Player, type FX } from '../../src/game/player';
 import { Kit } from '../../src/models/kit';
 import { loadStair } from '../../src/regions/stair/parts';
-import { build, settle, type Place } from '../../src/regions/stair/places/breadwater';
-import { FRAMES } from '../../src/regions/stair/places/plan';
+import { build, settle, waterAt, type Peg, type Place } from '../../src/regions/stair/places/breadwater';
+import { F4 } from '../../src/regions/stair/places/plan';
 import { Locks } from '../../src/regions/stair/places/water';
 import { Physics } from '../../src/world/physics';
 import { segDist } from '../../src/core/math';
@@ -15,16 +15,22 @@ export class Play {
   land: Land; ph: Physics; place: Place; locks = new Locks((n, what) => this.busy(n, what)); pl: Player; t = 0; private rides = new Map<unknown, unknown>();
   constructor(fx: ((ph: Physics) => FX) | null = null, paint = false) {
     this.land = new Land(paint); this.ph = new Physics(this.land as any); this.ph.owner = 'stair'; this.place = build(n => new Kit(this.land as any, this.ph, n)); this.land.level = (x, z) => this.level(x, z);
-    this.pl = unfenced(new Player(this.ph, fx?.(this.ph) ?? SILENT, { level: (x, z) => this.level(x, z), updraft: () => 0, wind: () => [0, 0, 0] })); this.pl.noGlide = false; this.sort(); this.settle(0);
+    this.pl = unfenced(new Player(this.ph, fx?.(this.ph) ?? SILENT, { level: (x, z) => this.level(x, z), updraft: () => 0, wind: () => [0, 0, 0] })); this.pl.noGlide = false; this.settle(0);
   }
   static async open(fx: ((ph: Physics) => FX) | null = null, paint = false) { await loadStair(); return new Play(fx, paint); }
-  private sort() { this.place.pools.sort((a, b) => +!!b.chamber - +!!a.chamber); }
-  level(x: number, z: number) { for (const p of this.place.pools) { const [u, v] = FRAMES[p.frame - 1].into(x, z); if (u >= p.x0 - 0.2 && u <= p.x1 + 0.2 && v >= p.z0 - 0.2 && v <= p.z1 + 0.2) return p.chamber ? this.locks.chamber(p.of).y : this.locks.level(p.of); } for (let i = 1; i < RACE.length; i++) { const a = RACE[i - 1], b = RACE[i], [d, t] = segDist(x, z, a[0], a[1], b[0], b[1]); if (d < 3) return a[2] + (b[2] - a[2]) * t; } return -99; }
+  level(x: number, z: number) { const y = waterAt(this.place, this.locks, x, z); if (y > -90) return y; for (let i = 1; i < RACE.length; i++) { const a = RACE[i - 1], b = RACE[i], [d, t] = segDist(x, z, a[0], a[1], b[0], b[1]); if (d < 3) return a[2] + (b[2] - a[2]) * t; } return -99; }
   /** Somebody stands where a gate is about to close: it waits. */
   private busy(n: number, what: 'basin' | 'low' | 'high') { if (what === 'basin') return false; const m = this.place.movers.filter(m => m.id.startsWith(`gate ${n} ${what}`)), p = this.pl?.p; return !!p && m.some(q => { const c = Math.cos(q.ry), s = Math.sin(q.ry), dx = p.x - q.x, dz = p.z - q.z, u = dx * c - dz * s, v = dx * s + dz * c; return u > -0.6 && u < 10 && Math.abs(v) < 1.3 && p.y < q.y + 12 && p.y + 1.7 > q.y; }); }
-  private settle(dt: number) { settle(this.locks, this.t, dt); }
+  /** Whoever swims just ahead of the barge makes it wait. */
+  private settle(dt: number) { const p = this.pl?.p; const [u, v] = p ? F4.into(p.x, p.z) : [1e3, 1e3], swims = !!p && this.pl.mode === 'swim'; settle(this.place, this.locks, this.t, dt, (x, z) => !swims || Math.hypot(u - x, v - z) > 4); }
+  private inside = (n: number) => { const p = this.pl.p, [u, v] = F4.into(p.x, p.z); return n === 5 ? u > 48 && u < 68 && v > -93 && v < -62 : n === 4 && u > 48 && u < 68 && v > 35 && v < 66; };
+  /** The peg he can reach from where he stands. */
+  peg(): Peg | null { const p = this.pl.p; return this.place.pegs.find(q => Math.hypot(q.at[0] - p.x, q.at[1] - p.z) < 2.4 && Math.abs(q.at[3]! - p.y) < 1.5) ?? null; }
+  /** One turn of the windle. What came of it, or '' when it does not move. */
+  turn(q: Pick<Peg, 'kind' | 'n'>, up: boolean) { const L = this.locks; return q.kind === 'bell' ? (L.bell(q.n), 'bell') : q.kind === 'lock' ? (L.lift(q.n, up) ? 'lock' : '') : L.peg(q.n, up) ? 'basin' : ''; }
+  door() { const p = this.pl.p; for (const d of this.place.doors) for (const [a, b] of [[d.at, d.to], [d.to, d.at]]) if (Math.hypot(a[0] - p.x, a[1] - p.z) < 1.9 && Math.abs(a[3]! - p.y) < 1.5) return { name: d.name, out: a === d.to, go: () => { this.ph.indoor = b[3]! < -100; p.set(b[0], b[3]! + 0.02, b[1]); this.pl.place(b[0], b[3]! + 0.02, b[1], b[2] ?? 0); } }; return null; }
   /** One step of the simulation: the water, what floats and turns, whoever is carried along, and then the player himself. */
   tick(dt: number, inp: any, yaw = 0, pitch = 0, aim: any = { x: 0, y: 0, z: -1, clone() { return this; } }) {
-    const p = this.pl; this.t += dt; const on = p.mode === 'ground' && p.ground?.dyn ? this.place.movers.find(m => m.cols.some(c => p.ground!.x === c.x && p.ground!.z === c.z && p.ground!.y1 === c.y1)) : null; this.locks.step(dt); this.settle(dt); if (on) { on.carry(p.p); p.p.y += on.dy; p.yaw += on.turn; } p.update(dt, inp, yaw, pitch, aim);
+    const p = this.pl; this.t += dt; const on = p.mode === 'ground' && p.ground?.dyn ? this.place.movers.find(m => m.cols.some(c => p.ground!.x === c.x && p.ground!.z === c.z && p.ground!.y1 === c.y1)) : null; this.locks.step(dt, this.inside); this.settle(dt); if (on) { on.carry(p.p); p.p.y += on.dy; p.yaw += on.turn; } p.update(dt, inp, yaw, pitch, aim);
   }
 }
