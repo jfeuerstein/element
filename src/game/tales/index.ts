@@ -32,6 +32,8 @@ export interface Side {
   /** A question of its own (`c.is`). Undefined: not mine. */ asks?(q: string): boolean | undefined; /** What a talk tells the world with the region's name before it: `c.act('stair:settle:first:open')` comes here as 'settle:first:open'. */ told?(what: string): void;
   /** What its talks see beyond what all talks see, or see differently: how a page of its own was answered. */ give?(c: C): void;
   /** Something in the middle of a talk that is neither a line nor a choice: a sheet of paper. Whoever takes it (true) says when it has been read, and what the talk hears of it. */ shows?(what: object, read: (answer?: unknown) => void): boolean;
+  /** Whether this person has nothing to say just now: then there is no key beside them. */ mum?(id: string): boolean;
+  /** What the notebook has of it: only what has been noticed. */ notes?(): { title: string; text: string; done: boolean }[];
   /** Another save was opened: everything back to where its flags say. */ reset(): void;
 }
 const MAKE: Record<string, (g: Game, t: Tales) => Side> = { bell, stone };
@@ -58,6 +60,7 @@ export class Tales {
   /** A region has come, or goes (regions/index.ts). What it did not finish it finds again in the flags of the save. */
   join(id: string, make: (g: Game, t: Tales) => Side) { const s = make(this.g, this); this.side.set(id, s); s.reset(); this.listT = 0; }
   leave(id: string) { this.side.get(id)?.reset(); this.side.delete(id); }
+  mum(id: string) { for (const s of this.side.values()) if (s.mum?.(id)) return true; return false; }
   /** Hands on what a talk shows. False: nobody here knows it. */ shows(what: object, read: (answer?: unknown) => void) { for (const s of this.side.values()) if (s.shows?.(what, read)) return true; return false; }
   act(a: string) { const i = a.indexOf(':'), own = this.side.get(a.slice(0, i)); if (own?.told) { own.told(a.slice(i + 1)); return; } const d = a.slice(5) as Deed; if (a.startsWith('beat:')) { this.live = { id: d as string, at: this.g.s.secs, main: this.story }; this.onT = 0; return; } if (a.startsWith('cue:')) { const n = a.slice(4), u = this.g.ui; if (u.read === 0 && !u.done) this.due.push({ n, at: u.saying }); else this.show(n); return; } if (!(d in DEEDS)) { nameless(`no such deed in DEEDS: ${a}`); return; } for (const s of this.side.values()) { const f = s.act[d]; if (f) { f(); return; } } }
   /** While something is looked at, whose it is; in a talk with a person, the tale they have just begun. */ private show(n: string) { this.side.get(this.seen?.id ?? this.live.id)?.cue?.(n); }
@@ -87,7 +90,7 @@ export class Tales {
   /** So many of something, for a moment. */ count(n: number) { this.g.ui.hint(BOS[Math.min(n, BOS.length - 1)] + '.', 1.7); }
   /** What lies beside the atlas. */ get paper() { for (const s of this.side.values()) { const c = s.paper?.(); if (c) return c; } return null; }
   /** What the notebook has: a tale stands in it from the moment it was noticed. */
-  notes(): { title: string; text: string; done: boolean }[] { if (!this.g.s.flags.open) return []; const c = this.g.ctx() as TC; const had = Object.keys(this.g.s.flags); return TALES.filter(t => BUILT.includes(t.id) && had.some(k => k.startsWith(`t_${t.id}_`) || k === `w_${t.id}_odd`)).map(t => ({ title: t.title, text: t.note(c), done: +(c.f['tale_' + t.id] ?? 0) > 0 })); }
+  notes(): { title: string; text: string; done: boolean }[] { const far = [...this.side.values()].flatMap(q => q.notes?.() ?? []); if (!this.g.s.flags.open) return far; const c = this.g.ctx() as TC; const had = Object.keys(this.g.s.flags); return [...TALES.filter(t => BUILT.includes(t.id) && had.some(k => k.startsWith(`t_${t.id}_`) || k === `w_${t.id}_odd`)).map(t => ({ title: t.title, text: t.note(c), done: +(c.f['tale_' + t.id] ?? 0) > 0 })), ...far]; }
   clock(h0: number, h1: number) { for (const s of this.side.values()) s.clock?.(h0, h1); }
   tick(dt: number) {
     const g = this.g, q = this.seen, talking = g.state === 'talk' && (!q || g.talkId === 'you'); while (this.due.length && (!talking || g.ui.saying !== this.due[0].at)) this.show(this.due.shift()!.n);

@@ -12,7 +12,7 @@ export interface Chamber { n: number; y: number; want: 0 | 1; low: number; high:
  * What leaves a basin raises the next one below by one mark, if that one works and does not stand at bird; otherwise it runs into the Race.
  */
 export class Locks {
-  mark: Mark[] = [1, ...BASINS.map(() => 1 as Mark)]; y = [0, ...BASINS.map(b => b.level)]; chambers: Chamber[] = BASINS.filter(b => b.n > 1).map(b => ({ n: b.n, y: basin(b.n - 1).level, want: 0, low: 1, high: 0, idle: 0 })); /** how much water runs out of a basin or into it just now, -1 to 1 */ flow = BASINS.map(() => 0).concat(0);
+  mark: Mark[] = [1, ...BASINS.map(() => 1 as Mark)]; y = [74, ...BASINS.map(b => b.level)]; chambers: Chamber[] = BASINS.map(b => ({ n: b.n, y: b.n > 1 ? basin(b.n - 1).level : 74, want: 0, low: 1, high: 0, idle: 0 })); /** how much water runs out of a basin or into it just now, -1 to 1 */ flow = BASINS.map(() => 0).concat(0);
   /** whoever knows a gate or a chamber says whether somebody is in the way there, and whether anybody is in it: each basin that stands puts its own here and takes it away again */ watch = new Set<{ busy(n: number, what: Way): boolean; inside(n: number): boolean }>();
   busy(n: number, what: Way) { for (const w of this.watch) if (w.busy(n, what)) return true; return false; }
   inside(n: number) { for (const w of this.watch) if (w.inside(n)) return true; return false; }

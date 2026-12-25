@@ -87,7 +87,7 @@ export interface Beat {
   id: string; /** Who is talked to; 'you' for a thing that is looked at. */ who: string; at?: [x: number, z: number, y?: number]; label?: string;
   when(c: SC): boolean; say(c: SC): Say;
   /** Without this a beat is heard once. 'always': as long as `when` holds. 'turns': every other visit, so that the ordinary lines stay alive. */
-  again?: 'always' | 'turns'; /** Before anything else this person has to say, a page that is ready included. */ now?: true;
+  again?: 'always' | 'turns'; /** Before anything else this person has to say, a page that is ready included. */ now?: true; /** Found on the way: no label and no key. Whoever comes by reads its lines under the picture, and walks on. */ pass?: true;
 }
 /** What a person says when there is nothing new: one entry a visit, in turn. */
 export type Idle = (c: SC) => (string | string[])[];

@@ -1,7 +1,7 @@
 import type { Y } from '../../../data/story';
 import { done, said, told, type SC } from './base';
 /** The page of the gorge. There is nothing to draw: the sheet exists, it came from the city, and Anka cannot read. You read it out to her.
- * (Order E1. Not in index.ts yet: the talks here take the place of `anka_page`, `veck_page` and what follows from them, once the page code knows an answer that is a word of the page's own.) */
+ * (Order E1.) */
 
 /** A sheet of paper, large on the screen, for as long as the talk goes on. An empty line is a line to write on. With `paint` the player has a brush, and paint for so many lines; the numbers of the lines that are gone come back. */
 export type Sheet = { sheet: string; lines: string[]; paint?: number };

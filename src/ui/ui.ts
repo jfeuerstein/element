@@ -53,7 +53,7 @@ export class UI {
     if (this.pick) { if (I.hit('fwd')) { this.setSel((this.sel + this.opts.length - 1) % this.opts.length); this.onSound('ui'); } if (I.hit('back')) { this.setSel((this.sel + 1) % this.opts.length); this.onSound('ui'); } for (let i = 0; i < 4; i++) if (I.held.has('Digit' + (i + 1))) { this.choice(i); return false; } if (go) this.choice(this.sel); return false; } return go;
   }
   /** Answers stand on the side of the picture that the speaker does not. */
-  /** A sheet of paper somebody holds out while they talk; null puts it away. */ paper(c: HTMLCanvasElement | null) { this.root.querySelector(':scope > .paper')?.remove(); if (c) { c.className = 'paper'; this.root.append(c); } }
+  /** A sheet of paper somebody holds out while they talk; null puts it away. */ paper(c: HTMLCanvasElement | null) { this.root.querySelector(':scope > .paper')?.remove(); if (c) { c.className = 'paper'; this.root.insertBefore(c, this.talk); /* what is said about it stands in front of it */ } }
   optsLeft(b: boolean) { this.root.classList.toggle('optl', b); }
   endTalk() { if (this.speaking) this.speak(false); this.talk.style.display = 'none'; this.talk.innerHTML = ''; this.pick = null; }
   // ── screens

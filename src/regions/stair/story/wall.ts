@@ -1,7 +1,7 @@
 import { asks, done, said, type SC } from './base';
 import { ago, settle, way, type Scene, type Sheet, type Tell } from './sheet';
 /** The Warm Wall: who sits behind it, who bought them, and the page of the Fourth on which everybody agrees.
- * (Order E1. Not in index.ts yet, like sheet.ts. The talks about the granaries take the place of `sela_page` and `imrae_page`.)
+ * (Order E1.)
  *
  * What hangs on the number. Since the war the provinces do not believe the old maps, and send half of their winter grain, on trust, for eight roofs. The new page counts: forty sacks a roof.
  * Eight: 320 sacks for five roofs. What has no roof is baked before it sprouts, day and night, by those behind the wall.
@@ -39,7 +39,7 @@ export const scenes: Scene[] = [
   /** Counting is walking. Nobody sends the player there, and nobody has to go. */
   { id: 'hats', who: 'you', label: 'Count the hats', when: c => at(c, 'hats') && !done(c), *say(c) { c.learn('s_aunts'); c.f.st_counted = 1; yield '*~n Five. You go back, and count them from the other end. Five.'; } },
   { id: 'rings', who: 'you', label: 'Look at the ground', when: c => at(c, 'rings') && !done(c), *say(c) { c.learn('s_gap'); c.f.st_rings = 1; yield '*~n Three rings of stone lie in the ground, side by side. They are burnt black.'; yield '*~n On the path people have stopped. They look at your feet, and then at the water.'; const i = yield ['What burned here?', '(Step off it.)']; yield i === 0 ? '*~n "The granaries," says a child. Somebody takes it by the hand, and they all walk on, rather quickly.' : '*~n They walk on.'; } },
-  { id: 'eight', who: 'you', label: 'Take out the sheet', when: c => said(c, 'sela_eight') && said(c, 'noon') && !way(c, 'fourth'), *say(c) {
+  { id: 'eight', who: 'you', label: 'Take out the sheet', again: 'always', when: c => said(c, 'sela_eight') && said(c, 'noon') && !way(c, 'fourth'), *say(c) {
     c.learn('s_warm'); yield '*~n You take out the sheet. The whole bench opens its eyes, and leans over from both sides to read it with you.'; yield GRAIN('Granaries:  ____');
     yield '*~n "Eight," says the man with the hat. "Eight," says his wife. They look at each other. It does not seem to happen to them often.'; yield '*~n "Eight," says the whole bench, down to the far end, one after the other.';
     if (!c.f.st_order) { c.f.st_order = 1; yield '*~n At the far end sits Tan Ilo, with an order book on his knees. He has shouted so much at the gate that he has no voice left.'; yield "@stair.ilo ~s Forty sacks a roof. ~n That's what they send for the winter. Only they've sent half since the war, on trust, because nobody's counted the roofs.";
@@ -130,7 +130,7 @@ export const scenes: Scene[] = [
     yield '@suri ~q What for?'; yield '*~D You say his name.'; yield '@suri ~q Harrit? ~W He is alive? ~n He was so far down that he never knew if it was sunny. ~q Has he gone home?'; yield '*~D You say that he has. She nods, for a long time.'; } },
 
   // ── the page, once one has seen the other side of it
-  { id: 'down', who: 'you', label: 'Take the page down', when: c => eight(c) && (said(c, 'nights') || said(c, 'yard')) && ago(c, 'fourth') < 3, *say(c) {
+  { id: 'down', who: 'you', label: 'Take the page down', again: 'always', when: c => eight(c) && (said(c, 'nights') || said(c, 'yard')) && ago(c, 'fourth') < 3, *say(c) {
     yield '*~n It is early, and the bench is still wet. Beside your page hangs one out of an order book. "320 sacks. As soon as it is copied."'; const i = yield ['(Take the page down.)', '(Leave it.)']; if (i === 1) { yield '*~n You leave it where it is.'; return; } yield '*~n The pins come out quite easily. You turn the sheet over, and begin again.'; const w = stood(c) ? (yield ['Five.', 'Five. Three burned.']) === 1 : false; yield* count(c, true, w); } },
   { id: 'copied', who: 'you', label: 'The third morning', when: c => eight(c) && ago(c, 'fourth') >= 3 && ago(c, 'fourth') < 7, *say() {
     yield '*~n A young man sits on the bench, and copies your page. He is at the seventh copy. From where he sits one can see all five hats.'; yield '*~n "Is it right?" he asks, without looking up.'; const i = yield ['No.', 'Yes.'];
@@ -153,7 +153,7 @@ export const scenes: Scene[] = [
     else { yield '*~n He has a shawl round him that is much too small.'; yield '@harrit ~n They ask me how I am, now. ~d Through the hatch. ~q What\'s one supposed to say to that?'; const i = yield ['Fourteen people go home for it.', 'You say, "Fine, thank you."']; yield i === 0 ? "@harrit ~w Fourteen? ~n Then it's all right." : "@harrit ~n I said that. ~d Then they pushed a shawl through."; yield "@harrit ~D I'd only wanted somebody to say that she's still lying there."; } } },
   { id: 'teel_page', who: 'teel', now: true, when: c => !!way(c, 'fourth') && ago(c, 'fourth') >= 7 && said(c, 'teel_first') && !done(c), *say(c) {
     if (five(c)) { yield '~n One part wheat, four parts barley. That is the bread for five.'; yield '~n I have counted them every morning for eleven years. ~n I always wrote eight.'; } else { yield '~n Two parts wheat, one part barley, and one part that had begun to sprout.'; yield '~n They bake it day and night, and will have finished in half the time. ~n It is a good sum, and I do not like it.'; }
-    if (c.f.st_ask) yield '~n Now they know what bread is. Tomorrow at noon I am going to ask them.'; } },
+    if (c.f.st_ask) c.f.st_ask = c.day /* tomorrow, he says */; if (c.f.st_ask) yield '~n Now they know what bread is. Tomorrow at noon I am going to ask them.'; } },
   /** She works on one side of the wall, and they on the other. */
   { id: 'sela_back', who: 'sela', when: c => said(c, 'yard') && !done(c), *say() {
     yield '*~n You ask her who bakes at the back.'; yield "~s Min, the jar. ~n The back's Teel's, I do the front. ~q Is your tea hot?"; const i = yield ['There is only one wall between you.', '(Drink your tea.)']; if (i === 0) yield "~n There's a flap in it, for the trays. I push them in empty, and they come back full."; yield "~n I say thank you. ~d I say it quite loudly. ~s Min, don't listen."; } },

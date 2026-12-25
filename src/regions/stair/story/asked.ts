@@ -1,7 +1,7 @@
 import { HOARSE, done, once, said, type SC } from './base';
 import { ago, passing, settle, way, type Scene, type Tell } from './sheet';
 import { hers, notes } from './wall';
-/** The other pages of the city, each with its own way of asking. (Order E1. Not in index.ts yet, like sheet.ts and wall.ts. They take the place of what the people say about their pages now.)
+/** The other pages of the city, each with its own way of asking. (Order E1. index.ts takes the First from here. The others wait until their people come; then they take the place of what those say about their pages now.)
  *
  * first: you hold the gate for a day, and what you did is the page. sixth: you may leave the line white. ninth: it is printed already, and you have paint for two lines.
  * eleventh: two people pay you for a word, and the right word is one that nobody has paid for. It is the one page on which the truth hurts nobody. kilnback: you were wrong, only you know, and you can take it down. halfmountain: you walk the line yourself, with a cord and pegs, and you can listen to the stone first. twelfth: as at home, and one more has something to say to it.
@@ -31,7 +31,7 @@ const gone = (c: SC, n: number) => !!(Number(c.f.st_paint ?? 0) & (1 << n));
 
 export const scenes: Scene[] = [
   // ── The First. Decided with the hands: nobody asks you anything
-  { id: 'kip_away', who: 'kip', when: c => c.is('gate1') && said(c, 'kip_first') && !c.f.st_gate, *say(c) {
+  { id: 'kip_away', who: 'kip', when: c => c.is('gate1') && said(c, 'kip_gate') && !c.f.st_gate, *say(c) {
     yield "~J I've got to go up to Nesu's, this belt's too small, I've GROWN, so today YOU'RE the gate!"; yield "~p And don't explain anything, just open it!"; c.f.st_gate = 1; c.act('stair:gate_day'); } },
   { id: 'gate_onions', who: 'ilo', now: true, when: c => at(c, 'gate_day'), *say(c) { if (once(c, 'hoarse')) yield HOARSE; yield "~s Grain. ~d It's onions. ~n But they're soft. Tomorrow they're soup."; } },
   { id: 'gate_chair', who: 'you', label: 'The woman with the chair', when: c => at(c, 'gate_day'), *say() { yield '*~n She has brought her own chair, and sits on it. "My sister\'s on the Third. She isn\'t well," she says. "But I can wait."'; } },

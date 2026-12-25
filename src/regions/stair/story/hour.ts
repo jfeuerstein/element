@@ -16,9 +16,6 @@ export const beats: Beat[] = [
     yield j === 0 ? '~n They do, and on the day after New Year they all come and ask me how full it is, and I say, "As always", and they thank me.' : '~s I have never told a lie. ~y I have rounded.';
     if (c.ally === 'hanzei') { yield '@hanzei ~q Which word did they change for you?'; yield '~n I am not able to discuss a word.'; }
     yield '~n Everybody knows it, and nobody has it in print, and if it were in print in the morning, there would be a queue by noon, and by evening there would be no bread.'; yield '~n I would be obliged if you did not go up.'; c.f.st_asked = 1; c.hear('twelfth', 'b'); } },
-  { id: 'imrae_page', who: 'imrae', when: c => said(c, 'imrae_first'), *say(c) {
-    c.hear('fourth', 'b'); c.learn('s_aunts'); yield '~n The granaries with the hats, which people call the Aunts, are on every map in three provinces, and so all three send us their winter grain, and it has to sleep somewhere.';
-    const i = yield ['Where does it sleep?', 'Then print the right number.']; yield i === 0 ? '~n Under beds, mostly, and I have nine sacks under my own, so that I lie rather higher than I used to.' : '~n Then three provinces will wish to come and count what is theirs, on the same day and in person, and I would have to find them all somewhere to sit.'; } },
   { id: 'imrae_up', who: 'imrae', when: c => said(c, 'eda_meadow') && said(c, 'imrae_first') && !c.f.st_table, *say() {
     yield '~n You went up, although I asked you not to, and I suppose that my asking is how you knew that there was something to see. ~q Is she well?';
     const i = yield ['She has a meadow.', 'It is four minutes on the stairs.']; yield i === 0 ? '~n I can see the hay from my window, and she cuts it on the same day every year, and on that day I am not in the office.' : '~n I know, because I have measured it, from here as far as the seventh step.'; } },
@@ -65,12 +62,12 @@ export const beats: Beat[] = [
 
 export const idle: Record<string, Idle> = {
   imrae: c => {
-    const d = done(c), p = c.page('fourth'), page = p ? [by(c, 'fourth', '~n The three provinces came on the same day and in person, as I had said they would, and I ran out of chairs, and it was rather pleasant.', '~n We have had to put up three roofs with nothing under them, so that it should not be a lie, and I signed for the wood this morning.', '~n There is now a number on that wall that is true in the morning and eaten by night, and I find that I go home that way.')!] : [];
-    if (d === 'publish') return ['~n I walked down through all of it on the day it was printed, and I had not known that there were so many doors, and nobody threw anything, and I would have preferred it.', '~n I count loaves now, for the person who bakes, and in the evening there are none left, and there are still people, and then I close the book.', ...page];
-    if (d === 'seal') return ['~n It holds, and nobody is hungry, and that is what I wanted, and I tell myself so on the stairs.', ...page];
-    if (d === 'amend') return ['~n The figure goes up and it goes down and I print it, and people whom I have never met shout at me in the street about it, and I sleep.', ...page];
-    if (c.f.st_table) return ['~n The order took me four sheets this morning, because the first three were very polite.', '~n I went down past the seventh step today, and the eighth is much the same.', ...page];
-    return ['~n Do sit, and please do not think that the chair means anything, because people look at a chair in a certain way.', '~n The person who bakes sends me a bun every day, and has done so for years, and I have never found out what I did.', ...page];
+    const d = done(c);
+    if (d === 'publish') return ['~n I walked down through all of it on the day it was printed, and I had not known that there were so many doors, and nobody threw anything, and I would have preferred it.', '~n I count loaves now, for the person who bakes, and in the evening there are none left, and there are still people, and then I close the book.'];
+    if (d === 'seal') return ['~n It holds, and nobody is hungry, and that is what I wanted, and I tell myself so on the stairs.'];
+    if (d === 'amend') return ['~n The figure goes up and it goes down and I print it, and people whom I have never met shout at me in the street about it, and I sleep.'];
+    if (c.f.st_table) return ['~n The order took me four sheets this morning, because the first three were very polite.', '~n I went down past the seventh step today, and the eighth is much the same.'];
+    return ['~n Do sit, and please do not think that the chair means anything, because people look at a chair in a certain way.', '~n The person who bakes sends me a bun every day, and has done so for years, and I have never found out what I did.'];
   },
   gant: c => {
     const d = done(c), s = c.page('sixth'), n = c.page('ninth'), pages = [...(s ? [by(c, 'sixth', '~n They bring me soup. They carry the bucket. Then they talk about how heavy it is. ~S And it is five past! Five past!', '~n By itself. It says so on your page. ~s Ten to, yes. I am going.', '~w I slept. ~n From twelve until six. I woke up at one, and at two, and at three. ~q Did anybody ask for me?')!] : []), ...(n ? [by(c, 'ninth', '~p It goes "dong" again. Listen. ~n No. Now you have to wait an hour.', '~n Clear water, it says. ~s Listen. Tock.', '~n They have dug the pool out. The water stands there, until it is clear. ~n Yes, please. Tea.')!] : [])];

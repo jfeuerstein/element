@@ -14,7 +14,23 @@ The form is that of `src/data/tales.ts`. A **beat** belongs to a person, or to a
 - Ids are short inside the folder (`eda`); `TALK` and `look` hand them to the game as `stair.eda`. People of the delta keep their ids.
 - All setting words are in `W` (`base.ts`), so that whoever owns `lexicon.ts` can take them over in one move.
 
-**To switch it on:** `TALK` into the region's `talk`; three more fields in `ctx()` (`is`, `ally`, `day`); a branch in `act()` for `stair:`; `sights(c)` as labels, played with `talk('you', look(beat))`; `calls` and `overheard` through what shows hints today; `PAGES` and `LM` into the lists of pages and landmarks; `VOICE` for "who can finish this page". `c.ready('twelfth')` must not wait for a clue: the talk itself decides when it is time.
+**The first chapter is played** (gorge, First, Fourth; behind `?stair`): `src/regions/stair/play`.
+
+| File there | What is in it |
+|---|---|
+| `where.ts` | every place of the chapter, counted from the numbers the city is built from. A post or a bench that moves is moved nowhere else |
+| `side.ts` | what the talks ask, what they do, who stands where at which hour, what is offered as a key, the days that go by |
+| `haul.ts`, `lock.ts` | the haul and the lock, one function each: whoever makes them properly puts his own in their place |
+| `paper.ts` | the three sheets of paper. It listens to the talk: a finger goes along the line that is read, a thumb is pressed on it, a word is written |
+| `cast.ts`, `props.ts` | people in borrowed clothes until they have their own; the boat without a lamp, the chairs |
+
+- What the hands did is kept as `w_stair_…`: `hauled`, `gate1`, `gday` (the day one is the gate), `hats` (five bits), `noon`, `e_…` (heard once). Nothing is kept half way: who closes the game in the middle of the haul stands before it again, and Anka asks "Well?".
+- **Days.** The bench takes one to the next noon, or, when nothing new is due tomorrow, to the noon on which something is, within a week ("Come back here every noon"). So nobody has to know that a page is copied on the third morning.
+- **In passing:** the lines stand under the picture, one scene a day, and nobody has to stop. At noon the wall asks whoever is near enough to hear it, whether they have sat down or not.
+- **Tools:** `node tools/tale.mjs chapter suri,harrit middle <url>?stair` plays both ways from the delta to the wall; `odd all` plays it as nobody meant it (closed in the middle, away for days, at night, alone, an old save, straight to the wall, in and out ten times). Shorter ones: `hut`, `order`, `pencil`, `week`, `hats`, `pass`, `third`.
+- A week later it says that it is raining (`ilo_eighth`). The game has no rain.
+
+**To switch on the rest:** `TALK` into the region's `talk`; three more fields in `ctx()` (`is`, `ally`, `day`); a branch in `act()` for `stair:`; `sights(c)` as labels, played with `talk('you', look(beat))`; `calls` and `overheard` through what shows hints today; `PAGES` and `LM` into the lists of pages and landmarks; `VOICE` for "who can finish this page". `c.ready('twelfth')` must not wait for a clue: the talk itself decides when it is time.
 
 | File | What is in it |
 |---|---|
@@ -132,7 +148,8 @@ Each thing is said once, in one place. The test guards the two that must wait.
 **Places**
 - **The Sink must be heard.** A worked ring 4.4 m across, broken nowhere that shows, a hole that goes straight down. By day the knock and a breath, at night one voice, very quiet, only when one stands still. It is the key of the story: without the sound a player has to wait for the table. After seal and amend the hole is shut and silent.
 - The rope: 54 loops on about 60 m, 16 people among them, the empty loops where `NAMES` says; yours is number 17. In the bend one sees all of it. People step round empty loops.
-- Posts at (85, −742), (102, −860), (171, −982), (271, −1112), (321, −1180), with a groove one can put a hand in, and follow round to the names on the back. The fifth is deeper and clean.
+- The rope with its loops hangs along the bend at the lower end of the gorge, from (93, −851) up to (120, −918). Its tail is at the First Post: there the haul begins, and it can end at the second mooring (243, −1071) or in the foot pool (383, −1314). Twenty-six posts stand on the path, twelve up to the bridge (165, −962) and fourteen after it; twenty-one are knee-high stumps with a groove.
+- The five tall ones at (95, −844), (119, −915), (166, −978), (280, −1117), (331, −1190), with a groove one can put a hand in, and follow round to the names on the back. The fifth is deeper and clean.
 - Doorpost (789, −2366): 38 cuts, seven bundles and three, the last a little apart; after the table 37 and a waxed patch. An empty hook above.
 - Two oiled hinges on the Long Stair (602, −2018), and no gate. A wren's nest on ten old ones in the pipe (589, −1997), only at fish. Three black floors and a small lamp in glass (502, −1778), only at fish. Mooring rings under the gardens (925, −2221), only at fish. The pool full of bricks, the bench facing away from it (745, −2127).
 - The tile in the wall (−552, −1653) comes out and leaves a gap with light in it. The round stone (1655, −1640) lies polished side up, a cloth over the middle and a pebble on each corner; it is the size of the Sink. After it has gone, a white ring in the grass and the cloth.
