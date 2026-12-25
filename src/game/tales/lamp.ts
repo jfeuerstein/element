@@ -11,9 +11,9 @@ export class Flare {
     // it adds light and leaves the alpha of what is behind it alone (docs/STYLE.md): it is neither leaf nor water
     this.m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, uniforms: { uA: { value: 0 }, uC: { value: new THREE.Color(col) }, uT: { value: 0 }, uN: U.uNight },
       vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader: `varying vec2 vP; uniform float uA, uT, uN; uniform vec3 uC; void main(){ float r = length(vP), a = atan(vP.y, vP.x), w = fwidth(r)*1.2 + .004, k = 1.+.05*sin(a*5.+uT*1.3)+.03*sin(a*9.-uT*2.1);
-        float h = 1.-smoothstep(.13-w, .13+w, r), b = 1.-smoothstep(.34*k-w, .34*k+w, r), c = 1.-smoothstep(.66*k-w, .66*k+w, r), d = pow(max(0., 1.-r), 2.); float n = mix(.35, 1., uN);
-        gl_FragColor = vec4((vec3(1.5,1.32,.95)*h + uC*(b*.42 + c*.17*n + d*.12*n))*uA, 0.); }` });
+      fragmentShader: `varying vec2 vP; uniform float uA, uT, uN; uniform vec3 uC; void main(){ float r = length(vP), w = fwidth(r)*1.5 + .02, n = mix(.35, 1., uN), e = max(0., 1.-r);
+        /* the flame, and round it light that thins out to nothing: no rim anywhere, or it is a cloud */ float h = 1.-smoothstep(.13-w, .13+w, r), g = (.62*exp(-r*r*26.) + .30*exp(-r*r*7.)*n + .10*exp(-r*2.6)*n)*e*e*(3.-2.*e);
+        g *= 1.+.05*sin(uT*2.3)*sin(uT*1.1); gl_FragColor = vec4((vec3(1.5,1.32,.95)*h + mix(uC, vec3(1.,.86,.62), .35)*g)*uA, 0.); }` });
     this.q = new THREE.Mesh(G, this.m); this.q.position.copy(at); this.q.renderOrder = 6; this.q.visible = false; this.q.onBeforeRender = (_r, _s, cam) => { const p = (cam as THREE.PerspectiveCamera).position, d = p.distanceTo(this.at); this.q.quaternion.copy(cam.quaternion); this.q.scale.setScalar(this.size * (1.1 + d * 0.020)); this.q.updateMatrixWorld(true); this.q.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse, this.q.matrixWorld); }; this.q.frustumCulled = false; sc.add(this.q);
   }
   /** How bright it is. */ get level() { return this.a; }

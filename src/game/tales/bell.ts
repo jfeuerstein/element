@@ -102,7 +102,7 @@ export function bell(g: Game, T: Tales): Side {
     /* half way between the two lamps */ const e = V(o.x - p.x, 0, o.z - p.z).normalize().add(V(q.x - p.x, 0, q.z - p.z).normalize()).normalize(); return { p, l: p.clone().addScaledVector(e, 40).setY(y - 0.9), f: 34 };
   };
   function* hold(sec: number): Co { const t0 = w.time; g.skip = false; yield () => w.time - t0 > sec || g.skip; }
-  /** The warm air over the fire beside the Stub is not drawn while the two lamps are in the picture: its strokes are as bright as they are. */ const still = (on: boolean) => { for (const s of w.fx.statics) if (Math.hypot(s.x - STUB.x, s.z - STUB.z) < 14) s.t = on ? 0 : undefined; };
+  /** The fire beside the Stub burns low while the two lamps are in the picture: the strokes of its warm air are as bright as they are, and its smoke hangs behind the tower like a white cloth. */ const still = (on: boolean) => { const by = (s: { x: number; z: number }) => Math.hypot(s.x - STUB.x, s.z - STUB.z) < 14; for (const s of w.fx.statics) if (by(s)) s.t = on ? 0 : undefined; for (const s of w.air.fires) if (by(s)) s.size = on ? 0 : 1; };
   /** The evening comes, and with low water the lamp on this shore is in the player's hand. On the last of the nine nights they need nobody. */
   function* lampScene(at: Shore, days = 0): Co {
     yield* sit(g, { to: LOW[1], days, at: { ...SEAT[at], view: () => { still(true); return [night(at, 2.5), night(at)]; } }, sec: 6.5, stay: true }); lampT = -1; f().w_bell_met = num('w_bell_met') + 1;
