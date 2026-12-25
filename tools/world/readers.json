@@ -24,7 +24,7 @@
     "square": [17, "package 6: the survey picture covers the one square; the shader already asks WIN.survey"]
   },
   "src/game/tales/bell.ts": {
-    "picture": [1, "not three.js: `Tales.lookAt(tale, beat)` writes down that something was looked at"]
+    "screen": [1, "not three.js: `Tales.lookAt(tale, beat)` writes down that something was looked at"]
   },
   "src/game/tales/lamp.ts": {
     "matrix": [1, "the lens and the lamp through their own two matrices; the distance is taken between two true places"]
