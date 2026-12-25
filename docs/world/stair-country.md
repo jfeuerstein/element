@@ -449,6 +449,8 @@ A clue stands in two pages (fourth: the other hour; twelfth), and in neither is 
 
 Written out so far: **gullet** (`src/regions/stair/story/sheet.ts`) and **fourth**, with the first chapter (`wall.ts`). They are not switched on: `index.ts` still has the old form of all nine, because the page code knows only three answers. Two walks can be read with `READ=suri` or `READ=harrit node tests/stairpages.test.mjs`.
 
+Agreed for the rest: the other seven pages have about 450 words each, the region has 18,000 in all, and one player hears at most 9,000 of them. Min speaks once, on the day of the five granaries, and never again anywhere. The word that Dao was shown in the gorge comes back once, in one line at the Sink, when she can read (`dao_reads`; it takes the place of her line in `twelfth`).
+
 ### The first chapter: the wall asks whether it is sunny
 
 **What one sees.** The Warm Wall in the Fourth: ovens behind it, a bench in front of it, and the whole district leans there. In the wall is a hatch for bread. Once a day, at noon, a voice behind it asks: "Is it sunny?" The bench answers, all together, without looking up: "It is sunny." They like it, and they argue about it ("It is raining." "It is raining, and it is sunny."). A hand comes out with a bun in it. A player of the delta knows that hand.

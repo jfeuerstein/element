@@ -1,5 +1,5 @@
 import type { Y } from '../../../data/story';
-import { said, told, type SC } from './base';
+import { done, said, told, type SC } from './base';
 /** The page of the gorge. There is nothing to draw: the sheet exists, it came from the city, and Anka cannot read. You read it out to her.
  * (Order E1. Not in index.ts yet: the talks here take the place of `anka_page`, `veck_page` and what follows from them, once the page code knows an answer that is a word of the page's own.) */
 
@@ -58,7 +58,9 @@ export const scenes: Scene[] = [
     if (c.ally !== 'dao' || way(c, 'gullet') !== 'sorry') return;
     yield '@dao ~W I know that one! The long one! ~p Sorry.'; yield '@dao ~n "In the year of the sorry." ~q What sort of year is that?'; const i = yield ['It says cloudburst.', '(Say nothing.)'];
     if (i === 1) { yield '*~D She says it over to herself, and draws the letters on her arm with a finger, so as not to forget them.'; return; }
-    yield '*~D She looks at the plate, and then at you.'; yield '@dao ~q And hers? ~D What does hers say?'; yield '*~D You tell her.'; yield '@dao ~D I wrote it on my arm. I wanted to practise.'; yield '*~n She licks her thumb, and rubs. It is good ink. It takes her as far as the lock.'; } },
+    c.f.st_word = 1; yield '*~D She looks at the plate, and then at you.'; yield '@dao ~q And hers? ~D What does hers say?'; yield '*~D You tell her.'; yield '@dao ~D I wrote it on my arm. I wanted to practise.'; yield '*~n She licks her thumb, and rubs. It is good ink. It takes her as far as the lock.'; } },
+  /** Once more, much later, when Dao can read. One line, at the Sink, right after the last page is in print (`twelfth` in turn.ts, in place of what she says there now). */
+  { id: 'dao_reads', who: 'you', label: 'Read what it says', when: c => !!done(c) && c.ally === 'dao' && !!c.f.dao_letters && way(c, 'gullet') === 'sorry', *say(c) { yield c.f.st_word ? '@dao ~n Do not show me which word it is. ~D I will read it myself.' : '@dao ~D That long word, down in the gorge. ~n I can read it now.'; } },
   /** When she knows what really happened, she asks for the third line. */
   { id: 'anka_third', who: 'anka', now: true, when: c => !!c.f.st_pullyes && told(c) < 3 && !!way(c, 'gullet'), *say(c) {
     const w = way(c, 'gullet');
