@@ -1,6 +1,6 @@
 """Five more of the named people: Jin, Liang, Una, Somi, Sanna. Their trade is in the clothes, and no outline is like another's. The garments come from folk.py and town.py; what only they wear is made here."""
 from folk import *
-from town import bib, bow, crossed, few, only, relabel
+from town import bib, bow, crossed, few, only, relabel, stocky
 import town
 F_ = PI / 2
 def tape(name, path, surf, w, th, col, n=80, lift=.0010, calm=8, paint=None, line=True, wide=6):
@@ -54,7 +54,7 @@ def towel(sf, over, col, stripe, L=(.285, .245)):
     for a in an: q = .086 + .004 * abs(np.cos(a)); x, y = np.cos(a) * q, .010 - np.sin(a) * q; c.append([x, y, HY + max(top(x, y), top(x * 1.12, y * 1.12)) + r0 * .62])
     c = np.array(c); [c.__setitem__(slice(1, -1), (c[:-2] + c[1:-1] * 2 + c[2:]) / 4) for _ in range(6)]; T_ = np.gradient(c, axis=0); T_ /= np.linalg.norm(T_, axis=1, keepdims=True); G = np.zeros((n, m, 3))
     for i in range(n):
-        o = c[i] - np.array([0, .012, c[i][2]]); o /= np.linalg.norm(o); u = np.cross(T_[i], o); t = i / (n - 1); r = r0 * (.62 + .38 * np.sin(np.clip(t, .04, .96) * PI) ** .5)
+        o = c[i] - np.array([0, .012, c[i][2]]); o /= np.linalg.norm(o); u = np.cross(T_[i], o); t = i / (n - 1); r = r0 * (.62 + .38 * np.sin(np.clip(t, .04, .96) * PI) ** .5) * (.06 if i in (0, n - 1) else 1)      # the ends are closed: into an open one the black outline is seen
         for j in range(m): b = j / m * 2 * PI; G[i, j] = c[i] + (o * np.cos(b) * .92 + u * np.sin(b) * 1.06) * r * (1 + .13 * np.cos(3 * b + 7 * t))
     P, F = grid(G); F = outward(P, F, np.repeat(c, m, 0)); W = W0(len(P)); W[:, 1] = 1; add('towel', P, F, col, W, N=calm_normals(P, F, 1, .3), L=np.full(len(P), .85))
     for i, (s, k) in enumerate(((1, 'L'), (-1, 'R'))):
@@ -126,7 +126,7 @@ def gourd(surf, a, h, r=.037, col='#a8682f'):
 # ---- one by one
 def jin():
     """Stoker once, cook now. Bare arms and furnace gloves from the ship; over the vest a long canvas apron on crossed bands, a sweat cloth round the neck, a copper ladle at the hip. Eleven stitches on the bib, one for each of the crew still listed."""
-    sf = shell('coat', fitted(.0090, sleeve=.001), 60, drop=-.006); coat('coat', sf, 'coat', bare=.030, hem=.082, S=pulls(sf, 0), hole=.069, nape=-.004); s = wrapped(sf, .0130, 'coat:25', share=.55)[0]      # arms this thick, crossed, fold a coarser shoulder over itself
+    sf = shell('coat', fitted(.0090, sleeve=.001), 60, drop=-.006); coat('coat', sf, 'coat', bare=.030, hem=.082, S=pulls(sf, 0), hole=.069, nape=-.004); s = wrapped(sf, .0130, 'coat:25', share=.55)[0]; PARTS.pop('lapelL'); stocky('coat')      # arms this thick, crossed, fold a coarser shoulder over itself; the band of the neck lies under the towel
     for k in 'LR': armhole('armhole', sf, k, .030, 'trim', w=.0060); gauntlet('glove', k, .296, .492, 'glove', flare=.019, edge='trim')
     hands('skin', -.030, name='arms', kind=1); hands('glove', .478, .0022, name='hands')
     legs = trousers('trousers', 'pants', 'gather', size=.0165, full=1.14); shoes('boots', 'boot', 'heavy', top=1.27, trim='boot:30', band=.022, wide=1.08, shaft=[(a, b * 1.10, c * 1.08) for a, b, c in people_().TALL])
@@ -135,7 +135,7 @@ def jin():
     [PARTS.pop('bibS' + k) for k in 'LR']; q = PARTS['bib']; q['P'] = q['P'] + normals(q['P'], q['F'])[:len(q['P']) // 2].repeat(1, 0)[np.tile(np.arange(len(q['P']) // 2), 2)] * .0035; m = [(lambda a: a), (lambda a: PI - a)]
     for i, g in ((0, 1), (1, -1)): tape('bibS' + 'LR'[i], [*T(sf, (m[i](F_ - .40), .380), (m[i](F_ - .58), .427)), B(g * .096, .480, .012), B(g * .090, .490, -.030), *T(sf, (m[i](2 * PI - .92), .400), (m[i](2 * PI - 1.30), .300), (m[i](2 * PI - 1.80), .200), (m[i](2 * PI - 2.10), .098))], s, .0095, .0040, 'trim', n=56, lift=.0010 + .0036 * (1 - i), wide=4)
     girdle('strings', PS('coat', 'belt', 'bib'), 'under:20', .071, .101, gap=.0090, bulge=.003, out=True, n=56, S=WOUND(.070, .101)); bow('bow', Surf(sf.P, sf.F, sf.W), 'under:20', .086, kw, L=(-.150, -.210)); slim('trousers')
-    hidden('lapelL', lambda P: P[:, 1] > .000); PARTS.pop('belt'); under('coat', 'bib')
+    PARTS.pop('belt'); under('coat', 'bib')
     strokes_('tally', PS('bib'), [((x, .322), (x + .0016, .342)) for x in np.concatenate([np.arange(6) * .0085 - .052, np.arange(5) * .0085 + .010])], .0017, 'trim', lift=.0008)
     towel(sf, PS('coat', 'bib', 'bibSL', 'bibSR'), 'under+20', 'trim'); ladle(PS('skirtL', 'skirtR', 'skirtB', 'strings', 'apron'), PI + .26, .096, -.190); lean_(lambda P: (P[:, 2] > HY + .112) & (P[:, 2] < HY + .42) & (P[:, 1] > .030), trousers=.40, boots=.32, arms=.54, hands=.60, apron=.66, skirtL=.60, skirtR=.60, skirtB=.60, gloveL=.52, gloveR=.52)
 def stole(sf, nk, col, ink_, w=.0205, L=(-.420, -.365), kw=None):
@@ -176,6 +176,7 @@ def una():
     FL = lambda g, d=0.: [(a + d, .30, g, s) for a, s in ((.30, .05), (.98, .02), (1.62, .08), (2.25, .03), (2.88, .06))]; kw = dict(legs=legs, h0=.078, hung=True, over=50, length=.30, band=.026, flare=(.108, .104)); hang('skirtF', sf, -.10, PI + .10, lambda u: hem, 'coat', 'th', flutes=FL(.012), sides=(False, False), lay=.008, **kw); hang('skirtB', sf, PI - .08, 2 * PI + .08, lambda u: hem - .003, 'coat', 'th', flutes=FL(.013, PI), front=False, sides=(False, False), lay=.006, **kw)
     b = girdle('belt', sf, 'sash', .070, .124, gap=.0090, even=.10, bulge=.005, S=WOUND(.070, .124), out=True); leaned('belt', PS('coat'), .080, .108); bs = PS('belt', 'coat'); rolls(bs, [(.16, .092, .0165, .0290), (.46, .090, .0180, .0320), (.77, .093, .0155, .0270)]); rigid('jar', jar(PS('belt', 'skirtF', 'skirtB'), PI - .30, .026, r=.0290), .8)
     p = knot('knot', PS('belt'), 'sash', -.036, .094, ears=1); tails('ends', p, 'sash', [(-.012, -.150, .0125, .0205, 1, .040, 0), (-.040, -.205, .0125, .0205, -1, .046, .004)], out=PS('skirtF'), on=.47); calmback(.012, .002); lean_(gown=.75, boots=.5, trousers=.5, arms=.62, skirtF=.75, skirtB=.75)
+SWAG = lambda u: .036 - .165 * np.interp(np.clip(u, 0, 1), np.linspace(0, 1, 60), np.convolve(np.pad(np.interp(np.linspace(0, 1, 60), [0, .30, 1], [0, 1, 0]), 6, mode='edge'), np.hanning(13) / np.hanning(13).sum(), 'valid'))      # low at the hip, then one long slant up to the knot: a round edge in the middle of the front looks like a pocket
 def somi():
     """Not a windhand; asked anyway. Somebody else's long robe, hitched up through the sash on one side to have a leg free for the stairs: there the trousers are rolled, the shin bare. Sleeves shoved up over wound forearms, a notebook that will not close, a hand broom in the back of the sash."""
     sf = still(shell('coat', fitted(.0105, sleeve=.007, elbow=.001), 60, ball=.044)); coat('coat', sf, 'coat', end=.226, hem=.080, S=few(sf, .30), hole=.069, nape=-.004); wrapped(sf, .0125, 'trim')
@@ -183,7 +184,7 @@ def somi():
     hands('skin', .205, name='arms', kind=1); legs = trousers('trousers', 'pants', 'loose', rows=[(-.12, .062), (.10, .0650), (.30, .0670), (.60, .0650), (.85, .0650), (1.02, .0670), (1.14, .0690), (1.22, .0700)], full=.96, folds=.7); calves(1.18); sandals()
     low = dn(1.80); up = lambda a: 1 - .50 * np.exp(-(around_(a, .50) / 1.15) ** 2) - .05 * np.exp(-(around_(a, -1.5) / .8) ** 2); knee = .045 + (low - .045) * .52
     robe('skirt', sf, low, 'coat', legs=legs, trim='trim', flare=(.044, .050), heavy=.020, deep=.018, hip=.006, band=.024, h0=.070, floor=knee - low + .10); drawn_up('skirt', up)
-    hang('swag', sf, -1.05, 1.50, lambda u: .036 - .175 * np.sin(PI * np.clip(u, 0, 1) ** 1.25) ** 1.35, 'coat', None, flutes=[(-.10, .24, .011, .0), (.36, .20, .015, .0), (.78, .18, .010, .0), (1.12, .20, .012, .0)], flare=(.250, .250), sides=(False, False), lay=.016, over=50, h0=.084, hung=True, legs=legs, length=.28, band=.006, lining='coat:35'); tucked('swag')
+    hang('swag', sf, -1.05, 1.50, SWAG, 'coat', None, flutes=[(-.10, .24, .011, .0), (.36, .20, .015, .0), (.78, .18, .010, .0), (1.12, .20, .012, .0)], flare=(.170, .170), sides=(False, False), lay=.014, over=50, h0=.084, hung=True, legs=legs, length=.28, band=.006, lining='coat:35'); tucked('swag', .034)
     girdle('belt', sf, 'sash', .070, .124, gap=.0120, even=.10, bulge=.005, S=WOUND(.070, .124), out=True); leaned('belt', PS('coat'), .084, .112, .008); p = knot('knot', PS('belt'), 'sash', -.034, .096, ears=1); tails('ends', p, 'sash', [(-.020, -.160, .0125, .0205, 1, .034, 0), (-.048, -.225, .0125, .0205, -1, .040, .004)], out=PS('skirt'), on=.47)
     book(PS('skirt', 'belt', 'swag'), PI - .10, -.066, .056, .076); z = lambda x, h: B(x, h, 0) - B2(0, 0, side_of(PS('belt', 'coat'), -F_, (.06, .13)) + .026); rubbings(z(-.150, .040), z(.190, .185)); calmback(.010, .002); lean_(trousers=.55, arms=.56, calves=.50, skirt=.72, swag=.8)
 def sanna():

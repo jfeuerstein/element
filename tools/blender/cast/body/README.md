@@ -30,6 +30,12 @@ With `npm run dev` running and `HERO_BASE` set to the hero's `work/base.blend` (
 
 `bash tools/blender/cast/body/town.sh o_tunic o_skirt o_smock o_robe o_apron o_child` builds the outfits of the people without a name and packs them into `src/models/bodies/town_m.ts` and `town_f.ts`, one file for each of the two grown figures they are cut on. Without names it only packs again what was built before. What is made inside `with piece(3)` is a loose piece; which are worn together is listed in `src/data/outfits.ts`. Piece 7 of the tunic is the guard's armour. `HIDES` in `town.py` says what a loose piece covers wholly: that cloth is left out while the piece is worn (`-5` in `sets`), so nothing can come through it. `panel()` colours a part of a skirt as a cloth tied over it. `sheet.mjs` and the stage know `h1:o_tunic:2`: that townsperson in the third way to wear the tunic. A child's outfit is cut on a grown figure too and only fitted to a child in the game.
 
+- **One cloth, seen from both sides.** `hang`, `crossed` and `kerchief` in `town.py` make no lining: the colour's name says what the back looks like (`coat~coat:50~`), and the game turns the same triangles over. Use `faced(name)` for any edge one can look into; without it the outline of the far side shows there as a black slit.
+- **A belt is as narrow as the coat it holds** (`snug`), and what is under it is drawn in with it (`TUCK` in `town_pack.py`), or it stands off a slender back like a hoop.
+- **The collar needs a hole as wide as itself** (`hole=.054`, in front `fore=.071`), its line is evened out and laid on the cloth again, and the waistcoat stands off far enough to clear it (`gap`). The shirt starts under the coat (`lap` in `throat`): at the same height the two cut each other into teeth.
+- **An upper skirt is always further out than the lower one**, also over a raised knee: `over` and the third number of `G`.
+- **Thin triangles are cut the other way** (`stocky`): a splinter turns over when a shoulder folds and stands there black.
+
 ## Worth knowing
 
 - **A band sewn on is a `tape`** (`named.py`). It is laid on the folded and thinned cloth that is really there, and is as high all across as the highest point under it. `band` follows every dent, and round a neck it comes out ragged. Thin the coat first, sew afterwards.
