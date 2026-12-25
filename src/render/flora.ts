@@ -6,6 +6,8 @@ import { Geo } from '../models/geo';
 import { part } from '../models/parts';
 import { HALF, LAKES, SITES, HARP, FOLD, RING } from '../world/layout';
 import type { Physics } from '../world/physics';
+import { forShadow } from '../models/kit';
+import { Field, Sight, type Plot } from './field';
 import type { Terrain } from '../world/terrain';
 import { BLOCKS, CLIFF, GROUND, INK_PARS, inkMat, U } from './ink';
 import { leafTexture } from './paint';
@@ -35,7 +37,7 @@ class Tree extends Geo {
     { const P = g.attributes.position as THREE.BufferAttribute, N = g.attributes.normal as THREE.BufferAttribute, L = this.leafy; let x = 0, y = 0, z = 0, k = 0, y0 = 1e9; for (let i = 0; i < P.count; i++) if (L[i] > 0) { x += P.getX(i); y += P.getY(i); z += P.getZ(i); y0 = Math.min(y0, P.getY(i)); k++; } if (k) { x /= k; z /= k; y = y0 + (y / k - y0) * 0.75; for (let i = 0; i < P.count; i++) if (L[i] > 0) { const a = P.getX(i) - x, b = (P.getY(i) - y) * 1.25, c = P.getZ(i) - z, q = Math.hypot(a, b, c) || 1, w = 0.8, nx = N.getX(i) * (1 - w) + (a / q) * w, ny = N.getY(i) * (1 - w) + (b / q) * w, nz = N.getZ(i) * (1 - w) + (c / q) * w, l = Math.hypot(nx, ny, nz) || 1; N.setXYZ(i, nx / l, ny / l, nz / l); } } } g.setAttribute('aCard', new THREE.Float32BufferAttribute(this.card, 4)); g.setAttribute('aLeaf', new THREE.Float32BufferAttribute(this.leafy, 1)); return g; }
 }
 /** A tree: its wood is modelled in Blender (tools/blender/props/m_nature.py), its crown a few flat-bottomed masses that sit on the tips of the limbs, with air between them. [x, y, z, radius, colour, cards near, cards far] */
-const grown = (wood: string, sy: number, tile: number, size: number, C: number[][]) => ({ hi: () => G(g => { g.part(wood); g.bark(); for (const [x, y, z, r, c, n] of C) g.crown(x, y, z, r, sy, c, tile, n, size); }), lo: () => G(g => { g.part(wood + 'Lo'); g.bark(); for (const [x, y, z, r, c, , n] of C) if (n) g.crown(x, y, z, r * 1.06, sy, c, tile, n, size * 1.22); }) });
+const grown = (wood: string, sy: number, tile: number, size: number, C: number[][]) => ({ hi: () => G(g => { g.part(wood); g.bark(); for (const [x, y, z, r, c, n] of C) g.crown(x, y, z, r, sy, c, tile, n, size); }), /** for its shadow: wood that misses by less than one step of the shadow map */ dark: () => G(g => { g.few(wood, 0.045, true); g.bark(); for (const [x, y, z, r, c, n] of C) g.crown(x, y, z, r, sy, c, tile, n, size); }), lo: () => G(g => { g.few(wood + 'Lo', 0.05); g.bark(); for (const [x, y, z, r, c, , n] of C) if (n) g.crown(x, y, z, r * 1.06, sy, c, tile, n, size * 1.22); }) });
 const G = (f: (g: Tree) => void, seed = 3) => { const g = new Tree(); g.rng = new RNG(seed); f(g); return g.build(); };
 /** A fan of broad blades, each a bent triangle seen from both sides. */
 const blades = (g: Tree, n: number, x: number, z: number, h: number, c: number[], seed = 0) => { for (let i = 0; i < n; i++) { const a = i * 2.4 + seed, q = 0.03 + (i % 4) * 0.035, H = h * (0.6 + ((i * 7 + 3) % 5) * 0.12), o = 0.16 + ((i * 3) % 4) * 0.07, S = Math.sin(a), C2 = Math.cos(a), P = (r: number, y: number, w: number): [number, number, number] => [x + S * r + C2 * w, y, z + C2 * r - S * w], col = c[i % c.length], A = P(q, -0.05, -0.05), B = P(q, -0.05, 0.05), D = P(q + o * H * 0.8, H * 0.55, 0.062), E = P(q + o * H * 0.8, H * 0.55, -0.062), T = P(q + o * H * 2.2, H, 0); g.quad(A, B, D, E, col); g.quad(B, A, E, D, col); g.tri(E, D, T, col); g.tri(D, E, T, col); } };
@@ -72,10 +74,12 @@ export function giantTree(seed: number, canopy: number[], s = 1, ground = (_x: n
     for (let i = 0; i < 20; i++) { const a = i * 1.9 + 0.3, y = 1.5 + (i % 5) * 0.27, r = on(0.3, 0, y, a) - 0.005, X = 0.3 + Math.cos(a) * r, Z = Math.sin(a) * r, tx = -Math.sin(a), tz = Math.cos(a); for (const [u0, v0, u1, v1] of [[[-0.12, 0, 0.12, 0.05], [0, -0.14, 0.02, 0.16]], [[-0.1, -0.1, 0.1, 0.12], [-0.1, 0.1, 0.1, 0.1]], [[-0.1, 0.12, 0, -0.12], [0, -0.12, 0.1, 0.12]]][i % 3] as number[][]) g.beam([X + tx * u0, y + v0, Z + tz * u0], [X + tx * u1, y + v1, Z + tz * u1], 0.05, 0xc7a98a); } // eight flat-bottomed masses of leaves, each on the end of its own limb with air round it, light above and darker below
     ([[-7.7, 11.2, -1.2, 4.3, 1], [8.5, 11.2, -1.4, 4.4, 1], [4.2, 12.6, 6.7, 4.4, 0], [-5.2, 13.2, -6.3, 4.3, 0], [-3.3, 14.6, 7.6, 4.2, 0], [4.3, 15.6, -5.6, 4.3, 0], [-4.3, 17.2, 1.2, 4.4, 2], [1.6, 19.0, -0.4, 5.2, 2]] as number[][]).forEach(([x, y, z, r, c], i) => { g.crown(x, y, z, r, 0.44, canopy[c], 0, 34, 0.5, 0.62); if (i < 5) for (let k = 0; k < 3; k++) { const X = x * (1 - k * 0.12) + k * 0.4 - 0.4, Z = z * (1 - k * 0.12) + (i % 2) * 0.5; g.tube([[X, y - 0.7, Z], [X + 0.2, y - 4.4 + k * 0.9, Z]], 0.06, 0.04, 4, 0x96806c); } }); g.pop(); }, seed);
 }
-interface Cell { x: number; z: number; mesh: THREE.InstancedMesh; hi: THREE.BufferGeometry; lo: THREE.BufferGeometry; near: number; /** stands behind the bout ring */ stage: boolean }
+/** All of one kind of plant or stone. `hi`, `see` and `cast` are how far off, from the edge of a square of ground to the eye, it is drawn finely, drawn at all, and throws a shadow. */
+interface Kind { type: string; f: Field; hi: number; see: number; cast: number; /** stands behind the bout ring */ stage: boolean; all: Float32Array }
+const PLOT = 40, SMALL = 'tuft flower drift', SEEN: Record<string, number> = { tuft: 180, flower: 180, drift: 180, scree: 180, cliffA: 340, cliffB: 340, cliffC: 340, reed: 380, bush: 380, thicket: 380, rock: 380, crag: 380 };
 
 export class Flora {
-  group = new THREE.Group(); private cells: Cell[] = []; count = 0;
+  group = new THREE.Group(); private kinds: Kind[] = []; private eye = new Sight(); private lamp = new Sight(0, 9); count = 0;
   constructor(private t: Terrain, ph: Physics) { const T = t; t = t.plain;
     const R = new RNG(2024), lists: Record<string, Map<string, THREE.Matrix4[]>> = {}; const CS = 160, m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
     const put = (type: string, x: number, z: number, s: number, sink = 0, stage = '') => { if (type === 'rock' && Math.abs(Math.sin(x * 7.7 + z * 3.1) * 977) % 1 < 0.42) type = 'crag'; let y = T.height(x, z) - sink, lean: number[] | null = null; { /* on a hill cut in steps nothing hangs over an edge: a tree or a stone goes down until its foot is in the ground, what lies flat lies along the slope */
@@ -118,7 +122,9 @@ export class Flora {
       for (const [type, M] of Object.entries(lists)) { const w = wide[type]; if (!w) continue; for (const a of M.values()) for (const k of a) { k.decompose(P, Q, V); const r = (w * V.x) / W * N, cx = (P.x / W + 0.5) * N, cy = (P.z / W + 0.5) * N; for (let j = Math.floor(cy - r - 1); j <= cy + r + 1; j++) for (let i = Math.floor(cx - r - 1); i <= cx + r + 1; i++) { if (i < 0 || j < 0 || i >= N || j >= N) continue; const v = clamp((r - Math.hypot(i + 0.5 - cx, j + 0.5 - cy)) * 0.9 + 0.5) * 255, o = j * N + i; if (v > d[o]) d[o] = v; } } }
       const tx = new THREE.DataTexture(d, N, N, THREE.RedFormat); tx.magFilter = THREE.LinearFilter; tx.minFilter = THREE.LinearMipmapLinearFilter; tx.generateMipmaps = true; tx.needsUpdate = true; U.uShadeMap.value = tx; }
     const mat = floraMat(), shade = floraDepth();
-    for (const [type, M] of Object.entries(lists)) { const hi = MODELS[type].hi(), lo = MODELS[type].lo(); for (const [k, a] of M) { const im = new THREE.InstancedMesh(lo, mat, a.length); a.forEach((mm, i) => im.setMatrixAt(i, mm)); im.geometry = hi; im.computeBoundingSphere(); im.boundingSphere!.radius += 4; im.geometry = lo; im.receiveShadow = true; im.customDepthMaterial = shade; const [cx, cz] = k.split(',').map(Number); this.cells.push({ stage: k.endsWith('stage'), x: (cx + 0.5) * CS, z: (cz + 0.5) * CS, mesh: im, hi, lo, near: type.startsWith('cliff') ? 260 : type === 'scree' ? 110 : type === 'reed' || type === 'bush' || type === 'thicket' || type === 'rock' || type === 'crag' ? 300 : type === 'tuft' || type === 'flower' || type === 'drift' ? 110 : 1e9 }); this.group.add(im); } }
+    for (const [type, M] of Object.entries(lists)) for (const stage of [false, true]) { const L = [...M].filter(([k]) => k.endsWith('stage') === stage).flatMap(([, a]) => a); if (!L.length) continue; const hi = MODELS[type].hi(), lo = MODELS[type].lo(), n = (g: THREE.BufferGeometry) => (g.index ?? g.attributes.position).count, same = n(hi) === n(lo), dim = (MODELS[type] as any).dark?.() as THREE.BufferGeometry | undefined, P = new Map<string, THREE.Matrix4[]>(); for (const a of L) { const k = Math.floor(a.elements[12] / PLOT) + ',' + Math.floor(a.elements[14] / PLOT); P.has(k) ? P.get(k)!.push(a) : P.set(k, [a]); }
+      hi.computeBoundingSphere(); const all = new Float32Array(L.length * 16), plots: Plot[] = [], b = new THREE.Box3(), v = new THREE.Vector3(), R0 = hi.boundingSphere!.center.length() + hi.boundingSphere!.radius; let at = 0; for (const l of P.values()) { b.makeEmpty(); let big = 0; l.forEach((a, i) => { a.toArray(all, (at + i) * 16); b.expandByPoint(v.setFromMatrixPosition(a)); big = Math.max(big, a.getMaxScaleOnAxis()); }); b.getCenter(v); plots.push({ x: v.x, y: v.y, z: v.z, r: b.min.distanceTo(b.max) / 2 + R0 * big, at, n: l.length, near: false, on: 0, want: 0 }); at += l.length; }
+      const small = SMALL.includes(type); this.kinds.push({ type, stage, all, hi: small ? 24 : 60, see: SEEN[type] ?? 1e9, cast: small || type === 'scree' ? 40 : 140, f: new Field(all, plots, mat, shade, hi, same ? null : lo, this.group, forShadow, dim) }); }
     const add = (g: THREE.BufferGeometry, x: number, z: number, r: number, h: number) => { const me = new THREE.Mesh(g, mat); me.position.set(x, T.height(x, z), z); me.castShadow = me.receiveShadow = true; me.customDepthMaterial = shade; this.group.add(me); ph.add({ x, z, y0: me.position.y - 2, y1: me.position.y + h, hw: r, hd: r, s: 0, c: 1, r, climb: true, tag: 'giant' });
       const k = r / 2.4, G = me.position.y; for (const [rx, rz] of ROOTS) { const L = Math.hypot(rx, rz), a = 2.3 * k, b = L * 0.84 * k, sx = rx / L, sz = rz / L, X = x + 0.4 * k, m = (a + b) / 2, h = (d: number) => T.height(X + sx * d, z + sz * d); ph.add({ x: X + sx * m, z: z + sz * m, y0: G - 3, y1: h(a) + 1.5 * k, ramp: h(b) + 0.05, hw: 0.36 * k, hd: (b - a) / 2, s: sx, c: sz, climb: true, tag: 'giant' }); } }; // its great roots are solid too, each a ramp
     { const me = new THREE.Mesh(G(g => { g.part('needle'); g.bark(-2); }), mat); me.position.set(300, t.height(300, -300), -300); me.rotation.y = 0.7; me.castShadow = me.receiveShadow = true; me.customDepthMaterial = shade; this.group.add(me); } // the Needle's Eye; what one stands on there is set down in places.ts
@@ -127,7 +133,18 @@ export class Flora {
     add(giantTree(9, [0x5d8872, 0x4f7a69, 0x7ba686], 1.55, land(446, -52)), 446, -52, 3.6, 21); // Old Grandmother
     add(G(g => { g.push(0, 0, 0, 0, 0, 0, 1.7); g.part('leanpine'); g.bark(); for (const [x, y, z, r] of [[2.6, 3.8, 0.8, 1.2], [4.4, 4.3, -0.7, 1.4], [6, 4.8, 0.5, 1.5], [7.6, 5.4, 0, 1.4]]) g.crown(x, y, z, r, 0.36, 0x55765c, 1, 13, 0.75); g.pop(); }), HARP.x - 9.5, HARP.z + 1.5, 0.7, 2.4); // Leaning Pine
   }
-  update(x: number, z: number) { const ring = Math.hypot(x - RING.x, z - RING.z) < 14 /* from inside they are only a pale mass over a wall */, bout = U.uFore.value > 0.02; for (const c of this.cells) { const d = Math.max(Math.abs(c.x - x), Math.abs(c.z - z)) - 80; const g = d < (c.near === 110 ? -20 : 60) && !(c.stage && ring) ? c.hi : c.lo; if (c.mesh.geometry !== g) c.mesh.geometry = g; c.mesh.castShadow = d < 60 && !(c.stage && bout); c.mesh.visible = d < c.near; } }
+  /** Every plant and stone there is, by kind, each as the sixteen numbers that set it down. */
+  *plants(): Generator<[string, Float32Array[]]> { for (const k of this.kinds) yield [k.type, Array.from({ length: k.all.length / 16 }, (_, i) => k.all.subarray(i * 16, i * 16 + 16))]; }
+  private to = new THREE.Vector3(); private from = new THREE.Vector3();
+  /** Chooses what is handed to the card for this eye and this sun. */
+  look(cam: THREE.Camera, sun: THREE.DirectionalLight) {
+    sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); sun.shadow.updateMatrices(sun); const E = this.eye.set(cam), L = this.lamp.set(sun.shadow.camera), x = E.x, z = E.z, ring = Math.hypot(x - RING.x, z - RING.z) < 14 /* from inside they are only a pale mass over a wall */, bout = U.uFore.value > 0.02, D = this.to.setFromMatrixPosition(sun.matrixWorld).sub(this.from.setFromMatrixPosition(sun.target.matrixWorld)).normalize();
+    for (const k of this.kinds) { const f = k.f, dark = !(k.stage && bout); let list = false, cast = false; for (const p of f.plots) {
+      const e = Math.max(Math.abs(p.x - x), Math.abs(p.z - z)) - PLOT / 2, near = !f.far || (e < k.hi + (p.near ? 6 : 0) && !(k.stage && ring)), s = e < k.see ? (e < 12 ? 2 : E.sees(p.x, p.y, p.z, p.r)) : 0, d = dark && e < k.cast ? Math.min(L.sees(p.x, p.y, p.z, p.r), E.shaded(p.x, p.y, p.z, p.r, D)) : 0;
+      if (near !== p.near) { p.near = near; if (s || p.on & 1) list = true; } if (s === 2 && !(p.on & 1)) list = true; if (d === 2 && !(p.on & 2)) cast = true; p.want = (s ? 1 : 0) | (d ? 2 : 0); }
+      if (list) { for (const p of f.plots) p.on = (p.on & 2) | (p.want & 1); f.near.visible = f.fill(f.near, p => !!(p.on & 1) && p.near) > 0; if (f.far) f.far.visible = f.fill(f.far, p => !!(p.on & 1) && !p.near) > 0; }
+      if (cast) { for (const p of f.plots) p.on = (p.on & 1) | (p.want & 2); f.fill(f.shade!, p => !!(p.on & 2)); } f.shade!.castShadow = dark && f.shade!.count > 0; }
+  }
 }
 
 const CARD_PARS = 'attribute vec4 aCard; attribute float aLeaf; varying vec2 vLuv; varying float vLeaf;';
@@ -181,11 +198,12 @@ function floraDepth() {
 
 /** Grass blades that follow the camera; presence, colour and height come from the ground itself. */
 export class Grass {
-  mesh: THREE.Mesh; private S = 84;
-  constructor(count: number) {
+  mesh: THREE.Mesh; private S = 84; private o: THREE.InstancedBufferAttribute; private all: Float32Array; private eye = new Sight(); /** the blades by squares of the 84 m they repeat in: where a square lies in that, where it starts and how many it has, and whether it is handed to the card */ private beds: { x: number; z: number; at: number; n: number; on: boolean; want: boolean }[] = [];
+  constructor(count: number, private t: Terrain) {
     const R = new RNG(99), g = new THREE.InstancedBufferGeometry(), v: number[] = [], up: number[] = []; const W = 0.03; for (const [y0, y1, w0, w1] of [[0, 0.45, 1, 0.75], [0.45, 1, 0.75, 0]]) { v.push(-W * w0, y0, 0, W * w0, y0, 0, W * w1, y1, 0, -W * w0, y0, 0, W * w1, y1, 0, -W * w1, y1, 0); }
     for (let i = 0; i < v.length / 3; i++) up.push(0, 1, 0); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(up, 3));
-    const o = new Float32Array(count * 4); for (let i = 0; i < count; i++) o.set([R.next() * this.S, R.next() * this.S, R.next() * TAU, R.next()], i * 4); g.setAttribute('aO', new THREE.InstancedBufferAttribute(o, 4)); g.instanceCount = count;
+    const B = 12, W2 = this.S / B, bed: number[][] = Array.from({ length: B * B }, () => []); for (let i = 0; i < count; i++) { const x = R.next() * this.S, z = R.next() * this.S; bed[Math.min(B - 1, Math.floor(x / W2)) * B + Math.min(B - 1, Math.floor(z / W2))].push(x, z, R.next() * TAU, R.next()); }
+    this.all = new Float32Array(count * 4); let at = 0; bed.forEach((l, i) => { this.all.set(l, at * 4); this.beds.push({ x: (Math.floor(i / B) + 0.5) * W2, z: ((i % B) + 0.5) * W2, at, n: l.length / 4, on: true, want: true }); at += l.length / 4; }); this.o = new THREE.InstancedBufferAttribute(this.all.slice(), 4); this.o.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aO', this.o); g.instanceCount = count;
     const foot = { value: new THREE.Vector3() }; const mat = inkMat({
       key: 'grass', upNormal: true, ink: 0.35, paint: 0, side: THREE.DoubleSide, uniforms: { uMat: U.uMat, uHeight: U.uHeight, uTide: U.uTide, uCam: U.uCam, uFoot: foot }, vertPars: `attribute vec4 aO; uniform sampler2D uHeight,uNoise; uniform vec3 uCam, uFoot; uniform float uTide; varying vec3 vG; varying float vT; ${GROUND}`,
       vert: `{ vec2 c = uCam.xz; vec2 w = mod(aO.xy - c, ${this.S.toFixed(1)}) - ${(this.S / 2).toFixed(1)} + c; float tuft = 0.; { vec2 cl = floor(w/3.1); vec2 hv = fract(sin(vec2(dot(cl,vec2(12.98,78.23)), dot(cl,vec2(39.3,11.7))))*43758.5); vec2 tc = (cl+.5+(hv-.5)*.62)*3.1; vec4 tm = texture2D(uMat, tc/${(HALF * 2).toFixed(1)}+.5); float th = texture2D(uHeight, tc/${(HALF * 2).toFixed(1)}+.5).r; if(length(w-tc) < .95 && fract(hv.x*7.3) > .42 && max(tm.r, tm.b) > .45 && tm.b < .72 && tm.r < .97 && th > uTide+1.25){ w = tc+(w-tc)*.2; tuft = 1.; } } vec4 hh = texture2D(uHeight, w/${(HALF * 2).toFixed(1)}+.5); vec3 n = vec3(hh.y, sqrt(max(0.,1.-hh.y*hh.y-hh.z*hh.z)), hh.z); float gr, rk; vG = groundColor(w, hh.x, n, uTide, gr, rk); if(tuft > .5){ vG = mix(vec3(.17,.20,.055), vec3(.33,.27,.085), fract(aO.w*7.)); }
@@ -196,6 +214,13 @@ export class Grass {
     });
     mat.userData.foot = foot.value; this.mesh = new THREE.Mesh(g, mat); this.mesh.frustumCulled = false; this.mesh.receiveShadow = true; this.mesh.castShadow = false;
   }
+  /** Leaves out the blades behind the eye and those in the corners, which are too far away to have any height. The place of each is worked out on the card as before. */
+  look(cam: THREE.Camera) {
+    const E = this.eye.set(cam), c = U.uCam.value, S = this.S, H = S / 2, half = S / 24, r = half * 1.42 + 1.5, wrap = (v: number) => v - Math.floor(v / S) * S - H; let new_ = false;
+    for (const b of this.beds) { const x = wrap(b.x - c.x), z = wrap(b.z - c.z); let k = 0; for (const u of Math.abs(x) > H - half ? [x, x - Math.sign(x) * S] : [x]) for (const v of Math.abs(z) > H - half ? [z, z - Math.sign(z) * S] : [z]) if (k < 2 && Math.hypot(u, v) < H + half * 1.42) k = Math.max(k, E.sees(c.x + u, this.t.height(c.x + u, c.z + v) + 0.3, c.z + v, r)); b.want = k > 0; if (k === 2 && !b.on) new_ = true; }
+    if (!new_ && !this.first) return; this.first = false; const to = this.o.array as Float32Array; let n = 0; for (const b of this.beds) if ((b.on = b.want)) { to.set(this.all.subarray(b.at * 4, (b.at + b.n) * 4), n * 4); n += b.n; } (this.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = n; this.mesh.visible = n > 0; this.o.clearUpdateRanges(); this.o.addUpdateRange(0, n * 4); this.o.needsUpdate = true;
+  }
+  private first = true;
 }
 export { INK_PARS };
 /** for tools/props */

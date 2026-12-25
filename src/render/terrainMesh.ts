@@ -18,9 +18,11 @@ export function bakeTextures(t: Terrain) {
   U.uHeight.value = mk(hd, THREE.HalfFloatType); U.uMat.value = mk(md, THREE.UnsignedByteType);
 }
 
+interface Piece { x: number; z: number; /** full and half, once built */ lods: (THREE.BufferGeometry | null)[]; mesh: THREE.Mesh; lod: number; q: Quarter }
+interface Quarter { mesh: THREE.Mesh; parts: { c: Piece; g: THREE.BufferGeometry }[]; stale: boolean }
 export class TerrainMesh {
   group = new THREE.Group();
-  private chunks: { x: number; z: number; lods: (THREE.BufferGeometry | null)[]; mesh: THREE.Mesh; lod: number }[] = [];
+  private chunks: Piece[] = [];
   constructor(private t: Terrain) {
     const mat = inkMat({
       paint: 0.5, key: 'terrain', vertPars: 'attribute float aKn; varying float vKn;', vert: 'vKn = aKn;', uniforms: { uMat: U.uMat, uTide: U.uTide }, pre: `#define DRAWN
@@ -38,12 +40,18 @@ ${GROUND}${CLIFF}${BLOCKS}\nuniform float uTide; uniform sampler2D uShadeMap; fl
             diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb*vec3( .27, .22, .25 ), ln*.8*pen*gRk ); } }`,
       normalFrag: `if( gRk > .01 ){ vec3 wn = vec3( 0. ); for( int i = 0; i < 4; i++ ){ vec2 of = vec2( i < 2 ? -1. : 1., i == 0 || i == 2 ? -1. : 1. )*3.4; wn += texture2D( uHeight, ( vWP.xz+of )/${(HALF * 2).toFixed(1)}+.5 ).gab*vec3( 1., 1., 1. ); } wn = normalize( mix( inverseTransformDirection( normal, viewMatrix ), normalize( wn.xzy ), gRk*.85 ) ); vec3 sd = normalize( vec3( wn.z, .0001, -wn.x ) ); wn = normalize( wn + ( sd*gCl.x*.75 + vec3( 0., 1., 0. )*gCl.y*.6 )*gRk ); normal = normalize( ( viewMatrix*vec4( wn, 0. ) ).xyz ); }`,
     });
+    // what is far away is drawn by quarters of the map, not by pieces: each quarter holds all its pieces at their plainest and lists those that are plain at the moment
+    const H = Math.ceil(CH / 2); for (let b = 0; b < 4; b++) this.quarters.push({ mesh: null!, parts: [], stale: true });
     for (let cj = 0; cj < CH; cj++) for (let ci = 0; ci < CH; ci++) {
-      const mesh = new THREE.Mesh(this.geo(ci, cj, 4), mat); mesh.receiveShadow = true; mesh.castShadow = false; mesh.matrixAutoUpdate = false;
-      const c = { x: -HALF + (ci + 0.5) * Q * CELL, z: -HALF + (cj + 0.5) * Q * CELL, lods: [null, null, mesh.geometry] as (THREE.BufferGeometry | null)[], mesh, lod: 2 };
-      mesh.userData.c = [ci, cj]; this.chunks.push(c); this.group.add(mesh);
+      const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat); mesh.receiveShadow = true; mesh.castShadow = false; mesh.matrixAutoUpdate = false; mesh.visible = false;
+      const q = this.quarters[(cj < H ? 0 : 2) + (ci < H ? 0 : 1)], c: Piece = { x: -HALF + (ci + 0.5) * Q * CELL, z: -HALF + (cj + 0.5) * Q * CELL, lods: [null, null], mesh, lod: 2, q };
+      mesh.userData.c = [ci, cj]; this.chunks.push(c); this.group.add(mesh); q.parts.push({ c, g: this.geo(ci, cj, 4) });
     }
+    for (const q of this.quarters) { const g = new THREE.BufferGeometry(), nv = q.parts.reduce((s, p) => s + p.g.attributes.position.count, 0), ni = q.parts.reduce((s, p) => s + p.g.index!.count, 0); for (const [k, w] of [['position', 3], ['normal', 3], ['aKn', 1]] as const) { const a = new Float32Array(nv * w); let at = 0; for (const p of q.parts) { a.set(p.g.attributes[k].array as Float32Array, at); at += p.g.attributes[k].array.length; } g.setAttribute(k, new THREE.BufferAttribute(a, w)); } g.setIndex(new THREE.BufferAttribute(new Uint32Array(ni), 1)); g.index!.setUsage(THREE.DynamicDrawUsage); g.computeBoundingSphere(); q.mesh = new THREE.Mesh(g, mat); q.mesh.receiveShadow = true; q.mesh.matrixAutoUpdate = false; this.group.add(q.mesh); }
+    this.list();
   }
+  private quarters: Quarter[] = [];
+  private list() { for (const q of this.quarters) { if (!q.stale) continue; q.stale = false; const ix = q.mesh.geometry.index!, to = ix.array as Uint32Array; let n = 0, v = 0; for (const { c, g } of q.parts) { if (c.lod === 2) { const a = g.index!.array; for (let i = 0; i < a.length; i++) to[n++] = a[i] + v; } v += g.attributes.position.count; } q.mesh.geometry.setDrawRange(0, n); q.mesh.visible = n > 0; ix.needsUpdate = true; } }
   private geo(ci: number, cj: number, step: number) {
     const n = Q / step + 1, t = this.t, i0 = ci * Q, j0 = cj * Q, vc = n * n + n * 4, pos = new Float32Array(vc * 3), nor = new Float32Array(vc * 3), kn = new Float32Array(vc), ix: number[] = [];
     const put = (v: number, i: number, j: number, drop: number) => {
@@ -64,8 +72,9 @@ ${GROUND}${CLIFF}${BLOCKS}\nuniform float uTide; uniform sampler2D uShadeMap; fl
     for (const c of this.chunks) {
       const d = Math.max(Math.abs(c.x - x), Math.abs(c.z - z)) - 64, want = d < 70 ? 0 : d < 230 ? 1 : 2;
       if (want === c.lod) continue;
-      if (!c.lods[want]) { if (built++ > 1) continue; const [i, j] = c.mesh.userData.c; c.lods[want] = this.geo(i, j, [1, 2, 4][want]); }
-      c.mesh.geometry = c.lods[want]!; c.lod = want;
+      if (want < 2 && !c.lods[want]) { if (built++ > 1) continue; const [i, j] = c.mesh.userData.c; c.lods[want] = this.geo(i, j, [1, 2][want]); }
+      if (want === 2 || c.lod === 2) c.q.stale = true; if (want < 2) c.mesh.geometry = c.lods[want]!; c.mesh.visible = want < 2; c.lod = want;
     }
+    this.list();
   }
 }

@@ -3,16 +3,31 @@ import { lerp } from '../core/math';
 import { Col, Physics } from '../world/physics';
 import type { Terrain } from '../world/terrain';
 import { inkMat, U } from '../render/ink';
-import { Geo } from './geo';
-import { FAR, stamp } from './parts';
+import type { Sight } from '../render/field';
+import { Geo, squareOf } from './geo';
+import { FAR, stamp, stampPlain } from './parts';
 import { gableOver, hipOver, type Over } from './rooftop';
 
-/** the side of a square of ground that is drawn, or left out, as one */ const CELL = 34;
+/** How far off, from the edge of a square, its houses are drawn plainly, how much of that has to be walked back before they are drawn in full again, from where on small things are drawn in fewer triangles, from where on they throw only a plain shadow, and from where on a whole place is one piece. */
+export const PLAIN = { from: 42, back: 0.07, props: 20, small: 30, whole: 150 };
+/** What throws a shadow in a place is drawn for that alone and is never seen. */
+const SHADES = new Set<THREE.Object3D>();
+/** Has the shadow map drawn from the plain pieces, which are shown for just as long as that takes. */
+export function castPlain(r: THREE.WebGLRenderer) { const m = r.shadowMap, f = m.render; m.render = (l, s, c) => { for (const o of SHADES) o.visible = o.castShadow; f.call(m, l, s, c); for (const o of SHADES) o.visible = false; }; }
+export const forShadow = <T extends THREE.Object3D>(o: T) => { o.castShadow = true; o.visible = false; SHADES.add(o); return o; };
+/** A square of ground in a place: everything on it in full, and the plain version, of which a part stands in for the small things. */
+interface Square { x: number; y: number; z: number; r: number; near: THREE.Mesh | null; far: THREE.Mesh | null; shade: THREE.Mesh | null; small: THREE.Mesh | null; /** its small things, in full and in fewer triangles */ props: THREE.Mesh | null; few: THREE.Mesh | null; less: boolean; /** where in the plain buffer it starts, how much of that is small things, and how much there is */ at: number; f: number; n: number; plain: boolean }
+type Bit = [Geo, number, number]; const all = (g: Geo): Bit => [g, 0, g.p.length];
+const pour = (bits: Bit[]) => { let n = 0; for (const [, a, b] of bits) n += b - a; const P = new Float32Array(n), N = new Float32Array(n), C = new Float32Array(n); let at = 0; for (const [g, a, b] of bits) { const { p, n, c } = g; for (let i = a; i < b; i++, at++) { P[at] = p[i]; N[at] = n[i]; C[at] = c[i]; } } const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(P, 3)); q.setAttribute('normal', new THREE.BufferAttribute(N, 3)); q.setAttribute('color', new THREE.BufferAttribute(C, 3)); return q; };
+/** The same points, but only a stretch of them. */
+const stretch = (g: THREE.BufferGeometry, at: number, n: number) => { const q = new THREE.BufferGeometry(), P = g.attributes.position, b = new THREE.Box3(), v = new THREE.Vector3(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setDrawRange(at, n); for (let i = at; i < at + n; i++) b.expandByPoint(v.fromBufferAttribute(P, i)); const s = (q.boundingSphere = b.getBoundingSphere(new THREE.Sphere())); s.radius = 0; for (let i = at; i < at + n; i++) s.radius = Math.max(s.radius, v.fromBufferAttribute(P, i).distanceTo(s.center)); return q; };
 /** Local-space builder that also registers collision. One Kit = one toggleable group. */
 export class Kit {
-  g = new Geo(); lit = new Geo(); win = new Geo(); cloth = new Geo(); /** small things, by squares of ground: `a` lies flat on something, `b` stands free, `f` stands for both from afar */ small = new Map<string, { a: Geo; b: Geo; f: Geo }>(); cols: Col[] = []; x = 0; y = 0; z = 0; ry = 0; lamps: [number, number, number, number][] = [];
-  constructor(public t: Terrain, public ph: Physics, public name = '') { this.g.fine = () => this.near().a; }
-  private near() { const e = this.g.m.elements, k = Math.floor(e[12] / CELL) + ',' + Math.floor(e[14] / CELL); let q = this.small.get(k); if (!q) this.small.set(k, q = { a: new Geo(), b: new Geo(), f: new Geo() }); return q; }
+  g = new Geo(); lit = new Geo(); win = new Geo(); cloth = new Geo(); /** small things, by squares of ground: `a` lies flat on something, `b` stands free, `f` stands for both from afar */ small = new Map<string, { a: Geo; b: Geo; f: Geo; /** `b` and `a` in fewer triangles; `s` is also its shadow near by */ s: Geo; l: Geo }>(); private squares: Square[] = []; private whole: THREE.Mesh | null = null; private sails: THREE.Mesh | null = null; cols: Col[] = []; x = 0; y = 0; z = 0; ry = 0; lamps: [number, number, number, number][] = [];
+  constructor(public t: Terrain, public ph: Physics, public name = '') { this.g.fine = () => this.near().a; this.g.thin = new Geo(); this.g.runs = []; }
+  private near() { const e = this.g.m.elements, k = this.g.unit || squareOf(e[12], e[14]); let q = this.small.get(k); if (!q) this.small.set(k, q = { a: new Geo(), b: new Geo(), f: new Geo(), s: new Geo(), l: new Geo() }); return q; }
+  /** Whatever `f` builds stays in one piece and is drawn in full, or plainly, all at once. */
+  asOne(f: () => void) { const g = this.g, was = g.unit; g.unit ||= squareOf(this.x, this.z); f(); g.unit = was; return this; }
   at(x: number, z: number, ry = 0, y?: number) { this.x = x; this.z = z; this.ry = ry; this.y = y ?? this.t.height(x, z); for (const g of [this.g, this.lit, this.win, this.cloth]) { g.m.identity(); g.nm.identity(); g.push(x, this.y, z, ry); } return this; }
   w(lx: number, lz: number): [number, number] { const c = Math.cos(this.ry), s = Math.sin(this.ry); return [this.x + lx * c + lz * s, this.z - lx * s + lz * c]; }
   gy(lx: number, lz: number) { const [x, z] = this.w(lx, lz); return this.t.height(x, z) - this.y; }
@@ -25,7 +40,7 @@ export class Kit {
   /** Solid visible box with collision. */
   solid(w: number, h: number, d: number, c: number, x = 0, y = 0, z = 0, o: Partial<Col> = {}, top?: number) { this.g.box(w, h, d, c, x, y, z, 1, top); return this.col(w, h, d, x, y, z, o); }
   /** Sets down a part modelled in Blender (`parts.ts`), in the space `g` is in at the moment. */
-  part(name: string, x = 0, y = 0, z = 0, ry = 0, s: number | [number, number, number] = 1, tint: number[] = [], rx = 0, rz = 0) { const g = this.g, f = FAR[name]; g.push(x, y, z, ry, rx, rz, s); const q = f && this.near(); stamp([!q ? g : f[0] === 1 ? q.a : q.b, this.lit, this.win, this.cloth], name, g.m, g.nm, tint); if (q) { q.f.m.copy(g.m); q.f.nm.copy(g.nm); f[1](q.f, tint[0] ?? 0x8b6c52); } g.pop(); return this; }
+  part(name: string, x = 0, y = 0, z = 0, ry = 0, s: number | [number, number, number] = 1, tint: number[] = [], rx = 0, rz = 0) { const g = this.g, f = FAR[name]; g.push(x, y, z, ry, rx, rz, s); const q = f && this.near(); if (!q) g.open(); stamp([!q ? g : f[0] === 1 ? q.a : q.b, this.lit, this.win, this.cloth], name, g.m, g.nm, tint); if (!q) { stampPlain(g.thin!, name, g.m, g.nm, tint); g.shut(); } else { stampPlain(f[0] === 1 ? q.l : q.s, name, g.m, g.nm, tint); q.f.m.copy(g.m); q.f.nm.copy(g.nm); f[1](q.f, tint[0] ?? 0x8b6c52); } g.pop(); return this; }
   /** Walkable slope from (z0,y0) to (z1,y1) along local z. */
   ramp(w: number, x: number, z0: number, y0: number, z1: number, y1: number, c: number, steps = true) {
     const L = Math.abs(z1 - z0), n = Math.max(2, Math.round(Math.abs(y1 - y0) / 0.3)), lo = Math.min(z0, z1), a = z0 < z1 ? y0 : y1, b = z0 < z1 ? y1 : y0;
@@ -43,14 +58,22 @@ export class Kit {
   /** Dressed stone on the four faces of a tower: courses of blocks with a few standing proud. Looks only, no collision. */
   masonry(w: number, h: number, d: number, x = 0, y = 0, z = 0, taper = 1, cols = [0xa69c8c, 0xa09687, 0xab9f8e, 0x9b9182], bh = 0.62) { const n = Math.round(h / bh), g = this.g; for (let r = 0; r < n; r++) { const t = r / n, k = 1 + (taper - 1) * t, W = w * k, D = d * k, yy = y + r * (h / n); for (const [L, o, sx] of [[W, D, 0], [D, W, 1]] as [number, number, number][]) { const m = Math.max(2, Math.round(L / 1.15)); for (let i = 0; i < m; i++) for (const s of [-1, 1]) { const h1 = Math.abs(Math.sin(i * 12.9 + r * 78.2 + s * 3.7 + sx * 9.1) * 43758.5) % 1; if (h1 < 0.07) continue; const q = -L / 2 + ((i + 0.5 + (r % 2 ? 0.25 : -0.25)) * L) / m, bw = (L / m) * 0.955, pr = 0.04 + (h1 > 0.86 ? 0.1 : h1 * 0.035), c = cols[Math.floor(h1 * 97) % cols.length]; if (Math.abs(q) + bw / 2 > L / 2 + 0.02) continue; sx ? g.box(0.12, (h / n) * 0.92, bw, c, x + s * (o / 2 - 0.06 + pr), yy, z + q, 0.97) : g.box(bw, (h / n) * 0.92, 0.12, c, x + q, yy, z + s * (o / 2 - 0.06 + pr), 0.97); } } } return this; }
   mesh(): THREE.Group {
-    const o = new THREE.Group(); o.name = this.name;
-    // A town is one builder but not one mesh: it is cut into squares of ground, so what lies behind the eye or outside the light costs nothing, and the small things of a square give way to plain ones some way off
-    const big = this.g.p.length > 120000, cut = (g: Geo) => { const M = new Map<string, Geo>(); if (g.empty) return M; if (!big) { M.set('0,0', g); return M; } for (let i = 0; i < g.p.length; i += 9) { const k = Math.floor((g.p[i] + g.p[i + 3] + g.p[i + 6]) / 3 / CELL) + ',' + Math.floor((g.p[i + 2] + g.p[i + 5] + g.p[i + 8]) / 3 / CELL); let q = M.get(k); if (!q) M.set(k, q = new Geo()); for (let j = i; j < i + 9; j++) { q.p.push(g.p[j]); q.n.push(g.n[j]); q.c.push(g.c[j]); } } return M; };
-    const mk = (g: Geo, m: THREE.Material, sh = true) => { const q = new THREE.Mesh(g.build(), m); q.castShadow = sh; q.receiveShadow = true; q.matrixAutoUpdate = false; return q; }, all = (g: Geo, m: THREE.Material, sh = true) => { for (const q of cut(g).values()) o.add(mk(q, m, sh)); };
-    all(this.g, MATS.solid); all(this.lit, MATS.lit, false); all(this.win, MATS.win, false); all(this.cloth, MATS.cloth);
-    for (const { a, b, f } of this.small.values()) { const near = new THREE.Group(), far = new THREE.Group(), l = new THREE.LOD(), c = new THREE.Vector3(); let n = 0; for (const q of a.empty && b.empty ? [f] : [a, b]) for (let i = 0; i < q.p.length; i += 3) { c.x += q.p[i]; c.y += q.p[i + 1]; c.z += q.p[i + 2]; n++; } if (!n) continue; c.multiplyScalar(1 / n);
-      if (!a.empty) near.add(mk(a, MATS.solid, false)); if (!b.empty) near.add(mk(b, MATS.solid)); if (!f.empty) far.add(mk(f, MATS.solid)); l.position.copy(c); near.position.copy(c).negate(); far.position.copy(near.position); l.addLevel(near, 0); l.addLevel(far, 62, 0.06); o.add(l); }
-    o.userData.lamps = this.lamps; return o;
+    const o = new THREE.Group(); o.name = this.name; const mk = (g: THREE.BufferGeometry, m: THREE.Material) => { const q = new THREE.Mesh(g, m); if (!g.boundingSphere) g.computeBoundingSphere(); q.receiveShadow = true; q.matrixAutoUpdate = false; o.add(q); return q; };
+    // A town is one builder but not one mesh: it is cut into squares of ground, so what lies behind the eye costs nothing, and every square is there twice, in full and plainly
+    const S = new Map<string, { near: Bit[]; props: Bit[]; f: Bit[]; thin: Bit[]; s: Bit[]; l: Bit[] }>(), sq = (k: string) => { let q = S.get(k); if (!q) S.set(k, (q = { near: [], props: [], f: [], thin: [], s: [], l: [] })); return q; }, G = this.g, T = G.thin!;
+    G.runs!.forEach(([a, k], i, l) => sq(k).near.push([G, a, l[i + 1]?.[0] ?? G.p.length])); G.thinRuns.forEach(([a, k], i, l) => sq(k).thin.push([T, a, l[i + 1]?.[0] ?? T.p.length]));
+    for (const [k, { a, b, f, s, l }] of this.small) { const q = sq(k); q.props.push(all(a), all(b)); q.f.push(all(f)); q.s.push(all(s)); q.l.push(all(l)); }
+    const plain = pour([...S.values()].flatMap(q => [...q.f, ...q.thin])), size = (l: Bit[]) => l.reduce((n, [, a, b]) => n + (b - a) / 3, 0); let at = 0;
+    for (const q of S.values()) { const n = size(q.near), f = size(q.f), t = size(q.thin), s = size(q.s), l = size(q.l), e = s + l ? pour([...q.s, ...q.l]) : null; if (!n && !f && !t) continue; const near = n ? mk(pour(q.near), MATS.solid) : null, far = f + t ? mk(stretch(plain, at, f + t), MATS.solid) : null, shade = f + t ? forShadow(mk(stretch(plain, at, f + t), MATS.solid)) : null, small = s ? forShadow(mk(stretch(e!, 0, s), MATS.solid)) : null, props = size(q.props) ? mk(pour(q.props), MATS.solid) : null, few = e ? mk(e, MATS.solid) : null, c = (f + t ? far : near)!.geometry.boundingSphere!; if (far) far.visible = false; if (few) few.visible = false; shade?.geometry.setDrawRange(at + f, t);
+      this.squares.push({ x: c.center.x, y: c.center.y, z: c.center.z, r: c.radius, near, far, shade, small, props, few, less: false, at, f, n: f + t, plain: false }); at += f + t; }
+    if (this.squares.length > 1) { this.whole = mk(plain, MATS.solid); this.whole.visible = false; }
+    if (!this.lit.empty) mk(pour([all(this.lit)]), MATS.lit); if (!this.win.empty) mk(pour([all(this.win)]), MATS.win); if (!this.cloth.empty) (this.sails = mk(pour([all(this.cloth)]), MATS.cloth)).castShadow = true;
+    this.g = new Geo(); this.lit = new Geo(); this.win = new Geo(); this.cloth = new Geo(); this.small.clear(); /* the lists it was built in take ten times the room of the finished thing */ o.userData.lamps = this.lamps; return o;
+  }
+  /** Chooses for an eye at this place how finely each square is drawn. In a bout nothing of the backdrop throws a shadow into the ring (`off`), and never what throws none into the picture. */
+  view(x: number, y: number, z: number, off = false, eye?: Sight, sun?: THREE.Vector3) {
+    if (this.sails) this.sails.castShadow = !off; const ox = eye ? eye.x - x : 0, oy = eye ? eye.y - y : 0, oz = eye ? eye.z - z : 0; let dark = off, least = Infinity; for (const q of this.squares) { const d = Math.hypot(q.x - x, q.y - y, q.z - z) - q.r; least = Math.min(least, d); q.plain = !!q.far && d > PLAIN.from * (q.plain ? 1 - PLAIN.back : 1); q.less = d > PLAIN.props * (q.less ? 1 - PLAIN.back : 1); dark = off || !!eye && !eye.shaded(q.x + ox, q.y + oy, q.z + oz, q.r, sun!); if (q.shade) { const all = d > PLAIN.small; q.shade.geometry.setDrawRange(all ? q.at : q.at + q.f, all ? q.n : q.n - q.f); q.shade.castShadow = !dark; } if (q.small) q.small.castShadow = !dark && d <= PLAIN.small; }
+    const one = !!this.whole && least > PLAIN.whole; if (this.whole) this.whole.visible = one; for (const q of this.squares) { if (q.near) q.near.visible = !q.plain; if (q.far) q.far.visible = q.plain && !one; if (q.props) q.props.visible = !q.plain && !q.less; if (q.few) q.few.visible = !q.plain && q.less; }
   }
   setOn(g: THREE.Object3D, on: boolean) { g.visible = on; for (const c of this.cols) c.off = !on; }
 }

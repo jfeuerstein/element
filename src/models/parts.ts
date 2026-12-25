@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { unzlibSync } from 'three/examples/jsm/libs/fflate.module.js';
 import type { Geo } from './geo';
+import { fewer } from './fewer';
 import { PARTS_HEAD, PARTS_Z } from './parts.data';
 interface Part { p: Float32Array; n: Float32Array; c: Uint8Array; s: Uint8Array; i: Uint16Array; /** triangles of each kind: solid, lit, window, cloth */ m: number[]; pal: (number | [string, number])[] }
 let all: Map<string, Part> | null = null;
@@ -30,11 +31,28 @@ export const part = (name: string) => { const q = (all ??= unpack()).get(name); 
 const V = new THREE.Vector3(), N = new THREE.Vector3(), C = new THREE.Color(), PX = new Float32Array(65536 * 3), NX = new Float32Array(65536 * 3), CX = new Float32Array(65536 * 3);
 /** Things of a market are sun-bleached: they stand in front of the houses and are a step lighter than the timber there, or stall, wall and roof run into one brown band. How far each goes towards straw. */
 const BLEACHED: Record<string, number> = { stall: 0.66, cart: 0.52, crate: 0.46, barrel: 0.42, basket: 0.35 }, STRAW = new THREE.Color(0xd6bf96);
+/** T0, T1.. in a part's palette take the colours in `tint`. */
+function palette(name: string, tint: number[]) { const pale = BLEACHED[name]; return part(name).pal.map(e => { const k = typeof e === 'number' ? 1 : e[1]; C.setHex(typeof e === 'number' ? e : tint[+e[0][1]] ?? 0x8b6c52); if (k !== 1) { /* tones are mixed as the eye sees them, not as light adds up */ const g = k ** 2.2; C.multiplyScalar(g); } if (pale) C.lerp(STRAW, pale); return [C.r, C.g, C.b]; }); }
 /** Writes a part into up to four builders, one for each kind of surface. T0, T1.. in a part's palette take the colours in `tint`. */
 export function stamp(to: (Geo | null)[], name: string, M: THREE.Matrix4, NM: THREE.Matrix3, tint: number[] = []) {
-  const q = part(name), pale = BLEACHED[name], pal = q.pal.map(e => { const k = typeof e === 'number' ? 1 : e[1]; C.setHex(typeof e === 'number' ? e : tint[+e[0][1]] ?? 0x8b6c52); if (k !== 1) { /* tones are mixed as the eye sees them, not as light adds up */ const g = k ** 2.2; C.multiplyScalar(g); } if (pale) C.lerp(STRAW, pale); return [C.r, C.g, C.b]; });
+  const q = part(name), pal = palette(name, tint);
   for (let i = 0; i < q.c.length; i++) { V.set(q.p[i * 3], q.p[i * 3 + 1], q.p[i * 3 + 2]).applyMatrix4(M).toArray(PX, i * 3); N.set(q.n[i * 3], q.n[i * 3 + 1], q.n[i * 3 + 2]).applyMatrix3(NM).normalize().toArray(NX, i * 3); const c = pal[q.c[i]], k = q.s[i] / 248; /* a nook is a deeper tone of the same colour, a little cooler, never a hole */ CX[i * 3] = c[0] * k; CX[i * 3 + 1] = c[1] * k; CX[i * 3 + 2] = c[2] * k ** 0.72; }
   let at = 0; const flip = M.determinant() < 0; q.m.forEach((n, kind) => { const g = to[kind], e = at + n * 3; if (g) for (; at < e; at += 3) for (const o of flip ? [0, 2, 1] : [0, 1, 2]) { const v = q.i[at + o] * 3; g.p.push(PX[v], PX[v + 1], PX[v + 2]); g.n.push(NX[v], NX[v + 1], NX[v + 2]); g.c.push(CX[v], CX[v + 1], CX[v + 2]); } at = e; });
+}
+/** The solid side of a part in fewer triangles, worked out once for each part that is used. Small ones are drawn anew (`fewer.ts`); for the few big ones places that share a small cube of space become one, which is quicker. */
+const PLAIN = new Map<string, { p: Float32Array; at: Uint16Array; v: Uint16Array }>(), BIG = 4000, /** ornaments high on a roof may miss more */ ROUGH: Record<string, number> = { toe: 0.04, ridgeA: 0.04, pendant: 0.04, logs: 0.04, basket: 0.035 };
+function plain(name: string, err = ROUGH[name] ?? 0.02, one = false) {
+  const id = name + err + one; let r = PLAIN.get(id); if (r) return r; const q = part(name), n = q.m[0] * 3, G = q.m[0] > BIG ? 0.05 : 0.002, by = new Map<number, number>(), of = new Uint16Array(q.p.length / 3), sum: number[] = [], seen = new Set<string>();
+  for (let k = 0; k < n; k++) { const i = q.i[k], a = i * 3, x = q.p[a], y = q.p[a + 1], z = q.p[a + 2], key = (Math.round(x / G) + 32768) * 4294967296 + (Math.round(y / G) + 32768) * 65536 + Math.round(z / G) + 32768; let c = by.get(key); if (c === undefined) { by.set(key, (c = sum.length / 4)); sum.push(0, 0, 0, 0); } of[i] = c; const s = c * 4; sum[s] += x; sum[s + 1] += y; sum[s + 2] += z; sum[s + 3]++; }
+  const p = new Float32Array((sum.length / 4) * 3); for (let i = 0; i < p.length / 3; i++) for (let k = 0; k < 3; k++) p[i * 3 + k] = sum[i * 4 + k] / sum[i * 4 + 3];
+  let at: number[] = [], v: number[] = []; for (let k = 0; k < n; k += 3) { const a = q.i[k], b = q.i[k + 1], c = q.i[k + 2], A = of[a], B = of[b], C = of[c]; if (A === B || B === C || C === A) continue; const m = Math.min(A, B, C), key = m === A ? A + ',' + B + ',' + C : m === B ? B + ',' + C + ',' + A : C + ',' + A + ',' + B; if (seen.has(key)) continue; seen.add(key); at.push(A, B, C); v.push(a, b, c); }
+  if (q.m[0] <= BIG) { const f = fewer(p, at, Array.from({ length: at.length / 3 }, (_, t) => (one ? 0 : q.c[v[t * 3]])), err); at = f.at; v = f.id.flatMap(t => [v[t * 3], v[t * 3 + 1], v[t * 3 + 2]]); }
+  PLAIN.set(id, (r = { p, at: new Uint16Array(at), v: new Uint16Array(v) })); return r;
+}
+/** Writes that plain version. Corners keep the way they look and their colour. `err`: how many metres it may miss the true shape by; `one`: only its shape matters, as for a shadow, and colours need not hold their borders. */
+export function stampPlain(g: Geo, name: string, M: THREE.Matrix4, NM: THREE.Matrix3, tint: number[] = [], err?: number, one?: boolean) {
+  const q = part(name), r = plain(name, err, one), pal = palette(name, tint), flip = M.determinant() < 0, P = new Float32Array(r.p.length); for (let i = 0; i < P.length; i += 3) V.set(r.p[i], r.p[i + 1], r.p[i + 2]).applyMatrix4(M).toArray(P, i);
+  for (let t = 0; t < r.at.length; t += 3) for (const o of flip ? [0, 2, 1] : [0, 1, 2]) { const a = r.at[t + o] * 3, i = r.v[t + o], c = pal[q.c[i]], k = q.s[i] / 248; g.p.push(P[a], P[a + 1], P[a + 2]); N.set(q.n[i * 3], q.n[i * 3 + 1], q.n[i * 3 + 2]).applyMatrix3(NM).normalize(); g.n.push(N.x, N.y, N.z); g.c.push(c[0] * k, c[1] * k, c[2] * k ** 0.72); }
 }
 /** How a part looks from afar, and which set it belongs to near by: 1 lies flat on something and throws no shadow of its own, 2 stands free. What is not listed is always drawn in full. */
 type Far = (g: Geo, c: number) => void; const W = 0x8b6c52, D = 0x5c483b, F = 0x54402f, jar = (h: number, r: number): Far => (g, c) => { g.lathe([[r * 0.55, 0], [r, h * 0.5], [r * 0.6, h * 0.9], [r * 0.5, h]], 6, c); }, frame: Far = g => { g.box(1.36, 0.98, 0.06, F, 0, -0.1, 0); }, none: Far = () => {};
