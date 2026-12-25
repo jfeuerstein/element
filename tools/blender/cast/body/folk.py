@@ -77,14 +77,15 @@ def robe(name, surf, hem, col, trim='th', flare=(.075, .085), heavy=.020, flutes
     C[rf >= m - 3] = PAL[trim]; C[rf == m - 4] = PAL['line']; hl = HL.ravel(); PP, FF, CC, x = cloth2(P, F, C, .0050, lining or col + ':50', soft=(5, .5), L=np.clip(1 - .8 * hl, .2, 1), hl=ink(hl, .34, .80)); k = len(P); H = PP[:, 2] - HY; hipw = np.minimum(np.interp(H / LEG, [-.373, -.273, -.173, -.073, .027, .077], [.05, .17, .22, .44, .87, 1]), .6); lft = sstep(-.11, .11, PP[:, 0]); W = W0(2 * k); W[:, 0] = hipw; W[:, J['lL']] = (1 - hipw) * lft; W[:, J['lR']] = (1 - hipw) * (1 - lft); ang = np.tile(np.tile(A_, m), 2)
     add(name, PP, FF, CC, W, G=np.stack([ang, TOP - PP[:, 2], np.full(2 * k, .04), np.full(2 * k, Lm - .012)], 1), **x); underskirt('underskirt', (name,), hem + floor, col + ':60'); linings((name,), hem + floor + .045); return PS(name)
 # ---- a short cape that lies on the shoulders all round
-def mantle(name, surf, col, trim, length=.150, r0=.080, gap=.010, flare=.020, front=(.20, .50), flutes=((2.50, .32), (3.35, .36), (4.20, .34), (5.00, .36), (5.85, .34), (6.90, .32)), deep=.009, band=.012, lining=None, rise=.004, thick=.005, n=84):
-    """Cut as a ring: as long at every side, so its hem rises over the shoulders and hangs lower in front and behind. front: how far it stands open, at the neck and at the hem (angles from the middle). The arms push it up from below (skin.ts)."""
+def mantle(name, surf, col, trim, length=.150, r0=.080, gap=.010, flare=.020, front=(.20, .50), flutes=((2.50, .32), (3.35, .36), (4.20, .34), (5.00, .36), (5.85, .34), (6.90, .32)), deep=.009, band=.012, lining=None, rise=.004, thick=.005, n=84, filled=False):
+    """Cut as a ring: as long at every side, so its hem rises over the shoulders and hangs lower in front and behind. front: how far it stands open, at the neck and at the hem (angles from the middle). The arms push it up from below (skin.ts). filled: where the coat leaves the neck free, the cape runs up to it all the same (a slight person's neck is all the back there is, and the cape split there)."""
     tb = band; L = length; ts = np.concatenate([[0, .0085 / L, .0100 / L], np.linspace(.09, 1, 13) * (1 - tb * 1.7 / L), 1 - np.array([tb, tb - .0016, .003, 0]) / L]); ph = np.linspace(PI / 2 * .985, -.62, 90); C0 = B(0, .352, 0); lim = SH + .036; m = len(ts); G = np.zeros((m, n, 3)); HL = np.zeros((m, n)); AA = np.zeros((m, n)); tk = D_['trunk']
     An = np.linspace(0, 2 * PI, 97)[:-1]; SEC = []
     for a in An:      # the outline of the shoulders in the upright plane at this angle, arms left out
         d = B2(np.cos(a), 0, np.sin(a)); q = []
         for p in ph:
-            v = d * np.cos(p) + np.array([0, 0, 1.]) * np.sin(p); h = surf.ray(C0, v, .5); h = .14 if h is None else h; h = min(h, lim * (1 - .10 * abs(np.sin(a))) / max(np.cos(p), .05)); q.append(h)
+            v = d * np.cos(p) + np.array([0, 0, 1.]) * np.sin(p); h = surf.ray(C0, v, .5); h = (np.nan if filled else .14) if h is None else h; h = min(h, lim * (1 - .10 * abs(np.sin(a))) / max(np.cos(p), .05)); q.append(h)
+        if filled: q = np.array(q); q[0] = .150 if np.isnan(q[0]) else q[0]; g_ = ~np.isnan(q); q = list(np.interp(np.arange(len(q)), np.flatnonzero(g_), q[g_]))
         SEC.append(cyc(np.array(q + q[::-1]), 2, 1)[:90])
     SEC = np.array([cyc(c, 3, 3) for c in np.array(SEC).T]).T
     def sect(a): j = (a % (2 * PI)) / (2 * PI) * 96; j0 = int(j) % 96; w = j - int(j); return SEC[j0] * (1 - w) + SEC[(j0 + 1) % 96] * w

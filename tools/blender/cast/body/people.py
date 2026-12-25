@@ -43,7 +43,7 @@ def yun():
     hands('skin', .105, name='arms', kind=1)
     for k in 'LR': [cuff(f'bangle{i}', D_['body'], k, .430 + i * .014, .438 + i * .014, 'trim', gap=.0035, flare=0, fold=.0022) for i in (0, 1)]
     legs = trousers('trousers', 'pants', 'straight', full=.94, size=.0158); shoes('boots', 'boot', 'slim', top=1.58, trim='boot:30'); dn = lambda t: ty(t) - HY
-    girdle('belt', sf, 'sash', .062, .112, gap=.008, bulge=.003, out=True); jacket_skirt(sf, legs, dn(1.72), trim='trim', flare=(.056, .062), band=.0135, split=-.30, fl=1.5, round_=.05, length=.60); underskirt('underskirt', ('skirtL', 'skirtR', 'skirtB'), dn(1.72) + .13, 'coat:60'); slim('trousers', .20, .026); tied(PARTSURF('belt'), 'trim', .070, [(-.022, -.150, .0125, .0190, 1, .020, 0), (.034, -.215, .0125, .0200, -1, .024, .004)], out=PARTSURF('skirtL', 'skirtR', 'trousers'), on=.47)
+    girdle('belt', sf, 'sash', .062, .112, gap=.008, bulge=.003, out=True); jacket_skirt(sf, legs, dn(1.72), trim='trim', flare=(.056, .062), band=.0135, split=-.30, fl=1.5, round_=.05, length=.60, lining='coat:22'); underskirt('underskirt', ('skirtL', 'skirtR', 'skirtB'), dn(1.72) + .13, 'coat:30'); slim('trousers', .20, .026); tied(PARTSURF('belt'), 'trim', .070, [(-.022, -.150, .0125, .0190, 1, .020, 0), (.034, -.215, .0125, .0200, -1, .024, .004)], out=PARTSURF('skirtL', 'skirtR', 'trousers'), on=.47)
 def brakka():
     sf = shell('coat', fitted(.0070, elbow=.001, tuck=.324), 60, ball=.050); coat('coat', sf, 'coat', end=.352, hem=.082, hole=.066); stand('collar', 'coat', 'tn', h1=.532, r=(.062, .059), h0=.480, foot=.022); post(); closing(sf, 'coat:45', w=.0065, knob='trim')
     for k in 'LR': gauntlet('glove', k, .322, .492, 'glove', flare=.011)
@@ -82,3 +82,4 @@ CAST = dict(
     brakka=dict(wear=brakka, need=('coat', 'trousers', 'skirtB', 'boots', 'gloveL', 'collar'), body=dict(waist=0.88, t=.70, arm=1.12, fore=1.10, thigh=1.04, calf=1.04, hand=1.05, trunk=[(-.12, 1.08, 1.04, 1.06), (.0, 1.10, 1.06, 1.06), (.10, 1.10, 1.12, 1.06), (.20, 1.08, 1.10, 1.06), (.34, 1.02, 1.02, 1.04)])),
 )
 import folk; CAST.update(folk.CAST)      # elders, children, traders: folk.py
+import valley, valley2; CAST.update(valley.CAST); CAST.update(valley2.CAST)      # towns and valley
