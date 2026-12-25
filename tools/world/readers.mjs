@@ -6,11 +6,11 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-export const RULE = `What comes out of a matrix, a shader or the screen is counted from the middle of the drawing, not from the 0 of the world. In code: trueAt(getWorldPosition(...)), aim(thing, place) instead of lookAt, toScreen(place, cam) instead of project, U.uCam.at instead of .value. In a shader: laid(p, 9.) instead of p/9., laidK(p, .3) instead of p*.3, inWin(p, uWin) for a picture of the land, p+uOrg against a list of places. If it only takes a difference or stays within one body, write the number and the reason into tools/world/readers.json. And build a region round the middle of its own sheet: set group.position to it, never write 8000 into a corner of a mesh.`;
+export const RULE = `What comes out of a matrix, a shader or the screen is counted from the middle of the drawing, not from the 0 of the world. In code: trueAt(getWorldPosition(...)), aim(thing, place) instead of lookAt, toScreen(place, cam) instead of project, U.uCam.at instead of .value. In a shader: laid(p, 9.) instead of p/9., laidK(p, .3) instead of p*.3, lieAt(uHeight, p) and inWin(p, uWin) for a picture of the land, p+uOrg against a list of places. If it only takes a difference or stays within one body, write the number and the reason into tools/world/readers.json. And build a region round the middle of its own sheet: set group.position to it, never write 8000 into a corner of a mesh.`;
 const root = fileURLToPath(new URL('../../', import.meta.url)), LEDGER = root + 'tools/world/readers.json';
 /** The pictures that lie on the world. */ const PICT = 'uNoise|uPaint|uRock|uMat|uHeight|uSurvey|uShadeMap|uLampMap';
 /** What sends a place the right way, and what may be handed a drawn one because it does so inside. */
-const SAFE = /\b(laid|laidK|fnl|inWin|rimAt|trueAt|drawn|aim|toScreen|seat|cliff|blocks|pb0|strokes|strokesFar|strokesAt|groundColor|scuffs|tuftAt|stonesAt|inkStage|inkFinish|distance)\s*\(/g;
+const SAFE = /\b(laid|laidK|fnl|inWin|lieAt|known|rimAt|trueAt|drawn|aim|toScreen|seat|cliff|blocks|pb0|strokes|strokesFar|strokesAt|groundColor|scuffs|tuftAt|stonesAt|inkStage|inkFinish|distance)\s*\(/g;
 /** Takes the calls of SAFE out of a text, with all that is in their brackets. The length stays, so that lines can be counted. */
 function bare(t) { let out = t; for (const m of t.matchAll(SAFE)) { let i = m.index + m[0].length, d = 1; while (i < t.length && d) { const c = t[i++]; if (c === '(') d++; else if (c === ')') d--; } out = out.slice(0, m.index) + out.slice(m.index, i).replace(/[^\n]/g, '\u0001') + out.slice(i); } return out; }
 const comments = t => t.replace(/\/\*[\s\S]*?\*\//g, s => s.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"`\\])\/\/[^\n]*/g, (s, a) => a + ' '.repeat(s.length - a.length));
@@ -46,7 +46,7 @@ export function check(L = readers(), book = ledger()) {
   return bad;
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const L = readers(); if (process.argv.includes('--write')) { let old = {}; try { old = ledger(); } catch { /* the first time */ } const o = {}; for (const r of L) if (!r.right) { const q = (o[r.file] ??= {}); q[r.kind] = [(q[r.kind]?.[0] ?? 0) + 1, old[r.file]?.[r.kind]?.[1] ?? '?']; } writeFileSync(LEDGER, '{\n' + Object.entries(o).map(([f, k]) => `  ${JSON.stringify(f)}: {\n${Object.entries(k).map(([a, b]) => `    ${JSON.stringify(a)}: ${JSON.stringify(b)}`).join(',\n')}\n  }`).join(',\n') + '\n}\n'); }
+  const L = readers(); if (process.argv.includes('--write')) { let old = {}; try { old = ledger(); } catch { /* the first time */ } const o = {}; for (const r of L) if (!r.right) { const q = (o[r.file] ??= {}); q[r.kind] = [(q[r.kind]?.[0] ?? 0) + 1, old[r.file]?.[r.kind]?.[1] ?? '?']; } writeFileSync(LEDGER, '{\n' + Object.entries(o).map(([f, k]) => `  ${JSON.stringify(f)}: {\n${Object.entries(k).map(([a, b]) => `    ${JSON.stringify(a)}: [${b[0]}, ${JSON.stringify(b[1])}]`).join(',\n')}\n  }`).join(',\n') + '\n}\n'); }
   if (process.argv.includes('--all')) for (const r of L) console.log(`${r.right ? '  ' : '! '}${r.file}:${r.line} ${r.kind} ...${r.text}`);
   const bad = check(L); console.log(bad.length ? bad.join('\n') + '\n\n' + RULE : `${L.length} readers of a place, ${L.filter(r => r.right).length} through the origin, the rest known`); process.exit(bad.length ? 1 : 0);
 }

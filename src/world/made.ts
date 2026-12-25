@@ -1,7 +1,7 @@
 import { noise2 } from '../core/math';
 import type { GroundData, Solid } from './contract';
 import { HALF } from './layout';
-import { pack } from './solids';
+import { packing } from './solids';
 import { spot, type Grow, type Known } from './tile';
 import { TILE } from './tiles';
 
@@ -17,7 +17,7 @@ const grow: Grow = function* (r, a, b) {
     const cx = Math.round(X0 / Q) + u, cz = Math.round(Z0 / Q) + v, x = X0 + (u + 0.15 + dice(cx, cz, 0) * 0.7) * Q, z = Z0 + (v + 0.15 + dice(cx, cz, 1) * 0.7) * Q, y = at(r.h, x, z), n = dice(cx, cz, 2); if (y < 0.9 || at(r.path, x, z) > 0.02 || at(r.fresh, x, z) > -50 || n > 0.45 + at(r.wood, x, z) * 0.4 + noise2(x * 0.03, z * 0.03) * 0.1) continue; const s = 0.75 + dice(cx, cz, 3) * 0.7, g = dice(cx, cz, 4) * 6.283, c = Math.cos(g), d = Math.sin(g);
     if (n > 0.12) L.push({ x, z, y0: y - 1, y1: y + 5 * s, hw: 0.28 * s, hd: 0.28 * s, s: 0, c: 1, r: 0.28 * s, tag: 'tree' }); else if (n > 0.02) { const cut: number[] = []; for (const [p, q, w] of [[0.12, 0.985, 0.12], [1, 0.2, 0], [-1, 0.2, 0], [0, 0.2, 1], [0, 0.2, -1]]) { const l = Math.hypot(p, q, w), A = (p * c + w * d) / l, B = q / l, C = (-p * d + w * c) / l; cut.push(A, B, C, A * x + B * y + C * z + 0.72 * s); } L.push({ x, z, y0: y - 1, y1: y + 0.8 * s, hw: s, hd: s, s: d, c, tag: 'rock', climb: true, surf: 'stone', cut: Float64Array.from(cut), heads: 1 }); }
     else L.push({ x, z, y0: y - 1, y1: y + 1.6, hw: 1.4, hd: 2.2, s: d, c, climb: true, surf: 'stone', ...(n > 0.01 ? { ramp: 0 + y } : {}) });
-  } if (v % 4 === 3) yield; } return { plants: {}, starts: {}, solids: pack(L) };
+  } if (v % 4 === 3) yield; } return { plants: {}, starts: {}, solids: yield* packing(L) };
 };
 export const MADE: Record<string, Known> = { '6,4': { ground: GROUND, grow } };
 /** The same land on all eight sides, without river and road, to try the other seams and the corners. */

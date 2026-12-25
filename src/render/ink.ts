@@ -39,7 +39,7 @@ export const U = {
   uPaper: { value: c(0xeadfc6) }, uInk: { value: c(0x2a2a33) }, uFogCol: { value: c(0xb8cfd6) }, uFog: { value: 0.0011 }, uShadeMap: { value: null as THREE.Texture | null }, /** where the lamps hang (lamps.ts), and how far they are lit */ uLampMap: { value: null as THREE.Texture | null }, uLampOn: { value: 0 },
   uSunDir: { value: new THREE.Vector3(0.4, 0.8, 0.3) }, uSunCol: { value: c(0xffffff) }, /** how strong the sun or moon is: 3 at noon, 0.8 when the sun has just gone */ uSunK: { value: 3 }, /** 1 while the sun stands low: what faces it burns orange with a hard edge, everything else is violet shade */ uLow: { value: 0 }, /** the same, and a bout does not put it out */ uGraze: { value: 0 }, uCam: new Spot(new THREE.Vector3()),
   uSkyTop: { value: c(0x3f7fa8) }, uSkyMid: { value: c(0x9cc8cf) }, uSkyLow: { value: c(0xf2dcb0) }, uNight: { value: 0 },
-  uHeight: { value: null as THREE.Texture | null }, uMat: { value: null as THREE.Texture | null }, uTide: { value: 0 }, /** a wall looks for the shadow that falls on it this far out in front of itself, in metres: eaves then shade the top of a wall and not all of it */ uEave: { value: 0.55 }, uWind: { value: 1 }, /** the breeze (game/breeze.ts): which way it blows, east and south; and how far its gusts have run, along it and across, counted from the eye */ uBreeze: { value: new THREE.Vector4(1, 0, 0, 0) }, uSepia: { value: 0 }, uIndoor: { value: 0 },
+  uHeight: { value: null as THREE.Texture | null }, uMat: { value: null as THREE.Texture | null }, uTide: { value: 0 }, /** a wall looks for the shadow that falls on it this far out in front of itself, in metres: eaves then shade the top of a wall and not all of it */ uEave: { value: 0.55 }, uWind: { value: 1 }, /** how far the shadows of the clouds have gone with the breeze, metres east and south (sky.ts) */ uWay: { value: new THREE.Vector2() }, /** the breeze (game/breeze.ts): which way it blows, east and south; and how far its gusts have run, along it and across, counted from the eye */ uBreeze: { value: new THREE.Vector4(1, 0, 0, 0) }, uSepia: { value: 0 }, uIndoor: { value: 0 },
   uPaint: { value: null as THREE.Texture | null }, uRock: { value: null as THREE.Texture | null }, uCloudTex: { value: null as THREE.Texture | null }, uKeyA: { value: c(0xffffff) }, uKeyB: { value: c(0xffffff) },
   /** the hue a place's background is held to, as an offset from grey; how far; pixels to a metre at one metre off; how wide a figure's edge light and line are */
   uTone: { value: new THREE.Vector3(0.05, 0.01, -0.12) }, uStage: { value: 1 }, uFore: { value: 0 }, /** the middle of the bout: x, z, the height of its floor, and how far the light reaches */ uRing: new Spot(new THREE.Vector4(RING.x, RING.z, 0, 6), true), /** the height of the ground under the ring */ uRingY: { value: 0 }, /** how far out of focus the backdrop of a close-up is */ uSoft: { value: 0 }, /** the brightest thing in the air: where, how strong, what colour */ uGlow: new Spot(new THREE.Vector4(0, 0, 0, 0)) /* three.js makes the last one 1: a fire at the origin of every bare stage */, uGlowC: { value: new THREE.Vector3(1, 1, 1) }, /** its other end: a flame is as long as the way it has come, and lights whoever threw it too */ uGlowA: new Spot(new THREE.Vector3()), uPxM: { value: 900 }, /** the same, but never more than a fight's lens gives: a line has a least width in the picture, whatever lens looks at it */ uPxK: { value: 900 }, uRimW: { value: 0.0125 }, uLineW: { value: 0.0046 },
@@ -49,12 +49,14 @@ export function mixPaint() { U.uPaint.value ??= strokeTexture(); U.uRock.value ?
 
 export const INK_PARS = LAID + /* glsl */`
 uniform sampler2D uSurvey, uNoise, uPaint, uRock; uniform float uTime, uColorAll, uFog, uNight, uSepia, uIndoor, uForce, uLampOn; uniform sampler2D uLampMap;
-uniform vec3 uPaper, uInk, uFogCol, uSunDir, uSunCol, uCam, uKeyA, uKeyB, uTone; uniform float uLow, uStage, uPxM, uRimW, uRingY; uniform vec4 uGlow; uniform vec3 uGlowC, uGlowA;
+uniform vec3 uPaper, uInk, uFogCol, uSunDir, uSunCol, uCam, uKeyA, uKeyB, uTone; uniform float uLow, uStage, uPxM, uRimW, uRingY; uniform vec2 uWay; uniform vec4 uGlow; uniform vec3 uGlowC, uGlowA;
 /** Brush marks laid along whichever plane a surface faces. r broad, g dab, b dry, a wash */
 vec4 strokesAt(vec3 p, vec3 n, float s, vec2 o){ vec3 w = pow(abs(n), vec3(5.)); w /= w.x+w.y+w.z; return texture2D(uPaint, p.xz*s+o)*w.y + texture2D(uPaint, p.zy*s+vec2(o.y,0.)+.37)*w.x + texture2D(uPaint, p.xy*s+vec2(o.x,0.)+.61)*w.z; }
 vec4 strokes(vec3 p, vec3 n, float s){ return strokesAt(p, n, s, fract(uOrg*s)); }
-/** Marks that are wider from afar: s goes from a to b with t. A place far out times a changing width is dust, so only the drawing's own metres are, and the way to its middle counts where the width stands still. */
-vec4 strokesFar(vec3 p, vec3 n, float a, float b, float t){ vec2 q = uOrg-uNear; return strokesAt(p+vec3(uNear.x,0.,uNear.y), n, mix(a, b, t), mix(fract(q*a), fract(q*b), t)); }
+/** Marks that are wider from afar: s goes from a to b with t. A place far out times a changing width is dust, so only the way from a middle nearby is (fade in origin.ts), and the way to that one counts where the width stands still. */
+vec4 strokesFrom(vec2 m, vec3 p, vec3 n, float a, float b, float t){ vec2 q = uOrg-m; return strokesAt(p+vec3(m.x,0.,m.y), n, mix(a, b, t), mix(fract(q*a), fract(q*b), t)); }
+vec4 strokesFar(vec3 p, vec3 n, float a, float b, float t){ vec4 r = strokesFrom(uNear, p, n, a, b, t); if(uNext.z > 0.) r = mix(r, strokesFrom(uNext.xy, p, n, a, b, t), uNext.z); return r; }
+float pencil(vec2 m, vec3 p, float n, float t){ float o = dot(uOrg-m, vec2(.62,.46)); return abs(fract(dot(p+vec3(m.x,0.,m.y), vec3(.62,1.25,.46))*mix(1.6, .35, t) + mix(fract(o*1.6), fract(o*.35), t) + n*1.4) - .5)*2.; }
 /** Value and temperature move together: thick strokes warm and light, thin ones cool and dark. */
 vec3 painted(vec3 c, vec4 a, vec4 b, float k){ float v = (a.r-.5)*.62 + (b.g-.5)*.34 + (a.a-.5)*.3; return c*mix(vec3(1.), exp(v*vec3(.86,.72,.46)*1.25), k); }
 float revealAt(vec2 p){
@@ -65,15 +67,14 @@ float revealAt(vec2 p){
 vec3 inkStage(vec3 col, vec3 wp, vec3 nW, float force){
   float dist = distance(uCam, wp);
   // the shadows of the clouds go over the land in big quiet shapes
-  { float cq = texture2D(uNoise, laid(wp.xz,520.)+uTime*vec2(.0021,.0013)).r*.72+texture2D(uNoise, laid(wp.xz,140.)+uTime*vec2(.0075,.0046)).r*.28; col *= mix(vec3(1.), vec3(.60,.65,.78), smoothstep(.555,.585,cq)*(1.-force)*(1.-uNight)*(1.-uIndoor)*(1.-.8*uLow)*.85); }
+  { float cq = texture2D(uNoise, laid(wp.xz,520.)-uWay/520.).r*.72+texture2D(uNoise, laid(wp.xz,140.)-uWay/164.).r*.28; col *= mix(vec3(1.), vec3(.60,.65,.78), smoothstep(.555,.585,cq)*(1.-force)*(1.-uNight)*(1.-uIndoor)*(1.-.8*uLow)*.85); }
   float raw = revealAt(wp.xz), rv = max(raw, force);
   float L = pow(max(dot(col, vec3(.32,.5,.18)), 0.), .5);
   // brush-and-ink reading of the same lighting: three washes plus hatching that follows the form
   float n = texture2D(uNoise, laid(wp.xz,23.) + wp.y*.021).r;
   float t = L*(1.-uNight*.15) + (n-.5)*.22 - (1.-abs(nW.y))*.2;
   float wash = .53 + .19*smoothstep(.17,.25,t) + .16*smoothstep(.36,.46,t) + .12*smoothstep(.58,.70,t); /* a drawing not yet coloured in: nearly all of it is bare paper, and only the deepest shade gets a grey */
-  float ht = smoothstep(12., 140., dist), hf = mix(1.6, .35, ht), ho = dot(uOrg-uNear, vec2(.62,.46)); /* as with strokesFar */
-  float h = abs(fract(dot(wp+vec3(uNear.x,0.,uNear.y), vec3(.62,1.25,.46))*hf + mix(fract(ho*1.6), fract(ho*.35), ht) + n*1.4) - .5)*2.;
+  float ht = smoothstep(12., 140., dist), h = pencil(uNear, wp, n, ht); if(uNext.z > 0.) h = mix(h, pencil(uNext.xy, wp, n, ht), uNext.z); /* as with strokesFar */
   float hatch = smoothstep(.10,.42, h + smoothstep(.14,.32,t)*1.2) /* pencil strokes only where no light falls */;
   wash *= mix(.80, 1., mix(hatch, 1., smoothstep(14.,48.,dist)));
   vec3 pap = uPaper*mix(vec3(1.), vec3(.13,.19,.46), sqrt(uNight))*mix(vec3(1.), vec3(.95,.58,.60), uLow*(1.-uNight)); /* the bare sheet lies in the light of the hour: rosy at dusk, blue under the moon. White, it cut a hole into the night */ vec3 ink = mix(uInk*mix(1., .5, uNight), pap, wash);
@@ -299,7 +300,7 @@ vec3 groundColor(vec2 p, float h, vec3 n, float tide, out float grassy, out floa
   if(rk > .002){ float band = texture2D(uNoise, vec2(p.x*.004+p.y*.004+fract((uOrg.x+uOrg.y)*.004), h*.03)).r;
   vec3 rock = mix(${glsl3(0xa58c78)}, ${glsl3(0xc6a888)}, smoothstep(.34,.64,band)*.5+.25); rock = mix(rock, ${glsl3(0x8c8283)}, smoothstep(.5,.72,band*.25+b*.75)*.5);
   g = mix(g, rock, rk); } rocky = rk;
-  if(kn > .01){ /* a step has a pale lip where the grass ends and a dark foot where the next begins, both with an edge */ vec2 dn = n.xz/max(length(n.xz), .02)*2.4; float hu = texture2D(uHeight, inWin(p-dn, uWin)).r, hd = texture2D(uHeight, inWin(p+dn, uWin)).r, c = (hu+hd-2.*h)*min(1., length(n.xz)*6.)+(d-.5)*.45+(b-.5)*.5, k1 = min(kn*7.7, 1.); g = mix(g, g*vec3(.50,.52,.62), k1*smoothstep(.50,.56,c)); float lp = k1*smoothstep(-.52,-.58,c); g = mix(g, g*vec3(1.22,1.17,1.05), lp);
+  if(kn > .01){ /* a step has a pale lip where the grass ends and a dark foot where the next begins, both with an edge */ vec2 dn = n.xz/max(length(n.xz), .02)*2.4; float hu = lieAt(uHeight, p-dn).r, hd = lieAt(uHeight, p+dn).r, c = (hu+hd-2.*h)*min(1., length(n.xz)*6.)+(d-.5)*.45+(b-.5)*.5, k1 = min(kn*7.7, 1.); g = mix(g, g*vec3(.50,.52,.62), k1*smoothstep(.50,.56,c)); float lp = k1*smoothstep(-.52,-.58,c); g = mix(g, g*vec3(1.22,1.17,1.05), lp);
 #ifdef DRAWN
     gLip = k1*smoothstep(-1.5,-1.8,c);
 #endif

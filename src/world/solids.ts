@@ -39,7 +39,7 @@ export class Lot {
   private write(i: number, c: Col & Solid) {
     const o = i * W, n = this.n; n[o] = c.x; n[o + 1] = c.z; n[o + 2] = c.y0; n[o + 3] = c.y1; n[o + 4] = c.hw; n[o + 5] = c.hd; n[o + 6] = c.s; n[o + 7] = c.c; n[o + 8] = c.r ?? NaN; n[o + 9] = c.ramp ?? NaN; this.over[i] = c.over; this.at[i] = 0;
     if (c.cut) { this.at[i] = this.used; this.cuts = grow(this.cuts, this.used + c.cut.length); this.cuts.set(c.cut, this.used); this.used += c.cut.length; }
-    n[o + 10] = this.row({ climb: c.climb, solid: c.solid, tag: c.tag, surf: c.surf, group: c.group, heads: c.heads, planes: c.cut ? c.cut.length / 4 : undefined, roof: c.roof }); this.flag[i] = (c.off ? OFF : 0) | (c.solid === false ? SOFT : 0) | (c.cut ? HULL : 0) | (c.over || c.roof ? ROOF : 0);
+    n[o + 10] = this.row({ climb: c.climb, solid: c.solid, tag: c.tag, surf: c.surf, group: c.group, heads: c.heads, planes: c.cut ? c.cut.length / 4 : undefined, roof: c.roof, lean: c.lean }); this.flag[i] = (c.off ? OFF : 0) | (c.solid === false ? SOFT : 0) | (c.cut ? HULL : 0) | (c.over || c.roof ? ROOF : 0);
   }
   /** Another kind for one of them: only `solid` ever changes. */
   soft(i: number, solid: boolean | undefined) { this.n[i * W + 10] = this.row({ ...this.kind[this.n[i * W + 10]], solid }); this.flag[i] = (this.flag[i] & ~SOFT) | (solid === false ? SOFT : 0); }
@@ -59,11 +59,13 @@ export class Lot {
   /** A plain copy, with only what is there. */
   plain(i: number): Col {
     const o = i * W, n = this.n, k = this.kind[n[o + 10]], f = this.flag[i], c: Col = { x: n[o], z: n[o + 1], y0: n[o + 2], y1: n[o + 3], hw: n[o + 4], hd: n[o + 5], s: n[o + 6], c: n[o + 7] }; if (n[o + 8] === n[o + 8]) c.r = n[o + 8]; if (n[o + 9] === n[o + 9]) c.ramp = n[o + 9]; if (k.climb !== undefined) c.climb = k.climb; if (k.solid !== undefined) c.solid = k.solid; if (k.tag !== undefined) c.tag = k.tag; if (k.surf !== undefined) c.surf = k.surf; if (k.group !== undefined) c.group = k.group;
-    if (f & OFF) c.off = true; if (f & HULL) { c.cut = this.cuts.slice(this.at[i], this.at[i] + k.planes! * 4); c.heads = k.heads; } if (f & ROOF) c.over = this.over[i]; if (this.order) c.dyn = true; return c;
+    if (f & OFF) c.off = true; if (f & HULL) { c.cut = this.cuts.slice(this.at[i], this.at[i] + k.planes! * 4); c.heads = k.heads; } if (f & ROOF) { c.over = this.over[i]; if (k.roof) Object.assign(c, { roof: k.roof, lean: k.lean }); } if (this.order) c.dyn = true; return c;
   }
   *each(roofs = false): Generator<number> { if (this.order) yield* this.order; else for (let i = 0; i < this.top; i++) if (this.n[i * W] === this.n[i * W] && !!(this.flag[i] & ROOF) === roofs) yield i; }
 }
-const shape = (k: Kind): Over | undefined => { if (!k.roof) return undefined; const r = k.roof, f = r[0] === 'hip' ? hipOver(r[1], r[2], r[3], r[4], r[5]) : gableOver(r[1], r[2], r[3]), l = k.lean; return l ? (x, z) => f(x, z) * l[1] + x * l[0] + z * l[2] : f; };
+/** Roofs by their name: the two every house of the delta has, and those a region brings along (`Region.roofs`). A roof crosses as a name and numbers. */
+export const ROOFS: Record<string, (...n: number[]) => Over> = { hip: hipOver, gable: gableOver };
+const shape = (k: Kind): Over | undefined => { if (!k.roof) return undefined; const [name, ...n] = k.roof, make = ROOFS[name]; if (!make) throw new Error('no roof called ' + name); const f = make(...(n as number[])), l = k.lean; return l ? (x, z) => f(x, z) * l[1] + x * l[0] + z * l[2] : f; };
 
 /** One solid of a lot by its names. It holds no numbers itself. */
 export class Live implements Col {
@@ -76,6 +78,9 @@ export class Live implements Col {
 /** Makes an ordinary object again of one with the names, so that whoever keeps it can put it down once more. */
 export function loose(c: Live): Col { const p = c.lot.plain(c.i), o = c as unknown as Partial<Live>; Object.setPrototypeOf(c, Object.prototype); delete o.i; delete o.lot; return Object.assign(c, p) as Col; }
 /** Many solids as numbers, to hand them over (`Physics.put` takes them in), with their squares. A roof is named by its shape, because a function does not cross. */
-export function pack(list: Solid[]): Solids {
-  const L = new Lot('', true); for (const c of list) L.add(c); const s: Solids = { n: L.n.slice(0, L.top * W), cuts: L.cuts.slice(0, L.used), kind: L.kind }, { flag, at, walls, roofs } = Lot.from('', s), q = (c: Chains): Squares => ({ i0: c.i0, j0: c.j0, ni: c.ni, nj: c.nj, n: c.n, head: c.head, tail: c.tail, next: c.next.slice(0, c.n), item: c.item.slice(0, c.n) }); return { ...s, grid: { flag, at, walls: q(walls), roofs: q(roofs) } };
+export function pack(list: Solid[]): Solids { const it = packing(list); let r; do r = it.next(); while (!r.done); return r.value; }
+/** The same in steps, for a page without a worker: a tile full of trees takes several milliseconds. */
+export function* packing(list: Solid[]): Generator<void, Solids> {
+  const L = new Lot(''); for (let i = 0; i < list.length; i++) { L.add(list[i]); if (i % 128 === 127) yield; } const q = (c: Chains): Squares => ({ i0: c.i0, j0: c.j0, ni: c.ni, nj: c.nj, n: c.n, head: c.head, tail: c.tail, next: c.next.slice(0, c.n), item: c.item.slice(0, c.n) });
+  return { n: L.n.slice(0, L.top * W), cuts: L.cuts.slice(0, L.used), kind: L.kind, grid: { flag: L.flag.slice(0, L.top), at: L.at.slice(0, L.top), walls: q(L.walls), roofs: q(L.roofs) } };
 }

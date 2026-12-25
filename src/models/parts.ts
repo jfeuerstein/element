@@ -6,14 +6,18 @@ import { fewer } from './fewer';
 import { PARTS_HEAD, PARTS_Z } from './parts.data';
 interface Part { p: Float32Array; n: Float32Array; c: Uint8Array; s: Uint8Array; i: Uint16Array; /** triangles of each kind: solid, lit, window, cloth */ m: number[]; pal: (number | [string, number])[] }
 /** What pack.py writes: the shared parts, or those of one region. */
-export interface Pack { PARTS_HEAD: typeof PARTS_HEAD; PARTS_Z: string } const SHARED: Pack = { PARTS_HEAD, PARTS_Z };
+export interface Pack { PARTS_HEAD: typeof PARTS_HEAD; PARTS_Z: string } let SHARED: Pack = { PARTS_HEAD, PARTS_Z };
 let all: Map<string, Part> | null = null;
+/** The shared parts as they are packed, to hand them to a worker, which has none of its own (they would be in the file twice); it takes them in with `share`. */
+export const shared = () => SHARED, share = (p: Pack) => { SHARED = p; all = null; };
 /** The file holds each place once, the triangles, and a colour, a rounding angle and the shade. Which way every corner looks is worked out here, by the same sums as in pack.py. */
-export function unpack({ PARTS_HEAD, PARTS_Z }: Pack = SHARED) {
-  const b = unzlibSync(Uint8Array.from(atob(PARTS_Z), c => c.charCodeAt(0))), M = new Map<string, Part>(), H = Object.entries(PARTS_HEAD), cos = Array.from({ length: 181 }, (_, a) => Math.round(Math.cos((a * Math.PI) / 180) * 1000) / 1000);
+export function unpack(p: Pack = SHARED) { const it = unpacking(p); let r; do r = it.next(); while (!r.done); return r.value; }
+/** The same in steps, one part after the other, for a pack that comes while somebody plays. */
+export function* unpacking({ PARTS_HEAD, PARTS_Z }: Pack): Generator<void, Map<string, Part>> {
+  const z = bytes(PARTS_Z); yield; const b = unzlibSync(z), M = new Map<string, Part>(), H = Object.entries(PARTS_HEAD), cos = Array.from({ length: 181 }, (_, a) => Math.round(Math.cos((a * Math.PI) / 180) * 1000) / 1000);
   let nv = 0, nt = 0, ns = 0; for (const [, [v, m, s]] of H) { nv += v; nt += m[0] + m[1] + m[2] + m[3]; ns += s; }
   const oi = nv * 6, os = oi + nt * 6, oc = os + ns, oa = oc + nt, zz = (o: number, n: number, i: number) => { const u = b[o + i] | (b[o + n + i] << 8); return u & 1 ? -((u + 1) >> 1) : u >> 1; }; let v0 = 0, t0 = 0, s0 = 0;
-  for (const [name, [V, m, shades, step, lo, pal]] of H) {
+  for (const [name, [V, m, shades, step, lo, pal]] of H) { yield;
     const T = m[0] + m[1] + m[2] + m[3], Q = [0, 1, 2].map(k => { const a = new Int32Array(V); for (let i = 0, q = 0; i < V; i++) a[i] = q += zz(k * nv * 2, nv, v0 + i); return a; }), [X, Y, Z] = Q, c = new Uint16Array(T * 3), A = b.subarray(oa + t0, oa + t0 + T), C = b.subarray(oc + t0, oc + t0 + T);
     for (let i = 0, top = -1; i < T * 3; i++) { c[i] = top + 1 - (b[oi + t0 * 3 + i] | (b[oi + nt * 3 + t0 * 3 + i] << 8)); if (c[i] > top) top = c[i]; }
     const F = new Float64Array(T * 3), L = new Float64Array(T), at = new Uint32Array(V + 1), by = new Uint16Array(T * 3), fill = new Uint32Array(V);
@@ -29,9 +33,12 @@ export function unpack({ PARTS_HEAD, PARTS_Z }: Pack = SHARED) {
     if (used !== shades) console.warn('part', name, 'has', used, 'shades, not', shades); v0 += V; t0 += T; s0 += shades; M.set(name, { p: new Float32Array(p), n: new Float32Array(n), c: new Uint8Array(cc), s: new Uint8Array(ss), i: ix, m, pal });
   } return M;
 }
+/** What was written as text, as bytes again. */
+const bytes = (s: string) => { const t = atob(s), b = new Uint8Array(t.length); for (let i = 0; i < b.length; i++) b[i] = t.charCodeAt(i); return b; };
 /** A region brings parts of its own (`src/regions/<name>`). None of them is in the game until this is called, and none is left after `dropPack`. `far`: their rows of the table FAR. */
 const PACKS = new Map<string, string[]>();
-export function addPack(id: string, p: Pack, far: Record<string, [1 | 2, Far]> = {}) { if (PACKS.has(id)) return; all ??= unpack(); const M = unpack(p), names = [...M.keys()], twice = names.find(n => all!.has(n)); if (twice) throw new Error(`two parts called ${twice}`); for (const [n, q] of M) all.set(n, q); Object.assign(FAR, far); PACKS.set(id, names); }
+export function addPack(id: string, p: Pack, far: Record<string, [1 | 2, Far]> = {}) { for (const _ of addingPack(id, p, far)); }
+export function* addingPack(id: string, p: Pack, far: Record<string, [1 | 2, Far]> = {}): Generator<void> { if (PACKS.has(id)) return; all ??= unpack(); const M = yield* unpacking(p), names = [...M.keys()], twice = names.find(n => all!.has(n)); if (twice) throw new Error(`two parts called ${twice}`); for (const [n, q] of M) all.set(n, q); Object.assign(FAR, far); PACKS.set(id, names); }
 export function dropPack(id: string) { const own = PACKS.get(id); if (!own) return; for (const n of own) { all!.delete(n); delete FAR[n]; } /* what was worked out for them goes too: the keys begin with the name */ for (const m of [PLAIN, DYED]) for (const k of [...m.keys()]) if (own.some(n => k.startsWith(n))) m.delete(k); PACKS.delete(id); }
 export const part = (name: string) => { const q = (all ??= unpack()).get(name); if (!q) throw new Error('no part called ' + name); return q; };
 const V = new THREE.Vector3(), N = new THREE.Vector3(), C = new THREE.Color(), PX = new Float32Array(65536 * 3), NX = new Float32Array(65536 * 3), CX = new Float32Array(65536 * 3);
