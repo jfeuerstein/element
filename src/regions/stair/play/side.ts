@@ -4,17 +4,19 @@ import type { Co, Game } from '../../../game/game';
 import { sit, type Seat } from '../../../game/pass';
 import { answer, give } from '../../../game/state';
 import type { Side, Tales } from '../../../game/tales';
-import { ASKS, look, overheard, says, sights, type Beat, type Event, type SC } from '../story';
+import { ASKS, BEATS, look, NOTES, overheard, passed, says, sights, type Beat, type Event, type SC } from '../story';
+import { direct } from '../../../models/face';
 import type { Sheet } from '../story/sheet';
+import { CALLED } from '../story/wall';
 import { water, type FirstLife } from '../places';
 import { barge, MOOR } from '../places/gullet';
 import { B, F4, YARD } from '../places/plan';
-import { idOf } from './cast';
+import { idOf, spawns } from './cast';
 import { haul } from './haul';
 import { lock, seen as view } from './lock';
 import { Paper } from './paper';
-import { lay } from './props';
-import { AFTER, EYE, GATE, HATS, HEAR, LANE, lane, LOOK, RINGS, SEAT, STAND, type Spot } from './where';
+import { lay, stand } from './props';
+import { AFTER, EYE, GATE, HATS, HEAR, LANE, lane, LOOK, PASS, RINGS, SEAT, STAND, type Spot } from './where';
 /** The first chapter of the city as it is played: from the first step into the gorge to the wall in the Fourth. The words are in `story`, the places in `where.ts`; here is what the talks ask, what they do, and who stands where at which hour.
  * What has to be remembered lies in the flags of the save under `w_stair_…` (what the hands did) and `st_…` (what the talks know). Nothing is written half way: a haul that was left in the middle has not been. */
 export function side(g: Game, T: Tales): Side {
@@ -44,7 +46,7 @@ export function side(g: Game, T: Tales): Side {
   const WHO: Record<string, () => At> = {
     anka: () => ({ at: IS.hauled() ? STAND.ankaHut : STAND.anka }), veck: () => ({ at: IS.hauled() ? STAND.veckHut : STAND.veck }),
     kip: () => (holding() ? null : { at: STAND.kip }),
-    ilo: () => { if (Math.hypot(g.pl.p.x - STAND.ilo4[0], g.pl.p.z - STAND.ilo4[1]) < 90) return { at: STAND.ilo4 }; return up(1) ? null : { at: STAND.ilo }; },
+    ilo: () => { if (Math.hypot(g.pl.p.x - STAND.ilo4[0], g.pl.p.z - STAND.ilo4[1]) < 110) return { at: way('fourth') === 'eight' && day() >= num('st_d_fourth') + 7 ? STAND.iloWet : STAND.ilo4 }; return up(1) ? null : { at: STAND.ilo }; },
     teel: () => (h() > 9.5 && h() < 17 ? { at: STAND.teel } : null),
     suri: () => (hers() && h() > 1 && h() < 5.2 ? sat(STAND.step) : null), harrit: () => (!hers() && num('st_door') !== 2 && h() > 1 && h() < 5.2 ? sat(STAND.step) : null),
     sela: () => ({ at: out ? STAND.selaOut : STAND.sela }),
@@ -52,22 +54,28 @@ export function side(g: Game, T: Tales): Side {
   /** The stones there may lie a hand higher or lower than the plan says. */ const floor = (q: Spot) => { const y = q[3] < -100 ? q[3] : w.ph.ground(q[0], q[1], q[3] + 0.6, 0.6).y; return Math.abs(y - q[3]) < 0.7 ? y : q[3]; };
   const now = new Map<string, Spot | null>(); let peopleT = 0;
   /** Whether somebody would be seen to come or go. */ const seen = (a: Actor, q: Spot | null) => { const p = g.pl.p, open = (x: number, y: number, z: number) => { const X = x - p.x, Z = z - p.z, L = Math.hypot(X, Z); return Math.abs(y - p.y) < 40 && L < 60 && (L < 6 || (X * -Math.sin(g.yaw) + Z * -Math.cos(g.yaw)) / L > 0.35); }; return (!a.hide && open(a.x, a.y, a.z)) || (!!q && open(q[0], q[3], q[1])); };
+  /** Tan Ilo goes up to the Fourth, and people belong to the ground they live on: there he is a guest. */ const GUEST = 'stair/ilo4'; let guest = false; const upThere = () => { const q = STAND.ilo4, d = Math.hypot(g.pl.p.x - q[0], g.pl.p.z - q[1]), id = idOf('ilo'); if (guest && (d > 115 || !A.by.has(id))) { A.leave(GUEST); guest = false; } else if (!guest && d < 90 && !A.by.has(id) && w.regions.ready(q[0], q[1])) { guest = true; const s = spawns().find(p => p.id === id)!; for (const _ of A.join(GUEST, [{ ...s, at: [q[0], q[1], q[2], q[3]] }])) /* one body, at once */; } };
   /** Puts everybody where they belong at this hour. `cut`: the picture is dark, so it may be done at once. */
-  const people = (cut = false) => { for (const id in WHO) { const a = A.by.get(idOf(id)); if (!a || !A.list.includes(a)) { now.delete(id); continue; } const q = WHO[id](), at = q?.at ?? null, was = now.get(id); if (was === at && a.hide === !at) continue; if (!cut && now.has(id) && seen(a, at)) continue; if (at && !w.regions.ready(at[0], at[1])) continue; now.set(id, at); a.hide = !at; a.pose = q?.pose ?? 'idle'; if (at) A.place(a, at[0], floor(at), at[1], at[2]); else if (a.rig) a.rig.root.visible = false; } };
+  const people = (cut = false) => { upThere(); for (const id in WHO) { const a = A.by.get(idOf(id)); if (!a || !A.list.includes(a)) { now.delete(id); continue; } const q = WHO[id](), at = q?.at ?? null, was = now.get(id); if (was === at && a.hide === !at) continue; if (!cut && now.has(id) && seen(a, at)) continue; if (at && !w.regions.ready(at[0], at[1])) continue; now.set(id, at); a.hide = !at; a.pose = q?.pose ?? 'idle'; if (at) A.place(a, at[0], floor(at), at[1], at[2]); else if (a.rig) a.rig.root.visible = false; } };
   /** The three at the gate, and the barge in the gorge. A place that has just come knows nothing yet. */
-  let moored: unknown = null, below: unknown = null; const things = () => { const b = w.regions.place('stair', 'gullet'), a = w.regions.place('stair', 'b1'); if (b !== moored) { moored = b; if (b) barge.to(IS.hauled() ? MOOR[2] : MOOR[0]); } if (a !== below) { below = a; first()?.run.put([up(1), up(2), up(3)]); } };
+  let moored: unknown = null, below: unknown = null; const things = () => { const b = w.regions.place('stair', 'gullet'), a = w.regions.place('stair', 'b1'); if (b !== moored) { moored = b; if (b) barge.to(IS.hauled() ? MOOR[2] : MOOR[0]); } if (a !== below) { below = a; first()?.run.put([up(1), up(2), up(3)]); } const late = (n: number) => !!way('first') && day() >= num('st_d_first') + n, two = num('st_g2') === 2; stand('row', late(2) && num('st_g1') === 2); stand('one', late(4) && !two && num('st_g1') !== 2); stand('two', late(4) && two); };
   /** The water of the city and everything on it goes on, all in one moment: only while the picture is dark. */ const fast = (till: () => boolean, most = 400) => { const c = w.regions.place('stair', 'city')?.life, a = first(); for (let i = 0; i < most * 10 && !till(); i++) { c?.step?.(0.1, g.pl.p); a?.step?.(0.1, g.pl.p); } };
   /** The boat without a lamp: how far up the lock it is, and where it is going. */ let dark: { z: number; to: number } | null = null;
   const boat = (dt: number) => { if (!dark && IS.gate_dark() && !f().st_boat && first()) dark = { z: LANE.wait, to: LANE.wait }; if (!dark) return; const d = dark.to - dark.z; dark.z += Math.sign(d) * Math.min(Math.abs(d), 2.4 * dt); if ((dark.to === LANE.wait && !IS.gate_dark() && g.state === 'play') || dark.z <= LANE.gone) { dark = null; lay(null); return; } lay(lane(dark.z, dark.z > 75.5 ? water.level(0) : dark.z > 45.5 ? water.chamber(1).y : water.level(1))); };
 
   // ── what is heard and shown
   const line = (e: Event) => { const l = overheard(ctx(), e)[0]; return l ? (l.who === 'you' ? l.text : `"${l.text}"`) : ''; }, hear = (e: Event, sec = 7) => { f()['w_stair_e_' + e] = 1; g.ui.hint(line(e), sec); }, once = (e: Event) => { if (!f()['w_stair_e_' + e]) hear(e); };
-  let list: Beat[] = [], listT = 0; const fresh = () => { listT = 0; };
+  let list: Beat[] = [], listT = 0; const fresh = () => { listT = newsT = 0; };
   const spot = (b: Beat): [number, number, number?] | undefined => { const q = LOOK[b.id]; return q ? [q[0], q[1], q[3]] : b.at; };
-  /** Looks at one thing: a talk with nobody. */ const watch = (b: Beat, then?: () => void) => T.watch('stair', b.id, spot(b), look(b), () => { fresh(); then?.(); });
+  /** Looks at one thing: a talk with nobody. */ const watch = (b: Beat, then?: () => void) => { if (b.id === 'noon' || b.id === 'shut' || b.id === 'asks') f().w_stair_noon = day(); T.watch('stair', b.id, spot(b), look(b), () => { fresh(); then?.(); }); };
   /** A scene that begins by itself, because one is already sitting there. */ const begins = (...ids: string[]) => { const b = sights(ctx()).find(q => ids.includes(q.id)); if (b) watch(b); };
   /** What only happens once the talk is over. */ const after = (co: () => Co) => T.then(co);
   /** Hours go by in the dark. */ const hours = function* (n: number, also?: () => void): Co { const t = h() + n; yield* T.until(t % 24, () => { also?.(); people(true); things(); }); };
+
+  /** What is seen in passing stands under the picture, line after line, and nobody has to stop for it. */ let under: string[] = [], underT = 0; const pass = (dt: number) => { if ((underT -= dt) > 0 || !under.length) return; const l = under.shift()!, sec = 2 + l.length / 19; g.ui.hint(l, sec); underT = sec; };
+  const passes = () => { if (under.length || underT > 0) return; for (const id in PASS) if (near(PASS[id], 8, 5)) { const b = passed(ctx()).find(q => q.id === id); if (!b) continue; for (const y of look(b)(ctx())) if (typeof y === 'string') under.push(direct(y.replace(/^\*/, '')).text); underT = 0; } };
+  /** Every noon the wall asks, whether somebody has sat down or not. Only not when whoever asked is asleep, or when the bench has become kind. */ const asks = () => { const d = day(); if (num('w_stair_noon') === d || h() < 12 || h() > 12.4 || !near(SEAT.bench, 26, 4)) return; const c = ctx(); f().w_stair_noon = d; if (said('asks') || (way('fourth') === 'eight' && d >= num('st_d_fourth') + 7)) return; const [q, a] = CALLED(c); under.push(q, a.replace(/,"$/, '."')); underT = 0; };
+  /** In how many days there is something new for whoever comes to the wall every noon. 0: today, or nothing within a week. */ const news = () => { const HERE = new Set(['you', 'teel', 'ilo', 'sela']), keep = day(), at = (d: number) => { g.s.day = keep + d; const c = ctx(), is = c.is; c.is = q => ((q as string) === 'noon' || (q as string) === 'yard' ? true : is(q)); const l = BEATS.filter(b => HERE.has(b.who) && !b.pass && !f()['t_st_' + b.id] && b.when(c)).map(b => b.id); g.s.day = keep; return l; }, had = new Set(at(0)); if (h() < 11.8 && ['noon', 'shut', 'asks'].some(q => had.has(q))) return 0; for (let d = 1; d <= 7; d++) if (at(d).some(q => !had.has(q))) return d; return 0; };
 
   // ── the haul, the lock
   const hauling = function* (): Co {
@@ -81,16 +89,17 @@ export function side(g: Game, T: Tales): Side {
 
   // ── sitting
   const seat = (q: Spot, r: number): Seat => ({ x: q[0], z: q[1], y: q[3], yaw: q[2], r }), rest = (q: Spot, to: number, o: { days?: number; also?: () => void; then?: () => void } = {}) => { T.scene(() => sit(g, { to, at: seat(q, 2.4), days: o.days, also: () => { o.also?.(); people(true); things(); fresh(); } })); begin = o.then ?? null; }; let begin: (() => void) | null = null;
+  let days = 0, newsT = 0;
   type Use = { x: number; y: number; z: number; r: number; label: string; fn: () => void; pri?: number };
   const uses = (U: Use[]) => {
     if (w.time > listT) { listT = w.time + 0.2; list = sights(ctx()); } const p = g.pl.p, put = (q: Spot, r: number, label: string, fn: () => void, pri = 0) => { if (Math.hypot(q[0] - p.x, q[1] - p.z) < r) U.push({ x: q[0], y: q[3], z: q[1], r, label, fn, pri }); };
-    for (const b of list) { const q = spot(b); if (!q || Math.hypot(q[0] - p.x, q[1] - p.z) > 3.6) continue; U.push({ x: q[0], z: q[1], y: q[2] ?? w.ph.ground(q[0], q[1], p.y + 1).y, r: 3.4, label: b.label!, fn: () => watch(b), pri: b.now ? 3 : 1 }); }
+    for (const b of list) { const q = spot(b); if (!q || Math.hypot(q[0] - p.x, q[1] - p.z) > 3.6) continue; U.push({ x: q[0], z: q[1], y: q[2] ?? w.ph.ground(q[0], q[1], p.y + 1).y, /* what can be done again and again gives way to what is new, and to a seat beside it */ r: b.again === 'always' ? 2.6 : 3.4, label: b.label!, fn: () => watch(b), pri: b.now ? 3 : b.again === 'always' ? 0 : 1 }); }
     // the gate of the First
     if (first()) { if (f().st_windle && !IS.gate1()) put(GATE.peg, 2.4, 'Put the windle on the peg', () => T.scene(function* () { yield* opening(null); f().w_stair_gate1 = 1; fresh(); }), 1);
     if (holding()) for (const n of [1, 2, 3]) { const [at, id, label] = LOADS[n - 1]; if (!up(n) && said(id)) put(at, 2.4, label, () => letUp(n), 2); }
     if (theDay() && f().st_g3 && way('first')) { if (h() < 20.5 && h() > 12) put(SEAT.gate, 2.4, 'Sit here until it is dark', () => rest(SEAT.gate, 21)); else if (IS.gate_dark()) { if (said('gate_boat') && !f().st_boat) put(GATE.peg, 2.6, 'Open the gate', () => T.scene(function* () { yield* opening('boat'); f().st_boat = 1; begin = () => begins('gate_through'); }), 2); put(SEAT.gate, 2.4, said('gate_boat') && !f().st_boat ? 'Leave it shut, and sit here until it gets light' : 'Sit here until it gets light', () => rest(SEAT.gate, 6.2)); } } }
     // the bench and the yard
-    if (bench()) { if (!noon()) put(SEAT.bench, 2.2, 'Sit in the sun until noon', () => rest(SEAT.bench, 11.95, { then: () => begins('noon', 'shut', 'asks', 'eight') })); if (said('noon') && !two()) put(SEAT.late, 2.2, 'Sit here until the bell says two', () => rest(SEAT.late, 1.95)); }
+    if (bench()) { if (w.time > newsT) { newsT = w.time + 1; days = news(); } const until = (label: string, days?: number) => put(SEAT.bench, 2.2, label, () => rest(SEAT.bench, 11.95, { days, then: () => begins('noon', 'shut', 'asks', 'eight') })); if (days > 1) until('Come back here every noon', days); else if (!noon()) until('Sit in the sun until noon'); else if (days) until('Come back here at noon tomorrow', 1); if (said('noon') && !two()) put(SEAT.late, 2.2, 'Sit here until the bell says two', () => rest(SEAT.late, 1.95)); }
     if (yard() && (h() < 5.6 || h() > 22)) put(SEAT.yard, 1.6, 'Sit here until it gets light', () => rest(SEAT.yard, 6));
   };
 
@@ -107,16 +116,18 @@ export function side(g: Game, T: Tales): Side {
     give(c) { const was = c.page; c.page = p => (PAGE.has(p) ? (answer(g.s, 'stair', p).way || undefined) as ReturnType<typeof was> : was(p)); },
     shot: b => (b === 'gate_chair' ? view(EYE.chair, 34) : b === 'gate_sheets' ? view(EYE.sheets, 34) : b === 'gate_boat' ? view(EYE.boat, 40) : null),
     shows(what, read) { const s = what as Sheet; if (!s.sheet) return false; paper.show(s); read(); return true; },
-    mum: id => id === 'suri' || id === 'harrit' || (id === 'teel' && !says(ctx(), 'teel')) || (id === 'stair.sela' && out) || (id === 'stair.ilo' && holding() && said('gate_onions')),
+    notes: () => { const c = ctx(), any = (...ids: string[]) => ids.some(said), K: Record<string, () => boolean> = { wall: () => !!f().w_stair_e_bench || any('noon', 'sela_first'), rope: () => !!f().w_stair_e_gorge_in || any('anka_size'), water: () => any('kip_first'), top: () => any('eda_first', 'sink'), tile: () => any('q_tile', 'tile'), stone: () => any('q_stone', 'ledger'), block: () => any('q_word', 'lowen_first'), night: () => Object.keys(f()).some(k => k.startsWith('t_st_five_')), table: () => any('sela_buns', 'table'), pull: () => !!f().st_table }; return NOTES.filter(n => K[n.id]?.()).map(n => ({ title: n.title, text: n.line(c), done: n.id === 'wall' && any('asks') })); },
+    mum: id => id === 'suri' || id === 'harrit' || (id === 'teel' && !says(ctx(), 'teel')) || (id === 'stair.sela' && out) || (id === 'stair.ilo' && ((holding() && said('gate_onions')) || (guest && !BEATS.some(b => b.who === 'ilo' && b.now && !said(b.id) && b.when(ctx()))))),
     tick(dt) {
       paper.tick(dt);
       if (begin && g.state === 'play') { const b = begin; begin = null; b(); }
-      boat(dt);
+      boat(dt); if (g.state === 'play') pass(dt);
       if ((peopleT -= dt) > 0) return; peopleT = 0.3; things(); if (out && g.state === 'play' && !bench()) out = false; if (g.state === 'play' || g.state === 'menu') people(!now.size); if (g.state !== 'play') return;
       HATS.forEach((q, i) => { if (near(q, 9)) f().w_stair_hats = num('w_stair_hats') | (1 << i); });
+      passes(); asks();
       if (said('gate_boat') && !f().st_boat && !theDay()) f().st_boat = 2;
       if (!said('anka_size') && !IS.hauled()) { if (near(STAND.anka, 170, 60)) once('gorge_in'); if (f().w_stair_e_gorge_in && near(STAND.anka, 75, 40)) once('gorge_near'); } if (near(HEAR.bench, 14, 6)) once('bench');
     },
-    reset() { paper.away(); now.clear(); out = false; begin = null; dark = null; lay(null); moored = below = null; peopleT = 0; fresh(); }, peek: () => ({ now: [...now].map(([k, q]) => [k, !!q]), list: sights(ctx()).map(b => b.id), hour: h(), day: day() }),
+    reset() { paper.away(); under = []; now.clear(); out = false; begin = null; dark = null; if (guest) A.leave(GUEST); guest = false; lay(null); moored = below = null; peopleT = 0; fresh(); }, peek: () => ({ now: [...now].map(([k, q]) => [k, !!q]), list: sights(ctx()).map(b => b.id), hour: h(), day: day() }),
   };
 }

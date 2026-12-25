@@ -3,10 +3,10 @@ import { PACKS, STAIR_ROOFS } from './parts';
 import { close, open } from './people';
 import { PLACES } from './places';
 import { spawns } from './play/cast';
-import { nobody } from './play/props';
+import { chairs, nobody } from './play/props';
 import { side } from './play/side';
 import { LM, PAGES, TALK } from './story';
 
 /** The Stair Country, put together: each part comes from the folder of whoever builds it. `bare.ts` still knows the way on foot through it, for the tools. */
-const region: Region = { id: 'stair', places: [...PLACES, nobody], packs: PACKS, roofs: STAIR_ROOFS, get people() { return spawns(); }, pages: PAGES, landmarks: LM, talk: TALK, side, proofs: [], fires: {}, keys: null, air: null, open, close };
+const region: Region = { id: 'stair', places: [...PLACES, nobody, chairs], packs: PACKS, roofs: STAIR_ROOFS, get people() { return spawns(); }, pages: PAGES, landmarks: LM, talk: TALK, side, proofs: [], fires: {}, keys: null, air: null, open, close };
 export default region;

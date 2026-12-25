@@ -29,7 +29,7 @@ export const LANE = { wait: 89, in: 61, out: 30, gone: -30 }, lane = (z: number,
 /** From where the lock is seen while it is worked: over the shoulder of whoever turns the windle. And from the wall down to those who wait. */
 export const EYE = { lock: [at(F1, L1 - 5.4, 76.6, Q1 + 3.1), at(F1, L1 + 9, 60, Q1 - 3.6)], chair: [at(F1, L1 + 3, 78, Q1 + 1.2), at(F1, -9.6, 101, 75.2)], sheets: [at(F1, L1 + 8, 78, Q1 + 1.2), at(F1, -4.4, 92, 75.2)], boat: [at(F1, L1 - 1, 80, Q1 + 0.6), lane(LANE.wait - 1, 74.6)] } as const;
 /** Where one can sit until something happens. */
-export const SEAT = { bench: at(F4, left - 14.6, 21.6, B.quay, H), /** at the end of the bench, by the way round to the yard */ late: at(F4, left - 14.6, 31.4, B.quay, H), yard: at(F4, left - YARD.step[0] + 1.3, YARD.step[1] - 2, B.two, H), /** on the bench before the keeper's house, over the river */ gate: at(F1, ONE.kip[0], 75.9, Q1, 0), hut: tow(HUT.door - 6.4, -0.8, -H) };
+export const SEAT = { bench: at(F4, left - 14.6, 23.3, B.quay, H), /** at the end of the bench, by the way round to the yard */ late: at(F4, left - 14.6, 31.4, B.quay, H), yard: at(F4, left - YARD.step[0] + 1.3, YARD.step[1] - 2, B.two, H), /** on the bench before the keeper's house, over the river */ gate: at(F1, ONE.kip[0], 75.9, Q1, 0), hut: tow(HUT.door - 6.4, -0.8, -H) };
 /** Where one stands after the haul: at the hut, before Anka. */
 export const AFTER = tow(HUT.door - 3, 0.3, 0);
 
@@ -38,10 +38,10 @@ const POST = (i: number) => tow(POSTS[NAMED[i]], 0.15), BENCH: Spot = at(F4, lef
 export const LOOK: Record<string, Spot> = {
   post1: POST(0), post2: POST(1), post3: POST(2), post4: POST(3), post5: POST(4), mouth: tow(MOUTH, -1.4), /** at the head of the stairs that come up beside the lock */ plate: at(F1, L1 - 1.8, 78.4, Q1 - 0.35, PI), kip_log: at(F1, L1 - 5.2, 75.6, Q1, -H),
   gate_chair: at(F1, L1 - 0.8, 77.1, Q1), gate_sheets: at(F1, L1 - 3.6, 77.1, Q1), gate_boat: at(F1, L1 - 2.2, 76.8, Q1), gate_through: at(F1, L1 - 2.2, 70, Q1),
-  noon: BENCH, shut: BENCH, asks: BENCH, eight: BENCH, down: PAGE, copied: PAGE, yard: GO, out: GO, again: GO, nights: GO, harrit_no: GO, harrit_news: GO, harrit_home: GO, sold: GO, behind8: GO, behind5: GO, kind: GO, shared: GO,
+  noon: BENCH, shut: BENCH, asks: BENCH, eight: BENCH, down: PAGE, copied: PAGE, yard: GO, /** beside the step */ out: at(F4, left - YARD.step[0] + 1.3, YARD.step[1] + 0.2, B.two, -H), again: GO, nights: GO, harrit_no: GO, harrit_news: GO, harrit_home: GO, sold: GO, behind8: GO, behind5: GO, kind: GO, shared: GO,
 };
-/** What is seen in passing, and from how near. */
-export const PASS: Record<string, Spot> = { order_after: at(F1, L1 - 14, 74, Q1), chair_again: at(F3, -F3.b.wide / 2 - 2.5, 8, Q3) };
+/** What is seen in passing, and from how near; and where the things stand that are seen. */
+export const PASS: Record<string, Spot> = { order_after: at(F1, L1 - 14, 74, Q1), chair_again: at(F3, -F3.b.wide / 2 - 2.5, 8, Q3) }, STANDS = { row: at(F1, L1 - 15.6, 71.2, Q1), third: at(F3, -F3.b.wide / 2 - 3.5, 8, Q3, H) };
 /** The five granaries as one walks past them, and the three black rings. */
 export const HATS: Spot[] = AUNTS.map(([, z]) => at(F4, B.W + 5, z, B.quay)), RINGS: Spot[] = GAP.z.map(z => at(F4, left - GAP.d, z, B.quay));
 /** The places where one hears something before anybody speaks to one: how far up the river, or a spot. */
