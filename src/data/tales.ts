@@ -349,10 +349,10 @@ const bell: Tale = {
       if (c.is('post_seen')) { yield '*~n The arm went over at eleven twenty-four. The bell rang at eleven thirty-nine.'; if (once(c, 'bell_post1')) { yield '*~w You stood between them and counted. He is right. The bell is late.'; if (c.ally === 'tavik') yield '@tavik ~s A late bell is worse than no bell. ~d You believe it.'; if (c.ally === 'hanzei') yield '@hanzei ~t Fifteen minutes. ~w It is good to meet a mistake that nobody ordered.'; } return; }
       yield c.is('tide_in') ? '*~n A float in a cage, and a wooden arm. The arm points at the sea, so the water is coming in.' : '*~n A float in a cage, and a wooden arm. The arm points at the land, so the water is still going out.'; yield '*~t At low water it will tip over. Nobody has painted a number on it. It does not need one.'; const i = yield ['(Wait here until it tips.)', '(Come back later.)']; if (i === 0) deed(c, 'wait_turn');
     } },
-    { id: 'ommi', who: 'ommi', when: c => c.is('bell_late') && (said(c, 'bell_mind') || said(c, 'bell_told') || c.is('post_seen')), *say(c) {
+    { id: 'ommi', who: 'ommi', when: c => c.is('bell_late') && !said(c, 'bell_ask') && (said(c, 'bell_mind') || said(c, 'bell_told') || c.is('post_seen')), *say(c) {
       yield '~r He thinks that it is his head. ~s It is not his head.'; yield* asks([['You knew?', ['~s I row past that bell. Three weeks ago I touched mud where there is no mud. ~n So I stopped listening to it.', '~w He lights his lamp at the turn. I go by him.']], ['And if he is wrong?', ['~r Then we are wrong together.']], ['Have you told him?', ['~S Me? ~r He would write it down. "Ommi says that I am right." ~y He would put it in a frame.']]], 'People walk by that bell.');
       const p = c.page('flats'); yield p === 'publish' ? '~D Forty carts walk by that bell now. ~s Fifteen minutes is a cart and a half.' : p === 'amend' ? '~s They read the tables, and then they hear the bell. The two do not agree. ~d They believe the bell. It is louder.' : p === 'seal' ? '~s Only our own. ~d I know all their names. That does not make it better.' : '~s They do. ~d I go up and down and shout. I am too old to be a bell.';
-      yield '~n It is something up in the steeple. ~r I do not climb. You look as if you climb.';
+      if (said(c, 'bell_pup1')) { yield '~q And you have been up there. ~r Well?'; yield '*~n You show her with your hands.'; yield '~S A seal. ~r Fifteen minutes of seal.'; } else yield '~n It is something up in the steeple. ~r I do not climb. You look as if you climb.';
     } },
     { id: 'witness', who: 'noro', when: c => c.is('post_seen') && c.is('bell_late') && said(c, 'bell_mind') && !said(c, 'bell_pup1'), *say(c) {
       yield '~q Well? ~F No. Wait. I will sit down first.'; const i = yield said(c, 'bell_ommi') ? ['You are right. The bell is late.', 'Ommi says that it is not your head.'] : ['You are right. The bell is late.', 'Fifteen minutes. I counted.'];
@@ -394,6 +394,7 @@ const bell: Tale = {
     } },
     { id: 'nine', who: 'noro', again: 'turns', when: c => c.is('bell_late') && said(c, 'bell_told') && end(c, 'bell') === 0 && !said(c, 'bell_ask'), *say(c) { yield '~t Fifteen and a half, this morning. ~w It has had breakfast.'; yield* nine(c); } },
     { id: 'lamp', who: 'ommi', when: c => said(c, 'bell_ask') && c.is('bell_late') && end(c, 'bell') === 0, *say(c) {
+      if (!said(c, 'bell_ommi')) { yield '~r He thinks that it is his head. ~s It is not his head. ~w I go by his lamp. I have for years.'; }
       yield '*~n You ask her to light the Finger at every true low water, for nine days.'; yield '~q At night? ~S Every night? ~r For a seal.';
       const i = yield ['For the people on the mud.', 'He says that it is navigation.', 'For him.'];
       if (i === 0) yield '~s That is the right answer. ~r It is not the true one.'; if (i === 1) yield '~r Navigation. ~p Is that what he called it?'; if (i === 2) yield '~S Do not be clever. ~y I have a ferry to run.';
