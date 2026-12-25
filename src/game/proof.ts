@@ -27,7 +27,7 @@ export interface Proof {
   /** The nearest fire a torch can be lit at, and water a pail can be filled from. */ fire?: At; water?: At;
   /** Meadows it stands in. */ grass?: string[]; /** Whether the tide, or the wind, has a say in it: the solver then looks at them */ sea?: boolean; windy?: boolean;
   /** Places on foot apart from each other: which spot lies where, and the ways between, with seconds and a name. */ zone?: Record<string, string>; trips?: [from: string, to: string, secs: number, how: string][];
-  /** Where a pillar makes sense. */ posts?: string[]; /** The solver looks no deeper than so many deeds. */ deep?: number;
+  /** Where a pillar makes sense, and where somebody would light the grass. */ posts?: string[]; lights?: string[]; /** The solver looks no deeper than so many deeds. */ deep?: number;
 }
 
 /** Ice or damp on the ground, or in a gap. */
@@ -178,7 +178,7 @@ const dry = { heat: 0, wet: 0 }, o0: At = [0, 0];
 
 export const PROOFS: Proof[] = [
   {
-    id: 'level', sheet: '6,5', at: [-288, 96], by: 'sesi', line: 'Water finds its level.', truth: 'true', hour: 9, water: [-296, 95], fire: [-300, 82], deep: 5,
+    id: 'level', sheet: '6,5', at: [-288, 96], by: 'sesi', line: 'Water finds its level.', truth: 'true', hour: 9, water: [-296, 95], fire: [-300, 82], deep: 4,
     spots: { aside: [-299, 93], gateA: [-297.5, 95], inA: [-296, 95], lipB: [-284, 98], lipC: [-286, 85], down: [-284, 103], above: [-286, 80], B: [-284, 97], C: [-286, 86], besideC: [-288, 87] },
     parts: [
       { id: 'A', kit: 'basin', stuff: 'stone', at: o0, spot: 'inA', level: 0.9, area: 9, feed: 0.1, ...dry }, { id: 'B', kit: 'basin', stuff: 'stone', at: o0, spot: 'B', level: 0.9, area: 4, ...dry }, { id: 'C', kit: 'basin', stuff: 'stone', at: o0, spot: 'C', level: 0.9, area: 4, ...dry },
@@ -191,7 +191,7 @@ export const PROOFS: Proof[] = [
     naive: [['push block1 inA earth', 'wait 60', 'push block2 inA earth', 'wait 300']],
     shown: [['carry board gateA', 'wait 120', 'push block1 lipB earth', 'end'], ['carry board gateA', 'carry lipstone besideC', 'wait 80', 'carry lipstone lipC', 'end'],
       ['freeze gateA', 'wait 20', 'freeze gateA', 'wait 20', 'freeze gateA', 'wait 20', 'freeze gateA', 'wait 20', 'freeze gateA', 'wait 20', 'freeze gateA', 'wait 15', 'freeze lipB', 'wait 5', 'freeze gateA', 'wait 15', 'freeze lipB', 'wait 5', 'freeze gateA', 'wait 15', 'freeze lipB', 'wait 5', 'freeze gateA', 'wait 15', 'freeze lipB', 'wait 5', 'freeze gateA', 'end']],
-    ways: 3, min: 2, help: ['level-leaf', 'level-bucket', 'level-tavik'], after: 'level:green',
+    ways: 4, min: 2, help: ['level-leaf', 'level-bucket', 'level-tavik'], after: 'level:green',
   },
   {
     id: 'bet', sheet: '6,5', at: [216, 376], by: 'guo', line: 'It cannot be moved. G.S.', truth: 'false', hour: 9, sea: true, fire: [268, 276], posts: ['hole'],
@@ -204,10 +204,10 @@ export const PROOFS: Proof[] = [
     goal: [{ part: 'slab', key: 'spot', is: 'socket', hold: 2 }],
     naive: [['tie rope slab', 'pull slab flat winch'], ['raise hole', 'wait 26'], ['push slab flat earth']],
     shown: [['wait 90', 'tie cask1 slab', 'tie cask2 slab', 'tie cask3 slab', 'tie cask4 slab', 'tie rope slab', 'wait 290', 'push slab flat hands', 'push slab socket hands', 'end'], ['wait 100', 'freeze hole', 'freeze flat', 'pull slab flat tools', 'freeze socket', 'pull slab socket tools', 'end'], ['wait 90', 'tie cask1 slab', 'tie cask2 slab', 'tie cask3 slab', 'wait 330', 'pull slab flat tools', 'pull slab socket tools', 'end']],
-    ways: 3, min: 3, help: ['bet-cask', 'bet-seal', 'bet-dao'], after: 'bet:seat',
+    ways: 4, min: 4, help: ['bet-cask', 'bet-seal', 'bet-dao'], after: 'bet:seat',
   },
   {
-    id: 'honest', sheet: '6,5', at: [-495, 267], by: 'rukan', line: 'No fire burns uphill on this hill.', truth: 'false', hour: 9, windy: true, fire: [-410, 352], water: [-470, 352], grass: ['liar-ne', 'liar-sw'], posts: ['post1', 'post2', 'post3'], deep: 2,
+    id: 'honest', sheet: '6,5', at: [-495, 267], by: 'rukan', line: 'No fire burns uphill on this hill.', truth: 'false', hour: 9, windy: true, fire: [-410, 352], water: [-470, 352], grass: ['liar-ne', 'liar-sw'], posts: ['post1', 'post2', 'post3'], lights: ['s1', 's3', 's5', 't1', 't5'], deep: 2,
     spots: {
       ...Object.fromEntries([1, 2, 3, 4, 5].flatMap(i => [['s' + i, [-487.5 - 2.83 * (i - 1), 259.5 + 2.83 * (i - 1)]], ['t' + i, [-552.2 + 2.83 * (i - 1), 324.2 - 2.83 * (i - 1)]]])) as Record<string, At>,
       trough: [-483, 255], trough2: [-556, 328], sails: [-480, 262], south1: [-498.5, 274.5, 0], south2: [-492.5, 274.5, 0], top1: [-502.7, 270.5, -Math.PI / 4], top2: [-498.5, 274.7, -Math.PI / 4], west1: [-502.5, 264.8, Math.PI / 2], west2: [-502.5, 270.8, Math.PI / 2], post1: [-502.3, 270.9], post2: [-500.6, 272.6], post3: [-498.9, 274.3],
@@ -232,8 +232,8 @@ export const PROOFS: Proof[] = [
     links: [{ from: 'boulder', to: 'half1', how: 'halves' }, { from: 'boulder', to: 'half2', how: 'halves' }, { from: 'half2', to: 'ditch', how: 'rolls', stop: 'below' }, { from: 'ditch', to: 'seat2', how: 'leg', up: true }],
     goal: [{ part: 'half1', key: 'spot', is: 'seat1', hold: 3 }, { part: 'half2', key: 'spot', is: 'seat2', hold: 3 }],
     naive: [['push boulder below earth', 'push boulder below earth', 'wait 60'], ['light bowl hands', 'wait 100']],
-    shown: [['push block1 below earth', 'light bowl hands', 'wait 12', 'wet boulder hands', 'light bowl hands', 'wait 12', 'wet boulder hands', 'light bowl hands', 'wait 12', 'wet boulder hands', 'end'], ['carry wedge1 hole1', 'carry wedge2 hole2', 'carry wedge3 hole3', 'tie rope boulder', 'wet boulder hands', 'end'], ['wet boulder water', 'freeze hole1', 'freeze hole2', 'freeze hole3', 'raise below', 'end']],
-    ways: 3, min: 3, help: ['twice-peg', 'twice-tea', 'twice-dao'], after: 'twice:benches',
+    shown: [['push block1 below earth', 'light bowl hands', 'wait 12', 'wet boulder hands', 'light bowl hands', 'wait 12', 'wet boulder hands', 'light bowl hands', 'wait 12', 'wet boulder hands', 'end'], ['carry wedge1 hole1', 'carry wedge2 hole2', 'carry wedge3 hole3', 'tie rope boulder', 'wet boulder hands', 'end'], ['wet boulder water', 'freeze hole1', 'raise below', 'end']],
+    ways: 12, min: 3, help: ['twice-peg', 'twice-tea', 'twice-dao'], after: 'twice:benches',
   },
   {
     id: 'thread', sheet: '6,5', at: [4, -204], by: 'tenpa', line: 'I can carry a bridge over this in one hand.', truth: 'true', hour: 9, windy: true, fire: [-30, -178], deep: 6,
@@ -243,7 +243,7 @@ export const PROOFS: Proof[] = [
     links: [], goal: [{ part: 'thick', key: 'spot', is: 'east', hold: 1 }],
     naive: [['carry thick east climb'], ['pull thick east tools'], ['carry line east climb', 'tie line winch', 'pull thick east winch']],
     shown: [['tie line thick', 'tie line bag', 'light bowl hands', 'wait 12', 'loose bag', 'wait', 'tie line winch', 'pull thick east winch', 'end'], ['tie line thick', 'carry line east glide', 'tie line winch', 'pull thick east winch', 'end'], ['tie line thick', 'carry line east climb', 'tie line winch', 'pull thick east winch', 'end']],
-    ways: 3, min: 3, help: ['thread-streamer', 'thread-crane', 'thread-wick'], after: 'thread:basket',
+    ways: 4, min: 4, help: ['thread-streamer', 'thread-crane', 'thread-wick'], after: 'thread:basket',
   },
   {
     id: 'line', sheet: '6,5', at: [222, 12], by: 'qiu', line: 'My three stones stand in one line. Checked twice.', truth: 'once', hour: 9, fire: [312, 66], water: [330, 14], deep: 3,

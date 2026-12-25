@@ -199,13 +199,15 @@ export class Meadow {
   /** Runs the fire on by dt (a tenth of a second in the game). `wind` is the free breeze, metres a second. */
   step(dt: number, wind: [number, number], cover: Shelter[] = []) {
     if (this.damp > 0) { this.damp -= dt; if (this.damp < 1e-6) { this.damp = 0; this.wet.fill(0); } else for (let i = 0; i < this.n; i++) if (this.wet[i] > 0) this.wet[i] = Math.max(0, this.wet[i] - dt); } if (!this.lit.length) return;
-    const best = new Map<number, number>(); for (const i of this.lit) { const still = cover.length > 0 && lee(this.x[i], this.z[i], wind, cover); for (let k = 0; k < 8; k++) { const j = this.by[i * 8 + k]; if (j < 0 || this.st[j] !== DRY || this.wet[j] > 0) continue; const [a, b] = NEXT[k], d = k < 4 ? CELL : CELL * Math.SQRT2, u = (a * CELL) / d, v = (b * CELL) / d, q = runs(still ? 0 : wind[0] * u + wind[1] * v, (this.y[j] - this.y[i]) / d) / d; if (q > 0 && q > (best.get(j) ?? 0)) best.set(j, q); } }
-    for (let i = 0; i < this.n; i++) if (this.got[i] > 0 && !best.has(i) && this.st[i] === DRY) this.got[i] = 0;
-    for (const i of this.lit) this.left[i] -= dt; this.lit = this.lit.filter(i => { if (this.left[i] > 1e-6) return true; this.st[i] = BLACK; this.left[i] = 0; return false; });
-    this.waiting = 0; for (const [j, q] of best) { this.got[j] = Math.min(1, this.got[j] + q * dt); if (this.got[j] >= 1 - 1e-6) { if (this.lit.length < LIMITS.cells) this.kindle(j); else this.waiting++; } }
+    // how fast it runs to each neighbour that is still dry: the fastest counts
+    if (rate.length < this.n) rate = new Float64Array(this.n * 2); const on: number[] = []; for (const i of this.lit) { const still = cover.length > 0 && lee(this.x[i], this.z[i], wind, cover); for (let k = 0; k < 8; k++) { const j = this.by[i * 8 + k]; if (j < 0 || this.st[j] !== DRY || this.wet[j] > 0) continue; const d = k < 4 ? CELL : CELL * Math.SQRT2, q = runs(still ? 0 : ((wind[0] * NEXT[k][0] + wind[1] * NEXT[k][1]) * CELL) / d, (this.y[j] - this.y[i]) / d) / d; if (q > 0 && q > rate[j]) { if (!rate[j]) on.push(j); rate[j] = q; } } }
+    for (let i = 0; i < this.n; i++) if (this.got[i] > 0 && !rate[i] && this.st[i] === DRY) this.got[i] = 0;
+    let n = 0; for (const i of this.lit) { this.left[i] -= dt; if (this.left[i] > 1e-6) this.lit[n++] = i; else { this.st[i] = BLACK; this.left[i] = 0; } } this.lit.length = n;
+    this.waiting = 0; for (const j of on) { this.got[j] = Math.min(1, this.got[j] + rate[j] * dt); rate[j] = 0; if (this.got[j] >= 1 - 1e-6) { if (this.lit.length < LIMITS.cells) this.kindle(j); else this.waiting++; } }
   }
   count(s: number) { let c = 0; for (let i = 0; i < this.n; i++) if (this.st[i] === s) c++; return c; }
 }
+let rate = new Float64Array(256);
 const NEXT: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 /** What a meadow is by the days since it burned: black for one, green for two more, then dry again. */
 export const turf = (days: number) => (days < 1 ? BLACK : days < 3 ? GREEN : DRY);
