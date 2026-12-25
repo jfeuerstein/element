@@ -163,7 +163,7 @@ def mantle(name, surf, col, trim, length=.150, r0=.080, gap=.010, flare=.020, fr
             kk = sstep(.15, 1, t); r = x + nx * g + flare * t ** 2.2 + deep * fl * kk + .006 * np.exp(-(min(u, 1 - u) / .02) ** 2) * kk; G[i, j] = B(np.cos(a) * r, y + ny * g - .006 * (1 - np.cos(3 * a)) * .0, np.sin(a) * r); HL[i, j] = hv * kk; AA[i, j] = a
     P, F = grid(G, False); F = outward(P, F, np.array([0, 0, HY + .30])); rf = np.repeat(np.arange(m - 1), n - 1); cf = np.tile(np.arange(n - 1), m - 1); C = np.full(len(F), PAL[col]); ed = (rf >= m - 3) | (rf == 0); sd = (cf == 0) | (cf == n - 2); C[ed | sd] = PAL[trim]; C[((rf == m - 4) | (rf == 1)) & ~sd] = PAL['line']; hl = HL.ravel()
     far = np.repeat((1 - ts) * L, n); PP, FF, CC, x = cloth2(P, F, C, thick + sink * sstep(.010, .032, far), lining or col + ':50', soft=(4, .5), L=np.clip(1 - .8 * hl, .2, 1), hl=ink(hl, .42, .85)); ca = np.abs(np.tile(np.cos(AA.ravel()), 2)); h = PP[:, 2] - HY; k = ca ** 4 * np.clip((.48 - h) / .12, 0, 1) * .22; s = np.where(PP[:, 0] > 0, 1, 0); W = W0(len(PP)); W[:, 1] = 1 - k; W[:, J['aL']] = k * s; W[:, J['aR']] = k * (1 - s)
-    inn = (np.arange(len(PP)) >= len(PP) // 2).astype(float); add(name, PP, FF, CC, W, G=np.stack([np.tile(AA.ravel(), 2), .515 - h - .010 * inn, np.zeros(len(PP)), -.2 - SH * .5 + .007 * inn], 1), **x); return Surf(PP, FF, W)      # an arm lifts both sides of the cloth to the same height, and the lining would show in spots: it is told of an arm a little lower and nearer in
+    inn = (np.arange(len(PP)) >= len(PP) // 2).astype(float); hb = h.reshape(2, m, n).copy(); hb[:, m - 4:] = hb[:, [m - 5]]; add(name, PP, FF, CC, W, G=np.stack([np.tile(AA.ravel(), 2) + 20 * inn, .515 - hb.ravel() - .010 * inn, np.zeros(len(PP)), -.2 - SH * .5 + .007 * inn], 1), **x); return Surf(PP, FF, W)      # an arm lifts both sides of the cloth to the same height, and the lining would show in spots: it is told of an arm a little lower and nearer in
 def wrap_neck(sf, un, x0=.068, h0=.506, x1=.016, h1=.27, right=1.05, left=2.05, col='tn', w=.0150, hole=.069, nape=.012, col2=None):
     """A coat that laps over in front: cut to a V, the two bound edges crossing, the left over the right."""
     return [(B(s * x0, h0, 0), (lambda n: n if n[0] * s < 0 else -n)(np.cross([-s * (x0 - x1 * -1), 0, h1 - h0], [0, 1., 0])), (lambda s: lambda c: c[1] < .01 and c[0] * s > -1e-6 and c[2] > HY + h1 - .04)(s)) for s in (1, -1)]
@@ -196,18 +196,6 @@ def evened(name, on, m, n, k=5, off=.0060):
 def raised(name, on, d):
     """A finished band is lifted off the cloth it crosses."""
     q = PARTS[name]; q['P'] = q['P'] + np.array([on.near(p)[1] for p in q['P']]) * d
-def cowl(name, sf, col, trim, open=.5, r0=.064, front=.372, back=.215, side=.405, lift=.004, thick=.0034, n=64):
-    """What a shawl covers of the shoulders: open in front, with a level hem and whole edges, its point down the back. Its two ends are laid on afterwards with `shawl`."""
-    An = PI / 2 + open + np.linspace(0, 1, n + 1) * (2 * PI - 2 * open); low = np.interp(np.abs(np.angle(np.exp(1j * (An + PI / 2)))), [0, .55, 1.25, 1.75, 2.4, 2.98], [back, back + .085, side, side + .006, front + .050, front]); low[1:-1] = np.convolve(np.pad(low, 3, 'edge'), np.ones(7) / 7, 'valid')[1:-1]; ts = np.r_[np.linspace(0, .94, 14), .97, 1]; m = len(ts); G = np.zeros((m, n + 1, 3)); top = lambda x, y: .7 - (sf.ray(np.array([x, y, .7 + HY]), np.array([0, 0, -1.]), .4) or .215)
-    for j, a in enumerate(An):
-        c, d = np.cos(a), np.sin(a); r1 = .088 + .012 * abs(c); hr = top(c * r1, .012 - d * r1)
-        for i, t in enumerate(ts):
-            if t <= .30: q = t / .30; r = r0 + (r1 - r0) * q; G[i, j] = [c * r, .012 - d * r, HY + top(c * r, .012 - d * r) + .006 + lift + .008 * (1 - q) ** 2]
-            else: h = hr + (low[j] - hr) * (t - .30) / .70; r = reach(sf, a, min(h, .478), z0=-.012) + .007 + lift; G[i, j] = [c * r, .012 - d * r, HY + h]
-    for _ in range(4):
-        G[1:-1, 1:-1] = (G[1:-1, 1:-1] * 2 + G[:-2, 1:-1] + G[2:, 1:-1] + G[1:-1, :-2] + G[1:-1, 2:]) / 6; G[[0, -1], 1:-1] = (G[[0, -1], :-2] + 2 * G[[0, -1], 1:-1] + G[[0, -1], 2:]) / 4; G[1:-1, [0, -1]] = (G[:-2, [0, -1]] + 2 * G[1:-1, [0, -1]] + G[2:, [0, -1]]) / 4
-    for _ in range(6): G[-1, 1:-1] = (G[-1, :-2] + 2 * G[-1, 1:-1] + G[-1, 2:]) / 4
-    P, F = grid(G, False); F = outward(P, F, np.array([0, .012, HY + .40]) + 0 * P); P = sf.clear(P, lift * .6); rf = np.repeat(np.arange(m - 1), n); PP, FF, CC, x = cloth2(P, F, np.where(rf >= m - 3, PAL[trim], PAL[col]), thick, col + ':45', soft=(4, .5)); k = len(P); f = np.where(FF >= 0, FF, FF[:, :1]); ok = (f.min(1) < k) | (f.max(1) >= k + (m - 2) * (n + 1)); return add(name, PP, FF[ok], CC[ok], sf.weights(PP), **x)
 def shawl(name, on, path, w, col, trim=None, n=64, m=13, folds=3, pleat=.0035, off=.0045, thick=.0042, lining=None, ends=(False, False), even=0):
     """A broad cloth laid along a path on the clothes: pleated lengthwise, w (half its width) by the way along it. It is dropped onto them from outside, never pushed in."""
     c = curve(path, n); t = np.linspace(0, 1, n); nn = np.array([on.near(p)[1] for p in c]); T_ = np.gradient(c, axis=0); T_ /= np.linalg.norm(T_, axis=1, keepdims=True)

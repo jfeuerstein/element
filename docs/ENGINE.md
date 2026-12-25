@@ -156,6 +156,25 @@ export declare function lift(s: { v: number }): Save4 | null;
 
 ## 6. Frame budget
 
+**Done and measured** (`tools/world/weigh.mjs`, worst of six directions by day, dusk and night). Limit: 3.0 M triangles and 400 calls.
+
+| Place | Before | After |
+|---|---|---|
+| Square | 4.24 M, 595 | 2.64 M, 216 |
+| Harbour | 4.01 M, 558 | 2.65 M, 204 |
+| Ship | 3.68 M, 594 | 2.45 M, 241 |
+| Ring, looking out | 3.42 M, 712 | 2.29 M, 219 |
+| Bout | 2.86 M, 478 | 1.84 M, 162 |
+
+How it works now:
+- **Places** (`kit.ts`, `geo.ts`, `parts.ts`, `fewer.ts`): every builder call writes a second, plain version, off by 2 cm at most. It is the shadow map's only source, and stands in for a square of 34 m beyond 38 m. Small things are thinned from 16 m.
+- **Plants** (`flora.ts`, `field.ts`): three lists for each kind, by plots of 40 m, holding only what is in view. In a walk at most two lists a frame are written ahead of time; after a jump or a cut all of them at once.
+- **Shadows**: nothing is drawn into the map whose shadow misses the picture.
+
+New parts: a block that is laid against a wall may set `g.only` to the sides that show. The outline test in `tests/` fails if a plain version loses a slat. After any change here run `golden.mjs` (nothing moved), `weigh.mjs` (the weight) and `same.mjs` (the picture).
+
+The rest of this section is the older count by reading, kept for its reasons.
+
 Seen from the harbour quay, by reading:
 
 | What | Triangles |

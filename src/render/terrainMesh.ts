@@ -18,16 +18,19 @@ export function bakeTextures(t: Terrain) {
   U.uHeight.value = mk(hd, THREE.HalfFloatType); U.uMat.value = mk(md, THREE.UnsignedByteType);
 }
 
+interface Piece { x: number; z: number; /** full and half, once built */ lods: (THREE.BufferGeometry | null)[]; mesh: THREE.Mesh; lod: number; q: Quarter }
+interface Quarter { mesh: THREE.Mesh; parts: { c: Piece; g: THREE.BufferGeometry | null; /** how many corners */ n: number }[]; stale: boolean }
 export class TerrainMesh {
   group = new THREE.Group();
-  private chunks: { x: number; z: number; lods: (THREE.BufferGeometry | null)[]; mesh: THREE.Mesh; lod: number }[] = [];
+  private chunks: Piece[] = [];
   constructor(private t: Terrain) {
     const mat = inkMat({
       paint: 0.5, key: 'terrain', vertPars: 'attribute float aKn; varying float vKn;', vert: 'vKn = aKn;', uniforms: { uMat: U.uMat, uTide: U.uTide }, pre: `#define DRAWN
-uniform sampler2D uHeight; float gLip = 0.;
+uniform sampler2D uHeight; float gLip = 0., gPool = 0., gBare = 0., gFar = 0., gScuff = 0.;
 ${GROUND}${CLIFF}${BLOCKS}\nuniform float uTide; uniform sampler2D uShadeMap; float gRk = 0.; vec4 gCl = vec4(0.);`,
-      colorFrag: `float gr; vec3 gN = inverseTransformDirection(normalize(vNormal), viewMatrix); diffuseColor.rgb = groundColor(vWP.xz, vWP.y, gN, uTide, gr, gRk);
-        { float td = distance( uCam.xz, vWP.xz ); if( td > 60. ){ vec2 so = uSunDir.xz/max( uSunDir.y, .22 )*3.6; diffuseColor.rgb *= mix( vec3( 1. ), vec3( .50, .54, .66 ), texture2D( uShadeMap, ( vWP.xz+so )/${(HALF * 2).toFixed(1)}+.5 ).r*smoothstep( 62., 88., td )*( 1.-uNight*.5 ) ); } }
+      colorFrag: `float gr; vec3 gN = inverseTransformDirection(normalize(vNormal), viewMatrix); diffuseColor.rgb = groundColor(vWP.xz, vWP.y, gN, uTide, gr, gRk); gBare = clamp( 1.-gr-gRk*( 1.-.65*smoothstep( .70, .80, gN.y ) ) /* rock that comes through a slope is ground, no cliff */, 0., 1. )*( 1.-gPool );
+        { float td = distance( uCam.xz, vWP.xz ); if( td > 60. ){ vec2 so = uSunDir.xz/max( uSunDir.y, .22 )*3.6; gFar = texture2D( uShadeMap, ( vWP.xz+so )/${(HALF * 2).toFixed(1)}+.5 ).r*smoothstep( 62., 88., td ); diffuseColor.rgb *= mix( vec3( 1. ), mix( vec3( .50, .54, .66 ), vec3( .56, .54, .56 ), gBare ), gFar*( 1.-uNight*.5 ) ); }
+          if( gBare > .01 && td < 46. ) gScuff = max( scuffs( vWP.xz, 1.9 )*( 1.-smoothstep( 30., 46., td ) ), scuffs( vWP.xz+7.3, .85 )*( 1.-smoothstep( 9., 17., td ) )*.8 ); }
         if( gRk > .01 ){ float cd = distance( uCam, vWP ); vec4 c1 = cliff( vWP, gN, .021 ), c2 = cliff( vWP, gN, .067 ); float fine = 1.-smoothstep( 45., 150., cd ); vec4 c3 = vec4( .5, .5, 0., .5 ), c0 = cliff( vWP, gN, .0072 ); float near = 1.-smoothstep( 8., 34., cd ); if( near > .01 ) c3 = cliff( vWP, gN, .23 ); gCl = vec4( ( c0.xy-.5 )*.9 + ( c1.xy-.5 )*1.15 + ( c2.xy-.5 )*.75*fine + ( c3.xy-.5 )*.42*near, max( max( c1.z*smoothstep( .48, .66, c0.w+.12 ), c2.z*.28*fine ), c3.z*.55*near ), c0.w*.42 + c1.w*.36 + c2.w*.22 + ( c3.w-.5 )*.12*near );
           diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb*mix( vec3( .82, .75, .79 ), vec3( 1.26, 1.17, 1.02 ), smoothstep( .16, .84, gCl.w ) ), gRk ); { float lw = texture2D( uNoise, vWP.xz/47. ).r, lh = ( vWP.y + lw*15. + ( texture2D( uNoise, vWP.xz/17. ).r-.5 )*1.6 )/12., lf = fract( lh ), lo = smoothstep( .575, .61, texture2D( uNoise, vWP.xz/43. + floor( lh )*.37 ).r )*gRk*( 1.-smoothstep( 160., 420., cd )*.6 ); diffuseColor.rgb *= mix( vec3( 1. ), vec3( 1.22, 1.17, 1.06 ), lo*smoothstep( .0, .01, lf )*smoothstep( .09, .06, lf ) )*mix( vec3( 1. ), vec3( .66, .58, .62 ), lo*smoothstep( .90, .93, lf )*smoothstep( 1., .99, lf ) ); } float bsE; { float su = vWP.x*.8 + vWP.z*.6, bs = texture2D( uNoise, vec2( su/150. + vWP.y/240., vWP.y/310. + .13 ) ).r*.80 + c0.x*.16 + c1.x*.055; float md = smoothstep( .425, .436, bs )*smoothstep( .650, .638, bs ); bsE = max( smoothstep( .03, .008, abs( bs-.483 ) ), smoothstep( .03, .008, abs( bs-.592 ) ) ); diffuseColor.rgb *= mix( vec3( 1. ), vec3( .92, .88, .89 ), md*gRk*( 1.-uNight*.5 ) )*mix( vec3( 1. ), vec3( .82, .80, .86 ), smoothstep( .475, .492, bs )*smoothstep( .60, .585, bs )*gRk*( 1.-uNight*.5 ) ); } { float sn2 = abs( gN.x ) > abs( gN.z ) ? uSunDir.z : uSunDir.x; sn2 = sn2 < 0. ? -1. : 1.; /* a tall face goes up in steps. Each step has its own blocks, a lip that takes the light, a shadow under the lip and here and there grass that has got a hold */ float tn = texture2D( uNoise, vWP.xz/71.+.21 ).r, ty = ( vWP.y+( tn-.5 )*26.+zig( ( abs( gN.x ) > abs( gN.z ) ? vWP.z : vWP.x )*.9, 77. )*4.4 )/19., tk = floor( ty ), tf = ( ty-tk )*19., tg = smoothstep( .40, .54, texture2D( uNoise, vWP.xz/53.+tk*.31 ).r ); vec3 bp = vWP+vec3( bh1( tk+2. ), 0., bh1( tk+8. ) )*97.; vec4 b1 = blocks( bp, gN, 13., sn2 ), b2 = blocks( bp+37., gN, 4.6, sn2 ); float fr2 = ( 1.-smoothstep( 40., 130., cd ) ), fd = ( 1.-.55*smoothstep( 180., 520., cd ) )*( .55+.45*smoothstep( .40, .60, texture2D( uNoise, vWP.xz/97.+vWP.y/130. ).r ) )*gRk*( 1.-uNight*.45 ); diffuseColor.rgb *= mix( vec3( 1. ), mix( vec3( .60, .55, .64 ), vec3( 1.13, 1.10, 1.03 ), b1.x*.5+.5 )*( .92+.16*b1.z ), fd ); diffuseColor.rgb *= mix( vec3( 1. ), mix( vec3( .80, .76, .80 ), vec3( 1.04 ), b2.x*.5+.5 ), fd*fr2*step( .42, b2.z ) ); float brk2 = smoothstep( .40, .47, texture2D( uNoise, vWP.xz/9.+vWP.y/13. ).r ); diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb*vec3( .36, .30, .33 ), max( b1.y*brk2, max( b1.w*.7, b2.y*fr2*.55*brk2 ) )*fd );
             { float lw2 = ( .5+1.5*tg )*( .75+.5*texture2D( uNoise, vWP.xz/13. ).r ), ay = clamp( fwidth( vWP.y )*.7, .02, .6 ), up = 19.-tf; float lip = smoothstep( lw2+ay, lw2-ay, up ), und = smoothstep( lw2-ay, lw2+ay, up )*smoothstep( lw2+1.1+3.4*tg*bh1( b1.z*9. )+ay, lw2+1.0+3.4*tg*bh1( b1.z*9. )-ay, up ); diffuseColor.rgb *= mix( vec3( 1. ), vec3( .62, .56, .64 ), und*fd ); diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb*vec3( 1.30, 1.24, 1.12 ), lip*fd ); gLip = max( gLip, lip*fd ); diffuseColor.rgb *= mix( vec3( 1. ), vec3( .42, .36, .40 ), smoothstep( .16+ay, .16-ay, abs( up-lw2 ) )*fd*( .4+.6*brk2 ) );
@@ -38,34 +41,44 @@ ${GROUND}${CLIFF}${BLOCKS}\nuniform float uTide; uniform sampler2D uShadeMap; fl
             diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb*vec3( .27, .22, .25 ), ln*.8*pen*gRk ); } }`,
       normalFrag: `if( gRk > .01 ){ vec3 wn = vec3( 0. ); for( int i = 0; i < 4; i++ ){ vec2 of = vec2( i < 2 ? -1. : 1., i == 0 || i == 2 ? -1. : 1. )*3.4; wn += texture2D( uHeight, ( vWP.xz+of )/${(HALF * 2).toFixed(1)}+.5 ).gab*vec3( 1., 1., 1. ); } wn = normalize( mix( inverseTransformDirection( normal, viewMatrix ), normalize( wn.xzy ), gRk*.85 ) ); vec3 sd = normalize( vec3( wn.z, .0001, -wn.x ) ); wn = normalize( wn + ( sd*gCl.x*.75 + vec3( 0., 1., 0. )*gCl.y*.6 )*gRk ); normal = normalize( ( viewMatrix*vec4( wn, 0. ) ).xyz ); }`,
     });
+    // what is far away is drawn by quarters of the map, not by pieces: each quarter holds all its pieces at their plainest and lists those that are plain at the moment
+    const H = Math.ceil(CH / 2); for (let b = 0; b < 4; b++) this.quarters.push({ mesh: null!, parts: [], stale: true });
     for (let cj = 0; cj < CH; cj++) for (let ci = 0; ci < CH; ci++) {
-      const mesh = new THREE.Mesh(this.geo(ci, cj, 4), mat); mesh.receiveShadow = true; mesh.castShadow = false; mesh.matrixAutoUpdate = false;
-      const c = { x: -HALF + (ci + 0.5) * Q * CELL, z: -HALF + (cj + 0.5) * Q * CELL, lods: [null, null, mesh.geometry] as (THREE.BufferGeometry | null)[], mesh, lod: 2 };
-      mesh.userData.c = [ci, cj]; this.chunks.push(c); this.group.add(mesh);
+      const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat); mesh.receiveShadow = true; mesh.castShadow = false; mesh.matrixAutoUpdate = false; mesh.visible = false;
+      const q = this.quarters[(cj < H ? 0 : 2) + (ci < H ? 0 : 1)], c: Piece = { x: -HALF + (ci + 0.5) * Q * CELL, z: -HALF + (cj + 0.5) * Q * CELL, lods: [null, null], mesh, lod: 2, q };
+      mesh.userData.c = [ci, cj]; this.chunks.push(c); this.group.add(mesh); const g = this.geo(ci, cj, 4); q.parts.push({ c, g, n: g.attributes.position.count });
     }
+    for (const q of this.quarters) { const g = new THREE.BufferGeometry(), nv = q.parts.reduce((s, p) => s + p.n, 0), ni = this.net(4).count * q.parts.length; for (const [k, w] of [['position', 3], ['normal', 3], ['aKn', 1]] as const) { const a = new Float32Array(nv * w); let at = 0; for (const p of q.parts) { a.set(p.g!.attributes[k].array as Float32Array, at); at += p.n * w; } g.setAttribute(k, new THREE.BufferAttribute(a, w)); } g.setIndex(new THREE.BufferAttribute(new Uint32Array(ni), 1)); g.index!.setUsage(THREE.DynamicDrawUsage); for (const p of q.parts) p.g = null; g.computeBoundingSphere(); q.mesh = new THREE.Mesh(g, mat); q.mesh.receiveShadow = true; q.mesh.matrixAutoUpdate = false; this.group.add(q.mesh); }
+    this.list();
+  }
+  private quarters: Quarter[] = [];
+  private list() { const a = this.net(4).array; for (const q of this.quarters) { if (!q.stale) continue; q.stale = false; const ix = q.mesh.geometry.index!, to = ix.array as Uint32Array; let n = 0, v = 0; for (const p of q.parts) { if (p.c.lod === 2) for (let i = 0; i < a.length; i++) to[n++] = a[i] + v; v += p.n; } q.mesh.geometry.setDrawRange(0, n); q.mesh.visible = n > 0; ix.needsUpdate = true; } }
+  /** The triangles of a piece are the same for all of one step, and so is the skirt round its edge. */
+  private nets = new Map<number, THREE.BufferAttribute>(); private net(step: number) {
+    let r = this.nets.get(step); if (r) return r; const n = Q / step + 1, ix: number[] = []; for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i; ix.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
+    let v = n * n; const edge = (f: (k: number) => [number, number], flip: boolean) => { for (let k = 0; k < n - 1; k++) { const [i, j] = f(k), [p, q] = f(k + 1), a = j * n + i, b = q * n + p, c = v + k, d = v + k + 1; flip ? ix.push(a, b, c, b, d, c) : ix.push(a, c, b, b, c, d); } v += n; };
+    edge(k => [k, 0], true); edge(k => [k, n - 1], false); edge(k => [0, k], false); edge(k => [n - 1, k], true); this.nets.set(step, (r = new THREE.BufferAttribute(new Uint16Array(ix), 1))); return r;
   }
   private geo(ci: number, cj: number, step: number) {
-    const n = Q / step + 1, t = this.t, i0 = ci * Q, j0 = cj * Q, vc = n * n + n * 4, pos = new Float32Array(vc * 3), nor = new Float32Array(vc * 3), kn = new Float32Array(vc), ix: number[] = [];
+    const n = Q / step + 1, h = this.t.h, i0 = ci * Q, j0 = cj * Q, vc = n * n + n * 4, pos = new Float32Array(vc * 3), nor = new Float32Array(vc * 3), kn = new Float32Array(vc), X0 = -HALF + i0 * CELL, Z0 = -HALF + j0 * CELL, W = Q * CELL, bare = KNOLLS.filter(q => { const r = q.r1 + 5; return q.x > X0 - r && q.x < X0 + W + r && q.z > Z0 - r && q.z < Z0 + W + r; }); let lo = 1e9, hi = -1e9;
     const put = (v: number, i: number, j: number, drop: number) => {
-      const k = j * N + i, l = t.h[k - (i ? 1 : 0)], r = t.h[k + (i < N - 1 ? 1 : 0)], u = t.h[k - (j ? N : 0)], d = t.h[k + (j < N - 1 ? N : 0)], nx = (l - r) / (2 * CELL), nz = (u - d) / (2 * CELL), q = 1 / Math.hypot(nx, 1, nz);
-      const x = -HALF + i * CELL, z = -HALF + j * CELL; for (const q of KNOLLS) kn[v] = Math.max(kn[v], (0.13 + (q.bare ?? 0)) * (1 - smooth(q.r1 - 6, q.r1 + 4, Math.hypot(x - q.x, z - q.z))));
-      pos.set([x, t.h[k] - drop, z], v * 3); nor.set([nx * q, q, nz * q], v * 3);
+      const k = j * N + i, l = h[k - (i ? 1 : 0)], r = h[k + (i < N - 1 ? 1 : 0)], u = h[k - (j ? N : 0)], d = h[k + (j < N - 1 ? N : 0)], nx = (l - r) / (2 * CELL), nz = (u - d) / (2 * CELL), q = 1 / Math.hypot(nx, 1, nz), x = -HALF + i * CELL, z = -HALF + j * CELL, y = h[k] - drop, o = v * 3;
+      for (const b of bare) kn[v] = Math.max(kn[v], (0.13 + (b.bare ?? 0)) * (1 - smooth(b.r1 - 6, b.r1 + 4, Math.hypot(x - b.x, z - b.z)))); if (y < lo) lo = y; if (y > hi) hi = y;
+      pos[o] = x; pos[o + 1] = y; pos[o + 2] = z; nor[o] = nx * q; nor[o + 1] = q; nor[o + 2] = nz * q;
     };
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) put(j * n + i, i0 + i * step, j0 + j * step, 0);
-    for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i; ix.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
-    let v = n * n; const edge = (f: (k: number) => [number, number], flip: boolean) => {
-      for (let k = 0; k < n; k++) { const [i, j] = f(k); put(v + k, i0 + i * step, j0 + j * step, step * 1.6); if (k < n - 1) { const [p, q] = f(k + 1), a = j * n + i, b = q * n + p, c = v + k, d = v + k + 1; flip ? ix.push(a, b, c, b, d, c) : ix.push(a, c, b, b, c, d); } } v += n;
-    };
-    edge(k => [k, 0], true); edge(k => [k, n - 1], false); edge(k => [0, k], false); edge(k => [n - 1, k], true);
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('aKn', new THREE.BufferAttribute(kn, 1)); g.setIndex(ix); g.computeBoundingSphere(); return g;
+    let v = n * n; for (let e = 0; e < 4; e++) { for (let k = 0; k < n; k++) put(v + k, i0 + (e < 2 ? k : e === 2 ? 0 : n - 1) * step, j0 + (e > 1 ? k : e ? n - 1 : 0) * step, step * 1.6); v += n; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('aKn', new THREE.BufferAttribute(kn, 1)); g.setIndex(this.net(step)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(X0 + W / 2, (lo + hi) / 2, Z0 + W / 2), Math.hypot(W / 2, W / 2, (hi - lo) / 2)); return g;
   }
+  private x = 1e9; private z = 1e9;
   update(x: number, z: number) {
-    let built = 0;
-    for (const c of this.chunks) {
+    // Underfoot first, then the next ring, and never more than a millisecond and a half a frame. A walk needs one piece now and then; the one frame after a jump across the map has longer, or a coarse piece would stand out of the water for a moment.
+    const t0 = performance.now(), most = Math.hypot(x - this.x, z - this.z) > 60 ? 12 : 1.5; this.x = x; this.z = z; for (let near = 0; near < 2; near++) for (const c of this.chunks) {
       const d = Math.max(Math.abs(c.x - x), Math.abs(c.z - z)) - 64, want = d < 70 ? 0 : d < 230 ? 1 : 2;
-      if (want === c.lod) continue;
-      if (!c.lods[want]) { if (built++ > 1) continue; const [i, j] = c.mesh.userData.c; c.lods[want] = this.geo(i, j, [1, 2, 4][want]); }
-      c.mesh.geometry = c.lods[want]!; c.lod = want;
+      if (want === c.lod || (near === 0) !== (want === 0)) continue;
+      if (want < 2 && !c.lods[want]) { if (performance.now() - t0 > most) continue; const [i, j] = c.mesh.userData.c; c.lods[want] = this.geo(i, j, [1, 2][want]); }
+      if (want === 2 || c.lod === 2) c.q.stale = true; if (want < 2) c.mesh.geometry = c.lods[want]!; c.mesh.visible = want < 2; c.lod = want;
     }
+    this.list();
   }
 }

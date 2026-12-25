@@ -1,0 +1,24 @@
+/** A fingerprint of the world as it stands: heights, what can be walked on, solid shapes, plants, and where people, animals, clues, stones and landmarks are, all rounded to a millimetre.
+ *  Whatever is done to how the world is drawn, this has to stay the same. usage: node tools/world/golden.mjs [--write] [--file tools/world/golden.json] [url]
+ *  Without --write it compares with the file and names the 40 m squares that differ, and ends with an error if any does. */
+import { readFileSync, writeFileSync } from 'node:fs'; import { fileURLToPath } from 'node:url'; import { open } from '../browser.mjs';
+const A = process.argv.slice(2), i = A.indexOf('--file'), file = i >= 0 ? A[i + 1] : fileURLToPath(new URL('golden.json', import.meta.url)), url = A.find(a => a.startsWith('http')) ?? 'http://127.0.0.1:5199/';
+const { b, p, errs } = await open('about:blank', 320, 180); await p.addInitScript(() => { window.__hold = window.__fixed = true; }); await p.goto(url); await p.waitForFunction(() => window.__g, null, { timeout: 240000 });
+const got = await p.evaluate(() => {
+  const g = __g, w = g.w, t = w.t, ph = w.ph, D = __d, SQ = 40, out = {}, mm = v => (typeof v === 'number' ? (v === Infinity || Math.abs(v) >= 1e8 ? 'far' : Math.round(v * 1000) || 0) : v ?? '-');
+  const hash = s => { let a = 0x811c9dc5, b = 0x1000193; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 0x01000193); b = Math.imul(b + c, 0x85ebca6b) ^ (b >>> 13); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+  // rows of [x, z, whatever]; they are put in order first, so it does not matter how they are kept
+  const part = (name, rows) => { const M = new Map(), all = []; for (const [x, z, ...r] of rows) { const k = Math.floor(x / SQ) + ',' + Math.floor(z / SQ), s = [mm(x), mm(z), ...r.map(mm)].join(' '); all.push(s); M.has(k) ? M.get(k).push(s) : M.set(k, [s]); } out[name] = { n: all.length, all: hash(all.sort().join('|')), by: Object.fromEntries([...M].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([k, l]) => [k, hash(l.sort().join('|'))])) }; };
+  const H = 640, rows = []; for (let z = -H; z <= H; z += 4) for (let x = -H; x <= H; x += 4) rows.push([x, z, t.height(x, z), t.fresh(x, z), t.sample(t.path, x, z)]); part('ground', rows);
+  const walk = []; for (let z = -H + 2; z < H; z += 2.5) for (let x = -H + 2; x < H; x += 2.5) { const a = ph.ground(x, z, 300, 0.55), b = ph.ground(x, z, t.height(x, z) + 1, 0.55); walk.push([x, z, a.y, b.y, a.col?.surf]); } part('footing', walk);
+  const col = c => [c.x, c.z, c.y0, c.y1, c.hw, c.hd, c.s, c.c, c.r, c.ramp, String(c.climb), String(c.solid), c.surf, c.group, c.tag, ...(c.over ? [-0.8, -0.4, 0, 0.4, 0.8].flatMap(u => [-0.6, 0, 0.6].map(v => c.over(u * c.hw, v * c.hd))) : [])]; part('solids', ph.all.map(col)); part('roofs', [...new Set([...ph.tops.values()].flat())].map(col));
+  // what is near a place comes in the order it was put down, and yards and sheds ask for it while the towns are laid out
+  part('order', [...ph.grid].map(([k, l]) => [((k >> 10) - 512) * 12, ((k & 1023) - 512) * 12, l.map(c => mm(c.x) + ',' + mm(c.z) + ',' + mm(c.y0)).join(';')]));
+  const F = w.flora, pl = []; if (F.plants) for (const [ty, l] of F.plants()) for (const m of l) pl.push([m[12], m[14], ty, ...m]); else for (const c of F.cells) for (let i = 0; i < c.mesh.count; i++) { const m = c.mesh.instanceMatrix.array.subarray(i * 16, i * 16 + 16); pl.push([m[12], m[14], c.type, ...m]); } part('plants', pl);
+  part('people', w.actors.list.map(a => [a.hx, a.hz, a.hy, a.hyaw, a.who.id])); part('animals', w.actors.beasts.map(a => [a.x, a.z, a.kind, a.yaw, a.r, a.hx, a.hz]));
+  const at = (x, z, y) => ph.ground(x, z, (y ?? t.height(x, z)) + 2.4, 0.6).y; part('clues', [...D.CLUES, ...D.LIES, ...D.PINS].map(c => [c.x, c.z, c.id, at(c.x, c.z, c.y)])); part('stones', D.INKSTONES.map(([x, z, y]) => [x, z, y, at(x, z, y)])); part('marks', D.LM.map(l => [l.x, l.z, l.y, l.id, l.r])); part('lamps', w.lamps.map(l => [l.x, l.z, l.y, l.r]));
+  return out;
+});
+await b.close(); if (errs.length) console.log('page:', errs[0]);
+if (A.includes('--write')) { writeFileSync(file, JSON.stringify(got, null, 0).replace(/("\w+":\{"n")/g, '\n$1') + '\n'); console.log('wrote', file); for (const k in got) console.log(k.padEnd(9), String(got[k].n).padStart(7), got[k].all); }
+else { const was = JSON.parse(readFileSync(file, 'utf8')); let bad = 0; for (const k of new Set([...Object.keys(was), ...Object.keys(got)])) { const a = was[k], c = got[k], ok = a?.all === c?.all; if (!ok) bad++; const D = ok || !a || !c ? [] : [...new Set([...Object.keys(a.by), ...Object.keys(c.by)])].filter(q => a.by[q] !== c.by[q]); console.log((ok ? 'same   ' : 'DIFFERS') + ' ' + k.padEnd(9), a?.n, c?.n, D.length ? D.length + ' squares, e.g. at ' + D.slice(0, 6).map(q => q.split(',').map(v => v * 40 + 20).join('/')).join('  ') : ''); } process.exitCode = bad ? 1 : 0; }
