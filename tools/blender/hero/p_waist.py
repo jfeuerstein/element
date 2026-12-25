@@ -6,9 +6,9 @@ f0 = d['F'][np.isin(d['tag'], [258, 259])]; q0 = smooth_field(d['P'], edges(f0),
 def round_trunk(y, a, gap):
     dd = B2(np.cos(a), 0, np.sin(a)); h = trunk.ray(B2(0, y, -.004), dd, .3); return (h or .1) + gap
 # ---- sash: wound twice, creased where it is pulled tight
-ys = np.concatenate([[.9355, .936], np.linspace(.940, 1.014, 17), [1.018, 1.0185]]); n = 72; A = np.arange(n) / n * 2 * np.pi; G = np.zeros((len(ys), n, 3))
+ys = np.concatenate([[.9355, .936], np.linspace(.940, 1.014, 17), [1.018, 1.0185]]); n = 72; A = np.arange(n) / n * 2 * np.pi; G = np.zeros((len(ys), n, 3)); co = np.load(work('coat.npz')); Sct = Surf(co['P'], co['F'])
 for j, a in enumerate(A):
-    r = np.mean([[round_trunk(np.clip(y, .94, 1.01) + e, a, .0265) for y in ys] for e in (-.012, 0, .012)], 0); r = np.maximum(r * .45 + r.mean() * .55, r - .0045)
+    r = np.mean([[round_trunk(np.clip(y, .94, 1.01) + e, a, .0265) for y in ys] for e in (-.012, 0, .012)], 0); r = np.maximum(r * .45 + r.mean() * .55, r - .0045); over = max((Sct.ray(B2(0, y, -.004) + B2(np.cos(a), 0, np.sin(a)) * .3, -B2(np.cos(a), 0, np.sin(a)), .3) or .3) * -1 + .3 for y in (.955, .975, .995, 1.010)) + .0065; r = np.maximum(r, over)   # it is wound round the coat, not through it
     for i, y in enumerate(ys): bul = .0045 * np.sqrt(np.clip(1 - ((y - .977) / .0425) ** 2, 0, 1)); inn = -.010 if i in (0, len(ys) - 1) else 0; G[i, j] = B2(0, y + .006 * np.sin(a) * -1 + .003 * np.sin(a * 2 + .5), -.004) + B2(np.cos(a), 0, np.sin(a)) * (r[i] + bul + inn)
 G = np.apply_along_axis(lambda v: np.convolve(np.concatenate([v[-4:], v, v[:4]]), np.ones(9) / 9, 'valid'), 1, G)
 P, F = grid(G); F = F if (normals(P, F) * (P - B2(0, .977, -.004)) * [1, 1, 0]).sum(1).mean() > 0 else F[:, ::-1]; N = normals(P, F); at = lambda a, y, r=.13: B2(np.cos(a) * r, y, np.sin(a) * r * .9)
@@ -46,8 +46,8 @@ def tail(x1, y1, w0, w1, sw, z1, lift):
         for i in range(4): a, b = f[i], f[(i + 1) % 4]; ed[(a, b)] = 1
     for (a, b) in list(ed):
         if (b, a) not in ed: FF.append([b, a, a + k, b + k])
-    return np.concatenate([P, Pb]), np.array(FF)
-T1, T2 = tail(-.030, .700, .013, .020, 1, .040, 0), tail(.040, .640, .013, .021, -1, .036, .007); P, F, C = join((*T1, PAL['trim']), (*T2, PAL['trim'])); L_ = np.clip((TOP + .02 - P[:, 2]) / .30, 0, 1); W = np.zeros((len(P), 30)); W[:, J['hips']] = .4; W[:, J['lL']] = .6 * .53; W[:, J['lR']] = .6 * .47; G4 = np.stack([np.full(len(P), 70.), TOP - P[:, 2], np.full(len(P), .04), np.full(len(P), .452)], 1); save('ends', P, F, C, W, G=G4, N=calm_normals(P, F, 2, .5), L=np.full(len(P), .8))
+    return np.concatenate([P, Pb]), np.array(FF), np.tile(np.repeat(np.array(c)[:, 0], m), 2)
+T1, T2 = tail(-.030, .700, .013, .020, 1, .040, 0), tail(.040, .640, .013, .021, -1, .036, .007); P, F, C = join((*T1[:2], PAL['trim']), (*T2[:2], PAL['trim'])); L_ = np.clip((TOP + .02 - P[:, 2]) / .30, 0, 1); W = np.zeros((len(P), 30)); W[:, J['hips']] = .4; W[:, J['lL']] = .6 * .53; W[:, J['lR']] = .6 * .47; G4 = np.stack([70 + np.round(30 * np.concatenate([T1[2], T2[2]]), 2), TOP - P[:, 2], np.full(len(P), .04), np.full(len(P), .452)], 1); save('ends', P, F, C, W, G=G4, N=calm_normals(P, F, 2, .5), L=np.full(len(P), .8))
 # ---- skirt: it hangs clear of the trousers
 tr = np.load(work('trousers.npz')); Str = Surf(tr['P'], tr['F'])
 def legs(y, a): dd = B2(np.cos(a), 0, np.sin(a)); o = B2(0, y, -.002); h = Str.ray(o + dd * .4, -dd, .4); return .4 - h if h is not None else 0.
@@ -64,7 +64,7 @@ def panel(a0, a1, hem, front, flutes, name, a1h=None):
                 q = (a - c) / w
                 if abs(q) < 1.6: k = sstep(st, st + .24, dn) if st > 0 else sstep(-.02, .26, dn) * .75 + .25; ridge = np.exp(-(q / .52) ** 2); val = np.exp(-((abs(q) - 1) / .30) ** 2); fl += g * k * (ridge - .55 * val); hv = max(hv, val * k)
             if front: fl -= .011 * (1 - sstep(0, .13, u[j]))                # its side edge goes under the piece behind
-            edge_t = (u[j] < ew * .99 or u[j] > 1 - ew * .99 or dn > L - tw * .99); under = (.0045 if name == 'skirtL' else 0) if front else -.0065; fl = max(fl, legs(y, a) + (.014 if front else .0155) - r) if y < .93 else fl
+            edge_t = (u[j] < ew * .99 or u[j] > 1 - ew * .99 or dn > L - tw * .99); under = (.0045 if name == 'skirtL' else 0) if front else -.0065; fl = max(fl, legs(y, a) + (.014 if front else .0155) * np.interp(dn, [.06, .20], [.45, 1]) - r) if y < .93 else fl
             G[i, j] = B2(np.cos(a) * (r + fl + under), y, -.002 + np.sin(a) * (r + fl + under)) + B2(np.cos(a), 0, np.sin(a)) * (.0026 if edge_t else 0); hl[i, j] = hv
     P, F = grid(G, False); N = normals(P, F); outd = P - np.array([0, .002, 0]) * 1; outd[:, 2] = 0; F = F if (N * outd).sum(1).mean() > 0 else F[:, ::-1]; nc = len(AA); rf = np.repeat(np.arange(nr - 1), nc - 1); cf = np.tile(np.arange(nc - 1), nr - 1); C = np.full(len(F), PAL['coat'])
     e_ = (cf <= 1) | (cf >= nc - 3) | (rf >= nr - 3); ln = ((cf == 2) | (cf == nc - 4) | (rf == nr - 4)) & ~e_; C[e_] = PAL['trim']; C[ln] = PAL['line']; C[(rf < nr - 4) & ((cf <= 2) | (not front))] = PAL['coat']; N = normals(P, F); k = len(P); hl = hl.ravel()

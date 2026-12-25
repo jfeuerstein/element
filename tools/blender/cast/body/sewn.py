@@ -10,6 +10,23 @@ def neckedge(name, out=.005):
         for i in range(len(t)): k = (min(t[i], t[(i + 1) % len(t)]), max(t[i], t[(i + 1) % len(t)])); e[k] = e.get(k, 0) + 1
     p = q['P'][sorted({i for k, c in e.items() if c == 1 for i in k})]; x, y = p[:, 0], .012 - p[:, 1]; R = np.hypot(x, y); m = (R < .11) & (p[:, 2] > HY + .44); a = np.arctan2(y, x)[m]; R = R[m]
     return lambda t: (lambda w: float((w * R).sum() / w.sum()) + out)(np.exp(-(np.angle(np.exp(1j * (a - t))) / .16) ** 2) + 1e-9)
+def neckrim(name, a0, a1, n=60, in_=.0045, deep=0.):
+    """The finished edge of a neck itself, all round, for a binding: the edge is first drawn into one clean line, and the cloth beside it goes along. deep: under the cloth instead, for the skin that goes on there. Returns the line, a little inside the edge, and the cloth it lies on."""
+    q = PARTS[name]; P = q['P']; e = {}
+    for t in tris4(q['F']):
+        for i in range(len(t)): k = (min(t[i], t[(i + 1) % len(t)]), max(t[i], t[(i + 1) % len(t)])); e[k] = e.get(k, 0) + 1
+    b = np.array(sorted({i for k, c in e.items() if c == 1 for i in k})); y = .012 - P[:, 1]; b = b[(np.hypot(P[b, 0], y[b]) < .11) & (P[b, 2] > HY + .44)]; a = np.arctan2(y[b], P[b, 0])
+    def line(t, V=P, w=.13): g = np.exp(-(np.angle(np.exp(1j * (a - t))) / w) ** 2) + 1e-9; return (g[:, None] * V[b]).sum(0) / g.sum()
+    M = np.zeros_like(P); M[b] = np.array([line(t) for t in a]) - P[b]; E = edges(q['F']); D = np.stack([smooth_field(M[:, k], E, len(P), 10, .5, np.isin(np.arange(len(P)), b).astype(float)) for k in range(3)], 1); I = np.zeros_like(P); ib = np.isin(np.arange(len(P)), b)
+    for u, v in ((E[:, 0], E[:, 1]), (E[:, 1], E[:, 0])): g = ib[u] & ~ib[v]; np.add.at(I, u[g], P[v[g]] - P[u[g]])
+    I /= np.maximum(np.linalg.norm(I, axis=1, keepdims=True), 1e-9); q['P'] = P + D; s = Surf(q['P'], q['F'], q['W']); o = []
+    for t in np.linspace(a0, a1, n): w = line(t, I); o.append(line(t) + w / max(np.linalg.norm(w), 1e-6) * in_); m = s.near(o[-1])[1]; o[-1] = o[-1] - m * deep
+    return o, s
+def stayed(*names, r0=.074, r1=.165):
+    """Round the neck the cloth stays with the chest when an arm goes up: every layer there alike, so none comes through the next."""
+    for m in names:
+        q = PARTS[m]; P, W = q['P'], q['W'].copy(); k = ((1 - sstep(r0, r1, np.hypot(P[:, 0], P[:, 1] - .012))) * sstep(.36, .42, P[:, 2] - HY))[:, None]; h = W[:, [J['head']]] * k; W = W * (1 - k); W[:, 1:2] += k - h; W[:, [J['head']]] += h; q['W'] = W
+def beside(p): k = 'L' if p[0] > 0 else 'R'; d = p - JP['a' + k]; s = d @ AX[k]; return s < -.004 or np.linalg.norm(d - AX[k] * s) > .064   # on the trunk, not on the arm
 def neckline(name, r=.076, n=44, a0=0, a1=2 * PI): surf = Surf(PARTS[name]['P'], PARTS[name]['F']) if isinstance(name, str) else name; return [np.array([x, y, .7 + HY - (surf.ray(np.array([x, y, .7 + HY]), np.array([0, 0, -1.]), .4) or .215)]) for a in np.linspace(a0, a1, n + 1) for q in [r(a) if callable(r) else r] for x, y in [(np.cos(a) * q, .012 - np.sin(a) * q)]]
 def post(edge=None, z=-.012, n=44, low=.476):
     """The neck below the head pack's own, which draws in soon after the jaw: from a little inside that neck down into the coat, or, with an open neck, on into the slope of the shoulders as far as the neckline `edge` (points all round). It turns with the head as much as the neck above it does."""
@@ -27,7 +44,7 @@ def post(edge=None, z=-.012, n=44, low=.476):
     return add('neck', P, F, 'skin', W, N=N, K=np.ones(len(P)), L=np.where(k < 4, 0, 1.), S=np.clip(.5 + (y - nk.chin + .012 + .036 * (1 - np.sin(a)) ** 1.15) / .020, 0, 1))      # the shade the jaw throws ends in one curve that runs round the neck
 def throat(surf, r, col):
     """The inside of an open neck: without it one looks past the neck into nothing."""
-    p = np.array(neckline(surf, r, a1=2 * PI * 43 / 44, n=43)); c = np.array([0, .012]); rows = []
+    p = np.array(neckline(surf, r, a1=2 * PI * 43 / 44, n=43) if np.isscalar(r) else r); c = np.array([0, .012]); rows = []
     for k, d in ((1.02, -.0016), (.95, .001), (.84, .012), (.62, .034)): q = p.copy(); q[:, :2] = c + (p[:, :2] - c) * k; q[:, 2] -= d; rows.append(q)
     P, F = grid(np.array(rows)); F = F if normals(P, F)[44:88, 2].mean() > 0 else F[:, ::-1]; return add('throat', P, F, col, surf.weights(P), S=np.ones(len(P)), L=np.zeros(len(P)))
 def armhole(name, surf, k, bare, col, w=.0055, th=.003):

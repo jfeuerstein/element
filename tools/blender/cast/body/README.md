@@ -56,6 +56,8 @@ With `npm run dev` running and `HERO_BASE` set to the hero's `work/base.blend` (
 - **Cloth round the neck keeps with the chest** (`still`), whatever the arms do. With both hands behind the head it would be drawn off the nape.
 - **A shoulder cape carries the marks of the coded one** (last number -.2 less half the shoulder width), then the arms lift it. The coded one is not drawn on a person with a modelled body.
 - **Drop what is never seen** (`hidden`, `linings`): trousers above the knee under a robe, the shirt under a coat, the lining above the underskirt.
-- **Look at `coat` below the belt on anyone small or broad in the hip.** Its hem is cut no wider than the shoulders; what hangs outside of that shows as a strip of coat on the trousers. `hemmed` takes it off.
+- **The hem of `coat` runs round the whole hip**, however wide it is beside the shoulders, so nothing is to be taken off below the belt (`hemmed` in `folk.py` is no longer needed).
 - **A jacket needs about 17 cm below the hip joint to lie on a lap** (`hung.ts` begins to turn it along the thigh 3 cm below the joint and takes 14 over it). Shorter, it stands up round the legs of whoever sits.
-- **On thin legs a skirt is marked thinner** (`light`): the thigh that pushes it out is a grown man's. Needed only for people who sit; under the belt the shared rule is right by itself.
+- **Hanging cloth lies on this person's own thighs.** `build.py` measures them (`dim.thigh` in the pack: how far cloth stands off near the hip and at the knee, and how far down the knee is) and `hung.ts` reads it as `uThigh`. A pack without it gets the hero's legs. With it, leave out `light`.
+- **An edge that ends in the open gets a turned edge**: `rim=True` on a shoulder piece; at a neck `neckrim` draws the cloth itself into one clean line first and gives it back for `band`, `throat` and `post`. `stayed` keeps all layers at a neck with the chest when an arm goes up.
+- **`slim(name, q, crease)`**: crease (.026 under a long skirt) takes the front of the trousers back at the bend of the hip, or it shows beside the belt when somebody sits.
