@@ -6,6 +6,7 @@ import { FALL, RIVER_STONES } from '../world/river';
 import type { Terrain } from '../world/terrain';
 import { FLORA } from './flora';
 import { INK_PARS, U } from './ink';
+import { ME } from './water';
 
 /**
  * The Long Argument, the fall under the Tollgate. Its rock is modelled (tools/blender/props/m_falls.py, laid into the hill), the water is built here, round that rock: whoever moves a ledge there moves the lines in BODIES with it.
@@ -17,12 +18,12 @@ type Row = [x: number, y: number, z: number, half: number, thick: number];
 interface Body { p: Row[]; /** how fast it is already when it starts */ v: number; /** how much of it is white at the start and at the end */ foam: [number, number]; ribs: number }
 const BODIES: Body[] = [
   // the broad one, a single leap to the lower ledge
-  { p: [[-2.8, 24.36, -6.5, 5.3, 0.05], [-2.8, 24.40, -3.2, 5.3, 0.10], [-2.8, 24.32, -1.5, 5.2, 0.20], [-2.8, 23.95, -0.45, 5.05, 0.32], [-2.85, 23.0, 0.35, 4.85, 0.42], [-2.9, 21.2, 1.05, 4.6, 0.50], [-3.0, 18.4, 1.75, 4.35, 0.56], [-3.05, 14.8, 2.35, 4.2, 0.60], [-3.1, 11.0, 2.85, 4.2, 0.62], [-3.1, 6.5, 3.3, 4.4, 0.62]], v: 2.2, foam: [0, 0.6], ribs: 5 },
+  { p: [[-2.8, 24.44, -8.2, 5.3, 0.05], [-2.8, 24.46, -3.2, 5.3, 0.10], [-2.8, 24.32, -1.5, 5.2, 0.20], [-2.8, 23.95, -0.45, 5.05, 0.32], [-2.85, 23.0, 0.35, 4.85, 0.42], [-2.9, 21.2, 1.05, 4.6, 0.50], [-3.0, 18.4, 1.75, 4.35, 0.56], [-3.05, 14.8, 2.35, 4.2, 0.60], [-3.1, 11.0, 2.85, 4.2, 0.62], [-3.1, 6.5, 3.3, 4.4, 0.62]], v: 2.2, foam: [0, 0.6], ribs: 5 },
   // the narrow one, to the upper ledge, over it, and down again
-  { p: [[7.0, 24.36, -7.5, 2.75, 0.05], [7.0, 24.40, -4.9, 2.75, 0.10], [7.05, 24.28, -3.4, 2.7, 0.22], [7.1, 23.8, -2.4, 2.6, 0.32], [7.2, 22.6, -1.7, 2.4, 0.38], [7.3, 20.2, -1.1, 2.2, 0.42], [7.35, 17.2, -0.65, 2.1, 0.44], [7.35, 14.3, -0.35, 2.2, 0.44]], v: 2.2, foam: [0, 0.55], ribs: 3 },
+  { p: [[7.0, 24.44, -9.6, 2.75, 0.05], [7.0, 24.46, -4.9, 2.75, 0.10], [7.05, 24.28, -3.4, 2.7, 0.22], [7.1, 23.8, -2.4, 2.6, 0.32], [7.2, 22.6, -1.7, 2.4, 0.38], [7.3, 20.2, -1.1, 2.2, 0.42], [7.35, 17.2, -0.65, 2.1, 0.44], [7.35, 14.3, -0.35, 2.2, 0.44]], v: 2.2, foam: [0, 0.55], ribs: 3 },
   { p: [[7.3, 14.62, -1.6, 1.6, 0.05], [7.35, 14.78, -0.2, 2.2, 0.16], [7.6, 14.74, 1.8, 2.4, 0.16], [7.8, 14.62, 3.1, 2.35, 0.20], [7.85, 14.1, 4.0, 2.2, 0.28], [7.9, 12.9, 4.6, 2.0, 0.34], [7.9, 10.6, 5.1, 1.85, 0.36], [7.9, 6.5, 5.6, 2.0, 0.36]], v: 2.6, foam: [0.75, 0.55], ribs: 3 },
   // the thin one, out of its notch and over the step beside
-  { p: [[-10.0, 24.34, -7, 0.62, 0.05], [-10.0, 24.34, -1.6, 0.62, 0.10], [-10.0, 24.05, -0.1, 0.58, 0.18], [-10.0, 22.8, 1.1, 0.52, 0.22], [-10.0, 19.6, 1.9, 0.48, 0.24], [-10.0, 15.2, 2.5, 0.50, 0.24], [-10.0, 10.5, 2.9, 0.62, 0.24]], v: 2.0, foam: [0, 0.45], ribs: 1 },
+  { p: [[-10.0, 24.44, -8.6, 0.62, 0.05], [-10.0, 24.44, -1.6, 0.62, 0.10], [-10.0, 24.05, -0.1, 0.58, 0.18], [-10.0, 22.8, 1.1, 0.52, 0.22], [-10.0, 19.6, 1.9, 0.48, 0.24], [-10.0, 15.2, 2.5, 0.50, 0.24], [-10.0, 10.5, 2.9, 0.62, 0.24]], v: 2.0, foam: [0, 0.45], ribs: 1 },
   { p: [[-10.0, 10.95, 1.8, 0.7, 0.05], [-9.9, 11.08, 3.2, 1.0, 0.12], [-9.7, 10.95, 4.3, 0.95, 0.16], [-9.4, 10.3, 5.1, 0.8, 0.22], [-9.1, 8.8, 5.6, 0.7, 0.24], [-8.9, 6.5, 6.0, 0.8, 0.24]], v: 2.2, foam: [0.7, 0.45], ribs: 1 },
   // the lower ledge gives it all to the pool in three
   { p: [[-6.6, 7.0, 1.4, 2.4, 0.05], [-6.7, 7.22, 3.2, 3.2, 0.20], [-6.8, 7.14, 6.2, 3.1, 0.18], [-6.9, 6.98, 8.0, 2.9, 0.24], [-7.0, 6.3, 9.1, 2.7, 0.34], [-7.05, 4.6, 9.85, 2.5, 0.42], [-7.1, 2.2, 10.3, 2.5, 0.46], [-7.1, -0.7, 10.6, 2.7, 0.46]], v: 3, foam: [0.85, 0.6], ribs: 4 },
@@ -50,7 +51,7 @@ void main(){
   if(aC.y < .5){ float g = min(1., aA.z*.12); q += n*(.075*sin(aC.x*9.-t*7.+aA.x*1.9)+.05*sin(aC.x*17.-t*11.-aA.x*3.1+aC.z))*g; }
   vWP = (modelMatrix*vec4(q, 1.)).xyz; vN = n; gl_Position = projectionMatrix*viewMatrix*vec4(vWP, 1.);
 }`;
-const frag = `varying vec4 vA, vC; varying vec3 vWP, vN; uniform vec3 uSkyTop, uSkyMid, uSkyLow; ${INK_PARS}
+const frag = `varying vec4 vA, vC; varying vec3 vWP, vN; uniform vec3 uMe, uSkyTop, uSkyMid, uSkyLow; ${INK_PARS}
 float cut(float e, float x){ float w = clamp(fwidth(x)*.8, .0015, .25); return smoothstep(e-w, e+w, x); }
 float h1(float x){ return fract(sin(x*127.1)*43758.5453); }
 float ns(vec2 p){ return texture2D(uNoise, p).r; }
@@ -61,6 +62,7 @@ float ed(float d){ return smoothstep(-PX, PX, d); }
 float needles(vec2 q, float t, float W, float P, float keep, float seed){ float i = q.x/W, id = floor(i), h = h1(id*.731+seed*17.), h2 = h1(id*.377+seed*5.), a = (q.y-t*(.8+.4*h2))/P+h*9., k = floor(a), f = a-k, hk = h1(fract(k*.0137)+id*.519+seed), x = abs(i-id-.5-(h1(hk*3.1)-.5)*.5)*W, w = W*(.09+.13*h1(hk*7.3))*smoothstep(0.,.50,f)*sqrt(1.-smoothstep(.66,.95,f)); return step(hk, keep)*ed(w-x)*step(.004, w); }
 void main(){
   float t = floor(uTime*${DRAWN}.)/${DRAWN}., dist = distance(uCam, vWP), px = dist*.0011, lum = dot(uSunCol, vec3(.33))*(1.-uNight*.82), white = 0.; PX = max(px*.75, .004); vec3 N = normalize(vN); if(!gl_FrontFacing) N = -N;
+  float rim = 9.; if(vC.y > 1.5 || vC.y < .5 && abs(vN.y) < .55){ /* it parts for the eye: who stands on a ledge has the camera behind him in the fall. Never the sheet he stands in */ vec3 m = uMe+vec3(0.,.9,0.)-uCam, w = vWP-uCam; float L = length(m); if(L < 8.){ float a = dot(w, m)/L; rim = a < L-.4 ? length(w-m/L*a)-1.05-.7*ns(vec2(atan(w.x-m.x/L*a, w.y-m.y/L*a)*.21, t*.31)) : 9.; if(rim < 0.) discard; } }
   vec3 lit = mix(vec3(1.), uSunCol, .35)*(.35+.75*lum), D0 = vec3(.036,.215,.345)*lit, D1 = vec3(.090,.400,.500)*lit, D2 = vec3(.24,.60,.60)*lit;
   float dusk = clamp((uSkyLow.r-uSkyLow.b)*2.,0.,1.)*(1.-uNight); vec3 foam = min(vec3(.90,.95,.92)*(.40+.52*lum), mix(max(uSkyLow,uSkyMid)*1.04+.03, vec3(.115,.175,.225), uNight))*mix(vec3(1.), uSunCol, .3*(1.-uNight))*mix(vec3(1.), vec3(1.02,.90,.98), dusk)*(1.+.35*uNight), foam2 = foam*mix(mix(vec3(.50,.80,.98), vec3(.56,.52,.88), dusk), vec3(.62,.74,.86), uNight), col;
   vec2 sd = normalize(uSunDir.xz+1e-4); float side = dot(N.xz, sd), sd1 = floor(vC.z*512.+.5)/512.; /* a varying that is the same at every corner is still not quite the same in between, and a hash of it is dust */
@@ -68,9 +70,9 @@ void main(){
     float x = vA.x, s = vA.z, e0 = vA.y-abs(x), seed = sd1*31.7+(x > 0. ? 7.3 : 0.), way = min(1., s*.10);
     // its sides are never still: bites that run down with it, small above, deep below
     float bite = (ns(vec2(vC.x*.55-t*.55, seed*.37))-.32)*1.0*(.25+.75*way)*min(1., vA.y*.42)+(ns(vec2(vC.x*1.3-t*1.3, seed*.61+.2))-.4)*.18*way; float e = e0-max(0., bite);
-    if(e < 0.) discard; float lw = max(.055, px*1.25);
+    if(e < 0. || vWP.y > ${(FALL.lip - 0.3).toFixed(2)} && s < 5.2*ns(vec2(x*.23+sd1, t*.05))-.6 /* it grows out of the river in tongues, not along a seam */) discard; float lw = max(.055, px*1.25);
     // two blues in a few broad lanes, dark in the hollows between the ribs; at the lip it is thin and clear and light comes through
-    float lanes = ns(vec2(x*.088+sd1*1.7, (vC.x-t)*.10)), fine = ns(vec2(x*.30+sd1*2.3, (vC.x-t)*.20+.4)), v = lanes*.80+fine*.20, bend = 1.-smoothstep(.5, 3.2, s-3.4+(fine-.5)*4.);
+    float lanes = ns(vec2(x*.088+sd1*1.7, (vC.x-t)*.10)), fine = ns(vec2(x*.30+sd1*2.3, (vC.x-t)*.20+.4)), v = lanes*.80+fine*.20, bend = 1.-smoothstep(.5, 3.2, s-4.6+(fine-.5)*4.);
     col = mix(D1, D0, cut(.525, v)); col = mix(col, D2, max(.55*cut(.60, 1.-v), .85*cut(.5, bend)));
     // light on it: the side away from the sun is one step down, cut along a line that follows the ribs
     float shade = cut(.16, -side+(fine-.5)*.5); col *= mix(vec3(1.), vec3(.62,.72,.84), shade*.85*(1.-.5*uNight)); if(!gl_FrontFacing) col *= .8;
@@ -78,7 +80,7 @@ void main(){
     float low = 1.-smoothstep(0., 3.4, vA.w), up = smoothstep(4.2, .4, s)*step(.3, vC.w); white = needles(vec2(x, vC.x), t, 1.15, 1.15, .42+.2*vC.w, sd1); white = max(white, needles(vec2(x+.4, vC.x), t*1.1, .55, .8, .16+.26*vC.w, sd1+3.));
     float tong = ns(vec2(x*.30+sd1*5., (vC.x-t)*.42)); white = max(white, cut(.0, low*1.15-.62*tong-.50+.20*fine)); white = max(white, cut(.0, up*.95-.75*tong-.20));
     vec3 fo = mix(foam, foam2, max(shade*.8, .75*cut(.56, fine)*low)); col = mix(col, fo, white*.95);
-    col = mix(col, D0*vec3(.50,.58,.70), 1.-ed(e-lw)); // its outline
+    col = mix(col, D0*vec3(.50,.58,.70), 1.-ed(min(e, rim)-lw)); // its outline
   } else if(vC.y < 1.5){ // foam on a level water: thick where the fall goes in, then rings that go out, thin and break. vA: along the line, how far it reaches, how far out
     float d = vA.z, l = vA.x, n = ns(vec2(l*.085+sd1*3., d*.10-t*.05)), n2 = ns(vec2(l*.24+sd1, d*.21-t*.14+.3)), R = vA.y, big = smoothstep(1.4, 4., R); float thick = mix(.40, 1.15, big)*(.45+1.2*n)-d; white = cut(0., thick);
     for(int i=0;i<3;i++){ float ph = fract(t*mix(.55,.24,big)+float(i)/3.+sd1), at = mix(.2,.8,big)+ph*(R-.6), w = mix(.05,.15,big)*(1.-ph)*(.5+n2)+px*.6; float q = d-at+(n-.5)*mix(.7,1.9,big)+(n2-.5)*.5; white = max(white, (1.-cut(w, abs(q)))*cut(.34+.30*ph, n2)); }
@@ -94,7 +96,7 @@ export class Falls {
   constructor(t: Terrain) {
     this.group.position.set(FALL.x, FALL.y, FALL.z);
     { const g = new Geo(); g.part('fall'); g.part('fallfoot'); RIVER_STONES.forEach(([x, z, r], i) => { g.part(i % 2 ? 'rockB' : 'rockA', x - FALL.x, t.fresh(x, z) - FALL.y - (i % 2 ? 0.30 : 0.12) * r, z - FALL.z, i * 1.9, [r * 0.8, r * 0.95, r * 0.8]); }); const b = g.build(), n = b.attributes.position.count; b.setAttribute('aLeaf', new THREE.BufferAttribute(new Float32Array(n).fill(-2), 1)); b.setAttribute('aCard', new THREE.BufferAttribute(new Float32Array(n * 4), 4)); const m = new THREE.Mesh(b, FLORA.mat()); m.castShadow = m.receiveShadow = true; m.customDepthMaterial = FLORA.depth(); this.group.add(m); }
-    { const m = new THREE.Mesh(water(), new THREE.ShaderMaterial({ uniforms: { ...U, uForce: { value: 0 } } as any, vertexShader: vert, fragmentShader: frag, side: THREE.DoubleSide })); this.group.add(m); }
+    { const m = new THREE.Mesh(water(), new THREE.ShaderMaterial({ uniforms: { ...U, uForce: { value: 0 }, uMe: ME } as any, vertexShader: vert, fragmentShader: frag, side: THREE.DoubleSide })); this.group.add(m); }
     this.group.updateMatrixWorld(true); this.group.traverse(o => { o.matrixAutoUpdate = false; });
   }
   /** What stands there, for feet. Goes in after the trees, which are dealt out on the land as it was. */

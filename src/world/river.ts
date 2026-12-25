@@ -22,7 +22,7 @@ export function cutRiver(t: Terrain): Course {
   let low = 1e9; for (const p of head) { let g = 1e9; if (p[1] < -513) for (let a = -5; a <= 5; a += 2.5) for (let b = -5; b <= 5; b += 2.5) g = Math.min(g, t.height(p[0] + a, p[1] + b)); low = Math.min(low, Math.max(FALL.lip, g - 0.42)); p[2] = low; }
   // and what runs out of the pool, into the old bed
   const join = old.findIndex(p => p[1] > -424.5), run = [[P[0], P[1] - P[3], FALL.y, P[2]], [P[0], P[1] - 5, FALL.y, P[2]], [P[0], P[1] + 6, FALL.y, 11.5], [70, -466, FALL.y, 8.4], ...old.slice(0, join + 1).filter(p => p[1] > -463).map(p => [p[0], p[1], lerp(FALL.y, old[join][2], smooth(-463, -424, p[1])), lerp(7.6, old[join][3], smooth(-450, -424, p[1]))])], rest = old.slice(join).map(p => [p[0], p[1], lerp(p[2], -1.5, smooth(20, 50, p[1])), p[3]]); // at its mouth it goes under the tide, whatever the tide is, and has no end one could see
-  each(30, 130, -HALF, -425, (_x, _z, k) => { t.riverLevel[k] = -99; });
+  each(-20, 130, -HALF, 14, (_x, _z, k) => { t.riverLevel[k] = -99; });
   const dig = (L: number[][], depth: number, bank: number, z1: number) => each(-20, 125, L[0][1] - 20, Math.min(z1, L[L.length - 1][1] + 14), (x, z, k) => {
     let best = 1e9, lv = 0, w = 0; for (let i = 1; i < L.length; i++) { const a = L[i - 1], b = L[i], [d, u] = segDist(x, z, a[0], a[1], b[0], b[1]); if (d < best) { best = d; lv = lerp(a[2], b[2], u); w = lerp(a[3], b[3], u); } }
     if (best < w) t.h[k] = Math.min(t.h[k], lv - depth * (1 - (best / w) ** 2.6)); else if (best < w + 12) t.h[k] = Math.min(t.h[k], lv + (best - w) * bank + Math.max(0, best - w - 2.2) * bank * 1.6); else return;
