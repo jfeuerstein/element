@@ -75,7 +75,7 @@ export class Physics {
   resolve(p: { x: number; y: number; z: number }, r: number, h: number, step = 0.55, only = 0): { nx: number; nz: number; col: Col; /** how far the wall leans back: the height of its normal */ up?: number } | null {
     let who: Lot | null = null, at = 0, nX = 0, nZ = 0, lean: number | undefined, held = false; const M = this.moving, T = this.t.tiles;
     if (T && !this.indoor && !T.ready(p.x, p.z)) { const q = T.nearest(p.x, p.z), x = q.x - p.x, z = q.z - p.z, l = Math.hypot(x, z) || 1; nX = x / l; nZ = z / l; p.x = q.x + Math.sign(x) * 1e-3; p.z = q.z + Math.sign(z) * 1e-3; /* a hair inside, so that he stands on ground that is there */ held = true; }
-    for (let it = 0; it < 2; it++) { const q = this.here(p.x, p.z), still = q.at.length, all = still + M.size; for (let k = 0; k < all; k++) {
+    /* a gate that pushes somebody against a wall: the wall has the last word, so he is asked once more to come out of what stands still */ let pushed = false; for (let it = 0; it < (pushed ? 3 : 2); it++) { const q = this.here(p.x, p.z), still = q.at.length, all = it > 1 ? still : still + M.size; for (let k = 0; k < all; k++) {
       const L = k < still ? q.lot[k] : M, i = k < still ? q.at[k] : M.order![k - still], n = L.n, o = i * W, f = L.flag[i]; if (only && !(f & only)) continue;
       if (f & HULL) { if (f & OFF || p.y + h < n[o + 2] || p.y + step > n[o + 3]) continue; const dx = p.x - n[o], dz = p.z - n[o + 1]; if (Math.abs(dx * n[o + 7] - dz * n[o + 6]) > n[o + 4] + r || Math.abs(dx * n[o + 6] + dz * n[o + 7]) > n[o + 5] + r) continue; const lo = p.y + step; let hi = Math.min(p.y + Math.min(h, 1.5) /* the same for who walks and who climbs, or he is let in under an overhang as he changes over */, n[o + 3]), u = 0, t = 0;
         for (let k = 0; k < 2; k++) { off(L, i, p.x, p.z, lo, hi); u = r - B.d; if (u <= 0) break; const e = Math.max(B.d, 0) + 0.02; t = top(L, i, p.x - B.x * e, p.z - B.z * e); if (t <= lo || t >= hi) break; hi = t; } // what hangs over does so no higher than the stone goes just there
@@ -83,7 +83,7 @@ export class Physics {
       if (f & (OFF | SOFT) || p.y + h < n[o + 2] || top(L, i, p.x, p.z) <= p.y + step) continue; const dx = p.x - n[o], dz = p.z - n[o + 1], R = n[o + 8];
       if (R === R) { const d = Math.hypot(dx, dz) || 1e-4, u = R + r - d; if (u > 0) { p.x += (dx / d) * u; p.z += (dz / d) * u; who = L; at = i; nX = dx / d; nZ = dz / d; lean = undefined; } continue; }
       const s = n[o + 6], c = n[o + 7], lx = dx * c - dz * s, lz = dx * s + dz * c, ox = n[o + 4] + r - Math.abs(lx), oz = n[o + 5] + r - Math.abs(lz); if (ox <= 0 || oz <= 0) continue;
-      let nx = 0, nz = 0; if (ox < oz) nx = Math.sign(lx) || 1; else nz = Math.sign(lz) || 1; const u = Math.min(ox, oz), wx = nx * c + nz * s, wz = -nx * s + nz * c; p.x += wx * u; p.z += wz * u; who = L; at = i; nX = wx; nZ = wz; lean = undefined;
+      let nx = 0, nz = 0; if (ox < oz) nx = Math.sign(lx) || 1; else nz = Math.sign(lz) || 1; let u = Math.min(ox, oz); /* a boat that has come down on somebody eases him out from under it: nobody runs that deep into anything by himself */ if (L.who[i] !== undefined) { pushed = true; if (u > 0.12) u = 0.02; } const wx = nx * c + nz * s, wz = -nx * s + nz * c; p.x += wx * u; p.z += wz * u; who = L; at = i; nX = wx; nZ = wz; lean = undefined;
     } }
     if (!who) return held ? { nx: nX, nz: nZ, col: EDGE } : null; return (lean === undefined ? { nx: nX, nz: nZ, col: who.col(at) } : { nx: nX, nz: nZ, col: who.col(at), up: lean });
   }

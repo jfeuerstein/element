@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Sight } from '../render/field';
 import { clamp, damp } from '../core/math';
 import { castPlain, Kit } from '../models/kit';
-import { FIRES, SHIP } from '../models/places'; import { type House, Regions } from '../regions'; import { DELTA } from '../regions/delta';
+import { FIRES, SHIP } from '../models/places'; import { type House, Regions } from '../regions'; import type { Rider } from '../world/movers'; import { Rivers } from '../render/pools'; import { DELTA } from '../regions/delta';
 import { Flora, Grass } from '../render/flora';
 import { mixPaint, U } from '../render/ink';
 import { lampMap, LampWindow } from '../render/lamps';
@@ -21,6 +21,12 @@ import type { Env } from './player';
 import type { Save } from './state';
 
 export { tideAt };
+/** A person or a beast as somebody who is taken along. Where he wants to go, and where he belongs, come along if they are on the same deck: near him. */
+const SEATS = new WeakMap<object, Rider>();
+function aboard(a: { x: number; y: number; z: number; yaw: number; hx: number; hz: number; tx: number; tz: number; hy?: number; hyaw?: number }): Rider {
+  let r = SEATS.get(a); if (!r) SEATS.set(a, (r = { get x() { return a.x; }, get y() { return a.y; }, get z() { return a.z; }, stands: true, carried(go, dy, turn) { const near = (x: number, z: number) => Math.hypot(x - a.x, z - a.z) < 2.5, home = near(a.hx, a.hz), goal = near(a.tx, a.tz); if (home) { [a.hx, a.hz] = go(a.hx, a.hz); if (a.hy !== undefined) a.hy += dy; if (a.hyaw !== undefined) a.hyaw += turn; } if (goal) [a.tx, a.tz] = go(a.tx, a.tz); [a.x, a.z] = go(a.x, a.z); a.y += dy; a.yaw += turn; } })); return r;
+}
+
 /** The delta: ground, weather, light, places and their consequences. */
 export class World implements Env {
   t = new Terrain(); ph!: Physics; sc = new THREE.Scene(); cam: THREE.PerspectiveCamera; r: THREE.WebGLRenderer; places!: Map<string, Kit>; mesh = new Map<string, THREE.Group>(); private kits = new Set<THREE.Object3D>(); flora!: Flora; grass!: Grass; ground!: TerrainMesh; sky!: Sky; water!: Water; falls!: Falls; post!: Post; fx!: Effects; actors!: Actors; air!: Breeze; tide = 0; hour = 7; lamps: { live?: boolean; /** how strong, 1 is a street lantern */ k?: number; x: number; y: number; z: number; r: number; /** how far its light reaches, if not by its size */ d?: number }[] = []; private pool: THREE.PointLight[] = []; hand!: THREE.PointLight; scale = 1; lampOn = false; private poolT = 0; lampReach = 1; time = 0; canvas: HTMLCanvasElement; fires = new Set<number>();
@@ -49,15 +55,17 @@ export class World implements Env {
   private lens = new Sight(0, 0); private toSun = new THREE.Vector3();
   private choose() { const c = this.cam.position, dark = U.uFore.value >= 0.02, E = this.lens.set(this.cam), S = this.toSun.copy(this.sky.sun.position).sub(this.sky.sun.target.position).normalize(); for (const [n, k] of this.places) { const g = this.mesh.get(n)!; if (n === 'tunnel') g.visible = this.ph.indoor; if (g.visible) k.view(c.x - g.position.x, c.y - g.position.y, c.z - g.position.z, dark && n === 'ringside', E, S); } this.regions.look(E, S); if (!this.ph.indoor) { this.flora.look(this.cam, this.sky.sun); this.grass.look(this.cam); } }
   update(dt: number, me: { x: number; y: number; z: number; speed: number }, talking = '', still = false) {
-    this.time += dt; const c = this.cam.position; U.uTime.value = this.time; U.uCam.at.copy(c); this.air.update(dt, this.time, c); U.uIndoor.value = this.ph.indoor ? 1 : 0; this.tide = tideAt(this.hour); this.afloat(); this.water.update(this.tide, me); this.regions.update(c.x, c.z); this.ground.update(c.x, c.z); this.regions.step(dt, me); (this.grass.mesh.material as any).userData.foot?.set(me.x, me.y, me.z); this.sky.set(this.hour, new THREE.Vector3(me.x, me.y, me.z), 1 - this.inkSky, dt); this.actors.hold = still; this.actors.herds.lamp = this.lampOn; this.actors.update(dt, this.time, c, me, talking, still); this.actors.pump(); this.fx.update(dt, me.x, me.z, this.time); this.water.under(this.fx.breath.backed || this.fx.blast.backed); this.outdoor(!this.ph.indoor);
+    this.time += dt; const c = this.cam.position; U.uTime.value = this.time; U.uCam.at.copy(c); this.air.update(dt, this.time, c); U.uIndoor.value = this.ph.indoor ? 1 : 0; this.tide = tideAt(this.hour); this.afloat(); this.water.update(this.tide, me); this.regions.update(c.x, c.z); this.ground.update(c.x, c.z); this.regions.late(dt, me); (this.grass.mesh.material as any).userData.foot?.set(me.x, me.y, me.z); this.sky.set(this.hour, new THREE.Vector3(me.x, me.y, me.z), 1 - this.inkSky, dt); this.actors.hold = still; this.actors.herds.lamp = this.lampOn; this.actors.update(dt, this.time, c, me, talking, still); this.actors.pump(); this.fx.update(dt, me.x, me.z, this.time); this.water.under(this.fx.breath.backed || this.fx.blast.backed); this.outdoor(!this.ph.indoor);
     const N = this.ph.indoor ? 1 : Math.min(1, U.uNight.value * 2.6); if ((this.poolT -= dt) < 0) { this.poolT = 0.4; if (this.ground.stream) this.lampsAt?.update(c.x, c.z, this.ground.stream.clock); if (N > 0.05) { const L = this.lamps.map(l => ({ l, d: Math.hypot(l.x - me.x, l.y - me.y, l.z - me.z) - l.r * 10 })).sort((a, b) => a.d - b.d); const used: typeof this.lamps = []; for (const q of L) { if (used.length >= 3 || q.d > 60) break; if (used.every(u => Math.hypot(u.x - q.l.x, u.z - q.l.z) > 6)) used.push(q.l); } this.pool.forEach((p, i) => { p.userData.t = used[i]; }); } } for (const p of this.pool) { const l = p.userData.t as (typeof this.lamps)[0] | undefined; const at = l && (l.live ? p.userData.on === l : Math.hypot(p.position.x - l.x, p.position.z - l.z) < 0.1); if (l && (at ? l.live : p.intensity < 0.3)) { p.position.set(l.x, l.y, l.z); p.userData.on = l; } p.intensity = damp(p.intensity, l && at ? N * (16 + l.r * 14) * (l.k ?? 1) : 0, at ? 4 : 12, dt); p.distance = l ? (l.k ? 6 : l.d ?? 15 + l.r * 14) : 15; } U.uLampOn.value = this.ph.indoor ? 0 : N;
     this.hand.intensity = damp(this.hand.intensity, this.lampOn ? 5.5 * (0.35 + 0.65 * N) : 0, 6, dt); this.hand.distance = 17 * this.lampReach;
   }
   private lampsAt: LampWindow | null = null; /** What comes and goes beside the delta (`src/regions`). */ regions!: Regions;
+  /** Everybody who can be taken along by something that moves: whoever is played, people, beasts. */
+  private *afoot(): Generator<Rider> { if (this.regions.me) yield this.regions.me; for (const a of this.actors.list) if (!a.hide && !a.indoor) yield aboard(a); for (const c of this.actors.beasts) if (!c.fly) yield aboard(c); }
   private door() {
     const put = <T>(L: T[], q: T) => { L.push(q); return () => { const i = L.indexOf(q); if (i >= 0) L.splice(i, 1); }; };
-    return new Regions({ t: this.t, ph: this.ph, sc: this.sc, cam: this.cam, r: this.r, stream: this.ground.stream, actors: this.actors as unknown as House['actors'], lamp: l => put(this.lamps, l), updraft: u => put(this.fx.statics, { ...u, life: 1e9 }),
-      place: (n, k, g) => { this.places.set(n, k); this.mesh.set(n, g); this.kits.add(g); this.sc.add(g); g.updateMatrixWorld(true); if (!this.out) { g.userData.was = true; g.visible = false; } }, unplace: n => { const g = this.mesh.get(n); this.places.delete(n); this.mesh.delete(n); if (g) this.kits.delete(g); } });
+    const R = new Regions({ water: this.water, t: this.t, ph: this.ph, sc: this.sc, cam: this.cam, r: this.r, stream: this.ground.stream, actors: this.actors as unknown as House['actors'], lamp: l => put(this.lamps, l), updraft: u => put(this.fx.statics, { ...u, life: 1e9 }),
+      place: (n, k, g) => { this.places.set(n, k); this.mesh.set(n, g); this.kits.add(g); this.sc.add(g); g.updateMatrixWorld(true); if (!this.out) { g.userData.was = true; g.visible = false; } }, unplace: n => { const g = this.mesh.get(n); this.places.delete(n); this.mesh.delete(n); if (g) this.kits.delete(g); } }); R.movers.riders = () => this.afoot(); if (this.ground.stream) new Rivers(this.ground.stream, this.t, this.water.group, this.water.mat); return R;
   }
   inkSky = 0;
   private out = true; private outdoor(b: boolean) { if (b === this.out) return; this.out = b; for (const g of [this.air.group, this.flora.group, this.grass.mesh, this.ground.group, this.water.group]) g.visible = b; for (const [n, g] of this.mesh) if (n !== 'tunnel' && !b) { g.userData.was = g.visible; g.visible = false; } else if (n !== 'tunnel' && g.userData.was !== undefined) { g.visible = g.userData.was; delete g.userData.was; } this.regions?.show(b); this.sky.sun.visible = b; }

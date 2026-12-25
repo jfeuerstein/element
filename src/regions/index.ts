@@ -9,7 +9,7 @@ import { addingPack, dropPack } from '../models/parts';
 import type { Sight } from '../render/field';
 import { type Built, middle } from '../world/builder';
 import type { Here, Job, Life, Place, Region, RegionHead, Spawn } from '../world/contract';
-import { Mover, Movers } from '../world/movers';
+import { Mover, Movers, type Rider } from '../world/movers';
 import type { Physics } from '../world/physics';
 import type { Pool, Strip } from '../world/waters';
 import { Pools } from '../render/pools';
@@ -108,8 +108,11 @@ export class Regions {
       for (const c of h.crowds) { const there = !!this.w.t.tiles?.has(...c.tile) && (!c.stand || c.stand.state === 'here'); if (there && !c.here && !busy) this.join(c); if (!there && c.here && !busy) /* their ground has gone from under them */ { this.part(c); break; } }
     }
   }
-  /** One step of the world for what moves in a region, and once a frame how it is looked at. */
-  step(dt: number, who: { x: number; y: number; z: number }) { this.movers.step(() => { for (const h of this.all) for (const s of h.stands) if (s.state === 'here') s.life?.step?.(dt, who); }); for (const h of this.all) for (const s of h.stands) s.pools?.update(); }
+  /** Whoever is played, for whatever moves (the game says it once). */ me: Rider | null = null; private stepped = false;
+  /** One step of the world for what moves in a region. It belongs before anybody walks, so the game calls it at the start of a frame; where nobody has, `late` makes up for it. */
+  step(dt: number, who: { x: number; y: number; z: number }) { this.stepped = true; this.movers.step(() => { for (const h of this.all) for (const s of h.stands) if (s.state === 'here') s.life?.step?.(dt, who); }); for (const h of this.all) for (const s of h.stands) s.pools?.update(); }
+  late(dt: number, who: { x: number; y: number; z: number }) { if (!this.stepped) this.step(dt, who); this.stepped = false; }
+  /** Once a frame: how it is looked at. */
   look(eye: Sight, sun: THREE.Vector3) { for (const h of this.all) for (const s of h.stands) if (s.state === 'here') s.life?.look?.(eye, sun); }
 
   // ── coming ──
