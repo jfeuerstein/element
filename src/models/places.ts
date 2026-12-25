@@ -366,7 +366,7 @@ continue; }
     const la = Math.PI * 0.28 + 0.52 * HARP.turns * TAU, lr = HARP.r1 - 4 + (HARP.r0 - 6 - HARP.r1 + 4) * 0.52, lx = HARP.x + Math.cos(la) * (lr + 4), lz = HARP.z + Math.sin(la) * (lr + 4), ly = HARP.base + (HARP.top - HARP.base) * 0.52; k.at(lx, lz, -la, ly); g.cyl(7, 3, 2.2, 12, 0xb8ad9c, 3, -2.2, 0); g.cyl(7.2, 7.2, 0.3, 12, 0xcfc4ae, 3, -0.1, 0); k.colCyl(7.1, 2.4, 3, -2.2, 0, { climb: true }); g.box(0.9, 4.6, 0.9, 0xd9cdb4, 7.5, 0.1, 3.4, 0.7); g.box(0.9, 3.2, 0.9, 0xd9cdb4, 7.8, 0.1, -3.2, 0.7); g.blob(0.6, OCHRE, 7.5, 5, 3.4, 1, 0, 1); k.col(0.9, 4.8, 0.9, 7.5, 0, 3.4);
     k.at(-306, -316, 0.8); house(k, { w: 5, d: 4.2, roof: 0x7a94a0, wall: 0xd9cdb4 }); k.at(-316, -330, 0.9); arch(k, 0, 0, 4.4, 4.6, 0xb8ad9c);
   }
-  { const k = K('camps'); for (const [x, z] of FIRES) { k.at(x, z, x); campfire(k); } }
+  { const k = K('camps'); for (const [x, z] of FIRES) { k.at(x, z, x); campfire(k); } for (const [x, z, yaw] of [[-81.8, -232.6, -0.4], [-308, -308, 0.4]]) { k.at(x, z, yaw); k.part('logseat', 0.3, 0, -0.1, Math.PI); } /* for the two who come to sit out in the open (`CAME`, cast.ts) */ }
 
   // ───────── What published, amended and sealed pages leave behind
   { let k = K('harbour:war'); k.at(-122, 304.1, 0.25); }
