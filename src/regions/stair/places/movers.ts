@@ -4,7 +4,7 @@ import type { Kit } from '../../../models/kit';
 import type { Col } from '../../../world/physics';
 interface Own { c: Col; x: number; z: number; y0: number; y1: number; a: number }
 export class Mover {
-  x = 0; y = 0; z = 0; ry = 0; rx = 0; rz = 0; /** what the kit's `mesh()` gave; a test has none */ mesh: THREE.Object3D | null = null; private own: Own[]; /** how far it has gone since the last step, for whoever stands on it */ dx = 0; dy = 0; dz = 0; turn = 0; private far = 0;
+  x = 0; y = 0; z = 0; ry = 0; rx = 0; rz = 0; /** drawn this much longer than it was built: a rope */ tall = 1; /** what the kit's `mesh()` gave; a test has none */ mesh: THREE.Object3D | null = null; private own: Own[]; /** how far it has gone since the last step, for whoever stands on it */ dx = 0; dy = 0; dz = 0; turn = 0; private far = 0;
   constructor(public id: string, public k: Kit) { this.own = k.cols.map(c => ({ c, x: c.x, z: c.z, y0: c.y0, y1: c.y1, a: Math.atan2(c.s, c.c) })); }
   get cols() { return this.own.map(o => o.c); }
   /** Down at this place, in true metres. The first time it has not gone anywhere. */
@@ -15,7 +15,7 @@ export class Mover {
     this.show(); return this;
   }
   /** The picture follows. Meshes stand with their matrices fixed, so the group carries the move. */
-  show() { const m = this.mesh; if (!m) return; m.position.set(this.x, this.y, this.z); m.rotation.set(this.rx, this.ry, this.rz, 'YXZ'); m.updateMatrix(); m.updateMatrixWorld(true); }
+  show() { const m = this.mesh; if (!m) return; m.position.set(this.x, this.y, this.z); m.rotation.set(this.rx, this.ry, this.rz, 'YXZ'); m.scale.y = this.tall; m.updateMatrix(); m.updateMatrixWorld(true); }
   solid(on: boolean) { for (const o of this.own) if (!!o.c.off === on) o.c.off = !on; }
   /** Where somebody who stands on it has been taken since the last step. */
   carry(p: { x: number; z: number }) { const c = Math.cos(this.turn), s = Math.sin(this.turn), x = p.x + this.dx - this.x, z = p.z + this.dz - this.z; p.x = this.x + x * c + z * s; p.z = this.z - x * s + z * c; }

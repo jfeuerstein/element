@@ -124,7 +124,7 @@ Basins 1135 m, twelve lock walls of 8 m, lifts 102 m. A lock wall stands at the 
 
 ### One basin, cut across
 
-From the middle outwards, both sides: water; quay wall; **quay street 4.5 wide, 1.8 above Standing** (7 at a loading quay); houses 9 deep; alley 2.4; second terrace 5.2 higher; alley; third terrace. Stairs between terraces are 2.4 wide, one every 40 m or less. Squares: First 24×18, Fourth 20×16, Sixth 26×26. **The Long Stair**, 3.2 wide, runs up the left quays and takes each lock wall by its wet stair. Bottom to top at a run: about four minutes.
+From the middle outwards, both sides: water; quay wall; **quay street 4.5 wide, 1.8 above Standing** (7 at a loading quay); houses 9 deep; alley 2.4; second terrace 5.2 higher; alley; third terrace. Stairs between terraces are 2.4 wide, one every 40 m or less. Squares: First 24×18, Fourth 32×15, Sixth 26×26. **The Long Stair**, 3.2 wide, runs up the left quays and takes each lock wall by its wet stair. Bottom to top at a run: about four minutes.
 
 - *Whole houses:* 456, by basin 70, 24, 30, 64, 30, 84, 20, 26, 32, 20, 36, 20. About 900 more behind them as far forms.
 - *What repeats:* sixteen house stamps (five heights, 5.2 to 15.6, × three fronts, plus a corner).
@@ -134,7 +134,7 @@ From the middle outwards, both sides: water; quay wall; **quay street 4.5 wide, 
 **What stands where in the four A basins** (points in sections 5 and 6):
 
 - **First.** Left: the Thumb, Kip's lock office, the soup square under the Ladle, the Underquay below. Right: Yes and No, barge sheds, Ilo's barge. Bottom right: the stone slip.
-- **Fourth.** Left: the Warm Wall with eleven ovens, the bakehouse behind it, the Polite Gap, west gate. Right: the Aunts on a loading quay. Under the lower wall: six mills.
+- **Fourth** (built, `src/regions/stair/places`). Left: the Warm Wall with eleven ovens along a square of 32×15, the bakehouse behind it, the Polite Gap, west gate. Right: the Aunts on a loading quay, 13 to 18 m from its edge. Under the lower wall: six mills. The chamber to the Fifth lies at the right end of the upper wall, x 48 to 68 of the basin. The second terrace begins 18.3 m from the water on the left (26 at the Gap). It has no culverts.
 - **Sixth.** Left: the Hour Bell. Right: the Twelve Handles, note office, guild hall, east gate. Middle: the Lily, float bridges to both quays.
 - **Twelfth.** Grass wall to wall. One mown path from the gate past the Sink to the Last Door on the left. Eleven ricks on the right. Empty houses on the rim, shutters painted every year. Pass road upper left.
 

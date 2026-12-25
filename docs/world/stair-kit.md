@@ -95,6 +95,8 @@ None of these four stops or carries anybody: the place gives a bridge its floor 
 | `warmA`, `warmB` | 4 × 5.2 × 2.9 | one bay of the Warm Wall: a clay oven as tall as a room, bread stuck to its inside; the second has its lid on. 4 m apart, back against something: the back is plain |
 | `warmend` | 1.3 × 5.6 × 2.5 | a pier at each end of the wall |
 | `mill` | 6 × 6 × 1.6 | turns about z, origin on the axle |
+| `terrstair` | one lift of 5.2 m | the stair from terrace to terrace, one 5.2 m lift with its landing. The place gives it its steps with `k.col` |
+| `weirbay` | one bay, 8 m of wall | one bay of the weir in a lock wall, between two piers: the falls run through it |
 
 Moving parts turn about their origin: gate leaves about y, `culvertlid` about x, `mill` about z.
 
@@ -132,7 +134,7 @@ The limits are those of section 4 in `stair-country.md`; it was brought up to da
 
 Limits: near 9,000, middle 900, far 100; the corner house has two fronts and gets a tenth more. **A house of three floors costs about 6,000 near, one of five 9,000: keep the tall ones for the ends of a view.**
 
-**The pack:** 101 parts, 43,530 triangles, 160,688 bytes, 3.7 for each triangle.
+**The pack:** 103 parts, 45,100 triangles, 167,044 bytes, 3.7 for each triangle.
 
 ## Where it differs from the specification
 

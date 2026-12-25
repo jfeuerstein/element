@@ -15,6 +15,8 @@ export const FRAMES = BASINS.map(b => frame(b.n)), F4 = FRAMES[3];
 export interface House { id: string; x: number; y: number; z: number; ry: number; lime: number; by: [number, number] }
 /** One row of houses along a bank. side: -1 the left, 1 the right bank; front: how far their fronts stand from the edge of the quay; at: where along the water each has its middle, and which one it is. */
 export interface Row { side: -1 | 1; front: number; y: number; at: [z: number, id: string][] }
+/** How deep a bank is behind the edge of its quay: three terraces and four or five rows of houses, on the right not over the Race. */
+export const backOf = (n: number, side: number) => Math.min(80, (side > 0 && n < 5 ? 154.5 : 178) - basin(n).wide / 2);
 /** Metres from the edge of the quay become x. */
 export const X = (side: -1 | 1, d: number, wide = 220) => side * (wide / 2 + d);
 
@@ -59,7 +61,7 @@ export function housesOf(rows: Row[], f: Frame): House[] {
 /** The houses of any other basin: three terraces on each side and more roofs behind them, as the sheet counts them. Always the same ones. */
 export function rowsOf(n: number, deep = 5): Row[] {
   const b = basin(n), L: Row[] = [], tall = STAMPS.filter(s => s[0] !== 'K' && s !== 'A5' && s !== 'C5' && s !== 'B5'); let i = n * 5; if (n === 12) return L;
-  for (const side of [-1, 1] as const) { const y = b.level + QUAY; let d = STREET; for (let t = 0; t < deep && b.wide / 2 + d + DEEP < (side > 0 && n < 5 ? 153 : 172); t++) { const at: [number, string][] = []; for (let z = -b.len / 2 + 3.4; z < b.len / 2 - 3; z += 6.1) { i++; if ((i * 7 + n) % 9 === 0) { z += 2.6; if (z > b.len / 2 - 3) break; } let id = tall[(i * 5 + t * 3) % tall.length]; if (at.length && at[at.length - 1][1] === id) id = tall[(i * 5 + t * 3 + 4) % tall.length]; at.push([z, id]); } L.push({ side, front: d, y: y + RISE * Math.min(t, 2), at }); d += DEEP + (t ? ALLEY + WALK : ALLEY + WALK); } }
+  for (const side of [-1, 1] as const) { const y = b.level + QUAY; let d = STREET; for (let t = 0; t < deep && d + DEEP < backOf(n, side) - 1; t++) { const at: [number, string][] = []; for (let z = -b.len / 2 + 3.4; z < b.len / 2 - 3; z += 6.1) { i++; if ((i * 7 + n) % 9 === 0) { z += 2.6; if (z > b.len / 2 - 3) break; } let id = tall[(i * 5 + t * 3) % tall.length]; if (at.length && at[at.length - 1][1] === id) id = tall[(i * 5 + t * 3 + 4) % tall.length]; at.push([z, id]); } L.push({ side, front: d, y: y + RISE * Math.min(t, 2), at }); d += DEEP + (t ? ALLEY + WALK : ALLEY + WALK); } }
   return L;
 }
 export const tallest = (id: string) => 3.2 + 2.6 * floors(id).length + 4.1;

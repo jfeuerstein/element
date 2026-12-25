@@ -4,7 +4,8 @@ import { Kit } from '../../src/models/kit';
 import { loadStair } from '../../src/regions/stair/parts';
 import { build, settle, waterAt, type Peg, type Place } from '../../src/regions/stair/places/breadwater';
 import { F4 } from '../../src/regions/stair/places/plan';
-import { Locks } from '../../src/regions/stair/places/water';
+import { Locks, type Way } from '../../src/regions/stair/places/water';
+import type { Mover } from '../../src/regions/stair/places/movers';
 import { Physics } from '../../src/world/physics';
 import { segDist } from '../../src/core/math';
 import { Land, RACE } from './land';
@@ -20,7 +21,8 @@ export class Play {
   static async open(fx: ((ph: Physics) => FX) | null = null, paint = false) { await loadStair(); return new Play(fx, paint); }
   level(x: number, z: number) { const y = waterAt(this.place, this.locks, x, z); if (y > -90) return y; for (let i = 1; i < RACE.length; i++) { const a = RACE[i - 1], b = RACE[i], [d, t] = segDist(x, z, a[0], a[1], b[0], b[1]); if (d < 3) return a[2] + (b[2] - a[2]) * t; } return -99; }
   /** Somebody stands where a gate is about to close: it waits. */
-  private busy(n: number, what: 'basin' | 'low' | 'high') { if (what === 'basin') return false; const m = this.place.movers.filter(m => m.id.startsWith(`gate ${n} ${what}`)), p = this.pl?.p; return !!p && m.some(q => { const c = Math.cos(q.ry), s = Math.sin(q.ry), dx = p.x - q.x, dz = p.z - q.z, u = dx * c - dz * s, v = dx * s + dz * c; return u > -0.6 && u < 10 && Math.abs(v) < 1.3 && p.y < q.y + 12 && p.y + 1.7 > q.y; }); }
+  private under(m: Mover) { const g = this.pl?.mode === 'ground' ? this.pl.ground : null; return !!g?.dyn && m.cols.some(c => g.x === c.x && g.z === c.z && g.y1 === c.y1); }
+  private busy(n: number, what: Way) { if (what === 'basin') return false; if (what[1] === 'n') return this.place.movers.some(m => m.id.startsWith(`gate ${n} ${what.slice(3)}`) && this.under(m)); const m = this.place.movers.filter(m => m.id.startsWith(`gate ${n} ${what}`)), p = this.pl?.p; return !!p && m.some(q => { const c = Math.cos(q.ry), s = Math.sin(q.ry), dx = p.x - q.x, dz = p.z - q.z, u = dx * c - dz * s, v = dx * s + dz * c; return u > -0.6 && u < 10 && Math.abs(v) < 1.3 && p.y < q.y + 12 && p.y + 1.7 > q.y; }); }
   /** Whoever swims just ahead of the barge makes it wait. */
   private settle(dt: number) { const p = this.pl?.p; const [u, v] = p ? F4.into(p.x, p.z) : [1e3, 1e3], swims = !!p && this.pl.mode === 'swim'; settle(this.place, this.locks, this.t, dt, (x, z) => !swims || Math.hypot(u - x, v - z) > 4); }
   private inside = (n: number) => { const p = this.pl.p, [u, v] = F4.into(p.x, p.z); return n === 5 ? u > 48 && u < 68 && v > -93 && v < -62 : n === 4 && u > 48 && u < 68 && v > 35 && v < 66; };

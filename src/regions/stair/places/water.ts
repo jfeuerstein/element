@@ -2,15 +2,16 @@
 import { BASINS, basin } from './plan';
 /** What is painted on the gauge posts, for people who cannot read: fish, hand, bird. */
 export type Mark = 0 | 1 | 2; export const MARK = [-4, 0, 1.6] as const, SPEED = 0.25, FILL = 0.5;
+export type Way = 'basin' | 'low' | 'high' | 'on low' | 'on high';
 /** The chamber of a lock: it stands in basin `n` and reaches down to the one below. `y` its water, `open` how far its two gates stand open, 0 to 1. */
 export interface Chamber { n: number; y: number; want: 0 | 1; low: number; high: number; /** seconds it has stood up there with nobody in it */ idle: number }
 /**
- * Only the mark is ever set and saved, never a level half way. `busy` says whether somebody is in the way (in a culvert, or in a gate that is closing): the water waits for him.
+ * Only the mark is ever set and saved, never a level half way. `busy` says whether somebody is in the way (in a culvert, or in a gate that is closing, or `on low`, `on high`: walking over a gate that is about to open): the water waits for him.
  * What leaves a basin raises the next one below by one mark, if that one works and does not stand at bird; otherwise it runs into the Race.
  */
 export class Locks {
   mark: Mark[] = [1, ...BASINS.map(() => 1 as Mark)]; y = [0, ...BASINS.map(b => b.level)]; chambers: Chamber[] = BASINS.filter(b => b.n > 1).map(b => ({ n: b.n, y: basin(b.n - 1).level, want: 0, low: 1, high: 0, idle: 0 })); /** how much water runs out of a basin or into it just now, -1 to 1 */ flow = BASINS.map(() => 0).concat(0);
-  constructor(public busy: (n: number, what: 'basin' | 'low' | 'high') => boolean = () => false) {}
+  constructor(public busy: (n: number, what: Way) => boolean = () => false) {}
   level(n: number) { return this.y[n]; } chamber(n: number) { return this.chambers.find(c => c.n === n)!; }
   target(n: number) { return basin(n).level + MARK[this.mark[n]]; }
   /** The windle on a peg: arrow up lets the Race in, arrow down lets water out below. One mark for each turn. False: it does not move any further, or this basin has none. */
@@ -23,7 +24,7 @@ export class Locks {
   step(dt: number, inside: (n: number) => boolean = () => false) {
     for (const b of BASINS) { const n = b.n, to = this.target(n), d = to - this.y[n]; this.flow[n] = 0; if (Math.abs(d) < 1e-6 || this.busy(n, 'basin')) continue; const k = Math.min(Math.abs(d), SPEED * dt) * Math.sign(d); this.y[n] += k; this.flow[n] = Math.sign(d) * Math.min(1, Math.abs(d) * 4 + 0.15); }
     for (const c of this.chambers) {
-      const lo = this.y[c.n - 1], hi = this.y[c.n], to = c.want ? hi : lo, there = Math.abs(to - c.y) < 0.015, shut = (g: 'low' | 'high') => { if (c[g] > 0 && !this.busy(c.n, g)) c[g] = Math.max(0, c[g] - dt / 4); }, open = (g: 'low' | 'high') => { c[g] = Math.min(1, c[g] + dt / 4); };
+      const lo = this.y[c.n - 1], hi = this.y[c.n], to = c.want ? hi : lo, there = Math.abs(to - c.y) < 0.015, shut = (g: 'low' | 'high') => { if (c[g] > 0 && !this.busy(c.n, g)) c[g] = Math.max(0, c[g] - dt / 4); }, open = (g: 'low' | 'high') => { if (c[g] > 0 || !this.busy(c.n, `on ${g}`)) c[g] = Math.min(1, c[g] + dt / 4); };
       if (c.want) shut('low'); else shut('high'); if (c.want ? c.low > 0 : c.high > 0) { /* the gate on the side it leaves is still open: the water there comes along */ c.y = c.want ? lo : hi; continue; }
       if (there) { c.y = to; open(c.want ? 'high' : 'low'); } else c.y += Math.min(Math.abs(to - c.y), FILL * dt) * Math.sign(to - c.y);
       if (c.want && c.high === 1) { c.idle = inside(c.n) ? 0 : c.idle + dt; if (c.idle > 45) c.want = 0; }
