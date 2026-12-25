@@ -2,7 +2,7 @@
 Heights are given above the hip joint (h), because above it all rigs are alike; along a leg t runs 0 hip, 1 knee, 2 ankle; along an arm s is metres from the shoulder joint (elbow .262, wrist .5)."""
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ID = sys.argv[sys.argv.index('--') + 1]
-os.environ['HERO_RIG'] = os.path.join(HERE, 'rigs', ID + '.json'); os.environ['HERO_WORK'] = os.path.join(HERE, '..', 'work', ID); os.makedirs(os.environ['HERO_WORK'], exist_ok=True)
+os.environ['HERO_RIG'] = os.path.join(os.environ.get('CAST_RIGS') or os.path.join(HERE, 'rigs'), ID + '.json'); os.environ['HERO_WORK'] = os.path.join(HERE, '..', 'work', ID); os.makedirs(os.environ['HERO_WORK'], exist_ok=True)
 sys.path[:0] = [HERE, os.path.join(HERE, '..', '..', 'hero')]
 import cloth
 class Pal(dict):

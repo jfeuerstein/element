@@ -141,7 +141,7 @@ def keep(sp):
     pack.covered(sp); hidden(); panel(5, panel=('coat', 'shawl'), paneledge=('coat', 'shawl:30'), panelline=('trim', 'shawl')); names = {v: n for n, v in PAL.items()}; out = {}
     for name, d in PARTS.items(): n = len(d['P']); N0 = normals(d['P'], d['F']); g = lambda k, v: np.asarray(d[k], float) if d.get(k) is not None else v; out[name] = dict(P=b2g(d['P']), F=d['F'], C=[names[int(c)] for c in d['C']], N=b2g(g('N', N0)), U=b2g(g('U', N0)), L=g('L', np.ones(n)), S=g('S', np.zeros(n)), K=g('K', np.zeros(n)), G=g('G', np.zeros((n, 4))), W=d['W'])
     f = lambda v: [round(float(x), 5) for x in v] if isinstance(v, (list, tuple)) else round(float(v), 4); fig = 'f' if LOOK.get('fem', 0) > .5 else 'm'
-    pickle.dump(dict(id=ID, figure=fig, parts=out, dim={k: f(v) for k, v in sp['dim'].items()}), open(os.path.join(HERE, '..', 'work', f'town_{ID}.pkl'), 'wb')); print('points', sum(len(d['P']) for d in PARTS.values()), 'kept')
+    pickle.dump(dict(id=ID, figure=fig, parts=out, dim={k: f(v) for k, v in sp['dim'].items()}), open(os.path.join(os.environ.get('TOWN_WORK') or os.path.join(HERE, '..', 'work'), f'town_{ID}.pkl'), 'wb')); print('points', sum(len(d['P']) for d in PARTS.values()), 'kept')
 def easy(gap=.0095, sleeve=.0055, elbow=.004, puff=(.36, .0, .07), end=.44, tight=.004, w=.8):
     """How far everyday cloth stands off the body: a sleeve hangs full, bags (puff: where, how much, how wide) and is drawn in at its end."""
     return lambda P, s, a: gap + a * (sleeve * sstep(.03, .13, s) + elbow * np.exp(-((s - .262) / .05) ** 2) + puff[1] * np.exp(-((s - puff[0]) / puff[2]) ** 2)) * (1 - sstep(end - .045, end - .004, s)) - a * (gap - tight) * sstep(end - .045, end - .004, s) + yoke(P) * w

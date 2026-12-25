@@ -9,7 +9,8 @@ A point is told from another by everything it carries, never by its place alone:
 import base64, json, math, zlib, numpy as np
 LINE = 2.9                                                                # degrees; the edge of a shade shows far less than that, so `shade` is finer
 FOLD = ((300, 10000), (512, 512))                                         # steps of the two fold numbers: cloth and skin, face and hair
-KIND = dict(HERO=dict(step=1e-4, shade=.5), HEAD=dict(step=5e-5, shade=1., face=16), BODY=dict(step=1e-4, shade=.5))      # how finely each is stored: a head is seen from nearer, a coat has wide calm planes
+KIND = dict(HERO=dict(step=1e-4, shade=.5), HEAD=dict(step=5e-5, shade=1., face=16), BODY=dict(step=1e-4, shade=.5),
+            CITYHEAD=dict(step=1e-4, shade=1., face=16), CITYBODY=dict(step=2.5e-4, shade=1.))      # how finely each is stored: a head is seen from nearer, a coat has wide calm planes. CITY...: the regions beyond the delta, clothes to a quarter of a millimetre and one degree, heads to a tenth of a millimetre as the hero is, a sixth smaller and not to be told apart by eye
 def oct(v):
     v = v / np.maximum(np.abs(v).sum(1, keepdims=True), 1e-9); x, y, z = v.T; f = z < 0; X = np.where(f, (1 - np.abs(y)) * np.where(x < 0, -1, 1), x); Y = np.where(f, (1 - np.abs(x)) * np.where(y < 0, -1, 1), y); return np.clip(np.round((np.stack([X, Y], 1) * .5 + .5) * 4095), 0, 4095).astype(np.int64)
 def unoct(q):
