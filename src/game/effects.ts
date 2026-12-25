@@ -45,7 +45,7 @@ export class Effects implements FX {
   private dust(x: number, y: number, z: number) { const T = this.ph.t, G = this.on(x, y, z), up = y - T.height(x, z); if (up > 0.8 && !this.ph.indoor) return this.ph.ground(x, z, y + 0.3).col?.surf === 'wood' ? 0x7d6a52 : 0x746d65; if (G !== 'sand' || up > 0.3) return DUSTS[G]; return C.setHex(DUSTS.sand).lerp(WET, clamp(1.15 - (y - U.uTide.value) / 0.9)).getHex(); }
   set real(v: number) { this.airs.real = v; }
   /** Fire pushed down from the hands, or wind wound up round the body, as someone leaves the ground. */
-  lift(p: THREE.Vector3, d: Discipline) { const R = Math.random; if (d === 'air') this.airs.blow('rise', p.x, p.y, p.z, R() - 0.5, R() - 0.5, 1); if (d === 'fire') for (let k = 0; k < 7; k++) this.after(k * 0.045, () => { for (let i = 0; i < 4; i++) { const a = R() * 6.283, r = R() * 0.3; this.one(SH.fire, p.x + Math.cos(a) * r, p.y + 0.45, p.z + Math.sin(a) * r, Math.cos(a) * 1.6, -7 - R() * 5, Math.sin(a) * 1.6, 0.55 + R() * 0.55, 0.26 + R() * 0.14, 0xff9a3c, 0, 1.9); } }); }
+  lift(p: THREE.Vector3, d: Discipline) { const R = Math.random; if (d === 'air') this.airs.blow('rise', p.x, p.y, p.z, R() - 0.5, R() - 0.5, 1); if (d === 'fire') this.breath.skim(p, 0.42, true); if (d === 'fire') for (let k = 0; k < 7; k++) this.after(k * 0.045, () => { for (let i = 0; i < 1; i++) { const a = R() * 6.283, r = R() * 0.3; this.one(SH.fire, p.x + Math.cos(a) * r, p.y + 0.45, p.z + Math.sin(a) * r, Math.cos(a) * 1.6, -7 - R() * 5, Math.sin(a) * 1.6, 0.22 + R() * 0.2, 0.26 + R() * 0.14, 0xff9a3c, 0, 1.9); } }); }
   /** What a blow looks like in each discipline, timed to the drawing in which it lands. */
   strike(p: { x: number; y: number; z: number }, yaw: number, d: Discipline, big = true) { const sx = Math.sin(yaw), cz = Math.cos(yaw), x = p.x, y = p.y, z = p.z, R = Math.random, bk = (U.uCam.value as THREE.Vector3).clone().sub(C3.set(x, y, z)).setY(0).normalize().multiplyScalar(-0.14) /* dust runs out behind the heel that raised it, never over the boot */; this.after(0.05, () => { if (d !== 'tools' && d !== 'water') { this.kick(x - sx * (d === 'air' ? 0.1 : 0.62) + bk.x, y, z - cz * (d === 'air' ? 0.1 : 0.62) + bk.z, -sx, -cz, 1.5); }
     const [rc, hy0, hs] = HAND[d], hx = x + sx * rc + cz * hs, hz = z + cz * rc - sx * hs, hy = y + hy0; // the hand, at full reach in a low stance
@@ -56,6 +56,8 @@ export class Effects implements FX {
     else this.airs.blow('stroke', x, y, z, sx, cz, 1);
   }); }
   /** Dust thrown up by a foot or a fall: tongues that run out along (dx, dz) and curl over. */
+  /** Skating on fire: the flame is in breath.ts, a few sparks fall behind it. */
+  skim(p: THREE.Vector3) { this.breath.skim(p); const q = Math.random; if (q() < 0.12) this.one(SH.mote, p.x + (q() - 0.5) * 0.5, p.y + 0.1, p.z + (q() - 0.5) * 0.5, (q() - 0.5) * 2, 0.8 + q() * 1.8, (q() - 0.5) * 2, 0.05 + q() * 0.05, 0.5, 0xffb050, 2); }
   gust(x: number, y: number, z: number, yaw: number) { const t = U.uTime.value; if (t - this.small < 0.12 && t >= this.small) return; this.small = t; this.airs.blow('trail', x - Math.sin(yaw) * 0.35, y + 0.12, z - Math.cos(yaw) * 0.35, Math.sin(yaw), Math.cos(yaw), 1); }
   kick(x: number, y: number, z: number, dx: number, dz: number, s = 1, c?: number, on?: { x: number; y: number; z: number }) { this.airs.cloud('kick', x, y, z, dx, dz, s, c || this.dust(x, y, z), on ? 1.1 : 0.85, dx * 0.5, dz * 0.5, on); }
   private small = 0;
