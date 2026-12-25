@@ -193,3 +193,9 @@
 - Whatever comes up under the hero takes them along (`Player.carry`). A push upwards beside it is not enough: the first drawings of the column stood round the hero and the camera was in the stone. The column starts when her hands are down (0.11 s), not with the key.
 - Townspeople who are hit duck behind both arms, then turn and look for whoever did it (`flinch.ts`). Seated people and those at work with both hands only change their face. Nobody falls and nobody is hurt.
 - People are set down where no bush or trunk reaches them; `tools/world/herds.mjs` looks at people as well as animals.
+
+## The blow of wind, and light from a blow
+- The old crescent of wind lay in front of people and cut them apart, and hung in the air after the one struck had fallen. The new one is painted before people, so nobody has to be spared by a rule, and it runs on through the stop of the hit.
+- Wind leaves no mark on a person and does not burst where it lands. That it goes on past is what tells it from fire and water, and what shows its direction.
+- Its own pack (`fx.gust`), not more drawings in `fx.wind`: dust, runner's wind and rising wind use that one by number.
+- Fire lights both fighters with one lamp stretched along the flame instead of two lamps: one more nearest point per pixel, and no second set of values to keep.

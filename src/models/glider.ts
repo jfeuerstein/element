@@ -38,3 +38,9 @@ export function gliderMesh(h: (x: number, z: number) => number) {
   const gx = GRIP[0], gy = GRIP[1] - GLIDER[1], gz = GRIP[2] - GLIDER[2]; g.beam([-gx - 0.2, gy, gz], [gx + 0.2, gy, gz], 0.034, 0x6a4a34); for (const s of [-1, 1]) { g.beam([s * (gx + 0.16), gy, gz], un(s * 0.5, 0.1, 0.05), 0.026, WOOD); g.beam([s * (gx + 0.16), gy, gz], un(s * 0.5, 0.72, 0.05), 0.02, WOOD); g.beam([s * (gx - 0.07), gy, gz], [s * (gx + 0.07), gy, gz], 0.046, 0xe0d2b0); }
   const m = new THREE.Mesh(g.build(), SHEET); m.castShadow = true; o.add(m); return o;
 }
+/** The sheet answers the air, fourteen drawings a second like whoever hangs from it: the tips spring up and down one after the other, a wave runs along the back edge, and the whole of it nods about the bar. The bar itself stays in the hands. */
+export function fly(o: THREE.Group, t: number, v: number) {
+  const n = Math.floor(t * 14), T = n / 14, D = o.userData as { n?: number; rest?: Float32Array }; if (D.n === n) return; D.n = n; const p = (o.children[0] as THREE.Mesh).geometry.attributes.position as THREE.BufferAttribute, q = p.array as Float32Array, r = (D.rest ??= q.slice()), k = 0.55 + 0.45 * Math.min(1, v / 14), S = Math.sin, l = 0.09 * S(T * 5.1) + 0.05 * S(T * 8.7 + 1), m = 0.09 * S(T * 5.1 - 1.1) + 0.05 * S(T * 8.7 - 0.6);
+  for (let i = 0; i < q.length; i += 3) { const x = r[i], y = r[i + 1], z = r[i + 2], u = x / 2.45, b = Math.min(1, Math.max(0, (0.5 - z) / 1.4)), on = Math.min(1, Math.max(0, (y + 0.5) / 0.35)) /* the bar and the foot of its struts */; q[i + 1] = y + on * k * (u * u * (x > 0 ? l : m) + b * b * 0.075 * S(T * 12.5 + x * 2.1 + z * 1.6)); } p.needsUpdate = true;
+  const a = k * (0.035 * S(T * 2.3) + 0.02 * S(T * 5.9 + 2)), c = k * 0.022 * S(T * 3.1 + 1), y = GLIDER[1] - GRIP[1], z = GLIDER[2] - GRIP[2]; o.rotation.set(a, 0, c); o.position.set(-y * S(c), GRIP[1] + y * Math.cos(a) - z * S(a), GRIP[2] + y * S(a) + z * Math.cos(a));
+}
