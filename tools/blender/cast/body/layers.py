@@ -14,9 +14,9 @@ def covered(q, o, rim, far=.060):
     n = len(q); yes, C, M = np.zeros(n, bool), np.zeros((n, 3)), np.zeros((n, 3))
     for i, p in enumerate(q): c, m, f, d = o.near(p); C[i], M[i] = c, m; yes[i] = d < far and (p - c) @ m < .001 and sum(v in rim for v in o.F[f]) < 2
     return yes, C, M
-def shut(name, q, N):
-    """Points no one can see from anywhere: every way out ends in other cloth (an armpit, where the nearest cloth may be the wrong side of a fold)."""
-    P, F, _ = join(*[(d['P'], d['F'], 0) for n, d in PARTS.items() if n != name]); o = Surf(P, F); i = np.arange(72) + .5; z = 1 - 2 * i / 72; a = i * np.pi * (3 - 5 ** .5); D = np.stack([np.cos(a) * np.sqrt(1 - z * z), np.sin(a) * np.sqrt(1 - z * z), z], 1); return np.array([all(o.ray(p - n * .001, d, 2.) is not None for d in D if d @ n > -.1) for p, n in zip(q, N)])
+def shut(o, q, N):
+    """Points no one can see from anywhere: every way out ends in the upper layer (an armpit, where the nearest cloth may be the wrong side of a fold). Only the upper layer counts: a sleeve that hangs beside the trunk is hidden by it today and seen tomorrow."""
+    i = np.arange(72) + .5; z = 1 - 2 * i / 72; a = i * np.pi * (3 - 5 ** .5); D = np.stack([np.cos(a) * np.sqrt(1 - z * z), np.sin(a) * np.sqrt(1 - z * z), z], 1); return np.array([np.mean([o.ray(p - n * .001, d, 2.) is not None for d in D if d @ n > -.1]) > .9 for p, n in zip(q, N)])      # one way in ten may lead out along a sleeve
 def inside(P, F, yes):
     """How far each covered point lies in from the nearest one that is not, along the cloth."""
     d = np.where(yes, 9., 0.); nb = [[] for _ in P]
@@ -31,9 +31,9 @@ def inside(P, F, yes):
 def rule():
     for name, over in PAIRS:
         if name not in PARTS or over not in PARTS: continue
-        q, u = PARTS[name], PARTS[over]; o = Surf(u['P'], u['F'], u['W']); near, C, M = covered(q['P'], o, border(u['F'])); yes = near | shut(name, q['P'], normals(q['P'], q['F'])); d = inside(q['P'], q['F'], yes); k = sstep(0, RAMP, d) * yes
+        q, u = PARTS[name], PARTS[over]; o = Surf(u['P'], u['F'], u['W']); near, C, M = covered(q['P'], o, border(u['F'])); yes = near | shut(o, q['P'], normals(q['P'], q['F'])); d = inside(q['P'], q['F'], yes); k = sstep(0, RAMP, d) * near
         if os.environ.get('LAYERS') == 'before': q['C'] = np.where([all(yes[i] and d[i] > .006 for i in f if i >= 0) for f in q['F']], PAL['#ff00ff'], q['C']); continue
-        out = ((q['P'] - C) * M).sum(1); w = o.weights(q['P']); q['W'] = q['W'] * (1 - k)[:, None] + w * k[:, None]; q['P'] = q['P'] - M * (np.maximum(0, out + DEEP) * k * near)[:, None]
+        out = ((q['P'] - C) * M).sum(1); w = o.weights(q['P']); q['W'] = q['W'] * (1 - k)[:, None] + w * k[:, None]; q['P'] = q['P'] - M * (np.maximum(0, out + DEEP) * k)[:, None]
         if os.environ.get('LAYERS'): q['C'] = np.where([all(yes[i] and d[i] > .006 for i in f if i >= 0) for f in q['F']], PAL['#ff00ff'], q['C'])
         stay = np.array([any(d[i] < STRIP for i in f if i >= 0) for f in q['F']]); v = np.unique(q['F'][stay][q['F'][stay] >= 0]); r = np.full(len(d), -1); r[v] = np.arange(len(v)); n = len(d); q['C'] = np.asarray(q['C'])[stay]; q['F'] = np.where(q['F'][stay] >= 0, r[q['F'][stay]], -1)
         for x in list(q):
