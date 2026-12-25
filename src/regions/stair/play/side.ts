@@ -52,7 +52,7 @@ export function side(g: Game, T: Tales): Side {
     sela: () => ({ at: out ? STAND.selaOut : STAND.sela }),
   };
   /** The stones there may lie a hand higher or lower than the plan says. */ const floor = (q: Spot) => { const y = q[3] < -100 ? q[3] : w.ph.ground(q[0], q[1], q[3] + 0.6, 0.6).y; return Math.abs(y - q[3]) < 0.7 ? y : q[3]; };
-  const now = new Map<string, Spot | null>(); let peopleT = 0;
+  const now = new Map<string, Spot | null>(); let peopleT = 0, inside = false;
   /** Whether somebody would be seen to come or go. */ const seen = (a: Actor, q: Spot | null) => { const p = g.pl.p, open = (x: number, y: number, z: number) => { const X = x - p.x, Z = z - p.z, L = Math.hypot(X, Z); return Math.abs(y - p.y) < 40 && L < 60 && (L < 6 || (X * -Math.sin(g.yaw) + Z * -Math.cos(g.yaw)) / L > 0.35); }; return (!a.hide && open(a.x, a.y, a.z)) || (!!q && open(q[0], q[3], q[1])); };
   /** Tan Ilo goes up to the Fourth, and people belong to the ground they live on: there he is a guest. */ const GUEST = 'stair/ilo4'; let guest = false; const upThere = () => { const q = STAND.ilo4, d = Math.hypot(g.pl.p.x - q[0], g.pl.p.z - q[1]), id = idOf('ilo'); if (guest && (d > 115 || !A.by.has(id))) { A.leave(GUEST); guest = false; } else if (!guest && d < 90 && !A.by.has(id) && w.regions.ready(q[0], q[1])) { guest = true; const s = spawns().find(p => p.id === id)!; for (const _ of A.join(GUEST, [{ ...s, at: [q[0], q[1], q[2], q[3]] }])) /* one body, at once */; } };
   /** Puts everybody where they belong at this hour. `cut`: the picture is dark, so it may be done at once. */
@@ -66,7 +66,8 @@ export function side(g: Game, T: Tales): Side {
   // ── what is heard and shown
   const line = (e: Event) => { const l = overheard(ctx(), e)[0]; return l ? (l.who === 'you' ? l.text : `"${l.text}"`) : ''; }, hear = (e: Event, sec = 7) => { f()['w_stair_e_' + e] = 1; g.ui.hint(line(e), sec); }, once = (e: Event) => { if (!f()['w_stair_e_' + e]) hear(e); };
   let list: Beat[] = [], listT = 0; const fresh = () => { listT = newsT = 0; };
-  const spot = (b: Beat): [number, number, number?] | undefined => { const q = LOOK[b.id]; return q ? [q[0], q[1], q[3]] : b.at; };
+  /** There are five hats and three rings, and one looks from wherever one stands. */ const nearest = (l: Spot[]) => l.reduce((a, q) => (Math.hypot(q[0] - g.pl.p.x, q[1] - g.pl.p.z) < Math.hypot(a[0] - g.pl.p.x, a[1] - g.pl.p.z) ? q : a));
+  const spot = (b: Beat): [number, number, number?] | undefined => { const q = b.id === 'hats' ? nearest(HATS) : b.id === 'rings' ? nearest(RINGS) : LOOK[b.id]; return q ? [q[0], q[1], q[3]] : b.at; };
   /** Looks at one thing: a talk with nobody. */ const watch = (b: Beat, then?: () => void) => { if (b.id === 'noon' || b.id === 'shut' || b.id === 'asks') f().w_stair_noon = day(); T.watch('stair', b.id, spot(b), look(b), () => { fresh(); then?.(); }); };
   /** A scene that begins by itself, because one is already sitting there. */ const begins = (...ids: string[]) => { const b = sights(ctx()).find(q => ids.includes(q.id)); if (b) watch(b); };
   /** What only happens once the talk is over. */ const after = (co: () => Co) => T.then(co);
@@ -88,7 +89,7 @@ export function side(g: Game, T: Tales): Side {
   const paper = new Paper(g);
 
   // ── sitting
-  const seat = (q: Spot, r: number): Seat => ({ x: q[0], z: q[1], y: q[3], yaw: q[2], r }), rest = (q: Spot, to: number, o: { days?: number; also?: () => void; then?: () => void } = {}) => { T.scene(() => sit(g, { to, at: seat(q, 2.4), days: o.days, also: () => { o.also?.(); people(true); things(); fresh(); } })); begin = o.then ?? null; }; let begin: (() => void) | null = null;
+  const seat = (q: Spot, r: number): Seat => ({ x: q[0], z: q[1], y: q[3], yaw: q[2], r }), rest = (q: Spot, to: number, o: { days?: number; also?: () => void; then?: () => void } = {}) => { T.scene(() => sit(g, { to, at: seat(q, 2.4), days: o.days, also: () => { out = false; o.also?.(); people(true); things(); fresh(); } })); begin = o.then ?? null; }; let begin: (() => void) | null = null;
   let days = 0, newsT = 0;
   type Use = { x: number; y: number; z: number; r: number; label: string; fn: () => void; pri?: number };
   const uses = (U: Use[]) => {
@@ -122,7 +123,7 @@ export function side(g: Game, T: Tales): Side {
       paper.tick(dt);
       if (begin && g.state === 'play') { const b = begin; begin = null; b(); }
       boat(dt); if (g.state === 'play') pass(dt);
-      if ((peopleT -= dt) > 0) return; peopleT = 0.3; things(); if (out && g.state === 'play' && !bench()) out = false; if (g.state === 'play' || g.state === 'menu') people(!now.size); if (g.state !== 'play') return;
+      if ((peopleT -= dt) > 0) return; peopleT = 0.3; things(); /* through a door it is dark for a moment, and whoever has to be on the other side of it gets there */ const room = g.pl.p.y < -100, door = room !== inside; inside = room; if (out && g.state === 'play' && (door || !bench())) out = false; if (g.state === 'play' || g.state === 'menu') people(!now.size || door); if (g.state !== 'play') return;
       HATS.forEach((q, i) => { if (near(q, 9)) f().w_stair_hats = num('w_stair_hats') | (1 << i); });
       passes(); asks();
       if (said('gate_boat') && !f().st_boat && !theDay()) f().st_boat = 2;
