@@ -14,7 +14,23 @@ The form is that of `src/data/tales.ts`. A **beat** belongs to a person, or to a
 - Ids are short inside the folder (`eda`); `TALK` and `look` hand them to the game as `stair.eda`. People of the delta keep their ids.
 - All setting words are in `W` (`base.ts`), so that whoever owns `lexicon.ts` can take them over in one move.
 
-**To switch it on:** `TALK` into the region's `talk`; three more fields in `ctx()` (`is`, `ally`, `day`); a branch in `act()` for `stair:`; `sights(c)` as labels, played with `talk('you', look(beat))`; `calls` and `overheard` through what shows hints today; `PAGES` and `LM` into the lists of pages and landmarks; `VOICE` for "who can finish this page". `c.ready('twelfth')` must not wait for a clue: the talk itself decides when it is time.
+**The first chapter is played** (gorge, First, Fourth; behind `?stair`): `src/regions/stair/play`.
+
+| File there | What is in it |
+|---|---|
+| `where.ts` | every place of the chapter, counted from the numbers the city is built from. A post or a bench that moves is moved nowhere else |
+| `side.ts` | what the talks ask, what they do, who stands where at which hour, what is offered as a key, the days that go by |
+| `haul.ts`, `lock.ts` | the haul and the lock, one function each: whoever makes them properly puts his own in their place |
+| `paper.ts` | the three sheets of paper. It listens to the talk: a finger goes along the line that is read, a thumb is pressed on it, a word is written |
+| `cast.ts`, `props.ts` | people in borrowed clothes until they have their own; the boat without a lamp, the chairs |
+
+- What the hands did is kept as `w_stair_…`: `hauled`, `gate1`, `gday` (the day one is the gate), `hats` (five bits), `noon`, `e_…` (heard once). Nothing is kept half way: who closes the game in the middle of the haul stands before it again, and Anka asks "Well?".
+- **Days.** The bench takes one to the next noon, or, when nothing new is due tomorrow, to the noon on which something is, within a week ("Come back here every noon"). So nobody has to know that a page is copied on the third morning.
+- **In passing:** the lines stand under the picture, one scene a day, and nobody has to stop. At noon the wall asks whoever is near enough to hear it, whether they have sat down or not.
+- **Tools:** `node tools/tale.mjs chapter suri,harrit middle <url>?stair` plays both ways from the delta to the wall; `odd all` plays it as nobody meant it (closed in the middle, away for days, at night, alone, an old save, straight to the wall, in and out ten times). Shorter ones: `hut`, `order`, `pencil`, `week`, `hats`, `pass`, `third`.
+- A week later it says that it is raining (`ilo_eighth`). The game has no rain.
+
+**To switch on the rest:** `TALK` into the region's `talk`; three more fields in `ctx()` (`is`, `ally`, `day`); a branch in `act()` for `stair:`; `sights(c)` as labels, played with `talk('you', look(beat))`; `calls` and `overheard` through what shows hints today; `PAGES` and `LM` into the lists of pages and landmarks; `VOICE` for "who can finish this page". `c.ready('twelfth')` must not wait for a clue: the talk itself decides when it is time.
 
 | File | What is in it |
 |---|---|
