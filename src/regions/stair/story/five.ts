@@ -1,7 +1,7 @@
 import { done, said, type Beat } from './base';
 /** What each of the five has kept from that night. It stands about where they work, you take it in your hand, and they say one thing about it, and not the rest.
  * Nobody is asked to the table before all five have been in your hand (`five` in base.ts, `sela_buns` in low.ts): there they put the same five things down in front of them, and whoever sits there has to know which of them has what.
- * A child is not mentioned here, and no number. */
+ * A child is not mentioned here, and no number. "It is always until six" is never explained, not here and not later. */
 const before = (c: Parameters<Beat['when']>[0]) => !c.f.st_table && !done(c);
 export const beats: Beat[] = [
   { id: 'five_lamp', who: 'sela', when: c => said(c, 'sela_first') && before(c), *say() {
