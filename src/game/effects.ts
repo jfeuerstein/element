@@ -17,7 +17,9 @@ const C = new THREE.Color(), WET = new THREE.Color(0x93a99c), HEAVES: THREE.Buff
 /** Stone someone is moving is always in colour, even over blank paper. */
 const STONE = inkMat({ vertexColors: true, force: 1, paint: 0.4 });
 /** Where the hand that throws is at full reach: ahead, up and to the side, measured from the poses in people.ts (for wind it is the foot). Measure again when a blow is redrawn. */
-export const HAND: Record<Discipline, [number, number, number]> = { earth: [0.88, 0.95, 0.07], fire: [1.14, 0.63, -0.02], water: [0.95, 0.83, 0.35], air: [0.76, 0.96, 0.14], tools: [0.97, 0.83, -0.1] };
+export const HAND: Record<Discipline, [number, number, number]> = { earth: [0.84, 0.80, 0.05], fire: [0.98, 0.92, -0.15], water: [0.95, 0.83, 0.35], air: [0.72, 0.97, 0.26], tools: [0.97, 0.83, -0.1] };
+/** The same for a staff: its head at the end of a thrust. */
+export const STAFF_AT: [number, number, number] = [1.42, 1.12, 0.2];
 const FX_COL: Record<Discipline, number> = { earth: 0xb79c74, water: 0x8ccbe2, fire: 0xff9a3c, tools: 0xd8c8a0, air: 0xffffff };
 export interface Bolt { o: THREE.Vector3; p: THREE.Vector3; v: THREE.Vector3; t: number; kind: Discipline; mesh: THREE.Mesh; mine: boolean; sd: number; /** whose hands threw it, if those were not the player's */ hands?: THREE.Object3D[]; /** how big it is drawn, 1 as in earnest */ size?: number }
 export interface Thermal { x: number; z: number; y: number; r: number; h: number; life: number; k: number }
