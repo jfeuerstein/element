@@ -1,10 +1,10 @@
 {
  "hurried": {
-  "name": "The hurried one, with Tavik: talks to whoever stands in the way, and prints everything",
+  "name": "The hurried one, with Tavik: talks to whoever stands in the way, and prints everything but one page",
   "choose": {
    "harbour": "publish",
    "flats": "publish",
-   "magpie": "publish",
+   "magpie": "amend",
    "terns": "publish",
    "tollgate": "publish",
    "mirror": "publish",
@@ -12,15 +12,15 @@
    "windharp": "publish"
   },
   "steps": [
-   "film:intro ruyen:1 ruyen line fix:tower yun:1 pell:0 fix:cranes,bell bo:1 ruyen tavik ally:tavik",
+   "film:intro ruyen:1 ruyen line fix:tower yun:1 pell:0 fix:cranes,bell bo:1 zhan:1 ruyen tavik ally:tavik",
    "near:flats bark:f1 ommi:0 fix:pole,rock dalt:1 noro:0 fix:stub dalt",
-   "near:magpie bark:m1 sool:1 jin:0 fix:warship,ribs pao:2 fix:mound sool",
-   "near:tollgate ruyen brakka:0 tam fix:keep,bridge,falls fen:0 brakka pin:guo ruyen case",
-   "near:terns rilla:1 liang:0 hesh:0 fix:banyan,wheel,flag liang tavik:0",
-   "near:mirror sanna:1 dru:1 fix:pagoda,oldgran,listener sanna",
-   "near:fold harl:0 jossa:0 daro:0 fix:barn,kiln,needle daro",
-   "near:windharp somi:0 dobb:0 fix:harp,landing,pine somi pin:tenpa",
-   "ruyen tavik ruyen:0,0 zhan liang"
+   "near:tollgate ruyen brakka:0 tam fix:keep,bridge,falls fen:0 brakka pin:guo ruyen case day ommi dalt yun",
+   "near:magpie bark:m1 sool:1 jin:0 fix:warship,ribs pao:2 fix:mound clue:breach sool zhan pao",
+   "near:terns rilla:1 liang:0 hesh:0 fix:banyan,wheel,flag liang liang jin day sool jin tavik:0",
+   "near:mirror sanna:1 dru:1 fix:pagoda,oldgran,listener sanna rilla hesh liang",
+   "near:fold harl:0 jossa:0 daro:0 fix:barn,kiln,needle daro fen brakka",
+   "near:windharp somi:0 dobb:0 fix:harp,landing,pine somi pin:tenpa day dru sanna jossa daro",
+   "ruyen tavik ruyen:0,0 zhan somi liang"
   ]
  },
  "thorough": {
@@ -37,13 +37,13 @@
   },
   "steps": [
    "film:intro ruyen:0 ruyen line fix:tower yun:0 pell:1 zhan:1 bo:0 bark:h1 bark:h2 fix:cranes,bell ruyen case dao:1 ally:dao hanzei:0 wick yun pell bo",
-   "near:terns bark:t1 rilla:0 liang:1 hesh:1 clue:shrine rilla fix:banyan,wheel,flag bark:t2 hesh liang rilla hesh",
-   "near:magpie bark:d4 sool:0 jin:1 fix:warship,ribs pao:1,0 clue:breach pin:rukan fix:mound jin sool jin pao ruyen case hanzei",
-   "near:flats bark:f2 ommi:1 dalt:0 noro:1 pin:sesi fix:pole,rock,stub ommi dalt ommi noro lies dao:0",
-   "near:tollgate bark:g1 tam brakka:1 fen:1 fix:keep,bridge,falls fen pin:guo ruyen case tam dao brakka fen",
-   "near:mirror sanna:0 dru:0 fix:pagoda,oldgran,listener night spirit:2 pin:qiu dru sanna spirit dru",
-   "near:fold harl:1 jossa:0 daro:1 una clue:letters jossa fix:barn,kiln,needle jossa daro jossa harl una hanzei:0 hanzei",
-   "near:windharp somi:0 dobb:1 clue:rule fix:harp,landing,pine somi pin:tenpa somi dobb case ruyen:1,1 dao case sanna zhan pao yun"
+   "near:terns bark:t1 rilla:0 liang:1 hesh:1 clue:shrine rilla fix:banyan,wheel,flag bark:t2 hesh day liang rilla hesh",
+   "near:magpie bark:d4 sool:0 jin:1 fix:warship,ribs pao:1,0 clue:breach pin:rukan fix:mound jin sool jin pao zhan ruyen case hanzei",
+   "near:flats bark:f2 ommi:1 dalt:0 noro:1 pin:sesi fix:pole,rock,stub day jin sool ommi dalt ommi noro lies dao:0",
+   "near:tollgate bark:g1 tam brakka:1 fen:1 fix:keep,bridge,falls fen pin:guo ruyen case tam day dao brakka fen jin",
+   "near:mirror sanna:0 dru:0 fix:pagoda,oldgran,listener night spirit:2 pin:qiu dru day sanna spirit dru",
+   "near:fold harl:1 jossa:0 daro:1 una clue:letters jossa fix:barn,kiln,needle jossa day daro jossa harl una hanzei:0 hanzei",
+   "near:windharp somi:0 dobb:1 clue:rule fix:harp,landing,pine somi pin:tenpa day somi dobb case ruyen:1,1 dao case sanna zhan pao yun"
   ]
  },
  "contrary": {
