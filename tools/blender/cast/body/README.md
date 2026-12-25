@@ -42,3 +42,12 @@ With `npm run dev` running and `HERO_BASE` set to the hero's `work/base.blend` (
 - `flare` for a hung piece: (.046, .046) for the skirt of a coat, up to (.074, .076) for a full one, (.056, .062) with `round_=.05` down to the ankle. `lay` only sorts neighbours: +.004 for the piece on top, -.003 to -.006 for the one below.
 - **A long skirt wants an `underskirt`**, a plain dark sheet across the inside: from below or in a deep lunge one sees cloth and no tube. Shoes under it reach up to where the trousers end (`top`).
 - **The coat turns with the belt at the waist** (`coat` in `wear.py` does it); let the shirt end above the lower edge of the belt.
+- **Elders, children and traders are in `folk.py`**: garments the others do not wear (`robe`, `bell`, `snug`, `mantle`, `patch`) and one function per person. `people.py` takes its rows in on its last line.
+- **A long robe is one closed ring of cloth** (`robe`), not three pieces, and a band down its front is sewn into it as a colour with its own edges. Cloth that hangs over other cloth swings less in a stride, and what is under it bites through at the knee.
+- **An elder's back is built, not posed** (`stoop`): the hump is filled between the shoulder blades, the hollow of the back closed and the shoulders lowered before any cloth is cut, so every garment follows it.
+- **Cloth round the neck keeps with the chest** (`still`), whatever the arms do. With both hands behind the head it would be drawn off the nape.
+- **A shoulder cape carries the marks of the coded one** (last number -.2 less half the shoulder width), then the arms lift it. The coded one is not drawn on a person with a modelled body.
+- **Drop what is never seen** (`hidden`, `linings`): trousers above the knee under a robe, the shirt under a coat, the lining above the underskirt.
+- **Look at `coat` below the belt on anyone small or broad in the hip.** Its hem is cut no wider than the shoulders; what hangs outside of that shows as a strip of coat on the trousers. `hemmed` takes it off.
+- **A jacket needs about 17 cm below the hip joint to lie on a lap** (`hung.ts` begins to turn it along the thigh 3 cm below the joint and takes 14 over it). Shorter, it stands up round the legs of whoever sits.
+- **On thin legs a skirt is marked thinner** (`light`): the thigh that pushes it out is a grown man's. Needed only for people who sit; under the belt the shared rule is right by itself.
