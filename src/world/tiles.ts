@@ -29,7 +29,7 @@ export class Tiles {
   private tab: (Held | undefined)[] = new Array((M + 1) * (M + 1)).fill(undefined); held: Held[] = []; private ears: Hear[] = []; private win = new Float32Array(WIN * WIN); private i0 = 0; private j0 = 0; /** quarters of the delta that are in the window */ lent: [number, number][] = [];
   /** Without steps this takes 10 ms. `opening` does the same in pieces. */
   constructor(private t: Terrain, whole = true) { if (whole) for (const _ of this.opening()) void _; }
-  *opening(): Generator<void> { for (let i = 0; i < 32; i++) { this.win.fill(NaN, i * (WIN * WIN / 32), (i + 1) * (WIN * WIN / 32)); yield; } for (let b = 0; b < ACROSS; b++) for (let a = 0; a < ACROSS; a++) { this.lend(a, b); yield; } }
+  *opening(): Generator<void> { for (let i = 0; i < 64; i++) { this.win.fill(NaN, i * (WIN * WIN / 64), (i + 1) * (WIN * WIN / 64)); yield; } for (let b = 0; b < ACROSS; b++) for (let a = 0; a < ACROSS; a++) { this.lend(a, b); yield; } }
   hear(f: Hear) { this.ears.push(f); for (const h of this.held) f(h, true); }
   has(a: number, b: number) { return !!this.tab[at(a, b)]; }
   private own(a: number, b: number) { return a >= 0 && b >= 0 && a < ACROSS && b < ACROSS; }
@@ -47,16 +47,23 @@ export class Tiles {
   private make(a: number, b: number) { for (const [p, q] of [...this.lent]) if (Math.abs(p - a) > SPREAD || Math.abs(q - b) > SPREAD) this.back(p, q); for (const h of [...this.held]) if (Math.abs(h.a - a) > SPREAD || Math.abs(h.b - b) > SPREAD) this.letGo(h.a, h.b); }
   private range() { let i = 1e9, j = 1e9; for (const [a, b] of [...this.lent, ...this.held.map(h => [h.a, h.b])]) { i = Math.min(i, a); j = Math.min(j, b); } if (i < 1e9) { this.i0 = i * OWN; this.j0 = j * OWN; } }
 
-  take(t: Tile): Held {
-    const [a, b] = tileOf(t.sheet, t.i, t.j); if (this.has(a, b)) this.letGo(a, b); this.make(a, b); const h = { a, b, t, owner: ownerOf(t) }; this.tab[at(a, b)] = h; this.held.push(h); for (let q = b - 1; q <= b + 1; q++) for (let p = a - 1; p <= a + 1; p++) { const o = this.tab[at(p, q)]; if (o) this.knit(o); }
-    this.rows(a, b, OWN, (to, j) => this.write(to, t.h, (j + 1) * ROW + 1, OWN)); this.range(); for (const f of this.ears) f(h, true); return h;
+  /** Takes a tile in. */
+  take(t: Tile): Held { const it = this.taking(t); let r; do r = it.next(); while (!r.done); return r.value; }
+  /** The same in steps, for the clock: after the first one its ground is there and can be stood on. Its neighbours take their rows from it after that, one a step; the window does without them. */
+  *taking(t: Tile): Generator<void, Held> {
+    const [a, b] = tileOf(t.sheet, t.i, t.j); if (this.has(a, b)) this.letGo(a, b); this.make(a, b); const h = { a, b, t, owner: ownerOf(t) }; this.tab[at(a, b)] = h; this.held.push(h); this.rows(a, b, OWN, (to, j) => this.write(to, t.h, (j + 1) * ROW + 1, OWN)); this.rim(h); this.range(); yield;
+    this.knit(h); yield; for (let q = b - 1; q <= b + 1; q++) for (let p = a - 1; p <= a + 1; p++) { const o = this.tab[at(p, q)]; if (o && o !== h) { this.knit(o); yield; } }
+    if (this.tab[at(a, b)] === h) for (const f of this.ears) { f(h, true); yield; } return h;
   }
+  /** The row between the delta and what lies south or east of it is the delta's: it is written over what the tile thought of it. */
+  private rim(h: Held) { const { a, b, t } = h, n = ACROSS * OWN + 1; if (a === ACROSS && b >= 0 && b < ACROSS) for (let k = 0; k < OWN; k++) this.set(a, b, 0, k, t, this.t.h[(b * OWN + k) * n + n - 1]); if (b === ACROSS && a >= 0 && a < ACROSS) for (let k = 0; k < OWN; k++) this.set(a, b, k, 0, t, this.t.h[(n - 1) * n + a * OWN + k]); if (a === ACROSS && b === ACROSS) this.set(a, b, 0, 0, t, this.t.h[n * n - 1]); }
+  private set(a: number, b: number, i: number, j: number, t: Tile, h: number) { t.h[(j + 1) * ROW + i + 1] = h; this.win[(((b * OWN + j) & (WIN - 1)) << BITS) | ((a * OWN + i) & (WIN - 1))] = h; }
   letGo(a: number, b: number) { const h = this.tab[at(a, b)]; if (!h) return; this.tab[at(a, b)] = undefined; this.held.splice(this.held.indexOf(h), 1); this.wipe(a, b); for (const [p, q] of [...this.lent]) if (Math.abs(p - a) < 2 && Math.abs(q - b) < 2) this.lend(p, q); /* the delta's last row lies in the first of its neighbour */ this.range(); for (const f of this.ears) f(h, false); }
   drop(sheet: string) { for (const h of [...this.held]) if (h.t.sheet === sheet) this.letGo(h.a, h.b); }
   /** The rows a tile has beyond its own edge belong to its neighbours: it takes them from whoever is there. So every seam is closed, in whatever order tiles come and whatever their recipes thought of each other. */
   private knit({ a, b, t }: Held) {
     const put = (i: number, j: number) => { const x = a * OWN + i - 1, z = b * OWN + j - 1, u = a * OWN + Math.min(OWN - 1, Math.max(0, i - 1)), v = b * OWN + Math.min(OWN - 1, Math.max(0, j - 1)); t.h[j * ROW + i] = this.point(x, z) ?? this.point(u, z) ?? this.point(x, v) ?? this.point(u, v)!; /* where nobody is, level on from the edge, and two tiles that meet there say the same */ };
-    for (let j = 0; j < ROW; j++) if (j === 0 || j > OWN) for (let i = 0; i < ROW; i++) put(i, j); else { put(0, j); put(OWN + 1, j); put(OWN + 2, j); } if (a >= -1 && a <= ACROSS && b >= -1 && b <= ACROSS) for (let k = 1; k <= OWN; k++) { put(k, 1); put(1, k); } // the row between the delta and what lies south or east of it is the delta's
+    for (let j = 0; j < ROW; j++) if (j === 0 || j > OWN) for (let i = 0; i < ROW; i++) put(i, j); else { put(0, j); put(OWN + 1, j); put(OWN + 2, j); }
   }
 
   height(x: number, z: number): number {
