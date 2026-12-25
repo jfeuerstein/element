@@ -119,13 +119,13 @@ def pulls(surf, sleeve=.5, waist=1, chest=1, n=1.):
     return S
 def hole_dir(k): n = AX[k] * .35 + np.array([1. if k == 'L' else -1., 0, 0]); return n / np.linalg.norm(n)      # an armhole stands nearly upright, or it cuts into the side of the chest
 def coat(name, surf, col, end=.36, hem=.06, neck=.497, tilt=-.16, S=None, bare=None, colour=None, depth=.007, cuts=(), marks_=True, soft=(9, .82), zneck=-.02, hole=.058, over=None, nape=.026):
-    """The body of a coat with its sleeves, in one piece of cloth: neck the height it is cut at the throat, end how far the sleeves come (bare: an armhole at this distance instead)."""
+    """The body of a coat with its sleeves, in one piece of cloth: neck the height it is cut at the throat, end how far the sleeves come (bare: an armhole at this distance instead). nape: how much higher the hole for the neck starts behind and lower in front, one number or (behind, in front); below nought behind, where the cloth is steep, the edge is one clean curve."""
     pl = [(B(0, hem, 0), B2(0, -1, 0), lambda c: abs(c[0]) < SH + .02 and c[2] < HY + .2)]
     for k, s in (('L', 1), ('R', -1)):
         ax = AX[k]; o = JP['a' + k]
-        if bare is not None: n = hole_dir(k); pl.append((o + ax * bare, n, (lambda s, o, ax: lambda c: c[0] * s > SH * .55 and (c[2] > HY + .30 or np.linalg.norm(np.cross(c - o, ax)) < .10))(s, o, ax)))
+        if bare is not None: n = hole_dir(k); pl.append((o + ax * bare, n, (lambda s, o, ax: lambda c: c[0] * s > SH * .55 and (c[2] > HY + .372 or np.linalg.norm(np.cross(c - o, ax)) < .10 and armw(D_['body'].weights([c]))[0] > .5))(s, o, ax)))
         else: pl.append((o + ax * end, ax, (lambda s: lambda c: c[0] * s > SH + .05)(s)))
-    P, F, W = cut(surf.P, surf.F, surf.W, pl + list(cuts)); Eb = {}; nr = lambda p: np.where(p[:, 2] > HY + .468 + nape * np.clip((p[:, 1] - .012) / .07, -1, 1), np.hypot(p[:, 0], p[:, 1] - .012), 9); F = F[nr(P[np.maximum(F, 0)].mean(1)) > hole]
+    P, F, W = cut(surf.P, surf.F, surf.W, pl + list(cuts)); Eb = {}; nb, nf = nape if np.ndim(nape) else (nape, nape); nr = lambda p: np.where(p[:, 2] > HY + .468 + np.where(p[:, 1] > .012, nb, nf) * np.clip((p[:, 1] - .012) / .07, -1, 1), np.hypot(p[:, 0], p[:, 1] - .012), 9); F = F[nr(P[np.maximum(F, 0)].mean(1)) > hole]
     for f in tris4(F):
         for i in range(len(f)): a, b = f[i], f[(i + 1) % len(f)]; Eb[(min(a, b), max(a, b))] = Eb.get((min(a, b), max(a, b)), 0) + 1
     bv = np.zeros(len(P)); bv[[i for e, c in Eb.items() if c == 1 for i in e]] = 1; ring = (bv > 0) & (nr(P) < hole + .016); k = hole / np.maximum(nr(P), 1e-6); P[ring, :2] = (P[ring, :2] - [0, .012]) * k[ring, None] + [0, .012]; soft_ = np.clip(1 - smooth_field(bv, edges(F), len(P), 3, .7) * 2.0, 0, 1); S = pulls(surf, end if bare is None else 0) if S is None else S; P, v = folded(P, F, S, soft_, col=col if marks_ else None, W=W); P = over.clear(P, .0025) if over else P; h_ = P[:, 2] - HY; lo = ((1 - sstep(.115, .175, h_)) * (W[:, 0] + W[:, 1] > .5))[:, None]; B0 = W0(len(P)); B0[:, 1] = np.interp(h_, [.05, .15], [.20, .88]); B0[:, 0] = 1 - B0[:, 1]; W = W / W.sum(1, keepdims=True) * (1 - lo) + B0 * lo      # at the waist it turns with the belt over it
