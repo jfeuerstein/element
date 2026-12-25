@@ -7,6 +7,26 @@ import muzzle
 bpy.ops.wm.open_mainfile(filepath=os.environ.get('HERO_BASE', cloth.work('base.blend')))
 ME, FE = (bpy.data.objects[f'GEO-body_{s}_stylized'].data for s in ('male', 'female')); Q = quads(ME); fs = np.empty(len(ME.polygons), int); ME.attributes['.sculpt_face_set'].data.foreach_get('value', fs); VM, VF = b2g(coords(ME)), b2g(coords(FE))
 HEADT = (27, 28, 29, 44, 45, 46, 47, 48); IN = (37, 49)
+def post_(p, Y, F4, tag, nk, em_, headv, T_in, y0=.004):
+    """The crowd wears coats cut in code, and an open one shows the whole neck. The sculpted neck ends in rags at the shoulders, so it is cut off above them and
+    the neck these coats were cut for grows out of its edge."""
+    f = np.where(F4 >= 0, F4, F4[:, :1]); live = ~((Y[f][:, :, 1].min(1) < y0) & (nk[f].min(1) > .3)); e = {}
+    for q in F4[live]:
+        q = [int(i) for i in q if i >= 0]
+        for a, b in zip(q, q[1:] + q[:1]): e[(a, b)] = 1
+    nx = {b: a for a, b in e if (b, a) not in e and Y[a][1] < .05 and nk[a] > .2}; best = []
+    while nx:
+        a0 = next(iter(nx)); loop = [a0]
+        while loop[-1] in nx: loop.append(nx.pop(loop[-1]))
+        if len(loop) > len(best): best = loop
+    loop = best[:-1] if best[0] == best[-1] else best; m = len(loop); L = Y[loop]; a = np.arctan2(L[:, 0], L[:, 2] - p.nz(L[:, 1])); ys = [-.006, -.018, -.031, -.045, -.060, -.074, -.088] if p.kid < 1 else [-.006, -.016, -.026, -.036, -.046]; R = []; top = L[:, 1]
+    for k, yb in enumerate(ys):
+        y = np.full(m, yb); w = p.nw() * p.nf(y) * (1 - .06 * clamp((.012 - y) / .03) - .42 * clamp((-.024 - y) / .035)); inn = clamp((.012 - y) / .03); z = p.nz(y) + np.cos(a) * (p.nw() * .98 + .002) * p.nf(y); z = lerp(z, np.maximum(lerp(-.0525 + .038 * clamp((-.018 - y) / .036), -.0375, p.kid), z), inn); q = np.stack([np.sin(a) * w, y, z], 1)
+        if k == 0: q = q * .6 + np.stack([L[:, 0], y, L[:, 2]], 1) * .4
+        R.append(q)
+    n = len(Y); N = np.concatenate(R); idx = [np.array(loop)] + [n + k * m + np.arange(m) for k in range(len(ys))]; j = np.roll(np.arange(m), -1); G = np.concatenate([np.stack([u[j], u, d, d[j]], 1) for u, d in zip(idx[:-1], idx[1:])]); c = np.cross(np.concatenate([Y, N])[G[:, 1]] - np.concatenate([Y, N])[G[:, 0]], np.concatenate([Y, N])[G[:, 2]] - np.concatenate([Y, N])[G[:, 0]])
+    if (c * (np.concatenate([Y, N])[G].mean(1) * [1, 0, 1] - [0, 0, -.015])).sum() < 0: G = G[:, ::-1]
+    x = np.zeros(len(N)); return np.concatenate([Y, N]), np.concatenate([F4[live], G]), np.concatenate([tag[live], np.full(len(G), 6)]), np.concatenate([nk, x + 1]), np.concatenate([em_, x]), np.concatenate([headv, x]), np.concatenate([T_in, x])
 def make(p):
     q, kid, old, f = p.q, p.kid, p.oldy, p.f; t = float(np.interp(f, [0, 1], [.12, .9])); t = lerp(t, .6, kid); V = VM * (1 - t) + VF * t
     reg0 = lambda *s: np.unique(Q[np.isin(fs, s)]); hv0 = reg0(*HEADT, *IN); chin_y = V[reg0(47, 48, 46, 27, 28, 45, 44)]; 
@@ -98,6 +118,10 @@ def make(p):
     inn = clamp((.012 - yy) / .03); lim = lerp(-.0525 + .038 * clamp((-.018 - yy) / .036), -.0375, kid); Z[:, 2] = np.maximum(Z[:, 2], lerp(Z[:, 2].min(), lim, inn)); Z[:, 0] *= 1 - inn * .06 - .42 * clamp((-.024 - yy) / .035)          # inside the collar it draws in, or it comes out through the coat behind
     Y = Y * (1 - nk[:, None]) + Z * nk[:, None]
     seam = soft(((nk > .02) & (nk < .98)).astype(float), 2) * (1 - em_) * (1 - sstep(p.cy + .012, p.cy + .03, Y[:, 1]) * (1 - back)); Y = smooth_field(Y, E, n, 14, .5, 1 - seam * .8)
+    if p.id.startswith('c_'):
+        Y, F4, tag, nk, em_, headv, T_in = post_(p, Y, F4, tag, nk, em_, headv, T_in); n = len(Y); F = tris4(F4); E = edges(F4); nb = [[] for _ in range(n)]
+        for a, b in E: nb[a].append(b); nb[b].append(a)
+        Y = smooth_field(Y, E, n, 6, .5, 1 - (Gs(Y[:, 1], .002, .010) * (nk > .3)))
     # ---- shades that are drawn: under the jaw, the shadow the chin throws on the neck, the hollows of the ear
     N0 = normals(Y, F4); yy = Y[:, 1]; a = np.arctan2(Y[:, 0], Y[:, 2] - p.nz(yy)); neck = nk * (1 - headv) + nk * headv * .0; isneck = headv < .5
     edge = p.cy - .0065 - np.cos(a) * .0065 + np.sin(a) * .004 - .09 * clamp((.25 - np.cos(a)) / .7) ** 1.4; under = clamp((-unit(smooth_field(N0, E, n, 8, .5))[:, 1] - .44) / .30) * clamp((p.low(.05) - yy) / .008) * clamp((Y[:, 2] + .046) / .012) * clamp(.5 + (p.cy + .005 + .012 * sstep(.016, .048, np.abs(Y[:, 0])) - yy) / .008); S = np.where(isneck, clamp(.5 + (yy - edge) / .024), under); S = np.where(isneck & (yy > p.cy - .004) & (np.cos(a) > .1), 1, S); S = np.maximum(S, 0); jo = np.where(isneck, soft(S, 1), soft(S, 4)); S = np.where(em_ > .4, 0, jo); ch = sstep(p.cy - .024, p.cy - .014, yy) * (1 - sstep(p.cy + .012, p.cy + .020, yy)) * sstep(-.01, .02, Y[:, 2]); S = S * (1 - ch) + soft(S, 9) * ch          # from below, the edge of the shade under the chin is one curve

@@ -1,6 +1,6 @@
 import type { Look } from '../models/people';
 import type { Discipline } from '../game/player';
-import { RING } from '../world/layout';
+import { RING } from '../world/layout'; import { giveHeads } from './crowd';
 export interface Who { /** Only here once a page was finished this way, as page:choice. */ when?: string; id: string; name: string; role: string; look: Look; at?: [number, number, number?, number?]; pose?: 'idle' | 'talk' | 'lean' | 'sit' | 'sweep' | 'write' | 'point' | 'sitlean' | 'sitfold' | 'cheer'; pitch?: number; bark?: string[]; home?: string; walk?: number }
 const c = (id: string, name: string, role: string, at: [number, number, number?, number?] | undefined, look: Look, o: Partial<Who> = {}): Who => ({ id, name, role, at, look: { id, seed: [...id].reduce((a, q) => (a * 31 + q.charCodeAt(0)) % 997, 7), ...look }, ...o }); // each id gives its own blink, brow, mouth and cut of coat
 export const PLAYER: Look = { made: true, build: 'plain', panel: 0, face: 3, own: { mc: 1.1, ms: 0.9, mp: -1.9 }, bangs: 'side', skin: 0xc68b61, eye: 0x57475e, fem: 0.45, hairStyle: 'shag', age: 'teen', gear: 'tube', cut: 'vest', neck: 'open', caps: 'cap', belt: 'wide', sleeve: 'short', legs: 'wrap', coat: 0x2f6a60, trim: 0xe8bf62, under: 0xe9dcbc, pants: 0x4b3a44, sash: 0x7a2f4a, wrap: 0xe6d8b6, boot: 0x4a2f26, scarf: 0xe08a4a, hair: 0x4a2c20, bag: 1.12, edge: 'all', fore: 'wrap', foot: 'boot' };
@@ -93,7 +93,7 @@ export const CAME: Who[] = [
   W('terns:amend', -314, 104, 0.6, ['The blue one is us. I mean, that is our name. Up there. Where people can see it.'], 'point'), W('terns:amend', -322, 100, -0.4, ['My aunt cried. Then she complained about the font.'], 'talk'),
   W('terns:seal', -319, 107, 2.6, ['Red pegs burn beautifully. Something in the paint.'], 'idle'), W('terns:seal', -326, 101, 1.4, ['No lines, so we argue about it over dinner, like before. I missed it.'], 'talk'), W('terns:seal', -322, 100, 0, ['Mine is the green fish!'], 'point', 0, { age: 'child', length: 'short' }),
   W('tollgate:publish', -84, -230, 0.4, ['Through before dark, they said. There are nine carts ahead of me.'], 'lean'), W('tollgate:publish', -96, -225, 1.6, ['Children in the tunnel! With desks! In my way!'], 'point'), W('tollgate:publish', -88, -221, -0.8, ['It is warm in there. That is all I ask of a road.'], 'idle', 4),
-  W('tollgate:amend', -87, -232, -0.4, ['Dawn and dusk, they said. So I sit. It is the best rest I have had in years.'], 'sit'), W('tollgate:amend', -95, -232, 0.6, ['I made the red fish! Fen says it is a very good fish.'], 'idle', 4, { age: 'child', length: 'short' }), W('tollgate:amend', -92, -230, 0, ['Lessons finish at the bell. Then we wave at the mules.'], 'idle', 3, { age: 'child', length: 'short' }),
+  W('tollgate:amend', -87, -232, -0.4, ['Dawn and dusk, they said. So I sit. It is the best rest I have had in years.'], 'sit'), W('tollgate:amend', -95, -232, 0.6, ['I made the red fish! Fen says it is a very good fish.'], 'idle', 4, { age: 'child', length: 'short' }), W('tollgate:amend', -88, -221, -0.8, ['Lessons finish at the bell. Then we wave at the mules.'], 'idle', 0, { age: 'child', length: 'short' }),
   W('tollgate:seal', -84, -233, 0.2, ['Tunnel? No tunnel here. Lovely ivy, though.'], 'sweep'),
   W('mirror:publish', 311, 58, 1.8, ['My sister drank from it and her cough went. Or it was going anyway.'], 'talk'), W('mirror:publish', 318, 54, 1.6, ['Holy water! Two coins! I filled it myself!'], 'point'), W('mirror:publish', 324, 47, 1.4, ['There are ninety people ahead of me. I have a number.'], 'idle', 3), W('mirror:publish', 308, 50, 1.2, ['I walked nineteen days. I will wait.'], 'sit', 0, { age: 'elder' }),
   W('mirror:amend', 325, 45, 1.2, ['It is my turn tomorrow. I have been practising what to say.'], 'idle'),
@@ -104,6 +104,7 @@ export const CAME: Who[] = [
   W('windharp:amend', -300, -314, 0.8, ['I carried down a broken cup and a story. I am to say that you told me.'], 'talk'), W('windharp:amend', -306, -317, -0.6, ['You put a stone on. Then you have been here.'], 'idle'),
   W('windharp:seal', -310, -322, 2.2, ['Unclimbable. It says so on the map. What a relief, I was dreading it.'], 'idle'),
 ];
+giveHeads([...CROWD, ...CAME]);
 export const SPIRIT = { id: 'spirit', name: 'The Still One', pitch: 1.3 };
 export const nameOf = (id: string) => id === 'spirit' ? SPIRIT.name : id === 'you' ? 'You' : (NPCS.find(n => n.id === id) ?? CREW.find(n => n.id === id))?.name ?? id;
 export const pitchOf = (id: string) => id === 'spirit' ? 1.3 : (NPCS.find(n => n.id === id) ?? CREW.find(n => n.id === id))?.pitch ?? 1;
