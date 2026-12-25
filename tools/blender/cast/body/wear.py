@@ -120,7 +120,8 @@ def pulls(surf, sleeve=.5, waist=1, chest=1, n=1.):
 def hole_dir(k): n = AX[k] * .35 + np.array([1. if k == 'L' else -1., 0, 0]); return n / np.linalg.norm(n)      # an armhole stands nearly upright, or it cuts into the side of the chest
 def coat(name, surf, col, end=.36, hem=.06, neck=.497, tilt=-.16, S=None, bare=None, colour=None, depth=.007, cuts=(), marks_=True, soft=(9, .82), zneck=-.02, hole=.058, over=None, nape=.026):
     """The body of a coat with its sleeves, in one piece of cloth: neck the height it is cut at the throat, end how far the sleeves come (bare: an armhole at this distance instead). nape: how much higher the hole for the neck starts behind and lower in front, one number or (behind, in front); below nought behind, where the cloth is steep, the edge is one clean curve."""
-    pl = [(B(0, hem, 0), B2(0, -1, 0), lambda c: abs(c[0]) < SH + .02 and c[2] < HY + .2)]
+    w_ = surf.W[:, :2].sum(1) + surf.W[:, [J[x + s] for x in 'ls' for s in 'LR']].sum(1); wide = np.abs(surf.P[(w_ > .6) & (surf.P[:, 2] < HY + .16), 0]).max(initial=0) + .006      # a child is as wide in the hip as in the shoulder: the hem runs round all of it
+    pl = [(B(0, hem, 0), B2(0, -1, 0), lambda c: abs(c[0]) < max(SH + .02, wide) and c[2] < HY + .2)]
     for k, s in (('L', 1), ('R', -1)):
         ax = AX[k]; o = JP['a' + k]
         if bare is not None: n = hole_dir(k); pl.append((o + ax * bare, n, (lambda s, o, ax: lambda c: c[0] * s > SH * .55 and (c[2] > HY + .372 or np.linalg.norm(np.cross(c - o, ax)) < .10 and armw(D_['body'].weights([c]))[0] > .5))(s, o, ax)))

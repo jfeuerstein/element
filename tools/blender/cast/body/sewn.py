@@ -22,7 +22,7 @@ def neckrim(name, a0, a1, n=60, in_=.0045, deep=0.):
     I /= np.maximum(np.linalg.norm(I, axis=1, keepdims=True), 1e-9); q['P'] = P + D; s = Surf(q['P'], q['F'], q['W']); o = []
     for t in np.linspace(a0, a1, n): w = line(t, I); o.append(line(t) + w / max(np.linalg.norm(w), 1e-6) * in_); m = s.near(o[-1])[1]; o[-1] = o[-1] - m * deep
     return o, s
-def still(*names, r0=.074, r1=.165):
+def stayed(*names, r0=.074, r1=.165):
     """Round the neck the cloth stays with the chest when an arm goes up: every layer there alike, so none comes through the next."""
     for m in names:
         q = PARTS[m]; P, W = q['P'], q['W'].copy(); k = ((1 - sstep(r0, r1, np.hypot(P[:, 0], P[:, 1] - .012))) * sstep(.36, .42, P[:, 2] - HY))[:, None]; h = W[:, [J['head']]] * k; W = W * (1 - k); W[:, 1:2] += k - h; W[:, [J['head']]] += h; q['W'] = W
