@@ -37,7 +37,7 @@ export const PEOPLE: Person[] = [
   P('fish', 'sit', -34, B.water, 38, 1.1, face(old), { afloat: -0.02 }), P('raft', 'sit', -71.2, B.water, 12.7, -H + 0.18, face({ ...fem }), { afloat: 0.06 }),
 ];
 /** In the worker, where this is read along with the crane, nobody is drawn and the tables of heads and clothes are missing. */
-const PAGE = typeof document !== 'undefined';
+const PAGE = typeof giveHeads === 'function';
 if (PAGE) { const all: Who[] = PEOPLE.filter(p => p.look.skin).map(p => ({ id: p.id, name: '', role: '', look: { ...p.look, dress: undefined }, at: [p.x, p.z] }) as Who), own = new Map(PEOPLE.map(p => [p.id, p.look.dress?.on])); giveHeads(all); giveDress(all.filter(w => !own.get(w.id))); for (const w of all) { const p = PEOPLE.find(q => q.id === w.id)!, m = own.get(w.id); p.look = { ...(m ? wear(w.look, 's_mill', m[0], m[1]) : w.look), id: w.id }; } }
 
 /** Twelve who walk about: near by they are people, further off figures of a few faces in the same colours. */
