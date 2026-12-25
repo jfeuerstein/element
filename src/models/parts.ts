@@ -5,9 +5,11 @@ import type { Geo } from './geo';
 import { fewer } from './fewer';
 import { PARTS_HEAD, PARTS_Z } from './parts.data';
 interface Part { p: Float32Array; n: Float32Array; c: Uint8Array; s: Uint8Array; i: Uint16Array; /** triangles of each kind: solid, lit, window, cloth */ m: number[]; pal: (number | [string, number])[] }
+/** What pack.py writes: the shared parts, or those of one region. */
+export interface Pack { PARTS_HEAD: typeof PARTS_HEAD; PARTS_Z: string } const SHARED: Pack = { PARTS_HEAD, PARTS_Z };
 let all: Map<string, Part> | null = null;
 /** The file holds each place once, the triangles, and a colour, a rounding angle and the shade. Which way every corner looks is worked out here, by the same sums as in pack.py. */
-export function unpack() {
+export function unpack({ PARTS_HEAD, PARTS_Z }: Pack = SHARED) {
   const b = unzlibSync(Uint8Array.from(atob(PARTS_Z), c => c.charCodeAt(0))), M = new Map<string, Part>(), H = Object.entries(PARTS_HEAD), cos = Array.from({ length: 181 }, (_, a) => Math.round(Math.cos((a * Math.PI) / 180) * 1000) / 1000);
   let nv = 0, nt = 0, ns = 0; for (const [, [v, m, s]] of H) { nv += v; nt += m[0] + m[1] + m[2] + m[3]; ns += s; }
   const oi = nv * 6, os = oi + nt * 6, oc = os + ns, oa = oc + nt, zz = (o: number, n: number, i: number) => { const u = b[o + i] | (b[o + n + i] << 8); return u & 1 ? -((u + 1) >> 1) : u >> 1; }; let v0 = 0, t0 = 0, s0 = 0;
@@ -27,6 +29,10 @@ export function unpack() {
     if (used !== shades) console.warn('part', name, 'has', used, 'shades, not', shades); v0 += V; t0 += T; s0 += shades; M.set(name, { p: new Float32Array(p), n: new Float32Array(n), c: new Uint8Array(cc), s: new Uint8Array(ss), i: ix, m, pal });
   } return M;
 }
+/** A region brings parts of its own (`src/regions/<name>`). None of them is in the game until this is called, and none is left after `dropPack`. `far`: their rows of the table FAR. */
+const PACKS = new Map<string, string[]>();
+export function addPack(id: string, p: Pack, far: Record<string, [1 | 2, Far]> = {}) { if (PACKS.has(id)) return; all ??= unpack(); const M = unpack(p), names = [...M.keys()], twice = names.find(n => all!.has(n)); if (twice) throw new Error(`two parts called ${twice}`); for (const [n, q] of M) all.set(n, q); Object.assign(FAR, far); PACKS.set(id, names); }
+export function dropPack(id: string) { const own = PACKS.get(id); if (!own) return; for (const n of own) { all!.delete(n); delete FAR[n]; } /* what was worked out for them goes too: the keys begin with the name */ for (const m of [PLAIN, DYED]) for (const k of [...m.keys()]) if (own.some(n => k.startsWith(n))) m.delete(k); PACKS.delete(id); }
 export const part = (name: string) => { const q = (all ??= unpack()).get(name); if (!q) throw new Error('no part called ' + name); return q; };
 const V = new THREE.Vector3(), N = new THREE.Vector3(), C = new THREE.Color(), PX = new Float32Array(65536 * 3), NX = new Float32Array(65536 * 3), CX = new Float32Array(65536 * 3);
 /** Things of a market are sun-bleached: they stand in front of the houses and are a step lighter than the timber there, or stall, wall and roof run into one brown band. How far each goes towards straw. */
@@ -58,7 +64,7 @@ export function stampPlain(g: Geo, name: string, M: THREE.Matrix4, NM: THREE.Mat
   for (let t = 0; t < r.at.length; t += 3) { const y = t + (flip ? 2 : 1), z = t + (flip ? 1 : 2); const a = r.v[t] * 3, b = r.v[y] * 3, d = r.v[z] * 3; g.p.take(PX, r.at[t] * 3, r.at[y] * 3, r.at[z] * 3); g.n.take(NX, a, b, d); g.c.take(CX, a, b, d); }
 }
 /** How a part looks from afar, and which set it belongs to near by: 1 lies flat on something and throws no shadow of its own, 2 stands free. What is not listed is always drawn in full. */
-type Far = (g: Geo, c: number) => void; const W = 0x8b6c52, D = 0x5c483b, F = 0x54402f, jar = (h: number, r: number): Far => (g, c) => { g.lathe([[r * 0.55, 0], [r, h * 0.5], [r * 0.6, h * 0.9], [r * 0.5, h]], 6, c); }, frame: Far = g => { g.box(1.36, 0.98, 0.06, F, 0, -0.1, 0); }, none: Far = () => {};
+export type Far = (g: Geo, c: number) => void; const W = 0x8b6c52, D = 0x5c483b, F = 0x54402f, jar = (h: number, r: number): Far => (g, c) => { g.lathe([[r * 0.55, 0], [r, h * 0.5], [r * 0.6, h * 0.9], [r * 0.5, h]], 6, c); }, frame: Far = g => { g.box(1.36, 0.98, 0.06, F, 0, -0.1, 0); }, none: Far = () => {};
 export const FAR: Record<string, [1 | 2, Far]> = {
   winA: [1, frame], winB: [1, frame], winC: [1, frame], winD: [1, g => { g.box(1.3, 0.94, 0.08, 0x3a2c24, 0, -0.08, 0.02); g.push(0, 0.85, 0.12, 0, -0.95); g.box(1.3, 0.8, 0.05, W, 0, -0.84, 0); g.pop(); }], door: [1, g => { g.box(1.5, 2.1, 0.12, F); g.box(1.1, 1.85, 0.1, 0x7a5140, 0, 0, 0.05); }], bracket: [1, none], pendant: [1, none], tools: [1, none], stallcloth: [1, g => { g.box(0.95, 0.5, 0.03, 0xcfc0a8, 0, 0.36, 0.9); }],
   goodsA: [1, (g, c) => { g.blob(0.2, c, 0, 0.1, 0, 0.6, 0, 0); }], goodsB: [1, (g, c) => { g.box(0.5, 0.1, 0.34, c); }], goodsC: [1, (g, c) => { g.box(0.34, 0.16, 0.38, c); }], goodsD: [1, (g, c) => { g.box(0.36, 0.12, 0.28, c); }], ladder: [2, none], logs: [2, g => { g.box(0.62, 0.8, 1.3, 0x86684f, 0.35, 0, 0); }],
