@@ -2,7 +2,7 @@
 import type { Kit } from '../../../models/kit';
 import type { Col } from '../../../world/physics';
 import { GLAZES, LIME } from '../parts';
-export const DRY = [0xb9b4a2], OLD = [0x97948a], WET = [0x6a6f6c], TINT = [LIME, ...GLAZES.fourth], PI = Math.PI, H = PI / 2;
+export const DRY = [0xb9b4a2], /** beside the water: never quite dry */ DAMP = [0x8d8a7b], OLD = [0x97948a], WET = [0x6a6f6c], TINT = [LIME, ...GLAZES.fourth], PI = Math.PI, H = PI / 2;
 export type Way = 'n' | 's' | 'e' | 'w';
 /** The turn of a part whose face looks that way: s down the river, n up it, e to the right bank, w to the left. */
 export const FACE: Record<Way, number> = { s: 0, e: H, n: PI, w: -H };
@@ -15,12 +15,17 @@ export function wall(k: Kit, face: Way, at: number, a: number, b: number, foot: 
 /** Solid ground with an upright side: x0 to x1, z0 to z1, from the foot to the top. */
 export const block = (k: Kit, x0: number, x1: number, z0: number, z1: number, foot: number, top: number, o: Partial<Col> = {}) => k.col(x1 - x0, top - foot, z1 - z0, (x0 + x1) / 2, foot, (z0 + z1) / 2, { surf: 'stone', ...o });
 /** Paving: whole stones of the kit, stretched a little to fit; what is under it is one slab, so that no joint is a hole. */
-export function pave(k: Kit, x0: number, x1: number, z0: number, z1: number, y: number, tint = DRY) {
+/** `kind`: `setts` where people walk every day, `flags` (twice as large) on the terraces of the neighbours. */
+export function pave(k: Kit, x0: number, x1: number, z0: number, z1: number, y: number, tint = DRY, kind = 'flags') {
   const nx = Math.max(1, Math.round((x1 - x0) / 4)), nz = Math.max(1, Math.round((z1 - z0) / 4)), w = (x1 - x0) / nx, d = (z1 - z0) / nz; k.g.box(x1 - x0, 0.3, z1 - z0, 0x8f8a7c, (x0 + x1) / 2, y - 0.36, (z0 + z1) / 2);
-  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) k.part('flags', x0 + (i + 0.5) * w, y, z0 + (j + 0.5) * d, (i * 7 + j * 3) % 2 ? PI : 0, [w / 4, 1, d / 4], tint);
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) k.part(kind, x0 + (i + 0.5) * w, y, z0 + (j + 0.5) * d, (i * 7 + j * 3) % 2 ? PI : 0, [w / 4, 1, d / 4], tint);
 }
 /** The edge of a quay over water: rim stones, all along. */
-export function rim(k: Kit, face: Way, at: number, a: number, b: number, y: number, skip?: (q: number) => boolean) { const n = Math.max(1, Math.round((b - a) / 4)), w = (b - a) / n, ns = face === 'n' || face === 's'; for (let i = 0; i < n; i++) { const q = a + (i + 0.5) * w; if (!skip?.(q)) k.part('quayrim', ns ? q : at, y, ns ? at : q, FACE[face], [w / 4, 1, 1], DRY); } }
+export function rim(k: Kit, face: Way, at: number, a: number, b: number, y: number, skip?: (q: number) => boolean) { const n = Math.max(1, Math.round((b - a) / 4)), w = (b - a) / n, ns = face === 'n' || face === 's'; for (let i = 0; i < n; i++) { const q = a + (i + 0.5) * w; if (!skip?.(q)) k.part('quayrim', ns ? q : at, y, ns ? at : q, FACE[face], [w / 4, 1, 1], DAMP); } }
+/** Two lanes of long slabs, worn hollow, with the two grooves that the tow ropes have cut into them. Along x, from a to b, but not where `skip` says. */
+export function lanes(k: Kit, a: number, b: number, zs: number[], y: number, skip: (x: number, z: number) => boolean) { const g = k.g, C = [0xc3bca8, 0xcbc5b2, 0xb9b29e]; for (const z of zs) for (let x = a, i = 0; x < b - 0.6; i++) { const L = Math.min(b - x, 1.7 + 0.7 * ((i * 7) % 4) / 3); if (!skip(x + L / 2, z)) { g.box(L - 0.03, 0.05, 1.16, C[(i * 5 + Math.round(z)) % 3 < 0 ? 0 : (i * 5 + Math.round(Math.abs(z))) % 3], x + L / 2, y - 0.03, z); for (const s of [-0.27, 0.24]) g.box(L + 0.01, 0.052, 0.085, 0x6f695c, x + L / 2, y - 0.028, z + s); } x += L; } }
+/** A gutter with stone lids, and every few metres a short one across the street to the water. */
+export function drain(k: Kit, x: number, z0: number, z1: number, y: number, to: number, skip: (z: number) => boolean) { const g = k.g; for (let z = z0, i = 0; z < z1 - 0.4; z += 1.5, i++) { const m = z + 0.75; if (skip(m)) continue; g.box(0.3, 0.05, 1.48, 0x4d4a41, x, y - 0.036, m); if (i % 3 !== 1) g.box(0.4, 0.052, 1.1, [0x9d9787, 0x938d7e][i % 2], x, y - 0.03, m); if (i % 11 === 5) { g.box(Math.abs(to - x), 0.05, 0.2, 0x57534a, (x + to) / 2, y - 0.035, m); } } }
 /** A parapet along the edge of a terrace or a wall top. It stops whoever walks, and one can sit on it or vault it. */
 export function parapet(k: Kit, face: Way, at: number, a: number, b: number, y: number, gaps: [number, number][] = []) {
   const ns = face === 'n' || face === 's', back = (face === 's' || face === 'e' ? -1 : 1) * 0.3; let from = a; for (const [g0, g1] of [...gaps].sort((p, q) => p[0] - q[0]).concat([[b, b]])) { const L = g0 - from; if (L > 0.6) { const n = Math.max(1, Math.round(L / 4)), w = L / n; for (let i = 0; i < n; i++) { const q = from + (i + 0.5) * w; k.part('parapet', ns ? q : at + back, y, ns ? at + back : q, FACE[face], [w / 4, 1, 1], DRY); } k.col(ns ? L : 0.5, 0.9, ns ? 0.5 : L, ns ? from + L / 2 : at + back, y, ns ? at + back : from + L / 2, { surf: 'stone', climb: false }); } from = Math.max(from, g1); }

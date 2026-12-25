@@ -1,6 +1,6 @@
 // The ground of the stage: the hills round Twelvelock as docs/world/stair-country.md gives them in figures, good enough to stand and look at until the engine's own ground is there. The place code never asks for it.
 import { clamp, fbm, lerp, segDist, smooth } from '../../src/core/math';
-import { backOf, FRAMES, QUAY, RISE } from '../../src/regions/stair/places/plan';
+import { backOf, FRAMES, topOf } from '../../src/regions/stair/places/plan';
 import { HALF } from '../../src/world/layout';
 import { CELL, N } from '../../src/world/terrain';
 export const MID = { x: 600, z: -1790 };
@@ -11,7 +11,7 @@ const near = (L: number[][], x: number, z: number) => { let d = 1e9, y = 0, w = 
 /** How high the ground lies at a place in true metres. */
 export function ground(x: number, z: number): number {
   // which step of the city is it beside, and how far from the middle of the river
-  let best = 1e9, u = 0, top = 0, foot = false, floor = 0; for (const f of FRAMES) { const [lx, lz] = f.into(x, z), over = Math.max(0, Math.abs(lz) - f.b.len / 2 - 4), d = Math.hypot(over, Math.max(0, Math.abs(lx) - f.b.wide / 2 - backOf(f.b.n, lx) + 2)); if (d < best) { best = d; u = lx; top = f.b.n === 12 ? 180 : f.b.level + QUAY + RISE * 2; } if (Math.abs(lz) < f.b.len / 2 + 9 && Math.abs(lx) < f.b.wide / 2 + backOf(f.b.n, lx) - 2) { foot = true; floor = Math.min(floor || 1e9, f.b.level - 16); } }
+  let best = 1e9, u = 0, top = 0, foot = false, floor = 0; for (const f of FRAMES) { const [lx, lz] = f.into(x, z), over = Math.max(0, Math.abs(lz) - f.b.len / 2 - 4), d = Math.hypot(over, Math.max(0, Math.abs(lx) - f.b.wide / 2 - backOf(f.b.n, lx) + 2)); if (d < best) { best = d; u = lx; top = f.b.n === 12 ? 180 : topOf(f.b.n, lx); } if (Math.abs(lz) < f.b.len / 2 + 9 && Math.abs(lx) < f.b.wide / 2 + backOf(f.b.n, lx) - 2) { foot = true; floor = Math.min(floor || 1e9, f.b.level - 16); } }
   const hill = fbm(x * 0.006 + 3, z * 0.006 - 8, 4), rough = fbm(x * 0.03, z * 0.03, 3) * 1.6, gorge = near(RIVER, x, z), west = 109 + hill * 20 + smooth(-1300, -1000, z) * 6, east = 186 + hill * 26 - smooth(-1500, -1150, z) * 72;
   let h = lerp(top - 0.3, (u < 0 ? west : east) + rough, smooth(2, u < 0 ? 150 : 210, best)); if (u < 0 && z < -1950) h = Math.max(h, lerp(h, 128 + hill * 30 + (-1950 - z) * 0.09, smooth(20, 200, best)));
   h = lerp(h, 119 + hill * 14 + rough, (1 - smooth(260, 420, gorge[0])) * smooth(-1400, -1300, z)); { const [d, y, w] = gorge; if (d < 60 && z > -1420) h = Math.min(h, d < w ? y - 3 : y + 0.6 + (d - w) * 0.35 + Math.max(0, d - w - 5) * 2.6); }

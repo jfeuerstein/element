@@ -278,7 +278,7 @@ Half a mountain. The other half is downriver, and people live in it.
 | washing pole | 3.4×1.3×0.2 | 60 | 200 | out over the quay from any gallery |
 | Warm Wall, three pieces | 4×5.2×2.9 | 2,800 | 24 | clay ovens as tall as a room |
 | chimney | 1×1.6×1 | 350 | 300 | a limed stack under its own small roof |
-| Hour Bell house | 9×46×9 | 9,000 | 1 | bell hangs mouth up, fills, tips and rings |
+| Hour Bell house | 13×63×13 | 9,000 | 1 | bell hangs mouth up, fills, tips and rings |
 | granary | 11×29×11 | 4,600 | 5 | three bellied bins with an eave round each waist, a wide straw hat |
 | mill wheel | 6×6×1.6 | 1,900 | 6 | paddles are bread shovels |
 | pontoon | 3×1.2×8 | 950 | 24 | floats on sealed jars |

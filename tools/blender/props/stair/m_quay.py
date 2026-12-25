@@ -136,6 +136,13 @@ def _(p):
     for x in (-2.0, 2.3): p.box(.9, .13, .10, 0x3b3833, x, -.02, .125, bev=0); quad(p, (x - .45, .165, -.7), (x - .45, .165, .12), (x + .45, .165, .12), (x + .45, .165, -.7)[:3] if False else (x + .45, .165, -.7), 0xc2a868)
     p.lathe([(.30, .16), (.26, .30), (.24, .62), (.36, .78), (.40, .92), (.30, 1.06), (0, 1.12)], 10, [STONE2, 0x5a5650, 0x5a5650, 0x66625b, 0x706b63, 0x66625b], .1, 0, -.52, ang=45); [p.lathe([(.265, y), (.315, y + .03), (.315, y + .06), (.265, y + .09)], 9, CORD, .1, 0, -.52, ang=60) for y in (.32, .41, .50)]; rope(p, sag((.36, .40, -.45), (.62, .12, .16), .02, 4) + [np.array([.66, -.6, .20]), np.array([.62, -1.6, .20])], .035, 5)
     for i, x in enumerate((-3.0, -2.72, 3.0)): p.push(x, .16, -.72 + .1 * i, 0, i * .7); p.blob(.30, [0xcfc0a0, 0xbfae8c][i % 2], 0, .26 if i != 1 else .26, 0, sy=.95, sx=1., det=1, lump=.08); p.lathe([(.10, .48), (.07, .54), (.14, .62)], 6, 0xbfae8c); p.pop() if i != 1 else p.pop()
+@part('setts', seed=327, reach=.25, gutter=1)                                 # the paving of a street, 4 x 4: half as large as `flags`, in rows of uneven depth, rubbed smooth and pale along the middle
+def _(p):
+    from m_walls import flag
+    zs = [-2, -1.44, -.95, -.36, .12, .74, 1.22, 2]; cols = [dim(STONE1, k) for k in (.74, .81, .86, .78, .9)]
+    for r, (a, b) in enumerate(zip(zs, zs[1:])):
+        x = -2 + (.31 if r % 2 else 0); n = 5 + (r % 3 == 1); w = 4 / n
+        for k in range(n): u = x + k * w + (p.j(.07) if k else 0); v = x + (k + 1) * w + (p.j(.05) if k < n - 1 else 0); flag(p, u, max(v, u + .3), a, b, 0., dim(pick(p, cols), 1.08 if abs((a + b) / 2) < .7 else 1.), b=.028, g=.012)
 @part('flags', seed=323, reach=.3, gutter=1)                                  # paving, 4 x 4: y = 0 is its top
 def _(p):
     from m_walls import paving

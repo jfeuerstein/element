@@ -4,7 +4,7 @@ import type { At } from '../../../world/contract';
 import type { Kit } from '../../../models/kit';
 import { AUNTS, AXLE, B, backOf, basin, BASINS, BED, EDGE, F4, FRAMES, GAP, housesOf, LOCK, MILLS, QUAY, RISE, ROAD, ROWS, rowsOf, STAIRS, THICK, WALK, WARM, WEIR, X, type House } from './plan';
 import { freeSide, houseCols, wallTop } from '../parts';
-import { block, FACE, H, parapet, pave, PI, rim, slab, slope, stair, steps, TINT, wall, WET, wetstair, OLD, DRY } from './lay';
+import { block, FACE, H, parapet, pave, PI, rim, slab, slope, stair, steps, TINT, wall, WET, wetstair, OLD, DRY, DAMP, drain } from './lay';
 import { Ferry } from './boats';
 import { city, weirOf } from './city';
 import { type Dress, fleet, leftBank, onHouses, piles, type Plant, rightBank, wallLow, wallUp } from './dress';
@@ -38,7 +38,7 @@ export function build(kit: (name: string) => Kit): Place {
   const [dx, dz] = F4.out(-124.4, WARM.door), [ix, iz] = F4.out(-131, WARM.door + 1.5); P.doors.push({ name: 'The bakehouse', at: [dx, dz, F4.ry - H, B.quay], to: [ix, iz, F4.ry - H, ROOM] });
   spot('quay', -112.5, B.quay, 22, PI); spot('square', -117, B.quay, 26, -H); spot('warm', -124, B.quay, 25, -H); spot('sela', -117, B.quay, 28, H); spot('gap', -121, B.quay, -34, H); spot('west', -148, B.quay, 1, H); spot('aunts', 114, B.quay, -4, -H); spot('wall', 0, B.up, -64, 0); spot('mills', -40, B.quay, 65.5, 0); spot('glass', -104, B.bed + 0.8, -34, 0); spot('lock', 44, B.quay, 63, 0); spot('fifth', -76, B.up, -64, PI); spot('terrace', -130, B.two, 24, H); spot('roofs', -145, B.three, 40, H); spot('mill quay', 20, B.quay, 64, 0);
   for (const b of BASINS) if (b.n < 3 || b.n > 5) { const own = housesOf(rowsOf(b.n), FRAMES[b.n - 1]); P.houses.push(...own); const c = use('city.' + b.n); c.at(0, 0, 0, 0); for (const h of own) c.col(6, wallTop(h.id) + 2, 9, h.x, h.y, h.z, { surf: 'wood' }, h.ry); }
-  city(n => { const k = kits.get(n) ?? kit(n); kits.set(n, k); return k; }, P.falls, P.pools);
+  city(n => { const k = kits.get(n) ?? kit(n); kits.set(n, k); return k; }, P.falls, P.pools, P.plants);
   for (const h of P.houses) { let best = 1e9, n = 4; for (const f of FRAMES) { const [u, v] = f.into(h.x, h.z), d = Math.abs(v) - f.b.len / 2; if (d < best && Math.abs(u) < 200) { best = d; n = f.b.n; } } P.basinOf.push(n); }
   dressed(use, P);
   const peg = (kind: Peg['kind'], n: number, x: number, z: number, y: number) => { const [a, b] = F4.out(x, z); P.pegs.push({ kind, n, at: [a, b, 0, y] }); }; peg('basin', 4, -22, 65.2, B.quay); peg('lock', 4, L0 - 1.4, 60.4, B.quay); peg('lock', 5, L0 - 1.4, -67.6, B.up); peg('bell', 4, -111, 20, B.quay);
@@ -49,7 +49,7 @@ type Use = (id: string, f?: typeof F4) => Kit;
 function dressed(use: Use, P: Place) {
   const on = (id: string): Dress => ({ k: use(id), plant: (kind, x, y, z, s = 1) => { const [a, b] = F4.out(x, z); P.plants.push([kind, a, y, b, s]); }, smoke: (x, y, z) => { const [a, b] = F4.out(x, z); P.smoke.push({ x: a, y, z: b, big: true }); } }); leftBank(on('stair.4.left')); rightBank(on('stair.4.right')); wallLow(on('stair.4.low')); wallUp(on('stair.4.up')); piles(use('stair.4.bed'));
   for (const n of [3, 4, 5]) for (const s of sides) { const k = use(n === 4 ? 'stair.4.' + name(s) : 'stair.' + n); k.at(0, 0, 0, 0); onHouses(k, P.houses.filter((h, i) => P.basinOf[i] === n && FRAMES[n - 1].into(h.x, h.z)[0] * s > 0)); }
-  { /* the open weir of the Twelfth: where ten steps have white water, the last one has trees in the gap and bushes on the wall. One sees it from the Bench */ const f = FRAMES[11], L = f.b.len / 2, w = weirOf(12), put = (kind: string, x: number, y: number, z: number, s: number) => { const [a, b] = f.out(x, z); P.plants.push([kind, a, y, b, s]); }; for (const [u, v, s, k] of [[0.05, -5, 1.9, 'broad'], [0.17, -9, 1.5, 'broad'], [0.33, -4, 2.2, 'broad'], [0.5, -10, 1.6, 'blossom'], [0.62, -5, 2.0, 'broad'], [0.8, -8, 1.8, 'broad'], [0.94, -4, 2.1, 'broad']] as const) put(k, w.x0 + (w.x1 - w.x0) * u, 165.2, L + v, s); for (let i = 0; i < 26; i++) { const x = -150 + i * 12.3; if (x > w.x0 - 3 && x < w.x1 + 3) continue; put('bush', x, f.b.level + QUAY - 0.1, L + 3 + (i % 3), 1.3 + (i % 4) * 0.3); } }
+  { /* the open weir of the Twelfth: where ten steps have white water, the last one has trees in the gap and bushes on the wall. One sees it from the Bench */ const f = FRAMES[11], L = f.b.len / 2, w = weirOf(12), put = (kind: string, x: number, y: number, z: number, s: number) => { const [a, b] = f.out(x, z); P.plants.push([kind, a, y, b, s]); }; for (const [u, v, s, k] of [[0.04, -5, 3.0, 'broad'], [0.13, -9, 2.6, 'broad'], [0.24, -4, 3.4, 'broad'], [0.37, -8, 2.8, 'broad'], [0.5, -5, 3.2, 'blossom'], [0.61, -9, 3.0, 'broad'], [0.73, -5, 3.5, 'broad'], [0.86, -8, 2.7, 'broad'], [0.96, -4, 3.1, 'broad']] as const) put(k, w.x0 + (w.x1 - w.x0) * u, 165.2, L + v, s); for (const [x, s] of [[-128, 2.4], [-96, 2.9], [84, 2.6], [108, 3.1], [132, 2.5]]) put('broad', x, f.b.level + QUAY - 0.1, L + 4, s); for (let i = 0; i < 26; i++) { const x = -150 + i * 12.3; if (x > w.x0 - 3 && x < w.x1 + 3) continue; put('bush', x, f.b.level + QUAY - 0.1, L + 3 + (i % 3), 1.3 + (i % 4) * 0.3); } }
   P.houses.forEach((h, i) => { if ((i * 7 + 3) % (P.basinOf[i] === 4 ? 9 : 15) === 0) P.smoke.push({ x: h.x + Math.sin(h.ry) * -1.4, y: h.y + wallTop(h.id) + 3.4, z: h.z + Math.cos(h.ry) * -1.4 }); });
 }
 
@@ -58,7 +58,8 @@ function banks(use: Use) {
   for (const s of sides) {
     const k = use('stair.4.' + name(s)), face = s < 0 ? 'e' : 'w', E = EDGE[name(s)], far = Math.max(...E.map(e => e.back)), stairs = STAIRS.filter(q => q[0] === s), ground = across(s, 0, far); block(k, ...ground, -B.L, B.L, 88, B.quay);
     wall(k, face, X(s, 0), -B.L, B.L, B.bed, B.quay, B.water, { rung: s < 0 ? [-8, 30] : [-50, 30] }); if (s < 0) rim(k, face, X(s, 0), -B.L, B.L, B.quay); else { for (let z = -40; z <= 16; z += 8) k.part('auntsrim', X(s, 0), B.quay + 0.02, z, FACE[face]); rim(k, face, X(s, 0), -B.L, -44, B.quay); rim(k, face, X(s, 0), 20, B.L, B.quay); }
-    pave(k, ...across(s, 0.9, 4.6), -B.L, B.L, B.quay); // the street along the water
+    pave(k, ...across(s, 0.9, 2.0), -B.L, B.L, B.quay, DAMP); pave(k, ...across(s, 2.0, 4.6), -B.L, B.L, B.quay); drain(k, X(s, 4.42), -B.L + (s < 0 ? 14 : 1), B.L - 1, B.quay, X(s, 0.8), z => (s < 0 && z > ROAD.z0 - 0.5 && z < ROAD.z1 + 0.5) || (s < 0 && z > 10 && z < 43)); // the street along the water: damp stones at its edge, a gutter before the houses
+    for (const r of ROWS) if (r.side === s && r.y === B.quay) for (const [z] of r.at) for (const [d, w, o] of [[4.1, 1.3, 0], [3.5, 1.0, 0.12], [2.95, 0.8, -0.08]]) k.g.box(0.52, 0.03, w, [0xcfc8b6, 0xc8c1ae][Math.round(d) % 2], X(s, d), B.quay - 0.012, z + o); // worn pale before every door
     for (const e of E) {
       const [a, b] = across(s, e.two, e.back), [c, d] = across(s, e.three, e.back), top2 = s < 0 && e.z0 > 0, holes = (y: number) => stairs.filter(q => q[4] === y && q[1] > e.z0 && q[1] < e.z1).map(q => [q[1] - 1.2, q[1] + 1.2] as [number, number]);
       block(k, a, b, e.z0, e.z1, B.quay, B.two); block(k, c, d, e.z0, e.z1, B.two, B.three);
@@ -143,15 +144,21 @@ function road(k: Kit) {
 }
 /** One bank of a neighbour: its quay and two terraces, from z0 to z1. */
 function shore(k: Kit, s: -1 | 1, w: number, level: number, z0: number, z1: number, back: number) {
-  const q = level + QUAY - 0.03, bed = level - BED, face = s < 0 ? 'e' : 'w', W2 = 15.9, W3 = 30.5, L = z1 - z0, m = (z0 + z1) / 2; block(k, ...across(s, 0, back, w), z0, z1, bed - 8, q); wall(k, face, X(s, 0, w), z0, z1, bed, q, level); rim(k, face, X(s, 0, w), z0, z1, q); pave(k, ...across(s, 0.9, 4.6, w), z0, z1, q); k.g.box(W2 - 4.6, 0.3, L, 0x9a9583, X(s, (W2 + 4.6) / 2, w), q - 0.33, m);
+  const q = level + QUAY - 0.03, bed = level - BED, face = s < 0 ? 'e' : 'w', W2 = 15.9, W3 = 30.5, L = z1 - z0, m = (z0 + z1) / 2; block(k, ...across(s, 0, back, w), z0, z1, bed - 8, q); wall(k, face, X(s, 0, w), z0, z1, bed, q, level); rim(k, face, X(s, 0, w), z0, z1, q); pave(k, ...across(s, 0.9, 4.6, w), z0, z1, q, DRY, 'flags'); k.g.box(W2 - 4.6, 0.3, L, 0x9a9583, X(s, (W2 + 4.6) / 2, w), q - 0.33, m);
   block(k, ...across(s, W2, back, w), z0, z1, q, q + RISE); block(k, ...across(s, W3, back, w), z0, z1, q + RISE, q + 2 * RISE); wall(k, face, X(s, W2, w), z0, z1, q, q + RISE, 0, { tall: true }); wall(k, face, X(s, W3, w), z0, z1, q + RISE, q + 2 * RISE, 0, { tall: true }); k.g.box(W3 - W2, 0.3, L, 0xa19c8b, X(s, (W2 + W3) / 2, w), q + RISE - 0.3, m); k.g.box(back - W3, 0.3, L, 0xa19c8b, X(s, (back + W3) / 2, w), q + 2 * RISE - 0.3, m);
   parapet(k, face, X(s, W2, w), z0, z1, q + RISE); parapet(k, face, X(s, W3, w), z0, z1, q + 2 * RISE);
+}
+/** The Fifth dyes. Its cloths hang from tall frames along both quays, as long as a house is high: indigo, madder, saffron. From the Bench they are the first strong colour in the city. */
+function dyers(k: Kit) {
+  const f = FRAMES[4], w = f.b.wide / 2, y = f.b.level + QUAY - 0.03, C = [0x2f5f96, 0xc4452f, 0xe3a32e, 0x2f5f96, 0x8a3f6e, 0xe3a32e, 0xc4452f]; k.at(f.b.x, f.b.z, f.ry, 0);
+  for (const s of [-1, 1]) for (let i = 0; i < (s < 0 ? 5 : 7); i++) { const x = s * (w + 3.8), z = (s < 0 ? 28 : 31) - i * 5.2, h = 9.5 + ((i * 3) % 4) * 0.8, c = C[(i + (s < 0 ? 2 : 0)) % 7]; k.g.box(0.2, h + 0.6, 0.2, 0x65503f, x, y, z - 2.5); if (!i) k.g.box(0.2, h + 0.6, 0.2, 0x65503f, x, y, z + 2.6); k.g.box(0.16, 0.16, 5.3, 0x65503f, x, y + h + 0.3, z); k.col(0.3, h, 0.3, x, y, z - 2.5, { surf: 'wood' });
+    const at = k.cloth.p.length, n = 6, m = (v: number, r: number): [number, number, number] => [x, y + h + 0.3 - ((h - 2.5) * r) / n, z - 2.1 + 4.2 * v]; for (let r = 0; r < n; r++) for (let j = 0; j < 2; j++) { const q = [m(j / 2, r + 1), m((j + 1) / 2, r + 1), m((j + 1) / 2, r), m(j / 2, r)]; k.cloth.quad(q[0], q[1], q[2], q[3], c); k.cloth.quad(q[1], q[0], q[3], q[2], c); } k.hangs(at, y + h + 0.3, 0.16); }
 }
 /** What one can walk on of the basin above and the one below: quays, two terraces, and rows of houses. The basins lie at a slight angle to each other: the first metres go with the wall between them, the rest with their own water. */
 function next(use: Use, n: number, P: Place) {
   const f = FRAMES[n - 1], b = f.b, w = b.wide, bed = b.level - BED, L = b.len / 2, up = n > 4, k = use('stair.' + n, f), back = (s: number) => backOf(n, s), end = L - (n === 3 ? 4.6 : 3); for (const s of sides) shore(k, s, w, b.level, up ? -L - 3 : -end, up ? end : L, back(s)); const o = use('stair.' + n, F4); for (const s of sides) { shore(o, s, w, b.level, up ? -73.4 : 68, up ? -68 : 75, back(s)); if (up) for (const [y, d] of [[b.level + QUAY, 15.9], [b.level + QUAY + RISE, 30.5]] as const) wall(o, 's', -68, ...across(s, d, back(s), w), y, y + RISE, 0, { tall: true }); } use('stair.' + n, f);
   const floor = (x0: number, x1: number, z0: number, z1: number) => { block(k, x0, x1, z0, z1, bed - 8, bed); k.g.box(x1 - x0, 0.3, z1 - z0, 0x5d5f52, (x0 + x1) / 2, bed - 0.3, (z0 + z1) / 2); }, c = up ? L - 25.8 : L; floor(-w / 2, w / 2, -L - 3, c); if (up) { floor(-w / 2, LOCK.x0 - LOCK.side + 0.5, c, L + 0.4); floor(LOCK.x1 + LOCK.side - 0.5, w / 2, c, L + 0.4); } P.pools.push({ of: n, frame: n, x0: -w / 2, x1: w / 2, z0: -L - 1, z1: up ? L - 25.2 : L }); if (up) P.pools.push({ of: 5, frame: 5, x0: -w / 2, x1: LOCK.x0 - LOCK.side + 0.4, z0: L - 25.2, z1: L + 0.6 }, { of: 5, frame: 5, x0: LOCK.x1 + LOCK.side - 0.2, x1: w / 2, z0: L - 25.2, z1: L + 0.6 });
-  const own = housesOf(rowsOf(n), f); P.houses.push(...own); const hk = use('stair.' + n + '.houses'); hk.at(0, 0, 0, 0); for (const h of own) houseCols(hk, h.id, h.x, h.y, h.z, h.ry);
+  if (n === 5) dyers(k); const own = housesOf(rowsOf(n), f); P.houses.push(...own); const hk = use('stair.' + n + '.houses'); hk.at(0, 0, 0, 0); for (const h of own) houseCols(hk, h.id, h.x, h.y, h.z, h.ry);
 }
 
 // ── what moves ──────────────────────────────────────────────────────────────────────────────────

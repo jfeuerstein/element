@@ -16,7 +16,15 @@ export interface House { id: string; x: number; y: number; z: number; ry: number
 /** One row of houses along a bank. side: -1 the left, 1 the right bank; front: how far their fronts stand from the edge of the quay; at: where along the water each has its middle, and which one it is. */
 export interface Row { side: -1 | 1; front: number; y: number; at: [z: number, id: string][] }
 /** How deep a bank is behind the edge of its quay: three terraces and four or five rows of houses, on the right not over the Race. */
-export const backOf = (n: number, side: number) => Math.min(80, (side > 0 && n < 5 ? 154.5 : 178) - basin(n).wide / 2);
+export const backOf = (n: number, side: number) => (n > 5 && n < 12 ? (side < 0 ? Math.min(92, 218 - basin(n).wide / 2) : Math.min(62, 184 - basin(n).wide / 2)) : Math.min(80, (side > 0 && n < 5 ? 154.5 : 178) - basin(n).wide / 2));
+/** The terraces of a basin that is seen from afar, counted in lifts over the quay, from the water back. Left the city climbs, higher in every basin; right it stops after the second and gives way to gardens and the hill. So the two banks are never each other's mirror. */
+export const tiersOf = (n: number, side: number): number[] => (n > 5 && n < 12 ? (side < 0 ? [0, 1, 2.1, 3.4, 4.9] : [0, 1]) : n < 3 ? (side < 0 ? [0, 1, 2, 2.8, 3.6] : [0, 1, 2]) : [0, 1, 2]).filter((_, i) => tierAt(i) + 12 < backOf(n, side));
+/** How far from the edge of the quay the i-th terrace begins. */
+export const tierAt = (i: number) => (i ? STREET + DEEP + ALLEY + (i - 1) * (DEEP + ALLEY + WALK) : 0);
+/** How high the ground lies behind the last house. */
+export const topOf = (n: number, side: number) => basin(n).level + QUAY + RISE * tiersOf(n, side)[tiersOf(n, side).length - 1];
+/** The house of the Hour Bell, in the frame of the Sixth: what one sees first of the whole city, and knows again from everywhere. */
+export const BELL = { x: -151.6, z: -40.6, wide: 13, shaft: 40, top: 63 };
 /** Metres from the edge of the quay become x. */
 export const X = (side: -1 | 1, d: number, wide = 220) => side * (wide / 2 + d);
 
@@ -41,9 +49,9 @@ export const ROWS: Row[] = [
 ];
 /** The five Aunts: how far from the edge, where along the water, and how each has turned a little to hear what the next one says. */
 export const AUNTS: [d: number, z: number, turn: number][] = [[13.4, -37.6, 0.1], [18, -24.2, -0.05], [13.4, -10.8, -0.12], [18, 2.6, 0.08], [13.4, 15.8, -0.1]];
-/** The Warm Wall: a pier, five ovens, the door of the bakehouse, six ovens, a pier. */
 /** Places the story asks for (docs/world, `The Flour Crack` and the bench): the hatch in the Warm Wall, as wide as a hand, the page that is pinned beside it, the saucer under it, the bench before it, the yard behind the ovens with its door to the terrace, and the step before the open door of the bakehouse. x is counted from the edge of the water on the left, like everything there. */
 export const HATCH = { d: 15.62, z: 19.72, y: 1.36, page: 20.3, saucer: 20.3, seat: 15.34 }, YARD = { d0: 22.5, d1: 29.5, z0: 21.5, z1: 27.3, gate: 23.9, step: [25.6, 26.75] as [number, number] };
+/** The Warm Wall: a pier, five ovens, the door of the bakehouse, six ovens, a pier. */
 export const WARM = { d: 18.3, piers: [11.4, 59.3], ovens: [14, 18, 22, 26, 30, 36.6, 40.6, 44.6, 48.6, 52.6, 56.6], door: 33.3 };
 /** The Polite Gap: where the three stood, and where their floors lie now, in the bed. */
 export const GAP = { z: [-51, -34.5, -18], d: 12.4, bed: -6.3, r: 5.4 };
@@ -63,7 +71,7 @@ export function housesOf(rows: Row[], f: Frame): House[] {
 /** The houses of any other basin: three terraces on each side and more roofs behind them, as the sheet counts them. Always the same ones. */
 export function rowsOf(n: number, deep = 5): Row[] {
   const b = basin(n), L: Row[] = [], tall = STAMPS.filter(s => s[0] !== 'K' && s !== 'A5' && s !== 'C5' && s !== 'B5'); let i = n * 5; if (n === 12) return L;
-  for (const side of [-1, 1] as const) { const y = b.level + QUAY; let d = STREET; for (let t = 0; t < deep && d + DEEP < backOf(n, side) - 1; t++) { const at: [number, string][] = []; for (let z = -b.len / 2 + 3.4; z < b.len / 2 - 3; z += 6.1) { i++; if ((i * 7 + n) % 9 === 0) { z += 2.6; if (z > b.len / 2 - 3) break; } let id = tall[(i * 5 + t * 3) % tall.length]; if (at.length && at[at.length - 1][1] === id) id = tall[(i * 5 + t * 3 + 4) % tall.length]; at.push([z, id]); } L.push({ side, front: d, y: y + RISE * Math.min(t, 2), at }); d += DEEP + (t ? ALLEY + WALK : ALLEY + WALK); } }
+  for (const side of [-1, 1] as const) { const y = b.level + QUAY; let d = STREET; for (let t = 0; t < deep && d + DEEP < backOf(n, side) - 1; t++) { const at: [number, string][] = []; for (let z = -b.len / 2 + 3.4; z < b.len / 2 - 3; z += 6.1) { i++; if ((i * 7 + n) % 9 === 0) { z += 2.6; if (z > b.len / 2 - 3) break; } let id = tall[(i * 5 + t * 3) % tall.length]; if (at.length && at[at.length - 1][1] === id) id = tall[(i * 5 + t * 3 + 4) % tall.length]; at.push([z, id]); } const T = n === 3 || n === 5 ? null : tiersOf(n, side); if (T && t >= Math.min(T.length, 3)) break; /* behind them stand long halls (city.ts) */ const kept = n === 6 && side < 0 ? at.filter(([z]) => Math.abs(z - BELL.z) > 11 || t > 1) : at; L.push({ side, front: d, y: y + RISE * (T ? T[t] : Math.min(t, 2)), at: kept }); d += DEEP + (t ? ALLEY + WALK : ALLEY + WALK); } }
   return L;
 }
 export const tallest = (id: string) => 3.2 + 2.6 * floors(id).length + 4.1;
