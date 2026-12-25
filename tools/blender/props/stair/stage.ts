@@ -25,7 +25,7 @@ function houses(list: H[]) {
   for (const [k, L] of by) { let g = made.get(k); if (!g) made.set(k, (g = STAIR.houseGeo(L[0][0], L[0][1]))); for (const [geo, mat] of [[g.solid, STAIR.wallMat()], [g.win, MATS.win]] as const) { if (!geo.attributes.position.count) continue; const m = new THREE.InstancedMesh(geo, mat, L.length); L.forEach((h, i) => { M.compose(new THREE.Vector3(h[2], h[3], h[4]), Qn.setFromAxisAngle(Y, h[5]), S); m.setMatrixAt(i, M); const t = STAIR.LIMES[h[6] % 5]; m.setColorAt(i, C.setRGB(t[0], t[1], t[2])); }); m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); o.add(m); } }
   return o;
 }
-/** The picture that decides: 60 m of quay on both sides of still water, twelve houses, the wall of the next basin behind. y = 0 is the water at Standing, the quay lies at 1.8, the wall top at 9.8. `city` adds what would stand behind: the second terrace and the basin above, in the middle and far forms. */
+/** The picture that decides: 60 m of quay on both sides of still water, twelve houses, the wall of the next basin behind. y = 0 is the water at Standing, the quay lies at 1.8, the wall top at 9.8. `city` adds what would stand behind: the second terrace and the basin above, each house in the form the rule gives it for somebody on the quay: far beyond 160 m. */
 type V3 = [number, number, number]; let sea: Water | null = null;
 function street(city: boolean) {
   const W = 12, Y = 1.8, F = W + 4.5, C = F + 4.5, P = Math.PI, o = new THREE.Group(), k = new Kit(T, P0, 'street'), P_ = Math.PI, dry = [0xb9b4a2], old = [0x97948a], list: H[] = []; k.at(0, 0, 0, 0); const part_ = k.part.bind(k), g = k.g;
@@ -63,10 +63,10 @@ function street(city: boolean) {
   for (const s of [-1, 1]) for (const [a, b] of [[10, -8], [-10.6, -28.6]]) k.lanternString([s * (F - .75), Y + 3.35, a], [s * (F - .75), Y + 3.35, b], 11);
   k.lanternString([-(F - 1.2), 6.3, -8.2], [F - 1.2, 6.6, -10.2], 15); k.lanternString([-(F - 1.2), 7.1, 10.4], [-(F - 1.3), 6.6, 27.6], 12);
   lampMap(lamps);
-  if (city) { const ids = STAIR.STAMPS, near = (i: number) => ids[(i * 7 + 3) % 15]; let i = 0;
+  if (city) { const ids = STAIR.STAMPS, near = (i: number) => ids[(i * 7 + 3) % 15], form = (x: number, z: number) => Math.hypot(x, z - 20) > 160 ? 'far' : 'middle'; let i = 0;
     for (const s of [-1, 1]) { const ry = (-s * P) / 2; for (let q = 0; q < 8; q++) { part_('lockwallB', s * (C + 7.9), Y, -28 + q * 8, ry, 1, dry); part_('parapet', s * (C + 7), Y + 5.2, -30 + q * 8, ry, 1, dry); part_('parapet', s * (C + 7), Y + 5.2, -26 + q * 8, ry, 1, dry); } g.box(60, 1.25, 64, 0xa8a493, s * (C + 6.8 + 30), Y + 3.95, 0);
-      for (let z = 28; z > -31; z -= 6.4) list.push([near(i++), 'middle', s * (C + 13.6), Y + 5.2, z, ry, i % 5]); for (let z = 28; z > -31; z -= 6.7) list.push([near(i++), 'far', s * (C + 27), Y + 10.4, z, ry, i % 5]);
-      g.box(60, 0.4, 130, 0xa8a493, s * (W + 1 + 30), Y + 7.6, -99); for (let z = -43; z > -150; z -= 6.4) { const id = near(i++); list.push([id, z > -90 ? 'middle' : 'far', s * C, Y + 8, z, ry, i % 5]); list.push([near(i++), 'far', s * (C + 14), Y + 13.2, z - 2, ry, i % 5]); } } }
+      for (let z = 28; z > -31; z -= 6.4) list.push([near(i++), 'middle', s * (C + 13.6), Y + 5.2, z, ry, i % 5]); for (let z = 28; z > -31; z -= 6.7) list.push([near(i++), form(C + 27, z), s * (C + 27), Y + 10.4, z, ry, i % 5]);
+      g.box(60, 0.4, 210, 0xa8a493, s * (W + 1 + 30), Y + 7.6, -139); for (let z = -43; z > -236; z -= 6.4) { const id = near(i++); list.push([id, form(C, z), s * C, Y + 8, z, ry, i % 5]); list.push([near(i++), form(C + 14, z - 2), s * (C + 14), Y + 13.2, z - 2, ry, i % 5]); } } }
   for (const [id, form, x, y, z, ry] of list) for (const side of [1, -1] as const) { const e = side * Math.sign(x), b = list.find(q => q[2] === x && q[3] === y && (q[4] - z) * e > 0 && Math.abs(q[4] - z) < 6.9); g.push(x, y, z, ry); for (const [n, a, h, c, d] of STAIR.freeSide(id, side, form as any, b ? +b[0][1] : -1)) part_(n, a, h, c, d, 1, TINT); g.pop(); }
   o.add(STAIR.calm(k.mesh()), houses(list)); return o;
 }

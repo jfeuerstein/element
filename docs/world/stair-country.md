@@ -146,7 +146,7 @@ From the middle outwards, both sides: water; quay wall; **quay street 4.5 wide, 
 |---|---|---|
 | Near house | to 32 m | ≤ 9,000, a corner house 9,900 |
 | Middle house: box, roof, painted openings | to 160 m | ≤ 900, a corner house 990 |
-| Far house, merged into the basin model | beyond | ≤ 90: the eaves go round it, or a terrace reads as blocks of flats |
+| Far house, merged into the basin model | beyond | ≤ 100: eaves and a window for every floor go round it, or a terrace reads as blocks of flats |
 | Basin model, houses included | any basin not next to yours | ≤ 10,000 |
 | City model | beyond 600 m from the city's edge | ≤ 20,000 |
 

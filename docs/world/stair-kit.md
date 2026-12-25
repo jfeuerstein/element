@@ -121,24 +121,24 @@ The limits are those of section 4 in `stair-country.md`; it was brought up to da
 
 | House | near | middle | far | | House | near | middle | far |
 |---|---|---|---|---|---|---|---|---|
-| A1 | 3,467 | 338 | 34 | | B4 | 7,243 | 729 | 63 |
-| A2 | 5,041 | 487 | 47 | | B5 | 8,177 | 818 | 72 |
-| A3 | 6,288 | 590 | 64 | | C1 | 3,264 | 387 | 32 |
-| A4 | 7,667 | 719 | 75 | | C2 | 4,258 | 474 | 43 |
-| A5 | 8,970 | 822 | 84 | | C3 | 5,890 | 619 | 62 |
-| B1 | 3,996 | 416 | 32 | | C4 | 7,269 | 748 | 73 |
-| B2 | 4,930 | 505 | 43 | | C5 | 8,957 | 893 | 84 |
-| B3 | 5,864 | 594 | 52 | | K3 | 9,805 | 928 | 69 |
+| A1 | 3,467 | 338 | 34 | | B4 | 7,243 | 729 | 75 |
+| A2 | 5,041 | 487 | 51 | | B5 | 8,177 | 818 | 88 |
+| A3 | 6,288 | 590 | 72 | | C1 | 3,264 | 387 | 32 |
+| A4 | 7,667 | 719 | 87 | | C2 | 4,258 | 474 | 47 |
+| A5 | 8,970 | 822 | 100 | | C3 | 5,890 | 619 | 70 |
+| B1 | 3,996 | 416 | 32 | | C4 | 7,269 | 748 | 85 |
+| B2 | 4,930 | 505 | 47 | | C5 | 8,957 | 893 | 100 |
+| B3 | 5,864 | 594 | 60 | | K3 | 9,805 | 928 | 77 |
 
-Limits: near 9,000, middle 900, far 90; the corner house has two fronts and gets a tenth more. **A house of three floors costs about 6,000 near, one of five 9,000: keep the tall ones for the ends of a view.**
+Limits: near 9,000, middle 900, far 100; the corner house has two fronts and gets a tenth more. **A house of three floors costs about 6,000 near, one of five 9,000: keep the tall ones for the ends of a view.**
 
-**The pack:** 101 parts, 43,393 triangles, 160,224 bytes, 3.7 for each triangle.
+**The pack:** 101 parts, 43,530 triangles, 160,688 bytes, 3.7 for each triangle.
 
 ## Where it differs from the specification
 
 - Roof tiles `6c665b` instead of `4f4d50`: under this sky the darker one turned navy. Lime `d8cfb9` instead of `e2dccb`: with calm walls the paler one burnt out at noon.
 - Roofs rise 3.2 m, not 2.0: they have to lead.
-- Far houses may have 90 triangles instead of 70, for the eaves on their sides.
+- Far houses may have 100 triangles instead of 70, for the eaves and the windows on their sides.
 - The barge is 18.5 m long with its rudder, the gauge 7 m high.
 - The culvert is a whole piece of wall, because a loose mouth stood open at the back.
 
@@ -158,3 +158,4 @@ This comparison was made from memory, not with pictures side by side.
 - `lockend` hides the core of a free end; the paving on top still reaches .4 m over it. Put a parapet or a sluice there.
 - Houses of one height beside each other share a line of eaves. Mix the floors, and never set the same stamp twice within three.
 - The far form has no galleries and no cloth: from far off the colour of a street has to come from its lanterns and its banners in the middle form.
+- The back of a far house is blank. It is meant for beyond 160 m; set nearer than that, a tall one reads as a block of flats. Use the middle form there.
