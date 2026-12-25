@@ -21,7 +21,14 @@ export type GroundSizes = { sheet: 1280; tiles: 2; cell: 2; row: 323; own: 320 }
 export interface River { id: string; /** how deep under its level */ depth: number; /** x, z, level, half width */ pts: number[][]; bank?: number }
 export interface Road { id: string; /** half width */ w: number; /** how far its edges run out */ grade?: number; /** x, z, and the height it has there. In a new region every point has its height: one that is left out has to be looked up in the ground on both sides of a tile's edge, and only the delta may do that */ pts: number[][] }
 /** How the ground of one sheet comes about, as data (crosses). `base` names the recipe: 'delta' is the code in terrain.ts and reads nothing of the rest. */
-export interface GroundData { seed: number; base: string; sites: Site[]; rivers: River[]; roads: Road[]; lakes: { id: string; x: number; z: number; r: number; level: number; depth: number }[]; stamps: [kind: string, ...n: number[]][] }
+export interface GroundData { seed: number; base: string; sites: Site[]; rivers: River[]; roads: Road[]; lakes: { id: string; x: number; z: number; r: number; level: number; depth: number }[]; stamps: [kind: string, ...n: number[]][]; /** what grows on it. Without it: what grows in the delta */ wild?: Wild }
+/** How much a tree likes a place: `much` against the others of its sheet, between which heights, and how many metres from water. `size` is times the delta's trees, `lone` how gladly it stands alone (0: never). */
+export interface Taste { kind: string; much: number; high?: [number, number]; wet?: [number, number]; size?: number; lone?: number }
+/**
+ * What a sheet grows, as names and numbers (growth.ts makes the plants of it). `thick`: how much wood, against the delta. `top`: above this height no tree stands. `bloom`: how many flowers. `rows`: trees along its roads, on both sides in turn or on one, `off` metres from the middle; `gap` from 0 to 1 leaves stretches bare.
+ * `clear`: circles (x, z, r) in which nothing grows, for doors and pages; the circles of `sites` are clear anyway. `sights`: how many of a hundred squares of 128 m have a lone tree, a group of stones, a clearing (as parts of 1).
+ */
+export interface Wild { trees: Taste[]; thick?: number; top?: number; bloom?: number; rows?: { road?: string; kind: string; every: number; off: number; size?: number; sides?: 1 | 2; gap?: number }[]; clear?: [x: number, z: number, r: number][]; sights?: [number, number, number] }
 /** `id` is where it lies in the atlas: '6,5' is the delta, '6,4' the sheet north of it. Its middle is ((a - 6) * 1280, (b - 5) * 1280). Where two sheets meet, the one that comes first in `Region.sheets` of the older region owns the row of points between them; the delta owns all of its own. */
 export interface Sheet { id: string; region: string; ground: GroundData }
 /** What stands in somebody's way, as it crosses: `Col` without the one function in it. A roof is named by its kind and measures (`hipOver`, `gableOver` in models/rooftop.ts). A stone's cuts are planes in world coordinates. */
@@ -42,6 +49,7 @@ export interface Tile {
   /** by kind, 16 numbers a plant, as `Flora.plants()` gives them, in the order of the 16 x 16 plots of 40 m */ plants: Record<string, Float32Array>;
   /** by kind, where each plot begins in that list, and at the end how many there are: so a plot near the eye can be picked out without looking at the rest */ starts: Record<string, Uint32Array>;
   solids: Solids;
+  /** how much shade its crowns lay on the ground, 320 x 320: far off, where the sun throws no real shadow. Let go once it is on the card */ shade?: Uint8Array;
 }
 /**
  * What the simulation asks of the ground, whoever keeps it. `Terrain` answers all but the last three today.

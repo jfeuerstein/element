@@ -9,7 +9,10 @@ import { HALF, LAKES, SITES, HARP, FOLD, RING } from '../world/layout';
 import type { Physics } from '../world/physics';
 import { forShadow } from '../models/kit';
 import { Field, Sight, type Plot } from './field';
+import type { Job } from '../world/contract';
+import type { Stream } from '../world/stream';
 import type { Terrain } from '../world/terrain';
+import { TILE, type Held } from '../world/tiles';
 import { drowned } from '../world/river';
 import { BLOCKS, CLIFF, GROUND, INK_PARS, inkMat, U } from './ink';
 import { leafTexture } from './paint';
@@ -81,9 +84,10 @@ export function giantTree(seed: number, canopy: number[], s = 1, ground = (_x: n
     ([[-7.7, 11.2, -1.2, 4.3, 1], [8.5, 11.2, -1.4, 4.4, 1], [4.2, 12.6, 6.7, 4.4, 0], [-5.2, 13.2, -6.3, 4.3, 0], [-3.3, 14.6, 7.6, 4.2, 0], [4.3, 15.6, -5.6, 4.3, 0], [-4.3, 17.2, 1.2, 4.4, 2], [1.6, 19.0, -0.4, 5.2, 2]] as number[][]).forEach(([x, y, z, r, c], i) => { g.crown(x, y, z, r, 0.44, canopy[c], 0, 34, 0.5, 0.62); if (i < 5) for (let k = 0; k < 3; k++) { const X = x * (1 - k * 0.12) + k * 0.4 - 0.4, Z = z * (1 - k * 0.12) + (i % 2) * 0.5; g.tube([[X, y - 0.7, Z], [X + 0.2, y - 4.4 + k * 0.9, Z]], 0.06, 0.04, 4, 0x96806c); } }); g.pop(); }, seed);
 }
 /** All of one kind of plant or stone. `hi`, `see` and `cast` are how far off, from the edge of a square of ground to the eye, it is drawn finely, drawn at all, and throws a shadow (0: with all else in its square of 160 m, so that a far cliff and the wood on it do so together). */
-interface Kind { type: string; f: Field; hi: number; see: number; cast: number; /** stands behind the bout ring */ stage: boolean; /** lists that want writing again: 1 what is seen, 2 what throws a shadow */ due: number; all: Float32Array }
+interface Kind { type: string; f: Field; hi: number; see: number; cast: number; /** stands behind the bout ring */ stage: boolean; /** lists that want writing again: 1 what is seen, 2 what throws a shadow */ due: number; all: Float32Array; /** how far its model reaches from its foot */ r: number }
 const PLOT = 40, SMALL = 'tuft flower drift', SEEN: Record<string, number> = { tuft: 180, flower: 180, drift: 180, scree: 180, cliffA: 340, cliffB: 340, cliffC: 340, reed: 380, bush: 380, thicket: 380, rock: 380, crag: 380 }, FINE: Record<string, number> = { tuft: 32, flower: 32, drift: 32, bush: 130, thicket: 130, reed: 130, bamboo: 200, palm: 110, rock: 90, crag: 90 }, /** and how far the version in between goes */ MID = 200;
 
+const reach = (g: THREE.BufferGeometry) => { g.computeBoundingSphere(); return g.boundingSphere!.center.length() + g.boundingSphere!.radius; };
 export class Flora {
   group = new THREE.Group(); private kinds: Kind[] = []; private eye = new Sight(); private lamp = new Sight(0, 9); count = 0;
   constructor(private t: Terrain, ph: Physics) { const T = t; t = t.plain;
@@ -129,8 +133,9 @@ export class Flora {
       const tx = new THREE.DataTexture(d, N, N, THREE.RedFormat); tx.magFilter = THREE.LinearFilter; tx.minFilter = THREE.LinearMipmapLinearFilter; tx.generateMipmaps = true; tx.needsUpdate = true; U.uShadeMap.value = tx; }
     const mat = floraMat(), shade = floraDepth();
     for (const [type, M] of Object.entries(lists)) for (const stage of [false, true]) { const L = [...M].filter(([k]) => k.endsWith('stage') === stage).flatMap(([, a]) => a); if (!L.length) continue; const hi = MODELS[type].hi(), lo = MODELS[type].lo(), n = (g: THREE.BufferGeometry) => (g.index ?? g.attributes.position).count, same = n(hi) === n(lo), dim = stage && !same ? lo /* the trees behind the bout ring are only their tops from inside it, and so is their shade, from near and far */ : MODELS[type].dark?.(), mid = MODELS[type].mid?.(), P = new Map<string, THREE.Matrix4[]>(); for (const a of L) { const k = Math.floor(a.elements[12] / PLOT) + ',' + Math.floor(a.elements[14] / PLOT); P.has(k) ? P.get(k)!.push(a) : P.set(k, [a]); }
-      hi.computeBoundingSphere(); const all = new Float32Array(L.length * 16), plots: Plot[] = [], b = new THREE.Box3(), v = new THREE.Vector3(), R0 = hi.boundingSphere!.center.length() + hi.boundingSphere!.radius; let at = 0; for (const l of P.values()) { b.makeEmpty(); let big = 0; l.forEach((a, i) => { a.toArray(all, (at + i) * 16); b.expandByPoint(v.setFromMatrixPosition(a)); big = Math.max(big, a.getMaxScaleOnAxis()); }); b.getCenter(v); plots.push({ x: v.x, y: v.y, z: v.z, r: b.min.distanceTo(b.max) / 2 + R0 * big, at, n: l.length, cx: (Math.floor(v.x / 160) + 0.5) * 160, cz: (Math.floor(v.z / 160) + 0.5) * 160, how: 2, on: 0, want: 0 }); at += l.length; }
-      const small = SMALL.includes(type); this.kinds.push({ type, stage, due: 0, all, hi: FINE[type] ?? 60, see: SEEN[type] ?? 1e9, cast: small || type === 'scree' ? 40 : 0, f: new Field(all, plots, mat, shade, hi, same ? null : lo, this.group, forShadow, dim, mid) }); }
+      const R0 = reach(hi), all = new Float32Array(L.length * 16), plots: Plot[] = [], b = new THREE.Box3(), v = new THREE.Vector3(); let at = 0; for (const l of P.values()) { b.makeEmpty(); let big = 0; l.forEach((a, i) => { a.toArray(all, (at + i) * 16); b.expandByPoint(v.setFromMatrixPosition(a)); big = Math.max(big, a.getMaxScaleOnAxis()); }); b.getCenter(v); plots.push({ x: v.x, y: v.y, z: v.z, r: b.min.distanceTo(b.max) / 2 + R0 * big, at, n: l.length, cx: (Math.floor(v.x / 160) + 0.5) * 160, cz: (Math.floor(v.z / 160) + 0.5) * 160, how: 2, on: 0, want: 0 }); at += l.length; }
+      this.kinds.push(this.kind(type, stage, all, new Field(all, plots, mat, shade, hi, same ? null : lo, this.group, forShadow, dim, mid), R0)); }
+    this.more = type => { const M = MODELS[type], hi = M.hi(), lo = M.lo(), all = new Float32Array(0); return this.kind(type, false, all, new Field(all, [], mat, shade, hi, lo, this.group, forShadow, M.dark?.(), M.mid?.()), reach(hi)); };
     const add = (g: THREE.BufferGeometry, x: number, z: number, r: number, h: number) => { const me = new THREE.Mesh(g, mat); me.position.set(x, T.height(x, z), z); me.castShadow = me.receiveShadow = true; me.customDepthMaterial = shade; this.group.add(me); ph.add({ x, z, y0: me.position.y - 2, y1: me.position.y + h, hw: r, hd: r, s: 0, c: 1, r, climb: true, tag: 'giant' });
       const k = r / 2.4, G = me.position.y; for (const [rx, rz] of ROOTS) { const L = Math.hypot(rx, rz), a = 2.3 * k, b = L * 0.84 * k, sx = rx / L, sz = rz / L, X = x + 0.4 * k, m = (a + b) / 2, h = (d: number) => T.height(X + sx * d, z + sz * d); ph.add({ x: X + sx * m, z: z + sz * m, y0: G - 3, y1: h(a) + 1.5 * k, ramp: h(b) + 0.05, hw: 0.36 * k, hd: (b - a) / 2, s: sx, c: sz, climb: true, tag: 'giant' }); } }; // its great roots are solid too, each a ramp
     { const me = new THREE.Mesh(G(g => { g.part('needle'); g.bark(-2); }), mat); me.position.set(300, t.height(300, -300), -300); me.rotation.y = 0.7; me.castShadow = me.receiveShadow = true; me.customDepthMaterial = shade; this.group.add(me); } // the Needle's Eye; what one stands on there is set down in places.ts
@@ -139,6 +144,18 @@ export class Flora {
     add(giantTree(9, [0x5d8872, 0x4f7a69, 0x7ba686], 1.55, land(446, -52)), 446, -52, 3.6, 21); // Old Grandmother
     add(G(g => { g.push(0, 0, 0, 0, 0, 0, 1.7); g.part('leanpine'); g.bark(); for (const [x, y, z, r] of [[2.6, 3.8, 0.8, 1.2], [4.4, 4.3, -0.7, 1.4], [6, 4.8, 0.5, 1.5], [7.6, 5.4, 0, 1.4]]) g.crown(x, y, z, r, 0.36, 0x55765c, 1, 13, 0.75); g.pop(); }), HARP.x - 9.5, HARP.z + 1.5, 0.7, 2.4); // Leaning Pine
   }
+  private kind(type: string, stage: boolean, all: Float32Array, f: Field, r: number): Kind { return { type, stage, due: 0, all, r, hi: FINE[type] ?? 60, see: SEEN[type] ?? 1e9, cast: SMALL.includes(type) || type === 'scree' ? 40 : 0, f }; }
+  /** A kind of tree that does not grow in the delta: its shapes are made when the first tile brings one. */ private more!: (type: string) => Kind;
+  /** What grows on tiles stands in the same lists as the delta's own, so it costs no draw call more. */
+  follow(s: Stream) { this.t.hear((h, on) => { s.clock.drop('plants ' + h.owner); if (on) s.clock.add('plants ' + h.owner, this.join(h), 1, 'plants'); else this.leave(h.owner); }); }
+  private *join(h: Held): Job {
+    const n = TILE / PLOT; for (const type in h.t.plants) {
+      if (!MODELS[type]) continue; let k = this.kinds.find(k => k.type === type && !k.stage); if (!k) { k = this.more(type); this.kinds.push(k); yield; } const all = h.t.plants[type], at = h.t.starts[type], plots: Plot[] = []; for (let q = 0; q < n * n; q++) { const a = at[q], m = at[q + 1] - a; if (!m) continue; let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], big = 0; for (let i = a; i < a + m; i++) { const o = i * 16; for (let c = 0; c < 3; c++) { const v = all[o + 12 + c]; if (v < lo[c]) lo[c] = v; if (v > hi[c]) hi[c] = v; } big = Math.max(big, all[o] ** 2 + all[o + 1] ** 2 + all[o + 2] ** 2, all[o + 4] ** 2 + all[o + 5] ** 2 + all[o + 6] ** 2); }
+        const x = all[a * 16 + 12], z = all[a * 16 + 14]; plots.push({ x: (lo[0] + hi[0]) / 2, y: (lo[1] + hi[1]) / 2, z: (lo[2] + hi[2]) / 2, r: Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2 + k.r * Math.sqrt(big), at: a, n: m, cx: (Math.floor(x / 160) + 0.5) * 160, cz: (Math.floor(z / 160) + 0.5) * 160, how: 2, on: 0, want: 0, all }); if (q % 64 === 63) yield; }
+      k.f.plots.push(...plots); this.count += all.length / 16; this.got.push({ owner: h.owner, k, plots: new Set(plots) }); yield; }
+  }
+  private got: { owner: string; k: Kind; plots: Set<Plot> }[] = [];
+  private leave(owner: string) { this.got = this.got.filter(g => { if (g.owner !== owner) return true; g.k.f.plots = g.k.f.plots.filter(p => !g.plots.has(p)); g.k.due |= 3; for (const p of g.plots) this.count -= p.n; return false; }); }
   /** Every plant and stone there is, by kind, each as the sixteen numbers that set it down. */
   *plants(): Generator<[string, Float32Array[]]> { for (const k of this.kinds) yield [k.type, Array.from({ length: k.all.length / 16 }, (_, i) => k.all.subarray(i * 16, i * 16 + 16))]; }
   private turn = 0; private was = new THREE.Vector3(1e9, 0, 0); private to = new THREE.Vector3(); private from = new THREE.Vector3();

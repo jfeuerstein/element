@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { O } from '../core/origin';
 
 /** A square of ground with some of a thing on it: the ball round them, and where they stand in the list. */
-export interface Plot { x: number; y: number; z: number; r: number; at: number; n: number; /** middle of the square of 160 m it lies in */ cx: number; cz: number; /** 0 drawn finely, 1 in between, 2 plainly */ how: number; /** 1 is in the picture, 2 throws a shadow: what is in the lists, and what should be */ on: number; want: number }
+export interface Plot { x: number; y: number; z: number; r: number; at: number; n: number; /** middle of the square of 160 m it lies in */ cx: number; cz: number; /** 0 drawn finely, 1 in between, 2 plainly */ how: number; /** 1 is in the picture, 2 throws a shadow: what is in the lists, and what should be */ on: number; want: number; /** the list it stands in, if that is a tile's own and not the delta's */ all?: Float32Array }
 /** What a lens sees, a little wider than it is, so that a list made for it still holds while the head turns a few degrees. */
 export class Sight {
   private P = Array.from({ length: 5 }, () => new THREE.Vector4()); private W = Array.from({ length: 5 }, () => new THREE.Vector4()); private m = new THREE.Matrix4(); private f = new THREE.Frustum(); x = 0; y = 0; z = 0;
@@ -15,8 +15,10 @@ export class Sight {
 }
 /** Many of one thing that stand still, by squares of ground. Only those that can be seen are handed to the card, in one call: the near ones finely, the rest plainly, for trees one more in between, and a last list for what throws a shadow. */
 export class Field {
-  near: THREE.InstancedMesh; mid: THREE.InstancedMesh | null; far: THREE.InstancedMesh | null; shade: THREE.InstancedMesh | null; plots: Plot[] = [];
+  private now: Plot[] = []; near: THREE.InstancedMesh; mid: THREE.InstancedMesh | null; far: THREE.InstancedMesh | null; shade: THREE.InstancedMesh | null; plots: Plot[] = [];
   constructor(private all: Float32Array, plots: Plot[], mat: THREE.Material, dark: THREE.Material | null, private hi: THREE.BufferGeometry, private lo: THREE.BufferGeometry | null, group: THREE.Group, hook: (o: THREE.InstancedMesh) => void, dim = hi, mid?: THREE.BufferGeometry) { this.plots = plots; const n = all.length / 16; const mk = (g: THREE.BufferGeometry) => { const m = new THREE.InstancedMesh(g, mat, n); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.receiveShadow = true; m.count = 0; m.visible = false; m.matrixAutoUpdate = false; group.add(m); return m; }; this.near = mk(this.hi); this.mid = mid ? mk(mid) : null; this.far = this.lo ? mk(this.lo) : null; this.shade = null; if (dark) { this.shade = mk(dim); this.shade.customDepthMaterial = dark; hook(this.shade); } }
   /** Fills one of them with the plots that belong in it. */
-  fill(m: THREE.InstancedMesh, want: (p: Plot) => boolean) { const a = m.instanceMatrix, to = a.array as Float32Array; let n = 0; for (const p of this.plots) if (want(p)) { to.set(this.all.subarray(p.at * 16, (p.at + p.n) * 16), n * 16); n += p.n; } m.count = n; if (n) { a.clearUpdateRanges(); a.addUpdateRange(0, n * 16); a.needsUpdate = true; } return n; }
+  fill(m: THREE.InstancedMesh, want: (p: Plot) => boolean) {
+    const L = this.now; let n = 0, k = 0; for (const p of this.plots) if (want(p)) { L[k++] = p; n += p.n; } if (n * 16 > m.instanceMatrix.array.length) { /* new land has brought more than there was room for */ m.dispose(); m.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(Math.ceil((n * 1.5) / 256) * 4096), 16); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); }
+    const a = m.instanceMatrix, to = a.array as Float32Array; n = 0; for (let i = 0; i < k; i++) { const p = L[i]; to.set((p.all ?? this.all).subarray(p.at * 16, (p.at + p.n) * 16), n * 16); n += p.n; } m.count = n; if (n) { a.clearUpdateRanges(); a.addUpdateRange(0, n * 16); a.needsUpdate = true; } return n; }
 }
