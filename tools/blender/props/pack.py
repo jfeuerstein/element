@@ -3,13 +3,15 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 import base64, zlib, json, pickle, time, glob
 for f in sorted(glob.glob(os.path.join(HERE, 'm_*.py'))): __import__(os.path.basename(f)[:-3])
+from m_rock import CUTS
+SOLID = ('fall', 'fallfoot', 'cliffA', 'cliffB', 'cliffC')                    # rocks whose cuts are packed too, as the bodies one runs into (src/world/stones.ts)
 only = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []; out = {}
 for name, f, k in PARTS:
     pk = os.path.join(WORK, name + '.pkl')
     if only and not any(name.startswith(o) for o in only) and os.path.exists(pk): out[name] = pickle.load(open(pk, 'rb')); continue
-    t0 = time.time(); p = Part(name, **{a: b for a, b in k.items()}); f(p); d = p.bake(); order = np.argsort(d['M'], kind='stable'); pal = []; ci = []
+    t0 = time.time(); p = Part(name, **{a: b for a, b in k.items()}); CUTS.clear(); f(p); hulls = [list(q) for q in CUTS] if name in SOLID else None; d = p.bake(); order = np.argsort(d['M'], kind='stable'); pal = []; ci = []
     for i in order: c = d['C'][i]; ci.append(pal.index(c) if c in pal else (pal.append(c) or len(pal) - 1))
-    out[name] = dict(V=d['V'], T=d['T'][order], N=d['N'][order], S=d['S'][order], A=d['A'][order], M=d['M'][order], C=np.array(ci), pal=pal); pickle.dump(out[name], open(pk, 'wb')); print(f"{name:12s} {len(ci):6d} triangles, {d['cut']} hidden, {time.time() - t0:.1f} s", flush=True)
+    out[name] = dict(V=d['V'], T=d['T'][order], N=d['N'][order], S=d['S'][order], A=d['A'][order], M=d['M'][order], C=np.array(ci), pal=pal, cuts=hulls); pickle.dump(out[name], open(pk, 'wb')); print(f"{name:12s} {len(ci):6d} triangles, {d['cut']} hidden, {time.time() - t0:.1f} s", flush=True)
 # What is written down: the corners, each place once (a whole number of steps from the last one); the triangles, each corner as how many places back from the newest; a colour and a rounding angle for each triangle; and the shade, once for every place and side. Which way a surface looks is not written: src/models/parts.ts works it out again, by the same sums as here, so whoever changes one changes both (tests/game.test.mjs counts them).
 def corners(Q, T, A):
     """For every corner of every triangle the sum of the sides that round into it, and a number for each different (place, sum), in order of first use."""
@@ -25,5 +27,5 @@ for name, d in out.items():
     N = W / np.linalg.norm(W, axis=1, keepdims=True); far.append(np.degrees(np.arccos(np.clip((N * d['N'][ok].reshape(-1, 3)).sum(1), -1, 1))))
     head[name] = [len(Q), [int((d['M'][ok] == m).sum()) for m in range(4)], len(s), step, [round(float(x), 4) for x in lo], [c if isinstance(c, (int, np.integer)) else list(c) for c in d['pal']]]
 X, I = np.concatenate(X), np.concatenate(I); assert X.max() < 65536 and I.max() < 65536; z = zlib.compress(b''.join([planes(X[:, k]) for k in range(3)] + [planes(I)] + [np.concatenate(q).astype(np.uint8).tobytes() for q in (S, C, A)]), 9); b = base64.b64encode(z).decode(); dst = os.environ.get('PARTS_OUT') or os.path.join(HERE, '..', '..', '..', 'src', 'models', 'parts.data.ts')
-open(dst, 'w').write("// Made by tools/blender/props (blender -b --python pack.py). Do not edit by hand.\n/** places, triangles of each kind, shades, step, lowest corner, colours */\nexport const PARTS_HEAD: Record<string, [number, number[], number, number, number[], (number | [string, number])[]]> = " + json.dumps(head, separators=(',', ':')) + ";\nexport const PARTS_Z = '" + b + "';\n")
+open(dst, 'w').write("// Made by tools/blender/props (blender -b --python pack.py). Do not edit by hand.\n/** places, triangles of each kind, shades, step, lowest corner, colours */\nexport const PARTS_HEAD: Record<string, [number, number[], number, number, number[], (number | [string, number])[]]> = " + json.dumps(head, separators=(',', ':')) + ";\n/** the rocks one runs into, as blocks: for each its cuts a, b, c, d, inside where a*x + b*y + c*z < d */\nexport const PARTS_CUTS: Record<string, number[][][]> = " + json.dumps({n: [[[round(v, 4) + 0. for v in c] for c in q] for q in d['cuts']] for n, d in out.items() if d.get('cuts')}, separators=(',', ':')) + ";\nexport const PARTS_Z = '" + b + "';\n")
 far = np.concatenate(far); print('parts', len(out), 'places', len(X), 'triangles', len(I) // 3, 'shades', sum(len(s) for s in S), 'packed', len(b)); print('corners turned by leaving out hidden sides: over 5 degrees %.1f%%, over 15 %.1f%%' % (100 * (far > 5).mean(), 100 * (far > 15).mean()))

@@ -1,25 +1,15 @@
+import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 import { RNG, TAU } from '../core/math';
 import { part } from '../models/parts';
 import { KNOLLS } from '../world/knolls';
 import type { Col, Physics } from '../world/physics';
 import type { Terrain } from '../world/terrain';
 import { RING } from '../world/layout';
+import { settle } from '../world/stones';
 import { FALL } from '../world/river';
 import { CAME, CREW, CROWD, NPCS } from '../data/cast';
 import { CLUES, PINS } from '../data/story';
 
-/** What a wedge of rock is to somebody who runs into it, read off the model: a few boxes side by side, each in two lengths, the head and the shoulder, with a top that slopes as the rock does. [x, z, half width, half depth, top at the back, top at the front] */
-const shapes = new Map<string, number[][]>();
-function shape(name: string) {
-  let out = shapes.get(name); if (out) return out; shapes.set(name, out = []);
-  const { p: P, i: I } = part(name), top = (x: number, z: number) => { let y = -9; for (let t = 0; t < I.length; t += 3) { const [a, b, c] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3], d = (P[b + 2] - P[c + 2]) * (P[a] - P[c]) + (P[c] - P[b]) * (P[a + 2] - P[c + 2]); if (Math.abs(d) < 1e-7) continue; const u = ((P[b + 2] - P[c + 2]) * (x - P[c]) + (P[c] - P[b]) * (z - P[c + 2])) / d, v = ((P[c + 2] - P[a + 2]) * (x - P[c]) + (P[a] - P[c]) * (z - P[c + 2])) / d; if (u < 0 || v < 0 || u + v > 1) continue; y = Math.max(y, u * P[a + 1] + v * P[b + 1] + (1 - u - v) * P[c + 1]); } return y; };
-  let x0 = 9, x1 = -9; for (let i = 0; i < P.length; i += 3) if (P[i + 1] > 0.55) { x0 = Math.min(x0, P[i]); x1 = Math.max(x1, P[i]); }
-  const n = Math.max(2, Math.round((x1 - x0) / 1.25)), w = (x1 - x0) / n, st = 0.15;
-  for (let k = 0; k < n; k++) { const x = x0 + (k + 0.5) * w, H: [number, number][] = []; for (let z = -5; z < 1.2; z += st) { const y = [-0.33, 0, 0.33].map(q => top(x + q * w, z)).filter(q => q > 0.6); if (y.length > 1) H.push([z, (y.reduce((a, b) => a + b) / y.length + Math.max(...y)) / 2]); }
-    if (H.length < 3) continue; const M = Math.max(...H.map(q => q[1])), cut = H.findIndex((q, i) => i > H.findIndex(r => r[1] === M) && q[1] < 0.66 * M);
-    for (const L of cut < 0 ? [H] : [H.slice(0, cut), H.slice(cut)]) { if (!L.length) continue; const m = Math.ceil(L.length / 3), avg = (A: [number, number][]) => A.reduce((a, b) => a + b[1], 0) / A.length, a = avg(L.slice(0, m)), b = avg(L.slice(-m)), e = L.length > 3 ? (b - a) / 4 : 0; out.push([x, (L[0][0] + L[L.length - 1][0]) / 2, w / 2, (L[L.length - 1][0] - L[0][0] + st) / 2, a - e, b + e]); } }
-  return out;
-}
 const feet = (name: string) => { const P = part(name).p; let lo = 0; for (let i = 1; i < P.length; i += 3) lo = Math.min(lo, P[i]); const F: number[][] = []; for (let i = 0; i < P.length; i += 3) if (P[i + 1] < lo * 0.7) F.push([P[i], P[i + 1], P[i + 2]]); return F; };
 const crown = (name: string) => { const P = part(name).p; let hi = 0; for (let i = 1; i < P.length; i += 3) hi = Math.max(hi, P[i]); return hi; };
 
@@ -28,9 +18,8 @@ export function outcrops(t: Terrain, ph: Physics, /** where a plant or a stone s
   const solid: Col[] = [], stone = (type: string, name: string, x: number, h: number, z: number, yaw: number, s: number, sy: number, sz: number) => {
     // it goes down until all of its foot is in the ground, and its head stays where it was
     const S = Math.sin(yaw), C = Math.cos(yaw), F = feet(name), tall = crown(name), head = h + tall * sy; let y = h; for (let it = 0; it < 3; it++) { let q = y; for (const [a, b, c] of F) q = Math.min(q, t.height(x + a * s * C + c * sz * S, z - a * s * S + c * sz * C) - b * sy - 0.06); y = q; sy = (head - y) / tall; }
-    add(type, x, y, z, yaw, s, sy, sz);
-    if (type === 'rock') solid.push({ x, z, y0: y - 1, y1: y + 1.1 * sy, hw: 1.1 * s, hd: 1.1 * s, s: 0, c: 1, r: 1.1 * s, climb: true, tag: 'rock' });
-    else for (const [a, c, hw, hd, y1, y2] of shape(name)) solid.push({ x: x + a * s * C + c * sz * S, z: z - a * s * S + c * sz * C, y0: y - 1.3 * sy, y1: y + y1 * sy, ramp: y + y2 * sy, hw: hw * s, hd: hd * sz, s: S, c: C, climb: true, tag: 'rock' });
+    if (type === 'rock') { add(type, x, y, z, yaw, s, sy, sz); solid.push({ x, z, y0: y - 1, y1: y + 1.1 * sy, hw: 1.1 * s, hd: 1.1 * s, s: 0, c: 1, r: 1.1 * s, climb: true, tag: 'rock' }); return; }
+    const M = new Matrix4().compose(new Vector3(x, y, z), new Quaternion().setFromEuler(new Euler(0, yaw, 0)), new Vector3(s, sy, sz)), B = settle(name, M, t); if (B) { add(type, M.elements[12], y, M.elements[14], yaw, s, sy, sz); solid.push(...B); }
   };
   KNOLLS.forEach((k, n) => {
     const m0 = k.r1 < 25 ? 0.55 : 1, R = new RNG(900 + n), rock: number[][] = [], green: number[][] = [], far = (L: number[][], x: number, z: number, r: number) => L.every(o => Math.hypot(o[0] - x, o[1] - z) > r);

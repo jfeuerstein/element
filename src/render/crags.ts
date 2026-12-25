@@ -1,15 +1,16 @@
 import * as THREE from 'three';
 import { RNG, noise2 } from '../core/math';
-import type { Physics } from '../world/physics';
+import type { Col, Physics } from '../world/physics';
 import type { Terrain } from '../world/terrain';
 import { HARP, RING } from '../world/layout';
+import { isWedge, settle } from '../world/stones';
 
 /**
  * The foot of a cliff, where someone can stand in front of it, is modelled: here and there a few big wedges of the wall have slipped and stand half in the hill, leaning the way its breaks lean (tools/blender/props/m_rock.py), with small ones below.
- * They are only drawn, in the colour of the painted rock: walking and climbing are the same as ever. Higher up there is one here and there.
+ * They are as solid as the wall behind them (world/stones.ts); the bodies are handed back, to be added once everything else has its place, and with them where each wedge was dealt, whether it moved out of a road, was left out or not: or the dice would fall differently. Higher up there is one here and there.
  */
-export function crags(t: Terrain, ph: Physics, put: (type: string, m: THREE.Matrix4) => void, half: number, now = t) {
-  const add = (type: string, a: THREE.Matrix4) => { const x = a.elements[12], z = a.elements[14]; if (Math.abs(now.height(x, z) - t.height(x, z)) < 0.05) put(type, a); }; // where a hill has been cut in steps since, the wall it leaned on is gone
+export function crags(t: Terrain, ph: Physics, put: (type: string, m: THREE.Matrix4) => void, half: number, now = t): { solid: Col[]; at: number[][] } {
+  const solid: Col[] = [], at: number[][] = [], add = (type: string, a: THREE.Matrix4) => { const x = a.elements[12], z = a.elements[14]; if (Math.abs(now.height(x, z) - t.height(x, z)) >= 0.05) return; if (isWedge(type)) { at.push([x, z]); const B = settle(type, a, now); if (!B) return; solid.push(...B); } put(type, a); }; // where a hill has been cut in steps since, the wall it leaned on is gone
   const R = new RNG(4141), st = 1.7, q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), m = new THREE.Matrix4(), v = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), q2 = new THREE.Quaternion(), taken = new Map<string, number[][]>(), S = 9;
   const built = (x: number, z: number, y: number, d: number) => ph.near(x, z).some(c => c.y0 < y + 4 && c.y1 > y - 1 && Math.abs(c.x - x) < Math.max(c.hw, c.hd) + (c.tag === 'tree' ? 0.4 : d) && Math.abs(c.z - z) < Math.max(c.hw, c.hd) + (c.tag === 'tree' ? 0.4 : d));
   const free = (x: number, z: number, r: number) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const o of taken.get(`${Math.floor(x / S) + a},${Math.floor(z / S) + b}`) ?? []) if (Math.hypot(o[0] - x, o[1] - z) < o[2] + r) return false; const k = `${Math.floor(x / S)},${Math.floor(z / S)}`; taken.has(k) ? taken.get(k)!.push([x, z, r]) : taken.set(k, [[x, z, r]]); return true; };
@@ -25,4 +26,5 @@ export function crags(t: Terrain, ph: Physics, put: (type: string, m: THREE.Matr
     e.set(0, Math.atan2(dx, dz) + (r2 - 0.5) * 0.3, (r3 - 0.5) * 0.06); const sy = s * (0.88 + 0.3 * r3); { const over = h + [5.1, 4.25, 4][w] * sy - Math.max(t.height(x - dx * 3, z - dz * 3), t.height(x - dx * 6, z - dz * 6)) - 0.5; if (over > 0) h -= Math.min(over, 3); } /* its head stays under the edge of the wall: above it, it would be a brown wedge standing out of a meadow */ add('cliff' + 'ABC'[w], m.compose(v.set(x, h, z), q.setFromEuler(e), new THREE.Vector3(s, sy, Math.min(1.35, Math.max(0.72, (3 / rise) * (sy / s) / 0.62)) * s)).clone());
     if (low) for (let i = 0; i < 1; i++) { const o = foot + R.range(-0.6, 1.8), sx = x + dx * o + R.range(-1.6, 1.6), sz = z + dz * o + R.range(-1.6, 1.6), g = t.normal(sx, sz, 0.8), y = t.height(sx, sz), a = R.next(), k = R.range(0.7, 1.05); if (a < 0.8 && g[1] > 0.74 && t.sample(t.path, sx, sz) < 0.35 && y > Math.max(0.7, t.fresh(sx, sz) + 0.2) && !built(sx, sz, y, 0.8)) add('scree', m.compose(new THREE.Vector3(sx, y, sz), q.setFromUnitVectors(Y, v.set(g[0], g[1], g[2])).multiply(q2.setFromAxisAngle(Y, a * 60)), new THREE.Vector3().setScalar(k)).clone()); }
   }
+  return { solid, at };
 }

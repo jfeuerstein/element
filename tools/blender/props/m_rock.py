@@ -5,9 +5,11 @@ import numpy as np
 from kit import *
 TURF = [0x8d9f52, 0x80934a]; CLIFF = [0xc4a686, 0xb4977d, 0xcdaf8d, 0xba9c81, 0xc0a181]                      # the ground's own rock (ink.ts)
 def plane(x, y, z, yaw=0, up=0, n=None): return ((x, y, z), n or (math.sin(yaw) * math.cos(up), math.sin(up), math.cos(yaw) * math.cos(up)))      # a cut through (x, y, z) that looks along yaw (0 is the front) and up
+CUTS = []                                                                    # the cuts of every block hewn for the part in hand, a, b, c, d (inside is where a*x + b*y + c*z < d): pack.py writes them down for the rocks one can run into (SOLID there)
 def hewn(P, size=60):
     """What is left of a great block when everything outside the planes P (point, outward normal) is cut off."""
-    b = bmesh.new(); bmesh.ops.create_cube(b, size=size * 2)
+    def cut(co, no): l = math.sqrt(sum(q * q for q in no)); return [q / l for q in no] + [sum(q * w for q, w in zip(no, co)) / l]
+    CUTS.append([cut(co, no) for co, no in P]); b = bmesh.new(); bmesh.ops.create_cube(b, size=size * 2)
     for co, no in P:
         g = bmesh.ops.bisect_plane(b, geom=b.verts[:] + b.edges[:] + b.faces[:], plane_co=co, plane_no=no, clear_outer=True); e = [q for q in g['geom_cut'] if isinstance(q, bmesh.types.BMEdge)]
         if e: bmesh.ops.contextual_create(b, geom=e)
@@ -53,7 +55,7 @@ def _(p):
     # what has come down lies about its feet: wedges, half sunk
     for x, z, w, h, yaw, sl in ((-11.8, 2.9, 2.6, 1.0, .5, .5), (-5.6, 3.7, 1.8, .7, -.6, -.4), (9.6, 1.8, 2.2, .9, .9, -.5), (8.0, -3.0, 1.6, .7, 2.2, .4), (-9.6, -3.9, 2.4, .9, 3.3, .6)): wedge(p, x, z, w, h, yaw, sl)
 def wedge(p, x, z, w, h, yaw, sl, d=.7, sunk=.9):                                      # one block of the cliff on the ground: three broad sides and a sloping top, its foot in the earth
-    p.push(x, 0, z, 0, yaw); b = hewn([plane(-w / 2, 0, 0, n=(-1, .25, .15)), plane(w / 2, 0, 0, n=(1, .12, -.2)), plane(0, 0, w * d / 2, .12, .30), plane(0, 0, -w * d / 2, math.pi - .2, .2), plane(0, h, 0, n=(sl, 1, .28)), plane(w * .2, h * .8, w * d * .3, .5, .75), plane(0, -sunk, 0, n=(0, -1, 0))], 12); g = p.r; p.bm(b, lambda f: tone(f, g, lambda c: False), 14); p.pop()
+    p.push(x, 0, z, 0, yaw); b = hewn([plane(-w / 2, 0, 0, n=(-1, .25, .15)), plane(w / 2, 0, 0, n=(1, .12, -.2)), plane(0, 0, w * d / 2, .12, .30), plane(0, 0, -w * d / 2, math.pi - .2, .2), plane(0, h, 0, n=(sl, 1, .28)), plane(w * .2, h * .8, w * d * .3, .5, .75), plane(0, -sunk, 0, n=(0, -1, 0))], 12); s, c = math.sin(yaw), math.cos(yaw); CUTS[-1] = [[q := a * c + e * s, y, w := e * c - a * s, d + q * x + w * z] for a, y, e, d in CUTS[-1]]; g = p.r; p.bm(b, lambda f: tone(f, g, lambda c: False), 14); p.pop()
 # ------------------------------------------------------------------ the foot of a cliff: a few big wedges of it that have slipped and stand half in the ground and half in the hill, all leaning one way. The hill comes out at z = 0 where y = 0 and goes back by COT for every step up (the game stretches z to fit its own slope)
 COT = .62
 def slipped(p, W):
