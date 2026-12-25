@@ -11,7 +11,7 @@ arm = {s: (JP['h' + s] - JP['a' + s]) / np.linalg.norm(JP['h' + s] - JP['a' + s]
 hole = lambda s, o=0.: (B2(s * (.150 + o), 1.385, 0), B2(s * .99, -.14, 0), lambda c: c[2] > 1.212 and c[0] * s > 0)
 front = lambda c: c[1] < -.005
 parts, Ps = [], []
-def add(name, P, F, C, W, **k): save(name, P, F, C, W, **k); parts.append(name)
+def add(name, P, F, C, W, **k): save(name, P, F, C, waist(P, W), **k); parts.append(name)
 # ---- shirt: only what the open coat shows
 P, F, W = cut(base_sh, F1, W1, [hole(1, .02), hole(-1, .02), (B2(.158, 1.1, 0), B2(1, 0, 0)), (B2(-.158, 1.1, 0), B2(-1, 0, 0)), (B2(0, 1.352, .055), B2(0, 1, .52)), (B2(0, .93, 0), B2(0, -1, 0)), (B2(.020, 1.27, 0), B2(-1, .36, 0), lambda c: front(c) and c[0] > -.0001 and c[2] > 1.215 and c[0] < .06), (B2(-.020, 1.27, 0), B2(1, .36, 0), lambda c: front(c) and c[0] < .0001 and c[2] > 1.215 and c[0] > -.06)])
 P, F, W = P, F, W; keep = (np.abs(P[:, 0]) < .075) & (P[:, 1] < 0) | (np.abs(P[:, 0]) > .085) & (P[:, 2] > 1.17); f2 = np.array([f for f in F if all(keep[i] for i in f if i >= 0)]); u = np.unique(f2[f2 >= 0]); r = np.full(len(P), -1); r[u] = np.arange(len(u)); F = np.where(f2 >= 0, r[f2], -1); P, W = P[u], W[u]
@@ -43,7 +43,7 @@ Eb = {}
 for f in tris4(Fc):
     for i in range(len(f)): a, b = f[i], f[(i + 1) % len(f)]; Eb[(min(a, b), max(a, b))] = Eb.get((min(a, b), max(a, b)), 0) + 1
 bv = np.zeros(len(Pc)); bv[[i for e, c in Eb.items() if c == 1 for i in e]] = 1; Ec = edges(Fc); soft = np.clip(1 - smooth_field(bv, Ec, len(Pc), 3, .7) * 2.2, 0, 1); h, v = strokes(Pc, N, S); soft *= sstep(1.012, 1.040, Pc[:, 2]); Pc = Pc + N * (h * soft)[:, None]; Pc = smooth_field(Pc, Ec, len(Pc), 2, .4, np.maximum(bv, 0))
-v = v * soft; np.savez(work('shell.npz'), P=base_co, F=F1, W=W1); Pr, Fr, Cr, bvs = rim(Pc, Fc, np.full(len(Fc), PAL['coat']), .008, lambda i: -N[i]); Wr = np.concatenate([Wc, Wc[bvs]]); add('coat', Pr, Fr, Cr, Wr, N=calm_normals(Pr, Fr, 5, .6), L=np.concatenate([np.clip(1 - .8 * v, .2, 1), np.ones(len(bvs))])); Scc = Surf(Pr, Fr, Wr)
+v = v * soft; np.savez(work('shell.npz'), P=base_co, F=F1, W=waist(base_co, W1)); Pr, Fr, Cr, bvs = rim(Pc, Fc, np.full(len(Fc), PAL['coat']), .008, lambda i: -N[i]); Wr = np.concatenate([Wc, Wc[bvs]]); add('coat', Pr, Fr, Cr, Wr, N=calm_normals(Pr, Fr, 5, .6), L=np.concatenate([np.clip(1 - .8 * v, .2, 1), np.ones(len(bvs))])); Scc = Surf(Pr, Fr, Wr)
 for s, k in ((1, 'L'), (-1, 'R')): band('front' + k, on(Sco, edge(s)), Sco, .0095, .0040, 'trim', .0010, 70, .9)
 # ---- sleeves and the pieces over the shoulders: tubes round the upper arm
 limb = body([260, 263, 262, 259])

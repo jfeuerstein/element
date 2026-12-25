@@ -1,6 +1,7 @@
 """What is worn over the coat and what hangs: padded jack, shoulder pieces, belts, skirts, capes; and everything below the belt."""
 from wear import *
 from p_wound import wound
+e4 = lambda x: np.interp(x, [0, .06, .13, .22, .34, .50], [0, .04, .15, .42, .76, 1])  # cloth that hangs leaves the belt along the hip and widens lower down
 e3 = lambda x: np.interp(x, [0, .04, .10, .20, .33, .48], [0, .12, .36, .62, .83, 1])
 # ---- a sleeveless padded coat, sewn in upright channels, cut out for neck and arms
 def jack(name, surf, col, trim, n=14, gap=.012, puff=.0075, low=.085, neck=.415, pit=.318, belly=0., bandw=.011, phase=.5):
@@ -27,18 +28,20 @@ def jack(name, surf, col, trim, n=14, gap=.012, puff=.0075, low=.085, neck=.415,
     for x in 'afhgku':
         for s in 'LR': W[:, J[x + s]] *= .25
     W = W / W.sum(1, keepdims=True); h_ = P[:, 2] - HY; ch = np.interp(h_, [.05, .15], [.20, .88]); lo = (1 - sstep(.115, .175, h_))[:, None]; B0 = W0(len(P)); B0[:, 1] = ch; B0[:, 0] = 1 - ch; W = W * (1 - lo) + B0 * lo  # its lower edge turns with the belt over it
-    add(name, P, F, C, W, N=calm_normals(P, F, 8, .82), L=np.where(np.tile(np.isin(np.arange(len(ang)) % k, (0, 1)), len(G)), .1, 1.) ); return Surf(P, F, W)
+    add(name, P, F, C, W, N=calm_normals(P, F, 60, 1.), L=np.where(np.tile(np.isin(np.arange(len(ang)) % k, (0, 1)), len(G)), .1, 1.) ); return Surf(P, F, W)
 def smooth_rows(R, it):
     for _ in range(it): R = np.concatenate([R[:1], (R[:-2] + R[1:-1] * 2 + R[2:]) / 4, R[-1:]])
     return R
 # ---- a leaf that lies over the shoulder and lifts off the arm towards its edge: a plate, a padded roll or a cap of cloth
-def pauldron(name, surf, k, col, trim, t0=-.050, t1=.076, half=1.92, lift=(.005, .014, .027, .043), edge=.0145, thick=.0065, lining=None, roll=0, tip=.020, w0=.55, share=(1, .74, .36, .20), centre=0., cap=(.120, .064, .056), lines=()):
-    ax, U_, V_ = armf(k); o = JP['a' + k]; m = 22; Ts = np.concatenate([np.linspace(t0, t1 - edge - .0035, 18), [t1 - edge - .0024, t1 - edge - .0012, t1 - edge, t1 - .0013, t1]]); Ts = np.sort(np.concatenate([Ts] + [[x, x + .0019] for x in lines])); an = np.linspace(-half, half, m) + centre; G = np.zeros((len(Ts), m, 3)); ts = [t0, t0 + (t1 - t0) * .25, t0 + (t1 - t0) * .62, t1]
+def pauldron(name, surf, k, col, trim, t0=-.050, t1=.076, half=1.92, lift=(.005, .014, .027, .043), edge=.0145, thick=.0065, lining=None, roll=0, tip=.020, w0=.55, share=(1, .74, .36, .20), centre=0., cap=(.120, .064, .056), lines=(), rim=False):
+    """rim: its upper edge is bound like the rest and lies on the coat; otherwise it goes in under a seam."""
+    lift = (.0045, *lift[1:]) if rim else lift; ax, U_, V_ = armf(k); o = JP['a' + k]; m = 22; Ts = np.concatenate([np.linspace(t0, t1 - edge - .0035, 18), [t1 - edge - .0024, t1 - edge - .0012, t1 - edge, t1 - .0013, t1]]); Ts = np.sort(np.concatenate([Ts] + [[x, x + .0019] for x in lines] + ([[t0 + .0013, t0 + edge * .8, t0 + edge * .8 + .0014, t0 + edge * .8 + .0028]] if rim else []))); an = np.linspace(-half, half, m) + centre; G = np.zeros((len(Ts), m, 3)); ts = [t0, t0 + (t1 - t0) * .25, t0 + (t1 - t0) * .62, t1]
     for i, t in enumerate(Ts):
         for j, a in enumerate(an):
-            b = (a - centre) / half; wd = np.interp(t, [t0, t0 + .03, t0 + .07, t1], [w0, .82, .97, 1]); aa = centre + (a - centre) * wd; tt = t - tip * abs(b) ** 2.2 * np.interp(t, [t0, t1], [0, 1]); lie = sstep(.012, -.045, t); up_ = U_ * (1 - lie) + np.array([0, 0, 1.]) * lie; up_ /= np.linalg.norm(up_); dd = up_ * np.cos(aa) + V_ * np.sin(aa); c = o + (ax if tt > 0 else np.array([np.sign(ax[0]), 0, 0])) * tt; h = surf.ray(c + dd * .001, dd, .14); h = min(h if h is not None else .06, np.interp(t, [t0, 0, t1], cap)); l = np.interp(t, ts, lift) * (1 - .35 * abs(b) ** 2); tr = .0030 if t > t1 - edge - .0002 else .0012 if t > t1 - edge - .003 else 0; pf = roll * np.sin(PI * np.clip((t - t0) / (t1 - edge - t0), 0, 1) * 3) ** 2 if roll else 0; G[i, j] = c + dd * (h + l + tr + pf)
+            b = (a - centre) / half; wd = np.interp(t, [t0, t0 + .03, t0 + .07, t1], [w0, .82, .97, 1]); aa = centre + (a - centre) * wd; tt = t - tip * abs(b) ** 2.2 * np.interp(t, [t0, t1], [0, 1]); lie = sstep(.012, -.045, t); up_ = U_ * (1 - lie) + np.array([0, 0, 1.]) * lie; up_ /= np.linalg.norm(up_); dd = up_ * np.cos(aa) + V_ * np.sin(aa); c = o + (ax if tt > 0 else np.array([np.sign(ax[0]), 0, 0])) * tt; h = surf.ray(c + dd * .001, dd, .14); h = min(h if h is not None else .06, np.interp(t, [t0, 0, t1], cap)); l = np.interp(t, ts, lift) * (1 - .35 * abs(b) ** 2); tr = .0030 if t > t1 - edge - .0002 else .0012 if t > t1 - edge - .003 else .0026 if rim and t < t0 + edge * .8 - 1e-6 else 0; pf = roll * np.sin(PI * np.clip((t - t0) / (t1 - edge - t0), 0, 1) * 3) ** 2 if roll else 0; G[i, j] = c + dd * (h + l + tr + pf)
     for _ in range(10): Q = G.copy(); Q[:, 1:-1] = (G[:, :-2] + G[:, 2:]) / 2; Q[1:-6, 0] = (G[:-7, 0] + G[2:-5, 0]) / 2; Q[1:-6, -1] = (G[:-7, -1] + G[2:-5, -1]) / 2; G = G * .4 + Q * .6
-    P, F = grid(G, False); F = F if normals(P, F)[m * 8 + m // 2] @ U_ > 0 else F[:, ::-1]; rf = np.repeat(np.arange(len(Ts) - 1), m - 1); cf = np.tile(np.arange(m - 1), len(Ts) - 1); k_ = len(Ts) - 5; C = np.where((rf >= k_) & (rf < k_ + 2), PAL['line'], np.where(rf >= k_ + 2, PAL[trim], PAL[col])); C = np.where(((cf == 0) | (cf == m - 2)) & (rf >= 9), PAL[trim], C)
+    P, F = grid(G, False); F = F if normals(P, F)[m * 8 + m // 2] @ U_ > 0 else F[:, ::-1]; rf = np.repeat(np.arange(len(Ts) - 1), m - 1); cf = np.tile(np.arange(m - 1), len(Ts) - 1); k_ = len(Ts) - 5; C = np.where((rf >= k_) & (rf < k_ + 2), PAL['line'], np.where(rf >= k_ + 2, PAL[trim], PAL[col])); C = np.where(((cf == 0) | (cf == m - 2)) & ((rf >= 9) | rim), PAL[trim], C); tm = Ts[rf]
+    if rim: C = np.where(tm < t0 + edge * .8 - 1e-6, PAL[trim], np.where((tm < t0 + edge * .8 + .0010) & (cf > 0) & (cf < m - 2), PAL['line'], C))
     for x in lines: C = np.where((rf == int(np.argmin(np.abs(Ts - x)))) & (cf > 0) & (cf < m - 2), PAL['line'], C)
     Pr, Fr, Cr, x = cloth2(P, F, C, thick, lining or col + ':50', soft=(3, .5)); ta = np.tile(np.repeat(Ts, m), 2); W = W0(len(Pr)); ca = np.interp(ta, [t0, t0 + .03, t0 + .07, t1], share); W[:, 1] = ca; W[:, J['a' + k]] = 1 - ca; u = sstep(t0 + .010, t0 + .055, ta)[:, None]; W = W * u + surf.weights(Pr) * (1 - u); return add(name + k, Pr, Fr, Cr, W, **x)
 # ---- belts
@@ -69,8 +72,8 @@ def tails(name, p, col, L, out=None, z=.452, on=.53):
         if out is not None:                                             # it lies on whatever hangs under it, never in it
             for i in range(2, n):
                 q = max((lambda h: (.5 - h) if h is not None else -1)(out.ray(np.array([G[i, j][0], -.5, G[i, j][2]]), np.array([0, 1., 0]), .6)) for j in range(0, m, 2)); d = q + .010 + lay - (-c[i][1]); G[i, :, 1] -= max(0, d) * min(1, (i - 1) / 4)
-        P, F = grid(G, False); F = F if (normals(P, F) @ FR).mean() > 0 else F[:, ::-1]; Pb, Fb, Cb, x = cloth2(P, F, col, .0042, col, soft=(2, .5)); x['S'] *= .0; parts.append((Pb, Fb, Cb, x))
-    P, F, C = join(*[q[:3] for q in parts]); L_ = np.clip((TOP + .02 - P[:, 2]) / .30, 0, 1); W = W0(len(P)); W[:, 0] = .4; W[:, J['lL']] = .6 * on; W[:, J['lR']] = .6 * (1 - on); G4 = np.stack([np.full(len(P), 70.), TOP - P[:, 2], np.full(len(P), .04), np.full(len(P), z)], 1); add(name, P, F, C, W, G=G4, N=np.concatenate([q[3]['N'] for q in parts]), L=np.full(len(P), .8))
+        P, F = grid(G, False); F = F if (normals(P, F) @ FR).mean() > 0 else F[:, ::-1]; Pb, Fb, Cb, x = cloth2(P, F, col, .0042, col, soft=(2, .5)); x['S'] *= .0; parts.append((Pb, Fb, Cb, x, np.tile(np.repeat(np.array(c)[:, 0], m), 2)))
+    P, F, C = join(*[q[:3] for q in parts]); W = W0(len(P)); mid = np.concatenate([q[4] for q in parts]); W[:, 0] = .4; W[:, J['lL']] = .6 * on; W[:, J['lR']] = .6 * (1 - on); G4 = np.stack([70 + np.round(30 * mid, 2), TOP - P[:, 2], np.full(len(P), .04), np.full(len(P), z)], 1); add(name, P, F, C, W, G=G4, N=np.concatenate([q[3]['N'] for q in parts]), L=np.full(len(P), .8))
 # ---- cloth that hangs from the belt
 def hang(name, surf, a0, a1, hem, col, trim=None, flare=(.074, .076), flutes=(), front=True, lay=0., over=None, swing=(0, 0), sides=(True, True), band=.0135, h0=.085, gather=0., legs=None, stiff=False, length=None, lining=None, tw=None, wide=None, clear=.014, hipshare=None, wave=1., keep=0., hung=False, slit=False, seams=0):
     """One piece of a skirt from angle a0 to a1, hem(u) its lower edge above the hip joint. It falls from the widest part of the hips and opens into flutes (angle, width, how deep, where it starts). lay: how far outside its neighbours it lies. hung: it falls by its own weight instead of following the thigh bones (hung.ts); sides: which upright edges are bound, 'line' for a cut edge that only has its line. slit: open at the sides, front and back go each its own way. seams: so many plates laced side by side."""
@@ -78,12 +81,12 @@ def hang(name, surf, a0, a1, hem, col, trim=None, flare=(.074, .076), flutes=(),
     for j in range(nc):
         L = h0 + .010 - hem(u[j]); td = np.concatenate([t * (1 - tw * 1.7 / L), 1 - np.array([tw, tw - .0016, .004, 0]) / L])
         for i, s in enumerate(td):
-            h = h0 + .010 - s * L; dn = s * L; k = np.clip(s, 0, 1) ** .75; a = (a0 + swing[0] * k) * (1 - u[j]) + (a1 + swing[1] * k) * u[j]; ANG[i, j] = a; YY[i, j] = h; r = e(a, h) + .004 + .008 * sstep(.012, .06, dn) + e3(dn) * (flare[0] * np.cos(a) ** 2 + flare[1] * np.sin(a) ** 2); fl = 0.; hv = 0.
+            h = h0 + .010 - s * L; dn = s * L; k = np.clip(s, 0, 1) ** .75; a = (a0 + swing[0] * k) * (1 - u[j]) + (a1 + swing[1] * k) * u[j]; ANG[i, j] = a; YY[i, j] = h; r = e(a, h) + .004 + .008 * sstep(.012, .06, dn) + (e4 if hung else e3)(dn) * (flare[0] * np.cos(a) ** 2 + flare[1] * np.sin(a) ** 2); fl = 0.; hv = 0.
             for c, w, g, st in flutes:
                 q = ((a - c + PI) % (2 * PI) - PI) / w
                 if abs(q) < 1.6: k2 = sstep(st, st + .24, dn) if st > 0 else sstep(-.02, .26, dn) * .75 + .25; ridge = np.exp(-(q / .52) ** 2); val = np.exp(-((abs(q) - 1) / .30) ** 2); fl += g * k2 * (ridge - .55 * val); hv = max(hv, val * k2 * min(1, g / .014))
             R[i, j] = r + fl + lay * (sstep(-.004, .010, dn) if seams else sstep(.0, .05, dn)); HL[i, j] = hv; Lx.append(L)
-            if legs is not None and h < .055: d = B2(np.cos(a), 0, np.sin(a)); q = legs.ray(B(0, h, 0) + d * .5, -d, .5); LG[i, j] = (.5 - q + clear + lay) if q is not None else 0
+            if legs is not None and h < .055: d = B2(np.cos(a), 0, np.sin(a)); q = legs.ray(B(0, h, 0) + d * .5, -d, .5); LG[i, j] = (.5 - q + clear * (np.interp(dn, [.06, .20], [.5, 1]) if hung else 1) + lay) if q is not None else 0
     LG = np.maximum(LG, 0); 
     for _ in range(2): LG[1:-1, 1:-1] = np.maximum(LG[1:-1, 1:-1], (LG[:-2, 1:-1] + LG[2:, 1:-1] + LG[1:-1, :-2] + LG[1:-1, 2:]) / 4)
     R = np.maximum(R, LG)
