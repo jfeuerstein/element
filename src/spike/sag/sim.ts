@@ -20,7 +20,7 @@ const Q: P3 = { x: 0, y: 0, z: 0 }, dist = (a: P3, b: P3) => Math.hypot(a.x - b.
 
 export class Sag {
   time = 0; ph: Physics; pl: Player; lines: Line[] = []; events: Event[] = []; people: One[] = [];
-  /** ropes in the bag; none until one has taken them */ bag = 0; has = false; /** the end at the belt, and where its other end is tied */ belt: Tie | null = null; /** how much of it is out */ out = 0; look: Look | null = null; /** how long the line key is down */ hold = 0; shake: { line: Line; t: number } | null = null; fly: { from: Tie; to: Tie; t: number; T: number; bit: boolean } | null = null; seen = false; private seekT = 0;
+  /** ropes in the bag; none until one has taken them */ bag = 0; has = false; /** the end at the belt, and where its other end is tied */ belt: Tie | null = null; /** how much of it is out */ out = 0; look: Look | null = null; /** how a rope will hang under him, drawn before he goes: from where to where, and where he will come to a stand (0: he gets there). `sure`: it hangs there already */ preview: { a: P3; b: P3; turn: number; sure: boolean } | null = null; private sketchT = 0; /** how long the line key is down */ hold = 0; shake: { line: Line; t: number } | null = null; fly: { from: Tie; to: Tie; t: number; T: number; bit: boolean } | null = null; seen = false; private seekT = 0;
   /** hanging on a rope */ on: Rider | null = null; private from: 1 | -1 = 1; private ease = { t: 1, T: 0.2, x: 0, y: 0, z: 0 }; mount: { t: number; T: number; line: Line; d: 1 | -1; v: number; x: number; y: number; z: number } | null = null; armed = false; private kept = { t: -9, v: 0, line: null as Line | null }; private left = { t: -9, line: null as Line | null }; /** how far the knees are up, to clear the ground */ tuck = 0; heave: { t: number; T: number; x: number; y: number; z: number; X: number; Y: number; Z: number } | null = null; private grass = 0;
   stone = false; stones: { x: number; y: number; z: number }[]; private busy = 0;
   frame = 0; level = false; private frameY = PRACTICE[1].y + HANG;
@@ -48,7 +48,12 @@ export class Sag {
     this.time += dt; const { pl } = this; this.busy -= dt; for (const l of this.lines) { l.tight = Math.max(0, l.tight - dt * 2.6); if (l.on.length) this.hanging(l, dt); l.step(dt); }
     for (const o of this.people) if (!o.asleep) o.step(dt); this.frames(dt); this.lifting(dt); if (inp?.hit('ally')) this.whistle();
     if (this.on) this.riding(dt, inp, yaw, aim); else if (this.mount) this.mounting(dt); else if (this.heave) this.heaving(dt); else if (this.lift >= 0) this.lifted(dt); else this.going(dt, inp, yaw, pitch, aim);
-    this.rope(dt, inp, yaw, aim); this.count(dt);
+    this.rope(dt, inp, yaw, aim); this.count(dt); if ((this.sketchT -= dt) < 0) { this.sketchT = 1 / 20; this.sketch(yaw); }
+  }
+  /** The curve before he goes. It knows his weight, and nothing of the wind. */
+  private sketch(yaw: number) {
+    this.preview = null; if (this.pl.mode !== 'ground' || this.on || this.mount || this.heave || this.lift >= 0 || this.fly) return; const see = (a: P3, b: P3, sure: boolean, e = ride(Math.hypot(b.x - a.x, b.z - a.z), a.y - b.y, this.kg)) => { this.preview = { a, b, turn: e.end === 'there' ? 0 : Math.max(1.5, e.at ?? 1.5), sure }; };
+    if (this.look) return see(this.look.from, this.look.to, false, this.look.end); if (this.belt) { const t = this.near(); if (dist(t, this.belt) > 3.6 && this.fits(this.belt, t)) see(t.y > this.belt.y ? t : this.belt, t.y > this.belt.y ? this.belt : t, false); return; } if (this.hold > 0) return; const n = this.start(yaw); if (n) see(n.d > 0 ? n.line.a : n.line.b, n.d > 0 ? n.line.b : n.line.a, true);
   }
   /** Everybody on one line, by the rule. */
   private hanging(l: Line, dt: number) {
