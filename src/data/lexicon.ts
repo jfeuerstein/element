@@ -9,6 +9,8 @@ export const X = {
   empire: 'the Ember Crown', imperial: 'Crown', provinces: 'the Clay Provinces', floes: 'the Floe Towns', houses: 'the Wind Houses',
   war: 'the Long War', warYears: 'ninety years', council: 'the Four Tables', house: 'Meridian House', land: 'the Lantern Delta', ship: 'Patient Heron',
 };
+/** What stands on the board at a road that is shut, because the land behind it is not there. */
+export const SHUT = { label: 'Read the board', text: ['The road is closed for now. The land behind it has not been drawn yet.', 'Below, in another hand: "Come back later. I will leave you a corner of the sheet."'] };
 export const DISC_NAME = { earth: 'Stone', water: 'Tide', fire: 'Ember', tools: 'Rope and hook', air: 'Wind' } as const;
 export const DISC_VERB = {
   earth: { rise: 'Raise a pillar under your feet', run: 'Slide on moving ground', strike: 'Throw a stone' },

@@ -108,8 +108,10 @@ export const CAME: Who[] = [
 ];
 giveHeads([...CROWD, ...CAME]); giveDress([...CROWD, ...CAME]);
 export const SPIRIT = { id: 'spirit', name: 'The Still One', pitch: 1.3 };
-export const nameOf = (id: string) => id === 'spirit' ? SPIRIT.name : id === 'you' ? 'You' : (NPCS.find(n => n.id === id) ?? CREW.find(n => n.id === id))?.name ?? id;
-export const pitchOf = (id: string) => id === 'spirit' ? 1.3 : (NPCS.find(n => n.id === id) ?? CREW.find(n => n.id === id))?.pitch ?? 1;
+/** People of the regions that are there just now (`src/regions/index.ts` puts them in and takes them out). */
+export const GUESTS: Who[] = []; const who = (id: string) => NPCS.find(n => n.id === id) ?? CREW.find(n => n.id === id) ?? GUESTS.find(n => n.id === id);
+export const nameOf = (id: string) => id === 'spirit' ? SPIRIT.name : id === 'you' ? 'You' : who(id)?.name ?? id;
+export const pitchOf = (id: string) => id === 'spirit' ? 1.3 : who(id)?.pitch ?? 1;
 /** Beasts: kind, home position, how many, how far they wander. */
 export const HERDS: [string, number, number, number, number][] = [
   ['heronseal', 186, 372, 5, 20], ['heronseal', 254, 440, 4, 16], ['lanterncrab', 170, 332, 5, 14], ['lanterncrab', -396, 330, 4, 12], ['lanterncrab', 128, 556, 3, 8], ['tidehare', 60, 268, 4, 16], ['tidehare', -210, 350, 4, 18], ['tidehare', 230, 180, 4, 18], ['paddyox', -348, 128, 3, 14], ['paddyox', -290, 60, 2, 10], ['paddyox', 0, 90, 3, 20], ['mosstortoise', 330, 100, 2, 14], ['mosstortoise', 210, -20, 2, 18], ['mosstortoise', -120, 20, 2, 18], ['bellowl', 440, -44, 2, 5], ['bellowl', -350, 44, 2, 5], ['bellowl', 340, 20, 2, 5], ['mothdeer', 380, 96, 3, 22], ['mothdeer', 230, -120, 3, 24], ['mothdeer', 420, -350, 3, 16], ['wildgecko', -250, -190, 3, 22], ['wildgecko', 40, -200, 2, 14], ['wildgecko', -170, -250, 3, 22], ['foxhen', -140, 300, 4, 9], ['foxhen', -316, 110, 3, 8], ['foxhen', 408, -424, 4, 9], ['crane', -60, 380, 5, 60], ['crane', 230, 390, 5, 80], ['crane', 400, 0, 4, 60], ['crane', -370, 40, 7, 60],
