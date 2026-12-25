@@ -1,6 +1,8 @@
 import { clamp } from '../core/math';
 import { CREW } from '../data/cast';
+import * as THREE from 'three';
 import type { Actor } from './actors';
+import { HAND, type Effects } from './effects';
 import type { Game } from './game';
 
 /** The companion as a fighter: on guard beside the ring while a bout lasts, and one blow of their own when asked for help. The drawings are theirs too (`src/models/fighters.ts`). */
@@ -23,5 +25,11 @@ export function afloat(g: Game, a: Actor) {
 }
 /** Asked for help: they turn to what they do it to and strike. */
 export function lend(a: Actor, x: number, z: number) { rest(a); a.disc = art(a); a.yaw = facing(a, x, z); a.speed = 0; a.cast = 1; }
+/** What they throw leaves their own hand, as it would leave the player's, and `then` happens where it lands. Nobody in the way is hurt by it. */
+export function hurl(fx: Effects, a: Actor, kind: 'fire' | 'water', x: number, y: number, z: number, then: () => void) {
+  const [f, u, w] = HAND[kind], s = Math.sin(a.yaw), c = Math.cos(a.yaw), o = new THREE.Vector3(a.x + s * f + c * w, a.y + u, a.z + c * f - s * w), d = new THREE.Vector3(x, y, z).sub(o), l = d.length(), sp = Math.max(15, l * 3.2), far = !a.rig || a.hide || l > 40; if (far) return then();
+  fx.strike(a, a.yaw, kind, false); fx.after(0.055, () => fx.bolt(o, d.divideScalar(l || 1), kind, false, sp, [a.rig!.hL, a.rig!.hR])); fx.after(0.055 + l / sp, then); }
+/** Fire that has struck the ground stands up under whoever it is to lift, and goes on the way it was thrown. */
+export function lick(fx: Effects, a: Actor, x: number, y: number, z: number) { const k = Math.hypot(x - a.x, z - a.z) || 1, d = new THREE.Vector3((x - a.x) / k * 0.22, 1, (z - a.z) / k * 0.22).normalize(); fx.bolt(new THREE.Vector3(x, y + 0.5, z), d, 'fire', false, 7.5); const b = fx.bolts[fx.bolts.length - 1]; b.size = 0.55; fx.after(0.3, () => { if (b.t > 1.3) return; b.t = 2; fx.breath.breaks(b, [d.x, d.y, d.z], false); }); }
 /** Every drawing outside a bout. True while a blow keeps them on the spot. A guard left over from a bout that was broken off is dropped here. */
 export function tend(a: Actor, dt: number): boolean { if (a.pose === 'guard') rest(a); if (!a.cast) return false; a.cast = Math.max(0, a.cast - dt / LAST); if (!a.cast) rest(a); return a.cast > 0; }
