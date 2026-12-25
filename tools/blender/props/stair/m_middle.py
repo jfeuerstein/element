@@ -100,17 +100,22 @@ def far(kind, n, ups, roof):
         rect(0, 2.76, 6, .44, z0 + .06, OLD)
         if kind == 'A': rect(.98, 1.1, 2.9, 1.2, z0 + .06, 0x4a3b2e); rect(-1.85, .5, 1.1, 2.0, z0 + .06, T1(.9))
         elif kind == 'B': rect(-.55, .1, 2.8, 2.2, z0 + .06, T1(.9))
-        else: rect(1.83, .5, 1.1, 2.0, z0 + .06, T1(.9)); rect(-1.4, 1.3, 1.4, 1.1, z0 + .06, WINP[0], 2)
+        else: rect(1.83, .5, 1.1, 2.0, z0 + .06, T1(.9)); rect(-1.4, 1.3, 1.4, 1.1, z0 + .06, dim(WINP[0], .72), 2)
         for i, u in enumerate(ups):
             y = Q + i * U
-            if u == 'C': rect(0, .80 + y, 5.0, 1.35, z1 + .06, dim(WINP[0], .94), 2)
-            elif u == 'B': rect(0, y + .24, 1.7, 1.95, z1 + .06, T1(.94)); rect(-1.9, y + .92, .8, 1.1, z1 + .06, dim(WINP[1], .94), 2)
-            else: rect(-1.88, y + .82, 1.2, 1.3, z1 + .06, dim(WINP[2], .94), 2); rect(1.88, y + .82, 1.2, 1.3, z1 + .06, dim(WINP[0], .94), 2); (rect(0, y + .82, 1.1, 1.3, z1 + .06, T1(1)) if n < 4 else None)
+            if u == 'C': rect(0, .80 + y, 5.0, 1.35, z1 + .06, dim(WINP[0], .70), 2)
+            elif u == 'B': rect(0, y + .24, 1.7, 1.95, z1 + .06, T1(.94)); rect(-1.9, y + .92, .8, 1.1, z1 + .06, dim(WINP[1], .72), 2)
+            else: rect(-1.88, y + .82, 1.2, 1.3, z1 + .06, dim(WINP[2], .68), 2); rect(1.88, y + .82, 1.2, 1.3, z1 + .06, dim(WINP[0], .70), 2); (rect(0, y + .82, 1.1, 1.3, z1 + .06, T1(1)) if n < 4 else None)
         K = [(0, 1.), (.15, .75), (.60, .46), (1., .0)]; half, h = (RG[0], RG[1]) if roof == 'G' else (RE[0], RE[1]); a, b = (-4.95, 5.85) if roof == 'G' else (-3.15, 3.15); p.push(0, ys, 0 if roof == 'G' else RE[2], 0, 0 if roof == 'G' else math.pi / 2)
         for s in (-1, 1):
             for (q, u), (r, v) in zip(K, K[1:]): V = [(s * r * half, v * h, a), (s * r * half, v * h, b), (s * q * half, u * h + .1, b), (s * q * half, u * h + .1, a)]; p.add(V, [[0, 1, 2, 3]] if s < 0 else [[3, 2, 1, 0]], dim(ROOF, [1.08, .96, 1.02][K.index((q, u))]), 10, 0, True)
         for f_, z in ((1, (z1 if roof == 'G' else 3.0)), (-1, (-4.5 if roof == 'G' else -3.0))): G = [(-half, 0), (half, 0), (.60 * half, .46 * h), (0, h), (-.60 * half, .46 * h)]; p.push(0, 0, z, 0, 0 if f_ > 0 else math.pi); flat(p, G, 0, T0(.98), keep=True); p.pop()
+        # the dark edge of the roof: without it a gable far away has no top
+        if roof == 'G':
+            for s in (-1, 1):
+                for (x0, y0), (x1, y1) in (((half, .02), (.52 * half, .52 * h)), ((.52 * half, .52 * h), (0, h + .1))): V = [(s * x0, y0 - .34, b + .01), (s * x0, y0 + .06, b + .01), (s * x1, y1 + .06, b + .01), (s * x1, y1 - .34, b + .01)]; p.add(V, [[0, 1, 2, 3]] if s > 0 else [[3, 2, 1, 0]], OLD, 10, 0, True)
         p.pop()
+        if roof == 'E': rect(0, ys - .34, 6.3, .36, z1 + .16, OLD)
     return f
 for kd in 'ABCK':
     for n, ups in enumerate(UPPER[kd]): part(f'far{kd}{len(ups) + 1}', seed=20 + n, ao=.5, gutter=1)(far(kd, len(ups), ups, 'E' if kd == 'C' else 'G'))

@@ -42,7 +42,8 @@ function street(city: boolean) {
   part_('wetstair', F + 3, Y, -9.3, -P / 2, 1, dry); part_('wetstair', -(F + 3), Y, -9.3, P / 2, 1, dry);
   // the wall of the next basin with its two low gates, and the Long Stair up to it
   for (const s of [-1, 1]) for (let q = 0; q < 5; q++) for (let r = 0; r < 3; r++) part_(r === 1 && q === 0 && s > 0 ? 'lockrung' : (q + r) % 2 ? 'lockwallB' : 'lockwall', s * (9.5 + 4 + q * 8), Y - 4 + r * 4, -33.25, 0, 1, r ? dry : old);
-  for (const s of [-1, 1]) { part_('gatelow', s * 9.5, -4.4, -32.6, s < 0 ? -0.12 : P + 0.12); for (let q = 0; q < 10; q++) part_('parapet', s * (11.5 + q * 4), Y + 8, -32.3, 0, 1, dry); part_('sluice', s * 10.4, Y + 8, -33.6, 0); }
+  for (const s of [-1, 1]) for (let r = 0; r < 3; r++) part_('lockend', s * 9.5, Y - 4 + r * 4, -33.25, -s * P / 2, 1, r ? dry : old);
+  for (const s of [-1, 1]) { part_('gatelow', s * 9.43, -4.4, -32.6, s < 0 ? -0.12 : P + 0.12); for (let q = 0; q < 10; q++) part_('parapet', s * (11.5 + q * 4), Y + 8, -32.3, 0, 1, dry); part_('sluice', s * 10.4, Y + 8, -33.6, 0); }
   part_('wetstair', -(W + 2.5), Y, -23, 0, 1, dry); part_('wetstair', -(W + 2.5), Y + 4, -29, 0, 1, dry); part_('lockwallB', -(W + 2.5), Y, -30, P / 2, [1, 1, 0.92], dry); part_('gauge', 11.4, 0, -30.4, 0);
   part_('barge', 4.6, 0, -6, 0.06, 1, [0xe2dccb, 0x768272]); part_('tub', -7.6, 0.02, 11, 0.7); part_('tub', -9.8, 0.02, 3.4, 2.2); part_('pontoon', -10.2, 0, -13, 0); part_('barge', 9.2, 0, 21.5, P + 0.03, 1, [0xe2dccb, 0x86705f]);
   // what the shared pack brings to any street: lanterns under the jetties, a stall and an awning, casks and crates, washing across the alley

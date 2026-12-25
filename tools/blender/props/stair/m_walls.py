@@ -22,6 +22,8 @@ def _(p):
     for i in range(10):
         y = .22 + i * .4; e = p.j(.06); c = [RAW, 0x7d6c56, 0x94826a][i % 3]; l = [(-.86 + e, y), (.86 + e, y)]; p.tube([[l[0][0], y, 1.52], [l[1][0], y + p.j(.02), 1.52]], .046, 6, c)
         if i in (2, 6): s = 1 if i == 2 else -1; p.box(.50, .20, .045, dim(c, 1.08), s * 1.06 + e, y - .10, 1.52, bev=.02); p.box(.10, .105, .105, 0x8c3f34 if i == 2 else 0x4d6a74, s * .74 + e, y - .052, 1.52, bev=.01)
+@part('lockend', seed=209, reach=.35, gutter=1, ao=.75)                      # what closes the free end of a lock wall, at every gate: 2.7 x 4 x .1, its back on the end of the wall
+def _(p): wall(p, -1.36, 1.36, 0, 1.0)
 @part('parapet', seed=204, reach=.3, gutter=.8, ground=True)                 # 4 x .9 x .5. Worn hollow where people lean; water goes out below through a slot
 def _(p):
     for x0, x1 in ((-2, -.72), (-.72, .62), (.62, 2)): w = x1 - x0; p.push((x0 + x1) / 2, 0, 0); p.box(w - .02, .64 - (.13 if x0 == -.72 else 0), .38, pick(p, STONES), 0, .13 if x0 == -.72 else 0, 0, bev=.03); p.pop()
