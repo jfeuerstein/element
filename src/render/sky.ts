@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { colourKeys } from './keys';
 import { clamp, lerp, smooth } from '../core/math';
-import { RING } from '../world/layout';
+import { HOME, O } from '../core/origin';
+import { breezeAt } from '../game/rules'; import { RING } from '../world/layout';
 import { INK_PARS, U } from './ink';
 
 interface Key { h: number; sun: number; si: number; hs: number; hg: number; hi: number; top: number; mid: number; low: number; fog: number; night: number }
@@ -24,6 +25,8 @@ const K: Key[] = [
 const A = new THREE.Color(), B = new THREE.Color();
 const mixHex = (o: THREE.Color, a: number, b: number, t: number) => o.copy(A.setHex(a)).lerp(B.setHex(b), t);
 
+/** A bank of cloud: how long it lasts in seconds, how fast it goes at most, in turns a second, and which it is at first. SHADE: how much of the breeze their shadows on the ground go with. */
+const LIFE = [540, 620, 700, 800], PACE = [0.00018, 0.00021, 0.00024, 0.00015], FIRST = [0.09, 0.12, 0.14, 0.1], SHADE = 0.75;
 export class Sky {
   sun = new THREE.DirectionalLight(0xffffff, 3); hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1); dome: THREE.Mesh;
   mat: THREE.ShaderMaterial;
@@ -31,9 +34,9 @@ export class Sky {
     const s = this.sun; s.castShadow = true; s.shadow.mapSize.set(4096, 4096); s.shadow.bias = -0.00008; s.shadow.normalBias = 0.05;
     const c = s.shadow.camera; c.left = c.bottom = -95; c.right = c.top = 95; c.near = 10; c.far = 520;
     this.mat = new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false, uniforms: { ...U, uForce: { value: 0 }, uMoon: { value: new THREE.Vector3() }, uSkyInk: { value: 1 }, uCloud: { value: 0.5 }, uDrift: { value: 0 } },
+      side: THREE.BackSide, depthWrite: false, uniforms: { ...U, uForce: { value: 0 }, uMoon: { value: new THREE.Vector3() }, uSkyInk: { value: 1 }, uCloud: { value: 0.5 }, uBank: { value: this.banks } },
       vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.); gl_Position = p.xyww; }',
-      fragmentShader: `varying vec3 vD; uniform vec3 uSkyTop,uSkyMid,uSkyLow,uMoon; uniform float uSkyInk,uCloud,uDrift; uniform sampler2D uCloudTex; ${INK_PARS}
+      fragmentShader: `varying vec3 vD; uniform vec3 uSkyTop,uSkyMid,uSkyLow,uMoon; uniform float uSkyInk,uCloud; /* how far a bank of cloud has gone, east and south, in turns; how much of it there is; which one it is */ uniform vec4 uBank[4]; uniform sampler2D uCloudTex; ${INK_PARS}
       float ridge(float a, float s, float amp){ return amp*(texture2D(uNoise, vec2(a*s, .31*s)).r*.75 + texture2D(uNoise, vec2(a*s*3.1,.7)).r*.25); }
       void main(){
         vec3 d = normalize(vD); float y = d.y, az = atan(d.x, -d.z)/6.2831853; if(fwidth(az) > .4) az = fract(az); /* due south the angle jumps by a whole turn; the pixels on the jump would read the smallest copy of every texture, and dashes hang in the clouds */
@@ -48,14 +51,14 @@ export class Sky {
         float sd = dot(d, uSunDir); float day = 1.-uNight; float disc = smoothstep(.9991,.9994,sd); col += uSunCol*day*(disc*1.6*(1.-uLow) + pow(max(sd,0.),180.)*.5 + pow(max(sd,0.),12.)*.16); col = mix(col, vec3(1.5,.36,.07), smoothstep(.9987,.99895,sd)*uLow); /* low down it is an orange ball, larger than at noon: added to a violet sky it was a pale moon */
         float md = dot(d, uMoon); col = mix(col, vec3(1.15,1.12,.96), smoothstep(.9990,.9993,md)*uNight); col += vec3(.35,.42,.6)*pow(max(md,0.),60.)*uNight*.5;
         // painted cloud: heaped banks along the horizon, torn streaks overhead
-        float t = uTime*.0011+uDrift; vec3 sc3 = uSunCol/max(max(uSunCol.r,uSunCol.g),.01); float dusk = clamp((1.-sc3.b)*1.5-.25,0.,1.)*(1.-uNight); vec3 lit = mix(uSkyLow, vec3(1.06,1.10,1.12), .82-.5*dusk)*mix(vec3(1.), sc3, .12+.63*dusk)*(1.-uNight*.74), body = mix(mix(uSkyMid, uSkyLow, .4), vec3(.76,.78,.84), .4)*(1.-uNight*.76), under = mix(mix(uSkyMid, uSkyTop, .25)*vec3(.92,.90,.98), vec3(.60,.63,.74), .5)*(1.-uNight*.6); body = mix(body, mix(uSkyMid, uSkyLow, .3)*vec3(.92,.84,.88), dusk*.7); under = mix(under, mix(uSkyTop, uSkyMid, .35)*vec3(.80,.74,.84), dusk*.75);
+        vec2 tn = vec2(-d.z, d.x)/max(length(d.xz), 1e-4); /* what goes with the wind goes to the right in the one half of the sky and to the left in the other */ vec3 sc3 = uSunCol/max(max(uSunCol.r,uSunCol.g),.01); float dusk = clamp((1.-sc3.b)*1.5-.25,0.,1.)*(1.-uNight); vec3 lit = mix(uSkyLow, vec3(1.06,1.10,1.12), .82-.5*dusk)*mix(vec3(1.), sc3, .12+.63*dusk)*(1.-uNight*.74), body = mix(mix(uSkyMid, uSkyLow, .4), vec3(.76,.78,.84), .4)*(1.-uNight*.76), under = mix(mix(uSkyMid, uSkyTop, .25)*vec3(.92,.90,.98), vec3(.60,.63,.74), .5)*(1.-uNight*.6); body = mix(body, mix(uSkyMid, uSkyLow, .3)*vec3(.92,.84,.88), dusk*.7); under = mix(under, mix(uSkyTop, uSkyMid, .35)*vec3(.80,.74,.84), dusk*.75);
         { float low = (1.-smoothstep(.05,.30,uSunDir.y))*(1.-uNight), ev = low*(1.-.35*dusk); vec3 sv = mix(uSkyLow, uSkyMid, .30); lit = mix(lit, sv*vec3(1.02,.96,.94)+vec3(.05,.03,.0), ev*.85); body = mix(body, mix(uSkyMid,uSkyLow,.25)*vec3(.88,.80,.86), ev*.8); under = mix(under, mix(uSkyTop,uSkyMid,.4)*vec3(.78,.70,.80), ev*.8); float rim = pow(max(dot(normalize(vD), normalize(uSunDir*vec3(1.,.4,1.))), 0.), 3.); lit = mix(lit, vec3(1.12,.56,.24), rim*max(low*.55, uLow*.92)); body = mix(body, mix(body, vec3(.86,.38,.26), .75), rim*uLow); float tw = 4.*uNight*(1.-uNight); vec3 last = mix(mix(uSkyLow, uSkyMid, .5)*vec3(1.12,1.02,1.02), vec3(.86,.55,.40)*.8, .6*(1.-smoothstep(.04,.24,y))); lit = mix(lit, last, tw*.85); body = mix(body, mix(uSkyMid, uSkyLow, .3)*vec3(.84,.78,.88), tw*.8); under = mix(under, mix(uSkyTop, uSkyMid, .5)*vec3(.80,.76,.86), tw*.8); vec3 moon = mix(vec3(1.), vec3(.80,.90,1.22), smoothstep(.7,1.,uNight)); lit *= moon; body *= moon; under *= moon*mix(1., .82, smoothstep(.7,1.,uNight)); } // a low sun leaves the clouds in shade and catches only the edges near it
         // high thin cloud: a few long dry strokes, and a great deal of open sky
-        vec2 cp = vec2(az*3.+t, y*1.9+sin(az*12.566)*.12); float st1 = texture2D(uNoise, cp).r + (texture2D(uCloudTex, vec2(az*6.+t, y*4.5)).g-.5)*.24; float wsp = smoothstep(.63,.80,st1)*smoothstep(.16,.32,y)*(1.-smoothstep(.55,.85,y)); col = mix(col, lit, wsp*.3);
+        float aw = az-dot(tn, uBank[3].xy)+uBank[3].w; vec2 cp = vec2(aw*3., y*1.9+sin(aw*12.566)*.12); float st1 = texture2D(uNoise, cp).r + (texture2D(uCloudTex, vec2(aw*6., y*4.5)).g-.5)*.24-(1.-uBank[3].z)*.3; float wsp = smoothstep(.63,.80,st1)*smoothstep(.16,.32,y)*(1.-smoothstep(.55,.85,y)); col = mix(col, lit, wsp*.3);
         float m1 = wsp, m2 = 0.;
-        for(int i=0;i<3;i++){ float fi = float(i), sc = 1.+fi*.55; vec2 q = vec2(az*(7.+fi*3.), y*(3.1+fi*.9));
-          float bulge = texture2D(uCloudTex, vec2(az*(4.+fi)+t*(1.+fi)+fi*.4, y*(1.7+fi*.4)+fi*.3)).r*.7+texture2D(uCloudTex, vec2(az*(9.+fi)+t*(1.+fi), y*(3.6+fi)+.4)).r*.3; float azb = az+(bulge-.55)*.075+(y-.1)*.05*sin(az*31.+fi*2.); float cov = texture2D(uNoise, vec2(azb*(2.+fi) + fi*.31 + t*(1.+fi*.6), .17+fi*.23)).r, base = .035 + fi*.055, top = base + (.25-fi*.055)*smoothstep(.65-uCloud*.12,.80-uCloud*.08,cov+(texture2D(uCloudTex, vec2(az*(5.+fi*2.)+t*(1.4+fi)+fi*.37, .31)).r-.55)*.12);
-          vec2 cu = vec2(az*(5.+fi*2.)+t*(1.4+fi), y*(.95+fi*.3)), cb = vec2(az*(1.+fi)+t*(.7+fi*.4)+fi*.19, y*(.95+fi*.3)+fi*.19); float pf = texture2D(uCloudTex, cu+fi*.37).r, pf2 = texture2D(uCloudTex, cu+fi*.37+vec2(.006,.02)).r, fine = texture2D(uCloudTex, vec2(az*(16.+fi*6.)+t*4.+fi*.2, y*(3.+fi))).b;
+        for(int i=0;i<3;i++){ float fi = float(i), a = az-dot(tn, uBank[i].xy)+uBank[i].w;
+          float bulge = texture2D(uCloudTex, vec2(a*(4.+fi)+fi*.4, y*(1.7+fi*.4)+fi*.3)).r*.7+texture2D(uCloudTex, vec2(a*(9.+fi), y*(3.6+fi)+.4)).r*.3; float azb = a+(bulge-.55)*.075+(y-.1)*.05*sin(a*31.416+fi*2.); float cov = texture2D(uNoise, vec2(azb*(2.+fi) + fi*.31, .17+fi*.23)).r-(1.-uBank[i].z)*.3, base = .035 + fi*.055, top = base + (.25-fi*.055)*smoothstep(.65-uCloud*.12,.80-uCloud*.08,cov+(texture2D(uCloudTex, vec2(a*(5.+fi*2.)+fi*.37, .31)).r-.55)*.12);
+          vec2 cu = vec2(a*(5.+fi*2.), y*(.95+fi*.3)), cb = vec2(a*(1.+fi)+fi*.19, y*(.95+fi*.3)+fi*.19); float pf = texture2D(uCloudTex, cu+fi*.37).r, pf2 = texture2D(uCloudTex, cu+fi*.37+vec2(.006,.02)).r, fine = texture2D(uCloudTex, vec2(a*(16.+fi*6.)+fi*.2, y*(3.+fi))).b;
           float big = texture2D(uCloudTex, cb).r; float hh = clamp((y-base)/max(top-base,.02),0.,1.4), up = smoothstep(.1,.8,hh); float e = top + ((big-.55)*.26 + (pf-.55)*.034)*(.25+.75*up)*smoothstep(.05, .19, top-base) + (fine-.5)*.006 - y; e = min(e, (top-base-.105)*.9+(pf-.5)*.016+(fine-.5)*.003); float mask = smoothstep(0.,mix(.030,.0075,smoothstep(.25,.85,hh))+.020*step(1.5,fi)+.014*pf2,e)*smoothstep(base-.05,base+.055,y+(fine-.5)*.03);
           float h = clamp((y-base)/max(top-base,.03),0.,1.), bg2 = texture2D(uCloudTex, cb+vec2(.008,.026)).r, sh = h*.66 + (big-bg2)*2.7 + (pf-pf2)*.5 + (pf-.56)*.14 + (fine-.5)*.05 + .11; body = mix(body, lit, .10); vec3 cc = mix(under, body, smoothstep(.04,.34,sh)); cc = mix(cc, lit, smoothstep(.32,.56,sh)); cc = mix(cc, col, .06+.4*(1.-smoothstep(0.,.4,h)));
           col = mix(col, cc, mask*(.94-fi*.24)); m2 = max(m2, mask); }
@@ -74,9 +77,16 @@ export class Sky {
     scene.add(s, s.target, this.hemi, this.dome);
   }
   /** hour 0-24; focus = shadow centre */
-  private last = 0; private drift = 0;
-  set(hour: number, focus: THREE.Vector3, skyInk: number) {
-    this.drift += ((hour - this.last + 24) % 24) * 0.035; this.last = hour; this.mat.uniforms.uDrift.value = this.drift; // the clouds move on with the day
+  private last = NaN;
+  /** Three banks of cloud and the thin ones above them. Each goes with the breeze for LIFE seconds, from upwind of where it was painted to downwind; then it has melted away and comes back as another. So the picture is never drawn out further than a third, and a wind that turns bends their way and moves nothing at once. */
+  private readonly banks = LIFE.map((_, i) => new THREE.Vector4(NaN, 0, 1, FIRST[i])); private age = [0.34, 0.58, 0.46, 0.7];
+  /** `s` seconds of wind. The one place where the way of the clouds and of their shadows is added up. */
+  private blow(s: number) {
+    const w = breezeAt(U.uTime.value), l = Math.hypot(w[0], w[1]), x = w[0] / l, z = w[1] / l; U.uWay.value.x += w[0] * SHADE * s; U.uWay.value.y += w[1] * SHADE * s;
+    this.banks.forEach((b, i) => { const g = (this.age[i] += s / LIFE[i]); if (g >= 1 || Number.isNaN(b.x)) { if (g >= 1) b.w = (b.w + 0.618 * Math.ceil(g)) % 1; const a = (this.age[i] = g % 1), k = PACE[i] * LIFE[i] * (a - 0.5); b.x = x * k; b.y = z * k; } else { b.x += x * PACE[i] * s; b.y += z * PACE[i] * s; } b.z = smooth(0, 0.16, this.age[i]) * (1 - smooth(0.84, 1, this.age[i])); });
+  }
+  set(hour: number, focus: THREE.Vector3, skyInk: number, dt = 0) {
+    this.blow(dt + (Number.isNaN(this.last) ? 0 : ((hour - this.last + 24) % 24) * 32)); this.last = hour; // the clouds move on with the day too
     let i = 0; while (i < K.length - 2 && K[i + 1].h <= hour) i++;
     const a = K[i], b = K[i + 1], t = (hour - a.h) / (b.h - a.h);
     mixHex(this.sun.color, a.sun, b.sun, t); this.sun.intensity = lerp(a.si, b.si, t); mixHex(this.hemi.color, a.hs, b.hs, t); mixHex(this.hemi.groundColor, a.hg, b.hg, t); this.hemi.intensity = lerp(a.hi, b.hi, t);
@@ -89,8 +99,8 @@ export class Sky {
     dir.normalize(); U.uSunDir.value.copy(dir); U.uLow.value = isDay ? (1 - smooth(0.2, 0.42, dir.y)) * clamp(this.sun.intensity / 1.4) : 0; U.uGraze.value = U.uLow.value; (this.mat.uniforms.uMoon.value as THREE.Vector3).copy(isDay ? dir.clone().negate() : dir); this.mat.uniforms.uSkyInk.value = skyInk;
     // a bout has a light of its own (post.ts): orange patches on the palisade would be read as fire
     { const q = U.uFore.value * U.uLow.value; if (q > 0.001) { this.sun.color.lerp(A.setHex(0xd4a49e), q); this.sun.intensity = lerp(this.sun.intensity, 1.35, q); this.hemi.intensity = lerp(this.hemi.intensity, 1.65, q); U.uSunCol.value.copy(this.sun.color); U.uLow.value *= 1 - U.uFore.value; } }
-    // snap shadow to texels
-    const tx = 190 / 4096, f = focus, L = new THREE.Matrix4().lookAt(dir, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)), inv = L.clone().transpose(), q = f.clone().applyMatrix4(inv); q.x = Math.round(q.x / tx) * tx; q.y = Math.round(q.y / tx) * tx; q.applyMatrix4(L);
-    this.sun.target.position.copy(q); this.sun.position.copy(q).addScaledVector(dir, 260);
+    // snap shadow to texels, in true metres: a new middle of the drawing (core/origin.ts) does not make it swim
+    const tx = 190 / 4096, f = focus.clone(), L = new THREE.Matrix4().lookAt(dir, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)), inv = L.clone().transpose(), q = (f.x -= HOME.x, f.z -= HOME.z, f).applyMatrix4(inv); q.x = Math.round(q.x / tx) * tx; q.y = Math.round(q.y / tx) * tx; q.applyMatrix4(L); q.x += HOME.x; q.z += HOME.z;
+    this.hemi.position.set(O.x, 1, O.z); /* three.js takes the way from the middle of the drawing to this light for `up` */ this.sun.target.position.copy(q); this.sun.position.copy(q).addScaledVector(dir, 260);
   }
 }

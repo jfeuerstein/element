@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { O } from '../core/origin';
 
 /** A square of ground with some of a thing on it: the ball round them, and where they stand in the list. */
 export interface Plot { x: number; y: number; z: number; r: number; at: number; n: number; /** middle of the square of 160 m it lies in */ cx: number; cz: number; /** 0 drawn finely, 1 in between, 2 plainly */ how: number; /** 1 is in the picture, 2 throws a shadow: what is in the lists, and what should be */ on: number; want: number }
@@ -6,7 +7,7 @@ export interface Plot { x: number; y: number; z: number; r: number; at: number; 
 export class Sight {
   private P = Array.from({ length: 5 }, () => new THREE.Vector4()); private W = Array.from({ length: 5 }, () => new THREE.Vector4()); private m = new THREE.Matrix4(); private f = new THREE.Frustum(); x = 0; y = 0; z = 0;
   /** `wide`: how much is added to each side, in radians, and in metres. */ constructor(private wide = 0.12, private room = 3) {}
-  set(cam: THREE.Camera) { cam.updateMatrixWorld(); const e = cam.matrixWorld.elements; this.x = e[12]; this.y = e[13]; this.z = e[14]; this.f.setFromProjectionMatrix(this.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse), cam.coordinateSystem, (cam as any).reversedDepth); let k = 0; for (const p of this.f.planes) { const n = p.normal, side = Math.abs(n.x * e[8] + n.y * e[9] + n.z * e[10]) < 0.98; if (side && k < 5) this.P[k++].set(n.x, n.y, n.z, p.constant); } for (; k < 5; k++) this.P[k].set(0, 0, 0, 1e9); return this; }
+  set(cam: THREE.Camera) { cam.updateMatrixWorld(); const e = cam.matrixWorld.elements; this.x = e[12] + O.x; this.y = e[13]; this.z = e[14] + O.z; /* the plots are true places, and so is what is asked here */ this.f.setFromProjectionMatrix(this.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse), cam.coordinateSystem, (cam as any).reversedDepth); let k = 0; for (const p of this.f.planes) { const n = p.normal, side = Math.abs(n.x * e[8] + n.y * e[9] + n.z * e[10]) < 0.98; if (side && k < 5) this.P[k++].set(n.x, n.y, n.z, p.constant - n.x * O.x - n.z * O.z); } for (; k < 5; k++) this.P[k].set(0, 0, 0, 1e9); return this; }
   /** The same for the shadow of such a ball, which runs from it away from the sun (`s` looks towards it) down to the sea bed: what throws none into the picture need not be in the shadow map. */
   shaded(x: number, y: number, z: number, r: number, s: THREE.Vector3) { const l = Math.min(260, Math.max(0, y + r + 4) / Math.max(s.y, 0.02)), a = x - s.x * l, b = y - s.y * l, c = z - s.z * l, d = Math.max(Math.hypot(x - this.x, y - this.y, z - this.z), Math.hypot(a - this.x, b - this.y, c - this.z)); let k = 2; for (const p of this.P) { const v = Math.max(p.x * x + p.y * y + p.z * z, p.x * a + p.y * b + p.z * c) + p.w + r; if (v < 0) { if (v < -this.room - d * this.wide) return 0; k = 1; } } return k; }
   /** 0 cannot be seen, 1 nearly, 2 can. */

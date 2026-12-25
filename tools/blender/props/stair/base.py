@@ -5,6 +5,8 @@ TIM, OLD, STONE1, STONE2, WET, LIME, ROOF, BRASS = 0x6b5a48, 0x4c4238, 0xb9b4a2,
 IRN, SOAK, WEED, RAW, CORD, FOAM, RILL = 0x4a4844, 0x3f3b35, 0x59644c, 0x8d7a60, 0xa8946c, 0xdfe6e0, 0x8fb0b2
 T0, T1 = (lambda k=1.: ('T0', k)), (lambda k=1.: ('T1', k))
 STONES = [T0(.90), T0(1.), T0(1.06), T0(.95), T0(1.12), T0(.80), T0(1.02)]                      # one wall takes one tint: dry or wet
+def thrift(p, least=.13): # small sticks and straps get no taken-off edges: the pen draws their line anyway
+    box = p.box; p.box = lambda w, h, d, col, x=0, y=0, z=0, bev=.014, **k: box(w, h, d, col, x, y, z, 0 if min(w, h, d) < least else bev, **k); return p
 def pick(p, L): return L[int(p.r.random() * len(L))]
 def front(p, w, h, d, col, x=0, y=0, z=0, bev=.02, wob=.3, sides='lrtb', rz=0, face=None, tx=1, ry=0, rx=0):
     """A board or stone seen from the front only: its back lies at z on something else. The four edges of its face are taken off. `sides`: which of left, right, top, bottom are to be had."""
@@ -121,11 +123,6 @@ def boards(p, x0, x1, ys, z, cols, over=.035, lap=.03): # lapped like the side o
     for i, (a, b) in enumerate(zip(ys, ys[1:])): c = cols[i % len(cols)]; p.add([(x0, a - lap, z + over), (x1, a - lap, z + over), (x1, b, z + .008), (x0, b, z + .008), (x0, a - lap, z), (x1, a - lap, z)], [[0, 1, 2, 3], [4, 5, 1, 0]], c, 15)
 def poly(P): return sum(P[i - 1][0] * P[i][1] - P[i][0] * P[i - 1][1] for i in range(len(P)))
 
-def clad(p, x0, x1, y0, y1, n, seams=1, z=0., over=.045, tone=(.95, 1., 1.05, .98, 1.02)):
-    """Limewashed boards that lap like the side of a boat. The lime wears off in flakes (the game's own wall wear)."""
-    for i in range(n):
-        a, b = lerp(y0, y1, i / n), lerp(y0, y1, (i + 1) / n); cut = [x0] + sorted(lerp(x0, x1, (k + .5 + p.j(.38)) / seams) for k in range(seams)) + [x1]
-        for u, v in zip(cut, cut[1:]): c = tone[int(p.r.random() * len(tone))]; e = over; lo = a - (.03 if i else 0); p.add([(u, lo, z + e), (v, lo, z + e), (v, b, z + .008), (u, b, z + .008), (u, lo, z), (v, lo, z)], [[0, 1, 2, 3], [4, 5, 1, 0]], [T0(c), T0(c * .62)], 15, 0, True)
 def bracket(p, x, y, out, H, z=0., th=.13, col=TIM, w=.15): # a knee that stands out from the wall and carries what is above
     n = 4; P = [(0, 0), (0, -H), (w * .6, -H)] + [(out - (out - w) * math.cos(a), -H + (H - w) * math.sin(a)) for a in [i / n * math.pi / 2 for i in range(1, n)]] + [(out, -w * .7), (out, 0)]; p.push(x, y, z, 0, -math.pi / 2); p.slab(P, th, col, bev=0); p.pop()
 def masonry(p, x0, x1, ys, holes=(), lay=.9, d=.08, cols=None, bev=.03):
@@ -137,6 +134,3 @@ def masonry(p, x0, x1, ys, holes=(), lay=.9, d=.08, cols=None, bev=.03):
         for u, v in free:
             n = max(1, round((v - u) / lay + (.35 if k % 2 else -.1))); cut = [u] + [lerp(u, v, (j + p.j(.2)) / n) for j in range(1, n)] + [v]
             for q, r in zip(cut, cut[1:]): front(p, r - q - .016, b - a - .016, d + p.j(.018), pick(p, cols), (q + r) / 2, a + .008, 0, bev, sides='')
-def quoins(p, y0, y1, w=3., n=6, d=.075):
-    for s in (-1, 1):
-        for i in range(n): a, b = lerp(y0, y1, i / n), lerp(y0, y1, (i + 1) / n); q = .44 if (i + (s > 0)) % 2 else .27; front(p, q, b - a - .015, d + p.j(.012), [STONE1, dim(STONE1, .93), dim(STONE1, 1.06)][i % 3], s * (w - q / 2), a, 0, .03, sides='')

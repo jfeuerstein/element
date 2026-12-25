@@ -1,7 +1,7 @@
 // The proofs that stand out in the world, and what they need of the game: the fire that travels, a branch to carry it, things in both hands. The rules are in rules.ts and proof.ts; one file for each proof says where it stands, what it looks like and what is said there.
 import * as THREE from 'three';
 import type { Input } from '../../core/input';
-import { wrapAngle } from '../../core/math';
+import { wrapAngle } from '../../core/math'; import { trueAt } from '../../core/origin';
 import { HONEST } from '../../data/story';
 import type { Shelter } from '../rules';
 import { breezeAt, FIRE, TORCH } from '../rules';
@@ -58,7 +58,7 @@ export class Proofs {
     const g = this.g, p = g.pl, f = g.rig.root.rotation.y, s = Math.sin(f), c = Math.cos(f), H = this.held; this.hand = undefined; if (this.shy > 0) { this.shy -= dt; const h = this.fires.heart, a = Math.atan2(h.x - P.x, h.z - P.z), k = Math.min(1, (SHIELD - this.shy) * 7, this.shy * 4); this.hand = { w: Math.max(0, k), x: P.x + Math.sin(a) * 0.30, y: P.y + 1.52, z: P.z + Math.cos(a) * 0.30, s: 1 }; }
     if (H) { /* along the shoulder, one hand on it */ const x = P.x - c * 0.27, z = P.z + s * 0.27; H.b.put(x + s * 0.25, P.y + 1.36, z + c * 0.25, f + Math.PI / 2, false, [0, 0], 0.10); this.hand = { w: 1, x: x + s * 0.34, y: P.y + 1.30, z: z + c * 0.34, s: -1 }; }
     if (this.torch > 0) { this.torch -= dt; if (this.torch <= 0) this.douse(HONEST.hint.out); else if (p.mode === 'swim' || p.submerged > 0.5) this.douse(HONEST.hint.wet); }
-    if (this.torch > 0 && !g.hidePl) { if (!this.hand) this.hand = { w: 1, x: P.x + s * 0.36 - c * 0.30, y: P.y + 1.22, z: P.z + c * 0.36 + s * 0.30, s: -1 }; g.rig.root.updateMatrixWorld(true); g.rig.hR.getWorldPosition(HAND); const u = Math.min(1, this.torch / 8); this.stick.put(HAND.x, HAND.y - 0.02, HAND.z, f, false, [0, 0], 0.16); V.set(HAND.x - c * 0.09, HAND.y + 0.50, HAND.z + s * 0.09); this.fires.also.push([V.x, V.y, V.z, 0.11 + 0.09 * u, 0.37]); this.lit = true; } else if (this.lit) { this.lit = false; this.stick.hide(); }
+    if (this.torch > 0 && !g.hidePl) { if (!this.hand) this.hand = { w: 1, x: P.x + s * 0.36 - c * 0.30, y: P.y + 1.22, z: P.z + c * 0.36 + s * 0.30, s: -1 }; g.rig.root.updateMatrixWorld(true); trueAt(g.rig.hR.getWorldPosition(HAND)); const u = Math.min(1, this.torch / 8); this.stick.put(HAND.x, HAND.y - 0.02, HAND.z, f, false, [0, 0], 0.16); V.set(HAND.x - c * 0.09, HAND.y + 0.50, HAND.z + s * 0.09); this.fires.also.push([V.x, V.y, V.z, 0.11 + 0.09 * u, 0.37]); this.lit = true; } else if (this.lit) { this.lit = false; this.stick.hide(); }
   }
   /** Fire and water that somebody has thrown: where a throw ends, it does what it does there. */
   private gifts() {

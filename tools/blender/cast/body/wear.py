@@ -134,7 +134,7 @@ def coat(name, surf, col, end=.36, hem=.06, neck=.497, tilt=-.16, S=None, bare=N
 def neck_():
     """The neck of this person's modelled head (src/models/heads), as wide as it is at a height above the hips and an angle round (x, z): a collar must clear it. Nothing if there is no such head."""
     sys.path.append(os.path.join(HERE, '..', '..')); import figure_pack
-    f = os.path.join(HERE, '..', '..', '..', '..', 'src', 'models', 'heads', ID + '.ts')
+    f = os.path.join(os.environ.get('HEAD_OUT') or os.path.join(HERE, '..', '..', '..', '..', 'src', 'models', 'heads'), ID + '.ts')
     if not os.path.exists(f): return lambda h, a, z: 0.
     p, c = figure_pack.points(f); skin = c == 0; bs = RIG['bind'][RIG['names'].index('head')][0]; at_chin = p[skin & (p[:, 2] > .07)][:, 1].min(); p = g2b(p) * bs + JP['head']; h = p[:, 2] - HY; jh = JP['head'][2] - HY; p = p[skin & (h > jh - .104) & (h < jh + .017) & (np.hypot(p[:, 0], p[:, 1]) < .09)]; h = p[:, 2] - HY; x, y = p[:, 0], -p[:, 1]
     def at(H, a, z):

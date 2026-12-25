@@ -3,6 +3,7 @@
 // In `frag`: vN normal and vE direction to the eye (both in the world), vP the point as sculpted (z is the way it flies), vT the two baked values 0-1, uA uB uC four free numbers each; `look()` returns colour and cover.
 import * as THREE from 'three';
 import { unzlibSync } from 'three/examples/jsm/libs/fflate.module.js';
+import { O } from '../core/origin';
 import { NOT_FIGURE, U } from '../render/ink';
 /** `f` lists the points and triangles of each drawing, `lo` and `hi` the box they lie in. */
 export interface FlipPack { f: number[][]; lo: number[]; hi: number[]; z: string }
@@ -38,7 +39,7 @@ export interface FlipLook {
   /** more code for the points: may move `p` and turn `n`, both as sculpted, and set `vCut` to 1 where nothing is to be drawn */ bend?: string;
 }
 type Four = [number, number, number, number];
-export interface FlipPut { /** turned round the way it flies */ roll?: number; /** which way its y points, square to the way it flies: without it, up */ up?: [number, number, number]; /** a picture for `bend`, as `uMap` */ map?: THREE.Texture; a?: Four; b?: Four; c?: Four; /** a surface it stops at: which way that looks, and how far along that the origin is. What is drawn behind people is laid on whatever stands before it, so it must not reach into a wall */ wall?: Four }
+export interface FlipPut { /** turned round the way it flies */ roll?: number; /** which way its y points, square to the way it flies: without it, up */ up?: [number, number, number]; /** a picture for `bend`, as `uMap` */ map?: THREE.Texture; /** a place among these is a drawn one: true - O */ a?: Four; b?: Four; c?: Four; /** a surface it stops at: which way that looks, and how far along that the origin is. What is drawn behind people is laid on whatever stands before it, so it must not reach into a wall */ wall?: Four }
 const VERT = (bend: string) => `attribute vec2 aT; varying vec3 vN, vE, vP; varying vec2 vT; varying float vCut, vWall; uniform vec4 uA, uB, uC, uWall; uniform sampler2D uMap; uniform float uWide, uPull, uTime; void main(){ vec3 p = position, n = normal; vT = aT; vCut = 0.; vP = position; ${bend} p += n*uWide*mix(.45, 1., aT.x); vec4 w = modelMatrix*vec4(p,1.); vWall = dot(w.xyz, uWall.xyz)-uWall.w; vN = normalize(mat3(modelMatrix)*n); vE = cameraPosition-w.xyz; vec4 e = viewMatrix*w; gl_Position = projectionMatrix*e; if(uPull != 0.){ vec4 f = projectionMatrix*vec4(e.xy, min(e.z+uPull, -.2), 1.); gl_Position.z = f.z/f.w*gl_Position.w; } }`;
 /** What is drawn behind people leaves a 2 where one sees it (people write their 1 over it afterwards, ink.ts), and its mark goes only there. */
 const SEEN = { stencilWrite: true, stencilRef: 2, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp } as const, ONLY_SEEN = { stencilWrite: true, stencilRef: 2, stencilFunc: THREE.EqualStencilFunc } as const;
@@ -68,7 +69,7 @@ export class Flip {
   put(f: number, x: number, y: number, z: number, dx: number, dy: number, dz: number, size: number, o: FlipPut = {}) {
     const s = this.s[this.n]; if (!s) return false; this.n++; const g = this.g, k = ((Math.floor(f) % g.length) + g.length) % g.length;
     Z.set(dx, dy, dz).normalize(); if (o.up) X.set(...o.up).cross(Z); else X.set(Z.z, 0, -Z.x); if (X.lengthSq() < 1e-6) X.set(1, 0, 0); X.normalize(); Y.crossVectors(Z, X); if (o.roll) { const c = Math.cos(o.roll), w = Math.sin(o.roll); V.copy(X); X.multiplyScalar(c).addScaledVector(Y, w); Y.multiplyScalar(c).addScaledVector(V, -w); } M.makeBasis(X, Y, Z).scale(V.set(size, size, size)).setPosition(x, y, z);
-    s.map.value = o.map ?? null; s.a.set(...(o.a ?? NIL)); s.b.set(...(o.b ?? NIL)); s.c.set(...(o.c ?? NIL)); s.w.set(...(o.wall ?? OPEN)); for (const m of s.m) { m.geometry = g[k]; m.matrix.copy(M); m.matrixWorldNeedsUpdate = true; m.visible = true; } return true;
+    s.map.value = o.map ?? null; s.a.set(...(o.a ?? NIL)); s.b.set(...(o.b ?? NIL)); s.c.set(...(o.c ?? NIL)); { const [x, y, z, d] = o.wall ?? OPEN; s.w.set(x, y, z, d - x * O.x - z * O.z); /* the shader asks a drawn place */ } for (const m of s.m) { m.geometry = g[k]; m.matrix.copy(M); m.matrixWorldNeedsUpdate = true; m.visible = true; } return true;
   }
   /** Hides the places nothing was put in. Says how many are in use. */
   end() { for (let i = this.n; i < this.s.length; i++) for (const m of this.s[i].m) m.visible = false; return this.n; }

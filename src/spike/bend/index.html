@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Unfinished Atlas: ice test</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b0d11;color:#dfe3e8;font:17px/1.5 Georgia,'Times New Roman',serif;overflow:hidden} canvas{display:block;position:fixed;inset:0;width:100vw;height:100vh;filter:grayscale(1);outline:none}
+  #say{position:fixed;left:0;right:0;bottom:13vh;text-align:center;pointer-events:none;opacity:0;transition:opacity .5s} #say span{background:#0b0d11b8;padding:7px 18px;border-radius:3px}
+  #key span{margin:0 .5em;background:#0b0d11b8;padding:6px 14px 6px 8px;border-radius:3px;white-space:nowrap} #key{position:fixed;left:0;right:0;bottom:5vh;text-align:center;pointer-events:none} kbd{font:inherit;border:1px solid #dfe3e8aa;border-radius:4px;padding:1px 9px;margin:0 6px 0 0;background:#0b0d11b8}
+  .card{position:fixed;inset:0;background:#0b0d11e8;overflow:auto;display:flex} .card[hidden]{display:none} .card>div{max-width:34em;padding:4vh 24px;margin:auto} h1{font-size:26px;font-weight:normal;margin:0 0 .6em}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:.35em 1.2em;margin:1.4em 0} dt{text-align:right} dd{margin:0;opacity:.85}
+  button{font:inherit;padding:8px 22px;border:1px solid #dfe3e8;background:none;color:inherit;border-radius:3px;cursor:pointer;margin:0 12px 0 0} button:focus-visible{outline:2px solid #dfe3e8;outline-offset:3px} textarea{font:inherit;width:100%;box-sizing:border-box;background:#161a20;color:inherit;border:1px solid #dfe3e866;border-radius:3px;padding:10px} pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,Menlo,monospace;background:#161a20;padding:12px;border-radius:3px;user-select:all} label{display:block;margin:1.2em 0 .4em}
+</style></head>
+<body><div id="say"><span></span></div><div id="key"></div>
+<div class="card" id="start"><div><h1>First Reach</h1><p>It is night, and the sea has frozen. There is a lamp on the far shore. Somebody is going over just now.</p>
+<dl><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>go, and the mouse to look</dd><dt><kbd>Shift</kbd></dt><dd>fast</dd><dt><kbd>X</kbd></dt><dd>hold: down low</dd><dt><kbd>Space</kbd></dt><dd>jump, and out of the water</dd><dt><kbd>Esc</kbd></dt><dd>stop, and the four questions at the end</dd></dl>
+<p>Five minutes, with sound if you can.</p><button id="go" disabled>One moment</button></div></div>
+<div class="card" id="rest" hidden><div><h1>Stopped</h1><button id="on">Go on</button><button id="done">Finish: four questions</button></div></div>
+<div class="card" id="end" hidden><div></div></div>
+<script type="module" src="./page.ts"></script></body></html>

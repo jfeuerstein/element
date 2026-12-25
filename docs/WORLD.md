@@ -15,7 +15,7 @@ The plan for growing the game from one delta to a whole world. Nothing here is b
 |---|---|---|
 | Sheet of paper | 1.28 x 1.28 km | 16.6 x 14.1 km (13 x 11 sheets of the same size) |
 | Land | 1.6 km² | 106 km² |
-| Ground shaped by hand | 1.6 km² | 7.4 km² more, in 47 places |
+| Ground shaped by hand | 1.6 km² | 8.8 km² more, in 47 places |
 | Longest trip between two places | 2 minutes riding | 21 minutes riding |
 | Typical gap between neighbouring places | | 1.05 km: 80 seconds riding, under 3 minutes running |
 
@@ -142,7 +142,7 @@ Every stage ends with a game that can be played and delivered. It is fine to sto
 |---|---|---|---|---|---|
 | 1 A table big enough | The engine above; the delta unchanged on it; grey ground for the whole world, so all of it can be crossed | | | | |
 | 2 The city on the river | The Stair Country | 6.9 km² | 1.5 km² | 4 | 14 |
-| 3 North to the ice | The Folds, the Floe Coast | 23.4 km² | 1.7 km² | 9 | 18 |
+| 3 North to the ice | The Folds, the Floe Coast | 23.4 km² | 3.1 km² | 9 | 18 |
 | 4 Out to sea | The Middle Sea, the Quarrel Isles; sailing | 2.5 km² | 1.1 km² | 7 | 14 |
 | 5 West to the fire | The Truce Orchards, the Kettle Hills, the Cinder Coast | 26.9 km² | 2.0 km² | 12 | 22 |
 | 6 East to the blank | The Answering Wood, the Blank, the Hour Valley | 32.7 km² | 0.9 km² | 11 | 16 |
@@ -203,6 +203,10 @@ A region goes along a line of stations. Each station has one owner, writes only 
 
 - Before the line starts, one hand writes the region's sheet: the story in one page, the people, what each page asks, what must not be copied from anywhere. All stations read the same sheet.
 - Shared engine files have one owner. A station that needs a change there asks for it.
+- **Reading.** A story is not finished when its writer has read it.
+  1. Before anybody else reads it, print the last sentence of every talk in one column for each person, with the number of words in each sentence beside it (`READ=last`, see `docs/world/stair-story.md`, section 12). Whoever's column could belong to somebody else is rewritten, the person and not the line.
+  2. Then three readers, one after the other, each of them new. Each gets the played text of a different walk and nothing else, and says where they stopped caring, whom they could not tell apart, what they were told twice, and what they did not understand.
+  3. Mend after each one, and explain nothing to the next.
 - Pictures are the narrow place: one machine takes three at a time. Checks by number run first, pictures only of what changed.
 - The Stair Country goes down the line alone and slowly. It shows what the line gets wrong. Only then do others follow close behind.
 
@@ -225,6 +229,7 @@ The list for later, none of it broken:
 - Movement: running up very steep stairs a foot still cuts in now and then; the rear foot floats one drawing at push-off; Wick's leap is short.
 - Blows: the sling's swing is faint against cloud; the smear of Dalt's earth blow stretches; the wind that meets a kick, seen from 35 degrees.
 - World: 31 cliff wedges push a little at their tips; people gain a line and some colour in one step at about 21 m; a flat brown patch of rock at 493,-350.
+- the pebbles of the plant "tuft" (`flora.ts`) are set level, so on a slope the lower ones hang in the air: tilt the tuft to the ground (moves plants, so write golden anew)
 
 ## Risks
 

@@ -1,6 +1,8 @@
 import type { V2 } from '../core/math';
 /** The Lantern Delta. +x east, +z south. All numbers in metres. */
 export const HALF = 640;
+/** Metres between two points of the ground, and how many points there are along one side of the delta. */
+export const CELL = 2, N = (HALF * 2) / CELL + 1;
 
 export interface Site { id: string; x: number; z: number; r: number; h: number; f: number }
 /** Flattened pads: r = flat radius, f = falloff width. */

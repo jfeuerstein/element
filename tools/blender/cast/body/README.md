@@ -105,3 +105,6 @@ With `npm run dev` running and `HERO_BASE` set to the hero's `work/base.blend` (
 - **The lining of a shoulder cape is marked by +20 on its angle**: the arm lifts it by a thinner arm (`R` in `skin.ts`). Beside the arm the lining is nearer the arm's middle than the cloth above it, was lifted further, and showed as a dark blot.
 - **A coat under a steel plate gets a `ball`** (.049 in `garrison`), or the back of the shoulder comes through the plate when the arm hangs.
 - **Whoever puts both hands behind the head needs `still` on shirt and coat, and `unseen` on the shirt** (Wick, `SAY` in `people.ts`): that is a pose of his talk, not of his idle stance. Look at it with `STANCE.<id>.arm = 30`.
+- **People and outfits of a region** are built by the same steps from `tools/blender/cast/stair` (see `docs/world/stair-people.md`). `CAST_RIGS`, `CAST_KIND`, `HEAD_OUT`, `BODY_OUT`, `TOWN_WORK` and `TOWN_NAME` say where the joints lie, how fine the pack is and where it goes; without them everything is built as before.
+- **How far hanging cloth keeps off the thigh is `aFold.x`**: over 64 it is 22 mm, over 25 8 mm, under -20 -6 mm, under -50 -16 mm. A flap that lies on a coat takes its marks and weights from the coat.
+- **A head of one's own over an outfit** gets the long neck of the crowd's heads (`dress` in the row, `head.py`).
