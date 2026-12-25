@@ -7,7 +7,7 @@ import { AIR } from '../models/people'; import { breezeAt } from './rules';
 /** Gusts run faster than the seeds they carry, metres a second. */
 const GUST = 4.4, /** seeds, and the square round the eye they are spread over */ SEEDS = 90, S = 28, /** smoke is drawn as a band of so many pieces */ LONG = 18, MOST = 14, FAR = 420;
 /** Where something burns all day. `roll`: smoke too heavy to rise, it follows the ground; `size` 1 is a camp fire. */
-export interface Smoke { x: number; y: number; z: number; size: number; roll?: number }
+export interface Smoke { x: number; y: number; z: number; size: number; roll?: number; /** it moves or grows, so it is looked at in every frame */ live?: boolean }
 const GROUND_AT = `texture2D( uHeight, q/${(HALF * 2).toFixed(1)}+.5 ).r`;
 export class Breeze {
   group = new THREE.Group(); private gone = { value: new THREE.Vector2() }; private was = new THREE.Vector3(NaN, 0, 0); private at: THREE.InstancedBufferAttribute; private smoke: THREE.InstancedBufferGeometry; private t = 0;
