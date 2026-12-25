@@ -12,7 +12,7 @@ export const UPPER = { A: ['', 'A', 'CA', 'ACA', 'CAAC'], B: ['', 'B', 'BB', 'BA
 /** Paint on shutters, doors and galleries, one for each stamp: strong colour is kept for people. */
 const PAINT: Record<string, number> = { A1: 0x768272, A2: 0x72818a, A3: 0x86705f, A4: 0x768272, A5: 0x72818a, B1: 0x7d7460, B2: 0x86705f, B3: 0x72818a, B4: 0x7d7460, B5: 0x86705f, C1: 0x72818a, C2: 0x958764, C3: 0x768272, C4: 0x86705f, C5: 0x958764, K3: 0x72818a };
 /** Five limes. A house is stamped in plain lime and each copy is multiplied by one of these, so timber and roof turn a shade with the wall. */
-export const LIMES = [[1, 1, 1], [1, 0.93, 0.78], [0.86, 0.92, 0.96], [1, 0.88, 0.81], [0.88, 0.94, 0.82]] as const, LIME = 0xe2dccb;
+export const LIMES = [[1.03, 1, 0.93], [1.02, 0.9, 0.68], [0.8, 0.92, 0.96], [1.02, 0.82, 0.71], [0.86, 0.94, 0.76]] as const, LIME = 0xe2dccb;
 export const STAMPS = Object.keys(PAINT); export type Form = 'near' | 'middle' | 'far';
 /** Metres: a quay floor, an upper floor, how far the first of them stands out, the front of the lowest floor from the middle of the house, and the two roofs: half their width, their height, where their middle lies. */
 export const Q = 3.2, UP = 2.6, JETTY = 0.45, FRONT = 4.5, ROOF_G = { half: 3.32, h: 2.3, z: 0 }, ROOF_E = { half: 5.45, h: 2.3, z: 0.225 };

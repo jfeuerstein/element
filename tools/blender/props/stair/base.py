@@ -1,7 +1,7 @@
 """What the parts of the Stair Country have in common: its colours, and pieces that cost few triangles because one side of them is never seen.
 Everything here was built by people who build boats: ribs that are grown, not sawn, boards that lap, roofs like a hull turned over."""
 from kit import *
-TIM, OLD, STONE1, STONE2, WET, LIME, ROOF, BRASS = 0x6b5a48, 0x4c4238, 0xb9b4a2, 0x97948a, 0x6a6f6c, 0xe2dccb, 0x4f4d50, 0xb08a4a
+TIM, OLD, STONE1, STONE2, WET, LIME, ROOF, BRASS = 0x6b5a48, 0x4c4238, 0xb9b4a2, 0x97948a, 0x6a6f6c, 0xe2dccb, 0x6e645c, 0xb08a4a
 IRN, SOAK, WEED, RAW, CORD, FOAM, RILL = 0x4a4844, 0x3f3b35, 0x59644c, 0x8d7a60, 0xa8946c, 0xdfe6e0, 0x8fb0b2
 T0, T1 = (lambda k=1.: ('T0', k)), (lambda k=1.: ('T1', k))
 STONES = [T0(.90), T0(1.), T0(1.06), T0(.95), T0(1.12), T0(.80), T0(1.02)]                      # one wall takes one tint: dry or wet

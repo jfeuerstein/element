@@ -121,7 +121,7 @@ def _(p): ys = [0, .92, 1.54, 2.50, 3.16, 4.0, 4.7, 5.4]; [p.box(.80 - .03 * (i 
 # ------------------------------------------------------------------ edges
 @part('quayrim', seed=321, reach=.35, gutter=1)                               # the edge of an ordinary quay, 4 x .35 x 1: y = 0 is the paving, the wall below stands at z = 0 and the rim hangs a hand over it (+z). A ring to tie up to
 def _(p):
-    for a, b in ((-2, -.86), (-.86, .52), (.52, 2)): p.box(b - a - .015, .34, 1.0, pick(p, [STONE1, dim(STONE1, .93), dim(STONE1, 1.05)]), (a + b) / 2, -.30, -.40, bev=.045)
+    for a, b in ((-2, -.86), (-.86, .52), (.52, 2)): p.box(b - a - .015, .34, 1.0, pick(p, [dim(STONE1, .90), dim(STONE1, .84), dim(STONE1, .96)]), (a + b) / 2, -.30, -.40, bev=.045)
     p.push(-.2, -.12, .11, .35); P = [[math.sin(i / 10 * TAU) * .13, -.13 + math.cos(i / 10 * TAU) * .13, 0] for i in range(11)]; p.tube(P, .020, 4, IRN, cap=False); p.pop(); p.box(.12, .12, .06, IRN, -.2, -.18, .11, bev=.01)
 @part('auntsrim', seed=322, reach=.45, gutter=1, ao=.8)                       # the Aunts' loading quay, 8 x 4.6 x 1.8: y = 0 is the paving. A heavy kerb with grooves worn by ropes, fenders of whole trunks down to -4.2, a post to moor to, and slots where spilled grain is swept through to the fish
 def _(p):
@@ -135,4 +135,4 @@ def _(p):
 @part('flags', seed=323, reach=.3, gutter=1)                                  # paving, 4 x 4: y = 0 is its top
 def _(p):
     from m_walls import paving
-    paving(p, 4, 4, 0., 4, 5, cols=[dim(STONE1, k) for k in (.86, .93, .98, .90, 1.02)], tooth=.42)
+    paving(p, 4, 4, 0., 4, 5, cols=[dim(STONE1, k) for k in (.76, .82, .87, .79, .91)], tooth=.42)
