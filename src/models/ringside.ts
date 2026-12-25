@@ -47,4 +47,6 @@ export function ringside(k: Kit) {
       g.cyl(R + 0.42, 0.12, 1.35, 12, 0x6f7a78, 0, y + 0.3 + H, 0); g.cyl(R + 0.44, R + 0.44, 0.09, 12, 0x4e5654, 0, y + 0.26 + H, 0); g.cyl(0.13, 0.02, 0.6, 6, RUST, 0, y + 1.6 + H, 0);
       g.beam([-0.7, y + 0.5, -R], [-1.15, y - 0.35, -R - 1.15], 0.24, WOOD, 0.1); g.tube([[-1.12, y - 0.4, -R - 1.1], [-1.13, 1.3, -R - 1.12]], 0.02, 0.02, 4, DARK); g.cyl(0.17, 0.22, 0.36, 9, 0x8a6a4a, -1.13, 0.96, -R - 1.12); k.part('ladder', 1.0, 0.0, -2.2, Math.PI, 1); });
     const X = Math.sin(a) * r, Z = Math.cos(a) * r; for (const x of [-1.4, 1.4]) for (const z of [-1.4, 1.4]) k.colCyl(0.24, y - y0, X + Math.cos(a) * x + Math.sin(a) * z, y0, Z - Math.sin(a) * x + Math.cos(a) * z); k.colCyl(R + 0.1, H + 0.9, X, y, Z); }
+  // five lanterns: on the two posts of the ring, on the two poles that frame the day-mark, and in Pao's door. By night each lays a pool of warm light on the floor or against the wall, and whoever stands before one stands out
+  for (const [a, r, y, p] of [[2.0, 7.55, 2.02, 8], [4.3, 7.55, 2.02, 8], [6.74, 12.85, 2.55, 13.5], [5.88, 12.85, 2.55, 13.5]]) at(a, r, () => { g.beam([0, y + 0.42, p - r], [0, y + 0.42, -0.08], 0.06, DARK); k.lantern(0, y, 0, 0.22, 0xffb45a, 0.42); }); at(3.15, 10.35, () => k.lantern(0.62, 1.95, 0, 0.22, 0xffb45a, 0.5));
 }
