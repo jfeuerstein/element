@@ -4,10 +4,11 @@ import type { At } from '../../../world/contract';
 import type { Kit } from '../../../models/kit';
 import { AUNTS, AXLE, B, backOf, basin, BASINS, BED, EDGE, F4, FRAMES, GAP, housesOf, LOCK, MILLS, QUAY, RISE, ROAD, ROWS, rowsOf, STAIRS, THICK, WALK, WARM, WEIR, X, type House } from './plan';
 import { freeSide, houseCols, wallTop } from '../parts';
+import { tiled, type Tiles } from './tiles';
 import { block, FACE, H, parapet, pave, PI, rim, slab, slope, stair, steps, TINT, wall, WET, wetstair, OLD, DRY, DAMP, drain } from './lay';
 import { Ferry } from './boats';
 import { city, weirOf } from './city';
-import { type Dress, fleet, leftBank, onHouses, piles, type Plant, rightBank, wallLow, wallUp } from './dress';
+import { bakehouse, type Dress, fleet, leftBank, onHouses, piles, type Plant, rightBank, wallLow, wallUp } from './dress';
 import { CRANE, crane } from './folk';
 import { Mover } from './movers';
 import type { Locks } from './water';
@@ -19,15 +20,15 @@ export interface Fall { frame: number; x0: number; x1: number; z: number; y: num
 /** A square peg for the windle: `up` lets water in, the other way lets it out. `lock`: the pegs of the chamber that stands in basin `n`; `bell`: the bell on the gauge post. */
 export interface Peg { kind: 'basin' | 'lock' | 'bell'; n: number; at: At }
 export interface Door { at: At; to: At; name: string }
-export interface Place { kits: Map<string, Kit>; houses: House[]; /** which basin each house stands in */ basinOf: number[]; movers: Mover[]; pools: Pool[]; falls: Fall[]; doors: Door[]; /** places with a name, true metres and the height of the floor */ spots: Record<string, [x: number, y: number, z: number, yaw: number]>; lamps: [number, number, number, number][]; run: Running; pegs: Peg[]; /** trees and pots, for whoever keeps the plants */ plants: Plant[]; /** chimneys that smoke */ smoke: { x: number; y: number; z: number; big?: boolean }[] }
+export interface Place { kits: Map<string, Kit>; houses: House[]; /** which basin each house stands in */ basinOf: number[]; movers: Mover[]; pools: Pool[]; falls: Fall[]; doors: Door[]; /** places with a name, true metres and the height of the floor */ spots: Record<string, [x: number, y: number, z: number, yaw: number]>; lamps: [number, number, number, number][]; run: Running; pegs: Peg[]; /** trees and pots, for whoever keeps the plants */ plants: Plant[]; /** chimneys that smoke */ smoke: { x: number; y: number; z: number; big?: boolean }[]; /** walls, paving, parapets: one list for each stone */ tiles: Tiles }
 
 const sides = [-1, 1] as const, name = (s: number) => (s < 0 ? 'left' : 'right') as 'left' | 'right';
 /** A box given by its two ends across the river, whichever bank: metres from the edge of the quay. */
 const across = (s: -1 | 1, d0: number, d1: number, wide = 220): [number, number] => { const a = X(s, d0, wide), b = X(s, d1, wide); return a < b ? [a, b] : [b, a]; };
 
 export function build(kit: (name: string) => Kit): Place {
-  const kits = new Map<string, Kit>(), P: Place = { kits, houses: [], basinOf: [], movers: [], pools: [], falls: [], doors: [], spots: {}, lamps: [], run: null!, pegs: [], plants: [], smoke: [] };
-  const use = (id: string, f = F4) => { let k = kits.get(id); if (!k) kits.set(id, (k = kit(id))); k.at(f.b.x, f.b.z, f.ry, 0); return k; }, spot = (id: string, x: number, y: number, z: number, yaw = 0) => { const [X0, Z0] = F4.out(x, z); P.spots[id] = [X0, y, Z0, yaw + F4.ry]; };
+  const kits = new Map<string, Kit>(), P: Place = { kits, houses: [], basinOf: [], movers: [], pools: [], falls: [], doors: [], spots: {}, lamps: [], run: null!, pegs: [], plants: [], smoke: [], tiles: new Map() };
+  const use = (id: string, f = F4) => { let k = kits.get(id); if (!k) kits.set(id, (k = tiled(kit(id), P.tiles))); k.at(f.b.x, f.b.z, f.ry, 0); return k; }, spot = (id: string, x: number, y: number, z: number, yaw = 0) => { const [X0, Z0] = F4.out(x, z); P.spots[id] = [X0, y, Z0, yaw + F4.ry]; };
   banks(use); lower(use); upper(use); gap(use('stair.4.left')); warm(use('stair.4.left')); aunts(use('stair.4.right')); road(use('stair.4.left'));
   for (const n of [3, 5]) next(use, n, P);
   P.houses.push(...housesOf(ROWS, F4)); const hk = use('stair.4.houses'); hk.at(0, 0, 0, 0);
@@ -189,4 +190,4 @@ export function settle(P: Place, w: Locks, t: number, dt: number, free: (x: numb
 // ── the bakehouse, inside ───────────────────────────────────────────────────────────────────────
 /** Rooms lie far under the ground, where the engine has no sky and no ground of its own. */
 export const ROOM = -290;
-function room(k: Kit) { const [x, z] = F4.out(-134.5, WARM.door); k.at(x, z, F4.ry + H, ROOM); const g = k.g; block(k, -6.6, 6.6, -4.6, 4.6, -1, 0); g.box(12, 0.3, 8, 0x9a8a72, 0, -0.3, 0); for (const [w, d, px, pz] of [[12.6, 0.5, 0, -4.25], [12.6, 0.5, 0, 4.25], [0.5, 8, -6.25, 0], [0.5, 8, 6.25, 0]]) { g.box(w, 3.6, d, 0xd8cfb9, px, 0, pz); k.col(w, 4.4, d, px, 0, pz, { climb: false }); } }
+function room(k: Kit) { const [x, z] = F4.out(-134.5, WARM.door); k.at(x, z, F4.ry + H, ROOM); const g = k.g; block(k, -6.6, 6.6, -4.6, 4.6, -1, 0); g.box(12, 0.3, 8, 0x9a8a72, 0, -0.3, 0); for (const [w, d, px, pz] of [[12.6, 0.5, 0, -4.25], [12.6, 0.5, 0, 4.25], [0.5, 8, -6.25, 0], [0.5, 8, 6.25, 0]]) { g.box(w, 3.6, d, 0xd8cfb9, px, 0, pz); k.col(w, 4.4, d, px, 0, pz, { climb: false }); } bakehouse(k); }
