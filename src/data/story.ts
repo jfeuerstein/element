@@ -114,7 +114,7 @@ export const TALK: Record<string, Talk> = {
 
 /** Ruyen's confession and the last choice. */
 function* finale(c: C): Generator<Y, void, any> {
-  yield '*~d The atlas is open on the table. There is almost no white left in it. He does not look at it.'; yield '~y I was nineteen. The House was poor. A gentleman came and asked for copies of the river charts. He said it was for a dredging company.';
+  yield c.pages >= 8 ? '*~d The atlas is open on the table. There is almost no white left in it. He does not look at it.' : '*~d The atlas is open on the table, at a page that is still white. He does not look at it.'; yield '~y I was nineteen. The House was poor. A gentleman came and asked for copies of the river charts. He said it was for a dredging company.';
   yield '~D I did not ask which one. I noticed that I did not ask. I have been noticing it for fifty-two years.'; yield '~D They came up this river with my handwriting in their coats.';
   const i = yield ['Why did you bring me here?', 'Did the five of them know?', '(Close the atlas.)'];
   if (i === 0) yield '~d Because I wanted it finished. And because I wanted it finished by someone who would argue with me.'; if (i === 1) yield '~w They knew what a map is for, in the end. They gave it back to the sea rather than find out twice.'; if (i === 2) yield '*~d He nods, as if you had said something.';
