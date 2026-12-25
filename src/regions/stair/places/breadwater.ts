@@ -5,6 +5,7 @@ import type { Kit } from '../../../models/kit';
 import { AUNTS, AXLE, B, backOf, basin, BASINS, BED, EDGE, F4, FRAMES, GAP, housesOf, LOCK, MILLS, QUAY, RISE, ROAD, ROWS, rowsOf, STAIRS, THICK, WALK, WARM, WEIR, X, type House } from './plan';
 import { freeSide, houseCols, wallTop } from '../parts';
 import { tiled, type Tiles } from './tiles';
+import type { Fire } from './fires';
 import { block, FACE, H, parapet, pave, PI, rim, slab, slope, stair, steps, TINT, wall, WET, wetstair, OLD, DRY, DAMP, drain } from './lay';
 import { Ferry } from './boats';
 import { city, weirOf } from './city';
@@ -20,20 +21,20 @@ export interface Fall { frame: number; x0: number; x1: number; z: number; y: num
 /** A square peg for the windle: `up` lets water in, the other way lets it out. `lock`: the pegs of the chamber that stands in basin `n`; `bell`: the bell on the gauge post. */
 export interface Peg { kind: 'basin' | 'lock' | 'bell'; n: number; at: At }
 export interface Door { at: At; to: At; name: string }
-export interface Place { kits: Map<string, Kit>; houses: House[]; /** which basin each house stands in */ basinOf: number[]; movers: Mover[]; pools: Pool[]; falls: Fall[]; doors: Door[]; /** places with a name, true metres and the height of the floor */ spots: Record<string, [x: number, y: number, z: number, yaw: number]>; lamps: [number, number, number, number][]; run: Running; pegs: Peg[]; /** trees and pots, for whoever keeps the plants */ plants: Plant[]; /** chimneys that smoke */ smoke: { x: number; y: number; z: number; big?: boolean }[]; /** walls, paving, parapets: one list for each stone */ tiles: Tiles; /** What a story can ask for: `hats`, has walked past every one of these five; `rings`, has stood in one of these three. True metres and how near. */ marks: Record<'hats' | 'rings', [x: number, y: number, z: number, near: number][]> }
+export interface Place { kits: Map<string, Kit>; houses: House[]; /** which basin each house stands in */ basinOf: number[]; movers: Mover[]; pools: Pool[]; falls: Fall[]; doors: Door[]; /** places with a name, true metres and the height of the floor */ spots: Record<string, [x: number, y: number, z: number, yaw: number]>; lamps: [number, number, number, number][]; run: Running; pegs: Peg[]; /** trees and pots, for whoever keeps the plants */ plants: Plant[]; /** chimneys that smoke */ smoke: { x: number; y: number; z: number; big?: boolean }[]; /** walls, paving, parapets: one list for each stone */ tiles: Tiles; fires: Fire[]; /** What a story can ask for: `hats`, has walked past every one of these five; `rings`, has stood in one of these three. True metres and how near. */ marks: Record<'hats' | 'rings', [x: number, y: number, z: number, near: number][]> }
 
 const sides = [-1, 1] as const, name = (s: number) => (s < 0 ? 'left' : 'right') as 'left' | 'right';
 /** A box given by its two ends across the river, whichever bank: metres from the edge of the quay. */
 const across = (s: -1 | 1, d0: number, d1: number, wide = 220): [number, number] => { const a = X(s, d0, wide), b = X(s, d1, wide); return a < b ? [a, b] : [b, a]; };
 
 export function build(kit: (name: string) => Kit): Place {
-  const kits = new Map<string, Kit>(), P: Place = { kits, houses: [], basinOf: [], movers: [], pools: [], falls: [], doors: [], spots: {}, lamps: [], run: null!, pegs: [], plants: [], smoke: [], tiles: new Map(), marks: { hats: AUNTS.map(([, z]) => { const [a, b] = F4.out(B.W + 5, z); return [a, B.quay, b, 8]; }), rings: GAP.z.map(z => { const [a, b] = F4.out(-B.W - GAP.d, z); return [a, B.quay, b, 7]; }) } };
+  const kits = new Map<string, Kit>(), P: Place = { kits, houses: [], basinOf: [], movers: [], pools: [], falls: [], doors: [], spots: {}, lamps: [], run: null!, pegs: [], plants: [], smoke: [], tiles: new Map(), fires: [], marks: { hats: AUNTS.map(([, z]) => { const [a, b] = F4.out(B.W + 5, z); return [a, B.quay, b, 8]; }), rings: GAP.z.map(z => { const [a, b] = F4.out(-B.W - GAP.d, z); return [a, B.quay, b, 7]; }) } };
   const use = (id: string, f = F4) => { let k = kits.get(id); if (!k) kits.set(id, (k = tiled(kit(id), P.tiles))); k.at(f.b.x, f.b.z, f.ry, 0); return k; }, spot = (id: string, x: number, y: number, z: number, yaw = 0) => { const [X0, Z0] = F4.out(x, z); P.spots[id] = [X0, y, Z0, yaw + F4.ry]; };
-  banks(use); lower(use); upper(use); gap(use('stair.4.left')); warm(use('stair.4.left')); aunts(use('stair.4.right')); road(use('stair.4.left'));
+  banks(use); lower(use); upper(use); gap(use('stair.4.left')); warm(use('stair.4.left'), P); aunts(use('stair.4.right')); road(use('stair.4.left'));
   for (const n of [3, 5]) next(use, n, P);
   P.houses.push(...housesOf(ROWS, F4)); const hk = use('stair.4.houses'); hk.at(0, 0, 0, 0);
   for (const h of P.houses) { const f = [...freeSide(h.id, 1, 'near', h.by[0]), ...freeSide(h.id, -1, 'near', h.by[1])]; houseCols(hk, h.id, h.x, h.y, h.z, h.ry, f); }
-  P.run = moving(kit, P); room(use('stair.4.room'));
+  P.run = moving(kit, P); room(use('stair.4.room'), P);
   P.pools.push({ of: 4, frame: 4, x0: -B.W, x1: LOCK.x0 - LOCK.side, z0: -B.L, z1: B.L }, { of: 4, frame: 4, x0: LOCK.x0 - LOCK.side, x1: LOCK.x1 + LOCK.side, z0: -B.L, z1: 35.5 }, { of: 4, frame: 4, x0: LOCK.x1 + LOCK.side, x1: B.W, z0: -B.L, z1: B.L }, { of: 4, chamber: true, frame: 4, x0: LOCK.x0, x1: LOCK.x1, z0: 35.5, z1: 65.5 }, { of: 5, chamber: true, frame: 4, x0: LOCK.x0, x1: LOCK.x1, z0: -92.5, z1: -62.5 }, { of: 3, frame: 4, x0: LOCK.x0, x1: LOCK.x1, z0: 65.5, z1: 70 }, { of: 4, frame: 4, x0: LOCK.x0, x1: LOCK.x1, z0: -62.5, z1: -B.L });
   P.falls.push({ frame: 4, x0: WEIR.up.x0, x1: WEIR.up.x0 + WEIR.up.bays * 8, z: -B.L, y: B.up - 2.3, from: 5, into: 4, kind: 'weir' }, { frame: 4, x0: WEIR.low.x0, x1: WEIR.low.x0 + WEIR.low.bays * 8, z: B.L + THICK, y: B.quay - 2.3, from: 4, into: 3, kind: 'weir' }); for (const x of MILLS) P.falls.push({ frame: 4, x0: x - 0.9, x1: x + 0.9, z: B.L + THICK, y: 105.5, from: 4, into: 3, kind: 'spout' });
   const [dx, dz] = F4.out(-124.4, WARM.door), [ix, iz] = F4.out(-131, WARM.door + 1.5); P.doors.push({ name: 'The bakehouse', at: [dx, dz, F4.ry - H, B.quay], to: [ix, iz, F4.ry - H, ROOM] });
@@ -123,8 +124,8 @@ function gap(k: Kit) {
   { const [lx, lz] = [bx + 1.1, -38.9]; for (let i = 0; i < 6; i++) g.blob(0.35 + r() * 0.3, glass[i % 5], lx + (r() - 0.5) * 0.9, y, lz + (r() - 0.5) * 0.9, 0.5, 0.12, 1); g.cyl(0.12, 0.15, 0.1, 6, 0x4a4238, lx, y + 0.24, lz); g.cyl(0.09, 0.09, 0.2, 6, 0xb9b08c, lx, y + 0.34, lz); g.cyl(0.03, 0.15, 0.1, 6, 0x4a4238, lx, y + 0.54, lz); }
 }
 /** The Warm Wall: eleven ovens in a row against the terrace, and among them the door of the bakehouse, which stands above. */
-function warm(k: Kit) {
-  const x = -B.W - WARM.d + 1.6, y = B.quay; WARM.ovens.forEach((z, i) => { k.part(i % 3 === 1 ? 'warmB' : 'warmA', x, y, z, H, 1, TINT); }); for (const z of WARM.piers) k.part('warmend', x + 0.2, y, z, H, 1, TINT);
+function warm(k: Kit, P: Place) {
+  const x = -B.W - WARM.d + 1.6, y = B.quay; WARM.ovens.forEach((z, i) => { k.part(i % 3 === 1 ? 'warmB' : 'warmA', x, y, z, H, 1, TINT); if (i % 3 !== 1) { const [a, b] = F4.out(x + 0.66, z); P.fires.push({ x: a, y: y + 0.99, z: b, s: 1 }); } }); for (const z of WARM.piers) k.part('warmend', x + 0.2, y, z, H, 1, TINT);
   k.col(3, B.two - y, WARM.door - 1.1 - 10.8, -B.W - WARM.d + 1.4, y, (10.8 + WARM.door - 1.1) / 2, { surf: 'stone' }); k.col(3, B.two - y, 59.9 - WARM.door - 1.1, -B.W - WARM.d + 1.4, y, (59.9 + WARM.door + 1.1) / 2, { surf: 'stone' });
   // the way in: a deep doorway between two ovens
   k.g.box(0.5, B.two - y, 2.9, 0xd8cfb9, x - 1.2, y, WARM.door); k.part('door', x - 0.9, y, WARM.door, H, [1.12, 1.12, 1], [0x88603a]); k.g.box(1.8, 0.5, 2.9, 0x65503f, x - 0.1, y + 3.1, WARM.door); k.col(0.6, B.two - y, 2.4, x - 1.2, y, WARM.door, { surf: 'stone' });
@@ -190,4 +191,4 @@ export function settle(P: Place, w: Locks, t: number, dt: number, free: (x: numb
 // ── the bakehouse, inside ───────────────────────────────────────────────────────────────────────
 /** Rooms lie far under the ground, where the engine has no sky and no ground of its own. */
 export const ROOM = -290;
-function room(k: Kit) { const [x, z] = F4.out(-134.5, WARM.door); k.at(x, z, F4.ry + H, ROOM); const g = k.g; block(k, -6.6, 6.6, -4.6, 4.6, -1, 0); g.box(12, 0.3, 8, 0x9a8a72, 0, -0.3, 0); for (const [w, d, px, pz] of [[12.6, 0.5, 0, -4.25], [12.6, 0.5, 0, 4.25], [0.5, 8, -6.25, 0], [0.5, 8, 6.25, 0]]) { g.box(w, 3.6, d, 0xd8cfb9, px, 0, pz); k.col(w, 4.4, d, px, 0, pz, { climb: false }); } bakehouse(k); }
+function room(k: Kit, P: Place) { const [x, z] = F4.out(-134.5, WARM.door); k.at(x, z, F4.ry + H, ROOM); const g = k.g; block(k, -6.6, 6.6, -4.6, 4.6, -1, 0); g.box(12, 0.3, 8, 0x9a8a72, 0, -0.3, 0); for (const [w, d, px, pz] of [[12.6, 0.5, 0, -4.25], [12.6, 0.5, 0, 4.25], [0.5, 8, -6.25, 0], [0.5, 8, 6.25, 0]]) { g.box(w, 3.6, d, 0xd8cfb9, px, 0, pz); k.col(w, 4.4, d, px, 0, pz, { climb: false }); } bakehouse(k, P.fires); }

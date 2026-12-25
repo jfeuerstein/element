@@ -5,6 +5,7 @@ import type { House } from './plan';
 import { B, F4, HATCH, WARM, WEIR, YARD } from './plan';
 import { lanes } from './lay';
 import { tile } from './tiles';
+import type { Fire } from './fires';
 import { H, PI, TINT } from './lay';
 type P3 = [number, number, number];
 const FLOUR = 0xf2e6cc, WOOD = 0x65503f, DARK = 0x4a382c, BREAD = [0xc98a4a, 0xb8763a, 0xd9a860], STRIPE: Record<string, number[]> = { crust: [0xc9785a, FLOUR], leaf: [0x6f8f86, FLOUR], honey: [0xc99a45, FLOUR], blue: [0x4d7488, FLOUR] };
@@ -155,9 +156,9 @@ export function piles(k: Kit) {
   for (const [x, z, ry] of [[-84, -26, 0.3], [-46, 26, -0.6], [84, 30, 2.6]] as const) { /* a net on a long arm over the water */ g.push(x, B.bed, z, ry); const h = B.water - B.bed; for (const s of [-0.9, 0.9]) g.beam([s, 0, 0], [0, h + 2.6, 0], 0.16, WOOD); g.beam([0, h + 1.4, -3], [0, h + 4.4, 4.4], 0.12, 0x7a6248); g.beam([0, h + 1.4, -3], [0, h + 0.7, -3.1], 0.05, 0xb39a6c); g.box(0.5, 0.6, 0.5, 0x8a8778, 0, h + 0.2, -3.1); const T: P3 = [0, h + 4.3, 4.3], C: P3[] = [[-1.9, h + 2.2, 2.6], [1.9, h + 2.2, 2.6], [1.9, h + 2.2, 6.2], [-1.9, h + 2.2, 6.2]]; for (let i = 0; i < 4; i++) { g.beam(T, C[i], 0.035, 0x8d7a60); const a = C[i], b = C[(i + 1) % 4]; g.beam(a, b, 0.03, 0xcfc4a4); for (const u of [0.33, 0.66]) g.beam([a[0] + (b[0] - a[0]) * u, a[1], a[2] + (b[2] - a[2]) * u], [0, h + 1.5, 4.4], 0.014, 0xcfc4a4); } g.pop(); k.col(1.4, B.water + 2.4 - B.bed, 0.5, x, B.bed, z, { surf: 'wood' }, ry); }
 }
 /** The bakehouse from inside, 12 by 8 metres, its floor at 0: three ovens fed from here, one table where five can sit, a trough, racks of bread, and beside the door twenty-three hooks. x along the ovens, -z towards them. */
-export function bakehouse(k: Kit) {
+export function bakehouse(k: Kit, fires: Fire[]) {
   const g = k.g, dark = 0x54443a; for (let i = 0; i < 12; i++) for (let j = 0; j < 9; j++) g.box(0.98, 0.03, 0.87, [0xa3937b, 0x9b8b72, 0xa99980, 0x95866e, 0xa08f77][(i * 7 + j * 3 + ((i * j) % 3)) % 5], -5.5 + i, -0.012, -3.56 + j * 0.89); g.box(12.6, 0.2, 8.8, 0x8f7f6b, 0, 3.62, 0); for (const x of [-4.4, -1.5, 1.5, 4.4]) { g.box(0.26, 0.34, 8.2, dark, x, 3.28, 0); for (const z of [-3.75, 3.75]) g.box(0.24, 3.3, 0.24, dark, x, 0, z); } g.box(12.1, 0.9, 0.06, 0xa9997f, 0, 0, 3.98);
-  for (const x of [-3.6, -0.2, 3.2]) { k.part('warmA', x, 0, -4.35, 0, 0.7, TINT); k.col(2.7, 3.4, 1.8, x, 0, -4.0, { surf: 'stone', climb: false }); const [a, b] = k.w(x, -2.4); k.lamps.push([a, ROOM_Y + 1.0, b, 0.6]); } for (const x of [-1.9, 1.5, 5.2]) { g.beam([x, 0.02, -2.6], [x + 0.12, 2.5, -3.3], 0.05, 0x8a6a49); g.box(0.34, 0.5, 0.03, 0x9a7a54, x + 0.13, 2.4, -3.32); }
+  for (const x of [-3.6, -0.2, 3.2]) { k.part('warmA', x, 0, -4.35, 0, 0.7, TINT); { const [u, v] = k.w(x, -4.35 + 0.66 * 0.7); fires.push({ x: u, y: ROOM_Y + 0.99 * 0.7, z: v, s: 0.7 }); } k.col(2.7, 3.4, 1.8, x, 0, -4.0, { surf: 'stone', climb: false }); const [a, b] = k.w(x, -2.4); k.lamps.push([a, ROOM_Y + 1.0, b, 0.6]); } for (const x of [-1.9, 1.5, 5.2]) { g.beam([x, 0.02, -2.6], [x + 0.12, 2.5, -3.3], 0.05, 0x8a6a49); g.box(0.34, 0.5, 0.03, 0x9a7a54, x + 0.13, 2.4, -3.32); }
   // the table for five, bread on it, mugs; a lamp low over it
   table(k, 0.4, 0.7, 0, H, 2.8); for (const [x, z, r] of [[0.1, 0.62, 0.17], [1.1, 0.8, 0.14]]) g.blob(r, 0xb97a3c, x, 0.83, z, 0.6, 0.08, 1); for (const [x, z] of [[-0.6, 0.5], [-0.2, 0.95], [0.6, 0.42], [1.4, 0.5], [0.75, 1.0]]) g.cyl(0.05, 0.042, 0.1, 7, 0x86a59b, x, 0.77, z); g.beam([0.4, 3.3, 0.7], [0.4, 2.35, 0.7], 0.02, dark); k.lantern(0.4, 2.1, 0.7, 0.3, 0xffb45a, 0.7);
   // dough under cloths, flour
