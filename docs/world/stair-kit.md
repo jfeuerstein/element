@@ -137,7 +137,11 @@ Limits: near 9,000, middle 900, far 100; the corner house has two fronts and get
 
 **Stones in rows.** Walls, paving, rims, parapets and side eaves are not poured into the meshes of a place: `tile` (`places/tiles.ts`) writes down where each stands, and `Tiling` draws every copy from one. Breadwater has 2,560 of them in 14 lists. Poured, the place weighed 229 MB on the graphics card; now 81, city and houses included, and it is built in a third of the time.
 
-**The pack:** 104 parts, 45,470 triangles, 168,416 bytes, 3.7 for each triangle.
+**Fires.** An open oven has a hearth one can look into: vault, stone floor, loaves behind and beside the embers. The flames are not in the model: `fires` (`places/fires.ts`) draws every fire of a place in one call; the foot of a flame lies at x 0, y 0.99, z 0.66 of `warmA`, times the scale of the part.
+
+**Where calls can still be saved** (at night the street needs up to 390; the limit of the game is 400). (1) Lantern strings: the lanterns are parts, so each square of each kit has them in its near mesh, its glowing mesh and its shadow; all lanterns of a place in one list like `Tiling`, with the cord as thin boxes in the same geometry, would be two calls, glass and wood. (2) Lit panes: `Town` draws walls and panes of each stamp apart, up to 48 calls more than walls alone; a mark in the vertex colours (alpha 0 = a pane) and one material for both would halve that. (2) saves more than (1).
+
+**The pack:** 104 parts, 46,195 triangles, 173,604 bytes, 3.8 for each triangle.
 
 ## Where it differs from the specification
 

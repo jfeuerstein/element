@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { clamp, damp, wrapAngle } from '../../src/core/math';
 import { Input } from '../../src/core/input';
-import { aim, RIM, root, shift, WIN } from '../../src/core/origin';
+import { aim, RIM, root, shift, WIN, HAVE, settle } from '../../src/core/origin';
 import { PLAYER } from '../../src/data/cast';
 import { Effects } from '../../src/game/effects';
 import { TU } from '../../src/game/tuning';
@@ -42,7 +42,7 @@ export class Stage {
   /** Everything is made in pieces, so that the page can say how far it is. */
   async open(say: (k: number, t: string) => void | Promise<void> = () => {}) {
     let t0 = performance.now(); const did = (n: string) => { this.made.push([n, Math.round(performance.now() - t0)]); t0 = performance.now(); };
-    await say(0.05, 'Cutting the steps'); root(this.sc, this.cam); shift(0, -1280); for (const w of [WIN.land, WIN.survey, WIN.lamps]) { w.x = MID.x; w.z = MID.z; } RIM.x0 = RIM.z0 = -Infinity; RIM.x1 = RIM.z1 = Infinity; U.uColorAll.value = 1; mixPaint(); this.sky = new Sky(this.sc); did('light');
+    await say(0.05, 'Cutting the steps'); root(this.sc, this.cam); shift(0, -1280); for (const w of [WIN.delta, WIN.land, WIN.survey, WIN.lamps, HAVE]) { w.x = MID.x; w.z = MID.z; } settle(); RIM.x0 = RIM.z0 = -Infinity; RIM.x1 = RIM.z1 = Infinity; U.uColorAll.value = 1; mixPaint(); this.sky = new Sky(this.sc); did('light');
     this.play = await Play.open(ph => (this.fx = new Effects(ph)), true); did('place and solids'); await say(0.35, 'Letting the water in'); const T = this.play.land; this.bed(); this.water = new Water(T as any); this.water.group.clear(); this.pour(); this.falls = new Waterfalls(this.play.place.falls, { x: FRAMES[3].b.x, z: FRAMES[3].b.z }); this.sc.add(this.water.group, this.falls.mesh); did('water');
     await say(0.5, 'Raising the hills'); this.land = new TerrainMesh(T as any); this.land.group.position.set(MID.x, 0, MID.z); this.sc.add(this.land.group); this.hills(); did('ground');
     await say(0.6, 'Building the houses'); for (const [n, k] of this.play.place.kits) { const m = calm(k.mesh()); this.kits.push({ k, m, room: n.endsWith('room') }); this.sc.add(m); } for (const v of this.play.place.movers) { v.mesh = calm(v.k.mesh()); v.show(); this.sc.add(v.mesh); } did('walls'); this.town = new Town(this.play.place.houses, { x: FRAMES[3].b.x, z: FRAMES[3].b.z }, i => TONE[this.play.place.basinOf[i]].wash); this.tiling = new Tiling(this.play.place.tiles, { x: FRAMES[3].b.x, z: FRAMES[3].b.z }); this.sc.add(this.town.group, this.tiling.group); did('houses');
