@@ -61,6 +61,7 @@ export function bell(g: Game, T: Tales): Side {
   /** Nine people on the mud, who believe a bell. They are the crowd's own looks, made once and kept out of sight afterwards; the fourth has brought the stove. */
   const mud: Actor[] = []; let runT = 0;
   const run = () => { if (!mud.length) CROWD.filter(q => q.look.age !== 'elder' && q.look.gear !== 'cane').slice(0, 9).forEach((q, i) => { const a = w.actors.extra('mud' + i, q.look, 90, 1, 350); mud.push(a); if (i === 3) { const r = w.actors.ensure(a); put(o => { o.box(0.5, 0.52, 0.42, 0x3a3634, 0, 1.12, 0.42); o.box(0.3, 0.2, 0.03, 0x8a5a3c, 0, 1.1, 0.64); o.cyl(0.06, 0.06, 0.5, 7, 0x4a4542, 0.14, 1.6, 0.36); }, r.root); } }); mud.forEach((a, i) => { const x = 36.5 + ((i * 5) % 7) * 0.8, z = 440 + i * 2 + ((i * 3) % 4); w.actors.place(a, x, h0(x, z), z, 2.9); a.hide = false; a.tx = 43 + (i % 4) * 1.6; a.tz = z - 34; a.run = 4.4 + ((i * 7) % 5) * 0.35 - (i === 3 ? 0.9 : 0); }); runT = 16; };
+  /** It turns round and settles another way, but never with its back to whoever comes to look: the beak is the best of it. */ const turn = () => { turned = turned > 0.35 ? -0.55 + Math.random() * 0.5 : 0.6 + Math.random() * 0.5; };
   const quit = () => { led = -1; hop = -1; boot = false; };
 
   // ── the arm, the count and the bell
@@ -100,7 +101,7 @@ export function bell(g: Game, T: Tales): Side {
   const FIRST: Record<string, string> = { post: 'post', pup: 'wide', mother: 'mother', down: 'down', night: 'pole' };
   const cue = (n: string) => {
     if (!n || n in shots) look = n; if (n === 'close') eyeTo = 1; if (n === 'shut') eyeTo = 0; if (n === 'boot') { boot = true; bootS = 0; const y = g.pl.yaw; at.set(g.pl.p.x + S(y + 0.9) * 0.4, g.pl.p.y, g.pl.p.z + C(y + 0.9) * 0.4); bootT = 0; side = 0; breath(3.1, 0.5); }
-    if (n === 'back') { boot = false; eyeTo = 0; turned += 2.4; } if (n === 'held') { held = 1; breath(3.4, 0.7); } if (n === 'bell') run(); if (n === 'over') breath(0.45, 1.6); if (n === 'gone') { quit(); swim = 0; const e = by(-0.9, 0, -4.4); from.copy(pup.root.position); to.set(e.x, w.tide - 0.1, e.z); }
+    if (n === 'back') { boot = false; eyeTo = 0; turn(); } if (n === 'held') { held = 1; breath(3.4, 0.7); } if (n === 'bell') run(); if (n === 'over') breath(0.45, 1.6); if (n === 'gone') { quit(); swim = 0; const e = by(-0.9, 0, -4.4); from.copy(pup.root.position); to.set(e.x, w.tide - 0.1, e.z); }
   };
 
   // ── every picture
@@ -118,7 +119,7 @@ export function bell(g: Game, T: Tales): Side {
     counting(); lamps(dt); for (const m of hung) m.visible = !!f().w_bell_lamps; if (far && Math.hypot(P.x - 160, P.z - 540) > 200 && Math.hypot(P.x - 100, P.z - 320) > 260) { for (const b of [loaf, pup, mum]) b.root.visible = false; return; }
 
     // the pup, asleep. It breathes; it moves when nobody looks
-    const L = weight.position, on = led < 0 && !boot && swim < 0 && !title && !held && (f().w_bell_off ? false : calm('loaf', late(), () => L.clone())), seen = sees(aim.copy(L).setY(L.y + 0.3).clone()); if (on) { if (seen || g.state !== 'play') unseen = 0; else if ((unseen += dt) > 5) { unseen = -20 - 20 * Math.random(); turned += 1.6 + Math.random() * 2.6; } }
+    const L = weight.position, on = led < 0 && !boot && swim < 0 && !title && !held && (f().w_bell_off ? false : calm('loaf', late(), () => L.clone())), seen = sees(aim.copy(L).setY(L.y + 0.3).clone()); if (on) { if (seen || g.state !== 'play') unseen = 0; else if ((unseen += dt) > 5) { unseen = -20 - 20 * Math.random(); turn(); } }
     eye = damp(eye, eyeTo, 14, dt); if (g.state !== 'talk') eyeTo = 0; if (show(loaf, on)) { place(loaf, L, weight.rotation.y + turned + TURN, 1.3 * size()); loaf.root.rotation.z = kick * S(rung * 9) * 0.05; loafMove(loaf, t, eye); }
     // the pup, awake
     if (held > 0) { held -= dt * 0.5; at.copy(L); if (held <= 0) held = 0; }

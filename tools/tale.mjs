@@ -18,7 +18,7 @@ const WALKS = {
       k.round = function* () { yield* k.go(84, 306, 'round the rocks'); };
       k.down = function* () { for (const [x, z, y] of [[20.6, 402.4, 4.3], [18.9, 402.5, 4.3], [20.5, 401.3, 2.2], [18.4, 402.1, 1]]) { yield* k.steer(x, z, 0.45, 8); yield* k.rest(0.8); } g.yaw = 0.5; g.pitch = -0.05; };`,
     thorough: function* (k, g) {
-      yield* k.talk('noro', 0, 1, 0, 0); yield* k.go(112, 322, 'the tide post'); yield* k.pic('1_post'); yield* k.look(/tide post/, [110, 0.4, 318], 0); yield* k.film('2_tip', 6, 0.6);
+      yield* k.talk('noro', 0, 1, 0); yield* k.go(112, 322, 'the tide post'); yield* k.pic('1_post'); yield* k.look(/tide post/, [110, 0.4, 318], 0); yield* k.film('2_tip', 6, 0.6);
       yield* k.wait('the late bell', () => g.s.flags.w_bell_seen, 40); yield* k.pic('3_fifteen'); yield* k.look(/tide post/, [110, 0.4, 318]); yield* k.talk('ommi', 0, 0, 0); yield* k.pic('4_pole'); yield* k.talk('noro', 1);
       yield* k.up(); yield* k.pic('5_up'); yield* k.look(/bell weight/, [22.7, 6, 405], 2); yield* k.down(); yield* k.talk('noro', 0, 1, 0); yield* k.talk('ommi', 1); yield* k.look(/Wait for the lamps/, [98, 2.4, 300], 0); yield* k.pic('6_after_lamps');
       yield* k.round(); yield* k.talk('noro'); yield* k.round(); yield* k.look(/Wait for the lamps/, [98, 2.4, 300], 1); yield* k.pic('7_nine'); yield* k.round(); yield* k.talk('noro'); yield* k.talk('ommi'); yield* k.time(9); yield* k.go(103, 321, 'the boat'); yield* k.pic('8_boat'); yield* k.talk('noro'); k.ok('ending 2', g.s.flags.tale_bell === 2); k.ok('the bell is right', !g.tales.is('bell_late'));

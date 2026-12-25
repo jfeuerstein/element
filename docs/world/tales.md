@@ -194,24 +194,42 @@ The Windharp has lost its fourth note. Somi thinks that she swept it.
 
 # 7. Numbers
 
-10,131 words in 792 lines; mean 13, longest 22; 56 lines have 21 or 22. All fit two rows of the talk box (716 px, measured with the two fonts at normal size).
+10,315 words in 805 lines; mean 13, longest 22; 59 lines have 21 or 22. All fit two rows of the talk box (716 px, measured with the two fonts at normal size).
 
 | | written | thorough | hurried | contrary |
 |---|---|---|---|---|
 | stone | 1220 | 698 | 211 | 533 |
 | dock | 1263 | 635 | 513 (leaves the watch) | 393 |
-| bell | 1403 | 707 | 284 | 511 |
+| bell | 1587 | 751 | 335 | 566 |
 | knock | 1325 | 642 | 691 (shuts it at high water) | 313 |
 | grass | 1337 | 763 | 456 | 595 |
 | mule | 1187 | 778 | 222 | 408 |
 | lamp | 989 | 621 | 412 | 485 (after the last page) |
 | harp | 1137 | 616 | 326 | 414 |
 
+*Bell* played with keys at reading pace (`tools/tale.mjs`), in minutes, in the middle of the story and after the ending; of these, on the way from one person to the other:
+
+| | middle | after | on the way |
+|---|---|---|---|
+| thorough, second ending | 10.6 | 11.0 | 5.2 to 5.7 |
+| hurried, first ending | 4.3 | 4.4 | 2.0 to 2.3 |
+| contrary, first ending | 7.4 | 8.0 | 3.3 to 4.0 |
+| back after a week, second ending | 8.2 | 8.5 | 3.8 to 4.3 |
+
+The walks know where they are going. Somebody who looks round takes longer; nobody has tried.
+
 The test plays 260 random lives of at least 1000 steps, with every page choice, companion and ending mixed: every talk ends, every tale can be finished from any mess, every ending is reached, no line is dead.
 
 # 8. Which first, and what is weak
 
-**Build bell first.** Everything it needs is S, no rule and no kit has to exist, it uses the tide, the climbing and an animal that the game has, and it leaves something to look at every night. If it does not work with two old people and a pup, the form is wrong and the other seven should wait. Then stone, harp, lamp, dock, knock, grass, mule.
+**Bell was built first.** Then stone, harp, lamp, dock, knock, grass, mule.
+
+**What bell taught, for the other seven:**
+1. *Something to do with the hands.* As written it was four talks and a list of answers. It came alive with the one thing that is played: go down first, do not look round, and it follows. Every tale needs one such half minute, and it is not in the outlines.
+2. *The way is half of it.* Two people 250 m apart cost the thorough player eight crossings. Where two people talk about each other, at most three crossings; the rest is seen or heard on the way.
+3. *Say less, show it.* Where the camera shows the thing, the told line can go. A look should have a picture of its own, and the pup answers better with one eye than with a sentence.
+4. *Nobody waits, nobody guesses.* An hour of the day can be passed on the spot. Fifteen minutes are counted aloud.
+5. *Whoever has been told does not tell again.* With two people and any order, look at what each says to somebody who knows it already.
 
 **The three weakest places:**
 1. *stone, the first talk.* Three narrated lines describe a picture that the player should simply see. When the map is drawn, two of them can go.
