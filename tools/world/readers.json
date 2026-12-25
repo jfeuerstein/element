@@ -18,7 +18,7 @@
     "uniform": [2, "package 7: uSee through .at"]
   },
   "src/game/player.ts": {
-    "square": [2, "package 7: how far one may walk"]
+    "square": [9, "the fence: the delta alone ends there, and tiles are counted from its corner"]
   },
   "src/game/survey.ts": {
     "square": [17, "package 6: the survey picture covers the one square; the shader already asks WIN.survey"]

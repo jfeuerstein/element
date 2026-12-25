@@ -64,7 +64,7 @@ export const world = p => [p[0] + C[0], p[1] + C[1]];
 // ---- the ice ------------------------------------------------------------------------------------------------
 /** Black and grey lanes across the winter ice, where it opened and froze again: middle line in km, half its width in metres, thickness in the middle in cm. */
 export const LANES = [
-  { id: 'First Reach', w: 17, cm: 4.2, p: [[-0.3, -4.5], [0.1, -4.44], [0.37, -4.46], [0.7, -4.45], [1.1, -4.56]] },
+  { id: 'First Reach', w: 17, cm: 4, sway: .2, p: [[-0.3, -4.5], [0.1, -4.44], [0.37, -4.46], [0.7, -4.45], [1.1, -4.56]] },
   { id: 'Keel Reach', w: 22, cm: 4.6, p: [[-0.42, -4.42], [-0.36, -4.75], [-0.42, -5.1], [-0.3, -5.6]] },
   { id: 'Ship\'s Way', w: 13, cm: 5, p: [[0.875, -5.6], [1.05, -5.84], [1.2, -6.06]] },
   { id: 'The Plait, near', w: 14, cm: 4.4, p: [[1.12, -5.05], [1.2, -5.3], [1.36, -5.42], [1.34, -5.75]] },
@@ -88,8 +88,8 @@ export function ice(x, z) {
   let h = 48 + 72 * Math.exp(-d / 260) + 11 * wob; const flaw = z - (FLAW + 60 * Math.sin(x / 300)); h *= smooth(flaw / 240); if (flaw < 12) return 0;
   if (Math.abs(d - 55) < 9) h = Math.min(h, mix(7, h, smooth((Math.abs(d - 55) - 3) / 6)));                         // the Hinge: the tide works here twice a day
   const q = hyp(x - POOL[0], z - POOL[1]) + 6 * wob; if (q < 48) return 0; if (q < 150) h = Math.min(h, q < 78 ? 5 + (q - 48) * .5 : 20 + (q - 78) * .7);
-  for (const l of LINE) if (x / 1000 > l.x0 && x / 1000 < l.x1) { const e = seg(x / 1000, z / 1000, l.c) * 1000 + 3 * wob; if (e < l.w * 1.5) h = Math.min(h, mix(l.cm + .4 * wob, h, smooth((e - l.w * .7) / (l.w * .8)))); }
-  const b = 1 - hyp((x - BOARD[0]) / BOARD[2], (z - BOARD[1]) / BOARD[3]) + .03 * wob; if (b > 0) h = Math.min(h, mix(h, mix(4.2 + .5 * wob, 38, smooth((pan(x, z) + 1) / 2)), smooth(b / .1)));                            // black, and white where a pan was caught in it
+  for (const l of LINE) if (x / 1000 > l.x0 && x / 1000 < l.x1) { const e = seg(x / 1000, z / 1000, l.c) * 1000 + 3 * wob; if (e < l.w * 1.5) h = Math.min(h, mix(l.cm + (l.sway ?? .4) * wob, h, smooth((e - l.w * .7) / (l.w * .8)))); }
+  const b = 1 - hyp((x - BOARD[0]) / BOARD[2], (z - BOARD[1]) / BOARD[3]) + .03 * wob; if (b > 0) h = Math.min(h, mix(h, mix(4 + .2 * wob, 38, smooth((pan(x, z) + 1) / 2)), smooth(b / .1)));                            // black, and white where a pan was caught in it
   const c = hyp(x - C[0], z - C[1]); if (c < 640) h = Math.max(h, c < 600 ? 32 : 32 * (1 - smooth((c - 600) / 40))); return Math.max(h, 2.5);
 }
 // ---- the bend -----------------------------------------------------------------------------------------------
