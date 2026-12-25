@@ -23,29 +23,12 @@ def moon(tip, az, R, a0, a1, W, bowl=.45, lean=.30, over=.25, th=.03, n=34, g=1.
     """The sail of a blow: a crescent on a round bow, its belly first. tip: where the belly is. az: which way the plane it lies in is turned, 0 straight along the wind (broad from the side, a line from in front), a quarter turn square to it; in between it is broad from both. a0, a1: how far it reaches below and above the belly, in radians. lean: how far its upper point falls over to the side away from `az`, over: how far on, past whoever stands there. bowl: how hollow it is, so that no eye sees it edge on."""
     u = np.array((math.sin(az), 0., math.cos(az))); v = unit(np.array((-lean * math.copysign(1, math.sin(az)), 1., over))); v = unit(v - u * (u @ v)); q = np.cross(u, v); q = q if q[2] < 0 else -q; c = np.array(tip, float) - u * R; out = lambda t: u * math.cos(a0 + (a1 - a0) * t) + v * math.sin(a0 + (a1 - a0) * t)
     return sheet(lambda t: c + out(t) * R, lambda t: -out(t) + q * bowl, W, th, n, g, p, 0., us)
-def fly(f, n=6):
-    """In flight, its belly at z 0: one sail, a small one behind it on the other side, two thin arcs in its wake. It rocks a little as it goes, and the film runs round."""
-    a = .30 * math.sin(f / n * 6.2832); q = .05 * math.cos(f / n * 6.2832)
-    return join([moon((.14, 0, 0), 1.0, .66, -1.55 + a, 2.2 + a, .46 + q, .9, .30, -.05, .026, 28, 1.15), moon((-.22, .02, -.42), -.95, .44, -1.3 - a, 1.4 - a, .17, th=.018, n=18), moon((.06, .0, -.62), .86, .56, -1.0 + a, .8 + a, .06, th=.024, n=16, us=THIN), moon((.0, .02, -.92), .86, .48, -.5 + a, 1.1 + a, .05, th=.020, n=14, us=THIN)])
-def hit(f, n=9):
-    """On somebody, the way of the blow along z, 0 at the chest, +x where the eye is. One sail half a man wide lands on the chest belly first and goes on past, its upper point over the shoulder; a small one goes round the other side. While they go they turn, open and grow thin. The thin ones are arcs in its wake, cut from the same bow: straight strokes beside it were masts and yards."""
-    s = f / (n - 1); e = 1 - (1 - s) ** 2.2; o = 1 + .30 * e; turn = .45 * e; z = .26 + .80 * e; W = .88 * (1 - .82 * max(0, s - .25) / .75); gone = 2.3 * max(0, s - .25) ** 1.2      # its lower end draws in after it: a ring that only fades is a hoop round him
-    B = [moon((.40 + .10 * e, .02, z), 1.05, 1.20 * o, -1.50 + turn + gone, 2.35 + turn, W, 1.0, .30, -.10 + .3 * e, .034, 40, 1.18)]
-    if s < .95: B += [moon((-.46 - .16 * e, -.12, z - .16), -.92, .78 * o, -1.25 + gone * .5 - turn, 1.45 - turn * .5, .32 * (1 - .75 * s), .6, th=.022, n=22)]
-    for d, a0, a1, r, w in ((.98, -1.05, .75, .98, .060), (1.22, -.35, 1.25, .86, .050)):
-        if s < .8: B.append(moon((.40 - .20 * (d - .8), .02, z - d - .35 * e), 1.05, r * o, a0 + turn + gone * .8, a1 + turn * 1.2, w * (1 - .7 * s), lean=.30, over=-.10, th=.024, n=20, us=THIN))
-    return join(B)
 def swing(c, end, start, R, a0, a1, w, th=.022, tip=.55, bend=0., n=22, g=.75):
     """A sheet inside the circle round c that something has just swept from the direction `start` to the direction `end` (both x side, y up, z ahead): bright on the circle, soft toward the middle, its point at the end. a0, a1: from which angle to which, nought is `end`. tip: how far it leans out of the plane of the swing."""
     c, u, v = (np.array(q, float) for q in (c, end, start)); u = unit(u); v = unit(v - u * (u @ v)); q = np.cross(u, v)
     def out(t): a = a0 + (a1 - a0) * t; return u * math.cos(a) + v * math.sin(a), a
     def edge(t): d, a = out(t); return c + d * (R + bend * math.sin(a))
     return sheet(edge, lambda t: -out(t)[0] * math.cos(tip) + q * math.sin(tip), w, th, n, g, .85)
-HIP, FOOT, LOW = (.0, .78, -.08), (.20, .24, .94), (.62, -.70, -.45)        # measured from the kick in people.ts: the foot swings up round the hip from low behind
-def heel(f, n=3):
-    """Off the kicking foot: the sheet its arc has cut, its point at the toes. Three drawings and it is gone, before the blow lands."""
-    a, l, k = ((2.15, .10, 1.), (1.55, -.08, .85), (.85, -.16, .42))[f]; B = [swing(HIP, FOOT, LOW, 1.02, a, l, .30 * k)]
-    return join(B)
 SHO, HIT, BACK = (-.22, 1.12, .02), (.08, -.30, 1.), (-.35, .62, -.75)      # and the hand with a tool in it, over the shoulder and down in front
 def stroke(f, n=4):
     """The pale stroke of a tool."""
@@ -59,8 +42,5 @@ def rise(f, n=9):
         return sheet(edge, lambda t: np.array([math.cos(at(t)[0]) * .50, -1., -math.sin(at(t)[0]) * .50]), W, th, k, g, p, .10)
     B = [wound(.4, 1.6, 1.0, .06, .32, 2., 1.0 * (1 - .72 * go ** 1.3), .74, .62 * go ** 1.2, p=1.15)]
     return join(B)
-def wake(f, n=4):
-    """Behind the heels of somebody who runs on wind, z the way they go: one low sail that lies nearly flat and opens as it is left behind, and a short one inside it."""
-    s = f / (n - 1); return join([moon((.10, .10 + .10 * s, -.10 * s), .55, .42 + .30 * s, -1.5 + .9 * s, 1.7 - .3 * s, .27 * (1 - .75 * s), .9, 1.5, -.25, .020, 20, 1.1), moon((-.16, .05 + .06 * s, -.30 - .2 * s), -.7, .30 + .2 * s, -1.0 + .6 * s, 1.1, .11 * (1 - .75 * s), .9, 1.7, -.2, .014, 14)])
-SETS = [(fly, 6), (hit, 9), (heel, 3), (rise, 9), (stroke, 4), (wake, 4)]           # 0-5, 6-14, 15-17, 18-26, 27-30, 31-34
+SETS = [(rise, 9), (stroke, 4)]           # 0-8, 9-12
 if __name__ == '__main__': pack('wind', [fn(f) for fn, n in SETS for f in range(n)])
