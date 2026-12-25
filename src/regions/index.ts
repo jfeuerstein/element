@@ -9,7 +9,10 @@ import { addingPack, dropPack } from '../models/parts';
 import type { Sight } from '../render/field';
 import { type Built, middle } from '../world/builder';
 import type { Here, Job, Life, Place, Region, RegionHead, Spawn } from '../world/contract';
+import { Mover, Movers } from '../world/movers';
 import type { Physics } from '../world/physics';
+import type { Pool, Strip } from '../world/waters';
+import { Pools } from '../render/pools';
 import { ROOFS } from '../world/solids';
 import type { Stream } from '../world/stream';
 import type { Terrain } from '../world/terrain';
@@ -22,28 +25,38 @@ export const NEAR = 660, FAR = 1.15;
 /** What the door needs of the world. */
 export interface House {
   t: Terrain; ph: Physics; sc: THREE.Scene; cam: THREE.Camera; r: THREE.WebGLRenderer | null; stream: Stream | null; actors?: { join?(owner: string, people: Spawn[]): void | Job; leave?(owner: string): void | Job };
+  /** where water is drawn, and with what */ water?: { group: THREE.Object3D; mat: THREE.Material } | null;
   /** takes a kit into the picture, and out of it */ place(name: string, k: Kit, g: THREE.Group): void; unplace(name: string): void; lamp(l: { x: number; y: number; z: number; r: number; d?: number }): () => void; updraft(u: { x: number; y: number; z: number; r: number; h: number; k: number }): () => void;
 }
 type Get = (id: string) => Promise<string>; type Run = (id: string, text: string) => Promise<(e: unknown) => Region>;
 /** One place while it is there: what was built of it, and everything that has to be given back. */
 class Stand implements Here {
   state: 'away' | 'asked' | 'raising' | 'here' | 'going' | 'failed' = 'away'; data: unknown = null; life?: Life; private kits = new Map<string, { k: Kit; g: THREE.Group }>(); private back: (() => void)[] = []; private own = new Set<THREE.Material>(); readonly mid: { x: number; z: number }; /** what `live` has shown so far: it comes into the picture in one go */ stage = new THREE.Group(); d = Infinity; t: Terrain; ph: Physics; id: string; owner: string;
-  constructor(private w: House, private region: Held, public p: Place) { this.t = w.t; this.ph = w.ph; this.id = p.id; this.owner = `${region.head.id}/${p.id}`; this.mid = middle(p.at); this.stage.name = this.owner; }
+  private wet: Pool[] = []; pools: Pools | null = null;
+  constructor(private w: House, private region: Held, public p: Place, private door: Regions) { this.t = w.t; this.ph = w.ph; this.id = p.id; this.owner = `${region.head.id}/${p.id}`; this.mid = middle(p.at); this.stage.name = this.owner; }
   get shared() { return this.region.shared; }
   kit(name: string) { const q = this.kits.get(name); if (!q) throw new Error(`${this.owner} has no kit called ${name}`); return { cols: q.k.cols, ph: this.ph, mesh: q.g }; }
   other(place: string) { const q = this.region.stands.find(s => s.id === place); return q?.state === 'here' ? q : undefined; }
   show(o: THREE.Object3D) { this.stage.add(o); o.traverse(q => { for (const m of [(q as THREE.Mesh).material ?? []].flat()) if (m.userData.region) this.own.add(m); }); }
   lamp(x: number, y: number, z: number, r: number, d?: number) { this.back.push(this.w.lamp({ x, y, z, r, d })); }
   updraft(x: number, y: number, z: number, r: number, h: number, k: number) { this.back.push(this.w.updraft({ x, y, z, r, h, k })); }
+  level(of: string, y?: number) { const W = this.t.waters; if (y !== undefined) { if (W.level(of) < -90) this.back.push(() => W.forget(of)); W.set(of, y); } return W.level(of); }
+  pool(p: Pool) { this.back.push(this.t.waters.pool(p)); this.wet.push(p); }
+  strip(s: Strip) { this.back.push(this.t.waters.strip(s)); }
+  mover(name: string) { const q = this.kits.get(name); if (!q?.k.loose) throw new Error(`${this.owner}: ${name} is no kit that may move`); const m = new Mover(`${this.owner}/${name}`, q.k.cols, q.g); this.back.push(this.door.movers.add(m)); return m; }
+  on(m: Mover) { return this.door.movers.on(m); }
+  within(x: number, z: number, ry: number, hw: number, hd: number, y0: number, y1: number) { return [...this.door.movers.within(x, z, ry, hw, hd, y0, y1)]; }
+  private thing(name: string) { return `${this.region.head.id}.${name}`; } kept<T>(name: string) { return this.door.things[this.thing(name)] as T | undefined; } keep(name: string, what: unknown) { this.door.things[this.thing(name)] = what; }
   /** Sets up what was built: solids first, then what is seen of it, then what moves and glows. */
   *raise(b: Built, up: (g: THREE.BufferGeometry) => number): Job {
     this.data = b.data; for (const [kit, s] of b.solids) { this.ph.put(`${this.owner}/${kit}`, s); yield; }
     for (const c of b.cuts) { const k = new Kit(this.t, this.ph, `${this.owner}/${c.name}`), g = k.take(c), free = b.loose[c.name]; if (free) { k.loose = true; k.cols = free.map(q => this.ph.add({ ...q }, `${this.owner}/${c.name}`)); } this.kits.set(c.name, { k, g }); yield; const seen = new Set<unknown>(); for (const m of g.children as THREE.Mesh[]) { const a = m.geometry.attributes.position; if (seen.has(a)) continue; seen.add(a); yield up(m.geometry); } if (free) { this.stage.add(g); this.back.push(() => k.drop(g)); } else this.w.place(`${this.owner}/${c.name}`, k, g); for (const [x, y, z, r] of c.lamps) this.lamp(x, y, z, r); yield; }
     if (this.p.live) { const l = yield* this.p.live(this); if (l) this.life = l; }
+    if (this.wet.length && this.w.water) { this.pools = new Pools(this.wet, this.t.waters, this.w.water.mat, this.mid); yield up(this.pools.mesh.geometry); }
   }
   /** Gives everything back, in the order in which nobody misses anything: what moves, what is seen, solids. */
   *raze(): Job {
-    this.life?.close?.(); this.life = undefined; for (const f of this.back) f(); this.back = []; yield; for (const [name, { k, g }] of this.kits) { if (k.loose) for (const c of k.cols) this.ph.remove(c); else { this.w.unplace(`${this.owner}/${name}`); k.drop(g); } this.ph.drop(`${this.owner}/${name}`); yield; } this.kits.clear(); letGo(this.stage, m => this.own.has(m)); this.stage = new THREE.Group(); this.stage.name = this.owner; this.own.clear(); this.data = null;
+    this.life?.close?.(); this.life = undefined; for (const f of this.back) f(); this.back = []; this.wet = []; this.pools?.close(); this.pools = null; yield; for (const [name, { k, g }] of this.kits) { if (k.loose) for (const c of k.cols) this.ph.remove(c); else { this.w.unplace(`${this.owner}/${name}`); k.drop(g); } this.ph.drop(`${this.owner}/${name}`); yield; } this.kits.clear(); letGo(this.stage, m => this.own.has(m)); this.stage = new THREE.Group(); this.stage.name = this.owner; this.own.clear(); this.data = null;
   }
 }
 /** People who stand on one tile, and in one place if there is one: they come when both are there and go before either does. */
@@ -64,9 +77,10 @@ export const scripted: Run = (id, text) => new Promise((done, no) => { (globalTh
  * A region that is missing or broken is never laid down: the ground ends there as it does everywhere else, its roads are shut (`gates`), and everything else goes on.
  */
 export class Regions {
+  /** everything that moves and takes people along; `movers.riders` is set by whoever knows who is there */ movers: Movers; /** what a save remembers of all regions, by name (`Here.keep`): the game puts the save's own here */ things: Record<string, unknown> = {};
   private all: Held[]; /** while this says so nobody comes and nothing goes: a talk, a bout, a cut, a proof (set by the game) */ busy: () => boolean = () => false; private x = 0; private z = 0; private up: ((g: THREE.BufferGeometry) => number); private pending = 0; /** what has happened, for the tools */ log: string[] = [];
   constructor(private w: House, H: RegionHead[] = known(), private get: Get = fetched, private run: Run = scripted) {
-    this.all = H.map(head => ({ head, state: 'away', region: null, shared: null, stands: [], crowds: [], d: Infinity })); this.up = w.r ? uploader(w.r) : () => 0;
+    this.movers = new Movers(w.ph); this.all = H.map(head => ({ head, state: 'away', region: null, shared: null, stands: [], crowds: [], d: Infinity })); this.up = w.r ? uploader(w.r) : () => 0;
     if (w.stream) { w.stream.may = s => { const h = this.of(s); return !h || h.state === 'here'; }; w.stream.hold = () => this.busy(); }
   }
   /** What the ground has to know from the start: all sheets of all regions. Nothing if there is only the delta. */
@@ -95,7 +109,7 @@ export class Regions {
     }
   }
   /** One step of the world for what moves in a region, and once a frame how it is looked at. */
-  step(dt: number, who: { x: number; y: number; z: number }) { for (const h of this.all) for (const s of h.stands) if (s.state === 'here') s.life?.step?.(dt, who); }
+  step(dt: number, who: { x: number; y: number; z: number }) { this.movers.step(() => { for (const h of this.all) for (const s of h.stands) if (s.state === 'here') s.life?.step?.(dt, who); }); for (const h of this.all) for (const s of h.stands) s.pools?.update(); }
   look(eye: Sight, sun: THREE.Vector3) { for (const h of this.all) for (const s of h.stands) if (s.state === 'here') s.life?.look?.(eye, sun); }
 
   // ── coming ──
@@ -104,7 +118,7 @@ export class Regions {
     this.get(id).then(t => this.run(id, (text = t))).then(make => { if (h.state !== 'fetched') return; h.state = 'opening'; this.clock.add(id, (function* (): Job {
       try {
         const R = make(engine); if (R.id !== id) throw new Error(`the script of ${id} brings ${R.id}`); h.region = R; yield; for (const [n, p] of Object.entries(R.packs ?? {})) yield* addingPack(n, p); Object.assign(ROOFS, R.roofs); Object.assign(TALK, R.talk); GUESTS.push(...R.people.flatMap(p => p.who ?? [])); MORE.pages.push(...R.pages); MORE.lm.push(...R.landmarks ?? []); yield; h.shared = R.open?.(); yield;
-        h.stands = R.places.map(p => new Stand(me.w, h, p)); h.crowds = me.crowds(h); yield;
+        h.stands = R.places.map(p => new Stand(me.w, h, p, me)); h.crowds = me.crowds(h); yield;
       } catch (e) { me.break(h, e); return; }
       me.w.stream!.bring(h.region!, text, h.head.sheets.map(s => s.id)).then(() => { if (h.state === 'opening') { h.state = 'here'; me.log.push(id + ' is open'); } }, e => me.break(h, e));
     })(), 1, 'open'); }).catch(e => this.break(h, e));
@@ -112,7 +126,7 @@ export class Regions {
   private crowds(h: Held): Crowd[] { const M = new Map<string, Crowd>(); for (const p of h.region!.people) { const [x, z] = p.at, a = tileAt(x), b = tileAt(z), s = h.stands.filter(s => s.p.build && Math.hypot(x - s.p.at[0], z - s.p.at[1]) < s.p.r).sort((q, r) => q.p.r - r.p.r)[0] ?? null, owner = `${h.head.id}/${s?.id ?? ''}/${sheetOf(a, b)}/${within(a)},${within(b)}`; let c = M.get(owner); if (!c) M.set(owner, (c = { owner, tile: [a, b], stand: s, people: [], here: false })); c.people.push(p); } return [...M.values()]; }
   private raise(h: Held, s: Stand) {
     const me = this; s.state = 'asked'; this.w.stream!.build(h.head.id, s.id).then(b => {
-      if (s.state !== 'asked') return; s.state = 'raising'; const w = this.w, stand = s, part = function* (): Job { try { yield* s.raise(b, me.up); } catch (e) { me.miss(h, s, e); return; } const on = () => { if (stand.state !== 'raising') return; me.clock.add(s.owner, (function* (): Job { w.sc.add(stand.stage); stand.stage.updateMatrixWorld(true); yield; stand.state = 'here'; me.log.push(`${s.owner} stands`); })(), 2, 'show'); }; /* new kinds of surface are made ready beside the game, before anything of them is seen */ if (!w.r || !stand.stage.children.length) on(); else if (w.r.extensions.has('KHR_parallel_shader_compile')) w.r.compileAsync(stand.stage, w.cam, w.sc).then(on, on); else { w.r.compile(stand.stage, w.cam, w.sc); on(); } };
+      if (s.state !== 'asked') return; s.state = 'raising'; const w = this.w, stand = s, part = function* (): Job { try { yield* s.raise(b, me.up); } catch (e) { me.miss(h, s, e); return; } const on = () => { if (stand.state !== 'raising') return; me.clock.add(s.owner, (function* (): Job { w.sc.add(stand.stage); if (stand.pools) { w.water!.group.add(stand.pools.mesh); stand.pools.mesh.updateMatrixWorld(true); } stand.stage.updateMatrixWorld(true); yield; stand.state = 'here'; me.log.push(`${s.owner} stands`); })(), 2, 'show'); }; /* new kinds of surface are made ready beside the game, before anything of them is seen */ if (!w.r || !stand.stage.children.length) on(); else if (w.r.extensions.has('KHR_parallel_shader_compile')) w.r.compileAsync(stand.stage, w.cam, w.sc).then(on, on); else { w.r.compile(stand.stage, w.cam, w.sc); on(); } };
       this.clock.add(s.owner, part(), 2, 'raise'); }, e => { if (s.state === 'asked') this.miss(h, s, e); });
   }
   private join(c: Crowd) { c.here = true; const me = this; this.clock.add(c.owner, (function* (): Job { const r = me.w.actors?.join?.(c.owner, c.people); if (r) yield* r; me.log.push(`${c.owner}: ${c.people.length} people`); })(), 3, 'join'); }

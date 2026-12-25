@@ -3,7 +3,7 @@ import type { Solid, Solids } from './contract';
 import { G, HULL, Live, Lot, loose, OFF, SOFT, W } from './solids';
 import type { Terrain } from './terrain';
 /** Yawed box or cylinder. `ramp` slopes the top from y1 at -z to ramp at +z (local). */
-export interface Col { x: number; z: number; y0: number; y1: number; hw: number; hd: number; s: number; c: number; r?: number; ramp?: number; climb?: boolean; solid?: boolean; off?: boolean; tag?: string; surf?: 'wood' | 'stone' | 'metal' | 'ice' | 'cloth'; dyn?: boolean; group?: string; /** a roof: how high its tiles lie over y0 at a place on it */ over?: (x: number, z: number) => number;
+export interface Col { x: number; z: number; y0: number; y1: number; hw: number; hd: number; s: number; c: number; r?: number; ramp?: number; climb?: boolean; solid?: boolean; off?: boolean; tag?: string; surf?: 'wood' | 'stone' | 'metal' | 'ice' | 'cloth'; dyn?: boolean; /** what it is a part of, if that moves: a gate, a boat (movers.ts) */ of?: unknown; group?: string; /** a roof: how high its tiles lie over y0 at a place on it */ over?: (x: number, z: number) => number;
   /** A stone with sloping sides (stones.ts): what is left when all that lies outside these cuts is taken away, a, b, c, d each, inside where a*x + b*y + c*z < d. The first `heads` of them are what one stands on, the rest are walls. The box round it is only there to be quick. */ cut?: Float64Array; heads?: number }
 /** Out of the nearest wall of a stone, answered by `off`: how far (less than nothing: inside), which way, and how far that wall leans back. */
 const B = { d: 0, x: 0, z: 0, up: 0 };
