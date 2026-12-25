@@ -24,7 +24,7 @@
     "square": [17, "package 6: the survey picture covers the one square; the shader already asks WIN.survey"]
   },
   "src/game/tales/bell.ts": {
-    "screen": [1, "not three.js: `Tales.lookAt(tale, beat)` writes down that something was looked at"]
+    "screen": [2, "not three.js: `Tales.lookAt(tale, beat)` writes down that something was looked at"]
   },
   "src/game/tales/lamp.ts": {
     "matrix": [1, "the lens and the lamp through their own two matrices; the distance is taken between two true places"]
@@ -111,6 +111,6 @@
     "hash": [2, "its own shape or its own numbers, no place"]
   },
   "src/ui/map.ts": {
-    "square": [21, "package 6: the map of the one square"]
+    "square": [24, "package 6: the map of the one square, and one page cut out of it (`sheet`)"]
   }
 }

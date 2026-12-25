@@ -5,6 +5,7 @@ import { CASE, COVERS, LOCKS, theCase } from '../../data/story';
 import type { Y } from '../../data/story';
 import { SHIP } from '../../models/places';
 import type { Game } from '../game';
+import { inkMat } from '../../render/ink';
 import { putter } from './put';
 import type { Shot, Side, Tales } from './index';
 
@@ -17,7 +18,9 @@ export const seenWith = (line: string): string => { const k = WHO.findIndex(q =>
 export function deckCase(g: Game, T: Tales): Side {
   const root = new THREE.Group(), { put } = putter(root), f = () => g.s.flags; root.position.copy(AT); g.w.sc.add(root);
   put(q => q.part('casebody')); put(q => q.part('casecovers', 0, 0.03, 0)); const lid = put(q => q.part('caselid')); lid.position.set(0, 0.145, -0.375);
-  const page = put(q => { q.box(0.6, 0.004, 0.42, 0xf2e6cc, 0, 0.099, 0.004); for (let i = 0; i < 9; i++) q.box(0.07 + ((i * 5) % 4) * 0.05, 0.0012, 0.006, 0x4a4e5a, -0.17 + ((i * 7) % 5) * 0.08, 0.103, -0.13 + i * 0.032); });
+  /** The page that is laid in is the one they finished last, drawn as the atlas draws it. */ const page = put(q => q.box(0.6, 0.004, 0.42, 0xf2e6cc, 0, 0.099, 0.004)), sheet = document.createElement('canvas'), print = new THREE.CanvasTexture(sheet); sheet.width = 1000; sheet.height = 700; print.colorSpace = THREE.SRGBColorSpace; print.anisotropy = 4; let drawn = '';
+  { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.42).rotateX(-Math.PI / 2), inkMat({ map: print, paint: 0, key: 'page' })); m.position.set(0, 0.1038, 0.004); m.receiveShadow = true; page.add(m); }
+  const draw = () => { const id = Object.keys(g.s.pages).at(-1) ?? 'harbour', k = id + g.s.pages[id] + g.s.bearings.length + g.s.named.length; if (k === drawn) return; drawn = k; g.mv.sheet(sheet, id); print.needsUpdate = true; };
   const keys = WHO.map((_, i) => put(q => q.part('casekey' + (i + 1)))); keys.forEach((k, i) => k.position.set(LX[i] + (i === 4 ? 0.01 : 0), LY, FRONT));
   /** Which keys stand in their locks, and for how long already: a key goes in, and then it turns. */ const turned = WHO.map(() => -1); let look = '', back = false, open = 0, laid = false, watched = false;
   /** How far the lid stands open: at four keys by a sheet of paper, at five so far that it rests against the table. */ const angle = () => f().case_open || ['open', 'covers', 'page'].includes(look) ? 1.0 : turned.filter(q => q >= 0).length === 4 && !look.startsWith('turn') ? 0.022 : 0;
@@ -34,7 +37,7 @@ export function deckCase(g: Game, T: Tales): Side {
     tick: dt => {
       root.visible = g.state === 'title' || Math.hypot(g.pl.p.x - AT.x, g.pl.p.z - AT.z) < 45; if (!root.visible) return; const F = f();
       WHO.forEach((k, i) => { if (!watched) turned[i] = F['case_' + k] ? 9 : -1; const m = keys[i], t = turned[i]; m.visible = t >= 0; if (t < 0) return; if (t < 2) { turned[i] = t + dt; if (t < 0.55 && t + dt >= 0.55) g.au.play('tick', undefined, undefined, undefined, 2.4); if (t < 0.9 && t + dt >= 0.9) g.au.play('land', undefined, undefined, undefined, 0.35); } const go = clamp((t - 0.1) / 0.4), r = clamp((t - 0.6) / 0.35); m.position.z = FRONT + 0.11 * (1 - go) ** 2; m.rotation.z = -Math.PI / 2 * r * r * (3 - 2 * r); });
-      const want = angle(); open = Number.isNaN(open) || (!watched && Math.abs(want - open) > 0.5) ? want : damp(open, want, 4, dt); lid.rotation.x = -open; page.visible = F.fin !== 2 && (laid || (!!F.case_open && !watched)); if (F.case_open && !watched) laid = true;
+      const want = angle(); open = Number.isNaN(open) || (!watched && Math.abs(want - open) > 0.5) ? want : damp(open, want, 4, dt); lid.rotation.x = -open; page.visible = F.fin !== 2 && (laid || (!!F.case_open && !watched)); if (page.visible) draw(); if (F.case_open && !watched) laid = true;
     },
   };
 }

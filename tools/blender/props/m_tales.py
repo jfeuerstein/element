@@ -80,11 +80,14 @@ def _(p):
     # whalebone: a white tongue with a wave scratched round it
     q = [(math.sin(a) * .058 * (1 + .12 * math.cos(a * 2)), math.cos(a) * -.060) for a in np.arange(12) / 12 * TAU]; p.slab(q, .020, 0xeee6d2, LOCKX[1], LOCKY - .002, F + .008, rz=-.075, bev=.006)
     w = [[LOCKX[1] + math.cos(a) * .038 * (1 + .10 * math.sin(a * 7)), LOCKY - .002 + math.sin(a) * .041 * (1 + .10 * math.sin(a * 7)), F + .0185] for a in np.linspace(0, TAU, 36)]; p.tube(w, .0021, 4, 0x6f7f86, cap=False, ref=(0, 0, 1)); hole(LOCKX[1], F + .019)
-    # black iron, and the wood round it scorched
-    p.slab([(math.sin(a) * (.088 + p.j(.012)), math.cos(a) * -(.066 + p.j(.008))) for a in np.arange(14) / 14 * TAU], .004, 0x3a2f28, LOCKX[2], LOCKY, F + .001, bev=0)
-    p.slab([(math.sin(a) * .056, math.cos(a) * -.056) for a in np.arange(8) / 8 * TAU + .39], .020, 0x35343a, LOCKX[2], LOCKY, F + .011, rz=.05, bev=.005)
-    for i in range(4): a = i / 4 * TAU + .84; p.blob(.0065, 0x5a585e, LOCKX[2] + math.sin(a) * .041, LOCKY + math.cos(a) * .041, F + .021, lump=0)
-    hole(LOCKX[2], F + .022)
+    # black iron, and the wood round it scorched: brown at the edge, black only at the iron. The iron is blue where the light falls on it and bare where hands have rubbed it
+    q = [(math.sin(a) * (.088 + p.j(.012)), math.cos(a) * -(.066 + p.j(.008))) for a in np.arange(14) / 14 * TAU]
+    for r, c, z in ((1.03, 0x6e4426, .0002), (.88, 0x4d3323, .0008), (.74, 0x35291f, .0014)): p.slab([(x * r, y * r) for x, y in q], .004, c, LOCKX[2], LOCKY, F + z, bev=0)
+    p.slab([(math.sin(a) * .056, math.cos(a) * -.056) for a in np.arange(8) / 8 * TAU + .39], .020, 0x4b505c, LOCKX[2], LOCKY, F + .011, rz=.05, bev=.007)
+    e = [[LOCKX[2] + math.sin(a) * .0505, LOCKY - math.cos(a) * .0505, F + .0205] for a in np.arange(9) / 8 * TAU + .44]; p.tube(e, .0017, 4, 0x98a3b4, cap=False, ref=(0, 0, 1))
+    p.cyl(.0235, .0225, .006, 12, 0x5d6472, LOCKX[2], LOCKY - .003, F + .019, rx=math.pi / 2, bev=.002)
+    for i in range(4): a = i / 4 * TAU + .84; p.blob(.0068, 0x8a94a4, LOCKX[2] + math.sin(a) * .040, LOCKY + math.cos(a) * .040, F + .021, lump=0)
+    hole(LOCKX[2], F + .025)
     # plain brass: dead level
     p.box(.104, .084, .014, 0xc39a4e, LOCKX[3], LOCKY - .042, F + .007, bev=.004, wob=0); hole(LOCKX[3], F + .014)
     for sx in (-1, 1):
@@ -121,7 +124,9 @@ def _(p):
     p.tube([[0, 0, -.006], [.002, .002, .030], [0, .000, .052]], [.0075, .0068, .0080], 7, 0xeee6d2); p.tube([[math.sin(a) * .026, .004 + math.cos(a) * -.034, .056 + .006 * math.cos(a)] for a in np.linspace(.0, TAU, 15)], .0072, 6, 0xf3ecdb, cap=False, ref=(0, 0, 1))
 @part('casekey3', seed=225, reach=.1, gutter=.05, ao=.5)
 def _(p):
-    p.cyl(.0072, .0072, .060, 8, 0x5a5963, 0, 0, -.006, rx=math.pi / 2); p.slab([(-.010, -.026), (.010, -.026), (.028, -.006), (.026, .012), (.017, .004), (.012, .030), (0, .044), (-.011, .024), (-.017, .006), (-.027, .014), (-.028, -.006)], .010, 0x6a6974, 0, 0, .058, bev=.003)
+    q = [(-.010, -.026), (.010, -.026), (.028, -.006), (.026, .012), (.017, .004), (.012, .030), (0, .044), (-.011, .024), (-.017, .006), (-.027, .014), (-.028, -.006)]
+    p.cyl(.0072, .0072, .060, 8, 0x7c8596, 0, 0, -.006, rx=math.pi / 2); p.slab(q, .010, 0x68707f, 0, 0, .058, bev=.003)
+    p.tube([[x * .88, y * .90 + .001, .0634] for x, y in q + q[:1]], .0014, 4, 0xc3ccd8, cap=False, ref=(0, 0, 1)); p.tube([[0, -.016, .0632], [.001, .010, .0650], [0, .032, .0632]], [.0016, .0032, .0012], 5, 0xa9b4c4)      # bare metal along the edges and the rib
 @part('casekey4', seed=226, reach=.1, gutter=.05, ao=.5)
 def _(p):
     p.cyl(.0065, .0065, .060, 10, 0xc9a153, 0, 0, -.006, rx=math.pi / 2); p.tube([[math.sin(a) * .026, math.cos(a) * .026, .058] for a in np.linspace(0, TAU, 21)], .0056, 6, 0xd0a95a, cap=False, ref=(0, 0, 1)); p.box(.044, .006, .006, 0xc9a153, 0, -.003, .058, bev=.001)
@@ -129,3 +134,22 @@ def _(p):
 def _(p):
     p.tube([[0, 0, -.006], [.003, -.002, .025], [-.002, .003, .050], [.002, .012, .074], [.014, .026, .086]], [.0072, .0080, .0090, .0085, .0040], 7, 0xcbbfa8, lump=.12); p.tube([[-.001, .003, .052], [-.012, -.012, .066], [-.026, -.018, .070]], [.0065, .0055, .0030], 6, 0xbfb29a)
     for i in range(3): z = .036 + i * .005; p.tube([[math.cos(a) * .0102, .002 + math.sin(a) * .0102, z] for a in np.linspace(0, TAU, 9)], .0024, 4, 0xe8b93c, cap=False, ref=(0, 0, 1))
+
+# ---- the twenty-first stone (src/game/tales/stone.ts)
+@part('pebble21', seed=240, reach=.08, gutter=.03, ao=.5)
+def _(p):
+    """A flat grey pebble, as long as a hand. On it stands 21, painted twice: the first time the paint ran."""
+    P = [(math.sin(a) * .088 * (1 + .06 * math.sin(a * 2 + 1)), math.cos(a) * -.066 * (1 + .05 * math.cos(a * 3))) for a in np.arange(18) / 18 * TAU]; p.slab(P, .040, 0xa9a7a4, 0, .020, 0, rx=-math.pi / 2, bev=.013); p.slab([(x * .80, y * .80) for x, y in P], .006, 0xb7b5b0, 0, .0415, 0, rx=-math.pi / 2, bev=.003)
+    Y = .0455; dig = lambda pts, r, c, y=Y: p.tube([[x, y, z] for x, z in pts], r, 5, c, ref=(0, 1, 0), flat=.35)
+    TWO, ONE = [(-.050, -.020), (-.040, -.034), (-.024, -.034), (-.016, -.022), (-.022, -.006), (-.052, .026), (-.012, .024)], [(.014, -.020), (.030, -.035), (.030, .027)]
+    for q in (TWO, ONE): dig([(x + .003, z + .003) for x, z in q], .0036, 0xc98a7c, Y - .001); dig(q, .0046, 0xa8382a)
+    dig([(-.030, .026), (-.031, .040), (-.030, .049)], .0026, 0xc98a7c, Y - .001)
+
+@part('cranerail', seed=241, reach=.3, gutter=.4, ao=.6)
+def _(p):
+    """A rope beside the ladder of a crane (m_towers.py), on both sides, with a knot for every half Bo; above it closes the gap in the railing."""
+    z = lambda y: -1.58 + (y + 1.0) / 13.9 * 1.06 - .13; R = 0xd2b983
+    for s in (-1, 1):
+        for i in range(11): y0, y1 = .55 + i * 1.18, .55 + (i + 1) * 1.18; p.tube([[s * .46, y0, z(y0)], [s * .475, (y0 * .7 + y1 * .3), z(y0) - .045], [s * .475, (y0 * .3 + y1 * .7), z(y1) - .045], [s * .46, y1, z(y1)]], .021, 6, R, cap=False); p.blob(.046, dim(R, .9), s * .465, (y0 + y1) / 2, z((y0 + y1) / 2) - .045, sy=1.2, lump=.1)
+        for i in range(0, 12, 2): y = .55 + i * 1.18; p.beam([s * .24, y, z(y) + .13], [s * .50, y + .02, z(y)], .055, DARK, bev=.01); p.blob(.052, R, s * .46, y, z(y), lump=.08)
+        p.beam([s * .58, 12.9, -1.08], [s * .58, 13.92, -1.08], .075, DARK, bev=.012); p.tube([[s * .46, 13.53, z(13.53)], [s * .56, 13.80, -1.14], [s * .82, 13.62, -.98], [s * 1.08, 13.80, -.30]], .021, 6, R); p.blob(.05, R, s * .58, 13.78, -1.10, lump=.08)
