@@ -201,3 +201,7 @@
 - Wind leaves no mark on a person and does not burst where it lands. That it goes on past is what tells it from fire and water, and what shows its direction.
 - Its own pack (`fx.gust`), not more drawings in `fx.wind`: dust, runner's wind and rising wind use that one by number.
 - Fire lights both fighters with one lamp stretched along the flame instead of two lamps: one more nearest point per pixel, and no second set of values to keep.
+
+## Warm air, and the frame of a hit
+- The lift over a fire used to be the band of the air leap, stretched: pale blue, wider than the hero and as often as not right across him, while his flames were still out. A mark for gliders has to be seen, not to cover, so it is strokes, each thinned to nothing where it would cross a person on the screen. Drawing it behind people alone was not enough: it then grew out of their heads.
+- The bout camera steps back further for fire, water and wind (`boutWide` 1.5) and is there sooner, so the burst stays in the picture. The shapes and the timing of the blows are untouched.
