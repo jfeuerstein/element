@@ -30,7 +30,7 @@ export const beats: Beat[] = [
     yield '@eda ~n I sent word. There was a small one up there with the evening slip, with corks on. I wrote on the back of it, "Off the rope."'; yield '@eda ~n Then I counted to three hundred. That is how long the stairs take, when you are small and quick. ~D I have often thought, four hundred.';
     yield '@gant ~q What sort of small one?'; yield '@eda ~n Quick. Very well brought up.'; yield '*~n Gant takes off his gloves. The hands under them are rubbed raw.';
     yield '@gant ~n It was midnight. I had just shut. There was a knock. ~D I thought, whoever knocks like that can wait until six.'; yield '*~n Nesu has folded the corner of her apron, and folded it again, until there is nothing left of it to fold.';
-    yield '@nesu ~D I was told that one knocks twice, and then one waits.'; yield '*~n It takes them a moment. Eda gets up. She goes round the table, and stands in front of her, and looks up.'; yield '@eda ~O You have grown.';
+    yield '@nesu ~D I was told that one knocks twice, and then one waits.'; yield '*~n Nobody says anything. Eda gets up. She goes round the table, and stands in front of her, and looks up.'; yield '@eda ~O You have grown.';
     yield '@nesu ~n I was fourteen. The runner had a cold, and I had his corks on. ~D I waited, and then I heard the water.'; yield '@nesu ~y If I had banged.'; yield '@eda ~n I have you on my door.'; yield '*~n She holds up a thumb, and looks at it, and folds it away. She is taking one off.';
     yield '@sela ~q How many, then? ~n I never asked.'; const counted = said(c, 'veck_first') || said(c, 'doorpost'), j = yield [counted ? 'Thirty-seven.' : 'I do not know.', '(Let Eda say it.)'];
     if (counted && j === 0) yield '*~D Nobody has said it before. It is not a loud word. The ovens go on breathing.'; else { if (j === 0) yield '@sela ~n No. ~D Nobody does.'; yield '@eda ~D Thirty-eight. ~n No. ~W Thirty-seven.'; }
@@ -42,7 +42,7 @@ export const beats: Beat[] = [
     yield '*~n Sela tears the loaf. There is a piece for each of you. Then there is one left.'; yield '@sela ~n That one is for down there.';
     const k = yield ['I will take it to Anka tonight.', 'You should take it to her yourselves.', 'After the stone is up.']; c.f.st_told = (k as number) + 1; c.f.st_table = 1;
     if (k === 0) yield '@imrae ~n Then please tell her who chose the word, and do not round it.';
-    if (k === 1) { deed(c, 'they_go'); yield '*~n Nobody moves. Then somebody does. It takes a while until you see that it is Eda, looking for her other shoe.'; yield '@eda ~n I have not been down those stairs for eleven years.'; yield '@gant ~n They are open.'; }
+    if (k === 1) { deed(c, 'they_go'); yield '*~n Nobody moves. Then somebody does. It is Eda, looking under the table for her other shoe.'; yield '@eda ~n I have not been down those stairs for eleven years.'; yield '@gant ~n They are open.'; }
     if (k === 2) yield '*~n Sela wraps the piece in a cloth, and puts it on the shelf.';
     yield '@eda ~q And the stone?'; yield '@imrae ~n I will write the order tonight, "to be collected", and it will be collected by daylight, with my name under it.'; deed(c, 'fetch_stone'); } },
 
@@ -97,7 +97,7 @@ export const REACT: Record<string, Record<Choice, string[]>> = {
   fourth: {
     publish: ['*~W You write: "Granaries: five."', '*~n Sela dries her hands, takes the old map off the wall, and wraps a loaf in it for you.'],
     seal: ['*~W You write: "Granaries: eight."', '*~n It says so on the old map as well. Sela has turned round to the oven.'],
-    amend: ['*~W You write: "Bread today: two thousand and eleven."', '*~n Sela is already outside with a piece of chalk. When you leave, people are standing in front of the Warm Wall, and reading it.'],
+    amend: ['*~W You write: "Bread today: two thousand and forty."', '*~n Sela is already outside with a piece of chalk. When you leave, people are standing in front of the Warm Wall, and reading it.'],
   },
   sixth: {
     publish: ['*~W You write: "The Hour Bell. Rung by hand, by Gant."', '*~n Under the window somebody reads it out. Then they call his name. He looks at the window, and does not go to it.'],
@@ -107,7 +107,7 @@ export const REACT: Record<string, Record<Choice, string[]>> = {
   ninth: {
     publish: ['*~W You write: "White water, into Softwater, by this gutter."', '*~n The Stamper stops. You had not noticed how loud it was. Up in the loft somebody is just saying, "and then he cried".'],
     seal: ['*~W You write: "Water: clear."', '*~n Nesu mixes the white for it herself. It takes the whole pot. She washes the brush in the gutter.'],
-    amend: ['*~W You write: "Settling pool."', '*~n Nesu goes out behind the mill, takes hold of the bench, and turns it round. It takes three tries. You help with the last one.'],
+    amend: ['*~W You write: "Settling pool."', '*~n Nesu goes out behind the mill, takes hold of the bench, and turns it round. After the second try you help.'],
   },
   eleventh: {
     publish: ['*~W You write: "Gardens. Land."', '*~n Miryel fetches a peg, walks to the edge of her land, and puts it in. It goes straight through.'],
