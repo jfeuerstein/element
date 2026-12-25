@@ -175,7 +175,7 @@ const mapNo = (c: TC) => +(c.f.tale_map ?? 0) % BO_MAPS.length, given = (c: TC) 
 
 const stone: Tale = {
   id: 'stone', title: 'The Twenty-First Stone', people: ['bo', 'pell', 'yun'],
-  places: { well: [-126.4, 322.4], kettle: [-138.4, 322.6], crane_foot: [-84.4, 366.8], crane_top: [-86, 366, 13.4], wrong_tree: [-170.8, 364.4] },
+  places: { well: [-126.4, 322.4], kettle: [-138.4, 322.6], tea: [-138.2, 320.3], crane_foot: [-84.4, 366.8], crane_top: [-87.3, 367.4, 15.4], wrong_tree: [-170.8, 364.4] },
   beats: [
     { id: 'lay', who: 'bo', again: 'always', when: c => !c.is('bos_laid') && !c.f.t_stone_tall && !said(c, 'stone_map') && !said(c, 'stone_found') && !c.is('pebble_held'), *say(c) {
       yield '~! Stay there! ~q Where is my head?'; const i = yield ['On the ground.', 'On your neck.'];
@@ -227,7 +227,7 @@ const stone: Tale = {
       if (once(c, 'stone_insp')) { yield '~n Dock inspection.'; const i = yield ['This is not the dock.', 'Every morning?']; yield i === 0 ? '~r It is next to the dock. I am thorough.' : '~r Every morning, just after six. I have never found anything wrong with it.'; yield '*~t She has not looked at you once. She is looking at the top of the crane.'; return; }
       yield '~n Still standing. ~r I will look again tomorrow.';
     } },
-    { id: 'pebble', who: 'you', at: [-86, 366, 13.4], label: 'Look at the pebble', again: 'always', when: c => c.is('pebble_up') && end(c, 'stone') === 0, *say(c) {
+    { id: 'pebble', who: 'you', at: [-87.3, 367.4, 15.4], label: 'Look at the pebble', again: 'always', when: c => c.is('pebble_up') && end(c, 'stone') === 0, *say(c) {
       if (once(c, 'stone_peb1')) {
         yield c.is('crane_stone') ? '*~n It was here the last time, too. You took the ink stone and never looked beside it.' : '*~n Beside the ink stone lies a pebble. Somebody has put it there, exactly in the middle of nothing.';
         yield '*~O It has a number painted on it, very carefully, twice. The first time the paint ran. It says 21.';

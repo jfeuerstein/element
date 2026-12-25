@@ -40,18 +40,18 @@ const WALKS = {
     // k.flat: how far down he has to be before the hand with the chalk moves, and how long it takes to
     help: `const me = g.tales.side.get('stone'); k.peek = () => JSON.stringify(me.peek()); k.flat = [1, 0.22]; let lying = 0, done = false; k.auto = () => { if (g.state !== 'cine') return; const l = me.peek().lie; if (l < 0.1) { lying = 0; done = false; } if (l >= k.flat[0] && !done && (lying += 1 / 30) > k.flat[1]) { done = true; __bot.tap('use'); } };
       k.count = function* () { yield* k.go(-126.4, 322.4, 'the well'); yield* k.steer(-84.4, 322.4, 1.2, 40, () => me.peek().bos >= 35); k.log('      ' + k.peek()); };
-      k.up = function* () { yield* k.go(-87.9, 363.2, 'the foot of the crane'); yield* k.climb(-87.9, 366.8, 13, 60); yield* k.steer(-86.4, 366.2, 0.7, 6); };`,
+      k.up = function* () { yield* k.go(-87.9, 363.2, 'the foot of the crane'); yield* k.climb(-87.9, 366.8, 15, 60); };`,
     thorough: function* (k, g) {
       yield* k.pic('1_road'); yield* k.go(-112, 329, 'along the crosses'); yield* k.pic('2_square'); k.ok('it was noticed', g.s.flags.w_stone_odd); yield* k.talk('bo', 0, 0, 0, 0, 0); k.ok('ten Bos', g.s.flags.w_stone_tea === 10); yield* k.pic('3_chalk'); yield* k.talk('pell', 0);
-      yield* k.count(); yield* k.look(/chalk cross/, [g.pl.p.x, g.pl.p.y, g.pl.p.z]); yield* k.go(-84.4, 366.8, 'thirty-seven to the left'); yield* k.pic('4_foot'); k.log('      ' + k.peek()); yield* k.look(/iron/, [-84.4, 2, 366.8]); yield* k.up(); yield* k.look(/pebble/, [-86, 13.4, 366], 0); yield* k.pic('5_top');
+      yield* k.count(); yield* k.look(/chalk cross/, [g.pl.p.x, g.pl.p.y, g.pl.p.z]); yield* k.go(-84.4, 366.8, 'thirty-seven to the left'); yield* k.pic('4_foot'); k.log('      ' + k.peek()); yield* k.look(/iron/, [-84.4, 2, 366.8]); yield* k.up(); yield* k.look(/pebble/, [-87.3, 15.4, 367.4], 0); yield* k.pic('5_top');
       yield* k.talk('bo', 0, 1, 0, 1); k.ok('ending 2', g.s.flags.tale_stone === 2); yield* k.talk('yun', 0, 1); yield* k.days(1); yield* k.go(-88, 359, 'the rope'); yield* k.pic('6_rail'); yield* k.talk('yun'); yield* k.days(3); yield* k.talk('bo'); yield* k.look(/Look closer/, [-67, 2, 363]); yield* k.talk('bo');
     },
-    hurried: function* (k, g) { yield* k.up(); yield* k.look(/pebble/, [-86, 13.4, 366], 0); yield* k.talk('bo', 1, 0, 1, 0); k.ok('ending 1', g.s.flags.tale_stone === 1); yield* k.talk('bo'); },
+    hurried: function* (k, g) { yield* k.up(); yield* k.look(/pebble/, [-87.3, 15.4, 367.4], 0); yield* k.talk('bo', 1, 0, 1, 0); k.ok('ending 1', g.s.flags.tale_stone === 1); yield* k.talk('bo'); },
     contrary: function* (k, g) {
-      k.flat = [0.45, 0]; yield* k.talk('bo', 1, 0, 2, 2); k.ok('more than ten', g.s.flags.w_stone_tea > 10); yield* k.look(/tree/, [-170.8, 2, 364.4]); yield* k.up(); yield* k.look(/pebble/, [-86, 13.4, 366], 1); yield* k.talk('bo'); yield* k.talk('yun', 1); yield* k.up(); yield* k.look(/pebble/, [-86, 13.4, 366], 0); yield* k.talk('bo', 2, 0, 1, 0); k.ok('ending 1', g.s.flags.tale_stone === 1);
+      k.flat = [0.45, 0]; yield* k.talk('bo', 1, 0, 2, 2); k.ok('more than ten', g.s.flags.w_stone_tea > 10); yield* k.look(/tree/, [-170.8, 2, 364.4]); yield* k.up(); yield* k.look(/pebble/, [-87.3, 15.4, 367.4], 1); yield* k.talk('bo'); yield* k.talk('yun', 1); yield* k.up(); yield* k.look(/pebble/, [-87.3, 15.4, 367.4], 0); yield* k.talk('bo', 2, 0, 1, 0); k.ok('ending 1', g.s.flags.tale_stone === 1);
     },
     week: function* (k, g) {
-      yield* k.talk('bo', 1, 1); yield* k.talk('bo', 0, 0, 0, 0); k.log('away for a week'); yield* k.days(7); yield* k.reload(); k.notes(); yield* k.go(-84.4, 366.8, 'the crane'); yield* k.look(/iron/, [-84.4, 2, 366.8]); yield* k.time(19); yield* k.look(/until morning/, [-82.8, 2, 372]); yield* k.rest(1); yield* k.pic('7_morning'); yield* k.talk('yun', 0); yield* k.up(); yield* k.look(/pebble/, [-86, 13.4, 366], 0); k.log('and for another'); yield* k.days(7); yield* k.reload(); k.notes(); yield* k.talk('bo', 1, 0, 2, 0); k.ok('ending 1', g.s.flags.tale_stone === 1);
+      yield* k.talk('bo', 1, 1); yield* k.talk('bo', 0, 0, 0, 0); k.log('away for a week'); yield* k.days(7); yield* k.reload(); k.notes(); yield* k.go(-84.4, 366.8, 'the crane'); yield* k.look(/iron/, [-84.4, 2, 366.8]); yield* k.time(19); yield* k.look(/until morning/, [-82.8, 2, 372]); yield* k.rest(1); yield* k.pic('7_morning'); yield* k.talk('yun', 0); yield* k.up(); yield* k.look(/pebble/, [-87.3, 15.4, 367.4], 0); k.log('and for another'); yield* k.days(7); yield* k.reload(); k.notes(); yield* k.talk('bo', 1, 0, 2, 0); k.ok('ending 1', g.s.flags.tale_stone === 1);
     },
   },
 };
