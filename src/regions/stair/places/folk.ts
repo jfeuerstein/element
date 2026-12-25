@@ -6,11 +6,11 @@ import type { Look } from '../../../models/people';
 import type { Stance } from '../../../models/stance';
 import type { Hand } from '../../../models/moves';
 import { wear } from '../people/outfits';
-import { B, basin, QUAY, WARM, X } from './plan';
+import { B, basin, QUAY, HATCH, WARM, X } from './plan';
 const PI = Math.PI, H = PI / 2, Q = B.quay, L = (m: number) => -B.W - m, R = (m: number) => B.W + m;
 /** What somebody does all day. `knead`, `haul`: a stance of two drawings that changes with the work. `walk`: along `way`, there and back, with a rest at both ends. */
 export type Doing = 'stand' | 'talk' | 'sit' | 'sweep' | 'rake' | 'knead' | 'haul' | 'lean' | 'walk';
-export interface Person { id: string; look: Look; x: number; y: number; z: number; /** which way they look, 0 is down the river */ yaw: number; does: Doing; /** points of a walk, and how fast */ way?: [number, number, number?][]; pace?: number; rest?: number; /** stands or sits on something that goes up and down with the water: how far over it */ afloat?: number }
+export interface Person { id: string; look: Look; x: number; y: number; z: number; /** which way they look, 0 is down the river */ yaw: number; does: Doing; /** points of a walk, and how fast */ way?: [number, number, number?][]; pace?: number; rest?: number; /** a row of `EX` in src/models/face.ts; 17 is content, with shut eyes */ mood?: number; /** stands or sits on something that goes up and down with the water: how far over it */ afloat?: number }
 const skin = [0xc98d62, 0xb87a50, 0xe0b088, 0x8a5a3c, 0xd8a47a, 0xa8704a, 0xcf9668], hair = [0x2a1d1c, 0x5a3220, 0x3a2418, 0x1c1416, 0x7a3a24], coat = [0x7a5941, 0x44536b, 0x5b6e5e, 0x884f40, 0xa6803f, 0x407169, 0x664b5d, 0x707a5a, 0x4a6786, 0xa65c47];
 let n = 0; const face = (o: Look = {}): Look => { n++; return { seed: n * 37 % 991 + 3, build: 'plain', skin: skin[(n * 3) % 7], hair: hair[(n * 2) % 5], coat: coat[(n * 7) % 10], trim: 0xe0cc92, scale: 0.97 + ((n * 13) % 7) * 0.011, ...o }; };
 const mill = (way: number, dye: number, o: Look = {}): Look => ({ ...face(o), dress: { id: 's_mill', on: [way, dye], over: 0, shawl: 0, layer: 0 } }), fem: Look = { fem: 1, hairStyle: 'bun' }, old: Look = { age: 'elder' }, kid: Look = { age: 'child', length: 'short' };
@@ -21,6 +21,8 @@ export const PEOPLE: Person[] = [
   // at the ovens: two at the dough, one with a rake in the embers, one at the table with the bread, two who have done their share since four in the morning
   P('knead1', 'knead', L(15.2), Q, 26.6, H, mill(0, 1, { ...fem, stout: 1.12 })), P('knead2', 'knead', L(15.2), Q, 28.4, H, mill(1, 0)), P('ember', 'rake', L(15.1), Q, 40.7, -H, mill(1, 3, { stout: 1.12 })),
   P('eat1', 'sit', L(6.6), Q, 22.2, -H, face({ ...fem })), P('eat2', 'sit', L(8.2), Q, 23.2, H, mill(5, 2)), P('eat3', 'sit', L(8.2), Q, 27.4, H, face(old)),
+  // on the bench along the Warm Wall, all with their eyes shut
+  P('sun1', 'sit', L(HATCH.seat - 0.03), Q, 18.3, H, face({ ...old, hat: 'cone', hatCol: 0xc9a868 }), { mood: 17 }), P('sun2', 'sit', L(HATCH.seat - 0.03), Q, 19.1, H + 0.12, face({ ...old, ...fem }), { mood: 17 }), P('sun3', 'sit', L(HATCH.seat - 0.03), Q, 21.2, H - 0.1, mill(2, 1, { stout: 1.1 }), { mood: 17 }), P('sun4', 'sit', L(HATCH.seat - 0.03), Q, 16.2, H, face({ ...fem }), { mood: 17 }), P('sun5', 'sit', L(HATCH.seat - 0.03), Q, 46.6, H, face({ stout: 1.12 }), { mood: 17 }),
   P('bread', 'stand', L(6.4), Q, 43.15, PI, mill(2, 0, fem)), P('greens', 'stand', L(10.8), Q, 11.65, 0, face({ ...fem, stout: 1.1 })),
   P('broom', 'sweep', L(8.6), Q, 1.4, 0.6, face(old)),
   // sacks from the barge to the ovens, and bread out to the west road

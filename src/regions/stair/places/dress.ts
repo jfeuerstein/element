@@ -2,7 +2,7 @@
 import type { Kit } from '../../../models/kit';
 import { FRONT, freeSide } from '../parts';
 import type { House } from './plan';
-import { B, WARM } from './plan';
+import { B, HATCH, WARM, YARD } from './plan';
 import { H, PI, TINT } from './lay';
 type P3 = [number, number, number];
 const FLOUR = 0xf2e6cc, WOOD = 0x65503f, DARK = 0x4a382c, BREAD = [0xc98a4a, 0xb8763a, 0xd9a860], STRIPE: Record<string, number[]> = { crust: [0xc9785a, FLOUR], leaf: [0x6f8f86, FLOUR], honey: [0xc99a45, FLOUR], blue: [0x4d7488, FLOUR] };
@@ -27,6 +27,31 @@ const broom = (k: Kit, x: number, y: number, z: number, ry: number) => { const g
 export const bench = (k: Kit, x: number, z: number, y: number, ry: number, L = 1.9) => { const g = k.g; g.push(x, y, z, ry); g.box(L, 0.07, 0.4, 0x8a6a49, 0, 0.4, 0); for (const s of [-1, 1]) g.box(0.14, 0.4, 0.36, 0x9a9583, s * (L / 2 - 0.25), 0, 0); g.pop(); k.col(L, 0.47, 0.4, x, y, z, { surf: 'wood' }, ry); };
 const cloth = (k: Kit, a: P3, b: P3, h: number, c: number) => { const at = k.cloth.p.length, n = 4, m = (t: number, r: number): P3 => [a[0] + (b[0] - a[0]) * t, a[1] - (h * r) / n, a[2] + (b[2] - a[2]) * t]; for (let r = 0; r < n; r++) for (let i = 0; i < 2; i++) { const q: P3[] = [m(i / 2, r + 1), m((i + 1) / 2, r + 1), m((i + 1) / 2, r), m(i / 2, r)]; k.cloth.quad(q[0], q[1], q[2], q[3], c); k.cloth.quad(q[1], q[0], q[3], q[2], c); } k.hangs(at, a[1], 0.18); };
 
+/** The bench along the Warm Wall, broken only where somebody works, with the clay for a back; and in the middle of it the hatch. */
+function sunny(k: Kit) {
+  const g = k.g, Q = B.quay, X = -B.W - HATCH.seat, seat = 0x8f6f4d; for (const [a, b] of [[12.2, 25.2], [37.7, 39.6], [41.6, 58.6]]) { const n = Math.max(1, Math.round((b - a) / 2.4)), w = (b - a) / n; for (let i = 0; i < n; i++) g.box(0.44, 0.075, w - 0.02, [seat, 0x86684a, 0x977653][(i * 2 + Math.round(a)) % 3], X, Q + 0.4, a + (i + 0.5) * w); for (let i = 0; i <= n; i++) g.box(0.34, 0.4, 0.2, 0x9a9583, X, Q, Math.min(b - 0.2, Math.max(a + 0.2, a + i * w))); k.col(0.44, 0.475, b - a, X, Q, (a + b) / 2, { surf: 'wood' }); }
+  // a pier of clay between two ovens; people have leaned against it until it shone. In it a hatch as wide as a hand, its board pushed aside
+  const F = -B.W - HATCH.d, z = HATCH.z, y = Q + HATCH.y; g.box(1.5, 2.5, 1.36, 0xc6ab84, F - 0.75, Q, 20.02, 0.94); g.box(1.6, 0.14, 1.5, 0x9b7656, F - 0.75, Q + 2.5, 20.02); g.box(0.05, 0.86, 1.22, 0xb4966c, F + 0.0, Q + 0.48, 20.02);
+  g.box(0.06, 0.3, 0.27, 0x65503f, F + 0.0, y - 0.04, z); g.box(0.03, 0.21, 0.18, 0x1b1412, F + 0.03, y, z); g.box(0.035, 0.24, 0.17, 0x8a6a49, F + 0.03, y - 0.015, z - 0.21); g.box(0.12, 0.03, 0.3, 0x7a6248, F + 0.07, y - 0.05, z);
+  // the page, with four pins, and under it a small board for the saucer
+  { const u = HATCH.page, v = Q + 1.3; g.box(0.012, 0.46, 0.34, 0xf4ecd6, F + 0.02, v, u); for (let i = 0; i < 6; i++) g.box(0.004, 0.016, [0.24, 0.2, 0.25, 0.14, 0.23, 0.1][i], 0x5a4a3e, F + 0.028, v + 0.38 - i * 0.055, u + (i % 2) * 0.012); for (const [a, b] of [[-1, 0.02], [1, 0.02], [-1, 0.43], [1, 0.43]]) g.box(0.012, 0.02, 0.02, 0xa2402f, F + 0.032, v + b, u + a * 0.145); }
+  { const u = HATCH.saucer, v = Q + 1.08; g.box(0.2, 0.03, 0.34, 0x7a6248, F + 0.1, v, u); g.lathe([[0.02, 0.035], [0.085, 0.03], [0.05, 0]], 10, 0xdfe3d6, F + 0.1, v + 0.03, u); g.blob(0.05, 0xc98a4a, F + 0.1, v + 0.075, u, 0.7, 0.05, 1); }
+}
+/** The yard behind the ovens: ash, wood, one open door, and warmth that comes out of it. Whoever wants to be alone in the middle of the city sits here. */
+function yard(d: Dress) {
+  const k = d.k, g = k.g, T = B.two, x = (m: number) => -B.W - m, { d0, d1, z0, z1, gate } = YARD, lime = 0xd0c5ac, cap = 0x6c665b, wall = (a: number, b: number, c: number, e: number, h: number) => { const w = Math.abs(a - b), l = Math.abs(c - e); g.box(w, h, l, lime, x((a + b) / 2), T, (c + e) / 2); g.box(w + 0.22, 0.16, l + 0.22, cap, x((a + b) / 2), T + h, (c + e) / 2); g.box(w + 0.05, 0.4, l + 0.05, 0x97907e, x((a + b) / 2), T, (c + e) / 2); k.col(w, h + 0.16, l, x((a + b) / 2), T, (c + e) / 2, { surf: 'stone' }); };
+  wall(d0, d0 + 0.36, z0, gate - 0.62, 2.0); wall(d0, d0 + 0.36, gate + 0.62, z1, 2.0); wall(d1 - 0.3, d1, z0, z1, 2.3); g.box(0.46, 0.2, 1.7, 0x65503f, x(d0 + 0.18), T + 2.16, gate); for (const s of [-1, 1]) g.box(0.3, 2.2, 0.16, 0x65503f, x(d0 + 0.18), T, gate + s * 0.6);
+  // the leaf of the gate has stood open so long that a pot leans on it
+  g.push(x(d0 + 0.36), T + 0.06, gate - 0.55, H * 0.06); g.box(1.12, 1.9, 0.07, 0x7a5a40, -0.56, 0, 0); for (const y of [0.35, 1.5]) g.box(1.06, 0.12, 0.11, 0x5c4534, -0.56, y, 0); g.pop(); pot(d, x(d0 + 1.3), gate - 0.95, T, 'flower', 0.6);
+  // the back door of the bakehouse, open too: dark red inside, where the ovens are, and a step one can sit on
+  { const [a, s] = [x(YARD.step[0]), z1]; g.box(1.5, 2.25, 0.1, 0x65503f, a, T + 0.3, s - 0.03); g.box(1.16, 2.0, 0.06, 0x3c1f16, a, T + 0.36, s - 0.08); g.box(0.9, 1.1, 0.03, 0x7c3420, a, T + 0.36, s - 0.11, 0.8); g.box(0.56, 0.6, 0.03, 0xd0743a, a, T + 0.36, s - 0.13, 0.7); g.push(a - 0.62, T + 0.36, s - 0.1, H * 1.15); g.box(0.07, 1.98, 1.1, 0x7d5638, 0, 0, -0.55); g.pop(); g.box(1.9, 0.2, 0.95, 0x9a9583, a, T, s - 0.52); g.box(1.5, 0.17, 0.5, 0xa9a390, a, T + 0.2, s - 0.3); k.col(1.9, 0.2, 0.95, a, T, s - 0.52, { surf: 'stone' }); k.col(1.5, 0.37, 0.5, a, T, s - 0.3, { surf: 'stone' }); const [u, w] = k.w(a, s - 0.7); k.lamps.push([u, T + 1.2, w, 0.55]); }
+  // ash: nine buckets, most of them full, a heap that is still a little warm, a shovel
+  for (const [m, z, r, full] of [[23.6, 26.7, 0, 1], [24.2, 26.8, 1, 1], [23.7, 26.1, 2, 1], [27.2, 26.8, 0.4, 1], [27.8, 26.75, 2.2, 0], [27.5, 26.2, 1.1, 1], [28.5, 25.2, 0.7, 1], [28.8, 24.6, 1.9, 0], [26.7, 24.9, 0.2, 1]] as const) { k.part('pail', x(m), T, z, r, 1.05, [[0x7a746a, 0x6b655c, 0x857a68][Math.round(r * 3) % 3]]); if (full) g.lathe([[0, 0.5], [0.09, 0.42], [0.155, 0.34]], 9, 0xb4afa5, x(m), T, z); }
+  g.lathe([[0, 0.72], [0.4, 0.5], [0.95, 0.14], [1.15, 0]], 11, 0xa9a49a, x(28.3), T, 22.6); g.lathe([[0, 0.4], [0.5, 0.2], [0.8, 0]], 9, 0x98938a, x(27.4), T, 23.1); k.colCyl(0.8, 0.5, x(28.3), T, 22.6, {}); g.beam([x(27.7), T + 0.4, 22.9], [x(27.1), T + 1.5, 22.0], 0.045, 0x8a6a49); g.box(0.3, 0.34, 0.05, 0x55504a, x(27.8), T + 0.2, 23.0);
+  // wood for tomorrow against the wall of the neighbour, beans in ash along it, aprons on a line
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) k.part('logs', x(24.3 + i * 0.05), T + j * 0.82, 22.05 + i * 0.02, H, 1, [[0x8a6a49, 0x7a5a40][j]]); g.box(2.2, 0.34, 0.8, 0x7a6248, x(25.7), T, 21.95); g.box(2.05, 0.04, 0.66, 0x6a6258, x(25.7), T + 0.34, 21.95); for (const i of [0, 1, 2]) { const a = x(25.0 + i * 0.7); for (const s of [-1, 1]) g.beam([a + s * 0.24, T + 0.3, 21.95 + s * 0.15], [a, T + 2.1, 21.95], 0.04, 0xa88d5c); d.plant('bush', a, T + 0.9, 21.95, 0.3); } k.col(2.2, 0.36, 0.8, x(25.7), T, 21.95, {});
+  line(k, [x(23.1), T + 2.7, 25.6], [x(29.2), T + 2.8, 24.2], [FLOUR, 0, FLOUR, 0xe0d2ae, 0, FLOUR, 0]);
+}
 /** The square before the Warm Wall, the lane, the quay on the left. x of the water's edge is -110. */
 export function leftBank(d: Dress) {
   const k = d.k, g = k.g, Q = B.quay, T = B.two, R = B.three, x = (m: number) => -B.W - m;
@@ -44,12 +69,13 @@ export function leftBank(d: Dress) {
   // the quay down to the lower wall and up to the Gap
   for (const z of [56.6, 36, 0.9, -11.6, -22, -40]) { k.part('mooring', x(0.55), Q, z, H, 1.2, [0x8a8778]); } for (const [z, s] of [[50, 'crust'], [-4.6, 'blue']] as const) k.part('sunsail', x(4.15), Q, z, H, 1, [STRIPE[s][0]]); bench(k, x(4.0), 55.6, Q, H, 1.6); k.part('barrel', x(3.9), Q, 57.4, 1, 1, [0x8a5a3c]); k.part('crate', x(3.9), Q, 45, 0.3, 0.9, [0xb8895c]); k.part('crate', x(3.8), Q + 0.86, 45.05, 0.1, 0.7, [0xa67b52]); pot(d, x(4.0), 5.3, Q, 'bush', 0.5); pot(d, x(4.0), 8.8, Q, 'flower', 0.7); k.part('stoneLamp', x(1.3), Q, 4.4, H, 1, [0xa9a493]); { const [a, b] = k.w(x(1.3), 4.4); k.lamps.push([a, Q + 1.2, b, 0.3]); }
   k.lanternString([x(4.0), Q + 3.4, 56], [x(4.0), Q + 3.4, 44.4], 10); line(k, [x(6.5), Q + 6.4, 10.2], [x(6.5), Q + 6.6, 3.4], [FLOUR, 0, 0xc9785a, FLOUR, 0, 0x7d93a0, 0, FLOUR]);
+  sunny(k);
   // the warm alley behind the houses, and the lane
-  k.part('basket', x(14.9), Q, 46.4, 0, 1, [0xb39a6c]); k.part('jarB', x(14.2), Q, 56.8, 0, 1, [0x9a6a48]); line(k, [x(13.4), Q + 6.2, 57], [x(14.4), Q + 6.0, 45.4], [0xe0c98f, FLOUR, 0, 0x8fa07c, FLOUR, 0, 0xc9785a, 0, FLOUR]);
+  k.part('basket', x(14.7), Q, 59.0, 0, 1, [0xb39a6c]); k.part('jarB', x(14.0), Q, 59.4, 0, 1, [0x9a6a48]); line(k, [x(13.4), Q + 6.2, 57], [x(14.4), Q + 6.0, 45.4], [0xe0c98f, FLOUR, 0, 0x8fa07c, FLOUR, 0, 0xc9785a, 0, FLOUR]);
   // the Gap is left alone. A broom, a bench for whoever wants to sit with them, a tree at its edge
   bench(k, x(22.6), -26.2, Q, H, 2.6); bench(k, x(22.6), -42.8, Q, H, 2.6); d.plant('broad', x(23.4), Q, -34.4, 0.72); broom(k, x(25.4), Q, -14, 0.4); for (const z of [-51, -34.5, -18]) { g.cyl(0.26, 0.2, 0.2, 9, 0x8f8a7c, x(12.4) + 5.9, Q, z); d.plant('flower', x(12.4) + 5.9, Q + 0.14, z, 0.6); }
   // first terrace: a garden above the ovens, doors with pots, benches with the whole basin before them
-  for (const [z, L] of [[23.2, 1.5], [25.7, 1.5]] as const) { g.box(6.4, 0.36, L, 0x7a6248, x(26.4), T, z); g.box(6.1, 0.05, L - 0.24, 0x57452f, x(26.4), T + 0.36, z); for (let i = 0; i < 5; i++) d.plant(i % 2 ? 'bush' : 'flower', x(24 + i * 1.2), T + 0.36, z, i % 2 ? 0.42 : 0.8); k.col(6.4, 0.38, L, x(26.4), T, z, {}); } for (let i = 0; i < 4; i++) { const a = x(24.2 + i * 1.4); g.beam([a - 0.35, T + 0.3, 27.0], [a, T + 2.5, 26.7], 0.05, 0xa88d5c); g.beam([a + 0.35, T + 0.3, 26.4], [a, T + 2.5, 26.7], 0.05, 0xa88d5c); d.plant('bush', a, T + 0.9, 26.7, 0.36); }
+  yard(d);
   for (const [z, y] of [[16, T], [29.6, T], [49, T], [-23, T], [10, R], [28, R], [48, R], [-30, R]] as const) { const m = y === T ? (z < 0 ? 26 : WARM.d) : z < 0 ? 40.6 : 32.9; bench(k, x(m + 0.85), z, y, H, 2.2); pot(d, x(m + 0.75), z + 1.7, y, 'flower', 0.8); post(k, x(m + 0.55), z - 2.2, y, H, 2.6); }
   for (const [z, y, m] of [[9.8, T, 21.1], [15.9, T, 21.1], [48.4, T, 21.1], [54.3, T, 21.1], [-31.5, T, 28.8], [-47.6, T, 28.8], [9.9, R, 35.7], [22, R, 35.7], [34, R, 35.7], [-47.8, R, 43.4], [-23.4, R, 43.4]] as const) { pot(d, x(m), z, y, z % 2 > 1 ? 'bush' : 'flower', 0.6); if (Math.round(z) % 3 === 0) k.part('barrel', x(m + 0.1), y, z - 0.9, 0.4, 0.9, [0x7c5236]); }
   for (const [a, b, y, c] of [[[x(21.8), T + 5.4, -1.8], [x(21.8), T + 5.2, 3.8], T, 0], [[x(36.4), R + 5.2, -1.9], [x(36.4), R + 5.4, 3.8], R, 1], [[x(29.5), T + 5.3, 48.4], [x(36.2), R + 1.6, 48.4], T, 0]] as [P3, P3, number, number][]) line(k, a, b, c ? [FLOUR, 0, 0x4d7488, FLOUR, 0, 0xc99a45, FLOUR] : [0xc9785a, FLOUR, FLOUR, 0, 0x8fa07c, 0, FLOUR]);

@@ -42,6 +42,8 @@ export const ROWS: Row[] = [
 /** The five Aunts: how far from the edge, where along the water, and how each has turned a little to hear what the next one says. */
 export const AUNTS: [d: number, z: number, turn: number][] = [[13.4, -37.6, 0.1], [18, -24.2, -0.05], [13.4, -10.8, -0.12], [18, 2.6, 0.08], [13.4, 15.8, -0.1]];
 /** The Warm Wall: a pier, five ovens, the door of the bakehouse, six ovens, a pier. */
+/** Places the story asks for (docs/world, `The Flour Crack` and the bench): the hatch in the Warm Wall, as wide as a hand, the page that is pinned beside it, the saucer under it, the bench before it, the yard behind the ovens with its door to the terrace, and the step before the open door of the bakehouse. x is counted from the edge of the water on the left, like everything there. */
+export const HATCH = { d: 15.62, z: 19.72, y: 1.36, page: 20.3, saucer: 20.3, seat: 15.34 }, YARD = { d0: 22.5, d1: 29.5, z0: 21.5, z1: 27.3, gate: 23.9, step: [25.6, 26.75] as [number, number] };
 export const WARM = { d: 18.3, piers: [11.4, 59.3], ovens: [14, 18, 22, 26, 30, 36.6, 40.6, 44.6, 48.6, 52.6, 56.6], door: 33.3 };
 /** The Polite Gap: where the three stood, and where their floors lie now, in the bed. */
 export const GAP = { z: [-51, -34.5, -18], d: 12.4, bed: -6.3, r: 5.4 };
