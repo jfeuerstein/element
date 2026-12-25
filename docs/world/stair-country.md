@@ -696,16 +696,18 @@ Each has a stone with one line by Orsa Pike, who surveyed this sheet a hundred y
 | Picture: quay at noon beside the delta harbour | nobody can say which is newer | mend the stamps before any other basin |
 | 200 random turns of the water | nobody stuck, wet or in the air | fixed boats only |
 
-**Measured on 25 December, in the region itself** (`tools/stair/enter.mjs`, `walk.mjs`, `keys.mjs`; the Gullet and the First in grey, Breadwater dressed):
+**Measured on 25 December, in the region itself** (`tools/stair/enter.mjs`, `walk.mjs`, `keys.mjs`; Gullet, First and Breadwater dressed):
 
 | Test | Result |
 |---|---|
-| Bench, noon | 2.16 M triangles, 239 calls |
-| First: from the air / from the foot pool / soup square | 2.62 M, 337 / 2.54 M, 328 / 1.94 M, 311 |
-| Breadwater: quay noon / quay dusk / wall of the Fifth at dusk / square noon | 1.65 M, 326 / 1.91 M, 366 / 2.01 M, 373 / 2.15 M, 398 |
-| Memory, in and out | flat: 865.4 to 865.9 MB, the same number of geometries and textures |
+| Bench, noon | 2.18 M triangles, 222 calls |
+| Gullet at 17 h, six views | 0.80 to 2.29 M, 139 to 248 |
+| First: from the air / from the foot pool, noon and 19 h | 2.66 M, 322 and 2.74 M, 348 / 2.60 M, 318 and 2.70 M, 343 |
+| First: soup square / sheds / the Second's quay | 1.26 M, 232 / 1.36 M, 256 / 2.45 M, 360 |
+| Breadwater: quay noon / quay dusk / square noon | 1.64 M, 330 / 1.91 M, 372 / 2.00 M, 378 to 388, by who walks past |
+| Memory, in and out | flat: 870.3 to 870.9 MB, the same number of geometries and textures |
 | Water, 200 random turns | 0 stuck, wet or in the air; longest way out 45 s |
-| Load step | places at most 2.8 ms, the First 1.3; people: one step of 6 to 8 ms each (`sk.build`), the very first 14 |
+| Load step | the First at most 1.2 ms, the Gullet 0.6; people: one step of 6 to 8 ms each (`sk.build`), the very first 14 |
 | On foot, with keys | the road, the landing, the towpath, both stairs, the hut, the opening, three moorings, the First on both banks, the Long Stair |
 | Frame on the Mac | not tried |
 

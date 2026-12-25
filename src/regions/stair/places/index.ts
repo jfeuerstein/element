@@ -8,7 +8,7 @@ import { far, gone, TONE } from './city';
 import type { Plant } from './dress';
 import { first, second, Wetfoot } from './first';
 import { Folk } from './folkshow';
-import { gullet } from './gullet';
+import { gullet, tail } from './gullet';
 import { basin, F4, type Frame, FRAMES } from './plan';
 import { Plants } from './plants';
 import { homes, many, streets, type Street } from './town';
@@ -58,7 +58,7 @@ const b1: Place = {
   id: 'b1', at: FRAMES[0].out(0, 0), r: 150, near: 60,
   *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* first(names(kit, kits)), kits }; },
   *live(here): Generator<void, FirstLife> {
-    const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Wetfoot(here), own = guard(here, FRAMES[0], R.leaves, n => (n === 1 ? [-19.05, 60.5, 13.6] : null)), watch = { busy: (n: number, what: string) => own.busy(n, what) || (n === 1 && (what === 'low' || what === 'high') && R.at(what)), inside: (n: number) => own.inside(n) || (n === 1 && R.held) }, at = (x: number, z: number) => here.t.waters.at(x, z); water.watch.add(watch); R.step(water, 0, at); yield;
+    const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Wetfoot(here), own = guard(here, FRAMES[0], R.leaves, n => (n === 1 ? [-19.05, 60.5, 13.6] : null)), watch = { busy: (n: number, what: string) => own.busy(n, what) || (n === 1 && (what === 'low' || what === 'high') && R.at(what)), inside: (n: number) => own.inside(n) || (n === 1 && R.held) }, at = (x: number, z: number) => Math.max(here.t.waters.at(x, z), tail(x, z)); water.watch.add(watch); R.step(water, 0, at); yield;
     return { notes: D.notes, run: R, peg: near(D.notes), turn: (q, up) => turn(here, q, up), step(dt) { R.step(water, dt, at); }, look(eye, sun) { P?.look(eye, sun); }, close() { water.watch.delete(watch); } };
   },
 };

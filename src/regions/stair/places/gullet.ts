@@ -12,6 +12,8 @@ export const TAKEN = [1, 3, 5, 7, 17, 19, 21, 23, 25, 27, 33, 35, 43, 45, 52, 54
 const LONG = [0]; for (let i = 1; i < RIVER.length; i++) LONG.push(LONG[i - 1] + Math.hypot(RIVER[i][0] - RIVER[i - 1][0], RIVER[i][1] - RIVER[i - 1][1]));
 export const END = LONG[LONG.length - 1];
 export function river(s: number) { let i = 1; while (i < RIVER.length - 1 && s > LONG[i]) i++; const a = RIVER[i - 1], b = RIVER[i], l = LONG[i] - LONG[i - 1], t = (s - LONG[i - 1]) / l, m = (k: number) => a[k] + (b[k] - a[k]) * t; return { x: m(0), z: m(1), y: m(2), w: m(3), ux: (b[0] - a[0]) / l, uz: (b[1] - a[1]) / l }; }
+/** How high the river stands at a point near its upper end, where the boats wait below the wall of the First: the waters of the city do not know it. */
+export function tail(x: number, z: number) { let best = 1e9, y = 0; for (let s = END; s > END - 90; s -= 3) { const q = river(s), d = (q.x - x) ** 2 + (q.z - z) ** 2; if (d < best) { best = d; y = q.y; } } return y; }
 /** A point beside it, `up` above the water. `ry` looks up the river. */
 export function beside(s: number, off: number, up = 0) { const q = river(s); return { x: q.x - q.uz * off, y: q.y + up, z: q.z + q.ux * off, ry: Math.atan2(q.ux, q.uz), w: q.w }; }
 /** The middle of the towpath, and its edge over the water. */
