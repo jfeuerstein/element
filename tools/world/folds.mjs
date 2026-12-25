@@ -44,7 +44,7 @@ export const POST = [741, -2620], CREST = [607, -3132], SOUTH = [-1840, -2966], 
 
 // ---- the rope -----------------------------------------------------------------------------------------------------
 /** The rule of the region, as short as it can be: how deep a line hangs under a load at a share `u` of its length. */
-export const ROPE = { reach: 38, long: 60, carried: 3, own: .02, kg: .0004, roll: .04, drag: .00055, top: 16, hand: 1.3, handUp: .8, tooSteep: .7, strap: 1.2, wind: .04, coat: 2 };
+export const ROPE = { reach: 38, long: 60, carried: 3, own: .02, kg: .0004, roll: .04, drag: .00055, top: 16, hand: 2.4, handUp: 1.2, tooSteep: .7, strap: 1.2, wind: .04, coat: 2 };
 export const sag = (L, kg, u = .5) => 4 * u * (1 - u) * L * (ROPE.own + ROPE.kg * kg);
 /** Somebody with a block on a line of span L that ends `drop` lower. Wind along the line in steps, minus is in the face. Answers how it ends. */
 export function ride(L, drop, kg = 80, wind = 0, coat = false, v0 = 2) {
