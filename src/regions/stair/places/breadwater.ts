@@ -39,7 +39,7 @@ export function* build(kit: Get): Generator<void, Notes> {
   P.marks.hats = AUNTS.map(([, z]) => { const [a, b] = F4.out(B.W + 5, z); return [a, B.quay, b, 8]; }); P.marks.rings = GAP.z.map(z => { const [a, b] = F4.out(-B.W - GAP.d, z); return [a, B.quay, b, 7]; });
   banks(use); yield; lower(use); yield; upper(use); gap(use('stair.4.left')); warm(use('stair.4.left'), P); yield; aunts(use('stair.4.right')); road(use('stair.4.left')); yield; next(use, 5); solids(use('stair.5.houses'), 5); yield; solids(use('stair.4.houses'), 4); yield; moving(kit, P); room(use('stair.4.room'), P); yield;
   const [dx, dz] = F4.out(-124.4, WARM.door), [ix, iz] = F4.out(-131, WARM.door + 1.5); P.doors.push({ label: 'Go into the bakehouse', at: [dx, dz, F4.ry - H, B.quay], to: [ix, iz, F4.ry - H, ROOM] });
-  spot('quay', -112.5, B.quay, 22, PI); spot('square', -117, B.quay, 26, -H); spot('warm', -124, B.quay, 25, -H); spot('sela', -117, B.quay, 28, H); spot('gap', -121, B.quay, -34, H); spot('west', -148, B.quay, 1, H); spot('aunts', 114, B.quay, -4, -H); spot('wall', 0, B.up, -64, 0); spot('mills', -40, B.quay, 65.5, 0); spot('glass', -104, B.bed + 0.8, -34, 0); spot('lock', 44, B.quay, 63, 0); spot('fifth', -76, B.up, -64, PI); spot('terrace', -130, B.two, 24, H); spot('roofs', -145, B.three, 40, H); spot('mill quay', 20, B.quay, 64, 0);
+  spot('quay', -112.5, B.quay, 22, PI); spot('square', -117, B.quay, 26, -H); spot('warm', -124, B.quay, 25, -H); spot('sela', -117, B.quay, 28, H); spot('gap', -121, B.quay, -34, H); spot('west', -148, B.quay, 1, H); spot('aunts', 114, B.quay, -4, -H); spot('wall', 0, B.up, -64, 0); spot('mills', -40, B.quay, 65.5, 0); spot('glass', -104, B.bed + 0.8, -34, 0); spot('lock', 44, B.quay, 63, 0); spot('fifth', -78, B.up, -66.4, PI); spot('terrace', -130, B.two, 24, H); spot('roofs', -145, B.three, 40, H); spot('mill quay', 20, B.quay, 64, 0);
   const on = (id: string): Dress => ({ k: use(id), plant: (kind, x, y, z, s = 1) => { const [a, b] = F4.out(x, z); P.plants.push([kind, a, y, b, s]); }, smoke: (x, y, z) => { const [a, b] = F4.out(x, z); P.smoke.push({ x: a, y, z: b, big: true }); } }); leftBank(on('stair.4.left')); yield; rightBank(on('stair.4.right')); wallLow(on('stair.4.low')); wallUp(on('stair.4.up')); piles(use('stair.4.bed')); yield; hung(use, 4); yield; hung(use, 5); yield; trees(use('stair.4.trees'), P.plants);
   const peg = (kind: Peg['kind'], n: number, x: number, z: number, y: number) => { const [a, b] = F4.out(x, z); P.pegs.push({ kind, n, at: [a, b, 0, y] }); }; peg('basin', 4, -22, 65.2, B.quay); peg('lock', 4, L0 - 1.4, 60.4, B.quay); peg('lock', 5, L0 - 1.4, -67.6, B.up); peg('bell', 4, -111, 20, B.quay); return P;
 }
@@ -98,11 +98,19 @@ function lower(use: Use) {
   k.part('sluice', -22, B.quay, 66.2, 0); k.part('sluice', L0 - 1.4, B.quay, 61.4, 0); k.part('gauge', -21, B.water, B.L - 0.3, PI);
 }
 const L0 = LOCK.x0;
+/** The gate at the Fifth, one on each quay, and both shut until the Hour Bell rings again: two leaves as high as a floor, a beam across them, a small roof. Over it one sees the cloths of the dyers. */
+export const SHUT = { z: -69.3, a: 70.4, b: 85.8, h: 4.4 };
+function shut(k: Kit, s: -1 | 1) {
+  const g = k.g, y = B.up, { z, a, b, h } = SHUT, m = (a + b) / 2, w = b - a; for (const x of [a + 0.6, b - 0.6]) { k.solid(1.2, h + 0.9, 1.2, 0xa9a493, s * x, y, z, { surf: 'stone' }); g.box(1.5, 0.3, 1.5, 0xb9b4a2, s * x, y + h + 0.9, z); }
+  for (const e of [-1, 1]) for (let i = 0; i < 9; i++) g.box((w - 2.6) / 18 - 0.05, h - 0.25 - (i % 3) * 0.05, 0.16, [0x5f4a3a, 0x6b5442, 0x574436][(i * 2 + (e > 0 ? 1 : 0)) % 3], s * (m + e * ((i + 0.5) * (w - 2.6)) / 18), y + 0.1, z); for (const v of [0.7, 2.1, 3.5]) g.box(w - 2.5, 0.26, 0.12, 0x4a382c, s * m, y + v, z + 0.14); g.box(3.4, 0.34, 0.3, 0x8a6a49, s * m, y + 1.7, z + 0.34); for (const e of [-1, 1]) g.box(0.3, 0.7, 0.34, 0x4a4644, s * m + e * 1.1, y + 1.5, z + 0.28);
+  g.box(w + 0.8, 0.4, 0.5, WOOD5, s * m, y + h + 0.3, z); for (const f of [-1, 1]) g.quad([s * m - (w / 2 + 0.9) * f, y + h + 0.9, z + 1.3 * f], [s * m + (w / 2 + 0.9) * f, y + h + 0.9, z + 1.3 * f], [s * m + (w / 2 + 0.9) * f, y + h + 1.9, z], [s * m - (w / 2 + 0.9) * f, y + h + 1.9, z], 0x4b4744); k.col(w, h + 1.7, 0.4, s * m, y, z, { surf: 'wood' });
+}
+const WOOD5 = 0x65503f;
 function upper(use: Use) {
   const k = use('stair.4.up'), f = basin(5); dam(k, -B.L, B.up, X(-1, 56), X(1, 45.5), WEIR.up, { water: B.water, bed: B.bed, wide: 2 * B.W, quay: B.quay }, { water: f.level, bed: f.level - BED, wide: f.wide }, [-60, 30, 80, 100], { from: -B.W - 40.5, to: B.W + 30.4, gaps: [[-B.W - 3.4, -B.W], [-B.W - 29, -B.W - 26.6], [B.W + 16.5, B.W + 18.9]] });
   // the Long Stair: seven metres up along the edge of the water
   wetstair(k, 'n', -B.W - 1.7, -48, B.quay, 3.5, 3.2); wetstair(k, 'n', -B.W - 1.7, -54, B.quay + 3.5, 3.5, 3.2); block(k, -B.W - 3.3, -B.W - 0.1, -60, -54, B.quay, B.quay + 3.5); k.g.box(3.1, 3.5, 6, 0x97948a, -B.W - 1.7, B.quay, -57); wall(k, 'e', -B.W - 0.1, -60, -54, B.quay, B.quay + 3.5, B.water, { tall: true }); wall(k, 'w', -B.W - 3.3, -60, -54, B.quay, B.quay + 3.5, B.water, { tall: true });
-  k.part('gauge', -B.W + 0.3, B.water, -45, H); k.part('sluice', L0 - 1.4, B.up, -66.6, 0);
+  k.part('gauge', -B.W + 0.3, B.water, -45, H); k.part('sluice', L0 - 1.4, B.up, -66.6, 0); for (const s of sides) shut(k, s);
 }
 /** The Polite Gap: the largest open floor of the basin. Three rings in the paving say where the walls were. Under the water beside it lie three floors on a bank of mud that is dry at fish. */
 function gap(k: Kit) {
