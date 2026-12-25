@@ -135,14 +135,14 @@ export class Flora {
   }
   /** Every plant and stone there is, by kind, each as the sixteen numbers that set it down. */
   *plants(): Generator<[string, Float32Array[]]> { for (const k of this.kinds) yield [k.type, Array.from({ length: k.all.length / 16 }, (_, i) => k.all.subarray(i * 16, i * 16 + 16))]; }
-  private turn = 0; private to = new THREE.Vector3(); private from = new THREE.Vector3();
+  private turn = 0; private was = new THREE.Vector3(1e9, 0, 0); private to = new THREE.Vector3(); private from = new THREE.Vector3();
   /** Chooses what is handed to the card for this eye and this sun. */
   look(cam: THREE.Camera, sun: THREE.DirectionalLight) {
     sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); sun.shadow.updateMatrices(sun); const E = this.eye.set(cam), L = this.lamp.set(sun.shadow.camera), x = E.x, z = E.z, ring = Math.hypot(x - RING.x, z - RING.z) < 14 /* from inside they are only a pale mass over a wall */, bout = U.uFore.value > 0.02, D = this.to.setFromMatrixPosition(sun.matrixWorld).sub(this.from.setFromMatrixPosition(sun.target.matrixWorld)).normalize();
-    let spare = 2; this.turn++; for (let q = 0; q < this.kinds.length; q++) { const k = this.kinds[(q + this.turn) % this.kinds.length], f = k.f, dark = !(k.stage && bout); let list = false, cast = false; for (const p of f.plots) {
+    let spare = Math.hypot(x - this.was.x, E.y - this.was.y, z - this.was.z) > 5 ? 99 : 2; this.was.set(x, E.y, z); this.turn++; for (let q = 0; q < this.kinds.length; q++) { const k = this.kinds[(q + this.turn) % this.kinds.length], f = k.f, dark = !(k.stage && bout); let list = false, cast = false; for (const p of f.plots) {
       const e = Math.max(Math.abs(p.x - x), Math.abs(p.z - z)) - PLOT / 2, off = k.stage && ring, how = !f.far || (e < k.hi + (p.how < 1 ? 6 : 0) && !off) ? 0 : f.mid && e < MID + (p.how < 2 ? 6 : 0) && !off ? 1 : 2, s = e < k.see ? (e < 12 ? 2 : E.sees(p.x, p.y, p.z, p.r)) : 0, d = dark && (k.cast ? e < k.cast : Math.max(Math.abs(p.cx - x), Math.abs(p.cz - z)) < 140) ? Math.min(L.sees(p.x, p.y, p.z, p.r), E.shaded(p.x, p.y, p.z, p.r, D)) : 0;
       if (how !== p.how) { p.how = how; if (s || p.on & 1) k.due |= 1; } if (s && !(p.on & 1)) s === 2 ? (list = true) : (k.due |= 1); if (d && !(p.on & 2)) d === 2 ? (cast = true) : (k.due |= 2); p.want = (s ? 1 : 0) | (d ? 2 : 0); }
-      if (!list && k.due & 1 && spare > 0) { list = true; spare--; } if (!cast && k.due & 2 && spare > 0) { cast = true; spare--; } /* what is only near the edge of the picture waits its turn, so that a turn of the head is not paid for in one frame */
+      if (!list && k.due & 1 && spare > 0) { list = true; spare--; } if (!cast && k.due & 2 && spare > 0) { cast = true; spare--; } /* what is only near the edge of the picture waits its turn, so that a turn of the head is not paid for in one frame. After a jump or a cut to another camera nothing waits */
       if (list) { k.due &= 2; for (const p of f.plots) p.on = (p.on & 2) | (p.want & 1); [f.near, f.mid, f.far].forEach((m, i) => { if (m) m.visible = f.fill(m, p => !!(p.on & 1) && p.how === i) > 0; }); }
       if (cast) { k.due &= 1; for (const p of f.plots) p.on = (p.on & 1) | (p.want & 2); f.fill(f.shade!, p => !!(p.on & 2)); } f.shade!.castShadow = dark && f.shade!.count > 0; }
   }
