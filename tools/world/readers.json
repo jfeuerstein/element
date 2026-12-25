@@ -95,6 +95,10 @@
     "picture": [7, "laid on the sky"],
     "hash": [2, "its own shape or its own numbers, no place"]
   },
+  "src/render/smoke.ts": {
+    "picture": [2, "the place in the puff itself, no place in the world"],
+    "hash": [1, "the number of the puff and of its chimney"]
+  },
   "src/render/surface.ts": {
     "picture": [3, "laid on the mark itself"],
     "hash": [1, "its own shape or its own numbers, no place"]
@@ -105,8 +109,12 @@
   },
   "src/render/water.ts": {
     "square": [5, "as wide as the end of the land is, asked of rimAt"],
-    "picture": [3, "along the river, or a window one word before"],
+    "picture": [2, "along the river, or a window one word before"],
     "hash": [2, "its own shape or its own numbers, no place"]
+  },
+  "src/render/weirs.ts": {
+    "picture": [1, "all of it runs along the fall, in its own metres"],
+    "hash": [1, "the number of a needle, no place"]
   },
   "src/ui/map.ts": {
     "square": [24, "package 6: the map of the one square, and one page cut out of it (`sheet`)"]
