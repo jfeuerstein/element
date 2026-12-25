@@ -19,11 +19,12 @@ export class Bits {
   }
   /** One of them, on its way: `s` its size in metres, `st` how far it is drawn out along its way. */
   one(k: number, x: number, y: number, z: number, vx: number, vy: number, vz: number, s: number, life: number, c: number, g = 0, st = 0) { const p = this.ps[(this.pi = (this.pi + 1) % N)], K = KIND[k], R = Math.random; C.setHex(c); p.x = x; p.y = y; p.z = z; p.vx = vx; p.vy = vy; p.vz = vz; p.s = s; p.t = 0; p.life = life; p.g = g; p.r = C.r; p.gr = C.g; p.b = C.b; p.k = k; p.f = K.f[Math.floor(R() * K.f.length)]; p.st = Math.max(1, st); p.rot = R() * 6.283; p.sp = (R() < 0.5 ? -1 : 1) * (6 + R() * 8); p.u = R(); if (K.spin) p.ax.set(R() - 0.5, R() - 0.5, R() - 0.5).normalize(); }
-  update(dt: number) {
+  /** `aside` moves what would cross a struck face, and says how much bigger to draw it there (airs.ts). */
+  update(dt: number, aside: (p: THREE.Vector3, r: number) => number) {
     this.n.fill(0);
     for (const p of this.ps) {
       if (p.t >= p.life) continue; p.t += dt; if (p.t >= p.life) continue; const K = KIND[p.k], q = 1 - dt * K.drag; p.vy -= p.g * dt; p.vx *= q; p.vz *= q; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.rot += p.sp * dt; const i = this.n[p.f]; if (i >= CAP[p.f]) continue; this.n[p.f] = i + 1;
-      const k = Math.floor(p.t * 14) / 14 / p.life, grow = p.s * (k < 0.12 ? 0.75 : 1 - Math.max(0, k - 0.45) * 1.1), v = Math.hypot(p.vx, p.vy, p.vz); P.set(p.x, p.y, p.z);
+      const k = Math.floor(p.t * 14) / 14 / p.life, v = Math.hypot(p.vx, p.vy, p.vz); P.set(p.x, p.y, p.z); const grow = p.s * (k < 0.12 ? 0.75 : 1 - Math.max(0, k - 0.45) * 1.1) * aside(P, p.s);
       if (K.spin) { Q.setFromAxisAngle(p.ax, Math.floor(p.rot * 2.5) / 2.5); M.compose(P, Q, S.set(K.w * grow, K.w * grow, K.l * grow)); }
       else { if (v < 0.05) Z.set(0, 1, 0); else Z.set(p.vx, p.vy, p.vz).multiplyScalar(1 / v); X.set(Z.z, 0, -Z.x); if (X.lengthSq() < 1e-4) X.set(1, 0, 0); X.normalize(); Y.crossVectors(Z, X); const w = K.w * grow; M.makeBasis(X, Y, Z).scale(S.set(w, w, K.l * grow * p.st)).setPosition(P); }
       this.m[p.f].setMatrixAt(i, M); this.c[p.f].setXYZW(i, p.r, p.gr, p.b, p.k + p.u * 0.5);
