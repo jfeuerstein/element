@@ -22,8 +22,8 @@ export const seconds = (hours: number) => clamp(1.4 + 1.35 * Math.sqrt(hours), 2
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 /** From behind whoever sits there, and slowly round them: nearly where the player's own camera is, so that nothing jumps when one gets it back. Never through a wall. */
 function behind(g: Game, yaw: number): [View, View] {
-  const p = g.pl.p, ph = g.w.ph, from = (a: number, d: number, h: number): View => { const x = -Math.sin(yaw + a), z = -Math.cos(yaw + a), y = p.y + 1, dy = (h - 1) / d, L = Math.hypot(1, dy), r = Math.max(0.9, ph.ray(p.x, y, p.z, x / L, dy / L, z / L, d * L, 0.2) / L - 0.25), q = V(p.x + x * r, y + dy * r, p.z + z * r); q.y = Math.max(q.y, g.w.t.height(q.x, q.z) + 0.4, g.w.level(q.x, q.z) + 0.4); return { p: q, l: V(p.x + Math.sin(yaw) * 9, p.y + 1.5, p.z + Math.cos(yaw) * 9), f: 46 }; };
-  return [from(0.2, 4.9, 2.0), from(-0.12, 5.3, 2.2)];
+  const p = g.pl.p, ph = g.w.ph, from = (a: number, d: number, h: number): View => { const x = -Math.sin(yaw + a), z = -Math.cos(yaw + a), y = p.y + 1, dy = (h - 1) / d, L = Math.hypot(1, dy), r = Math.max(0.9, ph.ray(p.x, y, p.z, x / L, dy / L, z / L, d * L, 0.2) / L - 0.25), q = V(p.x + x * r, y + dy * r, p.z + z * r); q.y = Math.max(q.y, g.w.t.height(q.x, q.z) + 0.4, g.w.level(q.x, q.z) + 0.4); return { p: q, l: V(p.x + Math.sin(yaw) * 9, p.y + 0.9, p.z + Math.cos(yaw) * 9), f: 46 }; };
+  return [from(0.2, 5.4, 2.0), from(-0.12, 5.8, 2.2)];
 }
 export function* sit(g: Game, o: Sit): Co {
   const w = g.w, p = g.pl, s = o.at, dark = '#1d1820'; g.skip = false; g.ui.letterbox(true);

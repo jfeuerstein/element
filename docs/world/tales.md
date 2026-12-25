@@ -1,6 +1,6 @@
 # Eight tales, written out
 
-The words are in `src/data/tales.ts`. This page says how they are switched on, what each needs from the world, and what was changed from the outlines in `delta-stage1.md`, part C. They are switched on in the game, and those whose world side is built are offered: so far *bell* and *stone* (`BUILT` in `tales.ts`).
+The words are in `src/data/tales.ts`. This page says how they are switched on, what each needs from the world, and what was changed from the outlines in `delta-stage1.md`, part C. They are switched on in the game, and those whose world side is built are offered: so far *bell*; *stone* is built and waits for its last look (`BUILT` in `tales.ts`).
 
 To read one as a player hears it: `READ=bell node tests/tales.test.mjs` (or `stone dock knock grass mule lamp harp`, or `all`). Three walks each: a thorough player, a hurried one, a contrary one.
 
@@ -209,17 +209,17 @@ The Windharp has lost its fourth note. Somi thinks that she swept it.
 
 # 7. Numbers
 
-10,315 words in 805 lines; mean 13, longest 22; 59 lines have 21 or 22. All fit two rows of the talk box (716 px, measured with the two fonts at normal size).
+11,057 words in 859 lines; mean 13, longest 22; 65 lines have 21 or 22. All fit two rows of the talk box (716 px, measured with the two fonts at normal size).
 
 | | written | thorough | hurried | contrary |
 |---|---|---|---|---|
-| stone | 1220 | 698 | 211 | 533 |
-| dock | 1263 | 635 | 513 (leaves the watch) | 393 |
-| bell | 1587 | 751 | 335 | 566 |
-| knock | 1325 | 642 | 691 (shuts it at high water) | 313 |
+| stone | 1364 | 725 | 213 | 556 |
+| dock | 1298 | 635 | 511 (leaves the watch) | 393 |
+| bell | 1917 | 791 | 353 | 650 |
+| knock | 1492 | 642 | 779 (shuts it at high water) | 313 |
 | grass | 1337 | 763 | 456 | 595 |
-| mule | 1187 | 778 | 222 | 408 |
-| lamp | 989 | 621 | 412 | 485 (after the last page) |
+| mule | 1187 | 778 | 222 | 407 |
+| lamp | 989 | 621 | 410 | 464 (after the last page) |
 | harp | 1137 | 616 | 326 | 414 |
 
 *Bell* played with keys at reading pace (`tools/tale.mjs`), in minutes, in the middle of the story and after the ending; as first built, and now, with the lamp in the hand and an hour that can be sat through:
@@ -249,7 +249,7 @@ The test plays 260 random lives of at least 1000 steps, with every page choice, 
 6. *Whoever hears it first can carry it on.* If only one of two people can take the next step, the other one is a messenger's errand. In *bell* both can, so whichever shore you come back to is the right one.
 
 **The three weakest places:**
-1. *stone, the first talk.* Three narrated lines describe a picture that the player should simply see. When the map is drawn, two of them can go.
+1. *stone, the first talk.* It still narrates the map in two lines, although the map is now drawn and held out beside them. They stay for whoever cannot make out the small Bos; one more could go.
 2. *grass, middle.* Rilla's talk and Liang's are built the same way, and whoever hears them one after the other knows the joke by the second question. The scene on the black slope has to earn it back.
 3. *mule, the hole.* Everything heavy is said in one talk of eight lines, in the road, while the player looks at a hole. It is the best of the tale and may come too fast.
 
@@ -257,7 +257,7 @@ The test plays 260 random lives of at least 1000 steps, with every page choice, 
 - Ten and twelve days: a day is 24 real minutes, less with rests at fires. Is it right that some players never see the letter?
 - A child of seven climbs a 13 m crane, and the grown-up lets him and stands below. It is meant as trust. Is it wanted?
 - "With torches. There was a village on the list for that day." and Noro's father are the darkest lines. Are they right for this game?
-- Fourteen minutes each is a guess from the walking distances. Nobody has played one.
+- *Bell* takes nine minutes at reading pace, five of them reading; *stone* six and a half, four of them reading. Fourteen was the guess from the walking distances. No human being has played one yet.
 
 # 9. How one notices that there is a tale
 
@@ -286,4 +286,9 @@ No sign over a head, no mark on a map, no line in the notebook. Something in the
 
 - `node tools/tale.mjs <tale> <walk|all> [middle|after] [url]` plays a tale with keys at the pace of somebody who reads and says how many minutes and how many crossings. `PICS=<folder>` keeps pictures, `LINES=1` one for every line, `FILM=0.8` one every 0.8 s of every scene. New walks belong to `WALKS` in it.
 - `READ=<tale> node tests/tales.test.mjs` prints it as it is heard.
+- What a tale may show that a talk cannot (`Side` in `src/game/tales/index.ts`): `line()` is a line of its own in the corner while it is told what to look for (the count of Bos); `paper()` is a sheet that lies in the margin of the atlas, and `ui.paper(sheet)` holds the same sheet out beside a talk; `T.count(n)` puts one number on the picture for a moment.
+- Somebody lies on their back with `lie` (0 stands, 1 lies) on the actor in `actors.ts`; while they lie they keep their heading, and they get up by going back to 0. Set it to `undefined` when the tale lets go of them.
+- The hero sits on the ground with `g.seated` (the pose `sitlow`), on a bench or at a fire with `sit`. An hour is sat through with `sit()` in `src/game/pass.ts`.
+- What shines by itself has no rim: `lamp.ts` adds three falls of light and lets them run out to nothing before the edge of their sheet. A round picture with an edge reads as a brown cloud over a dark sky.
+- `eyes(g)` in `put.ts` says whether a place is in the picture. Whoever moves somebody asks it first, for where they are and for where they go.
 - A new thing in the world that belongs to a tale goes through `putter` (`put.ts`), what is modelled through `tools/blender/props/m_tales.py`.
