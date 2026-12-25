@@ -5,9 +5,11 @@ import { KNOLLS } from '../world/knolls';
 import { smooth } from '../core/math';
 import type { Job } from '../world/contract';
 import { FRAME } from '../world/jobs';
-import { flag, Stream } from '../world/stream';
+import { type Beside, flag, Stream } from '../world/stream';
 import { type Held, OWN, ROW, TILE } from '../world/tiles';
+import { WIN, win } from '../core/origin';
 import { CLIFF, BLOCKS, GROUND, inkMat, U } from './ink';
+import { LandWindow } from './landWindow';
 
 const CH = 10, Q = (N - 1) / CH; // 10x10 chunks of 64 quads
 export function bakeTextures(t: Terrain) {
@@ -15,13 +17,15 @@ export function bakeTextures(t: Terrain) {
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const k = j * N + i, l = t.h[k - (i ? 1 : 0)], r = t.h[k + (i < N - 1 ? 1 : 0)], u = t.h[k - (j ? N : 0)], d = t.h[k + (j < N - 1 ? N : 0)];
     let nx = (l - r) / (2 * CELL), nz = (u - d) / (2 * CELL); const q = 1 / Math.hypot(nx, 1, nz); nx *= q; nz *= q;
-    hd[k * 4] = hf(t.h[k]); hd[k * 4 + 1] = hf(nx); hd[k * 4 + 2] = hf(nz); hd[k * 4 + 3] = hf(q);
+    hd[k * 4] = hf(t.h[k]); hd[k * 4 + 1] = hf(nx); hd[k * 4 + 2] = hf(nz); /* what a half float lacks of the height (up to 3 cm here) is left out: with it every blade of grass and every shore of the delta would lie a little elsewhere than it always did. New tiles have it */ hd[k * 4 + 3] = 0;
     md[k * 4] = t.sand[k] * 255; md[k * 4 + 1] = t.field[k] * 255; md[k * 4 + 2] = t.path[k] * 255; md[k * 4 + 3] = t.wood[k] * 255;
   }
   const mk = (d: any, type: THREE.TextureDataType) => { const x = new THREE.DataTexture(d, N, N, THREE.RGBAFormat, type); x.magFilter = x.minFilter = THREE.LinearFilter; x.needsUpdate = true; return x; };
-  U.uHeight.value = mk(hd, THREE.HalfFloatType); U.uMat.value = mk(md, THREE.UnsignedByteType);
+  U.uHeight.value = DELTA.height.value = mk(hd, THREE.HalfFloatType); U.uMat.value = DELTA.paint.value = mk(md, THREE.UnsignedByteType);
 }
 
+/** The delta's own pictures, for its own ground. What is everywhere reads the window, once there is one (landWindow.ts). */
+const DELTA = { height: { value: null as THREE.DataTexture | null }, paint: { value: null as THREE.DataTexture | null } }, NONE = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); NONE.needsUpdate = true;
 /** A stretch of ground that is drawn: the delta, or a tile beside it. `row` heights to a row, the first of its own at `at`, which lies at `x`, `z`. A tile brings the rows around it; what the delta needs of them for its slopes it asks of `t`. */
 interface Land { h: Float32Array; row: number; at: number; x: number; z: number; delta: boolean }
 interface Piece { x: number; z: number; land: Land; ci: number; cj: number; /** full and half, once built */ lods: (THREE.BufferGeometry | null)[]; mesh: THREE.Mesh; lod: number; q: Quarter }
@@ -30,10 +34,10 @@ interface Quarter { mesh: THREE.Mesh; parts: { c: Piece; g: THREE.BufferGeometry
 const TP = OWN / Q;
 export class TerrainMesh {
   group = new THREE.Group();
-  private chunks: Piece[] = []; private mat: THREE.Material; /** brings in what lies beside the delta. Only there with the test flag (`stream.ts`) */ stream: Stream | null = null;
-  constructor(private t: Terrain) {
-    const mat = this.mat = inkMat({
-      paint: 0.5, key: 'terrain', vertPars: 'attribute float aKn; varying float vKn;', vert: 'vKn = aKn;', uniforms: { uMat: U.uMat, uTide: U.uTide }, pre: `#define DRAWN
+  private chunks: Piece[] = []; private mat: THREE.Material; private far: THREE.Material; /** the pictures of the land round the eye, once the stream has somewhere to send them (`card`) */ view: LandWindow | null = null; /** brings in what lies beside the delta. Only there if something does */ stream: Stream | null = null;
+  constructor(private t: Terrain, /** what lies beside the delta, if anything does */ beside: Beside | null = null) {
+    const groundMat = (own: Record<string, { value: unknown }>) => inkMat({
+      paint: 0.5, key: 'terrain', vertPars: 'attribute float aKn; varying float vKn;', vert: 'vKn = aKn;', uniforms: { uTide: U.uTide, ...own }, pre: `#define DRAWN
 uniform sampler2D uHeight; float gLip = 0., gPool = 0., gBare = 0., gFar = 0., gScuff = 0., gPave = 0.;
 ${GROUND}${CLIFF}${BLOCKS}\nuniform float uTide; uniform sampler2D uShadeMap; float gRk = 0.; vec4 gCl = vec4(0.);`,
       colorFrag: `float gr; vec3 gN = inverseTransformDirection(normalize(vNormal), viewMatrix); diffuseColor.rgb = groundColor(vWP.xz, vWP.y, gN, uTide, gr, gRk); gBare = clamp( 1.-gr-gRk*( 1.-.65*smoothstep( .70, .80, gN.y ) ) /* rock that comes through a slope is ground, no cliff */, 0., 1. )*( 1.-gPool ); gSoil = gBare*( 1.-gPave );
@@ -47,29 +51,35 @@ ${GROUND}${CLIFF}${BLOCKS}\nuniform float uTide; uniform sampler2D uShadeMap; fl
           float pen = 1.-smoothstep( 26., 80., cd ); if( pen > .01 ){ // close to, the face is drawn: cracks in pen, never a wash
             float cz = cliff( vWP, gN, .12 ).z, br = smoothstep( .40, .50, texture2D( uNoise, laid( vWP.xz, 5.3 ) + vWP.y/6.1 ).r ), ln = max( ( 1.-smoothstep( .3, 1.3, abs( cz-.5 )/max( fwidth( cz ), .004 ) ) )*br*smoothstep( .1, .4, near ) + smoothstep( .55, .8, cz )*br*.22*near, smoothstep( .50, .80, c3.z )*near*smoothstep( .52, .60, texture2D( uNoise, laid( vWP.xz, 3.1 ) - vWP.y/4.7 ).r )*.8 );
             diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb*vec3( .27, .22, .25 ), ln*.8*pen*gRk ); } }`,
-      normalFrag: `if( gRk > .01 ){ vec3 wn = vec3( 0. ); for( int i = 0; i < 4; i++ ){ vec2 of = vec2( i < 2 ? -1. : 1., i == 0 || i == 2 ? -1. : 1. )*3.4; wn += texture2D( uHeight, inWin( vWP.xz+of, uWin ) ).gab*vec3( 1., 1., 1. ); } wn = normalize( mix( inverseTransformDirection( normal, viewMatrix ), normalize( wn.xzy ), gRk*.85 ) ); vec3 sd = normalize( vec3( wn.z, .0001, -wn.x ) ); wn = normalize( wn + ( sd*gCl.x*.75 + vec3( 0., 1., 0. )*gCl.y*.6 )*gRk ); normal = normalize( ( viewMatrix*vec4( wn, 0. ) ).xyz ); }`,
+      normalFrag: `if( gRk > .01 ){ vec3 wn = vec3( 0. ); for( int i = 0; i < 4; i++ ){ vec2 of = vec2( i < 2 ? -1. : 1., i == 0 || i == 2 ? -1. : 1. )*3.4; wn += lieAt( uHeight, vWP.xz+of ).gab; } wn = normalize( mix( inverseTransformDirection( normal, viewMatrix ), normalize( wn.xzy ), gRk*.85 ) ); vec3 sd = normalize( vec3( wn.z, .0001, -wn.x ) ); wn = normalize( wn + ( sd*gCl.x*.75 + vec3( 0., 1., 0. )*gCl.y*.6 )*gRk ); normal = normalize( ( viewMatrix*vec4( wn, 0. ) ).xyz ); }`,
     });
+    this.mat = groundMat({ uMat: DELTA.paint, uHeight: DELTA.height, uWin: win(WIN.delta) }); this.far = groundMat({ uMat: U.uMat, uHeight: U.uHeight, uShadeMap: { value: NONE } /* the plants of the tiles lay no shade in a picture yet */ });
     // what is far away is drawn by quarters of the map, not by pieces: each quarter holds all its pieces at their plainest and lists those that are plain at the moment
     const H = Math.ceil(CH / 2), land: Land = { h: t.h, row: N, at: 0, x: -HALF, z: -HALF, delta: true }; for (let b = 0; b < 4; b++) this.quarters.push({ mesh: null!, parts: [], stale: true });
     for (let cj = 0; cj < CH; cj++) for (let ci = 0; ci < CH; ci++) this.piece(land, ci, cj, this.quarters[(cj < H ? 0 : 2) + (ci < H ? 0 : 1)]);
     for (const q of this.quarters) this.join(q);
-    this.list(); const f = flag(); if (f) { this.stream = new Stream(t, f.land, f.worker); t.hear((h, on) => (on ? this.lay(h) : this.lift(h))); }
+    this.list(); const f = flag(), B = f.land ? { land: f.land } : beside; if (B) { this.stream = new Stream(t, B, f.worker); t.hear((h, on) => (on ? this.lay(h) : this.lift(h))); }
   }
   private piece(land: Land, ci: number, cj: number, q: Quarter) {
-    const mesh = new THREE.Mesh(new THREE.BufferGeometry(), this.mat); mesh.receiveShadow = true; mesh.castShadow = false; mesh.matrixAutoUpdate = false; mesh.visible = false; const c: Piece = { x: land.x + (ci + 0.5) * Q * CELL, z: land.z + (cj + 0.5) * Q * CELL, land, ci, cj, lods: [null, null], mesh, lod: 2, q };
+    const mesh = new THREE.Mesh(new THREE.BufferGeometry(), land.delta ? this.mat : this.far); mesh.receiveShadow = true; mesh.castShadow = false; mesh.matrixAutoUpdate = false; mesh.visible = false; const c: Piece = { x: land.x + (ci + 0.5) * Q * CELL, z: land.z + (cj + 0.5) * Q * CELL, land, ci, cj, lods: [null, null], mesh, lod: 2, q };
     this.chunks.push(c); this.group.add(mesh); const g = this.geo(c, 4); q.parts.push({ c, g, n: g.attributes.position.count }); return c;
   }
   /** Lays the plainest pieces of a quarter together into one. */
-  private join(q: Quarter) { const g = new THREE.BufferGeometry(), nv = q.parts.reduce((s, p) => s + p.n, 0), ni = this.net(4).count * q.parts.length; for (const [k, w] of [['position', 3], ['normal', 3], ['aKn', 1]] as const) { const a = new Float32Array(nv * w); let at = 0; for (const p of q.parts) { a.set(p.g!.attributes[k].array as Float32Array, at); at += p.n * w; } g.setAttribute(k, new THREE.BufferAttribute(a, w)); } g.setIndex(new THREE.BufferAttribute(new Uint32Array(ni), 1)); g.index!.setUsage(THREE.DynamicDrawUsage); for (const p of q.parts) p.g = null; g.computeBoundingSphere(); q.mesh = new THREE.Mesh(g, this.mat); q.mesh.receiveShadow = true; q.mesh.matrixAutoUpdate = false; this.group.add(q.mesh); }
+  private join(q: Quarter) { const g = new THREE.BufferGeometry(), nv = q.parts.reduce((s, p) => s + p.n, 0), ni = this.net(4).count * q.parts.length; for (const [k, w] of [['position', 3], ['normal', 3], ['aKn', 1]] as const) { const a = new Float32Array(nv * w); let at = 0; for (const p of q.parts) { a.set(p.g!.attributes[k].array as Float32Array, at); at += p.n * w; } g.setAttribute(k, new THREE.BufferAttribute(a, w)); } g.setIndex(new THREE.BufferAttribute(new Uint32Array(ni), 1)); g.index!.setUsage(THREE.DynamicDrawUsage); for (const p of q.parts) p.g = null; g.computeBoundingSphere(); q.mesh = new THREE.Mesh(g, q.parts[0].c.land.delta ? this.mat : this.far); q.mesh.receiveShadow = true; q.mesh.matrixAutoUpdate = false; this.group.add(q.mesh); }
 
   // ── ground that comes and goes ──
+  /** Tells where the pictures of new land go. Has to be called before the first frame. */
+  card(r: THREE.WebGLRenderer, x: number, z: number) { if (!this.stream || this.view) return; this.view = new LandWindow(r, { height: DELTA.height.value!, paint: DELTA.paint.value! }, this.stream); this.stream.clock.add('land', this.view.opening(x, z), -2, 'draw'); }
+  /** The tiles that can be seen: their ground is drawn and has its colours. */
+  drawn: Held[] = [];
   private tiles = new Map<string, Quarter>();
   /** Draws a tile: all of it at its plainest first, so there is no hole for longer than it takes, then what is near in full (`update`). Its neighbours' last row leans another way now: they are mended. */
   private lay(h: Held) {
     const me = this, land: Land = { h: h.t.h, row: ROW, at: ROW + 1, x: h.a * TILE - HALF, z: h.b * TILE - HALF, delta: false }, q: Quarter = { mesh: null!, parts: [], stale: true };
-    this.stream!.clock.add(h.owner, (function* (): Job { for (let cj = 0; cj < TP; cj++) for (let ci = 0; ci < TP; ci++) { me.piece(land, ci, cj, q); yield; } me.join(q); yield; me.quarters.push(q); me.tiles.set(h.owner, q); q.stale = true; me.list(); yield* me.mend(h); })(), 0, 'draw');
+    this.stream!.clock.add(h.owner, (function* (): Job { if (me.view) yield* me.view.take(h); for (let cj = 0; cj < TP; cj++) for (let ci = 0; ci < TP; ci++) { me.piece(land, ci, cj, q); yield; } me.join(q); yield; me.quarters.push(q); me.tiles.set(h.owner, q); me.drawn.push(h); q.stale = true; me.list(); yield* me.mend(h); })(), 0, 'draw');
   }
   private lift(h: Held) {
+    this.view?.lift(h.owner); this.drawn = this.drawn.filter(q => q !== h);
     this.chunks = this.chunks.filter(c => { if (c.land.h !== h.t.h) return true; this.group.remove(c.mesh); for (const g of c.lods) g?.dispose(); return false; }); const q = this.tiles.get(h.owner); if (q) { this.group.remove(q.mesh); q.mesh.geometry.dispose(); this.quarters.splice(this.quarters.indexOf(q), 1); this.tiles.delete(h.owner); }
     this.stream!.clock.drop(h.owner); this.stream!.clock.drop('mend ' + h.owner); this.stream!.clock.add('mend ' + h.owner, this.mend(h), 1, 'mend');
   }
@@ -109,6 +119,6 @@ ${GROUND}${CLIFF}${BLOCKS}\nuniform float uTide; uniform sampler2D uShadeMap; fl
       if (want < 2 && !c.lods[want]) { if (performance.now() - t0 > most) continue; c.lods[want] = this.geo(c, [1, 2][want]); }
       if (want === 2 || c.lod === 2) c.q.stale = true; if (want < 2) c.mesh.geometry = c.lods[want]!; c.mesh.visible = want < 2; c.lod = want;
     }
-    this.list(); this.stream?.update(x, z, Math.max(0.5, FRAME.ms - (performance.now() - t0)));
+    this.list(); this.view?.update(x, z); this.stream?.update(x, z, Math.max(0.5, FRAME.ms - (performance.now() - t0)));
   }
 }

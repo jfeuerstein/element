@@ -1,7 +1,9 @@
 // Folds dist/ into one self-contained file that opens with a double click: dist/The Unfinished Atlas.html
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs'; import { join } from 'node:path';
+// The scripts of regions (dist/regions, tools/pack.mjs) lie in it as plain text that nothing reads until somebody walks there (src/regions/index.ts, `fetched`).
+import { existsSync, readFileSync, writeFileSync, readdirSync } from 'node:fs'; import { join } from 'node:path';
 const dir = process.argv[2] ?? 'dist'; let h = readFileSync(join(dir, 'index.html'), 'utf8'); const a = join(dir, 'assets');
 const css = readdirSync(a).filter(f => f.endsWith('.css')).map(f => readFileSync(join(a, f), 'utf8')).join('\n').replace(/url\(["']?(?:\.\/|\/assets\/|assets\/)?([^"')]+\.woff2)["']?\)/g, (_, f) => `url(data:font/woff2;base64,${readFileSync(join(a, f)).toString('base64')})`);
-const js = readdirSync(a).filter(f => f.endsWith('.js')).map(f => readFileSync(join(a, f), 'utf8')).join('\n').replace(/<\/script/g, '<\\/script');
-h = h.replace(/<script[^>]*src=[^>]*><\/script>/g, '').replace(/<link[^>]*stylesheet[^>]*>/g, '').replace('</head>', () => `<style>${css}</style></head>`).replace('</body>', () => `<script type="module">${js}</script></body>`);
-if (/src="|href="\.?\/?assets/.test(h.replace(/<script type="module">[\s\S]*<\/script>/, ''))) throw new Error('something is still external'); const out = join(dir, 'The Unfinished Atlas.html'); writeFileSync(out, h); console.log(out, (h.length / 1e6).toFixed(2) + ' MB');
+const scripts = readdirSync(a).filter(f => f.endsWith('.js')); if (scripts.length !== 1) throw new Error('one script expected, not ' + scripts.join(', ')); const js = scripts.map(f => readFileSync(join(a, f), 'utf8')).join('\n').replace(/<\/script/g, '<\\/script');
+const d = join(dir, 'regions'), regions = existsSync(d) ? readdirSync(d).filter(f => f.endsWith('.js')).map(f => ({ id: f.slice(0, -3), text: readFileSync(join(d, f), 'utf8').replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--') })) : [];
+h = h.replace(/<script[^>]*src=[^>]*><\/script>/g, '').replace(/<link[^>]*stylesheet[^>]*>/g, '').replace('</head>', () => `<style>${css}</style></head>`).replace('</body>', () => `${regions.map(r => `<script type="text/plain" id="r-${r.id}">${r.text}</script>\n`).join('')}<script type="module">${js}</script></body>`);
+if (/src="|href="\.?\/?assets/.test(h.replace(/<script type="module">[\s\S]*<\/script>/, ''))) throw new Error('something is still external'); const out = join(dir, 'The Unfinished Atlas.html'); writeFileSync(out, h); console.log(out, (h.length / 1e6).toFixed(2) + ' MB' + (regions.length ? ', regions in it: ' + regions.map(r => `${r.id} ${(r.text.length / 1e6).toFixed(2)} MB`).join(', ') : ''));

@@ -8,7 +8,7 @@ import { INK_PARS, U } from './ink';
 
 const frag = `varying vec3 vWP; varying float vFlow; varying vec4 vLie; uniform sampler2D uHeight; uniform vec3 uStones[STONES]; uniform vec3 uMe,uSkyTop,uSkyMid,uSkyLow; ${INK_PARS}
 /** height, slope and evenness of the ground; beyond the picture of it there is only sea */
-vec4 bed(vec2 q){ vec2 u = inWin(q, uWin); return max(abs(u.x-.5),abs(u.y-.5)) > .5 ? vec4(-12.,0.,0.,1.) : texture2D(uHeight, u); }
+vec4 bed(vec2 q){ return known(q) ? lieAt(uHeight, q) : vec4(-12.,0.,0.,1.); }
 float land(vec2 q){ return bed(q).r; }
 /** Everything on the water is a shape with an edge: one pixel soft, at any distance. */
 float cut(float e, float x){ float w = clamp(fwidth(x)*.8, .0015, .12); return smoothstep(e-w, e+w, x); }
@@ -24,7 +24,7 @@ void main(){
   float S = log2(max(1.5, .062*pow(dist,1.42)/pow(up,.42))), k = floor(S), f = S-k, s0 = exp2(-k)*.25; vec2 st = vec2(.80,1.15), u0 = p*st*s0, u1 = p*st*s0*.5+.37, o0 = uOrg*st*s0, w3 = vec2(.92,1.55), dr = vec2(t*.0060,t*.0038); float nm = 1./sqrt(f*f+(1.-f)*(1.-f));
   float a = .5+(mix(texture2DLodEXT(uNoise, u0+fract(o0)+dr, 2.2).r, texture2DLodEXT(uNoise, u1+fract(o0*.5)+dr, 2.2).r, f)-.5)*nm, b = .5+(mix(texture2DLodEXT(uNoise, u0*w3+fract(o0*w3)-dr*1.7+.11, 2.).r, texture2DLodEXT(uNoise, u1*w3+fract(o0*.5*w3)-dr*1.7+.11, 2.).r, f)-.5)*nm; if(river > .5){ a = mix(a, n2, run1); b = mix(b, n1, run1); }
   float fr = pow(1.-max(V.y,0.), 4.), pond = step(.05,vFlow)*(1.-river), calm = max(uNight, pond*.45), lum = dot(uSunCol,vec3(.33))*(1.-uNight*.82), dusk = clamp((uSkyLow.r-uSkyLow.b)*2.,0.,1.)*(1.-uNight);
-  vec3 deep = mix(uFogCol, mix(uSkyMid, uSkyTop, .72)*vec3(.45,.53,.90), dusk); /* what it goes to far off. In the evening that is violet-blue and darker than the sky it stands against: a blue sea let go into orange haze is brown */
+  vec3 deep = mix(uFogCol, mix(uSkyMid, uSkyTop, .72)*vec3(.45,.53,.90), dusk*(1.-.72*step(700., uSpan.z)*smoothstep(500., 1700., dist) /* behind new land it lies farther off than any sea of the delta, and there the haze has it again */)); /* what it goes to far off. In the evening that is violet-blue and darker than the sky it stands against: a blue sea let go into orange haze is brown */
   // three flat blues by depth, their borders drawn by the swell
   float db = dep*(1.+.9*run1)+((a-.5)*2.4+(n1-.5)*.8)*(1.-.45*run1); vec3 day = mix(mix(vec3(.27,.60,.56), vec3(.17,.51,.53), run1) /* paler, it reads as foam in a river */, vec3(.10,.42,.49), cut(.95,db)); day = mix(day, vec3(.045,.26,.38), cut(3.1,db)); day = mix(day, vec3(.07,.33,.43), .45*uNight); day *= mix(vec3(1.), uSunCol, .35)*(.35+.75*lum);
   // and on each of them the hollow of a wave one step darker, its back one step lighter
@@ -88,5 +88,5 @@ export class Water {
             for (let k = 0; k <= K; k++) { const m = w ? 1 - k / K : k / K, c = (r * (K + 1) + k) * 3; pos[c] = x0 + (x1 - x0) * m; pos[c + 2] = z0 + (z1 - z0) * m; } } } });
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('lie', new THREE.Float32BufferAttribute(lie, 4)); g.setAttribute('flow', new THREE.Float32BufferAttribute(flow, 1)); g.setIndex(ix); this.group.add(mk(g, 1)); }
   }
-  update(level: number, me?: { x: number; y: number; z: number }) { this.sea.position.set(O.x, level, O.z) /* the sea goes along: it has no end */; { const k = Object.values(RIM).every(isFinite) ? 1 : 3; if (this.sea.scale.x !== k) this.sea.scale.set(k, 1, k); } /* where no paper closes the land off it has to reach the horizon; its corners fall on the same places after a step of the middle, so no wave jumps */ U.uTide.value = level; me && ME.at.set(me.x, me.y, me.z); }
+  update(level: number, me?: { x: number; y: number; z: number }) { this.sea.position.set(O.x, level, O.z) /* the sea goes along: it has no end */; { const k = Math.max(RIM.x1 - O.x, O.x - RIM.x0, RIM.z1 - O.z, O.z - RIM.z0) < 641 ? 1 : 3; if (this.sea.scale.x !== k) this.sea.scale.set(k, 1, k); } /* where no paper closes the land off it has to reach the horizon; its corners fall on the same places after a step of the middle, so no wave jumps */ U.uTide.value = level; me && ME.at.set(me.x, me.y, me.z); }
 }
