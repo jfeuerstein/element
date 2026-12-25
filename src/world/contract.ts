@@ -13,9 +13,11 @@ import type { Pack } from '../models/parts';
 import type { Over } from '../models/rooftop';
 import type { Sight } from '../render/field';
 import type { Site } from './layout';
+import type { Mover, Rider } from './movers';
 import type { Col, Physics } from './physics';
 import type { Terrain } from './terrain';
 import type { Grow } from './tile';
+import type { Pool, Strip } from './waters';
 
 /** A place in true metres: +x east, +z south, 0, 0 the middle of the delta. The order `Who.at` has today. */
 export type At = [x: number, z: number, yaw?: number, y?: number];
@@ -92,12 +94,15 @@ export interface Plot { t: Terrain; ph: Physics }
  */
 export interface Place { id: string; at: [x: number, z: number]; r: number; near?: number; /** for what is only seen: one may walk there before it stands */ later?: boolean; build?(k: (name: string) => Kit, plot: Plot): unknown | Generator<void, unknown>; live?(here: Here): Generator<void, Life | void> }
 /** What a place has to do while it is there. `who`: whoever is played. */
-export interface Life { step?(dt: number, who: { x: number; y: number; z: number }): void; look?(eye: Sight, sun: Vector3): void; /** height of its water, -99 where it has none */ level?(x: number, z: number): number; close?(): void }
+export interface Life { step?(dt: number, who: { x: number; y: number; z: number }): void; look?(eye: Sight, sun: Vector3): void; close?(): void }
 /** A place in the page. What is shown through `show` and `lamp` goes when the place goes. Everything is written in true metres. Buffers of your own are built round `mid`, with their object standing there, or their numbers would be too coarse far from the middle of the world. A material of your own that shall go with the place says so: `material.userData.region = true`. */
 export interface Here {
   t: Terrain; ph: Physics; id: string; /** the middle of its sheet */ mid: { x: number; z: number }; /** what `build` returned */ data: unknown; /** what `Region.open` returned: one for the whole region */ shared: unknown;
   /** a kit of this place. Only one with `loose` has `cols` here */ kit(name: string): { cols: Col[]; ph: Physics; mesh: Object3D }; /** the same of another place of this region, if it is there */ other(place: string): Here | undefined; life?: Life;
   show(o: Object3D): void; lamp(x: number, y: number, z: number, r: number, d?: number): void; updraft(x: number, y: number, z: number, r: number, h: number, k: number): void;
+  /** Water with a level of its own. The level first (`level('b4', 106)`), then every piece that has it: whoever swims, throws or sails knows of it at once, and all pieces of one place are drawn as one mesh. `strip` is not drawn: it is for water that has its own look, a fall or a race. Later on only `level` is called, in each step of a level that moves */ level(of: string, y?: number): number; pool(p: Pool): void; strip(s: Strip): void;
+  /** Makes a kit with `loose` something that moves and takes along whoever stands on it: `to(x, y, z, turn)` in `step`, and nothing at all while it stands still */ mover(kit: string): Mover; /** does anybody stand on it: it had better wait */ on(m: Mover): boolean; /** everybody in an upright box, for a gate or a culvert */ within(x: number, z: number, ry: number, hw: number, hd: number, y0: number, y1: number): Rider[];
+  /** What a save remembers of this region: a few numbers by name (`Save.things`), and always whole, never a thing half way (`[1, 2, 0]`: which mark each basin stands at). Undefined in a new game */ kept(name: string): number[] | undefined; keep(name: string, what: number[]): void;
 }
 /**
  * A region as its script gives it back. The script runs twice: in the page, which keeps `people`, `pages`, `talk` and what is played, and in the worker, which calls `build` and `grow`. So nothing of a `Region` ever crosses, and its functions can stay functions.

@@ -31,7 +31,7 @@ export class LampWindow {
   update(x: number, z: number, clock: Clock) {
     if (clock.has('lamps')) return; const S = HALF / 2, go = (v: number, o: number) => (Math.abs(v - o) > S * 0.75 ? Math.round(v / S) * S : o), X = go(x, this.at.x), Z = go(z, this.at.z), key = this.what(X, Z); if (key === this.key) return; const me = this;
     clock.add('lamps', (function* (): Job {
-      const t = me.back, h = (t.image as { data: Uint16Array }).data, L = me.lamps.filter(l => !l.live); for (let j = 0; j < N; j += 32) { strip(L, X, Z, j, j + 32, h); for (let q = j; q < j + 32; q++) t.addUpdateRange(q * N * 4, N * 4); /* counted as if every point had four numbers: that is how three finds the row */ t.needsUpdate = true; me.r?.initTexture(t); t.clearUpdateRanges(); yield 32 * N * 4; }
+      const t = me.back, h = (t.image as { data: Uint16Array }).data, L = me.lamps.filter(l => !l.live); for (let j = 0; j < N; j += 16) { strip(L, X, Z, j, j + 16, h); for (let q = j; q < j + 16; q++) t.addUpdateRange(q * N * 4, N * 4); /* counted as if every point had four numbers: that is how three finds the row */ t.needsUpdate = true; me.r?.initTexture(t); t.clearUpdateRanges(); yield 16 * N * 4; }
       me.back = me.front; me.front = t; U.uLampMap.value = t; WIN.lamps.x = X; WIN.lamps.z = Z; me.at = { x: X, z: Z }; me.key = key;
     })(), 4, 'lamps');
   }

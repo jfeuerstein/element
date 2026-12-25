@@ -3,6 +3,7 @@ import type { Who } from '../../data/cast';
 import { MATS } from '../../models/kit';
 import { PARTS } from '../../models/places';
 import type { Region, Spawn } from '../../world/contract';
+import { lock } from './lock';
 import { grow } from './wood';
 
 const who = (id: string, name: string, role: string, look: Who['look'], o: Partial<Who> = {}): Who => ({ id: 'trial.' + id, name, role, look: { id: 'trial.' + id, seed: id.length * 31, ...look }, ...o });
@@ -19,7 +20,7 @@ const region: Region = {
     *'trial.oda'(c) { yield c.f['t_oda'] ? 'Still here. So is the green.' : 'You have come up from the delta. Then the road is good again.'; c.f['t_oda'] = 1; const i = yield ['Who lives here?', 'Goodbye.']; if (i === 0) { yield 'I do, and Benno. The third house is for whoever comes.'; yield '@trial.benno It has been empty for a while.'; } },
     *'trial.benno'(c) { yield 'The vane sticks when it is wet. So on wet days I know that it is wet.'; c.clue('trial.vane'); },
   },
-  places: [{
+  places: [lock, {
     id: 'green', at: [16, -884], r: 34,
     *build(kit) {
       const k = kit('green'); for (const [x, z, ry, o] of [[4, -897, 0.2, { w: 6, roof: 0x4d6864 }], [28, -899, -0.35, { w: 5.6, roof: 0x587067, porch: true }], [-6, -872, 1.45, { w: 5.4, roof: 0x76604a }]] as const) { k.at(x, z, ry); PARTS.house(k, { ...o }); yield; }

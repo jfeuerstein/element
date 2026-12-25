@@ -34,7 +34,7 @@ People here are townspeople. They argue about soup, mend things, keep accounts, 
 
 | Place or thing | Could be taken for | Turned away how |
 |---|---|---|
-| Wintermeet | the white ice city with canals, tower palace, moon pool and great wall in the owner's favourite series | no wall, tower, canal, temple or pool. Nothing is carved of ice. Nothing is higher than a mast. It is brown, low, patched, lit from the cracks. Its streets are ice to walk on, not water to row on |
+| Wintermeet | the white ice city of a well-known series | no wall, tower, canal, temple or pool. Nothing is carved of ice. Nothing is higher than a mast. It is brown, low, patched, lit from the cracks. Its streets are ice to walk on, not water to row on |
 | | cities made of ships roped together (*The Scar*, *Snow Crash*) | nobody here is a pirate or a refugee; a floe is ground, the boats are roofs, and the city comes apart on purpose once a year |
 | | a city of about forty ships that parts before storms and for the winter and finds itself again round a magnet ship (*Solon and the Sea*, a short story on the web; found after the plan stood) | ours gathers in winter and parts in spring, lies on ice, and is about being printed. So: no magnet, no compass that points home, no plague |
 | People of the floes | a tribe of water masters | of our nine, two are tidehands, and neither is the best on ice. Nobody rules through a gift. There is no chief: there is a table |
@@ -888,7 +888,7 @@ A wrong note is one thing the old map says that your eyes deny within 30 m. Look
 
 | Wrong note | Truth | | Find | What |
 |---|---|---|---|---|
-| "41 towns", at the rim | forty. They all say it very fast | | bench, the ledge | one person wide; somebody scratched "two" |
+| "41 towns", at the rim | forty. They all say it very fast | | camp, the Hinge | one runner, planed smooth on both sides: they could not agree which was the bottom |
 | "Position fixed" | it lies exactly there. That is the odd thing | | bench, land way 3800, −4700 | faces the clouds, not the view |
 | "Street, dead straight" | it bends round Elbow, which did not | | bench, Both Sides | half on each side of the crack |
 | "Reef", Breathing Hole | it breathes | | camp, rampart | two elbow marks at three heights: the same child, growing |
@@ -899,7 +899,7 @@ A wrong note is one thing the old map says that your eyes deny within 30 m. Look
 | "Uninhabited after dark" | listen | | leaf, the Count | forty notches on a rail, each worn smooth: a finger has gone along them every night for a hundred years |
 | "Kitchen 40: closed" | he is asleep, not closed | | shortcut, Thimble | the quilted tunnel, down to the street in five seconds |
 
-1. Finds: 16 benches with a view, 14 camps or rooms with a story, 22 stray leaves, 18 shortcuts. 34 in the city, 8 each at Keel, Breathing Hole and Hush, 12 on the ice.
+1. Finds: 15 benches with a view, 15 camps or rooms with a story, 22 stray leaves, 18 shortcuts. 34 in the city, 8 each at Keel, Breathing Hole and Hush, 12 on the ice.
 2. None within 60 m of its own kind. From each, the next small thing can be seen or heard; in the Hush only seen.
 3. A camp tells its story in five objects, no text. A leaf: 30 words. A shortcut: 40 seconds saved. A bench looks at something that changes.
 4. On the ice a find lies on a pan or at a ridge, never on black ice: nobody is lured to stand still where one must not.

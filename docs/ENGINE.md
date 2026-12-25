@@ -244,13 +244,40 @@ Kept as it is and easy to trip over: `INKSTONES` are x, z, y and no `At`. `fire0
 
 ## 5. Regions as packages, both builds
 
-- **One format for both:** each region becomes a classic script that calls `atlas.region(id, engine => Region)`, plus packed data as text. It imports nothing; the engine is passed in.
-- **Server:** the script by `<script src>`, the data by `fetch`.
-- **One file:** `<script type="text/plain" id="r-stair">`, unread until needed. Then its text goes into a new script element. This needs no `import()` from a blob, which is the part I trust least in Safari.
-- **Sizes:** 2 MB shared + 5 MB delta + 12 x 2.2 MB = ~33.4 MB, against a limit of 36. The one file is 8.5 MB today, so 1.5 MB must move or shrink.
-- **Loading:** begin 900 m before the border (37 s at 24 m/s). The worker unpacks and runs `build`, so `Kit.mesh()` must be split into arrays (worker) and meshes (main thread). It needs its own `Physics`, because yards read colliders.
-- **Without a hitch:** one `Jobs` clock of 4 ms. Today three things spend separately: up to two ground pieces a frame (`terrainMesh.ts`), `actors.pump()`, and up to 4 ms in the unfinished `far.ts`. Compile materials with `compileAsync` before anything is shown.
-- **Throwing away:** at 1600 m, by owner tag: geometry, textures, skeletons, colliders, lamps, updrafts, `raws` in `heads.ts` and `bodies.ts`. Never while a talk, bout or proof runs.
+**Package 6, as built** (`src/regions/index.ts`, `src/world/{contract,builder,jobs,stream}.ts`, `tools/{pack,single,regions}.mjs`)
+- A region is a folder `src/regions/<id>`: `head.ts` is always there (name, sheets with their ground, gates), `index.ts` is the package and gives out one `Region`. `tools/pack.mjs` turns it into one classic script, `atlas.region("<id>", engine => …)`. It imports nothing: whatever it takes from the game is handed in, and the packer stops when it asks for something the game does not hand out.
+- **Server:** `regions/<id>.js?<its hash>`, fetched as text and run through a blob address. **One file:** the same text in `<script type="text/plain" id="r-<id>">`, unread until somebody comes near. Both ways end in the same line of code, so what works in one works in the other.
+- The script runs twice, in the page and in the worker. There `build` makes a place on the very ground the page will have, and arrays cross. `live` runs in the page only.
+- **Coming**, by the distance to the region's sheets: 900 m the script; then the ground; a place at its own distance (`near`, else 660 m) once no tile is missing; solids before what is seen; people last. **Going:** a place at 1.15 times that, the region at 1600 m. Everything is given back by the name of its owner, `<region>/<place>`.
+- All of it goes through `stream.clock` (3 ms or 700 KB a frame). A single step has to be short by itself: no clock can stop one.
+- **Missing or broken:** nothing of it is laid down, the ground ends there in the mist as it does everywhere, a bar with a board stands across the road (`gates`), and one line goes to the console. Whoever comes back later finds the road open if the script can be had by then.
+- `ready(x, z)` says whether somebody may be set down there. After a jump or a load wait for it.
+
+**The delta as a region:** `src/regions/delta` holds its head and a door for the others (`door.ts`). It stays in the main bundle, because moving it out saves nothing at the start: everybody begins there. What weighs, of 13.8 MB of script: people 6.69, hero and effects 2.14, engine 1.40, beasts 1.17, props 1.13, three.js 0.91, words 0.27, places 0.11.
+
+**Measured** (`node tools/regions.mjs`, in and out ten times on a built copy; this machine has no graphics card and is shared by many jobs, so a step is judged by the time the script itself had, and the clock's count stands beside it)
+
+| | |
+|---|---|
+| Memory after ten times | +0.8 %, flat on the way (557.8 to 558.1 MB); geometries, textures, listeners, solids, lamps the same each time |
+| Load work in one frame, script's own time | 3.4 ms the first time, 2.4 ms later; no step over 2.2 ms |
+| Frames over 4 ms by the clock, collector apart | 19 of 509 the first time, 16 of 224 later, each with less than 1 ms of script in its longest step |
+| Coming in, going out | 1.2 to 1.7 s, 0.2 to 0.3 s |
+| Missing, broken, there again, no worker, `file://` | all pass. Without a worker one step of building takes 834 ms by the clock; no browser we know of needs that way |
+
+**How large it gets:** the one file is 13.0 MB now, limit 14. The builder for the worker costs 0.31 MB once, as soon as there is a region at all. Twelve regions of 0.8 MB (what the first town and its people weigh today) to 2.2 MB (the plan) make it 23 to 40 MB, so the limit cannot hold for all twelve in one file. Packed with gzip today's file is 9.0 MB (0.69); every browser since 2023 can unpack that by itself (`DecompressionStream`). With it twelve regions end at about 16 to 27 MB. That is a decision for later: at two regions nothing has to be done but this.
+
+**A new region in an hour**
+1. Copy `src/regions/trial` to `src/regions/<id>` and change the id everywhere. Names of people, pages, clues and marks begin with `<id>.`; words go into the region's own lexicon.
+2. In `head.ts` give its sheets one base, one seed and the same rivers. Every road point has its height. A site is a flat place: x, z, r, height, and how far it fades out.
+3. Put the gates on the delta's side, about 55 m before the end of the land (z -584 at the north edge). Further out the mist hides the board.
+4. Look at the ground before anything stands on it: `tests/regions.test.mjs` shows how to make its tiles in node and ask for heights.
+5. A place is `{ id, at, r, build, live }`. `build(kit)` runs in the worker: only `k.g`, `k.col`, `PARTS`, `k.part`; no `document`, no material of your own. `yield` after each house. What it gives back is `here.data` in `live`.
+6. Whatever moves is a kit of its own with `loose = true`, built round 0,0,0, and `here.mover('<kit>')` in `live`. Water with a level is `here.level` and `here.pool`.
+7. People are `Spawn`s with `who`; talk is a generator by id; pages stand in `pages`, their clues in the places.
+8. Nothing has to be registered: the packer takes every folder that has both files. `npm run dev` with `?trial` shows how the made-up one behaves.
+9. `node --test tests/regions.test.mjs`, then a built copy and `node tools/regions.mjs <url> --region <id> --at <x,z> --look <eye,target> --shot <dir>`: in and out, memory, long steps, pictures.
+10. Before it is handed over: `tools/world/readers.mjs` finds whoever reads a place past the drawing's middle; `weigh.mjs` counts triangles and calls.
 
 ## 6. Frame budget
 

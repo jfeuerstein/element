@@ -2,6 +2,7 @@ import { clamp, fbm, lerp, noise2, ridged, segDist, smooth, spline, TAU } from '
 import { cut, drift, KNOLLS } from './knolls';
 import { type Course, cutRiver } from './river';
 import { type Hear, Tiles } from './tiles';
+import { Waters } from './waters';
 import type { Ground, Tint } from './contract';
 import { CELL, FLATS, FOLD, HALF, HARP, LAKES, N, RAMPS, RIVERS, ROADS, SITES, TERN } from './layout';
 
@@ -225,9 +226,11 @@ export class Terrain implements Ground {
     const dx = (this.height(x - e, z) - this.height(x + e, z)) / (2 * e), dz = (this.height(x, z - e) - this.height(x, z + e)) / (2 * e), l = 1 / Math.hypot(dx, 1, dz);
     return [dx * l, l, dz * l];
   }
-  /** Fresh water level (lakes and the upper river), or -99. The sea is handled by the tide. */
+  /** The basins and locks of a region, whose water rises and falls. */ waters = new Waters();
+  /** Fresh water level (lakes, rivers, basins as they stand now), or -99. The sea is handled by the tide. */
   fresh(x: number, z: number): number {
     for (const L of LAKES) if (Math.hypot(x - L.x, z - L.z) < L.r + 16) return L.level;
+    if (this.waters.any) { const y = this.waters.at(x, z); if (y > -90) return y; }
     if (this.tiles && this.outside(x, z)) return this.tiles.fresh(x, z); const i = Math.round((x + HALF) / CELL), j = Math.round((z + HALF) / CELL);
     return i < 0 || j < 0 || i >= N || j >= N ? -99 : this.riverLevel[idx(i, j)];
   }

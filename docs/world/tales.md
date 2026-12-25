@@ -19,11 +19,16 @@ A tale is a list of **beats**. A beat belongs to a person, or to a thing that is
 **To build the next one:** write `src/game/tales/<id>.ts`, add it to `MAKE` in `index.ts`, add its name to `BUILT` in `tales.ts`, add its walks to `tools/tale.mjs`. Things to know:
 - A talk runs one line ahead of its reader. A deed is done as soon as the line *before* it is on the page. What is to be *seen* with a line is a cue: `cue(c, 'close')` waits until that line is put away. The words must make sense without it.
 - What has to be remembered goes into `s.flags` as `w_<id>_...`; an old save has none of them, and that has to mean "at the beginning". Times are `Tales.now`, in hours since the first midnight, so that a skipped night counts.
-- Nobody waits for nothing: where a tale needs an hour of the day, the thing looked at offers to let it go by (`then`, `until`).
+- Nobody waits for nothing: where a tale needs an hour of the day, one can sit down there and let it go by (`sit`, section 4).
 - While something is looked at, words cover the lower third and answers the left; `tick` moves the picture up and to the right for that, so a `shot` puts what it shows in the middle.
+
+**While a tale is on, the main story is quiet**: no mark in the picture, on the compass or on the map, and the corner where the next goal stands has the name of the tale and its line from the notebook (`Tales.on`). It is on from the first word of any of its beats. It stops being on when it is over (`Side.over`), when nothing of it has happened for seven minutes, when the player is more than 330 m from all its places, or goes on with the main story (a page, a line, a voice). `Game.obj` stays what it was, so nothing that reads it has to know.
+
+**The notebook** has a tale from the moment it has been noticed, not before.
 
 | Memory | Meaning |
 |---|---|
+| `w_<tale>_odd` | it has been noticed (section 9) |
 | `t_<tale>_<beat>` | said. The outlines named the tales `t_bo`, `t_yun`; those are already the flags for "has met", so they could not be used |
 | `tale_<tale>` | how it ended: 0 not yet, else the number of the ending |
 | `tale_n_<person>` | whose turn it is, tale or main story |
@@ -89,11 +94,13 @@ You take the corporal's watch for a night, and the tide takes the end of the doc
 The bell is fifteen minutes late, and Noro thinks that it is his mind. A heron-seal pup is asleep on the weight, and growing.
 
 - **People:** Noro, Ommi.
+- **Noticed by:** a soft stroke when it is not low water, and dark birds that go up from the roof of the steeple: the pup has turned over.
+- **For the hands:** the shutter of the lamp, the first night. You flash, the other shore says the same, short for short and long for long, and at the last one more. Both of them talk about it afterwards.
 - **Places:** Stub (154.5, 543.4); Ommi's pole (98, 300); tide post (110, 318), ground 0.4; steeple (20, 404), floor y 6.2, bell y 8; the weight outside its wall (23.6, 405.6); three ledges on the side of the land, y 4.3, 2.2, 1.0; Ommi's boat (101.6, 323.4), which did not exist.
 - **Kit, rules:** none. Tide, climbing. The pup moves only while you look away, as the note on heron-seals already says.
-- **Built in:** `src/game/tales/bell.ts`, `lamp.ts`; `src/models/pup.ts`; `tools/blender/props/m_tales.py`, `tools/blender/beasts/b_sealpup.py`.
+- **Built in:** `src/game/tales/bell.ts`, `lamp.ts` (a lamp, and two that talk), `flock.ts` (birds that go up); `src/game/pass.ts` (sitting); `src/models/pup.ts`; `tools/blender/props/m_tales.py`, `tools/blender/beasts/b_sealpup.py`.
 - **New code:** the bell rings 0.25 h after low water while the pup is there (S); post with a tipping arm (S); weight on a chain that follows the tide, pup on it (S); mother on the ledge until the ebb (S); lamps at pole and Stub at low water (S); pup behind the ferry (S).
-- **Endings:** 1 the pup is led down. 2 it stays nine days, and two lamps answer each other across the water. They go on afterwards.
+- **Endings:** 1 the pup is led down. 2 it stays ten days, and two lamps answer each other across the water. They go on afterwards. Either of them can have the idea: Ommi, if she hears of the pup first, and then she sends you to him; or he, and then he sends you to her. Both say "Say that it is navigation."
 - **For good:** the right bell; with 2, two lights at every low water at night.
 - **Changed:** what he is afraid of (his father lost the minutes first). That the log grows as the pup grows. That Ommi has known for three weeks and goes by his lamp, right or wrong. The two never meet; you may tell her what two flashes mean.
 
@@ -139,7 +146,7 @@ The moth deer have followed Sanna's lamp onto the lake, and the frogs are silent
 - **Kit, rules:** S step aside. Moth deer, your own lamp, slow walking.
 - **New code:** the herd out on the stones, one of them small, led home by a lamp and scattered by running (M); lamp in the hand and on the branch, seen from far off (S); frogs that can be silent (S).
 - **Endings:** 1 the shore is dark, and Dru sits down beside her. 2 the lamp hangs in the tree, a low star.
-- **For good:** one or the other. Eleven days later the sister writes; Sanna counts, and decides not to ask.
+- **For good:** one or the other. Twelve days later the sister writes; Sanna counts, and decides not to ask.
 - **Changed:** the small deer takes the Still One for its mother ("i do not have milk. i have looked."). One of the frogs has a cough. If the boy is well already (after the last page), she still lights it: she does not know how one stops.
 
 ## harp: The Note That Was Spoons
@@ -148,7 +155,7 @@ The Windharp has lost its fourth note. Somi thinks that she swept it.
 - **People:** Somi, Dobb.
 - **Places:** three to listen from: (-318, -330); the Doorstep (-416.3, -344.8, y 90); the Late Student (-405.5, -394.5, y 142). Slot outside at (-408, -408), y 137.
 - **Kit, rules:** none. Climbing, gliding, rising air, a push of wind.
-- **New code:** five notes on the wind, one missing, louder towards the slot (S); slot with a ledge outside (S to M); sack, forty spoons on strings (S); the rain of spoons (S); Dobb with a broom on Mondays (S).
+- **New code:** five notes on the wind, one missing, louder towards the slot (S); slot with a ledge outside (S to M); sack, fifty spoons on strings (S); the rain of spoons (S); Dobb with a broom on Mondays (S).
 - **Endings:** 1 the slot is clear. 2 the spoons hang in it. Beside that: you tell her, or Dobb does, two days later.
 - **For good:** five notes, or five and a jingle.
 - **Changed:** she hums the missing note every evening, a little flat, so that it is not left out. He has heard it every evening for a year.
@@ -160,8 +167,13 @@ The Windharp has lost its fourth note. Somi thinks that she swept it.
 | Switching on: `told`, `ctx`, `act`, labels, overheard lines | S, **built** | all |
 | The questions and deeds, saved with the game | M, **built for bell** | all |
 | Tab "Tales" in the journal, from `note` | S, **built** | all |
-| Sit here until high water, or until something happens | S | dock, knock |
+| Sit here until high water, or until something happens | S, **built** | bell; dock, knock, the proofs |
 | The rest | see above | bell and stone only S; harp S to M; lamp M; dock M; grass M on top of A3; knock M on top of pipes; mule L |
+
+**Sitting** (`src/game/pass.ts`). `yield* sit(g, { to: hour })` in a scene, or `T.then(() => sit(g, …))` after a talk. The player sits down there, and the hours run: sea, sun, shadows, clouds. Two hours are three seconds, twelve are six; a key makes it faster; with "less motion" it is one dark cut. It stops three seconds before the turn of the water (`EARLY`), so that what one waited for is seen, and the player goes on sitting until the next step.
+- `at`: a seat to walk to (`Seat`: x, z, which way one looks, and `view` if the picture is not to be from behind the shoulder). Without it one sits where one stands.
+- `till`: stops when this comes true ("until something creaks"). `days`: so many days later. `stay`: the next scene goes on from this picture.
+- A `Side` with a list `seats` has the label "Sit until the water turns" at each of them. Whoever is no tale calls `seats(g, list, out, rest)` in its own `uses`: the places `sit` in the proofs of A1 have the same shape.
 
 **Words for the owner of `lexicon.ts`:** the eight titles; Biscuit, Careful; form thirty-one; the nine on the slope: Osa (exists), Benna, Old Kett, Young Kett, Ruo, Sefa, Marn, Little Osa, the man with the ladder (`NINE`). All other place and creature names are ones the game has already. **For the owner of `cast.ts`:** the child who has been in every pipe could say, once it is shut: "Not that one. That one has a lid now." The line about the cheap mule at (-16, -174) should go through `mend`.
 
@@ -231,13 +243,44 @@ The test plays 260 random lives of at least 1000 steps, with every page choice, 
 4. *Nobody waits, nobody guesses.* An hour of the day can be passed on the spot. Fifteen minutes are counted aloud.
 5. *Whoever has been told does not tell again.* With two people and any order, look at what each says to somebody who knows it already.
 
+6. *Whoever hears it first can carry it on.* If only one of two people can take the next step, the other one is a messenger's errand. In *bell* both can, so whichever shore you come back to is the right one.
+
 **The three weakest places:**
 1. *stone, the first talk.* Three narrated lines describe a picture that the player should simply see. When the map is drawn, two of them can go.
 2. *grass, middle.* Rilla's talk and Liang's are built the same way, and whoever hears them one after the other knows the joke by the second question. The scene on the black slope has to earn it back.
 3. *mule, the hole.* Everything heavy is said in one talk of eight lines, in the road, while the player looks at a hole. It is the best of the tale and may come too fast.
 
 **Open questions:**
-- Nine and eleven days: a day is 24 real minutes, less with rests at fires. Is it right that some players never see the letter?
+- Ten and twelve days: a day is 24 real minutes, less with rests at fires. Is it right that some players never see the letter?
 - A child of seven climbs a 13 m crane, and the grown-up lets him and stands below. It is meant as trust. Is it wanted?
 - "With torches. There was a village on the list for that day." and Noro's father are the darkest lines. Are they right for this game?
 - Fourteen minutes each is a guess from the walking distances. Nobody has played one.
+
+# 9. How one notices that there is a tale
+
+No sign over a head, no mark on a map, no line in the notebook. Something in the world is not as it should be, and going up to it is the beginning.
+
+1. **The place does what it always does, but wrong:** at the wrong hour, in the wrong number, one short, or not at all. Whoever has walked past ten times notices it the eleventh.
+2. **It has the same cause as the tale.** It is not a lure that is put there, it is the first page. In *bell* the stroke is the pup turning over.
+3. **It can be heard and seen from the road,** 150 to 250 m away. A sound says that something is the matter; only a picture says where. So both, at the same moment.
+4. **It comes again,** about once a minute while one is near, until somebody has asked; then now and then, as long as it is true. Never while the real thing is happening (the true low water), so that the two are not confused.
+5. **One line under the picture, once,** says what is odd and never what to do. "One soft stroke, out in the drowned steeple. It is not low water."
+6. **What one finds there begins the tale by itself,** without having met anybody. The people can also come first; then they already have a word for the odd thing ("It mutters in between, these days.").
+7. **From then on it is in the notebook,** with a question and not with a task.
+
+| Tale | The odd thing, from the road | What it is |
+|---|---|---|
+| stone | On the open ground by the well a small boy lies down flat, gets up, and lies down again where his head was. He does it across the whole square, and people walk round him | he measures in Bos; it is the only measure on his map |
+| dock | At dusk somebody on the empty dock calls out a report, loudly, to a hill four hundred metres away. Then he apologises | Zhan, every evening. Nobody has ever answered |
+| bell | A soft stroke when it is not low water, and birds go up from the steeple | the pup turns over |
+| knock | Eleven knocks out of the wreck at high water, and after the last one a light goes on in the galley | the cask, and Jin's feet |
+| grass | A woman stands on the crest and holds a wet finger up, each time the wind turns. When it turns back she sits down | Rilla is waiting for north |
+| mule | All the carts go round one patch of empty road. Nobody has put anything there | they go where the mule went |
+| lamp | The frogs stop, all at once, where the light of one window begins; and pale deer stand on the water with their heads the same way | they look at Sanna's lamp |
+| harp | The Windharp plays one, two, three, five. From the foot of the mountain somebody hums the missing one, a little flat | Somi, every evening |
+
+# 10. For whoever works on this
+
+- `node tools/tale.mjs <tale> <walk|all> [middle|after] [url]` plays a tale with keys at the pace of somebody who reads and says how many minutes and how many crossings. `PICS=<folder>` keeps pictures, `LINES=1` one for every line, `FILM=0.8` one every 0.8 s of every scene. New walks belong to `WALKS` in it.
+- `READ=<tale> node tests/tales.test.mjs` prints it as it is heard.
+- A new thing in the world that belongs to a tale goes through `putter` (`put.ts`), what is modelled through `tools/blender/props/m_tales.py`.
