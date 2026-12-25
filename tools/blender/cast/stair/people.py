@@ -3,6 +3,7 @@ import town
 from town import *
 from named import wrapped, tape, drawn_up, lean_, around_, leaned, painted, SLIM_
 from elders import *
+from city import one_panel
 from folk import thin, hidden      # and not the crowd's, which counts points otherwise
 PI2 = 2 * PI; F_ = PI / 2
 def pole(name, c, d, L0, L1, r, col, knots, dark, n=12, m=7):
@@ -74,7 +75,7 @@ def sela():
     hands('skin', .258, name='arms', kind=1); legs = trousers('trousers', 'pants', 'gather', rows=[(-.12, .066), (.10, .0740), (.30, .0760), (.60, .0740), (.90, .0720), (1.20, .0700), (1.50, .0660), (1.70, .0580), (1.80, .0500), (1.86, .0450)], full=1.0, end=1.84, folds=.8); shoes('boots', 'boot', 'slim', top=1.80, trim='boot:30', band=.010, wide=.98, long=.90)
     hem = dn(1.36); fl = [(.30, .27, .016, .05), (.98, .24, .014, .10), (1.70, .25, .016, .06), (2.45, .26, .015, .09), (3.0, .22, .012, .04)]; kw = dict(legs=legs, flare=(.155, .110), h0=.052, band=.024, hung=True, length=.40, dens=.62, lining='trim:40')
     hang('skirtF', sf, -.12, PI + .12, lambda u: hem, 'coat', 'trim', flutes=fl, sides=(True, True), lay=.003, **kw); hang('skirtB', sf, PI - .10, PI2 + .10, lambda u: hem - .006, 'coat', 'trim', flutes=[(PI + a, w, g, s) for a, w, g, s in fl], front=False, sides=(False, False), lay=-.005, **{**kw, 'flare': (.155, .150)})
-    girdle('belt', sf, 'sash', .014, .076, gap=.0120, bulge=.005, S=WOUND(.014, .076), out=True, even=.10, turned=.024); town.snug('belt', sf, .014, .076, .0120); hang('apron', sf, F_ - 1.16, F_ + 1.16, lambda u: dn(1.14) + .035 * abs(2 * u - 1) ** 5, 'panel', None, flutes=fl[1:4], sides=(True, True), lay=.0135, over=70, **{**kw, 'band': .010, 'h0': .062, 'lining': 'panel:30'}); p = knot('knot', PS('belt'), 'sash', -.060, .046, ears=1); tails('ends', p, 'sash', [(-.050, -.110, .0110, .0185, 1, .024, 0), (-.084, -.160, .0110, .0185, -1, .028, .004)], out=PS('apron', 'skirtF'), on=.5)
+    girdle('belt', sf, 'sash', .014, .076, gap=.0120, bulge=.005, S=WOUND(.014, .076), out=True, even=.10, turned=.024); town.snug('belt', sf, .014, .076, .0120); hang('apron', sf, F_ - 1.16, F_ + 1.16, lambda u: dn(1.14) + .035 * abs(2 * u - 1) ** 5, 'panel', None, flutes=fl[1:4], sides=(True, True), lay=.0135, over=70, **{**kw, 'band': .010, 'h0': .062, 'lining': 'panel:30'}); one_panel('apron'); p = knot('knot', PS('belt'), 'sash', -.060, .046, ears=1); tails('ends', p, 'sash', [(-.050, -.110, .0110, .0185, 1, .024, 0), (-.084, -.160, .0110, .0185, -1, .028, .004)], out=PS('apron', 'skirtF'), on=.5)
     hidden('skirtF', lambda P: (np.abs((np.arctan2(-P[:, 1], P[:, 0]) - F_ + PI) % PI2 - PI) > 1.00) | (P[:, 2] - HY < dn(1.14) + .060)); shirtfront(); calmback(.020, .003); hidden('trousers', lambda P: P[:, 2] < ty(.45)); s_ = RIG['bind'][RIG['names'].index('head')][0]
     P, F, C = join(*tray(JP['head'] + np.array([0, .017 * s_, .2205 * s_]))); W = W0(len(P)); W[:, J['head']] = 1; add('piece.tray.all', P, F, C, W, N=calm_normals(P, F, 1, .3), L=np.full(len(P), .85)); [thin(k, v) for k, v in dict(coat=.40, trousers=.34, boots=.42, arms=.52).items()]
 CAST = {

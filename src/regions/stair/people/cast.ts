@@ -28,7 +28,7 @@ export const WALKS: Record<string, Bearing> = {
   /** rolls from one foot to the other like a boat at a landing, elbows away from a coat that is wider than she is */
   'stair.sela': { tip: -0.04, lead: 0.03, breast: -0.05, drop: 0.02, track: 0.15, toe: 0.3, chin: -0.03, arms: { wide: 0.24, bend: 0.22, fist: 0.5, sway: 2.0 } },
   'stair.sela+': { tip: -0.02, lead: 0.02, breast: 0, drop: 0, track: 0.12, toe: 0.25, chin: 0, arms: { wide: 0.2, bend: 0.1, fist: 0.4, sway: 1.5, keep: [RIM, null] } },
-  'stair.eda': { tip: 0.3, lead: -0.06, breast: 0.05, drop: 0, track: 0.06, toe: 0.06, chin: 0.05, arms: { keep: [set(OVER, 0.04, -0.18), set(other(OVER), -0.05, -0.12)] } },
+  'stair.eda': { lift: 0.13, tip: 0.3, lead: -0.06, breast: 0.05, drop: 0, track: 0.06, toe: 0.06, chin: 0.05, arms: { keep: [set(OVER, 0.04, -0.18), set(other(OVER), -0.05, -0.12)] } },
 };
 /** What their hands do while they speak, by mood (`SAY` in src/models/stance.ts). Eda never lets go of her pole with both hands: 24 is how she stands, the others move one hand only. */
 export const SAYS: Record<string, Record<number, number[]>> = {

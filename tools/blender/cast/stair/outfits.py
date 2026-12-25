@@ -2,6 +2,7 @@
 Each is cut once, on a grown figure that is neither narrow nor wide, and fitted to men and women alike in the game (src/models/dress.ts)."""
 from town import *
 import town as _t; from town import _w, _dim
+from city import one_panel
 PI2 = 2 * PI; F_ = PI / 2
 DENS = .66; THIN = dict(coat=.17, skirt=.99, apron=.99, trousers=.26, hands=.50, arms=.50, boots=.36, cuffA=.60, tie=.36, marks=.34, belt=.42, lapelL=.40, knot=.36, ends=.40, bag=.5, bagstrap=.4, cloth2=.4, throat=.4)
 def shoulder_cloth(name, sf, on, col, trim, s=1, low=.150, back=.215, w=.044):
@@ -20,7 +21,7 @@ def mill():
     hang('skirtF', sf, -.12, PI + .12, lambda u: hem, 'coat', 'th', flutes=fl, sides=(True, True), lay=.003, **kw); hang('skirtB', sf, PI - .10, PI2 + .10, lambda u: hem - .006, 'coat', 'th', flutes=[(PI + a, w, g, s) for a, w, g, s in fl], front=False, sides=(False, False), lay=-.005, **{**kw, 'flare': (.112, .116)})
     girdle('belt', sf, 'sash', .064, .128, gap=.0090, bulge=.004, out=True, even=.12, turned=.024, S=WOUND(.064, .128), n=48); snug('belt', sf, .064, .128, .0090)
     with piece(1):
-        hang('apron', sf, F_ - 1.12, F_ + 1.12, lambda u: dn(.84) + .035 * abs(2 * u - 1) ** 5, 'over', 'over:30', flutes=fl[1:4], sides=(True, True), lay=.0135, over=70, **{**kw, 'band': .010, 'h0': .092}); p = knot('knot', PS('belt'), 'sash', -.052, .098, ears=1); tails('ends', p, 'sash', [(-.044, -.085, .0110, .0185, 1, .024, 0), (-.076, -.135, .0110, .0185, -1, .028, .004)], out=PS('apron', 'skirtF'), on=.5)
+        hang('apron', sf, F_ - 1.12, F_ + 1.12, lambda u: dn(.84) + .035 * abs(2 * u - 1) ** 5, 'over', 'over:30', flutes=fl[1:4], sides=(True, True), lay=.0135, over=70, **{**kw, 'band': .010, 'h0': .092}); one_panel('apron'); p = knot('knot', PS('belt'), 'sash', -.052, .098, ears=1); tails('ends', p, 'sash', [(-.044, -.085, .0110, .0185, 1, .024, 0), (-.076, -.135, .0110, .0185, -1, .028, .004)], out=PS('apron', 'skirtF'), on=.5)
     relabel('skirtF', -1, lambda c: (np.abs((np.arctan2(-c[:, 1], c[:, 0]) - F_ + PI) % PI2 - PI) < 1.02) & (c[:, 2] - HY > dn(.84) + .050))      # what an apron covers is left out while it is worn: both hang by the same threads
     with piece(2): shoulder_cloth('cloth2', sf, PS('coat', 'lapelL'), 'under:8', 'trim+20')
     with piece(3): carried(sf, -1, ('skirtF', 'skirtB'), col='wrap')
