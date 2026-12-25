@@ -17,6 +17,7 @@ const LOOK = /* glsl */`{ float lit = step( .34, dot( reflectedLight.directDiffu
   if( kt == 9. ) ic = mix( vec3( .072, .246, .366 ), mix( vec3( .195, .456, .584 ), vec3( .482, .738, .807 ), step( .74, dn ) ), step( .34, dn ) ); /* three tones round a column, no fourth */ else if( flat_ < .5 ) ic *= mix( .66, 1.12, step( .42, dn ) );
   float low = smoothstep( .1, .7, uLow ), day = 1.-uNight, up_ = kt == 1. || kt == 3. || kt == 8. ? 1. : 0.;
   ic *= mix( vec3( .60, .70, .86 ), vec3( 1. ), max( lit, 1.-flat_ )*day+uNight*( .5+.5*lit ) ); /* a shadow on it is blue */
+  if( kt < 2.5 ) ic *= mix( vec3( 1. ), kt == 1. ? vec3( .80, .91, .96 ) : vec3( .60, .80, .91 ), day*( 1.-low ) ); /* noon bleaches: the top is bluer than it should look, or only the rim is left to see */
   ic *= mix( mix( vec3( 1.03 ), vec3( .70, .66, .84 ), low ), vec3( .25, .345, .47 ), uNight ); ic = mix( ic, uSunCol*vec3( .62, .52, .46 ), low*day*lit*up_*.55 ); /* a low sun catches the rim and the raised facet, the rest keeps its blue */
   outgoingLight = ic; }`;
 export function iceMat() {
