@@ -6,7 +6,7 @@ import type { Input } from '../core/input';
 import { HALF } from '../world/layout';
 import type { Col, Physics } from '../world/physics';
 import { TU } from './tuning';
-import { HAND } from './effects';
+import { HAND, OUT } from './effects';
 
 export type Discipline = 'earth' | 'water' | 'fire' | 'tools' | 'air';
 export type Mode = 'ground' | 'air' | 'glide' | 'climb' | 'swim' | 'grapple' | 'mount';
@@ -73,7 +73,7 @@ export class Player {
       if (this.buffer > 0 && !this.noGlide && this.stamina > 4 && p.y - under.y > 1.3 && p.y > lvl + 0.6) { this.buffer = 0; this.mode = 'glide'; v.y = Math.max(v.y * 0.3, -2); fx.sound('glide', p.x, p.y, p.z, 0.7); return; }
     }
     if (hit('rise') && !mt) this.tryRise(aim, camYaw, camPitch, lvl);
-    if (hit('strike') && !mt && this.cast < 0.2) { this.doCast('strike', 0.42); const d = aim.clone(); d.y = clamp(d.y, -0.35, 0.5); d.normalize(); this.yaw = Math.atan2(d.x, d.z); { const k = this.disc, [f, y, w] = HAND[k], sx = Math.sin(this.yaw), cz = Math.cos(this.yaw); /* out of the fist, and on to wherever the eye was aimed */ fx.after(0.055, () => fx.bolt(new THREE.Vector3(p.x + sx * f + cz * w, p.y + y + d.y * f, p.z + cz * f - sx * w), d, k)); } fx.strike?.(p, this.yaw, this.disc); fx.sound('strike-' + this.disc, p.x, p.y, p.z, 0.7); }
+    if (hit('strike') && !mt && this.cast < 0.2) { this.doCast('strike', 0.42); const d = aim.clone(); d.y = clamp(d.y, -0.35, 0.5); d.normalize(); this.yaw = Math.atan2(d.x, d.z); { const k = this.disc, [f, y, w] = HAND[k], sx = Math.sin(this.yaw), cz = Math.cos(this.yaw); /* out of the fist, and on to wherever the eye was aimed */ fx.after(OUT, () => fx.bolt(new THREE.Vector3(p.x + sx * f + cz * w, p.y + y + d.y * f, p.z + cz * f - sx * w), d, k)); } fx.strike?.(p, this.yaw, this.disc); fx.sound('strike-' + this.disc, p.x, p.y, p.z, 0.7); }
     if (hit('down') && grounded && !mt && this.dodge <= 0) { this.dodge = 0.7; const a = mag > 0.1 ? Math.atan2(wx, wz) : this.yaw + Math.PI; v.x = Math.sin(a) * 13; v.z = Math.cos(a) * 13; fx.sound('cloth', p.x, p.y, p.z, 0.5); fx.kick?.(p.x, p.y, p.z, -Math.sin(a), -Math.cos(a), 2.0, undefined, p); }
     if (grounded && !['air', 'grapple'].includes(this.mode) && !(mt && this.airTime > 0)) { // a lift, a hook or a jump on the mount has already left the ground
       v.y = 0; const wall = this.integrate(dt, 0.6); const g = ph.ground(p.x, p.z, p.y, 0.65); this.ground = g.col; const drop = p.y - g.y; if (drop > (this.speed > 7 ? 0.9 : 0.6)) { if (mt) this.airTime = 0.01; else { this.mode = 'air'; this.airTime = 0; } this.apex = p.y; } else p.y = damp(p.y, g.y, g.col?.ramp !== undefined || !g.col ? 60 : 26, dt);
