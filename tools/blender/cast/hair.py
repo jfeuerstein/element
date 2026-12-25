@@ -14,7 +14,7 @@ class X(tuple):
 class Do:
     """One head of hair in the making."""
     def __init__(s, p, d=None):
-        s.p = p; d = np.load(os.path.join(p.dir, 'skull.npz')) if d is None else d; s.d = d; s.HV = d['H']; s.sk = Surf(s.bare(d['H'], d['F'], d['ear'] > .5), d['F']); s.parts = []; s.num = 0; s.line = None; s.K = None; s.R = np.random.default_rng(sum(map(ord, p.id))); s.dy = p.ey - .0925; s.memo = {}; s.beard = []; s.gear = []; s.cast = []; s.held = None; s.under = None
+        s.p = p; d = np.load(os.path.join(p.dir, 'skull.npz')) if d is None else d; s.d = d; s.HV = d['H']; s.sk = Surf(s.bare(d['H'], d['F'], d['ear'] > .5), d['F']); s.parts = []; s.num = 0; s.line = None; s.K = None; s.R = np.random.default_rng(sum(map(ord, p.id))); s.dy = p.ey - .0925; s.memo = {}; s.beard = []; s.gear = []; s.cast = []; s.held = None; s.under = None; s.opt = 0          # opt: the number of the loose piece being made, 0 for what is always there (the crowd: crowd.py)
     def bare(s, H, F, ear):
         "The head with its ears pressed flat, or hair beside an ear would fall into the hole behind it."
         nb = [set() for _ in H]
@@ -40,7 +40,7 @@ class Do:
         n = len(P); N0 = normals(P, F); o = unit(P - (np.array([0, .100, -.012]) if cen is None else cen)); N = unit(N0 * (1 - rad) + o * rad) if N is None else N; W = np.zeros((n, 30)); sw = np.zeros(n) if sway is None else sway; W[:, J['tail']] = sw; W[:, J['head']] = 1 - sw
         if to == 'beard': W = s.jaww(P)
         if to == 'stache': t = clamp((np.abs(P[:, 0]) - .001) / .006); W[:] = 0; W[:, J['head']] = 1 - t; W[P[:, 0] > 0, J['mL']] = t[P[:, 0] > 0]; W[P[:, 0] <= 0, J['mR']] = t[P[:, 0] <= 0]; to = 'beard'
-        getattr(s, to).append(dict(P=P, F=np.array([list(f) + [-1] * (4 - len(f)) for f in F]), C=np.full(len(F), c) if np.isscalar(c) else np.asarray(c), W=W, N=N, U=N0, L=np.full(n, L) if np.isscalar(L) else L, K=np.full(n, K), G=np.zeros((n, 4)) if G is None else G, S=np.zeros(n) if S is None else S))
+        getattr(s, to).append(dict(P=P, F=np.array([list(f) + [-1] * (4 - len(f)) for f in F]), C=(np.full(len(F), c) if np.isscalar(c) else np.asarray(c)) + 16 * s.opt, W=W, N=N, U=N0, L=np.full(n, L) if np.isscalar(L) else L, K=np.full(n, K), G=np.zeros((n, 4)) if G is None else G, S=np.zeros(n) if S is None else S))
     def jaww(s, P):
         p = s.p; f = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(clamp((x - a) / (b - a))); jw = f(p.my - .0005, p.my - .013, P[:, 1]) * f(.012, .048, P[:, 2] + np.abs(P[:, 0]) * .12 + np.maximum(0, p.cy - P[:, 1]) * .6); W = np.zeros((len(P), 30)); W[:, J['jaw']] = jw; W[:, J['head']] = 1 - jw; return W
     def face(s, x, y, off=0.):
