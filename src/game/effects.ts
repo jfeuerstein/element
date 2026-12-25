@@ -10,7 +10,7 @@ import { Breath } from '../models/breath';
 import { Gust } from '../models/gust'; import { Swing } from '../models/swing';
 import { WARM_LATE, Warm, type Column } from '../models/warm';
 import { MATS } from '../models/kit';
-import { inkMat, U } from '../render/ink';
+import { inkMat, puddle, U } from '../render/ink';
 import { CHIP, face, Surface, type Face } from '../render/surface';
 import { HALF } from '../world/layout';
 import type { Col, Physics } from '../world/physics';
@@ -68,6 +68,7 @@ export class Effects implements FX {
   kick(x: number, y: number, z: number, dx: number, dz: number, s = 1, c?: number, on?: { x: number; y: number; z: number }) { this.raise('kick', x, y, z, dx, dz, s, c, on ? 1.1 : 0.85, dx * 0.5, dz * 0.5, on, 0.72); }
   /** Dust, by what it is raised from: it lies along the slope, boards give little and grass hardly any, there the blades go over and a few of them fly. */
   private raise(k: 'kick' | 'puff' | 'ring' | 'blow', x: number, y: number, z: number, dx: number, dz: number, s: number, c = 0, hold = 1, vx = 0, vz = 0, on?: { x: number; y: number; z: number }, h = 1) {
+    if (k !== 'blow' && !c && !this.ph.indoor && y < U.uTide.value + 3.6 && !this.ph.ground(x, z, y + 0.3).col && puddle(x, z, this.ph.t.height(x, z), this.ph.t.sample(this.ph.t.sand, x, z), this.ph.t.normal(x, z)[1])) { this.splash(x, y + 0.02, z, clamp(s * 0.22, 0.2, 0.5)); return; } // a pool left by the tide throws drops
     const T = this.ph.t, col = this.ph.indoor ? null : this.ph.ground(x, z, y + 0.3).col, up = col || this.ph.indoor || y - T.height(x, z) > 0.4 ? undefined : T.normal(x, z) as [number, number, number], R = Math.random;
     if (c || col || this.on(x, y, z) !== 'grass') return this.airs.cloud(k, x, y, z, dx, dz, col?.surf === 'wood' ? s * 0.72 : s, c || this.dust(x, y, z), hold, vx, vz, on, up, col?.surf === 'wood' ? h * 0.8 : h);
     if (s > 0.6) this.airs.cloud(k, x, y, z, dx, dz, s * 0.46, DUSTS.grass, hold * 0.62, vx, vz, on, up, h * 0.5) /* low, soon gone, nearly the colour of the turf: pale heaps in the green were pebbles */; const all = k === 'ring' || k === 'puff', a0 = all ? R() * 6 : Math.atan2(dx, dz), n = all ? 3 : 1;
