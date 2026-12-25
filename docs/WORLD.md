@@ -203,6 +203,10 @@ A region goes along a line of stations. Each station has one owner, writes only 
 
 - Before the line starts, one hand writes the region's sheet: the story in one page, the people, what each page asks, what must not be copied from anywhere. All stations read the same sheet.
 - Shared engine files have one owner. A station that needs a change there asks for it.
+- **Reading.** A story is not finished when its writer has read it.
+  1. Before anybody else reads it, print the last sentence of every talk in one column for each person, with the number of words in each sentence beside it (`READ=last`, see `docs/world/stair-story.md`, section 12). Whoever's column could belong to somebody else is rewritten, the person and not the line.
+  2. Then three readers, one after the other, each of them new. Each gets the played text of a different walk and nothing else, and says where they stopped caring, whom they could not tell apart, what they were told twice, and what they did not understand.
+  3. Mend after each one, and explain nothing to the next.
 - Pictures are the narrow place: one machine takes three at a time. Checks by number run first, pictures only of what changed.
 - The Stair Country goes down the line alone and slowly. It shows what the line gets wrong. Only then do others follow close behind.
 
