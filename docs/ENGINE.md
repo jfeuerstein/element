@@ -257,7 +257,12 @@ Kept as it is and easy to trip over: `INKSTONES` are x, z, y and no `At`. `fire0
 - **Coming**, by the distance to the region's sheets: 900 m the script; then the ground; a place at its own distance (`near`, else 660 m) once no tile is missing; solids before what is seen; people last. **Going:** a place at 1.15 times that, the region at 1600 m. Everything is given back by the name of its owner, `<region>/<place>`.
 - All of it goes through `stream.clock` (3 ms or 700 KB a frame). A single step has to be short by itself: no clock can stop one.
 - **Missing or broken:** nothing of it is laid down, the ground ends there in the mist as it does everywhere, a bar with a board stands across the road (`gates`), and one line goes to the console. Whoever comes back later finds the road open if the script can be had by then.
-- `ready(x, z)` says whether somebody may be set down there. After a jump or a load wait for it.
+- `ready(x, z)` says whether somebody may be set down there, houses and rooms too. After a jump or a load wait for it; `Game.arrive` does, and there is no second way of waiting.
+- **Not for everybody yet:** a head with `only: true` is known to a page only with `?<id>` in its address, and goes into a build only with `<ID>=1` (`STAIR=1 npm run build`). `early` in the head lays a tile that is looked at from further off sooner than its distance would (at most 960 m).
+- **Rooms** lie under their own door at a height below -100, where the game counts as indoors. `here.door({ at, to, label })` in `live` makes both ways through it. A kit that lies down there with all of it, and a fire, are drawn only for whoever is inside. Example: the cellar in `src/regions/trial`.
+- **A region's story** plugs in as a tale of the delta does: `Region.side(g, tales)` gives a `Side` (`src/game/tales/index.ts`). `asks` answers its own questions (`c.is`), `told` hears `c.act('<id>:…')` with the name taken off, `give` changes what its talks see (a page answered in a word of its own), `shows` takes a sheet of paper out of a talk and says when it has been read. What is to be kept goes into the flags of the save. The region is asked before a name counts as unknown.
+- **People** of a region are put together in steps (`growing` in `src/models/people.ts`), a millisecond and a half a frame. `person` is the same at once.
+- **Seen from outside**, houses and plants more than 1.4 km off are left out (`BEHIND`, `src/world/layout.ts`), and the air over 70 m is clearer. Inside the delta neither counts.
 
 **The delta as a region:** `src/regions/delta` holds its head and a door for the others (`door.ts`). It stays in the main bundle, because moving it out saves nothing at the start: everybody begins there. What weighs, of 13.8 MB of script: people 6.69, hero and effects 2.14, engine 1.40, beasts 1.17, props 1.13, three.js 0.91, words 0.27, places 0.11.
 
@@ -294,9 +299,10 @@ So neither the door nor eleven more regions cost anything that can be told from 
 5. A place is `{ id, at, r, build, live }`. `build(kit)` runs in the worker: only `k.g`, `k.col`, `PARTS`, `k.part`; no `document`, no material of your own. `yield` after each house. What it gives back is `here.data` in `live`.
 6. Whatever moves is a kit of its own with `loose = true`, built round 0,0,0, and `here.mover('<kit>')` in `live`; at most 20 moving solids at once. Water with a level is `here.level` and `here.pool`, a fall over a sill `here.weir`. The same thing many times is `k.many`.
 7. People are `Spawn`s with `who`; talk is a generator by id; pages stand in `pages`, their clues in the places.
-8. Nothing has to be registered: the packer takes every folder that has both files. `npm run dev` with `?trial` shows how the made-up one behaves.
+8. Nothing has to be registered: the packer takes every folder that has both files (with `only` see above). `npm run dev` with `?trial` shows how the made-up one behaves.
 9. `node --test tests/regions.test.mjs`, then a built copy and `node tools/regions.mjs <url> --region <id> --at <x,z> --look <eye,target> --shot <dir>`: in and out, memory, long steps, pictures.
-10. Before it is handed over: `tools/world/readers.mjs` finds whoever reads a place past the drawing's middle; `weigh.mjs` counts triangles and calls.
+10. `node tools/world/walk.mjs` walks from the harbour to the rim of the Twelfth and back without a browser, `node tools/world/play.mjs <url>` the same with keys in the game.
+11. Before it is handed over: `tools/world/readers.mjs` finds whoever reads a place past the drawing's middle; `weigh.mjs` counts triangles and calls.
 
 ### Package 6b, as built: water with levels, a whole city, high land
 
