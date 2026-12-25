@@ -10,10 +10,10 @@ For five builders: ground, kit, places, people, story. Folder `src/regions/folds
 
 **Plans:** `folds.svg` (the region), `folds-ropewalk.svg` and `folds-ropewalk-cut.svg` (the town from above and cut across), `folds-pass.svg` (Letter Pass, the Teeth, the ice), `folds-teeth.svg`, `folds-loft.svg`, `folds-lamp.svg`; and four pictures projected from the data: `folds-sill.svg` (first sight of the town), `folds-lap.svg` (looking up), `folds-loft-north.svg`, `folds-loft-south.svg`.
 
-**Changed against `WORLD.md` and the atlas:**
+**Changed against the first plan** (in the atlas and in `WORLD.md` since 25 December):
 - **Ropewalk** moves 220 m west, to −1.84, −3.09. There the ridge has a real gap, 190 m wide, with walls of 520 on both sides. Its rocks need a hole, so the ground of the gap has fallen in: 190 × 240 m, floor at 270.
 - **The Loft** moves from 2.35, −3.22 to −0.02, −3.16, a peak of 605 m between Ropewalk and Letter Pass. From the old place one sees neither the lock city nor the pass. From here one sees all three ways, the lock city, the delta and Wintermeet. Where it stood, the saddle keeps the name **the Chairs**.
-- **The Post** is new: 0.741, −2.62, at the foot of the pass road. It is the sixth page and the great question.
+- **The Post** is new: 0.741, −2.62, at the foot of the pass road. It is the sixth page and the great question. It stands 40 m over the border, on ground of the Stair Country (`gate` in the atlas), so it is there as soon as that region is, and people wait under it before there is a way.
 - A new way, Ropewalk → Keel, 2.0 km.
 - The Long Water runs in a slot 27 m deep below the pass (asked of the Stair Country in section 1). Its levels at the border stay as printed there.
 
@@ -782,7 +782,7 @@ Range: how near you must be to take a bearing.
 |  | The Bench Outside | Bench | 3897, −3161 | 70 | Warm at one end. |
 |  | The Wood That Leans | Timber | 3900, −3400 | 100 | They all heard the same wind. |
 
-*(The Floe sheet has the bench on the ledge as a small find; it is a landmark here, and there it goes.)*
+*(The bench on the ledge was a small find of the Floe sheet. It is a landmark here, and there a camp stands in its place.)*
 
 ### Key scenes
 
