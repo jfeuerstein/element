@@ -25,11 +25,14 @@ export const BASES: Record<string, (g: GroundData) => Lay> = {
 /** The rim of the delta as one ring of points, clockwise from its north-west corner: heights, how they climb outward, and what is painted. Heights and slopes four times, every time smoother, so that the small bumps of the edge are not drawn out into furrows. */
 interface Ring { h: Float32Array[]; up: Float32Array[]; tint: Float32Array[]; fresh: Float32Array; raw: Raw }
 let ring: Ring | null = null;
-export function edge(): Ring {
-  if (ring) return ring; const r = rim(), S = N - 1, n = S * 4, k = (i: number, j: number) => j * N + i, at = (s: number): [number, number, number, number] => (s < S ? [s, 0, 0, 1] : s < 2 * S ? [S, s - S, -1, 0] : s < 3 * S ? [3 * S - s, S, 0, -1] : [0, 4 * S - s, 1, 0]);
-  const blur = (a: Float32Array, w: number) => { const o = new Float32Array(n); for (let i = 0; i < n; i++) { let s = 0, q = 0; for (let d = -w; d <= w; d++) { const e = 1 - Math.abs(d) / (w + 1); s += a[(i + d + n) % n] * e; q += e; } o[i] = s / q; } return o; }, pile = (a: Float32Array) => [a, blur(a, 3), blur(a, 8), blur(a, 20)];
-  const take = (a: Float32Array) => Float32Array.from({ length: n }, (_, s) => { const [i, j] = at(s); return a[k(i, j)]; }), up = Float32Array.from({ length: n }, (_, s) => { const [i, j, u, v] = at(s); return s % S ? (r.h[k(i, j)] - r.h[k(i + u, j + v)]) / CELL : 0; }); for (let s = 0; s < n; s += S) up[s] = (up[(s + 1) % n] + up[(s + n - 1) % n]) / 2;
-  return (ring = { h: pile(take(r.h)), up: pile(up), tint: [r.sand, r.field, r.path, r.wood].map(take), fresh: take(r.fresh), raw: r });
+/** `from`: the whole delta, if whoever asks has it; otherwise its rim is made here. */
+export function edge(from?: Raw): Ring { const it = edging(from); let r; do r = it.next(); while (!r.done); return r.value; }
+/** The same in steps, for a page without a worker. */
+export function* edging(from?: Raw): Generator<void, Ring> {
+  if (ring) return ring; const r = from ?? rim(), S = N - 1, n = S * 4, k = (i: number, j: number) => j * N + i, at = (s: number): [number, number, number, number] => (s < S ? [s, 0, 0, 1] : s < 2 * S ? [S, s - S, -1, 0] : s < 3 * S ? [3 * S - s, S, 0, -1] : [0, 4 * S - s, 1, 0]); yield;
+  const take = (a: Float32Array) => { const o = new Float32Array(n); for (let s = 0; s < n; s++) { const [i, j] = at(s); o[s] = a[k(i, j)]; } return o; }, h = take(r.h), up = new Float32Array(n); for (let s = 0; s < n; s++) { const [i, j, u, v] = at(s); up[s] = s % S ? (r.h[k(i, j)] - r.h[k(i + u, j + v)]) / CELL : 0; } for (let s = 0; s < n; s += S) up[s] = (up[(s + 1) % n] + up[(s + n - 1) % n]) / 2; yield;
+  const pile = function* (a: Float32Array): Generator<void, Float32Array[]> { const P = [a]; for (const w of [3, 8, 20]) { const o = new Float32Array(n); for (let i = 0; i < n; i++) { let s = 0, q = 0; for (let d = -w; d <= w; d++) { const e = 1 - Math.abs(d) / (w + 1); s += a[(i + d + n) % n] * e; q += e; } o[i] = s / q; if (i % 640 === 639) yield; } P.push(o); } return P; };
+  const H = yield* pile(h), U = yield* pile(up), tint: Float32Array[] = []; for (const l of [r.sand, r.field, r.path, r.wood]) tint.push(take(l)); return (ring = { h: H, up: U, tint, fresh: take(r.fresh), raw: r });
 }
 
 interface Seg { a: number[]; b: number[]; w: number; far: number; road: boolean; depth: number; grade: number }

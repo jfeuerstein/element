@@ -76,6 +76,9 @@ export class Live implements Col {
 /** Makes an ordinary object again of one with the names, so that whoever keeps it can put it down once more. */
 export function loose(c: Live): Col { const p = c.lot.plain(c.i), o = c as unknown as Partial<Live>; Object.setPrototypeOf(c, Object.prototype); delete o.i; delete o.lot; return Object.assign(c, p) as Col; }
 /** Many solids as numbers, to hand them over (`Physics.put` takes them in), with their squares. A roof is named by its shape, because a function does not cross. */
-export function pack(list: Solid[]): Solids {
-  const L = new Lot('', true); for (const c of list) L.add(c); const s: Solids = { n: L.n.slice(0, L.top * W), cuts: L.cuts.slice(0, L.used), kind: L.kind }, { flag, at, walls, roofs } = Lot.from('', s), q = (c: Chains): Squares => ({ i0: c.i0, j0: c.j0, ni: c.ni, nj: c.nj, n: c.n, head: c.head, tail: c.tail, next: c.next.slice(0, c.n), item: c.item.slice(0, c.n) }); return { ...s, grid: { flag, at, walls: q(walls), roofs: q(roofs) } };
+export function pack(list: Solid[]): Solids { const it = packing(list); let r; do r = it.next(); while (!r.done); return r.value; }
+/** The same in steps, for a page without a worker: a tile full of trees takes several milliseconds. */
+export function* packing(list: Solid[]): Generator<void, Solids> {
+  const L = new Lot(''); for (let i = 0; i < list.length; i++) { L.add(list[i]); if (i % 128 === 127) yield; } const q = (c: Chains): Squares => ({ i0: c.i0, j0: c.j0, ni: c.ni, nj: c.nj, n: c.n, head: c.head, tail: c.tail, next: c.next.slice(0, c.n), item: c.item.slice(0, c.n) });
+  return { n: L.n.slice(0, L.top * W), cuts: L.cuts.slice(0, L.used), kind: L.kind, grid: { flag: L.flag.slice(0, L.top), at: L.at.slice(0, L.top), walls: q(L.walls), roofs: q(L.roofs) } };
 }
