@@ -156,8 +156,8 @@ export function fills(b: Basin[], pipes: [number, number][], lips: Lip[]): numbe
 export interface Shelter { x: number; z: number; w: number; h: number; yaw?: number }
 /** Whether a place lies behind one of them: no farther than five times its height. */
 export function lee(x: number, z: number, wind: [number, number], all: Shelter[]): boolean { const l = Math.hypot(wind[0], wind[1]); if (l < 1e-6) return false; const u = wind[0] / l, v = wind[1] / l; for (const s of all) { const a = x - s.x, b = z - s.z, on = a * u + b * v; if (on < -0.5 || on > s.h * 5) continue; const w = s.yaw === undefined ? s.w : s.w * Math.abs(Math.sin(s.yaw) * u + Math.cos(s.yaw) * v); if (Math.abs(a * v - b * u) <= w + 0.25) return true; } return false; }
-/** Metres a second a fire runs from one place to the next. Below a third of a metre it has burnt out before the next catches. */
-export const runs = (wind: number, rise: number) => RULES.dry.fire!.spread! + RULES.dry.air!.spread! * wind + 0.9 * rise;
+/** Metres a second a fire runs from one place to the next. Below a third of a metre it has burnt out before the next catches. Where the air is still the heat stays on the slope and pulls it up twice as hard as in the wind, which tears it off. */
+export const runs = (wind: number, rise: number, still = false) => RULES.dry.fire!.spread! + RULES.dry.air!.spread! * wind + (still ? 1.8 : 0.9) * rise;
 export const CELL = 2, DRY = 0, FIRE = 1, BLACK = 2, GREEN = 3;
 /** An ellipse of dry grass: middle, half length, half width, and the angle of its length from +x. */
 export interface Field { id: string; x: number; z: number; a: number; b: number; yaw?: number }
@@ -194,7 +194,7 @@ export class Meadow {
   step(dt: number, wind: [number, number], cover: Shelter[] = []) {
     if (this.damp > 0) { this.damp -= dt; if (this.damp < 1e-6) { this.damp = 0; this.wet.fill(0); } else for (let i = 0; i < this.n; i++) if (this.wet[i] > 0) this.wet[i] = Math.max(0, this.wet[i] - dt); } if (!this.lit.length) return;
     // how fast it runs to each neighbour that is still dry: the fastest counts
-    if (rate.length < this.n) rate = new Float64Array(this.n * 2); const on: number[] = []; for (const i of this.lit) { const still = cover.length > 0 && lee(this.x[i], this.z[i], wind, cover); for (let k = 0; k < 8; k++) { const j = this.by[i * 8 + k]; if (j < 0 || this.st[j] !== DRY || this.wet[j] > 0) continue; const d = k < 4 ? CELL : CELL * Math.SQRT2, q = runs(still ? 0 : ((wind[0] * NEXT[k][0] + wind[1] * NEXT[k][1]) * CELL) / d, (this.y[j] - this.y[i]) / d) / d; if (q > 0 && q > rate[j]) { if (!rate[j]) on.push(j); rate[j] = q; } } }
+    if (rate.length < this.n) rate = new Float64Array(this.n * 2); const on: number[] = []; for (const i of this.lit) { const still = cover.length > 0 && lee(this.x[i], this.z[i], wind, cover); for (let k = 0; k < 8; k++) { const j = this.by[i * 8 + k]; if (j < 0 || this.st[j] !== DRY || this.wet[j] > 0) continue; const d = k < 4 ? CELL : CELL * Math.SQRT2, q = runs(still ? 0 : ((wind[0] * NEXT[k][0] + wind[1] * NEXT[k][1]) * CELL) / d, (this.y[j] - this.y[i]) / d, still) / d; if (q > 0 && q > rate[j]) { if (!rate[j]) on.push(j); rate[j] = q; } } }
     for (let i = 0; i < this.n; i++) if (this.got[i] > 0 && !rate[i] && this.st[i] === DRY) this.got[i] = 0;
     let n = 0; for (const i of this.lit) { this.left[i] -= dt; if (this.left[i] > 1e-6) this.lit[n++] = i; else { this.st[i] = BLACK; this.left[i] = 0; } } this.lit.length = n;
     this.waiting = 0; for (const j of on) { this.got[j] = Math.min(1, this.got[j] + rate[j] * dt); rate[j] = 0; if (this.got[j] >= 1 - 1e-6) { if (this.lit.length < LIMITS.cells) this.kindle(j); else this.waiting++; } }

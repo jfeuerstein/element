@@ -31,6 +31,12 @@ Written from the rules and the solver, before anything was built: what is seen f
 **I learn** that a fire has a direction, and that somebody who is right about his side of the hill is not lying.
 **Dull?** No. It is the best of the six: under a minute for each try, straw and all, each failure shows its reason, and it is hard to get by luck (one in a hundred). It hangs on one thing: whether the wind can be *seen*. If smoke, grass and sails do not all say the same, this is the most unfair of the six.
 
+**Built and played with keys (25 December).** What playing changed:
+- *The breeze tells a stranger the direction to within 45 degrees everywhere and to an eighth on open ground; so no puzzle may ask for finer than that, and none that hangs on the wind stands in a town.* (Three blind tests: 16 of 16 on still pictures, 12 of 16 twice in the game.)
+- Three raised stones stand 26 seconds; the fire took 29 for the row. Now it runs up twice as fast where the air is still (a rule of the world, not of this place), and one has about ten seconds after the last stone.
+- A sail square across the top of the row is right at seven of twelve turns of the wind, two sails side by side at nine. At the others the calm lies beside the row. So every stake is a surveyor's pole with a small flag, and a flag in the calm hangs down: when all five hang, the sail stands right. One sees it before one lights anything.
+- Fire to light it with is a bowl below the beacon, not the camp fire by the road.
+
 ## 4. Ask It Twice: "Hit it for a year, or ask it twice."
 
 **I see** a boulder by the road with three holes in a line, a fire bowl under it, and a man on a fence who looks forward to something.

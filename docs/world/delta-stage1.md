@@ -57,7 +57,7 @@ Changes to `ENGINE.md`: `Stuff` gains `dry, rope, paper, pitch, snow, sand, clay
 
 Cells of 2 m on the terrain's own grid. From a burning cell to a neighbour in direction *d*:
 
-`speed = 0.45 + 0.6 × (wind · d) + 0.9 × rise`
+`speed = 0.45 + 0.6 × (wind · d) + 0.9 × rise`; where the air is still, behind something, `0.45 + 1.8 × rise`: the heat stays on the slope, wind tears it off
 
 Metres a second; wind is the free breeze (1.7), rise is height gained per metre. Below 0.33 a cell burns out before its neighbour catches: the fire dies. So: flat with the wind 1.5, against it nothing; up a steep bank 1.0 in still air, 2.0 with the wind.
 
@@ -93,7 +93,7 @@ Ten steps a second, a twelfth of all things per sim step. Target: rules 0.1 ms, 
 3. Without wind: 6 m in 13 s, a circle, or nearly: across the grid it runs a tenth faster.
 4. Liar's Hill, north-east flank, any wind of the swing: a few cells burn along the slope, the second stake never.
 5. South-west flank: 16 m in 7 to 11 s.
-6. North-east flank behind a sail set across the wind: 16 m in 10 to 32 s, in every wind.
+6. North-east flank behind a sail set across the wind: 16 m in 8 to 32 s, in every wind.
 7. Fire in every meadow, every wind: nothing burns within 12 m of a place.
 8. Whip on a front: out within 2.5 m, will not light for 60 s.
 9. Four casks lift mass 6. Three make it weightless, not afloat.
