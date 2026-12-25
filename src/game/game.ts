@@ -116,6 +116,7 @@ export class Game {
     else if (Array.isArray(v)) { this.ui.line('', '', this.speaker === 'fire' ? 'The fire settles.' : 'Your three marks are fixed, and you have heard both sides.', true); this.spoke = true; this.pend = r; this.ask(v); }
     else if ('decide' in v) { const p = page(v.decide); this.ui.endTalk(); this.inp.unlock(); const ids = [...new Set(Object.values(REACT[v.decide]).flat().filter(q => q[0] === '@').map(q => q.slice(1, q.indexOf(' '))))]; this.summon(ids); this.au.play('open'); this.ui.decide(p, !!this.s.flags['c_' + p.clue], (c: Choice) => { this.inp.lock(); this.inp.flush(); if (!c) { this.gen = null; this.endTalk(); return; } this.choosePage(v.decide, c); this.next(this.gen!.next(c)); }); }
     else if ('fight' in v) { this.gen = null; this.endTalk(); if (this.set.skipFights) { this.s.flags.pao_won = 1; this.ui.hint('Bout skipped. You both agree that you would have won.'); this.talk('pao'); } else CH.startFight(this, v.fight); }
+    else { const q = v as { lines?: string[] }, on = (a?: unknown) => { if (this.gen) this.next(this.gen.next(a as number)); }; if (!this.tales.shows(q, on)) /* nobody shows it: then it is read out */ if (q.lines) { this.ui.line('', '', q.lines.filter(Boolean).join(' '), true); this.spoke = true; } else on(); }
   }
   private ask(o: string[]) { this.ui.choose(o, i => { this.inp.flush(); this.next(this.gen!.next(i)); }); }
   private cues: Cue[] = []; private actor: Actor | null = null; private near = false; private nearK = 0; private lean = new THREE.Vector3();

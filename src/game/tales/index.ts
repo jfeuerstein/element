@@ -28,6 +28,10 @@ export interface Side {
   /** Nothing is left of it that somebody would still want to go to. Without it a tale is over with its ending. */ over?(): boolean;
   /** Something short that stands under its line in the corner while it is on. */ line?(): string; /** A sheet of paper that lies beside the atlas while one looks at it. */ paper?(): HTMLCanvasElement | null;
   /** For tests: what is going on. */ peek?(): unknown;
+  /* What follows is for a region (`Region.side`), whose words are its own and in none of the lists here. */
+  /** A question of its own (`c.is`). Undefined: not mine. */ asks?(q: string): boolean | undefined; /** What a talk tells the world with the region's name before it: `c.act('stair:settle:first:open')` comes here as 'settle:first:open'. */ told?(what: string): void;
+  /** What its talks see beyond what all talks see, or see differently: how a page of its own was answered. */ give?(c: C): void;
+  /** Something in the middle of a talk that is neither a line nor a choice: a sheet of paper. Whoever takes it (true) says when it has been read, and what the talk hears of it. */ shows?(what: object, read: (answer?: unknown) => void): boolean;
   /** Another save was opened: everything back to where its flags say. */ reset(): void;
 }
 const MAKE: Record<string, (g: Game, t: Tales) => Side> = { bell, stone };
@@ -47,11 +51,15 @@ export class Tales {
   }
   /** Days and hours as one number of hours, for "since" and "until". */
   get now() { return this.g.s.day * 24 + this.g.w.hour; }
-  is(q: Q): boolean { for (const s of this.side.values()) { const f = s.is[q]; if (f) return f(); } return false; }
-  act(a: string) { const d = a.slice(5) as Deed; if (a.startsWith('beat:')) { this.live = { id: d as string, at: this.g.s.secs, main: this.story }; this.onT = 0; return; } if (a.startsWith('cue:')) { const n = a.slice(4), u = this.g.ui; if (u.read === 0 && !u.done) this.due.push({ n, at: u.saying }); else this.show(n); return; } for (const s of this.side.values()) { const f = s.act[d]; if (f) { f(); return; } } }
+  is(q: Q): boolean { for (const s of this.side.values()) { const f = s.is[q]; if (f) return f(); const a = s.asks?.(q); if (a !== undefined) return a; } return false; }
+  /** A region has come, or goes (regions/index.ts). What it did not finish it finds again in the flags of the save. */
+  join(id: string, make: (g: Game, t: Tales) => Side) { const s = make(this.g, this); this.side.set(id, s); s.reset(); this.listT = 0; }
+  leave(id: string) { this.side.get(id)?.reset(); this.side.delete(id); }
+  /** Hands on what a talk shows. False: nobody here knows it. */ shows(what: object, read: (answer?: unknown) => void) { for (const s of this.side.values()) if (s.shows?.(what, read)) return true; return false; }
+  act(a: string) { const i = a.indexOf(':'), own = this.side.get(a.slice(0, i)); if (own?.told) { own.told(a.slice(i + 1)); return; } const d = a.slice(5) as Deed; if (a.startsWith('beat:')) { this.live = { id: d as string, at: this.g.s.secs, main: this.story }; this.onT = 0; return; } if (a.startsWith('cue:')) { const n = a.slice(4), u = this.g.ui; if (u.read === 0 && !u.done) this.due.push({ n, at: u.saying }); else this.show(n); return; } for (const s of this.side.values()) { const f = s.act[d]; if (f) { f(); return; } } }
   /** While something is looked at, whose it is; in a talk with a person, the tale they have just begun. */ private show(n: string) { this.side.get(this.seen?.id ?? this.live.id)?.cue?.(n); }
   /** What a tale sees beyond what every talk sees. */
-  give(c: C): C { const g = this.g; return Object.assign(c, { is: (q: Q) => this.is(q), ally: g.s.ally, day: g.s.day }); }
+  give(c: C): C { const g = this.g; Object.defineProperties(c, Object.getOwnPropertyDescriptors({ is: (q: Q) => this.is(q), ally: g.s.ally, day: g.s.day })); for (const s of this.side.values()) s.give?.(c); return c; }
   private get free() { return !!this.g.s.flags.open && !this.g.chapter; }
   /** Things to look at near by. */
   uses(out: Use[]) {

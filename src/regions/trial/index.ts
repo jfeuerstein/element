@@ -17,6 +17,9 @@ const ROOM = -290;
 const VANE = { x: 2, z: -880, y: 6.4 };
 const region: Region = {
   id: 'trial', people: PEOPLE, proofs: [], fires: {}, keys: null, air: null, grow, /* houses stand closer here than in the delta: they turn plain a little earlier */ swap: { from: 32 },
+  /* how a region takes part in what is played: a question, a deed, a page of its own answered in a word of its own, a sheet of paper */
+  side: g => { let read: (() => void) | null = null; const F = () => g.s.flags; return { is: {}, act: {}, asks: q => (q === 'trial_wet' ? g.w.hour > 18 : undefined), told(what) { const [deed, page, word] = what.split(':'); if (deed === 'settle') F()[`pg_trial_${page}`] = word; }, give(c) { const was = c.page; c.page = p => (F()[`pg_trial_${p}`] as ReturnType<typeof was>) ?? was(p); },
+    shows(what, on) { if (!('sheet' in what)) return false; read = on; g.ui.hint(String(what.sheet), 3); return true; }, tick() { if (read && g.inp.tapped('use')) { const f = read; read = null; f(); } }, reset() { read = null; } }; },
   pages: [{ id: 'trial.green', title: 'The green', war: 'Sheet 4', lm: [], blurb: 'Three houses, two people, and a vane that is never right.', q: 'Which way is the wind here?', publish: ['Print the wind rose', 'It is wrong on two days out of three.'], seal: ['Print no wind', 'Then everybody asks Benno.'], amend: ['Print where the vane sticks', 'Now it is right about being wrong.'], clue: 'trial.vane', clueText: 'The vane sticks when it is wet.' }],
   talk: {
     *'trial.oda'(c) { yield c.f['t_oda'] ? 'Still here. So is the green.' : 'You have come up from the delta. Then the road is good again.'; c.f['t_oda'] = 1; const i = yield ['Who lives here?', 'Goodbye.']; if (i === 0) { yield 'I do, and Benno. The third house is for whoever comes.'; yield '@trial.benno It has been empty for a while.'; } },

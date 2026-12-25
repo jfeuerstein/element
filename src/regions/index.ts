@@ -89,6 +89,8 @@ export const scripted: Run = (id, text) => new Promise((done, no) => { (globalTh
  */
 export class Regions {
   /** everything that moves and takes people along; `movers.riders` is set by whoever knows who is there */ movers: Movers; /** what a save remembers of all regions, by name (`Here.keep`): the game puts the save's own here */ things: Record<string, number[]> = {};
+  /** whoever keeps the stories that are played (`Tales`): set by the game */ story: { join(id: string, make: NonNullable<Region['side']>): void; leave(id: string): void } | null = null;
+  /** A place of a region, if it stands: for the region's own story. */ place(region: string, id: string): Here | undefined { const s = this.all.find(h => h.head.id === region)?.stands.find(s => s.id === id); return s?.state === 'here' ? s : undefined; }
   private all: Held[]; /** while this says so nobody comes and nothing goes: a talk, a bout, a cut, a proof (set by the game) */ busy: () => boolean = () => false; private x = 0; private z = 0; private up: ((g: THREE.BufferGeometry) => number); private pending = 0; /** what has happened, for the tools */ log: string[] = [];
   constructor(private w: House, H: RegionHead[] = known(), private get: Get = fetched, private run: Run = scripted) {
     this.movers = new Movers(w.ph); this.all = H.map(head => ({ head, state: 'away', region: null, shared: null, stands: [], crowds: [], d: Infinity })); this.up = w.r ? uploader(w.r) : () => 0; /* its shader is made now, behind the loading picture, and not in the first frame that needs it */ if (w.r && H.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); this.up(g); g.dispose(); }
@@ -133,7 +135,7 @@ export class Regions {
     const id = h.head.id, me = this; h.state = 'fetched'; this.log.push(id + ' is fetched'); let text = '';
     this.get(id).then(t => this.run(id, (text = t))).then(make => { if (h.state !== 'fetched') return; h.state = 'opening'; this.clock.add(id, (function* (): Job {
       try {
-        const R = make(engine); if (R.id !== id) throw new Error(`the script of ${id} brings ${R.id}`); h.region = R; yield; for (const [n, p] of Object.entries(R.packs ?? {})) yield* addingPack(n, p); Object.assign(ROOFS, R.roofs); Object.assign(TALK, R.talk); GUESTS.push(...R.people.flatMap(p => p.who ?? [])); MORE.pages.push(...R.pages); MORE.lm.push(...R.landmarks ?? []); yield; h.shared = R.open?.(); yield;
+        const R = make(engine); if (R.id !== id) throw new Error(`the script of ${id} brings ${R.id}`); h.region = R; yield; for (const [n, p] of Object.entries(R.packs ?? {})) yield* addingPack(n, p); Object.assign(ROOFS, R.roofs); Object.assign(TALK, R.talk); GUESTS.push(...R.people.flatMap(p => p.who ?? [])); MORE.pages.push(...R.pages); MORE.lm.push(...R.landmarks ?? []); yield; h.shared = R.open?.(); if (R.side) me.story?.join(id, R.side); yield;
         h.stands = R.places.map(p => new Stand(me.w, h, p, me)); h.crowds = me.crowds(h); yield;
       } catch (e) { me.break(h, e); return; }
       me.w.stream!.bring(h.region!, text, h.head.sheets.map(s => s.id)).then(() => { if (h.state === 'opening') { h.state = 'here'; me.log.push(id + ' is open'); } }, e => me.break(h, e));
@@ -158,7 +160,7 @@ export class Regions {
     const id = h.head.id, me = this, R = h.region; h.state = 'going'; this.clock.drop(id); for (const s of h.stands) { this.clock.drop(s.owner); s.state = 'going'; }
     this.clock.add(id, (function* (): Job {
       for (const c of h.crowds) { me.part(c); yield; } for (const s of h.stands) { yield* s.raze(); yield; } h.stands = []; h.crowds = []; me.w.stream!.leave(id); yield;
-      if (R) { R.close?.(); for (const n in R.packs) dropPack(n); for (const n in R.roofs) delete ROOFS[n]; for (const n in R.talk) delete TALK[n]; const out = <T>(L: T[], own: T[]) => { for (const q of own) { const i = L.indexOf(q); if (i >= 0) L.splice(i, 1); } }; out(GUESTS, R.people.flatMap(p => p.who ?? [])); out(MORE.pages, R.pages); out(MORE.lm, R.landmarks ?? []); }
+      if (R) { if (R.side) me.story?.leave(id); R.close?.(); for (const n in R.packs) dropPack(n); for (const n in R.roofs) delete ROOFS[n]; for (const n in R.talk) delete TALK[n]; const out = <T>(L: T[], own: T[]) => { for (const q of own) { const i = L.indexOf(q); if (i >= 0) L.splice(i, 1); } }; out(GUESTS, R.people.flatMap(p => p.who ?? [])); out(MORE.pages, R.pages); out(MORE.lm, R.landmarks ?? []); }
       h.region = null; h.shared = null; h.state = then; h.why = why; me.log.push(`${id} has gone`); if (then === 'broken') me.shut(h, true);
     })(), 0, 'leave');
   }
