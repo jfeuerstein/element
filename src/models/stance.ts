@@ -9,10 +9,10 @@ const s = (by: [number, number], hip: V3, chest: V3, head: V3, l: Foot, r: Foot,
 export const STANCE: Record<string, Stance> = {
   /** weight on the left leg, the other foot already on its way somewhere; one hand on the hip, the other on the strap */
   hero: s([0.055, 0.02], [-0.3, -0.09, -0.17], [0.24, -0.06, 0.13], [-0.14, -0.02, -0.05], F(0.085, -0.05, 0.42), F(-0.24, 0.16, -0.55, 0, -0.1), 34),
-  /** looks over a road she has just laid */
-  dao: s([-0.055, 0.01], [0.24, -0.07, 0.13], [-0.14, -0.1, -0.09], [0.2, -0.03, 0.05], F(0.21, 0.2, 0.55, 0, 0.1), F(-0.09, -0.05, -0.3), 5),
-  /** leans back over his right heel with the other foot a stride out, a hand at the clasp of the cape. Ankles are crossed only by somebody with a wall behind him */
-  tavik: s([-0.065, 0.0], [0.34, -0.15, 0.16], [-0.26, -0.13, -0.13], [0.28, 0.03, 0.12], F(0.19, 0.2, 0.62, 0, 0.1), F(-0.075, -0.07, -0.42), 33, -1),
+  /** looks over a road she has just laid, arms folded: it will do */
+  dao: s([-0.055, 0.01], [0.24, -0.07, 0.13], [-0.14, -0.1, -0.09], [0.2, -0.03, 0.05], F(0.21, 0.2, 0.55, 0, 0.1), F(-0.09, -0.05, -0.3), 2),
+  /** leans back over his right heel with the other foot a stride out, one hand kept warm in the breast of his coat. Ankles are crossed only by somebody with a wall behind him */
+  tavik: s([-0.065, 0.0], [0.34, -0.15, 0.16], [-0.26, -0.13, -0.13], [0.28, 0.03, 0.12], F(0.19, 0.2, 0.62, 0, 0.1), F(-0.075, -0.07, -0.42), 11, -1),
   /** upright at a picture on a wall: hands clasped behind him, one leg carries, the other foot is set out and turned away; looks down along his nose */
   hanzei: s([0.05, 0.03], [-0.16, -0.06, -0.14], [0.14, -0.16, 0.12], [-0.3, 0.17, -0.08], F(0.06, -0.03, 0.3), F(-0.15, 0.13, -0.72, 0, -0.1), 3),
   /** belly out, chin up, one heel dug in: well? */
@@ -63,9 +63,26 @@ export const STANCE: Record<string, Stance> = {
   /** all elbow: asked a question he has no answer to */
   somi: s([0.07, 0.05], [-0.28, -0.14, -0.21], [0.24, 0.0, 0.24], [0.12, 0.14, 0.26], F(0.08, -0.03, 0.35), F(-0.16, 0.13, -0.45, 0, -0.1), 7),
   dobb: s([0.055, 0.05], [0.22, -0.2, -0.13], [-0.18, -0.1, 0.12], [0.12, -0.03, 0.16], F(0.12, -0.02, 0.5), F(-0.2, 0.22, -0.5, -0.28), 19) };
+/** The player and whoever walks with them, while somebody else is speaking. The weight has gone over to the other leg, the head is given to the one side or the other, and the hands have found something else to do; standing or listening, no two of the five hold themselves alike. */
+export const LISTEN: Record<string, Stance> = {
+  /** one hand has hold of the other elbow */
+  hero: s([-0.06, 0.02], [0.3, -0.03, 0.18], [-0.2, 0.08, -0.13], [0.14, 0.02, 0.17], F(0.24, 0.14, 0.55, 0, 0.1), F(-0.085, -0.05, -0.42), 16),
+  /** thumbs in the belt, chin down, the ground gets the look */
+  dao: s([0.065, 0.02], [-0.26, -0.1, -0.15], [0.14, 0.02, 0.1], [-0.18, 0.2, -0.05], F(0.1, -0.04, 0.35), F(-0.25, 0.16, -0.6, 0, -0.1), 15),
+  /** chin on his hand, already elsewhere */
+  tavik: s([0.065, -0.02], [-0.3, -0.14, -0.17], [0.24, 0.0, 0.13], [-0.24, 0.05, -0.18], F(0.08, -0.06, 0.4), F(-0.2, 0.22, -0.5, 0, -0.1), 6),
+  /** bows a little nearer from the hips, an ear turned to it, one hand kept behind him */
+  hanzei: s([0.045, -0.07], [-0.14, 0.17, -0.1], [0.18, 0.32, 0.07], [0.42, -0.02, 0.2], F(0.07, 0.03, 0.3), F(-0.13, -0.17, -0.5, 0.4), 31),
+  /** squats where he is, fists under his chin */
+  wick: s([-0.01, -0.09], [0.12, 0.22, 0.03], [-0.1, 0.52, -0.03], [0.06, -0.2, 0.12], F(0.17, 0.1, 0.6, 0.3), F(-0.15, 0.0, -0.55, 0.55), 0, 1, { h: 0.46, L: { at: [-0.16, 0.2, 0.52], el: [0.5, -1, 0.3], fist: 0.9, f: [-0.3, 1, -0.2] }, R: { at: [0.18, 0.18, 0.54], el: [-0.5, -1, 0.3], fist: 0.9, f: [0.3, 1, -0.2] } }) };
+/** What their hands do while they speak, by mood, where it is not what everybody's do (`ACT`, people.ts): she turns a fist in her palm, he offers and withdraws, he keeps one hand behind him, he cannot keep either still. */
+export const SAY: Record<string, Record<number, number[]>> = {
+  dao: { 0: [27, 5, 10], 1: [5, 27], 2: [12, 27, 2], 7: [1, 27, 7], 8: [27, 10] }, tavik: { 0: [9, 33, 25], 1: [33, 9, 11], 7: [33, 1, 9], 8: [9, 10] },
+  hanzei: { 0: [31, 12, 3], 1: [3, 31, 9], 2: [12, 31], 7: [22, 31], 8: [31, 9] }, wick: { 0: [10, 5, 30], 1: [30, 10, 5], 5: [10, 13, 30], 7: [7, 30, 10], 8: [13, 10, 5] } };
 const SOME: Record<string, string[]> = { adult: ['yun', 'brakka', 'noro', 'sool', 'jin', 'daro', 'tavik', 'zhan', 'rilla'], teen: ['tavik', 'somi', 'hero', 'rilla'], child: ['bo', 'wick', 'tam'], elder: ['pell', 'ruyen', 'una', 'ommi'], cane: ['ruyen', 'hesh', 'dru'] };
 /** The stance of this person: their own, or for a face in the crowd somebody's line with other hands, turned over for every second one. The third value says it was turned over. */
-export function stanceOf(l: { id?: string; made?: boolean; seed?: number; age?: string; gear?: string }, arm: number): [Stance, number, boolean] {
+export function stanceOf(l: { id?: string; made?: boolean; seed?: number; age?: string; gear?: string }, arm: number, heed = false): [Stance, number, boolean] {
+  const ear = heed ? LISTEN[l.made ? 'hero' : l.id ?? ''] : undefined; if (ear) return [ear, ear.arm, false];
   const own = l.made ? STANCE.hero : STANCE[l.id ?? '']; if (own) return [own, l.made ? own.arm : own.arm, false]; const n = l.seed ?? 0, A = SOME[l.gear === 'cane' ? 'cane' : l.age ?? 'adult'] ?? SOME.adult, q = STANCE[A[Math.floor(n * 1.37) % A.length]]; return [q, arm, l.gear !== 'cane' && Math.floor(n * 0.73) % 2 === 1];
 }
 /** What a mood does to the whole body while somebody speaks, from the feet up: how far it sinks, how far the weight goes forward, hips over the toes, chest over the toes, chest to the side, shoulders up. A chest that leans by itself looks broken at the belt. */
