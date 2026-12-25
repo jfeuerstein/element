@@ -19,6 +19,8 @@ With `npm run dev` running and `HERO_BASE` set to the hero's `work/base.blend` (
 | `wear.py` | cloth that lies on the body: coats, stand collars, cuffs, gloves, folds |
 | `sewn.py` | armholes, lapels, closings, short skirts, sandals |
 | `hang.py` | padded jack, shoulder pieces, belts, sashes, hanging cloth, capes, trousers, shin wraps, boots |
+| `valley.py` | Rilla, Sool, Jossa and Fen, and the stiff things people carry on the belt (`swings`, `rides`) |
+| `layers.py`, `layers.mjs` | the rule for a layer over a layer, and the check that counts what comes through |
 | `town.py`, `town_pack.py` | the six outfits of the crowd, see below |
 | `named.py` | Jin, Liang, Una, Somi and Sanna, and the small things they carry (ladle, towel, pegs, bandages, jar, notebook, rubbings, blanket roll, gourd); `tape`, `wrapped`, `leaned`, `drawn_up`, `tucked`, `painted` |
 | `kit.py` | measures, palette, small shapes |
@@ -44,6 +46,10 @@ With `npm run dev` running and `HERO_BASE` set to the hero's `work/base.blend` (
 - **Nobody is packed undressed.** `pack.py` stops when a garment in `need` is missing or skin lies anywhere but on the arms, shins and feet a person's row allows. Nothing before the dressed figure is saved or drawn.
 - **Places are given on cloth, not in space.** Heights count from the hip joint, places on a leg from 0 (hip) over 1 (knee) to 2 (ankle), on an arm in metres from the shoulder. The same line then fits a boy and a sergeant.
 - **Skirts start under the belt**, and the belt stands out over them. A belt cut to the hips is hidden by its own skirt.
+- **One rule for a layer over a layer**, run by `build.py` for shirt under coat and coat under jack: cloth further than 28 mm inside the edge of what lies over it is left out, and the strip that stays takes the weights of the cloth over it and lies 7 mm below. Nothing is to be called; a new pair goes into `PAIRS` in `layers.py`. To see whether it holds: `LAYERS=1 BODY_OUT=/tmp/marked bash build.sh yun`, then `MARKED=/tmp/marked node layers.mjs out.png yun` counts the strip in 28 poses from eight sides. A few pixels at a neck or an armhole are the shirt one is meant to see.
+- **Each person has one thing nobody else wears**, told in a line in their own function, and an outline of their own from 25 m. Say both before cutting.
+- **A stiff thing on the belt** (slate, tokens) goes through `swings`: fold mark .042, all of it hangs by the one thread its foot lies on, so it leans as the skirt leans and never bends. Lay it on the slope of the cloth first (`slope`). What sticks in the back of a sash goes through `rides` and moves with the belt.
+- **Under a skirt the trousers begin where its lining still hides them** (10 cm below the hip joint, `skirt` in `valley.py`): higher up they come through as soon as a leg is raised.
 - **What is always covered goes** (`under`): a coat below a jack costs triangles and bites through it in a deep stance.
 - **`waist` says how straight a person is**: the waist measured against the chest, .80 to .90 for the slim, 1 and more for the broad. The sculpt below is an hourglass, and a jacket cut on it hangs like a dress.
 - **`ball` is how far cloth stands off the shoulder joint** (`shell`). An arm swung back turns the front of the shoulder up, and whatever stood out in front becomes a hump.
@@ -53,7 +59,7 @@ With `npm run dev` running and `HERO_BASE` set to the hero's `work/base.blend` (
 - **An armhole stands nearly upright.** Cut square to the arm, it runs into the side of the chest.
 - **Colours are names from the person's row**: `coat`, `coat:50` (half way to the dark), `coat+30` (towards white). A change of colour in `cast.ts` needs no new build.
 - **After any change to `up` or `sy` in `people.ts`** the joints have moved: build with `MEASURE=1`, or the shoulders stand beside the arms.
-- **Hanging cloth is marked in the third number of a fold** (`hung=True` in `hang`): .04 sewn at the sides, .06 slit (`slit=True`), .05 one panel in the middle; minus for the back. The first number says how far out it lies: over 64 plates and sash ends, under -20 linings, -82 a lower skirt and -88 its back (no leg moves that out, it stays behind its cloth), 74.5 to 80 an apron over a skirt, -100 `underskirt`. The last two numbers are kept by kind, not by point: one value for each piece.
+- **Hanging cloth is marked in the third number of a fold** (`hung=True` in `hang`): .04 sewn at the sides, .06 slit (`slit=True`), .05 one panel in the middle, .045 (`wrap=True`) what never parts: two fronts that lap far over each other, a ring of plates; minus for the back. The first number says how far out it lies: over 64 plates and sash ends, under -20 linings, -82 a lower skirt and -88 its back (no leg moves that out, it stays behind its cloth), 74.5 to 80 an apron over a skirt, -100 `underskirt`. The last two numbers are kept by kind, not by point: one value for each piece.
 - Skirts leave the belt along the hip and widen lower down. `hung=True` in `hang()` does that by itself (curve `e4`, half the clearance near the belt), and `hung.ts` keeps the tube round a standing thigh narrow at the hip; nothing else is to be set. If trousers show through just under the belt, call `slim('trousers')` after the skirt.
 - `flare` for a hung piece: (.046, .046) for the skirt of a coat, up to (.074, .076) for a full one, (.056, .062) with `round_=.05` down to the ankle. `lay` only sorts neighbours: +.004 for the piece on top, -.003 to -.006 for the one below.
 - **A long skirt wants an `underskirt`**, a plain dark sheet across the inside: from below or in a deep lunge one sees cloth and no tube. Shoes under it reach up to where the trousers end (`top`).
