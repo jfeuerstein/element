@@ -82,3 +82,4 @@ CAST = dict(
     brakka=dict(wear=brakka, need=('coat', 'trousers', 'skirtB', 'boots', 'gloveL', 'collar'), body=dict(waist=0.88, t=.70, arm=1.12, fore=1.10, thigh=1.04, calf=1.04, hand=1.05, trunk=[(-.12, 1.08, 1.04, 1.06), (.0, 1.10, 1.06, 1.06), (.10, 1.10, 1.12, 1.06), (.20, 1.08, 1.10, 1.06), (.34, 1.02, 1.02, 1.04)])),
 )
 import elders; CAST.update(elders.CAST)      # elders, children, traders: elders.py, their clothes folk.py
+import town; CAST.update(town.CAST)      # the outfits of the crowd
