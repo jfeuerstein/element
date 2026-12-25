@@ -83,11 +83,6 @@ def tallies(name, surf, belt, D, cord='leather:40'):
     for a, h, w, t, th, col, lean in D:
         d, x = frame_on(surf, a, h)[1:]; q = max((frame_on(surf, a, y)[0] - B(0, y, 0)) @ d for y in np.linspace(h - t, h + t, 3)); p = B(0, h, 0) + d * (q + th + .003); X = x * np.cos(lean) + up * np.sin(lean); U_ = up * np.cos(lean) - x * np.sin(lean); P, F = blob(np.zeros(3), (w, t, th), 16, 8, n=6.); P = p + P[:, 0:1] * X + P[:, 2:3] * U_ - P[:, 1:2] * d; parts.append((P, outward(P, F, p), PAL[col])); parts.append((*blob(p + U_ * t * .72 + d * th, (.0036, .0036, .0016), 8, 5), PAL['line'])); q = belt.near(B(0, .066, 0) + d * .3)[0]; e = p + U_ * t * .72 + d * (th + .002); parts.append((*rope([q + d * .001, (q + e) / 2 + d * .006, e], .0026, n=9, m=6), PAL[cord]))
     return rides(name, parts, surf)
-def straggler(surf, s, t0=1.30, t1=1.80, a=-2.0, w=.0105, col='wrap'):
-    """The end of a shin wrap that has come undone, flying behind the leg."""
-    c = V(surf, s, (t0, a))[0]; n = 12; u = np.linspace(0, 1, n); X = B2(0, 0, 1.); G = np.zeros((n, 3, 3)); L_ = ty(t0) - ty(t1)
-    for i, t in enumerate(u): m = c + B2(s * (.004 + .030 * t ** 1.3), -L_ * t, -.004 - .040 * t ** 1.5 + .010 * np.sin(5 * t)); G[i] = [m + (X * np.cos(1.1 * t) + B2(s, 0, 0) * np.sin(1.1 * t)) * w * q for q in (-1, 0, 1)]
-    P, F = grid(G, False); PP, FF, CC, x = cloth2(P, F, col, .0032, col + ':35', soft=(1, .4)); W = W0(len(PP)); W[:, J['sL' if s > 0 else 'sR']] = 1; return add('straggler', PP, FF, CC, W, **x)
 def around(surf, a0, a1, h, n=24): return T(surf, *[(a, h) for a in np.linspace(a0, a1, n)])
 # ---- sleeves
 def bell(name, surf, k, col, trim=None, s0=.200, s1=.470, wide=.066, deep=.088, back=.034, slant=.040, r0=None, flutes=.10, band=.013, thick=.0045, lining=None, n=36, ease=1.25):
@@ -147,7 +142,7 @@ def robe(name, surf, hem, col, trim='th', flare=(.075, .085), heavy=.020, flutes
     hl = HL.ravel(); PP, FF, CC, x = cloth2(P, F, C, .0050, lining or col + ':50', soft=(5, .5), L=np.clip(1 - .8 * hl, .2, 1), hl=ink(hl, .34, .80)); k = len(P); H = PP[:, 2] - HY; hipw = np.minimum(np.interp(H / LEG, [-.373, -.273, -.173, -.073, .027, .077], [.05, .17, .22, .44, .87, 1]), .6); lft = sstep(-.11, .11, PP[:, 0]); W = W0(2 * k); W[:, 0] = hipw; W[:, J['lL']] = (1 - hipw) * lft; W[:, J['lR']] = (1 - hipw) * (1 - lft); ang = np.tile(AN.ravel(), 2) % (2 * PI) - mark
     add(name, PP, FF, CC, W, G=np.stack([ang, TOP - PP[:, 2], np.full(2 * k, .04), np.full(2 * k, Lm - .012)], 1), **x); underskirt('underskirt', (name,), hem + floor, col + ':60'); linings((name,), hem + floor + .045); return PS(name)
 # ---- a short cape that lies on the shoulders all round
-def mantle(name, surf, col, trim, length=.150, r0=.080, gap=.010, flare=.020, front=(.20, .50), flutes=((2.50, .32), (3.35, .36), (4.20, .34), (5.00, .36), (5.85, .34), (6.90, .32)), deep=.009, band=.012, lining=None, rise=.004, thick=.005, n=84):
+def mantle(name, surf, col, trim, length=.150, r0=.080, gap=.010, flare=.020, front=(.20, .50), flutes=((2.50, .32), (3.35, .36), (4.20, .34), (5.00, .36), (5.85, .34), (6.90, .32)), deep=.009, band=.012, lining=None, rise=.004, thick=.005, n=84, sink=0.):
     """Cut as a ring: as long at every side, so its hem rises over the shoulders and hangs lower in front and behind. front: how far it stands open, at the neck and at the hem (angles from the middle). The arms push it up from below (skin.ts)."""
     tb = band; L = length; ts = np.concatenate([[0, .0085 / L, .0100 / L], np.linspace(.09, 1, 13) * (1 - tb * 1.7 / L), 1 - np.array([tb, tb - .0016, .003, 0]) / L]); ph = np.linspace(PI / 2 * .985, -.62, 90); C0 = B(0, .352, 0); lim = SH + .036; m = len(ts); G = np.zeros((m, n, 3)); HL = np.zeros((m, n)); AA = np.zeros((m, n)); tk = D_['trunk']
     An = np.linspace(0, 2 * PI, 97)[:-1]; SEC = []
@@ -166,8 +161,88 @@ def mantle(name, surf, col, trim, length=.150, r0=.080, gap=.010, flare=.020, fr
             for c, w in flutes: q = (a - c) / w; ridge = np.exp(-(q / .62) ** 2); val = np.exp(-((abs(q) - 1.1) / .42) ** 2); fl += ridge - .45 * val; hv = max(hv, val)
             kk = sstep(.15, 1, t); r = x + nx * g + flare * t ** 2.2 + deep * fl * kk + .006 * np.exp(-(min(u, 1 - u) / .02) ** 2) * kk; G[i, j] = B(np.cos(a) * r, y + ny * g - .006 * (1 - np.cos(3 * a)) * .0, np.sin(a) * r); HL[i, j] = hv * kk; AA[i, j] = a
     P, F = grid(G, False); F = outward(P, F, np.array([0, 0, HY + .30])); rf = np.repeat(np.arange(m - 1), n - 1); cf = np.tile(np.arange(n - 1), m - 1); C = np.full(len(F), PAL[col]); ed = (rf >= m - 3) | (rf == 0); sd = (cf == 0) | (cf == n - 2); C[ed | sd] = PAL[trim]; C[((rf == m - 4) | (rf == 1)) & ~sd] = PAL['line']; hl = HL.ravel()
-    PP, FF, CC, x = cloth2(P, F, C, thick, lining or col + ':50', soft=(4, .5), L=np.clip(1 - .8 * hl, .2, 1), hl=ink(hl, .42, .85)); ca = np.abs(np.tile(np.cos(AA.ravel()), 2)); h = PP[:, 2] - HY; k = ca ** 4 * np.clip((.48 - h) / .12, 0, 1) * .22; s = np.where(PP[:, 0] > 0, 1, 0); W = W0(len(PP)); W[:, 1] = 1 - k; W[:, J['aL']] = k * s; W[:, J['aR']] = k * (1 - s)
+    far = np.repeat((1 - ts) * L, n); PP, FF, CC, x = cloth2(P, F, C, thick + sink * sstep(.010, .032, far), lining or col + ':50', soft=(4, .5), L=np.clip(1 - .8 * hl, .2, 1), hl=ink(hl, .42, .85)); ca = np.abs(np.tile(np.cos(AA.ravel()), 2)); h = PP[:, 2] - HY; k = ca ** 4 * np.clip((.48 - h) / .12, 0, 1) * .22; s = np.where(PP[:, 0] > 0, 1, 0); W = W0(len(PP)); W[:, 1] = 1 - k; W[:, J['aL']] = k * s; W[:, J['aR']] = k * (1 - s)
     inn = (np.arange(len(PP)) >= len(PP) // 2).astype(float); add(name, PP, FF, CC, W, G=np.stack([np.tile(AA.ravel(), 2), .515 - h - .010 * inn, np.zeros(len(PP)), -.2 - SH * .5 + .007 * inn], 1), **x); return Surf(PP, FF, W)      # an arm lifts both sides of the cloth to the same height, and the lining would show in spots: it is told of an arm a little lower and nearer in
 def wrap_neck(sf, un, x0=.068, h0=.506, x1=.016, h1=.27, right=1.05, left=2.05, col='tn', w=.0150, hole=.069, nape=.012, col2=None):
     """A coat that laps over in front: cut to a V, the two bound edges crossing, the left over the right."""
     return [(B(s * x0, h0, 0), (lambda n: n if n[0] * s < 0 else -n)(np.cross([-s * (x0 - x1 * -1), 0, h1 - h0], [0, 1., 0])), (lambda s: lambda c: c[1] < .01 and c[0] * s > -1e-6 and c[2] > HY + h1 - .04)(s)) for s in (1, -1)]
+# ---- what one person alone wears
+def stick_to(name, P, F, C, parts, up=0., **k):
+    """Things sewn to hanging cloth or caught in it take the marks of the cloth next to them, so they go wherever it goes. up: 50 lays them one layer further out."""
+    Q, W, G = (np.concatenate([PARTS[q][x] for q in parts]) for x in 'PWG'); from mathutils.kdtree import KDTree as KD; t = KD(len(Q)); [t.insert(Vector(q), i) for i, q in enumerate(Q)]; t.balance(); i = np.array([t.find(Vector(p))[1] for p in P]); g = G[i].copy(); g[:, 0] += up; g[:, 1] = np.maximum(TOP - P[:, 2], .002); k.setdefault('N', calm_normals(P, F, 1, .3)); return add(name, P, F, C, W[i], G=g, L=k.pop('L', np.full(len(P), .85)), **k)
+def backed(*names):
+    """The back of a piece that hangs in front lies a layer further in than its face (hung.ts), or a raised knee brings it out on top, black."""
+    from town import level
+    for n in names: q = PARTS[n]; k = len(q['P']) // 2; q['G'][k:, 0] = -65; level(q, k)
+def bindings(name, k, s0, s1, turns=5, n=14, lift=.0044):
+    """Cloth wound round a forearm, the way `shins` winds it round a leg."""
+    ax, o, f = armf(k); a = JP['a' + k]; P, F, C = wound(a + ax * s0, ax, o, 0, s1 - s0, turns, n, D_['body'], lift=lift); c = a + np.outer((P - a) @ ax, ax); F = F if (normals(P, F) * (P - c)).sum() > 0 else F[:, ::-1]; return add(name + k, P, F, C, fore_w(P, k), N=calm_normals(P, F, 3, .8), L=np.full(len(P), .8))
+def netting(name, parts, belt, a=PI * 1.5 - .20, top=.30, low=.74, h1=-.290, col='trim', cork='leather+20', strands=16, cross=2.0, r=.0026, n=30):
+    """A fishing net folded over the back of the belt: real cords that cross in diamonds, drawn together where it goes under the belt and wider below, corks along its lower edge. top, low: half its width as an angle."""
+    on = PS(*parts, belt, 'coat'); h0 = .120; tri = lambda x: 1 - abs((x + 1) % 4 - 2)
+    def at(u, v, o=0.):
+        h = h0 + (h1 + .022 * u * u - h0) * v; w = top + (low - top) * v ** .8; d = B2(np.cos(a + u * w), 0, np.sin(a + u * w)); q = on.ray(B(0, max(h, -.20), 0) + d * .5, -d, .5); return B(0, h, 0) + d * (.5 - (q if q is not None else .33) + .0062 + o + .010 * v * np.cos(u * 7 + 2 * v) ** 2)
+    ps = []
+    for i in range(strands): u0 = -1 + 4 * (i + .5) / strands; ps.append((*rope([at(tri(u0 + cross * v), v, .0016 * (i % 2)) for v in np.linspace(0, 1, n)], r, n=n, m=4), PAL[col]))      # thrown back at both sides, one cord makes both slants
+    edge = [at(u, 1, .002) for u in np.linspace(-1, 1, 22)]; ps.append((*rope(edge, r * 1.5, n=30, m=6), PAL[col + ':25']))
+    for u in np.linspace(-.94, .94, 7): p = at(u, 1.0, .0060); ps.append((*blob(p, (.0135, .0100, .0095), 12, 7, n=2.6), PAL[cork]))
+    P, F, C = join(*ps); return stick_to(name, P, F, C, parts, 50.)
+def evened(name, on, m, n, k=5, off=.0060):
+    """A sheet of m rows laid over a gap (a bib over an open neck) dips into it; its rows are drawn tight again, the top one level, and lie clear of what is below."""
+    q = PARTS[name]; G = q['P'].reshape(2, m, n, 3)
+    for _ in range(k): G[:, :, 1:-1] = (G[:, :, :-2] + 2 * G[:, :, 1:-1] + G[:, :, 2:]) / 4
+    d = G[0] - G[1]; p = on.clear(G[0].reshape(-1, 3), off).reshape(m, n, 3); q['P'] = np.stack([p, p - d]).reshape(-1, 3); f = q['F'][(q['F'].max(1) < m * n) & (q['F'].min(1) >= 0)]; N = calm_normals(q['P'][:m * n], f, 3, .4); q['N'][:m * n] = q['U'][:m * n] = N; q['N'][m * n:] = q['U'][m * n:] = -N
+def raised(name, on, d):
+    """A finished band is lifted off the cloth it crosses."""
+    q = PARTS[name]; q['P'] = q['P'] + np.array([on.near(p)[1] for p in q['P']]) * d
+def cowl(name, sf, col, trim, open=.5, r0=.064, front=.372, back=.215, side=.405, lift=.004, thick=.0034, n=64):
+    """What a shawl covers of the shoulders: open in front, with a level hem and whole edges, its point down the back. Its two ends are laid on afterwards with `shawl`."""
+    An = PI / 2 + open + np.linspace(0, 1, n + 1) * (2 * PI - 2 * open); low = np.interp(np.abs(np.angle(np.exp(1j * (An + PI / 2)))), [0, .55, 1.25, 1.75, 2.4, 2.98], [back, back + .085, side, side + .006, front + .050, front]); low[1:-1] = np.convolve(np.pad(low, 3, 'edge'), np.ones(7) / 7, 'valid')[1:-1]; ts = np.r_[np.linspace(0, .94, 14), .97, 1]; m = len(ts); G = np.zeros((m, n + 1, 3)); top = lambda x, y: .7 - (sf.ray(np.array([x, y, .7 + HY]), np.array([0, 0, -1.]), .4) or .215)
+    for j, a in enumerate(An):
+        c, d = np.cos(a), np.sin(a); r1 = .088 + .012 * abs(c); hr = top(c * r1, .012 - d * r1)
+        for i, t in enumerate(ts):
+            if t <= .30: q = t / .30; r = r0 + (r1 - r0) * q; G[i, j] = [c * r, .012 - d * r, HY + top(c * r, .012 - d * r) + .006 + lift + .008 * (1 - q) ** 2]
+            else: h = hr + (low[j] - hr) * (t - .30) / .70; r = reach(sf, a, min(h, .478), z0=-.012) + .007 + lift; G[i, j] = [c * r, .012 - d * r, HY + h]
+    for _ in range(4):
+        G[1:-1, 1:-1] = (G[1:-1, 1:-1] * 2 + G[:-2, 1:-1] + G[2:, 1:-1] + G[1:-1, :-2] + G[1:-1, 2:]) / 6; G[[0, -1], 1:-1] = (G[[0, -1], :-2] + 2 * G[[0, -1], 1:-1] + G[[0, -1], 2:]) / 4; G[1:-1, [0, -1]] = (G[:-2, [0, -1]] + 2 * G[1:-1, [0, -1]] + G[2:, [0, -1]]) / 4
+    for _ in range(6): G[-1, 1:-1] = (G[-1, :-2] + 2 * G[-1, 1:-1] + G[-1, 2:]) / 4
+    P, F = grid(G, False); F = outward(P, F, np.array([0, .012, HY + .40]) + 0 * P); P = sf.clear(P, lift * .6); rf = np.repeat(np.arange(m - 1), n); PP, FF, CC, x = cloth2(P, F, np.where(rf >= m - 3, PAL[trim], PAL[col]), thick, col + ':45', soft=(4, .5)); k = len(P); f = np.where(FF >= 0, FF, FF[:, :1]); ok = (f.min(1) < k) | (f.max(1) >= k + (m - 2) * (n + 1)); return add(name, PP, FF[ok], CC[ok], sf.weights(PP), **x)
+def shawl(name, on, path, w, col, trim=None, n=64, m=13, folds=3, pleat=.0035, off=.0045, thick=.0042, lining=None, ends=(False, False), even=0):
+    """A broad cloth laid along a path on the clothes: pleated lengthwise, w (half its width) by the way along it. It is dropped onto them from outside, never pushed in."""
+    c = curve(path, n); t = np.linspace(0, 1, n); nn = np.array([on.near(p)[1] for p in c]); T_ = np.gradient(c, axis=0); T_ /= np.linalg.norm(T_, axis=1, keepdims=True)
+    for _ in range(10): nn[1:-1] = (nn[:-2] + nn[1:-1] * 2 + nn[2:]) / 4
+    nn -= T_ * (nn * T_).sum(1)[:, None]; nn /= np.linalg.norm(nn, axis=1, keepdims=True); X = np.cross(nn, T_); wd = np.interp(t, *zip(*w)); us = np.linspace(-1, 1, m); G = np.zeros((n, m, 3)); HL = np.zeros((n, m))
+    for i in range(n):
+        for j, u in enumerate(us): p = c[i] + X[i] * u * wd[i]; h = on.ray(p + nn[i] * .07, -nn[i], .14); q = on.near(p)[0] if h is None else p + nn[i] * (.07 - h); G[i, j] = q
+    for _ in range(4): G[1:-1, 1:-1] = (G[1:-1, 1:-1] * 2 + G[:-2, 1:-1] + G[2:, 1:-1] + G[1:-1, :-2] + G[1:-1, 2:]) / 6; G[1:-1, [0, -1]] = (G[:-2, [0, -1]] + G[1:-1, [0, -1]] * 2 + G[2:, [0, -1]]) / 4
+    for _ in range(even): G[1:-1] = (G[:-2] + 2 * G[1:-1] + G[2:]) / 4
+    for i in range(n):
+        for j, u in enumerate(us): v = np.cos(u * PI * folds + 1.7 * t[i] * PI); G[i, j] += nn[i] * (off + pleat * v * (1 - .75 * abs(u) ** 4)); HL[i, j] = np.clip(-v - .35, 0, 1) * (abs(u) < .93)
+    P, F = grid(G, False); P = on.clear(P, off * .55); F = F if (normals(P, F) * np.repeat(nn, m, 0)).sum() > 0 else F[:, ::-1]; rf, cf = np.repeat(np.arange(n - 1), m - 1), np.tile(np.arange(m - 1), n - 1); C = np.full(len(F), PAL[col])
+    if trim: C[(cf == 0) | (cf == m - 2) | ends[0] & (rf < 2) | ends[1] & (rf > n - 4)] = PAL[trim]
+    hl = HL.ravel(); PP, FF, CC, x = cloth2(P, F, C, thick, lining or col + ':45', soft=(3, .5), L=np.clip(1 - .8 * hl, .2, 1), hl=ink(hl, .40, .80) * .8); return add(name, PP, FF, CC, on.weights(PP), **x)
+def feathers(name, on, path, D):
+    """Feathers in a row under a strap, each tied on by its quill and stiff: (how far along the strap, length, colour, colour of the tip, lean)."""
+    c = np.array(path); up = np.array([0, 0, 1.]); ps, Ws = [], []
+    for t, L, col, tip, lean in D:
+        p = c[int(t * (len(c) - 1))]; q, d = on.near(p)[:2]; d = d - up * (d @ up) * .7; d /= np.linalg.norm(d); x = np.cross(d, up); x /= np.linalg.norm(x); U_ = up * np.cos(lean) + x * np.sin(lean); Y = np.cross(d, U_); rows = np.linspace(0, 1, 9); G = np.zeros((9, 5, 3)); far = [max([.10 - (on.ray(p - U_ * L * v + Y * L * .19 * u + d * .10, -d, .2) or .10) for u in (-1, 0, 1)]) for v in rows]; far = np.maximum.accumulate(far); far = np.convolve(np.pad(far, 1, 'edge'), (.25, .5, .25), 'valid')      # it rests on what swells out furthest, and hangs straight from there
+        for i, v in enumerate(rows):
+            w = L * .19 * np.sin(PI * min(1, .06 + .94 * v ** .75)) ** .7 * (1 if v < .99 else .1)
+            for j, u in enumerate((-1, -.12, 0, .12, 1)): G[i, j] = p - U_ * L * v + Y * u * w + d * (.0075 + max(far[i], 0) + .0045 * (1 - abs(u)))
+        P, F = grid(G, False); F = F if (normals(P, F) @ d).mean() > 0 else F[:, ::-1]; rf, cf = np.repeat(np.arange(8), 4), np.tile(np.arange(4), 8); C = np.where(rf > 4, PAL[tip], PAL[col]); C = np.where((cf == 1) | (cf == 2), PAL['trim' if tip != 'trim' else 'under'], C); C = np.where(rf == 4, PAL['line'], C); k = len(P); Q = P - d * .0022; f = [list(a) for a in F] + [[y + k for y in a[::-1]] for a in F]; ps.append((np.concatenate([P, Q]), np.array(f), np.concatenate([C, C]))); Ws.append(np.tile(on.weights([p])[0], (2 * k, 1)))
+    P, F, C = join(*ps); return add(name, P, F, C, np.concatenate(Ws), N=calm_normals(P, F, 1, .3), L=np.full(len(P), .9))
+def smears(name, parts, marks_, col, out=.0022):
+    """Paint or clay on hanging cloth: flat rounded patches (across as an angle, height, half width, half height, lean), a finger's breadth each, that lie just on it."""
+    on = PS(*parts); ps = []
+    for a, h, w, t, lean in marks_:
+        m = 9; G = np.zeros((4, m, 3)); An = np.arange(m) / m * 2 * PI; r0 = frame_on(on, a, h)[0]; d, x = frame_on(on, a, h)[1:]; up = np.array([0, 0, 1.])
+        for i, k in enumerate((.05, .55, 1., 1.08)):
+            for j, b in enumerate(An): e = lambda v: np.sign(v) * abs(v) ** .7; X, Y = e(np.cos(b)) * w * k, e(np.sin(b)) * t * k; X, Y = X * np.cos(lean) - Y * np.sin(lean), X * np.sin(lean) + Y * np.cos(lean); q = on.ray(r0 + x * X + up * Y + d * .06, -d, .12); G[i, j] = r0 + x * X + up * Y + d * (.06 - (q if q is not None else .06) + (out if i < 3 else -.001))
+        P, F = grid(G); F = F if (normals(P, F) @ d).mean() > 0 else F[:, ::-1]; ps.append((P, F, np.full(len(F), PAL[col])))
+    P, F, C = join(*ps); return stick_to(name, P, F, C, parts)
+def handprint(a, h, k=1., lean=0., side=1):
+    """A hand wiped on a cloth, for `smears`: the heel of it, four fingers and a thumb. a is an angle: a finger is about .1 wide on a belly."""
+    f = lambda x, y: (a + (x * np.cos(lean) - y * np.sin(lean)) * k / .20, h + (x * np.sin(lean) + y * np.cos(lean)) * k); return [(*f(0, -.002), .0265 * k, .026 * k, lean)] + [(*f(side * x, y), .0066 * k, t * k, lean + side * q) for x, y, t, q in ((-.0215, .044, .030, .17), (-.0072, .051, .034, .05), (.0078, .050, .033, -.05), (.0215, .041, .027, -.18), (-.034, .008, .023, .80))]
+def turned(p, prof, up, d, seg=14):
+    """Something made on a wheel: (radius, height) rows round an axis through p."""
+    x = np.cross(up, d); G = np.array([[p + up * y + (x * np.cos(a) + np.cross(up, x) * np.sin(a)) * r for a in np.arange(seg) / seg * 2 * PI] for r, y in prof]); P, F = grid(G); return P, F
