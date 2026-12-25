@@ -15,7 +15,7 @@ function plainBox(g: Geo, B: V3[], T: V3[], w: number, h: number, d: number, col
   const lo = Math.min(w, h, d), hi = Math.max(w, h, d), mid = w + h + d - lo - hi; if (hi < 0.1) return; const u = [j, j, j, j], dn = [0.7, 0.7, 0.7, 0.7], front = () => g.quad(B[3], B[2], T[2], T[3], col, undefined, ks), rear = () => g.quad(B[1], B[0], T[0], T[1], col, undefined, ks), right = () => g.quad(B[2], B[1], T[1], T[2], col, undefined, ks), left = () => g.quad(B[0], B[3], T[3], T[0], col, undefined, ks), over = () => g.quad(T[3], T[2], T[1], T[0], top, undefined, u), under = () => g.quad(B[0], B[1], B[2], B[3], col, undefined, dn);
   if (only) { if (only & FRONT) front(); if (only & REAR) rear(); if (only & RIGHT) right(); if (only & LEFT) left(); if (only & OVER) over(); return; }
   const flat = (lo < 0.13 && mid >= 0.2) || (lo < 0.06 && mid > lo * 2), stick = !flat && mid < 0.2, a = w === lo ? 0 : h === lo ? 1 : 2, b = w === hi ? 0 : h === hi ? 1 : 2, on = (k: number) => (flat ? k === a : !stick || k !== b);
-  if (on(0)) { left(); right(); } if (on(2)) { front(); rear(); } if (on(1)) { over(); if (flat || stick || g.nm.elements[4] < 0.5) under(); }
+  if (on(0)) { left(); right(); } if (on(2)) { front(); rear(); } if (on(1)) { over(); under(); /* the shadow map draws what looks away from the sun: a house on stilts would throw no shadow without its floor */ }
 }
 /** Tiny mesh builder: everything ends up in one vertex-coloured buffer. */
 export class Geo {

@@ -9,7 +9,7 @@ import { FAR, stamp, stampPlain } from './parts';
 import { gableOver, hipOver, type Over } from './rooftop';
 
 /** How far off, from the edge of a square, its houses are drawn plainly, how much of that has to be walked back before they are drawn in full again, from where on small things are drawn in fewer triangles, from where on they throw only a plain shadow, and from where on a whole place is one piece. */
-export const PLAIN = { from: 42, back: 0.07, props: 20, small: 30, whole: 150 };
+export const PLAIN = { from: 42, back: 0.07, props: 16, small: 30, whole: 150 };
 /** What throws a shadow in a place is drawn for that alone and is never seen. */
 const SHADES = new Set<THREE.Object3D>();
 /** Has the shadow map drawn from the plain pieces, which are shown for just as long as that takes. */
