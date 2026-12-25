@@ -1,10 +1,11 @@
 """Builds one person: blender -b --python build.py -- pao. Joints and look come from rigs/<id>.json (measure.mjs), clothes from people.py."""
 import os, sys, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
-import figure, hang, people, pack, wear
+import figure, hang, people, pack, wear, layers
 sp = people.CAST[ID]; t0 = time.time(); wear.start(figure.make(sp)); print('body', round(time.time() - t0, 1)); sp['wear'](); wear.marks()
 for n in ('coat', 'jack', 'shirt'):
     if n in PARTS: wear.crumbs(n); n != 'shirt' and wear.back(n)
+layers.rule()      # what lies under other cloth
 o = people.PARTSURF('jack') if 'jack' in PARTS else wear.SHELL['coat']; at = lambda a, h: float(o.ray(B(0, h, 0), B2(np.cos(a), 0, np.sin(a)), .5) or .12); q = np.concatenate([d['P'] for n, d in PARTS.items() if n[:5] in ('skirt', 'sideL', 'sideR', 'trous')]); q = np.abs(q[np.abs(q[:, 2] - HY + .02) < .015]).max(0)
 def thigh():
     """How far cloth over a raised thigh stands off its bone, near the hip and at the knee, and how far below the hip the knee is (`uThigh`, hung.ts). Never further than it does on the hero."""
