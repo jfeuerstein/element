@@ -98,12 +98,12 @@ Sea level is 0 here and the tide of the delta (±0.82) fades out over the pass, 
 | Lane | Middle | Width | Crossed by |
 |---|---|---|---|
 | The Hinge, all along the shore | 7 cm | 6 to 12 | every way; the tide works in it |
-| First Reach | 4.2 | 34 | the way in, for 32 m at 373, −4446 |
+| First Reach | 4.0 | 34 | the way in, for 32 m at 373, −4446 |
 | Keel Reach | 4.6 | 44 | Keel to the city, 58 m at −383, −4772 |
 | The Plait, three strands | 4.4, 4.0, 5.2 | 28, 24, 36 | city to the Breathing Hole, three times |
 | Long Reach | 4.4 | 64 | Breathing Hole to the shore: 430 m along it |
 | Ship's Way | 5 | 26 | out of Long Street to the north-east, 560 m |
-| **The Board** | 4.2, with 51 white pans of 7 to 16 m radius | 660 × 470 | nobody has to. Everybody does |
+| **The Board** | 4.0, with 51 white pans of 7 to 16 m radius | 660 × 470 | nobody has to. Everybody does |
 
 Edge of the world: the **Flaw**, z about −6,120: open water with drift ice that moves west at 0.3 m/s and carries nobody back. Swimming out, the current turns you round; the engine's usual border stands behind it.
 
@@ -581,7 +581,7 @@ The rule was built before any model: `src/spike/bend`, one page (`node src/spike
 
 1. **The bend has to be drawn, and as a map draws a hill.** One line for each 3 cm down or up. Slow, it is round and lies under you. At a run it is three times as deep and a crest stands before your feet. Fast, you run on the crest and the hollow lies behind. The picture comes from a true wave field (128 × 128 over 64 m, 0.7 ms) and is as deep as the rule says at every pace to within a tenth, up to a sprint.
 2. **"Fast is dry" hides the rule from whoever always sprints.** They cross First Reach in 22 s and meet nothing. So the wind puts **deep snow, 11 m of it, before the first black ice**: nobody leaves it faster than 4.8 m/s. A sprinter then hears two stars open behind them within ten seconds, and comes through dry. A runner gets wet. A creeper hears it sing. First Reach needs this drift, and so does every place where the rule is met for the first time.
-3. **Black ice that teaches is 3.8 to 4.2 cm.** At 4.3 a run only makes stars and never opens; under 3.7 the hump cannot be done. Lanes of 4.4 to 5 cm in the table of section 1 forgive a run: right for Long Reach, too kind for First Reach and the Board. Both should be 4.0.
+3. **Black ice that teaches is 3.8 to 4.2 cm.** At 4.3 a run only makes stars and never opens; under 3.7 the hump cannot be done. Lanes of 4.4 to 5 cm in the table of section 1 forgive a run: right for Long Reach, too kind for First Reach and the Board. Both are 4.0 now, and vary by no more than 0.2 (the other lanes by 0.4).
 4. **Spots of 3 cm** (frost flowers) belong at least 8 m behind the edge, where one is fast again.
 5. **Letting go is the commonest way in.** In boots you slide from a sprint through the bad pace within two seconds: wet. On blades it takes 170 m, and then: wet. Stop on white. This is the second half of the rule, and nobody will guess it from the first.
 6. **The one who goes first must be seen.** Mirrel waits at the edge of the black until you are within 20 m (14 s at most), goes low, and shows her own rings.
