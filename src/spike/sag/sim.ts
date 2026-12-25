@@ -25,13 +25,13 @@ export class Sag {
   stone = false; stones: { x: number; y: number; z: number }[]; private busy = 0;
   frame = 0; level = false; private frameY = PRACTICE[1].y + HANG;
   lifts = LIFTS.map(l => ({ ...l, u: 0, v: 0, rest: 0 })); lift = -1;
-  /** where he last stood */ stand = { x: START.x, y: START.y, z: START.z, yaw: Math.PI }; deepT = 0; private standT = 0; over = false; /** how far along he has been, by the horns of the way */ far = 0;
+  /** where he last stood */ stand = { ...START }; deepT = 0; private standT = 0; over = false; /** how far along he has been, by the horns of the way */ far = 0;
   log = { first: -1, rides: 0, there: 0, short: 0, hands: 0, coat: 0, hung: 0, home: 0, thrown: 0, carried: 0, changes: 0, missed: 0, nets: 0, back: 0, backT: [] as number[], lifts: 0, teeth: 0, behind: 0, fetched: -1, whistles: 0, letgo: 0, caught: 0, left: 0, shortAt: [] as string[] };
   constructor(fx: FX, public low = false, alone = false) {
     const t = { height: (x: number, z: number) => floor(x, z, low), normal: (x: number, z: number, e = 0.8) => { const a = (floor(x - e, z, low) - floor(x + e, z, low)) / (2 * e), b = (floor(x, z - e, low) - floor(x, z + e, low)) / (2 * e), l = Math.hypot(a, 1, b); return [a / l, 1 / l, b / l]; }, sample: () => 0, sand: 'sand', path: 'path', fresh: () => -99 };
     this.ph = new Physics(t as unknown as Terrain); this.pl = new Player(this.ph, fx, { level: () => -999, updraft: () => 0, wind: () => [0, 0, 0] }); this.pl.disc = 'tools';
     for (const b of BLOCKS) this.ph.add({ x: b.x, z: b.z, y0: b.y0, y1: b.tag === 'deep' && low ? 85 : b.y1, hw: b.w, hd: b.d, s: 0, c: 1, tag: b.tag, surf: b.tag === 'net' ? 'cloth' : b.tag === 'deck' || b.tag === 'house' || b.tag === 'rungs' ? 'wood' : 'stone', climb: !!b.climb, ...(b.r ? { r: b.r } : {}), ...(b.ramp !== undefined ? { ramp: b.ramp } : {}) } as Col);
-    for (const [n, a, b] of HUNG) { const l = this.hang(this.top(a), this.top(b)); l.name = n; l.thick = n === 'old' ? 0.05 : 0.021; } this.stones = STONES.map(s => ({ x: s.x, y: this.ph.ground(s.x, s.z, 30, 0).y, z: s.z })); this.pl.place(START.x, START.y, START.z, Math.PI); if (!alone) this.people = folk(this);
+    for (const [n, a, b] of HUNG) { const l = this.hang(this.top(a), this.top(b)); l.name = n; l.thick = n === 'old' ? 0.05 : 0.021; } this.stones = STONES.map(s => ({ x: s.x, y: this.ph.ground(s.x, s.z, 30, 0).y, z: s.z })); this.pl.place(START.x, START.y, START.z, START.yaw); if (!alone) this.people = folk(this);
   }
   top(h: Horn): Tie { return { x: h.x, y: h.y + HANG, z: h.z }; }
   hang(a: Tie, b: Tie, mine = false) { const l = new Line(a, b); l.mine = mine; l.t0 = this.time; this.lines.push(l); return l; }

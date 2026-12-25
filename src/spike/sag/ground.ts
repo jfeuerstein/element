@@ -4,7 +4,8 @@ import { TEETH } from './teeth';
 export interface Block { x: number; z: number; /** half its width and depth */ w: number; d: number; y0: number; y1: number; r?: number; ramp?: number; climb?: boolean; tag: 'grass' | 'rock' | 'deck' | 'house' | 'net' | 'rungs' | 'deep' | 'straw' }
 /** A place where a rope can be tied: a post with a ring, 2.3 m over the feet. */
 export interface Horn { n: string; x: number; y: number; z: number }
-export const FLOOR = -50, START = { x: 2.4, z: 37.5, y: 92 };
+/** One starts beside the practice line and sees it from the side, as long as it is: somebody is just going over. */
+export const FLOOR = -50, START = { x: 11.5, z: 17, y: 92, yaw: -Math.PI / 2 };
 const A = 92, B = 90, K = 16, blocks: Block[] = [], horns: Horn[] = [], add = (tag: Block['tag'], x0: number, x1: number, z0: number, z1: number, y0: number, y1: number, o: Partial<Block> = {}) => blocks.push({ tag, x: (x0 + x1) / 2, z: (z0 + z1) / 2, w: (x1 - x0) / 2, d: (z1 - z0) / 2, y0, y1, ...o }), horn = (n: string, x: number, y: number, z: number) => { const h = { n, x, y, z }; horns.push(h); return h; };
 // (1) the meadow and the practice line
 add('grass', -60, 60, -21.3, 60, FLOOR, A); add('deck', -1.7, 1.7, 23.9, 29, A, A + 2); add('deck', -1.7, 1.7, 29, 35, A, A + 2, { ramp: A }); add('straw', -1.6, 1.6, 0.2, 4.4, A, A + 0.02);
