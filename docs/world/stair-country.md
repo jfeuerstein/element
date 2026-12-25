@@ -709,6 +709,8 @@ Each has a stone with one line by Orsa Pike, who surveyed this sheet a hundred y
 | On foot, with keys | the road, the landing, the towpath, both stairs, the hut, the opening, three moorings, the First on both banks, the Long Stair |
 | Frame on the Mac | not tried |
 
+**The gate at the Fifth, decided.** It holds hands and feet: a cornice over wet smooth stone, no hold on the gate (`keys.mjs`, 'the Fifth holds'). Whoever gets over it with a pillar, ice, fire or wind, or glides in, may look at the plain basins behind it and finds the way out by the wall. That is meant so; no rule in `player.ts`.
+
 **What would change the plan.** If a frame still takes over 15 ms, lock walls get closed gatehouses; only the Bench and the Twelfth keep the long view. If a body cannot be packed under 130 KB, only Eda and Anka keep their own and one outfit goes.
 
 ### Then

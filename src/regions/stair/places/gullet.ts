@@ -4,7 +4,7 @@ import type { Kit } from '../../../models/kit';
 import type { Life, Place } from '../../../world/contract';
 import type { V3 } from '../../../models/sdf';
 import { RIVER } from '../ground';
-import { band, boards, bollard, heavy, HEMP, hut as shed, kerb, mouth as pipe, planks, ROCK, STICK, stick, stump, WOOD } from './haulway';
+import { band, boards, bollard, heavy, HEMP, hut as shed, kerb, marked, mouth as pipe, planks, ROCK, STICK, stick, stump, WOOD } from './haulway';
 export const LOOPS = 54, /** from one loop to the next */ STEP = 1.25;
 /** Which loops still have somebody, counted from the front as Veck counts them. The ones he names (2, 9, 12, 13, 20, 30, 31, 36, 40, 41, 53) belong to people who are gone, and seventeen walks. `YOURS` fits you. */
 export const TAKEN = [1, 3, 5, 7, 17, 19, 21, 23, 25, 27, 33, 35, 43, 45, 52, 54], YOURS = 48;
@@ -34,7 +34,7 @@ function row(k: Kit, hauling: boolean) {
   const held = hauling ? [...TAKEN.map(n => loopAt(n))] : Array.from({ length: N }, (_, i) => FROM - ((i + 0.5) / N) * LOOPS * STEP), hi = hauling ? 1.2 : 1.24, off = hauling ? 0.25 : -1.2, up = (s: number) => { let i = 0; while (i < held.length && held[i] > s) i++; if (!i || i === held.length) return hi; const a = held[i - 1], b = held[i], t = (a - s) / (a - b), deep = Math.min(0.46, 0.012 * (a - b) ** 1.9); return hi - deep * 4 * t * (1 - t); }, side = (s: number) => off + (hauling ? 0.3 * Math.max(0, 1 - Math.min(...held.map(h => Math.abs(h - s))) / 1.2) : 0);
   const line: V3[] = []; for (let s = held[0]; s >= ROPE; s -= 0.35) line.push(at(path(s, side(s)), up(s))); g.tube(line, 0.055, 0.055, 6, HEMP);
   if (hauling) { const a = line[line.length - 1], b = at(beside(ROPE - 34, 0.6, 2.4)), mid: V3[] = []; for (let i = 0; i <= 12; i++) { const t = i / 12; mid.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - 1.1 * Math.sin(Math.PI * t), a[2] + (b[2] - a[2]) * t]); } g.tube(mid, 0.055, 0.055, 6, HEMP); }
-  for (let n = 1; n <= LOOPS; n++) { const s = loopAt(n), q = path(s, side(s)); if (hauling && TAKEN.includes(n)) hauler(k, q, n); else band(k, q, up(s), n, Math.sin(n * 7.3) * 0.7, Math.min(0.86, up(s) - 0.12), TAKEN.includes(n), n === YOURS); }
+  for (let n = 1; n <= LOOPS; n++) { const s = loopAt(n), q = path(s, side(s)); if (hauling && TAKEN.includes(n)) hauler(k, q, n); else band(k, q, up(s), n, n === YOURS ? 0.25 : Math.sin(n * 7.3) * 0.7, Math.min(0.86, up(s) - 0.12), TAKEN.includes(n), n === YOURS); if (n === YOURS && !hauling) marked(k, q, up(s)); }
 }
 /** Somebody who pulls, as a plain shape: shirt, headcloth, two legs, the band across the chest and back to the rope. */
 function hauler(k: Kit, q: ReturnType<typeof path>, n: number) {
