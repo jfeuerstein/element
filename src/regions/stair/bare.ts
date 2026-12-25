@@ -11,6 +11,9 @@ export const flight = (b: Town) => { const low = BASINS[b.n - 2], x = -(Math.max
 /** From a basin's own frame (x to the right as one looks up the river, z down it) into the world. */
 export const out = (b: Town, x: number, z: number): [number, number] => { const c = Math.cos(b.ry), s = Math.sin(b.ry); return [b.x + x * c + z * s, b.z - x * s + z * c]; };
 
+/** The way on foot from the last bend of the road over the wall of the First and up the Long Stair to the path that leaves the Twelfth, as points; `tools/world/walk.mjs` walks it. */
+export const route = (): [number, number][] => { const a = BASINS[0], end = BASINS[11]; return [out(a, -92, a.L + 5), out(a, -a.W - 3, a.L + 4), ...BASINS.slice(1).flatMap(b => { const f = flight(b); return [out(b, f.x, f.foot + 1), out(b, f.x, f.z - 1)]; }), out(end, -end.W - 10, 0), [751, -2440]]; };
+
 export const bare: Place = {
   id: 'bare', at: [690, -1920], r: 640, near: 900,
   *build(kit) {
