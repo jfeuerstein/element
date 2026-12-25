@@ -3,18 +3,21 @@
 import * as THREE from 'three';
 import { MADE } from './made'; import { unpack, type Pack, type Raw } from './figure';
 import { LINE, mix } from './skin';
-import type { Look } from './people';
+import type { Look } from './people'; import { seatOf, stretch, wear } from './crowd';
 const files = import.meta.glob('./heads/*.ts', { eager: true }) as Record<string, { HEAD: Pack }>, packs = new Map(Object.entries(files).map(([k, v]) => [k.replace(/^.*\/|\.ts$/g, ''), v.HEAD])), raws = new Map<string, Raw>();
-export const hasHead = (l: Look) => !MADE.off && !!l.id && packs.has(l.id);
+/** Which pack a person's head is in: their own, or one of the crowd's (crowd.ts). */
+const packOf = (l: Look) => (l.id && packs.has(l.id) ? l.id : l.head && packs.has(l.head.id) ? l.head.id : '');
+export const hasOwn = (l: Look) => MADE.off || (!!l.id && packs.has(l.id));
+export const hasHead = (l: Look) => !MADE.off && !!packOf(l);
 /** Unpacks a head ahead of time; `headGeo` uses it up. */
-export const headReady = (l: Look) => void (hasHead(l) && !raws.has(l.id!) && raws.set(l.id!, unpack(packs.get(l.id!)!)));
+export const headReady = (l: Look) => void (hasHead(l) && !raws.has(packOf(l)) && raws.set(packOf(l), unpack(packs.get(packOf(l))!)));
 /** How the nose of this head was measured on the mesh (lips.ts). */
-export const noseOf = (l: Look) => (hasHead(l) ? packs.get(l.id!)!.m : undefined);
+export const noseOf = (l: Look) => (hasHead(l) ? packs.get(packOf(l))!.m : undefined);
 /** The colours a pack counts in, in the order of COL in tools/blender/cast/hair.py: skin, hair, its dark, a line on skin, the tie, hair shaved close, grey hair, a hat with its trim and its dark, ink, a leather strap. */
 function colours(l: Required<Look>, tone: number, strand: number) { return [l.skin, tone, strand, mix(l.skin, 0x2a1010, 0.62), l.sash, mix(tone, l.skin, 0.4), mix(tone, 0x9c948c, 0.62), l.hatCol, l.trim, mix(l.hatCol, 0x1c1420, 0.45), LINE, 0x6a3a28]; }
 /** The head of one person in the bind pose of the figure whose resting joints are `bones`, with the attributes of every other figure; null if there is none. */
 export function headGeo(l: Required<Look>, bones: THREE.Matrix4[], tone: number, strand: number): THREE.BufferGeometry | null {
-  if (!hasHead(l)) return null; const r = raws.get(l.id) ?? unpack(packs.get(l.id)!); raws.delete(l.id); const n = r.n, m = bones[2], C = colours(l, tone, strand).map(h => new THREE.Color(h)), v = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(m), p = new Float32Array(n * 3), no = new Float32Array(n * 3), hu = new Float32Array(n * 3), c = new Float32Array(n * 3), f = new Float32Array(n * 4);
+  if (!hasHead(l)) return null; const id = packOf(l), at = seatOf(l), whole = raws.get(id) ?? unpack(packs.get(id)!); if (at) raws.set(id, whole); /* many will ask for it again */ else raws.delete(id); const r = at ? wear(whole, at, l.hat) : whole, n = r.n, m = stretch(bones[2], at), C = colours(l, tone, strand).map(h => new THREE.Color(h)), v = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(m), p = new Float32Array(n * 3), no = new Float32Array(n * 3), hu = new Float32Array(n * 3), c = new Float32Array(n * 3), f = new Float32Array(n * 4);
   for (let i = 0; i < n; i++) { const a = i * 3, x = r.p[a], y = r.p[a + 1], z = r.p[a + 2], k = r.kind[i], s = r.sh[i] / 255, q = C[r.col[i]] ?? C[0]; v.set(x, y, z).applyMatrix4(m).toArray(p, a); v.set(r.no[a], r.no[a + 1], r.no[a + 2]).applyMatrix3(nm).normalize().toArray(no, a); const w = Math.hypot(r.hu[a], r.hu[a + 1], r.hu[a + 2]); v.set(r.hu[a], r.hu[a + 1], r.hu[a + 2]).applyMatrix3(nm).normalize().multiplyScalar(w).toArray(hu, a); c[a] = q.r; c[a + 1] = q.g; c[a + 2] = q.b;
     if (k > 1) { f[i * 4] = x; f[i * 4 + 1] = k === 3 ? y - Math.max(0, -z) * 0.12 : y; f[i * 4 + 2] = k === 3 ? 0.5 + z * 0.3 : 1 + z; } f[i * 4 + 3] = s + (k === 1 || k === 2 ? 2 : 0); }
   return pack({ position: [p, 3], normal: [no, 3], aHull: [hu, 3], color: [c, 3], aFace: [f, 4], aFold: [r.fold, 4], skinIndex: [r.si, 4], skinWeight: [r.sw, 4] }, r.ix);
