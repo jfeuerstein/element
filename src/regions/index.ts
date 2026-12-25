@@ -77,7 +77,7 @@ export class Regions {
   /** The sheets one can be on just now. */
   sheets(): string[] { const S = new Set(['6,5']); for (const h of this.w.t.tiles?.held ?? []) S.add(h.t.sheet); return [...S]; }
   /** Whether one can stand there: ground, solids and houses are in place. Always so in the delta. */
-  ready(x: number, z: number, r = 0): boolean { if (!this.w.t.ready(x, z, r)) return false; if (this.pending) for (const h of this.all) for (const s of h.stands) if (s.p.build && s.state !== 'here' && s.state !== 'failed' && Math.hypot(x - s.p.at[0], z - s.p.at[1]) < s.p.r + r) return false; return true; }
+  ready(x: number, z: number, r = 0): boolean { if (!this.w.t.ready(x, z, r)) return false; if (this.pending) for (const h of this.all) for (const s of h.stands) if (s.p.build && !s.p.later && s.state !== 'here' && s.state !== 'failed' && Math.hypot(x - s.p.at[0], z - s.p.at[1]) < s.p.r + r) return false; return true; }
   /** A road that is shut, for whoever stands before it: what there is to read. */
   closed(x: number, z: number) { for (const h of this.all) if (h.state === 'broken') for (const g of h.head.gates ?? []) { const [X, Z, , y] = g.at; if (Math.hypot(x - X, z - Z) < 9) return { x: X, y: (y ?? this.w.t.height(X, Z)) + 1.2, z: Z, r: 5, label: SHUT.label, text: SHUT.text }; } return null; }
   /** Indoors nothing of the open country is drawn. */ show(on: boolean) { for (const h of this.all) for (const s of h.stands) s.stage.visible = on; }
@@ -91,7 +91,7 @@ export class Regions {
       h.d = Math.min(...h.head.sheets.map(s => toSheet(s.id, x, z))); if (h.state === 'away' && h.d < COME) this.come(h); if (h.state === 'here' && h.d > GO && !busy) this.go(h); if (h.state === 'broken' && h.d > GO) /* another try the next time */ { h.state = 'away'; h.why = undefined; this.shut(h, false); } if (h.state !== 'here') continue;
       for (const s of h.stands) { s.d = Math.hypot(x - s.p.at[0], z - s.p.at[1]) - s.p.r; const near = s.p.near ?? NEAR; if (s.state === 'away' && s.d < near) this.pending++; if (s.state === 'here' && s.d > near * FAR && !busy) this.raze(h, s); }
       /* ground first: a place is only asked for when no tile is missing any more, one at a time, the nearest first */ const next = h.stands.filter(s => s.state === 'away' && s.d < (s.p.near ?? NEAR)).sort((a, b) => a.d - b.d)[0], work = h.stands.filter(s => s.state === 'asked' || s.state === 'raising').length; this.pending += work; if (next && !work && !this.w.stream.missing) this.raise(h, next);
-      for (const c of h.crowds) { const there = !!this.w.t.tiles?.has(...c.tile) && (!c.stand || c.stand.state === 'here'); if (there && !c.here && !busy) this.join(c); }
+      for (const c of h.crowds) { const there = !!this.w.t.tiles?.has(...c.tile) && (!c.stand || c.stand.state === 'here'); if (there && !c.here && !busy) this.join(c); if (!there && c.here && !busy) /* their ground has gone from under them */ { this.part(c); break; } }
     }
   }
   /** One step of the world for what moves in a region, and once a frame how it is looked at. */
