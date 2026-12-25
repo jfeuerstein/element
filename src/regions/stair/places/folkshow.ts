@@ -23,7 +23,7 @@ const mat = () => inkMat({ key: 'folk', paint: 0, vertPars: 'attribute vec2 aK; 
 interface Walker { line: V3[]; long: number[]; s: number; dir: number; v: number; pause: number; who: number; phase: number; x: number; y: number; z: number; yaw: number; go: number; side: number; rig: number; bag: boolean; size: number }
 interface Body { p: Person; rig: Rig | null; x: number; y: number; z: number; yaw: number; speed: number; s: number; dir: number; rest: number; line: V3[]; long: number[]; shade: number; shT: number; look: number; k: number; far: boolean }
 /** What the show asks of the world. */
-export interface World { /** 0 in the shade, 1 in the sun */ lit(x: number, y: number, z: number): number; /** how high the water stands in the basin */ level(): number; land(y: number): Pose['land']; /** the clock by which the crane goes */ now(): number }
+export interface World { /** hands one figure to the stage, as soon as it is whole */ show?(o: THREE.Object3D): void; /** 0 in the shade, 1 in the sun */ lit(x: number, y: number, z: number): number; /** how high the water stands in the basin */ level(): number; land(y: number): Pose['land']; /** the clock by which the crane goes */ now(): number }
 const along = (l: V3[]) => { const d = [0]; for (let i = 1; i < l.length; i++) d.push(d[i - 1] + Math.hypot(l[i][0] - l[i - 1][0], l[i][2] - l[i - 1][2])); return d; };
 const on = (l: V3[], d: number[], s: number): [number, number, number, number] => { let i = 1; while (i < l.length - 1 && s > d[i]) i++; const a = l[i - 1], b = l[i], t = clamp((s - d[i - 1]) / Math.max(1e-3, d[i] - d[i - 1])); return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t), Math.atan2(b[0] - a[0], b[2] - a[2])]; };
 export class Folk {
@@ -35,7 +35,7 @@ export class Folk {
     const F = FRAMES[3]; for (const p of PEOPLE) { const own = looks['stair.' + p.id.slice(3)]; if (own) p.look = own; else if (!p.look.skin) continue; const [x, z] = F.out(p.x, p.z), line = (p.way ?? []).map(([a, b, y]) => { const [u, v] = F.out(a, b); return [u, y ?? p.y, v] as V3; }), b: Body = { p, rig: null, x, y: p.y, z, yaw: p.yaw + F.ry, speed: 0, s: 0, dir: 1, rest: 0, line, long: along(line), shade: 1, shT: 0, look: 0, k: this.people.length, far: false }; this.people.push(b); const id = p.look.id!; if (p.does === 'rake') TOOL[id] = 'rake'; const D = p.does as keyof typeof WORK; if (WORK[D]) STANCE[id] = this.work[p.id] = structuredClone(WORK[D][0]); this.jobs.push(this.make(p.look, r => { b.rig = r; r.face.mood = p.mood ?? 0; })); }
     WALKERS.forEach((w, k) => this.jobs.push(this.make(w.look, r => { this.pool[k].rig = r; })));
   }
-  private *make(l: Person['look'], done: (r: Rig) => void): Generator<void, void> { const r = yield* growing(l); r.root.rotation.order = 'YXZ'; r.root.visible = false; this.group.add(r.root); done(r); }
+  private *make(l: Person['look'], done: (r: Rig) => void): Generator<void, void> { const r = yield* growing(l); r.root.rotation.order = 'YXZ'; r.root.visible = false; if (this.W.show) this.W.show(r.root); else this.group.add(r.root); done(r); }
   /** One step of putting figures together, a few milliseconds; how many are still to come. */
   pump() { if (this.jobs.length && this.jobs[0].next().done) this.jobs.shift(); return this.jobs.length; }
   /** Moves a drawing of work between its two ends: 0 the first, 1 the second. */
