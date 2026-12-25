@@ -1,0 +1,42 @@
+// The real player walks every way that the sheet promises through Breadwater, in node, without a picture: node tools/stair/walk.mjs [name of a way]
+// Each way is a list of points in the frame of the basin (x to the right bank, z down the river); a number behind them is the height he must have there, a word what he does on the way there.
+import { ssr } from './ssr.mjs';
+const { load, close } = await ssr(), { Play } = await load('/tools/stair/play.ts'), { F4, B } = await load('/src/regions/stair/places/plan.ts');
+const Q = B.quay, T = B.two, R = B.three, U = B.up;
+export const WAYS = {
+  'left quay, end to end': [[-112.6, 58, Q], [-112.6, -44, Q], [-112.6, 58, Q]],
+  'Long Stair, from the Third to the Fifth': [[-71.6, 82, B.low], [-71.6, 66, Q], [-112, 64, Q], [-112.6, -44, Q], [-111.7, -47, Q], [-111.7, -61.5, U], [-111.7, -64, U], [-76, -64, U], [-72.4, -72, U]],
+  'right quay, end to end': [[112.6, 58, Q], [113, 24, Q], [113, -50, Q], [112.6, 58, Q]],
+  'lower wall, bank to bank over the gate': [[-112, 64, Q], [46, 64, Q], [47.3, 60, Q], [47.3, 36, Q], [48.4, 35.5, Q], [58, 34.35, Q], [67.6, 35.5, Q], [68.7, 36.2, Q], [68.7, 62, Q], [112, 64, Q]],
+  'upper wall, bank to bank over the gate': [[-111.7, -46.9, Q], [-111.7, -62, U], [46, -64, U], [47.3, -69, U], [47.3, -92, U], [48.4, -92.5, U], [58, -93.65, U], [67.6, -92.5, U], [68.7, -92, U], [68.7, -64, U], [112, -64, U]],
+  'stair by the road, on to the slab, west gate': [[-112.6, -9.1, Q], [-117, -9.1, Q], [-127.5, -9.1, T], [-130, -9.1, T], [-130, 12, T], [-130, -9.1, T], [-117, -9.1, Q], [-112.6, 1, Q], [-153, 1, Q]],
+  'second stair on the left, to the third terrace and along it': [[-117, 24, Q], [-112.6, 41, Q], [-112.6, 56, Q], [-112.6, -9.1, Q], [-117, -9.1, Q], [-129.6, -9.1, T], [-130, 41, T], [-131.5, 41, T], [-142, 41, R], [-144.6, 41, R], [-144.6, 58, R], [-144.6, -8, R]],
+  'Gap: the stair under the wall, terrace, up again': [[-114.6, -50, Q], [-125, -57.6, Q], [-128, -57.6, Q], [-138, -57.6, T], [-138, -39.6, T], [-140.2, -39.6, T], [-151, -39.6, R], [-152.4, -39.6, R], [-152.4, -14, R]],
+  'terrace to the wall of the Fifth': [[-138, -20, T], [-138, -54, T], [-137.8, -56.5, T], [-137.8, -61.5, U]],
+  'right: three terraces in one line': [[112.6, 38.9, Q], [115, 38.9, Q], [124, 38.9, T], [127.6, 38.9, T], [130, 38.9, T], [140, 38.9, R], [142.4, 38.9, R], [142.4, -46.2, R], [140, -46.2, R], [130, -46.2, T], [127.6, -46.2, T], [124.5, -46.2, T], [114.6, -46.2, Q]],
+  'behind the Aunts': [[113, 23.3, Q], [127.5, 23.3, Q], [136.4, 23.3, T], [138, 23.3, T], [138, -40, T], [138, 23.3, T], [127.5, 23.3, Q], [116, 12, Q]],
+  'between the Aunts': [[113, 9.4, Q], [130, 9.4, Q], [130, 9.8, Q], [133.8, 9.6, Q], [134.6, -4, Q]],
+  'square, warm alley, lane': [[-112.6, 38, Q], [-120, 36, Q], [-123.9, 33.3, Q], [-124.2, 45, Q], [-124.2, 57.8, Q], [-112.6, 58, Q]],
+  'alleys behind the quay houses': [[-112.6, 10.6, Q], [-116.4, 10.6, Q], [-125, 10.9, Q], [-125.5, 4.5, Q], [-124.6, 1, Q], [-112.6, 1, Q]],
+  'right alley': [[124.8, 57, Q], [124.8, 41, Q], [124.8, 26, Q]],
+  'out of the water by the stairs': [[-90, 40, 0, 'fall'], [-107, 57.6], [-111.4, 57.6], [-111.4, 48], [-111.4, 43.5, Q], [-112.6, 40, Q]],
+  'out of the water by the stairs, right': [[90, 30, 0, 'fall'], [109, 41], [111.3, 40.6], [111.3, 27.4, Q], [112.6, 26, Q]],
+  'out of the water up a wall': [[-90, 14, 0, 'fall'], [-109, 14], [-112.6, 14, Q, 'climb']],
+  'up the wall of the Fifth by the rungs': [[88, -20, 0, 'fall'], [88, -59], [88, -62, U, 'climb']],
+  'up a house on to its roof, along the roofs, down by a glide to the wall': [[-124.2, 56, Q], [-124.4, 53, Q], [-119, 53, 0, 'climb'], [-119, 47.6, 0, 'roof'], [-96, 56, 0, 'glide'], [-74, 64, Q, 'glide']],
+  'from the third terrace over the whole water to the Aunts': [[-144.6, -4.8, R], [-144.4, -9, R], [-138, -9, 0, 'glide'], [-60, -8, 0, 'glide'], [60, -8, 0, 'glide'], [112.8, -4, Q, 'glide']],
+};
+const act = (n) => ({ hit: a => n.hit.has(a), down: a => n.down.has(a), get lx() { return n.lx; }, get ly() { return n.ly; } });
+export async function walk(g, way, log = () => {}, start) {
+  const p = g.pl, I = { hit: new Set(), down: new Set(), lx: 0, ly: 0 }, inp = act(I), dt = 1 / 120; let s0 = way[0], [x, z] = F4.out(s0[0], s0[1]); g.ph.indoor = false; if (!start) { p.place(x, s0[3] === 'fall' ? 112 : s0[2] || Q, z, 0); p.stamina = p.maxStamina; p.tired = false; } let run = 0, far = 0, low = 1e9; const seen = [];
+  for (let i = 1; i < way.length; i++) { const [lx, lz, y, how] = way[i]; [x, z] = F4.out(lx, lz); let t = 0, best = 1e9, stale = 0, ok = false, prev = p.p.clone(); while (t < 60) { const dx = x - p.p.x, dz = z - p.p.z, d = Math.hypot(dx, dz); I.hit.clear(); I.down.clear();
+      if (d < (how === 'glide' && i < way.length - 1 ? 3 : 0.55) && (!y || Math.abs(p.p.y - y) < 0.5 || how === 'glide' && i < way.length - 1)) { ok = true; break; } const k = Math.min(1, d / 0.8 + 0.25); I.lx = (dx / (d || 1)) * k; I.ly = -(dz / (d || 1)) * k; if (how === 'glide' && p.mode === 'ground' && t > 0.05) I.hit.add('jump'); if (how === 'glide' && p.mode === 'air' && p.v.y < 1 && p.airTime > 0.3) I.hit.add('jump'); if (how === 'roof' && p.mode === 'ground' && stale > 0.3) I.hit.add('jump'); if (how === 'climb' && p.mode === 'ground' && stale > 0.6) I.hit.add('jump');
+      g.tick(dt, inp); t += dt; if (p.p.distanceTo(prev) < 3) far += p.p.distanceTo(prev); prev.copy(p.p); low = Math.min(low, p.stamina); if (d < best - 0.01) { best = d; stale = 0; } else stale += dt; if (stale > (how === 'climb' ? 14 : how === 'glide' ? 12 : 5)) break; if (p.rescue) { p.rescue = false; break; } }
+    run += t; if (!ok) { const [u, v] = F4.into(p.p.x, p.p.z); return { ok: false, at: i, want: way[i], is: [u.toFixed(1), v.toFixed(1), p.p.y.toFixed(2)], mode: p.mode, on: p.ground?.group ?? '', run, far, low }; } seen.push(p.mode); }
+  return { ok: true, run, far, low };
+}
+if (process.argv[1].endsWith('walk.mjs')) {
+  const g = await Play.open(), only = process.argv[2]; let bad = 0; console.log(Object.entries(g.ph.owners).map(q => q.join(' ')).join(', '), 'solids,', g.place.houses.length, 'houses,', g.place.movers.length, 'moving');
+  for (const [name, way] of Object.entries(WAYS)) { if (only && !name.includes(only)) continue; const r = await walk(g, way); if (!r.ok) bad++; console.log(r.ok ? 'ok  ' : 'STOP', name.padEnd(76), r.ok ? `${r.run.toFixed(0)} s, ${r.far.toFixed(0)} m, breath down to ${r.low.toFixed(0)}` : JSON.stringify(r)); }
+  await close(); process.exit(bad ? 1 : 0);
+}
