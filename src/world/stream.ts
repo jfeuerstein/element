@@ -5,7 +5,7 @@ import Inline from './ground.worker?worker&inline';
 import { Clock } from './jobs';
 import { MADE, ROUND } from './made'; import type { Reply } from './ground.worker';
 import { type Raw } from './delta';
-import { N } from './layout';
+import { N } from './layout'; import type { Sketch } from './sketch';
 import type { Terrain } from './terrain';
 import { Maker } from './tile';
 import { ACROSS, away, sheetOf, TILE, tileOf, Tiles, within } from './tiles';
@@ -37,13 +37,19 @@ export class Stream {
   get lakes(): GroundData['lakes'] { return this.once(g => g.lakes); }
   private once<T extends { id: string }>(of: (g: GroundData) => T[]): T[] { const B = this.beside, M = new Map<string, T>(); for (const g of 'sheets' in B ? Object.values(B.sheets) : Object.values(B.land === 'round' ? ROUND : MADE).map(k => k.ground)) for (const r of of(g)) if (!M.has(r.id)) M.set(r.id, r); return [...M.values()]; }
   private hire() {
-    try { const w = (this.worker = new Inline()); this.hired = performance.now(); w.onmessage = (e: MessageEvent<Reply>) => { if (this.worker !== w) return; this.heard = performance.now(); this.state = 'worker'; const m = e.data; if ('tile' in m) this.come(m.tile); else if ('built' in m) this.settle(`${m.built.region}/${m.built.place}`, m.built); else if ('opened' in m) this.settle(m.opened, null); else if ('error' in m) { if (m.of && this.waits.has(m.of)) this.settle(m.of, null, m.error); else this.fail(m.error); } }; w.onerror = e => { e.preventDefault?.(); if (this.worker === w) this.alone('stopped: ' + (e.message || 'no reason given')); }; w.onmessageerror = () => { if (this.worker === w) this.alone('could not be read'); }; w.postMessage('sheets' in this.beside ? { tell: this.beside.sheets, parts: shared() } : { know: this.beside.land }); } catch (e) { this.alone(String(e)); }
+    try { const w = (this.worker = new Inline()); this.hired = performance.now(); w.onmessage = (e: MessageEvent<Reply>) => { if (this.worker !== w) return; this.heard = performance.now(); this.state = 'worker'; const m = e.data; if ('tile' in m) this.come(m.tile); else if ('sketch' in m) this.drew(m.sketch); else if ('built' in m) this.settle(`${m.built.region}/${m.built.place}`, m.built); else if ('opened' in m) this.settle(m.opened, null); else if ('error' in m) { if (m.of === 'map') this.drew(null); else if (m.of && this.waits.has(m.of)) this.settle(m.of, null, m.error); else this.fail(m.error); } }; w.onerror = e => { e.preventDefault?.(); if (this.worker === w) this.alone('stopped: ' + (e.message || 'no reason given')); }; w.onmessageerror = () => { if (this.worker === w) this.alone('could not be read'); }; w.postMessage('sheets' in this.beside ? { tell: this.beside.sheets, parts: shared() } : { know: this.beside.land }); } catch (e) { this.alone(String(e)); }
   }
   /** The way back: from now on tiles are made here. Those that were asked for are asked for again. */
   private alone(why: string) {
     this.worker?.terminate(); this.worker = null; this.state = 'no worker: ' + why; this.asked.clear(); const t = this.t, whole: Raw = { i0: 0, j0: 0, ni: N, nj: N, h: t.h, sand: t.sand, field: t.field, path: t.path, wood: t.wood, fresh: t.riverLevel }, B = this.beside, M = (this.maker = new Maker()); this.builder = new Builder(M, false);
     this.clock.add('maker', (function* (): Job { yield* M.warm(whole); yield; if ('sheets' in B) for (const k in B.sheets) M.tell(k, B.sheets[k]); else { const L = B.land === 'round' ? ROUND : MADE; for (const k in L) { M.know(k, L[k]); yield; } } })(), 0); for (const w of [...this.waits.values()]) w.again();
   }
+
+  // ── the map ──
+  /** Whether there is, or can be, ground of this sheet. */ lies(sheet: string) { return this.sheets.has(sheet); } /** all of them */ get all(): Iterable<string> { return this.sheets; }
+  private drew: (s: Sketch | null) => void = () => {};
+  /** Has one tile drawn as the map shows it. One at a time: ground somebody walks towards must not wait for it. */
+  sketch(sheet: string, i: number, j: number, then: (s: Sketch | null) => void) { this.drew = s => { this.drew = () => {}; then(s); }; if (this.worker) this.worker.postMessage({ sketch: [sheet, i, j] }); else { let r: Sketch | null = null; try { r = this.maker!.sketch(sheet, i, j); } catch { /* it stays a blank sheet */ } this.drew(r); } }
 
   // ── regions ──
   private waits = new Map<string, { done: (v: Built | null) => void; no: (why: Error) => void; again: () => void }>(); private settle(k: string, v: Built | null, why?: string) { const w = this.waits.get(k); this.waits.delete(k); if (why !== undefined) w?.no(new Error(why)); else w?.done(v); }

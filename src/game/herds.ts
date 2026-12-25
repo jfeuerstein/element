@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { clamp, damp, dampAngle, RNG, wrapAngle } from '../core/math';
 import { HERDS } from '../data/cast';
 import { animBeast, Beast, beast } from '../models/animals'; import { heed, rise, wings } from '../models/beastmove';
-import type { Physics } from '../world/physics'; import type { Spawn } from '../world/contract';
+import type { Physics } from '../world/physics'; import type { Spawn } from '../world/contract'; import type { Stream } from '../world/stream'; import { ACROSS, type Held, TILE } from '../world/tiles';
 
 /** `size`: the circle it needs to turn round in, metres. `deep`: how much water it stands in and no more. `tide`: it goes out on what the sea leaves dry, the others keep to places that are right at high water too; `shore`: it keeps to the water's edge.
  *  `go`, `run`: metres a second; `turn`: radians a second, what is heavy takes its time; `steep`: rise over run it can walk. `see`: how near you are when it looks up; `shy`: it flees from somebody who runs this near, `near`: from anybody this near; `come`: it comes this close to somebody who stands still, and `lamp`: only to a lit lamp. */
@@ -23,6 +23,9 @@ const K = 8, key = (i: number, j: number) => (i + 2048) * 4096 + j + 2048;
 export class Cover {
   private grid = new Map<number, number[]>();
   add(x: number, z: number, r: number) { const R = r + 1.8; for (let i = Math.floor((x - R) / K); i <= Math.floor((x + R) / K); i++) for (let j = Math.floor((z - R) / K); j <= Math.floor((z + R) / K); j++) { const k = key(i, j); let a = this.grid.get(k); if (!a) this.grid.set(k, a = []); a.push(x, z, r); } }
+  /** What grows on a tile, and out again. */
+  *join(t: Held): Generator<void> { let n = 0; for (const type in t.t.plants) { const r = LOW[type], m = t.t.plants[type]; if (r) for (let o = 0; o < m.length; o += 16) { this.add(m[o + 12], m[o + 14], r * Math.max(Math.hypot(m[o], m[o + 1], m[o + 2]), Math.hypot(m[o + 8], m[o + 9], m[o + 10]))); if (++n % 300 === 0) yield; } } }
+  leave(t: Held) { const x = (t.a - ACROSS / 2) * TILE, z = (t.b - ACROSS / 2) * TILE, on = (p: number, q: number) => p >= x && q >= z && p < x + TILE && q < z + TILE; for (let i = Math.floor(x / K) - 1; i <= (x + TILE) / K + 1; i++) for (let j = Math.floor(z / K) - 1; j <= (z + TILE) / K + 1; j++) { const k = key(i, j), a = this.grid.get(k); if (!a) continue; const b: number[] = []; for (let q = 0; q < a.length; q += 3) if (!on(a[q], a[q + 1])) b.push(a[q], a[q + 1], a[q + 2]); if (b.length) this.grid.set(k, b); else this.grid.delete(k); } }
   /** How far a circle reaches into the nearest of them. */
   over(x: number, z: number, r: number) { const a = this.grid.get(key(Math.floor(x / K), Math.floor(z / K))); let w = 0; if (a) for (let i = 0; i < a.length; i += 3) { const dx = a[i] - x, dz = a[i + 1] - z, R = a[i + 2] + r; if (dx * dx + dz * dz < R * R) w = Math.max(w, R - len(dx, dz)); } return w; }
 }
@@ -77,6 +80,8 @@ export class Herds {
   /** Takes the herds with these names out again, and gives back what was drawn of them. */
   leave(ids: Set<string>): Beast[] { const out: Beast[] = []; for (let i = this.beasts.length - 1; i >= 0; i--) { const c = this.beasts[i]; if (!c.of || !ids.has(c.of)) continue; if (c.b) out.push(c.b); this.beasts.splice(i, 1); } return out; }
   /** Called once the water and the plants are there: whoever was set down where it cannot stand moves to the nearest place where it can, at high water (`top`) as well. What goes out with the tide learns its ways back from there. */
+  /** Beasts of a region keep out of what grows there, too. */
+  follow(s: Stream) { this.ph.t.hear((h, on) => { s.clock.drop('cover ' + h.owner); if (on) s.clock.add('cover ' + h.owner, this.cover.join(h), 2, 'cover'); else this.cover.leave(h); }); }
   settle(cover: Cover, top: number) { this.cover = cover; this.now = this.top = top; for (const c of this.beasts) now(this.settling(c)); }
   private *settling(c: Critter): Generator<void> {
     const top = this.top; { if (c.fly) return; const n = NATURE[c.kind], from = [c.x, c.z, c.hx, c.hz], put = (q: number[]) => { [c.x, c.z, c.hx, c.hz] = q; }; if (!n.tide || (!n.shore && !this.coast(c.hx, c.hz, c.r + 14))) { yield* this.righting(c, true); return; } let best: { e: Ebb; q: number[] } | null = null; const known = this.known(c.kind);
