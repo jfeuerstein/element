@@ -118,7 +118,7 @@ def make(p):
     inn = clamp((.012 - yy) / .03); lim = lerp(-.0525 + .038 * clamp((-.018 - yy) / .036), -.0375, kid); Z[:, 2] = np.maximum(Z[:, 2], lerp(Z[:, 2].min(), lim, inn)); Z[:, 0] *= 1 - inn * .06 - .42 * clamp((-.024 - yy) / .035)          # inside the collar it draws in, or it comes out through the coat behind
     Y = Y * (1 - nk[:, None]) + Z * nk[:, None]
     seam = soft(((nk > .02) & (nk < .98)).astype(float), 2) * (1 - em_) * (1 - sstep(p.cy + .012, p.cy + .03, Y[:, 1]) * (1 - back)); Y = smooth_field(Y, E, n, 14, .5, 1 - seam * .8)
-    if p.id.startswith('c_'):
+    if p.id.startswith('c_') or p.look.get('dress'):                       # and whoever has a head of their own over one of the outfits
         Y, F4, tag, nk, em_, headv, T_in = post_(p, Y, F4, tag, nk, em_, headv, T_in); n = len(Y); F = tris4(F4); E = edges(F4); nb = [[] for _ in range(n)]
         for a, b in E: nb[a].append(b); nb[b].append(a)
         Y = smooth_field(Y, E, n, 6, .5, 1 - (Gs(Y[:, 1], .002, .010) * (nk > .3)))

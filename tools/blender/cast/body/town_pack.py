@@ -4,14 +4,15 @@ import glob, os, pickle, sys, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', '..')); import figure_pack as fp
 GRAIN = dict(step=float(os.environ.get('STEP', 4e-4)), shade=float(os.environ.get('SHADE', 2)))                                        # people seen from further off than the named ones: 0.4 mm, two degrees
 SHARE = int(os.environ.get('SHARE', 8))                                      # joints' shares in steps of 8/255
+WORK = os.environ.get('TOWN_WORK') or os.path.join(HERE, '..', 'work'); OUT = os.environ.get('BODY_OUT') or os.path.join(HERE, '..', '..', '..', '..', 'src', 'models', 'bodies'); NAME = os.environ.get('TOWN_NAME', 'town')      # a region keeps its outfits with itself (../stair)
 SHARED = ('hands', 'arms', 'trousers', 'shinwrap', 'boots')
 def same(a, b): return a['P'].shape == b['P'].shape and len(a['F']) == len(b['F']) and np.abs(a['P'] - b['P']).max() < 1e-4 and list(a['C']) == list(b['C'])
 TUCK = dict(o_tunic=(-.13, -.19), o_robe=(-.13, -.19), o_skirt=(-.27, -.34), o_smock=(-.27, -.34), o_apron=(-.045, -.09), o_child=(-.10, -.15))      # heights over the hips; outfits that share their trousers share a row
 def tuck(o, by=.014, hip=.016):
     """Trousers are cut on their own, as full under a skirt as below it. Where a skirt always covers them they are drawn in, or a hip or a raised thigh comes through it."""
-    q = o['parts']['trousers'] = dict(o['parts']['trousers']); P, N = q['P'], np.asarray(q['N'], float); a, b = TUCK[o['id']]; h = P[:, 1] - o['dim']['cut'][0]; k = np.clip((h - b) / (a - b), 0, 1); out = np.clip((N[:, 0] * np.sign(P[:, 0]) * np.clip(np.abs(P[:, 0]) / .08, 0, 1) + np.abs(N[:, 2])) * 1.3, 0, 1); q['P'] = P - N * ((by + hip * np.clip((h + .16) / .08, 0, 1) * np.clip((np.abs(P[:, 0]) - .07) / .05, 0, 1)) * k * k * (3 - 2 * k) * out)[:, None]
+    q = o['parts']['trousers'] = dict(o['parts']['trousers']); P, N = q['P'], np.asarray(q['N'], float); a, b = TUCK.get(o['id'], (-.27, -.34)); h = P[:, 1] - o['dim']['cut'][0]; k = np.clip((h - b) / (a - b), 0, 1); out = np.clip((N[:, 0] * np.sign(P[:, 0]) * np.clip(np.abs(P[:, 0]) / .08, 0, 1) + np.abs(N[:, 2])) * 1.3, 0, 1); q['P'] = P - N * ((by + hip * np.clip((h + .16) / .08, 0, 1) * np.clip((np.abs(P[:, 0]) - .07) / .05, 0, 1)) * k * k * (3 - 2 * k) * out)[:, None]
 def main():
-    all_ = [pickle.load(open(f, 'rb')) for f in sorted(glob.glob(os.path.join(HERE, '..', 'work', 'town_*.pkl')))]; total = 0; [tuck(o) for o in all_]
+    all_ = [pickle.load(open(f, 'rb')) for f in sorted(glob.glob(os.path.join(WORK, 'town_*.pkl')))]; total = 0; [tuck(o) for o in all_]
     for fig in sorted({o['figure'] for o in all_}):
         group = {}; stock = {}; parts = []; sets = {}; dims = {}; back = {}
         for o in (o for o in all_ if o['figure'] == fig):
@@ -37,7 +38,7 @@ def main():
         for d in parts: d['C'] = [at[c] for c in d['C']]
         A = fp.split(parts); J, W = fp.joints(A['W']); W = np.round(W / SHARE).astype(int) * SHARE; W[np.arange(len(W)), W.argmax(1)] += 255 - W.sum(1); J = np.where(W > 0, J, 255); s = np.argsort(J, 1, kind='stable'); A['J'], A['W'] = np.take_along_axis(J, s, 1), np.take_along_axis(W, s, 1); A['L'] = np.round(A['L'] * 12.5) / 12.5
         head, z, _ = fp.pack(**A, **GRAIN); assert head['n'] < 160000 and head['t'] < 200000, (head['n'], head['t'])
-        b = fp.write(os.path.join(HERE, '..', '..', '..', '..', 'src', 'models', 'bodies', f'town_{fig}.ts'), 'BODY', "// Made by tools/blender/cast/body/town.sh (see the README there). Do not edit by hand.\n// Hands start from the CC0 stylised sculpts of Blender Studio's Human Base Meshes, by Julien Kaspar.", head, z, pal=pal, back={at[a]: at[b] for a, b in sorted(back.items())}, dim=dims, sets=sets); total += b
+        b = fp.write(os.path.join(OUT, f'{NAME}_{fig}.ts'), 'BODY', "// Made by tools/blender/cast/body/town.sh (see the README there). Do not edit by hand.\n// Hands start from the CC0 stylised sculpts of Blender Studio's Human Base Meshes, by Julien Kaspar.", head, z, pal=pal, back={at[a]: at[b] for a, b in sorted(back.items())}, dim=dims, sets=sets); total += b
         print(fig, 'points', head['v'], 'triangles', head['t'], 'groups', len(group), 'packed', b // 1024, 'KB', {k: {x: len(g) for x, g in s.items()} for k, s in sets.items()})
     print('together', total // 1024, 'KB')
 main()
