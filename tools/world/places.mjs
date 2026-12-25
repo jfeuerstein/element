@@ -1,0 +1,2 @@
+/** Where somebody stands to look round, for weigh.mjs and same.mjs. */
+export const PLACES = { square: [-118, 330], harbour: [-119, 312], quay: [-80, 344], ship: [-48, 356], 'candle hill': [-166, 280], bell: [6, 396], magpie: [-444, 396], ring: [-517.5, 314], terns: [-330, 110], banyan: [-357, 60], claims: [-222, 130], tollgate: [-22, -236], falls: [58, -452], mirror: [330, 40], pagoda: [384, 20], listener: [468, 84], fold: [402, -390], needle: [290, -290], harp: [-392, -386], flats: [246, 280], stub: [146, 540], forest: [300, 70] };
