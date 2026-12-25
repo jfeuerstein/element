@@ -42,7 +42,7 @@ How they got smaller: a step of 0.1 mm for heads and 0.25 mm for bodies (0.5 mm 
 ## The other twelve
 
 1. `s_rope`, `s_desk`, `s_vat`, `s_oil`, with hands, trousers and boots taken out into one shared pack first. `s_small` last: it is cut on a child.
-2. Im Rae, Kip, Anka: own bodies. Kip is a child: bare only where the coded figure is.
+2. Im Rae, Kip, Anka: own bodies. Kip is a child, and like everybody she is clothed at every step.
 3. The nine who wear an outfit: Tull, Kori, Veck, Ilo, Nesu, Gant, Ondai, Lo Wen, Miryel. Each needs a head and one piece carried.
 
 | | Measured here |
@@ -50,7 +50,7 @@ How they got smaller: a step of 0.1 mm for heads and 0.25 mm for bodies (0.5 mm 
 | Building a head / a body / an outfit | 11 s / 26 s / 41 s |
 | From first line to commit, with pictures and waiting: Eda / `s_mill` / Sela | 45 / 23 / 46 min |
 
-From that, an estimate: five outfits, three bodies and nine heads with a piece are about ten hours for one worker, or three to four for three. All 14 people and six outfits then weigh about 1.35 MB against the planned 1.47 MB.
+From that, an estimate: five outfits, three bodies and nine heads with a piece are about ten hours for one worker, or three to four for three. If the shared parts are built and a piece carried weighs 8 to 14 KB, all 14 people and six outfits come to about 1,320 to 1,380 KB, against 1,468 KB in the plan.
 
 Can be shared: hands (two sizes), trousers and boots of the outfits, `pole`, `bowl`, `sheaf`, `goes_with` and `neck_follows` in `stair/people.py`, `carve`, `inked`, `aged`, `slab_` and `patch` in `stair/designs.py`.
 
@@ -66,7 +66,7 @@ From memory, not from pictures. **Eda**: Impa, Gran-Gran, Hama, Aunt Wu, Yubaba 
 - Sela's neck is long and slim for somebody round, which takes something from the bell. Try a head set lower before more width.
 - Sela's scar is faint and shows only from her left.
 - `s_mill`: when somebody sits, the apron stands out stiffly at both sides of the knees.
-- Eda's head and body and Sela's head took five builds each, not three.
+- Three rounds were not enough: Eda's head and body took five each, Sela's head six builds.
 
 ## Rules learned
 
