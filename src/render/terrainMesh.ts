@@ -26,9 +26,9 @@ export class TerrainMesh {
   constructor(private t: Terrain) {
     const mat = inkMat({
       paint: 0.5, key: 'terrain', vertPars: 'attribute float aKn; varying float vKn;', vert: 'vKn = aKn;', uniforms: { uMat: U.uMat, uTide: U.uTide }, pre: `#define DRAWN
-uniform sampler2D uHeight; float gLip = 0., gPool = 0., gBare = 0., gFar = 0., gScuff = 0.;
+uniform sampler2D uHeight; float gLip = 0., gPool = 0., gBare = 0., gFar = 0., gScuff = 0., gPave = 0.;
 ${GROUND}${CLIFF}${BLOCKS}\nuniform float uTide; uniform sampler2D uShadeMap; float gRk = 0.; vec4 gCl = vec4(0.);`,
-      colorFrag: `float gr; vec3 gN = inverseTransformDirection(normalize(vNormal), viewMatrix); diffuseColor.rgb = groundColor(vWP.xz, vWP.y, gN, uTide, gr, gRk); gBare = clamp( 1.-gr-gRk*( 1.-.65*smoothstep( .70, .80, gN.y ) ) /* rock that comes through a slope is ground, no cliff */, 0., 1. )*( 1.-gPool );
+      colorFrag: `float gr; vec3 gN = inverseTransformDirection(normalize(vNormal), viewMatrix); diffuseColor.rgb = groundColor(vWP.xz, vWP.y, gN, uTide, gr, gRk); gBare = clamp( 1.-gr-gRk*( 1.-.65*smoothstep( .70, .80, gN.y ) ) /* rock that comes through a slope is ground, no cliff */, 0., 1. )*( 1.-gPool ); gSoil = gBare*( 1.-gPave );
         { float td = distance( uCam.xz, vWP.xz ); if( td > 60. ){ vec2 so = uSunDir.xz/max( uSunDir.y, .22 )*3.6; gFar = texture2D( uShadeMap, ( vWP.xz+so )/${(HALF * 2).toFixed(1)}+.5 ).r*smoothstep( 62., 88., td ); diffuseColor.rgb *= mix( vec3( 1. ), mix( vec3( .50, .54, .66 ), vec3( .56, .54, .56 ), gBare ), gFar*( 1.-uNight*.5 ) ); }
           if( gBare > .01 && td < 46. ) gScuff = max( scuffs( vWP.xz, 1.9 )*( 1.-smoothstep( 30., 46., td ) ), scuffs( vWP.xz+7.3, .85 )*( 1.-smoothstep( 9., 17., td ) )*.8 ); }
         if( gRk > .01 ){ float cd = distance( uCam, vWP ); vec4 c1 = cliff( vWP, gN, .021 ), c2 = cliff( vWP, gN, .067 ); float fine = 1.-smoothstep( 45., 150., cd ); vec4 c3 = vec4( .5, .5, 0., .5 ), c0 = cliff( vWP, gN, .0072 ); float near = 1.-smoothstep( 8., 34., cd ); if( near > .01 ) c3 = cliff( vWP, gN, .23 ); gCl = vec4( ( c0.xy-.5 )*.9 + ( c1.xy-.5 )*1.15 + ( c2.xy-.5 )*.75*fine + ( c3.xy-.5 )*.42*near, max( max( c1.z*smoothstep( .48, .66, c0.w+.12 ), c2.z*.28*fine ), c3.z*.55*near ), c0.w*.42 + c1.w*.36 + c2.w*.22 + ( c3.w-.5 )*.12*near );
