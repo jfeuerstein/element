@@ -17,8 +17,8 @@ To read one walk as a player hears it: `READ=thorough node tests/delta-story.tes
 | Who | With | Pages | Words |
 |---|---|---|---|
 | Thorough | Dao | mends all eight, finds all clues and pins, looks after everybody again, divides the atlas | 4,400 |
-| Contrary | Hanzei | seals all eight, begins with the last ones, hands the atlas on unfinished | see the printer |
-| Hurried | Tavik | prints all eight, talks only to those who stand in the way | 3,100 |
+| Contrary | Hanzei | seals all eight, begins with the last ones, hands the atlas on unfinished | 3,600 |
+| Hurried | Tavik | prints all eight, talks only to those who stand in the way | 3,200 |
 
 # 3. What was weak, by person (the writer as a critic, before any reader)
 
