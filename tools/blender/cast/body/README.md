@@ -20,7 +20,7 @@ With `npm run dev` running and `HERO_BASE` set to the hero's `work/base.blend` (
 | `sewn.py` | armholes, lapels, closings, short skirts, sandals |
 | `hang.py` | padded jack, shoulder pieces, belts, sashes, hanging cloth, capes, trousers, shin wraps, boots |
 | `town.py`, `town_pack.py` | the six outfits of the crowd, see below |
-| `named.py` | Jin, Liang and Una, and the small things they carry (ladle, towel, pegs, bandages, jar); `tape`, `wrapped`, `leaned` |
+| `named.py` | Jin, Liang, Una, Somi and Sanna, and the small things they carry (ladle, towel, pegs, bandages, jar, notebook, rubbings, blanket roll, gourd); `tape`, `wrapped`, `leaned`, `drawn_up`, `tucked`, `painted` |
 | `kit.py` | measures, palette, small shapes |
 | `pack.py` | checks and packs |
 
@@ -36,6 +36,9 @@ With `npm run dev` running and `HERO_BASE` set to the hero's `work/base.blend` (
 - **No `ball` with thick bare arms.** It holds the cloth inside the arm, and the skin comes through at the armhole.
 - **Two skirts one over the other** take `two=True` in the person's row: the tube round a raised thigh is then as wide as two layers need.
 - **After `thin` comes `faced`.** Thinning turns a few triangles over, and the black outline shows through them as spots.
+- **A hem that does not run level** is a level `robe` first and then `drawn_up`: every point is moved up its own thread, and its weights and the place it hangs from (second number of a fold) with it. The length (last number) stays one for the whole piece, or the packer refuses it. Set `floor` so that the dark sheet inside lies above the highest part of the hem.
+- **A hard thing beside a long skirt hangs 4 cm clear of it** (`out` in `book`). In the game the cloth falls further out than it stands in Blender, and swallows whatever lies on it.
+- **Cloth pulled up through a belt has no lower edge** (`tucked`): it turns back in. With an edge it is a pocket.
 - **A black spot is found by asking, not by guessing.** Draw once without the outline: if the spot goes, a triangle there is turned over; if it stays, something dark from the layer below is coming through.
 - **The packing itself is shared** with the hero and the heads: `../../figure_pack.py`, see the hero's README.
 - **Nobody is packed undressed.** `pack.py` stops when a garment in `need` is missing or skin lies anywhere but on the arms, shins and feet a person's row allows. Nothing before the dressed figure is saved or drawn.
