@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { clamp, damp, dampAngle, wrapAngle } from '../core/math';
-import { EPILOGUE, FILM } from '../data/story';
+import { CREW, NPCS } from '../data/cast';
+import { EPILOGUE, FILM, quay } from '../data/story';
 import { lm, LM, PAGES } from '../data/landmarks';
 import { X } from '../data/lexicon';
+import { direct } from '../models/face';
 import { Geo } from '../models/geo';
 import { MATS } from '../models/kit';
 import { Look, person } from '../models/people';
@@ -69,9 +71,26 @@ export function* tenpa(g: Game): Co {
     g.clearHooks(); g.pl.frozen = false; for (const r of R) w.sc.remove(r.m); w.setKit('past', false); lens(g, false); g.mood = ''; become(g, null); hid.forEach(a => (a.hide = false)); w.hour = back.hour; g.pl.disc = back.disc; g.pl.place(back.x, back.y + 0.05, back.z, back.yaw); g.pl.mode = 'ground'; g.yaw = back.yaw + Math.PI; g.chapter = ''; if (!whole) g.s.keys = g.s.keys.filter(k => k !== 'tenpa'); }
   g.s.flags.tenpa = 1; if (g.s.ally) g.setAlly(g.s.ally, true); g.checkEnd(); scene(g, false); g.fade(0); g.save(); g.talk('you', function* () { yield '*The strings are humming. If you do not try to listen, there is a tenth one under the other nine.'; yield '*You look at your atlas. It is nearly the same map.'; if (g.s.flags.q === 'end') yield '*You should go and talk to Master Ruyen.'; });
 }
+// ───────── the evening after the last table, on the dock below the square: everybody the player has met, and the player in front of them
+/** The player's place, looking at the town. Whoever speaks stands in the first row; Jin stands behind everybody, with a gap. */
+const QUAY = { x: -66.6, z: 340.2, y: 1.9 }, FRONT = ['liang', 'yun', 'sanna', 'ruyen'];
+function* evening(g: Game): Co {
+  const w = g.w, A = w.actors, pl = g.pl, was = { x: pl.p.x, y: pl.p.y, z: pl.p.z, yaw: pl.yaw, hour: w.hour, hold: A.hold }, L = [...quay(g.ctx())] as string[], speak = new Set(L.filter(l => l[0] === '@').map(l => l.slice(1, l.indexOf(' ')))), nar = L.filter(l => l[0] === '*').length;
+  const who = [...NPCS, ...CREW].map(n => n.id).filter(id => g.s.met.includes(id) || speak.has(id)), rows = [...FRONT.filter(id => who.includes(id)), ...who.filter(id => id !== 'jin' && !FRONT.includes(id))], back: (() => void)[] = [];
+  try {
+    if (pl.mounted) g.dismount(); w.ph.indoor = false; pl.place(QUAY.x, QUAY.y + 0.05, QUAY.z, -Math.PI / 2); pl.mode = 'ground'; g.yaw = Math.PI / 2; g.hidePl = false; w.hour = 18.5; A.hold = true;
+    const put = (id: string, x: number, z: number) => { const a = A.by.get(id); if (!a) return; const o = { x: a.hx, y: a.hy, z: a.hz, yaw: a.hyaw, hide: a.hide, indoor: a.indoor }; back.push(() => { A.place(a, o.x, o.y, o.z, o.yaw); a.hide = o.hide; a.indoor = o.indoor; a.aim = null; }); const q = { x, y: QUAY.y, z }; w.ph.resolve(q, 0.34, 1.5, 0.5); a.hide = false; a.indoor = false; a.run = 0; A.place(a, q.x, w.ph.ground(q.x, q.z, QUAY.y + 0.4, 0.6, false).y, q.z, Math.atan2(QUAY.x - q.x, QUAY.z - q.z)); a.aim = { x: QUAY.x, z: QUAY.z }; A.ensure(a); };
+    for (const [i, id] of rows.entries()) { const r = i < 4 ? 0 : 1 + Math.floor((i - 4) / 5), k = i < 4 ? i - 1.5 : ((i - 4) % 5) - 2; put(id, QUAY.x - 3.1 - (r ? 0.35 : 0) - r * 1.35 - Math.abs(k) * 0.12, QUAY.z - 0.2 + k * (r ? 0.94 : 1.22) + (r % 2 ? 0.22 : -0.1)); yield 0; }
+    if (who.includes('jin') && speak.has('jin')) put('jin', QUAY.x - 14.6, QUAY.z + 0.7); else if (who.includes('jin')) put('jin', QUAY.x - 3.1 - 1.35 * 6, QUAY.z);
+    const J = A.by.get('jin')!, all = () => shot(g, V(QUAY.x + 5.4, QUAY.y + 4.5, QUAY.z + 3.6), V(QUAY.x - 5.2, QUAY.y - 0.1, QUAY.z - 0.2), 46, 2.4), far = () => shot(g, V(QUAY.x + 13, QUAY.y + 6.5, QUAY.z + 11), V(QUAY.x - 9, QUAY.y + 1.5, QUAY.z), 44, 0.25), him = () => shot(g, V(J.x + 2.5, J.y + 1.75, J.z + 1.3), V(J.x, J.y + 1.3, J.z), 40, 9, true), me = (n: number) => shot(g, V(QUAY.x - 2.5 + n * 0.5, QUAY.y + 1.6, QUAY.z + 0.95 - n * 0.2), V(QUAY.x, QUAY.y + 1.35, QUAY.z), 40, 9, true);
+    /* The talk camera films from the side, and the next one in the row stands in the way: here everybody is filmed from where the player stands. */
+    const front = (id: string) => { const a = A.by.get(id); if (a) shot(g, V(a.x + 2.3, a.y + 1.6, a.z + (a.z > QUAY.z ? -0.5 : 0.5)), V(a.x, a.y + 1.4, a.z), 36, 9, true); else g.cutCam = null; }, low = direct('~d .').cues[0].mood, sad = () => { for (const f of [g.rig, ...who.map(id => A.by.get(id)?.rig)]) if (f) f.face.mood = low; }; let line = '', told = 0, spoke = false, mine = 0, over = false; g.hooks.frame = dt => { if (told && told === nar) w.hour = Math.min(20.8, w.hour + dt * 0.75); if (g.state !== 'talk' || g.ui.saying === line) return; line = g.ui.saying; if (!g.ui.told) { spoke = true; if (g.speaker === 'jin') { him(); sad(); } else front(g.speaker); return; } told++; if (told === 1) all(); else if (told === nar) far(); else if (!spoke) him(); else { me(mine++); sad(); } };
+    all(); g.w.cam.position.copy(g.cutCam!.p); g.camL.copy(g.cutCam!.l); yield 0.6; g.fade(0); yield 1.4; g.talk('you', function* () { yield* L; }, () => (over = true)); yield () => over; far(); yield* hold(g, 2.6); g.fade(1); yield 1.1;
+  } finally { g.hooks.frame = null; g.rig.face.mood = 0; for (const f of back) f(); A.hold = was.hold; w.hour = was.hour; pl.place(was.x, was.y + 0.05, was.z, was.yaw); g.cutCam = null; }
+}
 // ───────── what became of it all
 export function* epilogue(g: Game): Co {
-  const w = g.w, A = w.actors; g.chapter = 'epilogue'; g.hidePl = true; scene(g, true); g.fade(1); yield 1.2; g.mood = 'wonder'; g.sv.reveal(0, 0, 1200); g.sv.update(1, 0, 0, true); const hours = [6.9, 9.4, 18.3, 16, 8.2, 19.9, 12, 17.6]; let k = 0;
+  const w = g.w, A = w.actors; g.chapter = 'epilogue'; scene(g, true); g.fade(1); yield 1.2; yield* evening(g); g.hidePl = true; g.mood = 'wonder'; g.sv.reveal(0, 0, 1200); g.sv.update(1, 0, 0, true); const hours = [6.9, 9.4, 18.3, 16, 8.2, 19.9, 12, 17.6]; let k = 0;
   for (const [id, text] of EPILOGUE(p => g.s.pages[p], g.s.flags.fin as number)) { if (id === 'end') { w.hour = 6.8; shot(g, V(-20, 13, 402), V(-90, 6, 322), 42, 1, true); shot(g, V(6, 26, 440), V(-90, 10, 322), 46, 0.05); g.fade(0); yield* cap(g, text, 7); continue; } const L = LM.filter(l => l.page === id), l = L[id === 'harbour' ? 0 : id === 'windharp' ? 1 : 0], y = g.sv.lmY(l); w.hour = hours[k++ % 8]; const R = clamp(l.r * 0.7, 40, 80); let b = V(0, 0, 0), bs = -1e9; for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.283, x = l.x + Math.sin(a) * R, z = l.z + Math.cos(a) * R, h = Math.max(w.t.height(x, z), 0), cy = Math.max(h + 5, y + 4); const s = (w.t.clear(x, cy, z, l.x, y, l.z, 1) ? 30 : 0) - Math.max(0, h + 5 - y - 4) + (U.uSunDir.value.x * Math.sin(a) + U.uSunDir.value.z * Math.cos(a)) * 6; if (s > bs) { bs = s; b = V(x, cy, z); } } const T = V(l.x, y - 1, l.z), sd = V(T.z - b.z, 0, b.x - T.x).normalize().multiplyScalar(7); shot(g, b.clone().sub(sd), T, 44, 1, true); shot(g, b.clone().add(sd), T, 42, 0.12); yield 0.35; g.fade(0); g.ui.place(g.s.pages[id] && id === 'harbour' ? PAGES[0][g.s.pages[id]][0] : PAGES.find(p => p.id === id)!.title, '', 3); yield 0.6; yield* cap(g, text, 3 + text.length * 0.045); g.fade(1); yield 0.65; }
   yield* hold(g, 1.4); g.ui.say(`${X.title}. Thank you for walking it.`); yield* hold(g, 5); g.ui.say(''); g.fade(1); yield 1; g.sv.restore(); void A; w.hour = 7.2; g.hidePl = false; g.mood = ''; g.chapter = ''; g.s.flags.q = 'free'; g.tenpa = true; g.s.disc = 'air'; g.setAlly(''); g.pl.disc = 'air'; g.pl.place(-48.4, 2.7, 354, 2.6); g.yaw = -0.4; scene(g, false); g.fade(0); g.ended = true; g.ui.place('The delta is open', 'Walk wherever you like', 4); yield 3; g.ui.hint(`A strip of yellow cloth was tied to your glider this morning. Nobody will say who did it. The wind answers you now: <kbd>${g.inp.label('rise')}</kbd> to rise on it. Change back at any fire.`, 14); g.save();
 }
