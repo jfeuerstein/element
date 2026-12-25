@@ -26,7 +26,7 @@ export const WORLD = {
   flame: 'you stand among flour in the Fourth with a flame or a lamp in the hand',
   // the kiln and the quarry
   carried: 'you have carried the fire up one chamber with Kori',
-  hat: 'you have come up the last tier with Ondai, and both of you sit on the Hat',
+  hat: 'you have come up the last tier beside the stonehand, and both of you stand on the Hat',
   // the turn and the pull
   table: 'it is past midnight after the buns went round, and five people sit in the bakehouse',
   next_day: 'a night has gone by since the table',
@@ -44,7 +44,7 @@ export const DEEDS = {
   take_rubbing: 'the pencil rubbing of the block goes into the atlas',
   take_tile: 'the half-glazed tile is out of the wall of chamber 13 and in the bag; a gap with light in it stays',
   take_receipt: 'the page of the ledger is in the bag, cut out along a ruler',
-  teach_steps: 'Ondai has taught you Three Steps',
+  teach_steps: 'the stonehand has shown you Three Steps',
   send_buns: 'buns go round tonight: at the next midnight Eda, Im Rae, Gant and Nesu sit in the bakehouse with Sela',
   fetch_stone: 'the round stone is let down the sledge way; from the next day on it lies at the slip',
   they_go: 'the five walk down the Long Stair tonight, to the hut in the gorge, and are back in their places by noon',
@@ -97,8 +97,11 @@ export const CAST: { id: string; name: string; role: string }[] = [
   { id: 'kip', name: 'Kip', role: 'Lock runner' }, { id: 'sela', name: 'Gi Sela', role: 'Baker' }, { id: 'ilo', name: 'Tan Ilo', role: 'Barge pilot' },
   { id: 'nesu', name: 'An Nesu', role: 'Printer of notes' }, { id: 'miryel', name: 'Miryel', role: 'Gardener' }, { id: 'anka', name: 'Dorai Anka', role: 'Captain of the rope' },
   { id: 'veck', name: 'Veck', role: 'Counter of the rope' }, { id: 'kori', name: 'Kori', role: 'Carries the fire' }, { id: 'tull', name: 'Tull', role: 'Kiln father' },
-  { id: 'ondai', name: 'Ondai', role: 'Stonehand' }, { id: 'lowen', name: 'Lo Wen', role: 'Clerk of the quarry' },
+  { id: 'lowen', name: 'Lo Wen', role: 'Clerk of the quarry' },
 ];
+
+/** Stands in the quarry, climbs with you, teaches you, and does not speak. She has no talks; the clerk speaks for her. */
+export const STILL = { id: 'ondai', name: 'Ondai', role: 'Stonehand' } as const;
 
 /** The thirty-seven, front of the rope to the back. `loop` is where they walked. Whoever cuts the stone, the sill or the page takes them from here, in this order. */
 export const NAMES: [loop: number, name: string][] = [
@@ -118,6 +121,8 @@ export const done = (c: SC) => c.page('twelfth');
 export const told = (c: SC) => +(c.f.st_told ?? 0);
 /** The tile, the page out of the ledger and the rubbing are all in the bag. */
 export const pieces = (c: SC) => !!(c.f.st_tile && c.f.st_stone && c.f.st_block);
+/** Is this a moment for a remark about the delta? Not between the voice in the hole and the table. */
+export const light = (c: SC) => !said(c, 'sink') || !!c.f.st_table;
 /** One of three lines, by how a page was answered. */
 export const by = (c: SC, page: string, publish: string, seal: string, amend: string) => ({ publish, seal, amend })[c.page(page) as 'publish' | 'seal' | 'amend'];
 /** Ask as many of these as you like, each once. The last answer closes the talk about it. */

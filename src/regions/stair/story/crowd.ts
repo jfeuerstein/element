@@ -84,9 +84,9 @@ export const CALLS: Record<string, Calls> = {
     publish: ['We take pots. We always took pots.'], seal: ['He is making a tile. He sings. We have asked him to make it quickly.'], amend: ['It was a two-handled jug. I carried one side of it. The whole way. For one hand of water.'],
   },
   quarry: {
-    say: ['Stand clear! ...No, clearer than that.', ['Whose block is that?', 'It is going to be somebody\'s bath.'], 'You look at it for an hour, and then you hit it once.', '"As if somebody was asleep in it," she says. I have been here twenty years, and now I whisper.', 'You hear that? That was yesterday\'s hammer. The echo here takes its time.', 'Lunch! Lunch! ...lunch. That is the second time today. I love that echo.'],
+    say: ['Stand clear! ...No, clearer than that.', ['Whose block is that?', 'It is going to be somebody\'s bath.'], 'You look at it for an hour, and then you hit it once.', 'She puts her finger on it, and there you hit it. She has never been wrong. It is terrible.', 'You hear that? That was yesterday\'s hammer. The echo here takes its time.', 'Lunch! Lunch! ...lunch. That is the second time today. I love that echo.'],
     stone: ['It left a white ring in the grass. Nobody walks on it.'],
-    publish: ['They have asked for one more face to be polished. "For the next names." She said no. She said, there will not be any.'], seal: ['Sixty tons of the best work we ever did, and the only thing that sees it is a trout.'], amend: ['A finger too low, she says. She says that it is on purpose.'],
+    publish: ['They have asked for one more face to be polished, "for the next names". She took the polishing stone, and threw it down the quarry.'], seal: ['Sixty tons of the best work we ever did, and the only thing that sees it is a trout.'], amend: ['The sill is a finger too low. We told her. She nodded.'],
   },
 };
 /** Which calls fit now. The game picks one of these for whoever stands near. */
@@ -120,16 +120,16 @@ export const HEARD: { on: Event; who: string; text: string; if?: 0 | 1 }[] = [
   { on: 'pull_7', who: 'ilo', text: 'I have waited since Tuesday, and I am let through behind a STONE. ...Give me a loop. Give it here.', if: 1 },
   { on: 'pull_7', who: 'ilo', text: 'I have waited since Tuesday, and I am let through behind a STONE.', if: 0 },
   { on: 'pull_8', who: 'crowd', text: 'Shh. Shh. On felt. Lovely. Good night.' },
-  { on: 'pull_9', who: 'nesu', text: 'Mind the... Never mind the paper. Mind your feet.' },
+  { on: 'pull_9', who: 'nesu', text: 'First this foot. Then that foot. Then mind the... No. Never mind the paper.' },
   { on: 'pull_10', who: 'crowd', text: 'Up on my shoulders. Look. That is all of us, and one stone. Remember the number of people. You will be asked.' },
   { on: 'pull_11', who: 'miryel', text: 'Now. ...All of us. ...That way. ...Oh. ...It worked.' },
   { on: 'pull_slip', who: 'anka', text: 'Back a mark. It does not matter. It has only gone down where it was.' },
   { on: 'pull_12', who: 'eda', text: 'Lift your feet. There is a sill. I have been stepping over it for eleven years for no reason.' },
   { on: 'pull_grass', who: 'veck', text: 'And... LEAN!', if: 1 },
-  { on: 'pull_grass', who: 'you', text: 'Veck is singing. It is a very old voice, and not a good one. The team answers him on the second note.', if: 1 },
+  { on: 'pull_grass', who: 'you', text: 'Veck is singing. It is a very old voice, but it has found the beginning. The team answers him on the second note.', if: 1 },
   { on: 'pull_grass', who: 'you', text: 'The city stops at the sill. The last fifty metres are grass, and there are sixteen people and you.', if: 0 },
-  { on: 'pull_done', who: 'anka', text: 'Down. ...Rope off. ...I have counted.', if: 1 },
-  { on: 'pull_done', who: 'anka', text: 'Down. Rope off. ...What is that hole?', if: 0 },
+  { on: 'pull_done', who: 'anka', text: 'Down. ...Rope off. ...Is everybody there?', if: 1 },
+  { on: 'pull_done', who: 'anka', text: 'Down. Stay in the loops. ...What is that hole?', if: 0 },
 ];
 /** What is overheard now, if this happens. */
 export const overheard = (c: SC, on: Event) => HEARD.filter(h => h.on === on && (h.if === undefined || h.if === (told(c) < 3 ? 1 : 0)));
