@@ -99,7 +99,7 @@ def plaster(p, w, y0, y1, z=0, holes=(), x0=None, open=()): # the wall between t
         for i in range(0, len(Y), 2):
             if i and not any(h[0] <= a + 1e-6 and h[1] >= b - 1e-6 and h[2] <= Y[i - 1] + 1e-6 for h in open): quad(p, (a, Y[i - 1], z), (b, Y[i - 1], z), (b, Y[i], z), (a, Y[i], z), T0(1))   # behind a window too: its head is bowed and the hole is not
             if Y[i + 1] - Y[i] > .02: quad(p, (a, Y[i], z), (b, Y[i], z), (b, Y[i + 1], z), (a, Y[i + 1], z), T0(1), keep=True)
-def pot(p, x, y, z, r=.10, h=.16, col=0xa8705a, green=5, L=.24, cols=(0x6f8658, 0x7f9660, 0x5d744c), droop=.8, seg=6): p.lathe([(r * .72, 0), (r, h), (r * .8, h), (0, h * .86)], seg, [col, col, 0x4a3f34], x, y, z, ang=60); leafy(p, x, y + h * .9, z, L, green, cols, droop, w=.05) if green else None
+def pot(p, x, y, z, r=.10, h=.16, col=0x9c7e6a, green=5, L=.24, cols=(0x6f8658, 0x7f9660, 0x5d744c), droop=.8, seg=6): p.lathe([(r * .72, 0), (r, h), (r * .8, h), (0, h * .86)], seg, [col, col, 0x4a3f34], x, y, z, ang=60); leafy(p, x, y + h * .9, z, L, green, cols, droop, w=.05) if green else None
 def window(p, x, y, w, h, k=.14, shut='shelf', col=None, bars=(1, 1), dep=.56, mat=2, put=None):
     """A window with a bowed head. shut: 'shelf' = its lower shutter is let down on two cords and serves as a shelf, 'up' = shut, None = none."""
     I = arched(w, h, k); O = grow(I, .10); O[0] = (O[0][0], -.02); O[1] = (O[1][0], -.02); at = lambda P: [(x + a, y + b) for a, b in P]; ring(p, at(O), at(I), .02, .10, TIM); flat(p, at(I), .02, WINP[int(p.r.random() * 3)], mat); a = w / 2; c = col or T1(1)

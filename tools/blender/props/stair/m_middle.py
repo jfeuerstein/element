@@ -88,7 +88,7 @@ def _(p):
     for k in range(-1, 4): p.push(0, 0, 0, 0, k * math.pi / 4); quad(p, (-wd / 2, 0, ap), (wd / 2, 0, ap), (wd / 2, U, ap), (-wd / 2, U, ap), T0(.98)); (quad(p, (-wd / 2, .8, ap + .03), (wd / 2, .8, ap + .03), (wd / 2, 2.2, ap + .03), (-wd / 2, 2.2, ap + .03), TIM), quad(p, (-wd / 2 + .1, .92, ap + .06), (wd / 2 - .1, .92, ap + .06), (wd / 2 - .1, 2.08, ap + .06), (-wd / 2 + .1, 2.08, ap + .06), WINP[k], mat=2)) if 0 <= k <= 2 else None; p.pop()
     p.pop()
 @part('chimneyM', seed=12, gutter=1)
-def _(p): p.box(.96, 1.4, .6, STONE2, 0, -.6, 0, bev=0); p.box(1.06, .1, .7, STONE1, 0, .8, 0, bev=0); [p.lathe([(.14, .85), (.15, .85 + h)], 4, 0xa07460, x, 0, 0, ang=20) for x, h in ((-.31, .44), (0, .78), (.31, .54))]
+def _(p): p.box(.96, 1.4, .6, STONE2, 0, -.6, 0, bev=0); p.box(1.06, .1, .7, STONE1, 0, .8, 0, bev=0); [p.lathe([(.14, .85), (.15, .85 + h)], 4, 0x97806f, x, 0, 0, ang=20) for x, h in ((-.31, .44), (0, .78), (.31, .54))]
 # ------------------------------------------------------------------ from far off: one part for each house. Which floors a house has is said once, in src/regions/stair/parts.ts
 UPPER = {k: re.findall(r"'(\w*)'", v) for k, v in re.findall(r'(\w): \[([^\]]*)\]', re.search(r'export const UPPER = \{(.*?)\}', open(os.path.join(HERE, '..', '..', '..', 'src', 'regions', 'stair', 'parts.ts')).read()).group(1))}
 def far(kind, n, ups, roof):
