@@ -4,7 +4,7 @@ import { TerrainMesh } from '../render/terrainMesh';
 import { N as OLD, type Terrain } from '../world/terrain';
 import type { Ground, GroundData, Job, Solid, Tile, Tint } from '../world/contract';
 import { Clock } from './jobs';
-import { cook, DELTA, first, KINDS, NORTH, OWN, ROW, SIDE } from './tile';
+import { cook, DELTA, first, KINDS, OWN, ROW, SIDE } from './tile';
 
 const WIN = OWN * 4, SLICE = 64, Q = 64, PX = Q * 2; // the window is four tiles wide and wraps round; a slice is what one step sends; a piece is 64 squares of two metres
 const box = (ti: number, tj: number, x: number, z: number) => Math.hypot(Math.max(ti * SIDE - 640 - x, 0, x - (ti * SIDE)), Math.max(tj * SIDE - 640 - z, 0, z - (tj * SIDE)));
@@ -35,7 +35,8 @@ export class Land implements Ground {
     const A = pick(h.t); if (wide === ROW) { const k = (b + 1) * ROW + a + 1, p = A[k], q = A[k + 1], r = A[k + ROW], s = A[k + ROW + 1]; return u + v <= 1 ? p + (q - p) * u + (r - p) * v : s + (r - s) * (1 - u) + (q - s) * (1 - v); }
     const e = (m: number, n: number) => A[(Math.min(OWN - 1, n) * OWN + Math.min(OWN - 1, m)) * 4 + ch] / 255, p = e(a, b), q = e(a + 1, b), r = e(a, b + 1), s = e(a + 1, b + 1); return u + v <= 1 ? p + (q - p) * u + (r - p) * v : s + (r - s) * (1 - u) + (q - s) * (1 - v);
   }
-  height(x: number, z: number) { return this.sample(t => t.h, ROW, 0, x, z); }
+  /** Asked thousands of times a second, and nearly always about the tile that was asked about before. */
+  height(x: number, z: number) { const l = this.last; if (l) { const fx = x / 2 - (l.ti - 1) * OWN, fz = z / 2 - (l.tj - 1) * OWN; if (fx >= 0 && fz >= 0 && fx < OWN && fz < OWN) { const a = fx | 0, b = fz | 0, u = fx - a, v = fz - b, A = l.t.h, k = (b + 1) * ROW + a + 1; return u + v <= 1 ? A[k] + (A[k + 1] - A[k]) * u + (A[k + ROW] - A[k]) * v : A[k + ROW + 1] + (A[k + ROW] - A[k + ROW + 1]) * (1 - u) + (A[k + 1] - A[k + ROW + 1]) * (1 - v); } } return this.sample(t => t.h, ROW, 0, x, z); }
   tint(w: Tint, x: number, z: number) { return this.sample(t => t.paint, OWN, ['sand', 'field', 'path', 'wood'].indexOf(w), x, z); }
   normal(x: number, z: number, e = 1.2): [number, number, number] { const dx = (this.height(x - e, z) - this.height(x + e, z)) / (2 * e), dz = (this.height(x, z - e) - this.height(x, z + e)) / (2 * e), l = 1 / Math.hypot(dx, 1, dz); return [dx * l, l, dz * l]; }
   fresh(x: number, z: number) { const i = Math.round(x / 2), j = Math.round(z / 2), h = this.tile(i, j); return !h || !h.t.fresh.length ? -99 : h.t.fresh[(j - (h.tj - 1) * OWN + 1) * ROW + i - (h.ti - 1) * OWN + 1]; }
@@ -47,6 +48,7 @@ export class Land implements Ground {
   lead(x: number, z: number) { let d = Infinity; for (const [ti, tj] of this.all()) if (!this.held.get(keyOf(ti, tj))?.shown) d = Math.min(d, box(ti, tj, x, z)); return d; }
   /** The same straight ahead. */
   ahead(x: number, z: number, dx: number, dz: number, most = 640) { for (let d = 0; d <= most; d += 8) { const u = x + dx * d, v = z + dz * d; if (this.sheets.has(sheetOf(Math.floor(u / SIDE) + 1, Math.floor(v / SIDE) + 1)) && !this.ready(u, v)) return d; } return most; }
+  /** How many tiles belong round a place. */ tiles(x: number, z: number) { let n = 0; for (const [a, b] of this.all()) if (box(a, b, x, z) <= this.LOAD) n++; return n; }
   *all(): Generator<[number, number]> { for (const s of this.sheets) { const [a, b] = s.split(',').map(Number); for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) yield [(a - 6) * 2 + i, (b - 5) * 2 + j]; } }
 
   // ── what comes and goes ──
@@ -94,7 +96,7 @@ const cell = (i: number, j: number) => (i + 8192) * 16384 + j + 8192;
 function net(step: number) {
   const n = Q / step + 1, p: number[] = [], ix: number[] = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) p.push(i * step, 0, j * step); for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i; ix.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
   let v = n * n; const rim = (f: (k: number) => [number, number], flip: boolean) => { for (let k = 0; k < n; k++) { const [i, j] = f(k); p.push(i * step, step * 1.6, j * step); if (k === n - 1) continue; const [q, r] = f(k + 1), a = j * n + i, b = r * n + q, c = v + k, d = v + k + 1; flip ? ix.push(a, b, c, b, d, c) : ix.push(a, c, b, b, c, d); } v += n; };
-  rim(k => [k, 0], true); rim(k => [k, n - 1], false); rim(k => [0, k], false); rim(k => [n - 1, k], true); const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(p), 3)); g.setIndex(ix); return g;
+  rim(k => [k, 0], true); rim(k => [k, n - 1], false); rim(k => [0, k], false); rim(k => [n - 1, k], true); const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(p), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(p.length), 3, true)); /* never read, but without it three takes the mesh for flat facets */ g.setIndex(ix); return g;
 }
 /** The delta's own ground material, asked of `TerrainMesh` itself, with every look-up led to the window instead of the one square. So what it costs to compile and to draw is what it costs in the game. */
 function groundMat(sheets: Set<string>) {
@@ -113,4 +115,3 @@ function sorts() {
   const two = inkMat({ vertexColors: true, key: 'spike', side: THREE.DoubleSide }); two.onBeforeCompile = m.onBeforeCompile;
   return { pine: { g: join([trunk(2, 0.24), paint(new THREE.ConeGeometry(1.9, 3.4, 7, 1, true).translate(0, 3.2, 0), 0x33543a), paint(new THREE.ConeGeometry(1.35, 3, 7, 1, true).translate(0, 5.1, 0), 0x3b6040)]), m, far: 1e9 }, broad: { g: join([trunk(2.6, 0.26), ball(2, 4.1, 0x55753f)]), m, far: 1e9 }, bush: { g: join([ball(0.75, 0.4, 0x4d6b3c)]), m, far: 420 }, rock: { g: join([paint(new THREE.IcosahedronGeometry(0.9, 0).scale(1, 0.75, 1).translate(0, 0.25, 0), 0x8a8078)]), m, far: 420 }, tuft: { g: paint(tuft, 0x7d8f4c), m: two, far: 90 } } as Record<string, { g: THREE.BufferGeometry; m: THREE.Material; far: number }>;
 }
-export { NORTH, DELTA };
