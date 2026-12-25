@@ -11,7 +11,7 @@ void main(){
 const frag = `varying vec2 vQ; varying vec4 vS; varying vec3 vWP; uniform vec3 uSkyTop, uSkyMid, uSkyLow; ${INK_PARS}
 void main(){
   float n = texture2D(uNoise, vQ*.17+vS.yz*3.7+vec2(vS.x*.12, 0.)).r, n2 = texture2D(uNoise, vQ*.41+vS.zy*2.1).r, d = length(vQ), e = .93-d-(n-.5)*.55-(n2-.5)*.22-smoothstep(.45, 1., vS.x)*(.25+n2*.75); if(e < 0.) discard;
-  float lum = dot(uSunCol, vec3(.33))*(1.-uNight*.82), lit = step(.02, vQ.y*.7+vQ.x*.35+(n-.5)*.7); vec3 hi = min(vec3(.90,.88,.84)*(.42+.55*lum), mix(max(uSkyLow, uSkyMid)*1.04+.03, vec3(.10,.13,.19), uNight)), lo = hi*mix(vec3(.80,.82,.88), vec3(.72,.74,.86), uNight); vec3 col = mix(lo, hi, lit); col = mix(col, mix(uSkyMid, uSkyLow, .5), .18*vS.x); gl_FragColor = vec4(inkStage(col, vWP, vec3(0., 1., 0.), 0.), .785);
+  float lum = dot(uSunCol, vec3(.33))*(1.-uNight*.82), lit = step(.02, vQ.y*.7+vQ.x*.35+(n-.5)*.7); vec3 hi = min(mix(vec3(.90,.88,.84), vec3(1.02,.85,.82), clamp((uSkyLow.r-uSkyLow.b)*2.,0.,1.)*(1.-uNight))*(.42+.55*lum), mix(max(uSkyLow, uSkyMid)*1.04+.03, vec3(.10,.13,.19), uNight)), lo = hi*mix(vec3(.80,.82,.88), vec3(.72,.74,.86), uNight); vec3 col = mix(lo, hi, lit); col = mix(col, mix(uSkyMid, uSkyLow, .5), .18*vS.x); gl_FragColor = vec4(inkStage(col, vWP, vec3(0., 1., 0.), 0.), .785);
 }`;
 /** Chimneys in true metres; `big`: half as large again, for the ovens. */
 export function smoke(at: { x: number; y: number; z: number; big?: boolean }[], base: { x: number; z: number }) {

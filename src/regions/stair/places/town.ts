@@ -5,7 +5,7 @@ import type { Sight } from '../../../render/field';
 import { houseGeo, LIMES, STAMPS, wallMat, wallTop, type Form } from '../parts';
 import type { House } from './plan';
 /** From where on a house is drawn plainer, and how much of that has to be walked back before it is drawn finely again. */
-export const SWAP = { near: 32, middle: 160, back: 0.06, shade: 105 };
+export const SWAP = { near: 32, middle: 118, back: 0.06, shade: 105 };
 const FORMS: Form[] = ['near', 'middle', 'far'];
 interface List { solid: THREE.InstancedMesh; win: THREE.InstancedMesh | null }
 export class Town {
