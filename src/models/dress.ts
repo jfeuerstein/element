@@ -38,6 +38,6 @@ export function fitted(h: Wardrobe, r: Raw, d: Dress, f: Fit): Raw {
 function lined(o: Raw, back: number[], more: number): Raw {
   const to = new Int32Array(o.n).fill(-1), from: number[] = [], ix = new Uint32Array(o.ix.length + more); ix.set(o.ix); let t = o.ix.length;
   for (let i = 0; i < o.ix.length; i += 3) if (back[o.col[o.ix[i]]] >= 0) for (const q of [0, 2, 1]) { const v = o.ix[i + q]; if (to[v] < 0) { to[v] = o.n + from.length; from.push(v); } ix[t++] = to[v]; }
-  const n = o.n + from.length, grow = <A extends Float32Array | Uint8Array | Uint16Array>(a: A, k: number, turn = 1): A => { const b = new (a.constructor as any)(n * k) as A; b.set(a as any); from.forEach((v, j) => { for (let q = 0; q < k; q++) b[(o.n + j) * k + q] = a[v * k + q] * turn; }); return b; };
+  const n = o.n + from.length, grow = <A extends Float32Array | Uint8Array | Uint16Array>(a: A, k: number, turn = 1): A => { const b = new (a.constructor as any)(n * k) as A; b.set(a as any); for (let j = 0, t = o.n * k; j < from.length; j++) for (let q = 0, v = from[j] * k; q < k; q++) b[t++] = a[v + q] * turn; return b; };
   const r: Raw = { n, t: t / 3, p: grow(o.p, 3), no: grow(o.no, 3, -1), hu: grow(o.hu, 3, -1), col: grow(o.col, 1), sh: grow(o.sh, 1, 0), kind: grow(o.kind, 1), fold: grow(o.fold, 4), si: grow(o.si, 4), sw: grow(o.sw, 4), ix }; for (let j = o.n; j < n; j++) r.col[j] = back[r.col[j]]; return r;
 }
