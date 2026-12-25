@@ -38,6 +38,6 @@ export class Actors {
   }
   /** Draws somebody anew in the middle of a frame, because something has just struck them. */
   now(a: Actor, t: number) { const r = a.rig; if (!r) return; r.root.position.set(a.x, a.y + (a.hop ?? 0), a.z); animate(r, { mode: a.pose, speed: 0, disc: a.disc, cast: a.cast, cam: a.cam, land: this.land(a.y) }, t, 1e-3); }
-  /** The ground under a foot of somebody who stands at this height: the open ground, or whatever is stood on, but not what is beside it. */ private at = 0; private under = (x: number, z: number) => this.ph.ground(x, z, this.at, 0.2).y; land(y: number) { this.at = y; return this.under; }
+  /** The ground under a foot of somebody who stands at this height: the open ground, or whatever is stood on, but not what is beside it. */ private at = 0; private under = (x: number, z: number, up = 0.2) => this.ph.ground(x, z, this.at, up).y; land(y: number) { this.at = y; return this.under; }
   private step(a: Actor, dt: number, sp = a.run) { const dx = a.tx - a.x, dz = a.tz - a.z, L = Math.hypot(dx, dz), w = L > 0.35 ? sp : 0; a.speed = damp(a.speed, w, 7, dt); if (L > 0.2 && a.speed > 0.05) { a.yaw = dampAngle(a.yaw, Math.atan2(dx, dz), 7, dt); const m = Math.min(L, a.speed * dt), p = { x: a.x + (dx / L) * m, y: a.y, z: a.z + (dz / L) * m }; this.ph.resolve(p, 0.34, 1.5, 0.6); a.x = p.x; a.z = p.z; const g = this.ph.ground(a.x, a.z, a.y, 0.9); a.y = damp(a.y, g.y, 18, dt); } else if (a.run && L <= 0.35) a.speed = 0; }
 }
