@@ -59,6 +59,6 @@ export const HIGH: P[] = [
 /** The river as a line of heights, with the city in it: how high the land beside it lies is counted from this. */
 export const COURSE: P[] = [...RIVER, ...TOWNS.map(t => [t[1], t[2], (t[8] as number) + 4.7]), ...UPPER].map(p => [p[0], p[1], p[2]]);
 
-const GROUND: GroundData = { seed: 23, base: 'relief', relief: RELIEF, wild: STAIR, sites: SITES, lakes: [], stamps: [...TOWNS, QUARRY, SIGHT], roads: WAYS, rivers: [{ id: 'long', depth: 1.4, bank: 30, wall: 15, pts: RIVER }, { id: 'stair.upper', depth: 1.4, bank: 22, wall: 9, pts: UPPER }, { id: 'stair.race', depth: 1.3, bank: 20, wall: 8, pts: RACE }] };
+const GROUND: GroundData = { seed: 23, base: 'relief', relief: RELIEF, wild: { ...STAIR, /* the ends of the hanging bridge, the head of the stairs, opening, hut, the three moorings, the upper stairs */ clear: [[139, -984, 7], [187, -944, 6], [85, -830, 5], [318, -1172, 5], [335, -1201, 7], [92, -814, 4], [244, -1070, 5], [384, -1314, 5], [390, -1346, 5]] }, sites: SITES, lakes: [], stamps: [...TOWNS, QUARRY, SIGHT], roads: WAYS, rivers: [{ id: 'long', depth: 1.4, bank: 30, wall: 15, pts: RIVER }, { id: 'stair.upper', depth: 1.4, bank: 22, wall: 9, pts: UPPER }, { id: 'stair.race', depth: 1.3, bank: 20, wall: 8, pts: RACE }] };
 /** Gullet, Kilnback and the First to the Fifth; Sixth and Halfmountain; the Seventh to the Twelfth and the pass; the pass. One ground for all four, so there is no seam between them. */
 export const SHEETS: Sheet[] = ['6,4', '7,4', '7,3', '6,3'].map(id => ({ id, region: 'stair', ground: GROUND }));
