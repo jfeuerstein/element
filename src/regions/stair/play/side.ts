@@ -48,7 +48,7 @@ export function side(g: Game, T: Tales): Side {
     kip: () => (holding() ? null : { at: STAND.kip }),
     ilo: () => { if (Math.hypot(g.pl.p.x - STAND.ilo4[0], g.pl.p.z - STAND.ilo4[1]) < 110) return { at: way('fourth') === 'eight' && day() >= num('st_d_fourth') + 7 ? STAND.iloWet : STAND.ilo4 }; return up(1) ? null : { at: STAND.ilo }; },
     teel: () => (h() > 9.5 && h() < 17 ? { at: STAND.teel } : null),
-    suri: () => (hers() && h() > 1 && h() < 5.2 ? sat(STAND.step) : null), harrit: () => (!hers() && num('st_door') !== 2 && h() > 1 && h() < 5.2 ? sat(STAND.step) : null),
+    suri: () => (hers() && /* whoever was sold comes the night after the step was empty */ (num('st_door') !== 2 || (said('harrit_home') && day() > num('taken'))) && h() > 1 && h() < 5.2 ? sat(STAND.step) : null), harrit: () => (!hers() && num('st_door') !== 2 && h() > 1 && h() < 5.2 ? sat(STAND.step) : null),
     sela: () => ({ at: out ? STAND.selaOut : STAND.sela }),
   };
   /** The stones there may lie a hand higher or lower than the plan says. */ const floor = (q: Spot) => { const y = q[3] < -100 ? q[3] : w.ph.ground(q[0], q[1], q[3] + 0.6, 0.6).y; return Math.abs(y - q[3]) < 0.7 ? y : q[3]; };
@@ -84,7 +84,7 @@ export function side(g: Game, T: Tales): Side {
     yield* g.cut(() => { f().w_stair_hauled = 1; const t = h() + 5; if (t >= 24) g.s.day++; w.hour = t % 24; g.cutCam = null; g.camSnap = 0; g.ui.letterbox(false); g.pl.place(AFTER[0], AFTER[3] + 0.05, AFTER[1], AFTER[2]); g.yaw = AFTER[2] + Math.PI; g.pitch = -0.08; barge.to(MOOR[2]); people(true); const a = g.s.ally && A.by.get(g.s.ally); if (a) beside(a); }, '#1d1820'); };
   /** Whoever walks along is set down beside the player: on the path there is no room behind. */ const beside = (a: Actor) => { const p = g.pl.p, s = Math.sin(g.pl.yaw + 2.2) * 1.6, c = Math.cos(g.pl.yaw + 2.2) * 1.6; a.hide = false; a.run = 0; A.place(a, p.x + s, w.ph.ground(p.x + s, p.z + c, p.y + 0.6, 0.8).y, p.z + c, g.pl.yaw); };
   const opening = (who: number | 'boat' | null) => lock(g, first()!, { who, on: fast, say: e => g.ui.say(line(e)), boat: to => { if (dark) { if (to === 'in') dark.z = dark.to = LANE.in; else dark.to = LANE.gone; } } });
-  const letUp = (n: number) => T.scene(function* () { yield* opening(n - 1); const k = [1, 2, 3].find(i => !f()['st_g' + i])!; yield* hours(k === 3 ? Math.max(1, 18.4 - h()) : 3.2, () => { f()['st_g' + k] = n; fast(() => false, 90); }); fresh(); });
+  const letUp = (n: number) => T.scene(function* () { yield* opening(n - 1); const k = [1, 2, 3].find(i => !f()['st_g' + i])!; yield* hours(k === 3 ? Math.max(1, 18.4 - h()) : 3.2, () => { f()['st_g' + k] = n; /* whoever takes days for it: the night of the gate is the one after the last of them */ if (k === 3) f().w_stair_gday = day(); fast(() => false, 90); }); fresh(); });
 
   const paper = new Paper(g);
 
