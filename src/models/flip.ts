@@ -3,7 +3,7 @@
 // In `frag`: vN normal and vE direction to the eye (both in the world), vP the point as sculpted (z is the way it flies), vT the two baked values 0-1, uA uB uC four free numbers each; `look()` returns colour and cover.
 import * as THREE from 'three';
 import { unzlibSync } from 'three/examples/jsm/libs/fflate.module.js';
-import { U } from '../render/ink';
+import { NOT_FIGURE, U } from '../render/ink';
 /** `f` lists the points and triangles of each drawing, `lo` and `hi` the box they lie in. */
 export interface FlipPack { f: number[][]; lo: number[]; hi: number[]; z: string }
 const DONE = new Map<FlipPack, THREE.BufferGeometry[]>();
@@ -33,6 +33,7 @@ export interface FlipLook {
   /** with `clear`: cover under this only tints what is behind, which keeps its own drawing, lines and light; from this on it is a body with a mark of its own */ veil?: number; /** a single sheet, seen from both sides */ both?: boolean;
   /** when it is drawn: 4.7 goes over people and sea, true to its depth */ order?: number;
   /** drawn after the world but before the people: whoever it breaks on is read against it, from every side. The sea must be drawn before it (`Effects.backed`) */ behind?: boolean;
+  /** never laid over a person, whichever of the two is nearer the eye: dust at somebody's heels lies round them and hides nothing of them */ under?: boolean;
   /** true to its depth but that many metres further off: a leg kicked into it is drawn in front, not swallowed with the boot left over */ back?: number;
   /** more code for the points: may move `p` and turn `n`, both as sculpted, and set `vCut` to 1 where nothing is to be drawn */ bend?: string;
 }
@@ -46,7 +47,7 @@ export class Flip {
   private s: Slot[] = []; private n = 0; private g: THREE.BufferGeometry[];
   constructor(group: THREE.Group, pack: FlipPack, look: FlipLook, slots = 4) {
     this.g = flipFrames(pack); // while the game loads: unpacked at the first blow it would hold that blow up
-    const od = look.order ?? (look.behind ? 0.5 : 4.7), tr = !look.behind, base = { transparent: tr, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor } as const, vertexShader = VERT(look.bend ?? '');
+    const od = look.order ?? (look.behind ? 0.5 : 4.7), tr = !look.behind, base = { transparent: tr, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, ...(look.under ? NOT_FIGURE : {}) } as const, vertexShader = VERT(look.bend ?? '');
     for (let i = 0; i < slots; i++) {
       const a = new THREE.Vector4(), b = new THREE.Vector4(), c = new THREE.Vector4(), map = { value: null as THREE.Texture | null }, uni = (wide: number, pull: number) => ({ uA: { value: a }, uB: { value: b }, uC: { value: c }, uMap: map, uWide: { value: wide }, uPull: { value: pull }, uTime: U.uTime, uNight: U.uNight }), ms: THREE.ShaderMaterial[] = [], near = look.behind ? 0.45 : -(look.back ?? 0);
       if (look.halo) ms.push(new THREE.ShaderMaterial({ ...base, blendDstAlpha: THREE.OneFactor, depthWrite: false, uniforms: uni(look.wide ?? 0.1, near), vertexShader, fragmentShader: HEAD + look.halo + ' void main(){ vec4 o = halo(clamp(dot(normalize(vN), normalize(vE)),0.,1.)); if(o.a < .01 || vCut > .5) discard; gl_FragColor = o; }' }));

@@ -1,5 +1,5 @@
 """The mark a blow leaves at the moment it lands: four drawings for each kind, gone in a quarter of a second. Nobody shares it, so one knows what has struck before one has seen the rest.
-0-3 stone: a short burst of splinters with flat sides, no light in it; the cracks are on the rock (stone.py) and the dust that goes with it is thrown by the game. 4-7 fire: flames that burst away from the spot and bend upward, no two of a size. 8-11 water: a crown thrown back toward whoever threw it, beads on its tips. 12-15 wind: one sheet bent round the spot, and a small one. 16-19 anything else (a stone from a sling): a small hard star.
+0-3 stone: a short burst of splinters with flat sides, no light in it; the cracks are on the rock (stone.py) and the dust that goes with it is thrown by the game. 4-7 fire: flames that burst away from the spot and bend upward, no two of a size. 8-11 water: a crown thrown back toward whoever threw it, beads on its tips. 12-15 wind: one sheet bent round the spot, and a small one. 16-19 anything else (a stone from a sling): a ring that opens, and splinters.
 All of them have a body, so they are the same thing from every side; z is the way of the blow. Painted: how thick the skin of colour round it is, and the tone: 0 white, a half the light colour, 1 the full one. Writes src/models/fx.flash.data.ts."""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
@@ -90,11 +90,13 @@ def air(f):
     R, W, a, b = ((.42, .26, 1.5, 1.5), (.60, .28, 1.5, 1.8), (.82, .16, .7, 1.9), (1.0, .06, -.2, 1.7))[f]
     V, N, I, A = wind.moon((.12, .0, .10 + .13 * f), .80, R, -a, b, W, .6, th=.07, n=24, us=wind.THIN); return V, N, I, np.stack([np.full(len(A), .7), np.clip(A[:, 0] * 1.10, 0, 1)], 1)
 def star(f):
-    o = Heap(); W = ways(9, 1.7); z = unit((0, .10, 1.))
-    if f < 2:
-        g = (.70, 1.)[f]; o.spike(-z * .55 * g, z * 1.0 * g, .12, .38, .3)
-        for i, d in enumerate(W): o.spike(-d * .05, d * (.24 + .52 * h(i, 5) ** 1.6) * g, .10 + .04 * h(i, 6), .22, h(i, 7) * 3)
-    else:
-        for i, d in enumerate([z, -z * .8] + [W[k] for k in (1, 3, 5, 7)][:4 if f == 2 else 2]): r = (.45 + .15 * h(i, 5)) * (1 if f == 2 else 1.7); o.spike(d * r, d * (r + (.40 if f == 2 else .16)), .024 if f == 2 else .014, .3, h(i, 7) * 3)
+    """A small stone that hits: a ring that opens round the spot and leans back toward whoever slung it, so it is a circle from in front and a cup from the side, never a line; splinters fly off along that cup. Whole, whole, in pieces, a few ends of it. As a star of spikes it was a twinkle."""
+    o = Heap(); R, th = ((.36, .046), (.54, .044), (.76, .034), (.92, .020))[f]; at = lambda a, r: np.array((math.cos(a) * r, math.sin(a) * r, -.04 - .34 * r))
+    for i in range((1, 1, 5, 4)[f]):
+        n = 28 if f < 2 else 7; a0, w = (0., 6.2832 * (1 - 1 / 28)) if f < 2 else (6.2832 * (i + .3 * h(i, 3)) / (5, 4)[f - 2], (.80, .52)[f - 2] * (.7 + .5 * h(i, 4))); t = np.linspace(0, 1, n)
+        P = [at(a0 + w * q, R * (1 + .07 * math.sin(3 * (a0 + w * q) + 1) + .04 * math.sin(7 * (a0 + w * q)))) for q in t]; o.tube(P + ([P[0]] if f < 2 else []), [th * (.7 + .5 * h(int(q * 9), 8) if f < 2 else max(.12, math.sin(math.pi * q) ** .6)) for q in t] + ([th * .9] if f < 2 else []), [.56] * (n + (f < 2)), 5, .7)
+    if f < 2: o.spike((0, 0, -.16), (0, 0, .16), (.09, .07)[f], .5); [o.spike(at(a, .03), at(a, (.22, .30)[f]), .045, .4, a) for a in (.3, 1.7, 2.9, 4.3, 5.4)]
+    for i in range((6, 9, 8, 5)[f]):
+        a = i * 2.39996 + .8; r0 = (.16, .34, .66, .98)[f] * (.8 + .4 * h(i, 5)); L = (.26, .40, .30, .15)[f] * (.55 + .8 * h(i, 6)); d = unit((math.cos(a), math.sin(a), -.75 + .6 * h(i, 7))); o.spike(d * r0, d * (r0 + L), (.050, .056, .036, .022)[f] * (.7 + .6 * h(i, 9)), .35, a, 4, .5, 1.)
     return o.out()
 if __name__ == '__main__': pack('flash', [fn(f) for fn in (stone, fire, water, air, star) for f in range(4)])
