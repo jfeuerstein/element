@@ -40,7 +40,7 @@ export const NPCS: Who[] = [
 const quiet = (h: number, k = 0.34, to = 0x857a64) => [16, 8, 0].reduce((a, b) => a | (Math.round(((h >> b) & 255) * (1 - k) + ((to >> b) & 255) * k) << b), 0), hush = (l: Look): Look => ({ ...l, coat: quiet(l.coat ?? 0x5a5a4a, 0.36, 0x5e584a), trim: quiet(l.trim ?? 0xd8b46a), pants: quiet(l.pants ?? 0x5a4a3c, 0.3, 0x5e584a), sash: quiet(l.sash ?? 0x7a5236) });
 const B = (id: string, home: string, x: number, z: number, look: Look, bark: string[], pose: Who['pose'] = 'idle', walk = 0): Who => c(id, '', '', [x, z, id.length], hush(look), { home, bark, pose, walk });
 /** On the deck of the beached warship: x across, z along, in the ship's own frame. */
-const D = (id: string, x: number, z: number, yaw: number, look: Look, bark: string[], pose: Who['pose'] = 'idle', walk = 0): Who => { const A = 0.42, C = Math.cos(A), N = Math.sin(A), w = B(id, 'magpie', -440 + x * C + z * N, 400 - x * N + z * C, look, bark, pose, walk); w.at = [w.at![0], w.at![1], yaw + A, 9.95]; return w; };
+const D = (id: string, x: number, z: number, yaw: number, look: Look, bark: string[], pose: Who['pose'] = 'idle', walk = 0): Who => { const A = 0.42, C = Math.cos(A), N = Math.sin(A), w = B(id, 'magpie', -440 + x * C + z * N, 400 - x * N + z * C, look, bark, pose, walk); w.at = [w.at![0], w.at![1], yaw + A, 9.92]; return w; };
 /** On the benches round the bout ring: an angle, facing the middle. */
 const S = (id: string, a: number, look: Look, bark: string[], pose: Who['pose']): Who => { const up = pose === 'cheer', q = up ? 9.2 : 8.98, w = B(id, 'magpie', RING.x + Math.sin(a) * q, RING.z + Math.cos(a) * q, look, bark, pose); w.at = [w.at![0], w.at![1], a + Math.PI, up ? 23.69 : 23.2]; return w; };
 export const CROWD: Who[] = [

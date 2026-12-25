@@ -177,7 +177,8 @@ export class Terrain {
     const o: Terrain = Object.create(this); o.h = this.h.slice(); o.path = this.path.slice(); this.plain = o;
     for (const k of KNOLLS) this.near(k.x, k.z, k.r1, (x, z, i) => { this.h[i] = cut(k, x, z, o.h[i], o.path[i]); });
     this.near(-440, 400, 58, (x, z, i) => { const d = drift(x, z); if (d > 0 && o.h[i] > 0.1 && o.path[i] < 0.3) this.h[i] = o.h[i] + d; });
-    for (const k of KNOLLS) if (k.path) for (let s = 0; s < k.path.length - 1; s++) { const [ax, az] = k.path[s], [bx, bz] = k.path[s + 1]; this.near((ax + bx) / 2, (az + bz) / 2, 10, (x, z, i) => { const d = segDist(x, z, ax, az, bx, bz)[0]; this.path[i] = Math.max(this.path[i], 1 - smooth(0.7, 2.2, d)); this.h[i] = lerp(o.h[i], this.h[i], smooth(1.5, 4, d)); }); }
+    for (const k of KNOLLS) if (k.path) for (let s = 0; s < k.path.length - 1; s++) { const [ax, az] = k.path[s], [bx, bz] = k.path[s + 1]; this.near((ax + bx) / 2, (az + bz) / 2, 10, (x, z, i) => { const d = segDist(x, z, ax, az, bx, bz)[0]; this.path[i] = Math.max(this.path[i], 1 - smooth(0.5, 1.7, d)); this.h[i] = lerp(o.h[i], this.h[i], smooth(1.2, 2.8, d)); }); }
+    for (const k of KNOLLS) for (const [x0, z0, y, r, R] of k.flat ?? []) this.near(x0, z0, R, (x, z, i) => { this.h[i] = lerp(y, this.h[i], smooth(r, R, Math.hypot(x - x0, z - z0))); });
   }
   private rawAt(x: number, z: number) { return this.height(x, z); }
 
