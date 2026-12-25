@@ -19,7 +19,7 @@ const P = (id: string, does: Doing, x: number, y: number, z: number, yaw: number
 export const PEOPLE: Person[] = [
   P('sela', 'stand', L(12.6), Q, 33.9, H, {}), P('eda', 'stand', L(24.4), Q, -30.4, H, {}),
   // at the ovens: two at the dough, one with a rake in the embers, one at the table with the bread, two who have done their share since four in the morning
-  P('knead1', 'knead', L(15.2), Q, 26.6, H, mill(0, 1, { ...fem, stout: 1.12 })), P('knead2', 'knead', L(15.2), Q, 28.4, H, mill(1, 0)), P('ember', 'rake', L(15.1), Q, 40.7, -H, mill(1, 3, { stout: 1.12 })),
+  P('knead1', 'knead', L(14.42), Q, 26.6, H, mill(0, 1, { ...fem, stout: 1.12 })), P('knead2', 'knead', L(14.42), Q, 28.4, H, mill(1, 0)), P('ember', 'rake', L(14.3), Q, 40.7, -H, mill(1, 3, { stout: 1.12 })),
   P('eat1', 'sit', L(6.6), Q, 22.2, -H, face({ ...fem })), P('eat2', 'sit', L(8.2), Q, 23.2, H, mill(5, 2)), P('eat3', 'sit', L(8.2), Q, 27.4, H, face(old)),
   // on the bench along the Warm Wall, all with their eyes shut
   P('sun1', 'sit', L(HATCH.seat - 0.14), Q, 15.66, H + 0.08, face({ ...old, hat: 'cone', hatCol: 0xc9a868 }), { mood: 17 }), P('sun2', 'sit', L(HATCH.seat - 0.14), Q, 16.38, H - 0.06, face({ ...old, ...fem }), { mood: 17 }), P('sun3', 'sit', L(HATCH.seat - 0.14), Q, 24.3, H - 0.1, mill(2, 1, { stout: 1.1 }), { mood: 17 }), P('sun4', 'sit', L(HATCH.seat - 0.14), Q, 12.45, H, face({ ...fem }), { mood: 17 }), P('sun5', 'sit', L(HATCH.seat - 0.14), Q, 46.6, H, face({ stout: 1.12 }), { mood: 17 }),

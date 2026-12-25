@@ -9,11 +9,11 @@ void main(){ vec3 c = (modelMatrix*vec4(aAt.xyz, 1.)).xyz; vec2 d = normalize(uC
 const frag = `varying vec2 vQ; varying float vS; uniform float uTime;
 float lobes(vec2 q, float t, float k){ float e = -1.;
   for(int i = 0; i < 4; i++){ float f = float(i), ph = vS*6.28+f*2.4, H = (i == 0 ? .60 : i == 1 ? .97 : i == 2 ? .78 : .52)*(.88+.12*sin(t*(2.1+.5*f)+ph))*k, u = q.y/H; if(u > 1.) continue;
-    float x = q.x-(f-1.45)*.165-.13*q.y*sin(t*1.3+ph)-.055*sin(q.y*7.-t*3.1+ph)*u, w = (.125+.02*sin(ph))*mix(.62, 1., k)*pow(1.-u, .72)*(1.+.75*sin(u*3.14)); e = max(e, w-abs(x)); }
+    float x = q.x-(f-1.45)*.165-.13*q.y*sin(t*1.3+ph)-.055*sin(q.y*7.-t*3.1+ph)*u, w = (.142+.02*sin(ph))*mix(.62, 1., k)*pow(1.-u, .72)*(1.+.75*sin(u*3.14)); e = max(e, w-abs(x)); }
   return e; }
 void main(){
-  float t = floor(uTime*${DRAWN}.)/${DRAWN}., e = lobes(vQ, t, 1.); if(e < 0.) discard; vec3 c = mix(vec3(.80,.155,.022), vec3(.98,.30,.035), step(.022, e)); c = mix(c, vec3(1.05,.52,.10), step(0., lobes(vQ, t+.13, .76))); c = mix(c, vec3(1.18,.92,.50), step(0., lobes(vQ, t+.26, .48)));
-  gl_FragColor = vec4(c, .785);
+  float t = floor(uTime*${DRAWN}.)/${DRAWN}., e = lobes(vQ, t, 1.); if(e < 0.) discard; vec3 c = mix(vec3(1.35,.115,.010), vec3(1.95,.36,.012), step(.020, e)); c = mix(c, vec3(2.35,.88,.04), step(0., lobes(vQ, t+.13, .72))); c = mix(c, vec3(2.6,1.9,.62), step(0., lobes(vQ, t+.26, .40)));
+  gl_FragColor = vec4(c, .018); // the mark of an effect: strong colour, no pen round it (docs/STYLE.md)
 }`;
 export function fires(at: Fire[], base: { x: number; z: number }) {
   const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('aAt', new THREE.InstancedBufferAttribute(new Float32Array(at.flatMap(f => [f.x - base.x, f.y, f.z - base.z, f.s])), 4)); g.setAttribute('aK', new THREE.InstancedBufferAttribute(new Float32Array(at.map((_, i) => (i * 0.381) % 1)), 1)); g.instanceCount = at.length;
