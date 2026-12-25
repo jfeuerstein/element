@@ -109,7 +109,7 @@ export const CAME: Who[] = [
 giveHeads([...CROWD, ...CAME]); giveDress([...CROWD, ...CAME]);
 export const SPIRIT = { id: 'spirit', name: 'The Still One', pitch: 1.3 };
 /** Heard and never seen: a voice behind a hatch. */
-export const VOICES: Record<string, { name: string; pitch: number }> = { pim: { name: 'Pim', pitch: 1.25 } };
+export const VOICES: Record<string, { name: string; pitch: number }> = { suri: { name: 'Suri', pitch: 1.25 } };
 export const nameOf = (id: string) => VOICES[id]?.name ?? (id === 'spirit' ? SPIRIT.name : id === 'you' ? 'You' : (NPCS.find(n => n.id === id) ?? CREW.find(n => n.id === id))?.name ?? id);
 export const pitchOf = (id: string) => VOICES[id]?.pitch ?? (id === 'spirit' ? 1.3 : (NPCS.find(n => n.id === id) ?? CREW.find(n => n.id === id))?.pitch ?? 1);
 /** Beasts: kind, home position, how many, how far they wander. */
