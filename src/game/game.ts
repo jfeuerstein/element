@@ -57,7 +57,7 @@ export class Game {
   private settingsMenu(title: boolean) { this.ui.pause({ resume: () => (title ? this.title() : this.closeMenu()), map: () => this.openMap(), journal: () => this.openJournal(), quit: () => { if (this.chapter) this.abort(); this.save(); this.setAlly(this.s.ally, true); this.clean(); this.title(); }, leave: this.chapter && !title ? () => { this.closeMenu(); this.abort(); this.state = 'play'; if (this.s.ally) this.setAlly(this.s.ally, true); this.save(); this.ui.hint('The brass pin is still here when you want to come back to it.', 6); } : null, unstick: this.chapter || title ? null : () => { this.closeMenu(); this.toFire(); }, changed: () => this.applySettings() }, title); }
   closeMenu() { if (this.state !== 'menu') return; this.ui.show(''); this.state = 'play'; this.inp.lock(); this.inp.flush(); this.au.play('close'); }
   openMap() { if (this.state === 'play') this.state = 'menu'; this.inp.unlock(); this.au.play('open'); this.ui.map(this.mv, () => ({ x: this.pl.p.x, z: this.pl.p.z, yaw: this.pl.yaw }), () => (this.goalPos && this.set.guided ? [this.goalPos.x, this.goalPos.z] : null), this.obj + '. ' + this.sub, this.s); }
-  openJournal() { if (this.state === 'play') this.state = 'menu'; this.inp.unlock(); this.au.play('open'); this.ui.journal(this.s, 'Pages', this.tales.notes()); }
+  openJournal() { if (this.state === 'play') this.state = 'menu'; this.inp.unlock(); this.au.play('open'); this.ui.journal(this.s, 'Pages', this.tales.notes(), this.proofs.notes()); }
   // ── coroutines for scenes
   private ret: 'cine' | 'play' = 'play'; private co: { g: Co; w: number | (() => boolean) } | null = null;
   run(g: Co) { this.co = { g, w: 0 }; this.stepCo(0); }

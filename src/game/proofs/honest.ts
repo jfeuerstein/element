@@ -57,7 +57,7 @@ export class Honest extends Site {
     const st = this.stones[0]; if (near(st.x, st.z, 2.6)) { const k = this.keepsake, open = this.run.solved && !k.chalk; U.push({ x: st.x, y: st.y, z: st.z, r: 2.6, label: open ? W.chalk : W.read, pri: open ? 3 : 1, fn: () => { this.keepsake.found = 1; if (!open) return say(k.chalk ? T.after : T.stone); const me = this; g.talk('you', function* () { yield T.ask; for (;;) { const i = yield [...T.answers]; if (i === 0) { for (const q of T.wrong) yield q; continue; } if (i === 1) { me.answer(); for (const q of T.right) yield q; } return; } }); } }); }
     if (this.far2.on) { const s = this.stones[1]; if (near(s.x, s.z, 2.6)) U.push({ x: s.x, y: s.y, z: s.z, r: 2.6, label: W.read, pri: 1, fn: () => say(T.farStone) }); }
     { const [x, , z] = this.brazier; if (near(x, z, 2.3)) U.push({ x, y: H(x, z), z, r: 2.3, label: W.torch, pri: 1, fn: () => this.of.kindle() }); }
-    if (this.of.torch <= 0) for (const id of ['sail1', 'sail2']) { const q = this.part(id); if (q.gone || !near(q.at[0], q.at[1], q.at[2] === undefined ? 2.6 : 3.4)) continue; if (this.run.grass.some(m => m.lit.some(i => Math.hypot(m.x[i] - q.at[0], m.z[i] - q.at[1]) < 3))) continue; const [x, z] = this.lies(q); U.push({ x, y: H(x, z), z, r: 3.4, label: q.at[2] === undefined ? W.sail : W.furl, pri: 0.4, fn: () => this.of.take(this, q, this.bodies.get(id)!) }); }
+    /* both hands for the sail: the branch is thrown away for it */ for (const id of ['sail1', 'sail2']) { const q = this.part(id); if (q.gone || !near(q.at[0], q.at[1], q.at[2] === undefined ? 2.6 : 3.4)) continue; if (this.run.grass.some(m => m.lit.some(i => Math.hypot(m.x[i] - q.at[0], m.z[i] - q.at[1]) < 3))) continue; const [x, z] = this.lies(q); U.push({ x, y: H(x, z), z, r: 3.4, label: q.at[2] === undefined ? W.sail : W.furl, pri: 0.4, fn: () => this.of.take(this, q, this.bodies.get(id)!) }); }
     for (const [i, r] of this.rows.entries()) {
       const [x, z] = r.foot; if (near(x, z, 2.7) && !this.busy()) { const look = !r.laid && !g.s.flags.honest_r, whole = this.hanging(r) && !(r.laid && this.run.grass[i].count(0) < this.run.grass[i].n); if (look) U.push({ x, y: H(x, z), z, r: 2.7, label: W.look, pri: 1, fn: () => { this.saw('far'); say(T.trough, () => { g.s.flags.honest_r = 1; }); } }); else if (!whole) U.push({ x, y: H(x, z), z, r: 2.7, label: r.laid ? W.hang : W.hangFar, pri: 1, fn: () => this.work(r) }); }
       if (this.of.torch > 0) r.stakes.forEach(([x, z], n) => { const q = this.part(r.cord + (n + 1)); if (q.gone || q.on || !near(x, z, 1.35)) return; U.push({ x, y: H(x, z), z, r: 1.35, label: W.cord, pri: 0.9, fn: () => this.burn(q, true) }); });
@@ -66,7 +66,7 @@ export class Honest extends Site {
   private lies(q: Part): V2 { return q.at[2] === undefined && q.spot === 'sails' ? [q.at[0], q.at[1] + (q.id === 'sail1' ? 0 : -0.5)] : [q.at[0], q.at[1]]; }
   private hanging(r: Row) { return [1, 2, 3, 4, 5].every(i => !this.part(r.cord + i).gone && this.part(r.ball + i).spot === this.part(r.cord + i).spot); }
   /** Twenty seconds, which nobody has to watch. */
-  private work(r: Row) { const g = this.g, me = this; g.state = 'cine'; g.run((function* () { yield* g.cut(() => { for (let i = 1; i < 6; i++) me.hands.delete(r.cord + i); me.rehang(r.trough); g.w.time += 20; g.w.hour += 20 / 60; me.clock2(); }, '#1d1820'); g.state = 'play'; g.inp.flush(); g.ui.hint(r.laid ? T.hint.straw : T.hint.cords, 4); g.save(); })()); }
+  private work(r: Row) { const g = this.g, me = this; g.state = 'cine'; g.run((function* () { yield* g.cut(() => { for (let i = 1; i < 6; i++) me.hands.delete(r.cord + i); me.rehang(r.trough); g.w.time += 20; g.w.hour += 20 / 60; me.clock2(); }, '#1d1820'); g.state = 'play'; g.inp.flush(); g.ui.hint(r.laid ? T.hint.straw : me.run.grass[1].count(0) < 20 ? T.hint.bare : T.hint.cords, 4); g.save(); })()); }
   private clock2() { const w = this.g.w; this.run.clock = w.time - this.run.t; this.run.hour = w.hour - this.run.t / 60; }
   private burn(q: Part, byHand: boolean) { if (q.wet > 0) return this.g.ui.hint(T.hint.damp, 3); this.kindleCord(q, byHand); }
   private answer() { const g = this.g; this.keepsake.chalk = 'false'; g.au.play('found'); g.ui.toast(T.title, 'Not so.'); this.show(0, 0); g.save(); }
@@ -95,15 +95,19 @@ export class Honest extends Site {
   }
   protected mark() { let s = ''; for (const r of this.rows) { for (let i = 1; i <= 5; i++) s += this.part(r.cord + i).gone ? 1 : 0; s += this.part(r.trough).reads + '/'; } for (const id of ['sail1', 'sail2']) { const q = this.part(id); s += q.spot ?? q.at.map(v => Math.round(v ?? 0)).join(); } for (const m of this.run.grass) s += ':' + m.count(2); return s + this.run.up.length; }
 
+  title() { return `"${this.p.line}"`; }
+  note() { const k = this.keepsake, N = T.note, s = (q: string) => (k.saw ?? []).includes(q); return [N.found, s('dies') && N.dies, s('down') && N.down, s('far') && N.far, this.run.solved && N.solved, this.run.solved && !k.chalk && N.open, k.hand && N.hand, k.chalk && N.done].filter(Boolean).join(' '); }
+
   // ── what is heard and said
   protected told() {
     const g = this.g, k = this.keepsake, R = this.run; let now = ''; for (const r of this.rows) { for (let i = 1; i <= 5; i++) { const c = this.part(r.cord + i), b = this.part(r.ball + i); now += c.gone ? (b.away !== undefined ? 'r' : 't') : c.on ? 'b' : '.'; } } if (this.heard && now !== this.heard) [...now].forEach((c, n) => { const o = this.heard[n]; if (c === o) return; const r = this.rows[n < 5 ? 0 : 1], [x, z] = r.stakes[n % 5]; if (c === 'r' && o !== 'r') g.au.play('hit-tools', x, g.w.t.height(x, z) + 0.4, z, 0.5); if (c === 't' && o === 'r') g.au.play('hit-earth', r.foot[0], g.w.t.height(...r.foot) + 0.4, r.foot[1], 0.32); }); this.heard = now;
     this.run.grass.forEach((m, i) => { const on = m.lit.length > 0; if (on && !this.lastLit[i]) { this.fires++; this.said = 3.5; } if (!on && this.lastLit[i] && !R.solved && i === 0) { const reads = this.part('trough').reads!; if (reads === '' || reads === '1') { if (this.saw('dies') && reads) g.ui.hint(T.hint.one, 5); } } this.lastLit[i] = on; });
     if (this.said > 0 && (this.said -= 0.1) <= 0 && this.burning()) { const far = this.lastLit[1], pao = g.w.actors.by.get('pao'), ally = g.s.ally ? T.ally[g.s.ally] : undefined, near = pao && !pao.hide && pao.near < 75; g.ui.hint(ally && this.fires % 2 ? ally : near ? (far ? T.seeFar : T.see[this.fires % T.see.length]) : ally ?? '', 4.5); }
+    { /* and once more when one sees which way it goes */ const t = this.part('trough').reads!, pao = g.w.actors.by.get('pao'); if (t !== this.read) { this.read = t; if (pao && !pao.hide && pao.near < 75 && this.burning()) { if (t === '54') g.ui.hint(T.seeDown, 4.5); if (t === '12') g.ui.hint(T.seeUp, 4.5); } } }
     if (this.part('trough').reads === '54321' && !this.busy() && this.saw('down')) g.ui.hint(T.hint.down, 6);
     if (R.solved && !(k.saw ?? []).includes('solved')) { this.saw('solved'); if (this.rows.some(r => this.part(r.trough).reads === '12345' && [1, 2, 3, 4, 5].every(i => this.hands.has(r.cord + i)))) k.hand = 1; g.au.play('found'); g.ui.hint(k.hand ? T.hint.hand : T.hint.solved, 7); g.save(); }
   }
-  round = [[-485.4, 250.8, 3.4], [-483, 255, 1.9], [-479, 261.6, 2.6], [-556, 328, 1.7], [-560.2, 327.2, 2.2], [-509.5, 283.5, 1.8]]; private hands = new Set<string>();
+  round = [[-485.4, 250.8, 3.4], [-483, 255, 1.9], [-479, 261.6, 2.6], [-556, 328, 1.7], [-560.2, 327.2, 2.2], [-509.5, 283.5, 1.8]]; private read = ''; private hands = new Set<string>();
   protected help(n: number) {
     const g = this.g; if (n === 0) { this.smokeT = 60; g.ui.hint(T.help.smoke, 9); } if (n === 1) { this.settle(); g.ui.hint(T.help.hen, 9); } if (n === 2) g.ui.hint(g.s.ally === 'hanzei' ? T.help.hanzei : T.help.pao, 9);
   }
@@ -112,7 +116,7 @@ export class Honest extends Site {
   /** Behind the boulder no down flies while she sits there. */
   cover() { const c = super.cover(); return this.henT > 0 ? [...c, { x: this.henAt[0], z: this.henAt[1], w: 1.1, h: 1.2 }] : c; }
   protected afterwards() { this.far2.on = !!this.keepsake.after; this.far2.mesh.visible = this.far2.on; }
-  protected fresh() { this.roll.clear(); this.heard = ''; this.hands.clear(); this.smokeT = this.henT = 0; this.smoke.size = 0; this.smoke.y = -999; if (this.hen) this.hen.root.visible = false; this.lastLit = [false, false]; this.said = 0; this.met = 0; this.afterwards(); this.show(0, 0); }
+  protected fresh() { this.roll.clear(); this.heard = ''; this.read = this.part('trough').reads ?? ''; this.hands.clear(); this.smokeT = this.henT = 0; this.smoke.size = 0; this.smoke.y = -999; if (this.hen) this.hen.root.visible = false; this.lastLit = [false, false]; this.said = 0; this.met = 0; this.afterwards(); this.show(0, 0); }
   /** Whoever has settled it hears of it from Pao, once each time they come by. */
   frame(dt: number, me: { x: number; y: number; z: number }) { super.frame(dt, me); const g = this.g, a = g.w.actors.by.get('pao'); this.met -= dt; if (this.keepsake.after && this.met <= 0 && a && !a.hide && a.near < 7 && a.near > 3.3 && g.state === 'play' && !this.busy()) { this.met = 600; g.ui.hint(T.picnic, 6); } }
   /** A cord lit by itself, by hand or by a throw. */

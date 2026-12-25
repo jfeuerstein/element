@@ -74,6 +74,9 @@ export class Proofs {
     if (this.shy === -99 && !this.held && g.state === 'play' && g.pl.mode === 'ground' && g.pl.speed < 3) { const o = out(P, 3.6); if (o) { this.shy = SHIELD; g.pl.v.x += o[0] * 3.2; g.pl.v.z += o[1] * 3.2; if (Math.hypot(g.pl.v.x, g.pl.v.z) < 3.3) g.pl.yaw = Math.atan2(-o[0], -o[1]); } }
   }
 
+  /** For the notebook: what has been seen so far, in the order one would tell it. */
+  notes() { return this.sites.filter(s => s.keepsake.found).map(s => ({ title: s.title(), text: s.note(), done: !!s.keepsake.chalk })); }
+
   // ── the save
   save() { const o: Record<string, Saved> = {}; if (this.held) { /* a save sees what is carried as lying where one stands */ const { q, s } = this.held, was = { at: q.at, spot: q.spot }; q.at = [this.g.pl.p.x, this.g.pl.p.z]; q.spot = undefined; const k = s.save(); q.at = was.at; q.spot = was.spot; if (k) o[s.p.id] = k; } for (const s of this.sites) if (!o[s.p.id]) { const k = s.save(); if (k) o[s.p.id] = k; } if (Object.keys(o).length) this.g.s.proof = o; else delete this.g.s.proof; }
   load() { this.held = null; this.torch = 0; this.shy = -99; this.bolts.clear(); for (const s of this.sites) { try { s.load(this.g.s.proof?.[s.p.id]); } catch { s.load(); } } }

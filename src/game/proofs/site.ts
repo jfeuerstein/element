@@ -21,6 +21,7 @@ export abstract class Site {
   /** After every step: what has just happened, to be heard and said. */ protected abstract told(): void;
   /** One of the three things that help. */ protected abstract help(n: number): void;
   /** Its state in a few letters: as long as it stays the same, nothing new has happened. */ protected abstract mark(): string;
+  /** For the notebook. */ abstract title(): string; abstract note(): string;
   protected afterwards(): void {}
   /** Where small plants would hide what stands there: x, z, metres. */ round: number[][] = [];
   bodies = new Map<string, Body>();
