@@ -126,7 +126,7 @@ def _(p):
         y = -3.6 + i * .2
         if abs(y) > .46 and abs(y - 1.6) > .46: quad(p, *[(a, b, .19) for a, b in ((-.02 if i % 5 else -.12, y), (.13, y), (.13, y + .045), (-.02 if i % 5 else -.12, y + .045))], 0xcfc7ac)
     p.tube([[0, 2.26, .14], [0, 2.40, .38], [0, 2.32, .52]], .022, 5, IRN); p.lathe([(.04, 2.30), (.08, 2.26), (.12, 2.12), (.19, 2.05), (.16, 2.045), (0, 2.15)], 9, [BRASS, BRASS, BRASS, 0x8a6c3a, 0x5a4a30], 0, 0, .52, ang=50); p.tube([[0, 2.12, .52], [0, 1.84, .53]], .013, 3, CORD); p.blob(.03, 0x8a6c3a, 0, 2.02, .52, det=0, lump=0)
-def poly(P): return sum(P[i - 1][0] * P[i][1] - P[i][0] * P[i - 1][1] for i in range(len(P)))
+
 # ------------------------------------------------------------------ the culvert looks out of the wall like an eye: the grille is its lid
 EYE = [(1.12 * math.cos(a), .78 * math.sin(a) * (1 - .10 * math.cos(a) ** 2)) for a in [i / 14 * TAU for i in range(14)]]
 @part('culvert', seed=211, reach=.45, gutter=1, ao=.85)                      # a piece of lock wall, 8 x 4 x 2.5, with the eye in it: the hole is 2.2 wide and 1.5 high, its middle at y = 1.7; the lid is culvertlid, set down at (0, 1.7, 1.50)

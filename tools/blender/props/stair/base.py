@@ -67,8 +67,76 @@ def step(p, w, d, y, h, z, x, col):
 def rope(p, P, r=.022, seg=5, col=CORD): p.tube(P, r, seg, col, cap=False)
 def sag(a, b, d, n=6): a, b = np.array(a, float), np.array(b, float); return [a + (b - a) * i / n - np.array([0, math.sin(i / n * math.pi) * d, 0]) for i in range(n + 1)]
 def leafy(p, x, y, z, r, n, cols=(0x6f8658, 0x7f9660, 0x5d744c), droop=.8, w=.10):
-    """A plant: leaves that rise from one place, bend over and hang. Each is a strip of two folded halves, to be seen from both sides."""
+    """A plant: leaves that rise from one place, bend over and hang. Each is a leaf of four corners and a fold, to be seen from both sides."""
     for i in range(n):
-        a = i / n * TAU + p.j(.5); L = r * (.75 + .5 * p.r.random()); c = cols[i % len(cols)]; ca, sa = math.cos(a), math.sin(a); q = [(0, 0), (L * .5, L * (.42 + p.j(.15))), (L, L * (.25 - droop * (.5 + p.r.random())))]; V = []
-        for (u, v), k in zip(q, (.35, 1., .0)): V += [(x + ca * u - sa * w * k, y + v, z + sa * u + ca * w * k), (x + ca * u + sa * w * k, y + v, z + sa * u - ca * w * k)]
-        p.add(V, [[0, 1, 3, 2], [2, 3, 4], [2, 3, 1, 0], [4, 3, 2]], [c, c, dim(c, .72), dim(c, .72)], 60)
+        a = i / n * TAU + p.j(.5); L = r * (.75 + .5 * p.r.random()); c = cols[i % len(cols)]; ca, sa = math.cos(a), math.sin(a); P = lambda u, v, k: (x + ca * u + sa * w * k, y + v, z + sa * u - ca * w * k); up = L * (.38 + p.j(.15)); V = [P(0, 0, 0), P(L * .50, up, 1), P(L * .50, up, -1), P(L * (.92 if droop < 1.5 else .62), L * (.30 - droop * (.5 + p.r.random() * .6)), 0)]
+        p.add(V, [[0, 1, 2], [1, 3, 2], [2, 1, 0], [2, 3, 1]], [c, dim(c, .94), dim(c, .72), dim(c, .72)], 60)
+# ------------------------------------------------------------------ what the houses are made of
+WINP = [0xeadfbe, 0xe3d6b2, 0xf0e7cb]
+def flat(p, P, z, col, mat=0, keep=False): F = ear(P); p.add([(x, y, z) for x, y in P], F, col, 10, mat, keep); return p
+def ring(p, O, I, z0, z1, col, back=0.): # a frame: O outer, I inner outline, both against the clock and of one length. Its face at z1, the reveal back to z0, its outside to the wall
+    n = len(O); V = [(x, y, z1) for x, y in O] + [(x, y, z1) for x, y in I] + [(x, y, z0) for x, y in I] + [(x, y, back) for x, y in O]; F = []
+    for i in range(n): j = (i + 1) % n; F += [[i, j, j + n, i + n], [i + n, j + n, j + 2 * n, i + 2 * n], [i + 3 * n, j + 3 * n, j, i]]
+    p.add(V, F, col, 30)
+def arched(w, h, k=.16, n=4): # an opening whose head is a low bow; its foot at y = 0
+    a = w / 2; return [(-a, 0), (a, 0)] + [(a * math.cos(i / n * math.pi) if False else lerp(a, -a, i / n), h - k * w * (2 * i / n - 1) ** 2) for i in range(n + 1)]
+def grow(P, e): # the outline e further out
+    P = np.array(P, float); n = len(P); o = []
+    for i in range(n):
+        a, b, c = P[i - 1], P[i], P[(i + 1) % n]; u, v = b - a, c - b; u /= max(np.linalg.norm(u), 1e-9); v /= max(np.linalg.norm(v), 1e-9); m = np.array([u[1] + v[1], -u[0] - v[0]]); m /= max(np.linalg.norm(m), 1e-9); k = max(.4, m @ np.array([u[1], -u[0]])); o.append(tuple(b + m * e / k))
+    return o
+def bar(p, x0, y0, x1, y1, w, z0, z1, col): # a glazing bar or batten: a face and two sides
+    d = np.array([x1 - x0, y1 - y0], float); d /= np.linalg.norm(d); q = np.array([-d[1], d[0]]) * w / 2; a, b = np.array([x0, y0]), np.array([x1, y1]); C = [a - q, b - q, b + q, a + q]; V = [(*c, z1) for c in C] + [(*c, z0) for c in C]; p.add(V, [[0, 1, 2, 3], [4, 5, 1, 0], [2, 6, 7, 3][::1] if False else [3, 2, 6, 7]], col, 20)
+def knee(p, x, y, L, s, z=0, th=.10, w=.15, col=TIM, H=None): # a grown knee: the bend of a branch that holds beam and post together. Its corner is at (x, y), it reaches L along and H down, to the right for s = 1
+    H = H or L; n = 5; P = [(0, 0), (0, -H), (w * .7, -H)] + [(L - (L - w) * math.cos(a), -H + (H - w) * math.sin(a)) for a in [i / n * math.pi / 2 for i in range(1, n)]] + [(L, -w * .7), (L, 0)]; P = [(x + s * u, y + v) for u, v in P]; A = sum(P[i - 1][0] * P[i][1] - P[i][0] * P[i - 1][1] for i in range(len(P))); plate(p, P if A > 0 else P[::-1], z, th, col, .018)
+def plaster(p, w, y0, y1, z=0, holes=(), x0=None, open=()): # the wall between the timbers, cut round its openings so that each has its own shade
+    x0 = -w / 2 if x0 is None else x0; X = sorted({x0, x0 + w, *[h[0] for h in holes], *[h[1] for h in holes]})
+    for a, b in zip(X, X[1:]):
+        Y = [y0]
+        for h in holes:
+            if h[0] <= a + 1e-6 and h[1] >= b - 1e-6: Y += [h[2], h[3]]
+        Y.append(y1)
+        for i in range(0, len(Y), 2):
+            if i and not any(h[0] <= a + 1e-6 and h[1] >= b - 1e-6 and h[2] <= Y[i - 1] + 1e-6 for h in open): quad(p, (a, Y[i - 1], z), (b, Y[i - 1], z), (b, Y[i], z), (a, Y[i], z), T0(1))   # behind a window too: its head is bowed and the hole is not
+            if Y[i + 1] - Y[i] > .02: quad(p, (a, Y[i], z), (b, Y[i], z), (b, Y[i + 1], z), (a, Y[i + 1], z), T0(1), keep=True)
+def pot(p, x, y, z, r=.10, h=.16, col=0xa8705a, green=5, L=.24, cols=(0x6f8658, 0x7f9660, 0x5d744c), droop=.8, seg=6): p.lathe([(r * .72, 0), (r, h), (r * .8, h), (0, h * .86)], seg, [col, col, 0x4a3f34], x, y, z, ang=60); leafy(p, x, y + h * .9, z, L, green, cols, droop, w=.05) if green else None
+def window(p, x, y, w, h, k=.14, shut='shelf', col=None, bars=(1, 1), dep=.56, mat=2, put=None):
+    """A window with a bowed head. shut: 'shelf' = its lower shutter is let down on two cords and serves as a shelf, 'up' = shut, None = none."""
+    I = arched(w, h, k); O = grow(I, .10); O[0] = (O[0][0], -.02); O[1] = (O[1][0], -.02); at = lambda P: [(x + a, y + b) for a, b in P]; ring(p, at(O), at(I), .02, .10, TIM); flat(p, at(I), .02, WINP[int(p.r.random() * 3)], mat); a = w / 2; c = col or T1(1)
+    for i in range(bars[0]): u = lerp(-a, a, (i + 1) / (bars[0] + 1)); bar(p, x + u, y, x + u, y + h - k * w * (2 * (i + 1) / (bars[0] + 1) - 1) ** 2, .045, .02, .06, OLD)
+    for i in range(bars[1]): v = lerp(0, h, (i + 1.15) / (bars[1] + 1.1)); bar(p, x - a, y + v, x + a, y + v, .045, .02, .055, OLD)
+    front(p, w + .34, .10, .20, TIM, x, y - .11, 0, .02)
+    if shut == 'shelf':
+        t = p.j(.05) - .04; p.push(x, y - .02, .19, .10 + t); n = 2                                                            # rx > 0 tips the outer edge down a little
+        for i in range(n): p.box(w - .02, .035, dep / n - .012, dim(c, 1.0 + .06 * (i % 2)), 0, 0, (i + .5) * dep / n, bev=0)
+        for s in (-1, 1): p.box(.07, .04, dep - .04, dim(c, .8), s * (a - .16), -.04, dep / 2, bev=0)
+        (put(p) if put else None); p.pop(); ca, sa = math.cos(.10 + t), math.sin(.10 + t); ex = (.19 + ca * (dep - .04), y - .02 - sa * (dep - .04))
+        for s in (-1, 1): p.tube([[x + s * (a - .04), ex[1] + .03, ex[0]], [x + s * (a + .03), y + h * .70, .10]], .011, 3, CORD, cap=False)
+    elif shut == 'up':
+        n = 3
+        for i in range(n): q = w / n; front(p, q - .012, h - k * w - .02, .055, dim(c, [1., 1.07, .94][i % 3]), x - a + (i + .5) * q, y + .01, .045, .010, sides='')
+        for v in (.18, .78): front(p, w - .04, .075, .035, dim(c, .8), x, y + v * (h - .1), .10, .008, sides='tb')
+        p.box(.05, .10, .05, IRN, x, y + h * .46, .13, bev=0)
+def boards(p, x0, x1, ys, z, cols, over=.035, lap=.03): # lapped like the side of a boat
+    for i, (a, b) in enumerate(zip(ys, ys[1:])): c = cols[i % len(cols)]; p.add([(x0, a - lap, z + over), (x1, a - lap, z + over), (x1, b, z + .008), (x0, b, z + .008), (x0, a - lap, z), (x1, a - lap, z)], [[0, 1, 2, 3], [4, 5, 1, 0]], c, 15)
+def poly(P): return sum(P[i - 1][0] * P[i][1] - P[i][0] * P[i - 1][1] for i in range(len(P)))
+
+def clad(p, x0, x1, y0, y1, n, seams=1, z=0., over=.045, tone=(.95, 1., 1.05, .98, 1.02)):
+    """Limewashed boards that lap like the side of a boat. The lime wears off in flakes (the game's own wall wear)."""
+    for i in range(n):
+        a, b = lerp(y0, y1, i / n), lerp(y0, y1, (i + 1) / n); cut = [x0] + sorted(lerp(x0, x1, (k + .5 + p.j(.38)) / seams) for k in range(seams)) + [x1]
+        for u, v in zip(cut, cut[1:]): c = tone[int(p.r.random() * len(tone))]; e = over; lo = a - (.03 if i else 0); p.add([(u, lo, z + e), (v, lo, z + e), (v, b, z + .008), (u, b, z + .008), (u, lo, z), (v, lo, z)], [[0, 1, 2, 3], [4, 5, 1, 0]], [T0(c), T0(c * .62)], 15, 0, True)
+def bracket(p, x, y, out, H, z=0., th=.13, col=TIM, w=.15): # a knee that stands out from the wall and carries what is above
+    n = 4; P = [(0, 0), (0, -H), (w * .6, -H)] + [(out - (out - w) * math.cos(a), -H + (H - w) * math.sin(a)) for a in [i / n * math.pi / 2 for i in range(1, n)]] + [(out, -w * .7), (out, 0)]; p.push(x, y, z, 0, -math.pi / 2); p.slab(P, th, col, bev=0); p.pop()
+def masonry(p, x0, x1, ys, holes=(), lay=.9, d=.08, cols=None, bev=.03):
+    cols = cols or [STONE1, dim(STONE1, .92), dim(STONE2, 1.12), dim(STONE1, 1.05), STONE2]; quad(p, (x0, ys[0], 0), (x1, ys[0], 0), (x1, ys[-1], 0), (x0, ys[-1], 0), dim(STONE2, .62), keep=True)
+    for k, (a, b) in enumerate(zip(ys, ys[1:])):
+        free = [(x0, x1)]
+        for h in holes:
+            if h[2] < b - .06 and h[3] > a + .06: free = [q for u, v in free for q in ((u, min(v, h[0])), (max(u, h[1]), v)) if q[1] - q[0] > .06]
+        for u, v in free:
+            n = max(1, round((v - u) / lay + (.35 if k % 2 else -.1))); cut = [u] + [lerp(u, v, (j + p.j(.2)) / n) for j in range(1, n)] + [v]
+            for q, r in zip(cut, cut[1:]): front(p, r - q - .016, b - a - .016, d + p.j(.018), pick(p, cols), (q + r) / 2, a + .008, 0, bev, sides='')
+def quoins(p, y0, y1, w=3., n=6, d=.075):
+    for s in (-1, 1):
+        for i in range(n): a, b = lerp(y0, y1, i / n), lerp(y0, y1, (i + 1) / n); q = .44 if (i + (s > 0)) % 2 else .27; front(p, q, b - a - .015, d + p.j(.012), [STONE1, dim(STONE1, .93), dim(STONE1, 1.06)][i % 3], s * (w - q / 2), a, 0, .03, sides='')

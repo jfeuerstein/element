@@ -13,10 +13,17 @@ const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, innerWidth /
 sky.set(10, new THREE.Vector3(), 1);
 const fl = new Kit(T, P, 'floor'); fl.at(0, 0); fl.g.quad([-60, 0, 60], [60, 0, 60], [60, 0, -60], [-60, 0, -60], 0xb3a184); const floor = fl.mesh(); sc.add(floor); let cur: THREE.Object3D | null = null;
 const size = (o: THREE.Object3D) => { let n = 0; o.traverseVisible((m: any) => { if (m.geometry) n += Math.min(m.geometry.drawRange.count, m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3 * (m.isInstancedMesh ? m.count : 1); }); return Math.round(n); };
-const api = {
+/** Houses as a place would set them down: one InstancedMesh for each stamp, form and surface. [stamp, form, x, y, z, ry, lime] */
+type H = [string, STAIR.Form, number, number, number, number, number]; const made = new Map<string, ReturnType<typeof STAIR.houseGeo>>();
+function houses(list: H[]) {
+  const by = new Map<string, H[]>(), o = new THREE.Group(), M = new THREE.Matrix4(), S = new THREE.Vector3(1, 1, 1), Qn = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), C = new THREE.Color(); for (const h of list) { const k = h[0] + ':' + h[1]; by.get(k)?.push(h) ?? by.set(k, [h]); }
+  for (const [k, L] of by) { let g = made.get(k); if (!g) made.set(k, (g = STAIR.houseGeo(L[0][0], L[0][1]))); for (const [geo, mat] of [[g.solid, MATS.solid], [g.win, MATS.win]] as const) { if (!geo.attributes.position.count) continue; const m = new THREE.InstancedMesh(geo, mat, L.length); L.forEach((h, i) => { M.compose(new THREE.Vector3(h[2], h[3], h[4]), Qn.setFromAxisAngle(Y, h[5]), S); m.setMatrixAt(i, M); const t = STAIR.LIMES[h[6] % 5]; m.setColorAt(i, C.setRGB(t[0], t[1], t[2])); }); m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); o.add(m); } }
+  return o;
+}
+const api = { houses,
   STAIR, PARTS, Kit, THREE, MATS, U, T, P, sc, sky, part, floor, size, r,
   hour(h: number) { sky.set(h, new THREE.Vector3(), 1); },
-  show(f: (k: Kit, parts: typeof PARTS, s: typeof STAIR) => void) { if (cur) sc.remove(cur); const k = new Kit(T, P, 'x'); k.at(0, 0, 0); f(k, PARTS, STAIR); const m = k.mesh(); cur = m; sc.add(m); return size(m); },
+  show(f: (k: Kit, parts: typeof PARTS, s: typeof STAIR, hs: typeof houses) => void | THREE.Object3D) { if (cur) sc.remove(cur); const k = new Kit(T, P, 'x'); k.at(0, 0, 0); const own = f(k, PARTS, STAIR, houses), m = k.mesh(); if (own) m.add(own); cur = m; sc.add(m); return size(m); },
   put(o: THREE.Object3D | null) { if (cur) sc.remove(cur); cur = o; if (o) sc.add(o); },
   cam(px: number, py: number, pz: number, lx: number, ly: number, lz: number, f = 40) { cam.fov = f; cam.position.set(px, py, pz); cam.lookAt(lx, ly, lz); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); U.uCam.value.copy(cam.position); U.uTime.value = 3; r.info.reset(); sc.updateMatrixWorld(true); post.render(sc, cam); return [r.info.render.triangles, r.info.render.calls]; },
 };
