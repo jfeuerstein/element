@@ -5,7 +5,7 @@ import { Player, type FX } from '../../game/player';
 import { TU } from '../../game/tuning';
 import { Physics } from '../../world/physics';
 import type { Terrain } from '../../world/terrain';
-import { BED, cm as laid, LAMP, PANS, rise, SEA, SHORE, START, WAY, within } from './ice';
+import { BED, cm as laid, drift, LAMP, PANS, rise, SEA, SHORE, START, WAY, within } from './ice';
 import { HOLD, strain } from './rule';
 import { Field, weigh, type Load } from './wave';
 
@@ -16,7 +16,7 @@ export interface Star { x: number; z: number; t: number; r: number; a: number }
 export type Event = { k: 'note' | 'star' | 'open' | 'in' | 'edge' | 'roll' | 'up' | 'crust' | 'dry' | 'throw' | 'lamp' | 'runners' | 'pan' | 'lost' | 'land'; x: number; z: number; v: number; cm: number };
 /** How deep the ice is drawn under somebody who stands on four centimetres, in metres. In nature it is a hand's breadth on far thinner ice; a dish nobody sees teaches nobody. */
 export const DEEP = 0.13, LIFE = 45 /* a hole skins over after this many seconds */, MOST = 12;
-const PACE = { creep: 1.8, boots: { black: 6, white: 14 }, slide: { black: 2.6, white: 11 }, runners: { push: 6.5, slide: 0.35, run: 9.6, fast: 13 }, edge: 26 }, LAG = 0.4;
+const PACE = { creep: 1.8, boots: { black: 6, white: 14 }, slide: { black: 2.6, white: 11 }, runners: { push: 6.5, slide: 0.35, run: 9.6, fast: 13 }, edge: 26, /** through deep snow */ deep: 4.8 }, LAG = 0.4;
 /** Out of a hole: how long the arms pull, how fast one rolls, how long one lies there before getting up. */
 export const UP = { heave: 1.3, v: 1.6, lie: 1.7 };
 /** Thick ice gives less when a wave runs under it. */
@@ -57,6 +57,7 @@ export class Bend {
     if (hold && foot && ice && !this.low && !this.braking && sp > 3.6) { this.braking = true; this.v0 = sp; } if (!hold || !foot || !ice) { this.braking = false; } if (this.braking && sp < 1.2) { this.braking = false; if (this.v0 > 6) { this.heave = LAG; this.heaveV = this.v0; this.pulse = LAG + 0.12; this.pulseS = strain(5.8, c) * clamp((this.v0 - 4) / 4); } } this.low = hold && foot && !this.braking;
     if (hold && foot && !ice) this.low = true;
     if (ice) { const k = this.runners, wet = this.crust ? 0.5 : 1; TU.accel = k ? PACE.runners.push : PACE.boots.white + (PACE.boots.black - PACE.boots.white) * black; TU.friction = this.braking ? PACE.edge : k ? PACE.runners.slide : (PACE.slide.white + (PACE.slide.black - PACE.slide.white) * black) * wet; TU.turn = 8; if (k) { TU.run = PACE.runners.run; TU.sprint = PACE.runners.fast; } } else if (this.runners && c >= SHORE) { TU.run = TU.sprint = 2.6; TU.accel = 20; }
+    if (ice && foot && drift(p.x, p.z) > 0.5) { TU.run = TU.sprint = this.runners ? 3.4 : PACE.deep; TU.friction = Math.max(TU.friction, 14); TU.accel = 14; }
     if (this.low) TU.friction = Math.max(TU.friction, 6); if (swim) TU.swim = this.swimT < 1.3 ? 0.35 /* no breath */ : this.swimT < 3.5 ? 1.5 : 2.6, TU.swimFast = TU.swim;
     const k = this.low ? 0.6 : 1, still = this.braking || this.busy > 0, H = inp && { lx: still ? 0 : inp.lx * k, ly: still ? 0 : inp.ly * k, down: (a: Action) => !(this.low && a === 'sprint') && a !== 'down' && inp.down(a), hit: (a: Action) => a === 'jump' && !swim && this.busy <= 0 && inp.hit(a) };
     const ox = p.x, oz = p.z, air = pl.mode === 'air'; pl.update(dt, H as unknown as Input, yaw, pitch, aim); Object.assign(TU, keep); if (pl.rescue) { pl.rescue = false; this.home(); return; }
@@ -102,7 +103,7 @@ export class Bend {
     const m = this.mate, q = WAY[m.i]; if (this.time < 0.8) return; if (!q) { m.speed = damp(m.speed, 0, 8, dt); m.low = false; m.w = damp(m.w, 0, 5, dt); if (!m.there && m.speed < 0.2) m.there = true; m.yaw = dampAngle(m.yaw, Math.atan2(this.pl.p.x - m.x, this.pl.p.z - m.z), 2.5, dt); m.y = this.ground(m.x, m.z); return; }
     let dx = q[0] - m.x, dz = q[1] - m.z; const d = Math.hypot(dx, dz) || 1; if (d < 0.5) m.i++; dx /= d; dz /= d;
     for (const h of this.holes) { /* round whatever has been broken in the way */ const x = m.x - h.x, z = m.z - h.z, l = Math.hypot(x, z) || 1, n = x * -dz + z * dx > 0 ? 1 : -1; if (l > h.r + 1.7 || x * dx + z * dz > 0.3 * l) continue; const a = -dz * n * 0.9 + x / l * 0.5, b = dx * n * 0.9 + z / l * 0.5, k = Math.hypot(a, b) || 1; dx = a / k; dz = b / k; break; }
-    const c = (m.c = this.cm(m.x + dx * 1.2, m.z + dz * 1.2)), here = this.cm(m.x, m.z), b = Math.min(c || 9, here || 9) < 5.5 /* grey ice bears a run and sings; black does not */; if (b && !m.low && m.waits < 14 && m.z > 40 && Math.hypot(this.pl.p.x - m.x, this.pl.p.z - m.z) > 20) { /* he does not go where nobody sees how */ m.waits += dt; m.speed = damp(m.speed, 0, 9, dt); m.yaw = dampAngle(m.yaw, Math.atan2(this.pl.p.x - m.x, this.pl.p.z - m.z), 4, dt); m.w = damp(m.w, 1, 8, dt); m.y = this.ground(m.x, m.z); return; } m.low = b; m.speed = damp(m.speed, b ? PACE.creep : 4.6, b ? 9 : 3, dt); m.x += dx * m.speed * dt; m.z += dz * m.speed * dt; m.yaw = dampAngle(m.yaw, Math.atan2(dx, dz), 5, dt); m.y = this.ground(m.x, m.z); if (m.y < -1) m.y = 0; m.w = damp(m.w, here < SHORE ? weigh(m.speed) * (4 / Math.max(3, here)) ** 1.5 : 0, 20, dt);
+    const c = (m.c = this.cm(m.x + dx * 1.2, m.z + dz * 1.2)), here = this.cm(m.x, m.z), b = Math.min(c || 9, here || 9) < 5.5 /* grey ice bears a run and sings; black does not */; if (b && !m.low && m.waits < 14 && m.z > 40 && Math.hypot(this.pl.p.x - m.x, this.pl.p.z - m.z) > 20) { /* he does not go where nobody sees how */ m.waits += dt; m.speed = damp(m.speed, 0, 9, dt); m.yaw = dampAngle(m.yaw, Math.atan2(this.pl.p.x - m.x, this.pl.p.z - m.z), 4, dt); m.w = damp(m.w, 1, 8, dt); m.y = this.ground(m.x, m.z); return; } m.low = b; m.speed = damp(m.speed, b ? PACE.creep : drift(m.x, m.z) > 0.5 ? 4 : 5.2, b ? 9 : 3, dt); m.x += dx * m.speed * dt; m.z += dz * m.speed * dt; m.yaw = dampAngle(m.yaw, Math.atan2(dx, dz), 5, dt); m.y = this.ground(m.x, m.z); if (m.y < -1) m.y = 0; m.w = damp(m.w, here < SHORE ? weigh(m.speed) * (4 / Math.max(3, here)) ** 1.5 : 0, 20, dt);
   }
   private count(dt: number) {
     const { pl, log } = this, p = pl.p, ice = this.c < SHORE, v = pl.speed, L = Math.hypot(p.x - LAMP.x, p.z - LAMP.z); if (ice && log.first < 0) log.first = this.time; if (log.across < 0 && L < 5 && pl.mode === 'ground') { log.across = this.time - Math.max(0, log.first); this.say('lamp'); }
