@@ -7,6 +7,8 @@ import type { Object3D, Vector3 } from 'three';
 import type { Landmark, Page } from '../data/landmarks';
 import type { Talk } from '../data/story';
 import type { Discipline } from '../game/player';
+import type { Game } from '../game/game';
+import type { Side, Tales } from '../game/tales';
 import type { Save } from '../game/state';
 import type { Kit, Swap } from '../models/kit';
 import type { Pack } from '../models/parts';
@@ -91,22 +93,24 @@ export interface Jobs { add(owner: string, job: Job, /** the smaller, the sooner
  * All that is known of a region before it is loaded. It is small and always there, for every region of the world (`src/regions/<id>/head.ts`).
  * The ground is part of it, because neighbouring sheets go over into each other: a tile can only be made once the ground of all sheets round it is known.
  */
-export interface RegionHead { id: string; name: string; sheets: Sheet[]; /** the model that shows from afar (package 8) */ far?: string; /** where its roads come in: they are shut there when the region cannot be loaded. `yaw` looks along the road, out of the region */ gates?: { at: At; wide: number }[] }
+export interface RegionHead { id: string; name: string; /** not finished: a page knows it only if its address names it (`?stair`), and a build has it only if it is asked for (`STAIR=1`) */ only?: true; sheets: Sheet[]; /** the model that shows from afar (package 8) */ far?: string; /** where its roads come in: they are shut there when the region cannot be loaded. `yaw` looks along the road, out of the region */ gates?: { at: At; wide: number }[]; /** tiles that are laid from further off than all others, because a lookout sees them: how many metres (960 at the most: further off, the window of the card does not reach), by the tile's name, `7,3/0,1` */ early?: Record<string, number> }
 /** What `Place.build` finds on the ground: the ground itself (in the worker only `height`, `normal`, `fresh` and what is painted as `path`), and the solids of this place so far. */
 export interface Plot { t: Terrain; ph: Physics }
 /**
  * A piece of a region that comes and goes by itself: a village, a basin of the city, a mill. It is brought in when somebody is nearer to its circle than `near`, and let go a little further off.
- * `build` runs in the worker, or in the page if there is none: kits and numbers, no mesh, no texture, nothing that remembers. As a generator it can stop between two houses. What it returns has to be plain (crosses) and comes back as `here.data`.
+ * `build` runs in the worker, or in the page if there is none: kits and numbers, no mesh, no texture, nothing that remembers. As a generator it can stop between two houses. What it returns has to be plain (crosses) and comes back as `here.data`; arrays of numbers in it are handed over and not copied, so return none that you keep for the next time.
  * `live` runs in the page, when the kits stand there: whatever moves, glows or is drawn in a way of its own. Each step takes a millisecond at the most.
  */
 export interface Place { id: string; at: [x: number, z: number]; r: number; near?: number; /** for what is only seen: one may walk there before it stands */ later?: boolean; /** it is what one sees from afar of the place with this id: it steps aside, solids and all, while that one stands. Give it a `near` that is larger */ instead?: string; build?(k: (name: string) => Kit, plot: Plot): unknown | Generator<void, unknown>; live?(here: Here): Generator<void, Life | void> }
 /** What a place has to do while it is there. `who`: whoever is played. */
 export interface Life { step?(dt: number, who: { x: number; y: number; z: number }): void; look?(eye: Sight, sun: Vector3): void; close?(): void }
+export interface Door { at: At; to: At; /** what one reads before it: 'Go in' if nothing is said */ label?: string }
 /** A place in the page. What is shown through `show` and `lamp` goes when the place goes. Everything is written in true metres. Buffers of your own are built round `mid`, with their object standing there, or their numbers would be too coarse far from the middle of the world. A material of your own that shall go with the place says so: `material.userData.region = true`. */
 export interface Here {
   t: Terrain; ph: Physics; id: string; /** the middle of its sheet */ mid: { x: number; z: number }; /** what `build` returned */ data: unknown; /** what `Region.open` returned: one for the whole region */ shared: unknown;
   /** a kit of this place. Only one with `loose` has `cols` here */ kit(name: string): { cols: Col[]; ph: Physics; mesh: Object3D }; /** the same of another place of this region, if it is there */ other(place: string): Here | undefined; life?: Life;
   show(o: Object3D): void; lamp(x: number, y: number, z: number, r: number, d?: number): void; updraft(x: number, y: number, z: number, r: number, h: number, k: number): void;
+  /** A room that lies far under the ground (y below -100), where there is no sky and no land: kits, fires and people down there are seen only by whoever is inside. One goes in and comes out standing at `to` and `at`, looking along their `yaw`; both have to say their y if it is not the bare ground's. The room lies under its own door, or its ground would go while somebody is in it */ door(d: Door): void;
   /** Water with a level of its own. The level first (`level('b4', 106)`), then every piece that has it: whoever swims, throws or sails knows of it at once, and all pieces of one place are drawn as one mesh. `strip` is not drawn: it is for water that has its own look, a fall or a race. Later on only `level` is called, in each step of a level that moves */ level(of: string, y?: number): number; pool(p: Pool): void; strip(s: Strip): void;
   /** Water that comes down over a sill, by the levels above and below it. What is given back is what was given: `open` may be changed later */ weir(w: Weir): Weir; /** a chimney that smokes, and a fire that burns, by their mouth and their foot. `big` for an oven, `s` 1 for a flame of 0.7 m */ smoke(x: number, y: number, z: number, big?: boolean): void; fire(x: number, y: number, z: number, s?: number): void;
   /** One thing in very many places, for what `Kit.many` cannot do: forms of its own (houses in three of them), a colour for each copy. `rows` puts the places in order; in `build` that costs the page nothing */ many(q: Many): void;
@@ -121,6 +125,7 @@ export interface Region {
   id: string; places: Place[]; people: Spawn[]; pages: Page[]; talk: Record<string, Talk>; proofs: Proof[]; fires: Record<string, At>; keys: unknown; air: unknown; landmarks?: Landmark[];
   /** models of its own, by name, on both sides (`addPack`) */ packs?: Record<string, Pack>; /** roofs one stands on, by name: they are made from their numbers where they are needed, since a function cannot cross */ roofs?: Record<string, (...n: number[]) => Over>; /** what grows on its sheets */ grow?: Grow; /** from how far off its places are drawn plainly, and so on: what differs from the delta (`PLAIN` in kit.ts) */ swap?: Partial<Swap>;
   open?(): unknown; close?(): void;
+  /** Its part in what is played: answers the questions of its talks, does what they tell the world, shows its papers, says lines in passing. The same form as a tale of the delta (`Side` in game/tales/index.ts), and there as long as the region is. */ side?(g: Game, t: Tales): Side;
 }
 /** What a region's script is given, since it can import nothing: `atlas.region('stair', engine => ({ ... }))`. Nobody writes that by hand: a region imports what it needs like everything else, and the build turns it into this (`tools/pack.mjs`). */
 export interface Atlas<Engine = unknown> { region(id: string, make: (engine: Engine) => Region): void }

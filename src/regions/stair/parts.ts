@@ -2,11 +2,16 @@
 import * as THREE from 'three';
 import { Geo } from '../../models/geo';
 import { MATS, type Kit } from '../../models/kit';
-import { addPack, dropPack, stamp } from '../../models/parts';
+import { addPack, dropPack, stamp, type Pack } from '../../models/parts';
 import type { Over } from '../../models/rooftop';
+import type { Solid } from '../../world/contract';
+import type { Col } from '../../world/physics';
 import { inkMat } from '../../render/ink';
-/** Nothing of it is in the game before this is called, and nothing after `leaveStair`. */
-export const loadStair = async () => addPack('stair', await import('./parts.data')), leaveStair = () => dropPack('stair');
+import * as PACK from './parts.data';
+/** For `Region.packs`: the engine puts it where everybody finds it, and takes it away again. */
+export const PACKS = { stair: PACK as Pack };
+/** The same for whoever has no engine round him: tests and the stage. */
+export const loadStair = async () => addPack('stair', PACK as Pack), leaveStair = () => dropPack('stair');
 
 /** The upper floors of each house from below, one letter each: A an open gallery, B a store with a loading door, C the long window. The far forms are modelled from this same row. */
 export const UPPER = { A: ['', 'A', 'CA', 'ACA', 'CAAC'], B: ['', 'B', 'BB', 'BAB', 'BBAB'], C: ['', 'C', 'CA', 'AAC', 'ACAA'], K: ['CD'] } as Record<string, string[]>;
@@ -53,21 +58,31 @@ export function houseGeo(id: string, form: Form, glaze: readonly number[] = GLAZ
   const to = [new Geo(), new Geo(), new Geo(), new Geo()], M = new THREE.Matrix4(), N = new THREE.Matrix3(), T = [LIME, ...glaze, CLOTHS[(id.charCodeAt(0) + +id[1]) % 5]]; for (const [n, x, y, z, ry, w = 1, d = 1] of rows(id, form)) { M.makeRotationY(ry).scale(new THREE.Vector3(w, 1, d)).setPosition(x, y, z); N.getNormalMatrix(M); stamp(to, n, M, N, T); }
   const pour = poured; return { solid: pour(to[0]), win: pour(to[2]) };
 }
+/** A finished list of triangles as plain arrays, for the way out of the worker: places, which way a corner looks, colours. */
+export interface Bare { p: Float32Array; n: Int8Array; c: Uint16Array }
+export const bareOf = (g: THREE.BufferGeometry): Bare => { const b = (k: string) => (g.attributes[k] as THREE.InterleavedBufferAttribute).data.array; return { p: g.attributes.position.array as Float32Array, n: b('normal') as Int8Array, c: b('color') as Uint16Array }; };
+export const wrapped = ({ p, n, c }: Bare) => { const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.BufferAttribute(p, 3)); o.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(n, 4), 3, 0, true)); o.setAttribute('color', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(c, 4), 3, 0, true)); return o; };
 /** A finished list of triangles as the graphics card takes it. */
 export function poured(g: Geo) { const n = g.p.length / 3, P = g.p.done, S = new Int8Array(n * 4), C = new Uint16Array(n * 4), a = g.n.a, c = g.c.a; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { S[i * 4 + k] = Math.round(a[i * 3 + k] * 127); C[i * 4 + k] = Math.min(65535, c[i * 3 + k] * 65535); } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.BufferAttribute(P, 3)); o.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(S, 4), 3, 0, true)); o.setAttribute('color', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(C, 4), 3, 0, true)); return o; }
 /** The surface of these houses: large lime walls keep a few broad stains and no specks. Shared by all of them; made at the first call. */
 let walls: THREE.Material | null = null; export const wallMat = () => (walls ??= inkMat({ vertexColors: true, key: 'solid', calm: true }));
 /** The same for what is set down with `k.part`: call it with what `k.mesh()` gave. */
 export const calm = <O extends THREE.Object3D>(o: O): O => { o.traverse((m: any) => { if (m.material === MATS.solid) m.material = wallMat(); }); return o; };
+const unit = (v: number) => Math.max(0, Math.min(1, v));
+/** The roofs one stands on, by name and measures, since a function cannot be handed from the worker to the page (`Region.roofs`): the two large ones stretched along and across; the eave before a floor, from its outer edge to the wall; the narrow one at the side of a floor that steps back, left or right; the tiles over a side that can be seen. */
+export const STAIR_ROOFS: Record<string, (...n: number[]) => Over> = {
+  'stair.E': (rx, rz) => (u, v) => overE(u / rx, v / rz), 'stair.G': (rx, rz) => (u, v) => overG(u / rx, v / rz), 'stair.eave': (lo, hi, out) => (_, v) => lo + (hi - lo) * unit(0.5 - v / out) + BACK,
+  'stair.side': (lo, hi, e) => q => lo + (hi - lo) * unit((3.36 - Math.abs(q + e * 2.97)) / 0.78) + BACK, 'stair.pent': e => q => 0.16 - 0.66 * unit((e * q + 0.36) / 0.72) + BACK,
+};
 /** What one runs into and stands on: walls to climb, a roof that carries over its whole width. Call after `k.at`; x, y, z, ry as for the stamp; free: what `freeSide` gave for this house. */
 export function houseCols(k: Kit, id: string, x = 0, y = 0, z = 0, ry = 0, free: Row[] = []) {
-  const c = Math.cos(ry), s = Math.sin(ry), at = (lx: number, lz: number): [number, number] => [x + lx * c + lz * s, z - lx * s + lz * c], top = wallTop(id), n = +id[1], r = hipped(id) ? ROOF_G : ROOF_E, over = hipped(id) ? overG : overE, K = id[0] === 'K' ? JETTY : 0, back = steps(id), F = FRONT + JETTY, [rx, rz, dz] = roofFit(id);
-  const box = (w: number, h: number, d: number, lx: number, ly: number, lz: number, o = {}) => { const [px, pz] = at(lx, lz); k.col(w, h, d, px, y + ly, pz, o, ry); }, tiles = (lx: number, ly: number, lz: number, hw: number, hd: number, h: number, f: Over) => { const [px, pz] = at(lx, lz), [wx, wz] = k.w(px, pz), a = k.ry + ry; k.cols.push(k.ph.add({ x: wx, z: wz, y0: k.y + y + ly, y1: k.y + y + ly + h, hw, hd, s: Math.sin(a), c: Math.cos(a), solid: false, surf: 'wood', group: k.name, over: f })); };
+  const c = Math.cos(ry), s = Math.sin(ry), at = (lx: number, lz: number): [number, number] => [x + lx * c + lz * s, z - lx * s + lz * c], top = wallTop(id), n = +id[1], r = hipped(id) ? ROOF_G : ROOF_E, K = id[0] === 'K' ? JETTY : 0, back = steps(id), F = FRONT + JETTY, [rx, rz, dz] = roofFit(id);
+  const box = (w: number, h: number, d: number, lx: number, ly: number, lz: number, o = {}) => { const [px, pz] = at(lx, lz); k.col(w, h, d, px, y + ly, pz, o, ry); }, tiles = (lx: number, ly: number, lz: number, hw: number, hd: number, h: number, roof: [name: `${string}.${string}`, ...n: number[]]) => { const [px, pz] = at(lx, lz), [wx, wz] = k.w(px, pz), a = k.ry + ry; k.cols.push(k.ph.add({ x: wx, z: wz, y0: k.y + y + ly, y1: k.y + y + ly + h, hw, hd, s: Math.sin(a), c: Math.cos(a), solid: false, surf: 'wood', group: k.name, roof, over: STAIR_ROOFS[roof[0]](...(roof.slice(1) as number[])) } as Solid & Col)); };
   box(6, Q, 9, 0, 0, 0); const mid = back ? top - UP : top; if (n > 1 && mid > Q) box(6 + K, mid - Q, 9 + JETTY, K / 2, Q, JETTY / 2); if (back) box(6 - 2 * STEP, UP, 9, 0, mid, 0);
-  tiles(K / 2, top, r.z * rz + dz, r.W * rx, r.D * rz, r.h, (u, v) => over(u / rx, v / rz));
+  tiles(K / 2, top, r.z * rz + dz, r.W * rx, r.D * rz, r.h, [hipped(id) ? 'stair.G' : 'stair.E', rx, rz]);
   // the eaves between the floors carry too
-  [...floors(id)].forEach((u, i, a) => { const ly = Q + i * UP, step = back && i === a.length - 1, lo = step ? -0.42 : -0.66, hi = step ? 0.5 : u === 'A' ? -0.03 : 0.44, out = step ? 1.4 : u === 'A' ? 0.95 : 1.05, z0 = F + (step ? 0.95 : out); tiles(K / 2, ly, z0 - out / 2, (step ? 3.36 : 3.06) + K / 2, out / 2, 0.4, (_, v) => lo + (hi - lo) * Math.max(0, Math.min(1, 0.5 - v / out)) + BACK); if (step) for (const e of [-1, 1]) tiles(e * 2.97, ly, 0, 0.39, 4.5, 0.4, q => lo + (hi - lo) * Math.max(0, Math.min(1, (3.36 - Math.abs(q + e * 2.97)) / 0.78)) + BACK); });
-  for (const [, px, py, pz] of free) { const e = Math.sign(px); tiles(px + e * 0.36, py, pz, 0.36, 4.3, 0.4, q => 0.16 - 0.66 * Math.max(0, Math.min(1, (e * q + 0.36) / 0.72)) + BACK); }
+  [...floors(id)].forEach((u, i, a) => { const ly = Q + i * UP, step = back && i === a.length - 1, lo = step ? -0.42 : -0.66, hi = step ? 0.5 : u === 'A' ? -0.03 : 0.44, out = step ? 1.4 : u === 'A' ? 0.95 : 1.05, z0 = F + (step ? 0.95 : out); tiles(K / 2, ly, z0 - out / 2, (step ? 3.36 : 3.06) + K / 2, out / 2, 0.4, ['stair.eave', lo, hi, out]); if (step) for (const e of [-1, 1]) tiles(e * 2.97, ly, 0, 0.39, 4.5, 0.4, ['stair.side', lo, hi, e]); });
+  for (const [, px, py, pz] of free) { const e = Math.sign(px); tiles(px + e * 0.36, py, pz, 0.36, 4.3, 0.4, ['stair.pent', e]); }
   if (K) { const [bx, bz] = at(3 + JETTY - 0.22, FRONT + JETTY - 0.22); k.colCyl(1.15, UP + 0.4, bx, y + top - UP, bz); } // the bay
   return k;
 }

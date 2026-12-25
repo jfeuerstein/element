@@ -1,6 +1,8 @@
 import type { V2 } from '../core/math';
 /** The Lantern Delta. +x east, +z south. All numbers in metres. */
 export const HALF = 640;
+/** Whether somebody stands outside the delta, and how far off its houses and plants are still drawn from there: behind that they are specks in the haze, and cost as much as a street in front of one's eyes. Inside the delta nothing is left out. */
+export const outside = (x: number, z: number) => Math.max(Math.abs(x), Math.abs(z)) - HALF; export const BEHIND = 1400;
 /** Metres between two points of the ground, and how many points there are along one side of the delta. */
 export const CELL = 2, N = (HALF * 2) / CELL + 1;
 
