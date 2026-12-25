@@ -2,7 +2,7 @@
 One glaze for each basin (T1) on the ridge, on the ends of the tiles, on doors and cloth. T0 is the lime."""
 from base import *
 TIM, OLD, RAW, PALE = 0x65503f, 0x48392f, 0x8f7757, 0xb39b78
-TILE, BED, LATH, SOFF = 0x64645c, 0x474640, 0x5e4c3e, 0x5d4a3b
+TILE, BED, LATH, SOFF = 0x64645c, 0x504f48, 0x5e4c3e, 0x5d4a3b
 PAPER_ = [0xeadfbe, 0xe3d6b2, 0xf0e7cb]; CLOTH = [0xb4553a, 0xe9d8ae, 0x5b7a83]
 Q, U, J = 3.2, 2.6, .45                                                       # height of the floor on the quay, of an upper one; how far the first upper floor stands out
 T2, T3 = (lambda k=1.: ('T2', k)), (lambda k=1.: ('T3', k))                    # doors and shutters; cloth
@@ -12,12 +12,12 @@ def face(p, V, F, D, col, ang=30, keep=False, mat=0):
     V = [np.array(v, float) for v in V]; G = []
     for i, f in enumerate(F): d = D[i] if isinstance(D, list) else D; n = sum(np.cross(V[f[k]] - V[f[0]], V[f[k + 1]] - V[f[0]]) for k in range(1, len(f) - 1)); G.append(f if n @ np.array(d, float) > 0 else f[::-1])
     p.add(V, G, col, ang, mat, keep); return p
-def rise(t): return .60 * t + .40 * t * t                                     # from the eave (0) to the ridge (1): flat below, steep above
-def roll(p, P, side, w=.105, t=.10, disc=None, tone=1., seg=None):
+def rise(t): return .72 * t + .28 * t * t                                     # from the eave (0) to the ridge (1): flat below, steep above
+def roll(p, P, side, w=.105, t=.10, disc=None, tone=1., band=0):
     """One row of round tiles from the eave up. Three edges are enough: the pen draws the rest."""
     P = [np.array(q, float) for q in P]; side = np.array(side, float); d = P[-1] - P[0]; up = np.cross(d, side); up = up if up[1] > 0 else -up; up /= np.linalg.norm(up); V, F, D, C = [], [], [], []
     for q in P: V += [q - side * w, q + up * t, q + side * w]
-    for i in range(len(P) - 1): c = dim(TILE, tone * (.90 + .22 * p.r.random())); F += [[3 * i, 3 * i + 1, 3 * i + 4, 3 * i + 3], [3 * i + 1, 3 * i + 2, 3 * i + 5, 3 * i + 4]]; D += [up - side, up + side]; C += [c, c]
+    for i in range(len(P) - 1): k = tone * (.90 + .22 * p.r.random()); c = T1(k) if i < band else dim(TILE, k); F += [[3 * i, 3 * i + 1, 3 * i + 4, 3 * i + 3], [3 * i + 1, 3 * i + 2, 3 * i + 5, 3 * i + 4]]; D += [up - side, up + side]; C += [c, c]
     face(p, V, F, D, C, 70)
     if disc is not None: o = P[0] - P[1]; o[1] = 0; o /= np.linalg.norm(o); c = P[0] + o * .025 + A3(0, .015, 0); face(p, [c + side * math.cos(k / 6 * TAU) * (w * .84) + A3(0, 1, 0) * math.sin(k / 6 * TAU) * (w * .84) for k in range(6)], [[0, 1, 2, 3, 4, 5]], o, disc)
 def grid(p, G, d, col, ang=30, keep=False): # a surface from rows of points that looks towards d
@@ -73,8 +73,8 @@ def shelf(p, x, y, w, z, dep=.50, green=True): # the lower shutter let down on t
     c = T2(.95); p.push(x, y, z, .07); p.box(w, .035, dep, c, 0, 0, dep / 2, bev=0); p.pop()
     for s in (-1, 1): p.tube([[x + s * (w / 2 - .04), y - .01, z + dep - .04], [x + s * (w / 2 - .02), y + .62, z + .01]], .010, 3, CORD, cap=False)
     if green: pot(p, x - w * .22, y + .02, z + dep * .5, .09, .13, green=4, L=.30, seg=5); pot(p, x + w * .20, y + .02, z + dep * .45, .07, .11, col=0x8d9a94, green=4, L=.22, droop=1.8, seg=5)
-def lantern(p, x, y, z, r=.17, cord=.3):
-    p.lathe([(r * .55, -.36 * r / .15), (r, -.24 * r / .15), (r, -.10 * r / .15), (r * .55, 0)], 6, 0xf0c98a, x, y, z, ang=50, mat=2); p.lathe([(r * .62, 0), (r * .5, .04), (0, .05)], 6, T1(.8), x, y, z, ang=20); p.lathe([(r * .62, -.40 * r / .15), (r * .62, -.35 * r / .15)], 6, T1(.8), x, y, z, ang=20)
+def lantern(p, x, y, z, r=.17, cord=.3): # paper between two broad bands of glaze: by day the bands are what one sees
+    k = r / .17; p.lathe([(r, -.29 * k), (r * 1.04, -.12 * k)], 6, 0xf0c98a, x, y, z, ang=50, mat=2); p.lathe([(r * 1.05, -.12 * k), (r * .62, .02 * k), (0, .06 * k)], 6, [T1(1.05), T1(.8)], x, y, z, ang=20); p.lathe([(0, -.42 * k), (r * .55, -.42 * k), (r * 1.02, -.29 * k)], 6, [T1(.7), T1(1.)], x, y, z, ang=20)
     if cord: bar(p, x, y + .04, x, y + cord, .02, z, z + .005, OLD)
 def curtain(p, x0, x1, y, h, z, n, cols, gap=.05, tilt=.10): # short cloth over a door, slit from below
     for i in range(n):
@@ -84,11 +84,11 @@ def rail(p, x0, x1, z, kind, y0=.14, y1=.84, sheer=.12, cell=.52, posts=()):
     """A carved rail. Its upper edge has the sheer of a boat."""
     n = 6; m, hw = (x0 + x1) / 2, (x1 - x0) / 2; X = [lerp(x0, x1, i / n) for i in range(n + 1)]; e = lambda x: sheer * abs((x - m) / hw) ** 2.4
     grid(p, [[(x, y1 + e(x) - .07, z + .06) for x in X], [(x, y1 + e(x), z + .06) for x in X]], (0, 0, 1), dim(TIM, 1.12)); grid(p, [[(x, y1 + e(x), z + .06) for x in X], [(x, y1 + e(x), z - .06) for x in X]], (0, 1, 0), dim(TIM, 1.2)); grid(p, [[(x, y1 + e(x) - .07, z + .06) for x in X], [(x, y1 + e(x) - .07, z - .03) for x in X]], (0, -1, 0), dim(TIM, .7))
-    front(p, x1 - x0, .08, .06, TIM, m, y0 - .08, z - .02, .012); nb = max(2, round((x1 - x0) / .46)); cw = (x1 - x0) / nb; c = dim(TIM, 1.02)
-    for i in range(nb + 1): lath(p, [(lerp(x0, x1, i / nb), y0), (lerp(x0, x1, i / nb), y1 - .04 + e(lerp(x0, x1, i / nb)))], z, .05, c)
+    front(p, x1 - x0, .08, .06, TIM, m, y0 - .08, z - .02, .012); nb = max(2, round((x1 - x0) / .69)); cw = (x1 - x0) / nb; c = dim(TIM, 1.02)
+    for i in range(nb + 1): lath(p, [(lerp(x0, x1, i / nb), y0), (lerp(x0, x1, i / nb), y1 - .04 + e(lerp(x0, x1, i / nb)))], z, .06, c)
     for i in range(nb): # one row of the pattern cut from board: fish scale, wave or rope
-        a = x0 + i * cw; b = y1 - .07 + e(a + cw / 2); P = [(a + u * cw, b + v * .30) for u, v in U5] if kind == 'scale' else [(a + k / 4 * cw, y0 + .34 + .10 * math.sin(k / 4 * TAU)) for k in range(5)] if kind == 'wave' else None
-        for Q_ in [P] if P else [[(a + cw * (.5 - .32 * s * math.cos(k / 4 * TAU)), y0 + (y1 - .07 - y0) * k / 4) for k in range(5)] for s in (-1, 1)]: lath(p, Q_, z + .012, .062, c)
+        a = x0 + i * cw; b = y1 - .07 + e(a + cw / 2); P = [(a + u * cw, b + v * .40) for u, v in U5] if kind == 'scale' else [(a + k / 4 * cw, y0 + .34 + .10 * math.sin(k / 4 * TAU)) for k in range(5)] if kind == 'wave' else None
+        for Q_ in [P] if P else [[(a + cw * (.5 - .32 * s * math.cos(k / 6 * TAU)), y0 + (y1 - .07 - y0) * k / 6) for k in range(7)] for s in (-1, 1)]: lath(p, Q_, z + .012, .075, c)
     for x in posts: front(p, .085, y1 + e(x) + .07 - y0 + .08, .10, TIM, x, y0 - .08, z - .04, .015)
 def post(p, x, z, y0, y1, w=.14, base=True, knees=(-1, 1), col=TIM):
     """A slender post; it stands on a stone and holds its beam with two grown knees."""

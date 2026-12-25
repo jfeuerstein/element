@@ -2,8 +2,9 @@
 A front is 6 m wide; x = 0 is its middle, y = 0 the floor it stands on, z = 0 the plane of its wall, and it looks along +z. T0 is the lime, T1 the glaze of the basin."""
 from family import *
 # ---- roofs. y = 0 is the top of the wall
-RE = dict(W=3.30, D=5.55, z=.30, h=2.55, y=-.24, L=.44)                      # ridge along the quay
-RG = dict(W=3.42, D=5.55, z=.30, h=2.55, y=-.24, L=.62, V=2.15, G=1.95)      # the same with all four sides sloped and a small gable high up on the left and right
+RE = dict(W=3.30, D=5.55, z=.30, h=3.25, y=-.24, L=.48)                      # ridge along the quay
+RG = dict(W=3.42, D=5.55, z=.30, h=3.25, y=-.24, L=.66, V=2.15, G=1.95)      # the same with all four sides sloped and a small gable high up on the left and right
+BAND = .10
 def liftE(x): return RE['L'] * abs(x / RE['W']) ** 2.5
 def yE(x, t): return RE['y'] + RE['h'] * rise(t) + liftE(x) * (1 - .22 * t)
 def yG(x, z): # z from the middle of the roof
@@ -14,10 +15,10 @@ def verge(p, P, s, th=.20): # the board under the edge of a roof that ends over 
 @part('roofE', seed=252, reach=.5, gutter=1, ao=.8)                           # ridge along the quay: 6.6 wide, from z = -5.25 to 5.85. The front wall under it stands at 4.95, the back one at -4.5
 def _(p):
     r = RE; W, D, zc = r['W'], r['D'], r['z']; S = lambda x, s, t: A3(x, yE(x, t), zc + s * D * (1 - t)); X = [W * q for q in (-1, -.86, -.66, -.36, 0, .36, .66, .86, 1)]
-    for s, n, st in ((1, 17, 3), (-1, 13, 2)):
-        grid(p, [[S(x, s, t) for x in X] for t in (0, .3, .65, 1.)], (0, 1, 0), BED, 40, True)
-        for i in range(n): x = ((i + .5) / n * 2 - 1) * (W - .06); roll(p, [S(x, s, t) for t in ([0, .34, .67, .97] if st == 3 else [0, .5, .97])], (1, 0, 0), disc=T1(1.) if s > 0 else None)
-        for i in range(n - 1) if s > 0 else (): x = ((i + 1) / n * 2 - 1) * (W - .06); q = S(x, s, 0); face(p, [q + A3(-.10, .02, .03), q + A3(.10, .02, .03), q + A3(0, -.13, .035)], [[0, 1, 2]], (0, 0, 1), dim(TILE, 1.1))
+    for s, n, st in ((1, 17, 3), (-1, 13, 2)): # a band of glaze runs along the eave and up the edges, as a boat has one painted strake under its rail
+        grid(p, [[S(x, s, t) for x in X] for t in (0, BAND, .4, .7, 1.)], (0, 1, 0), [T1(.62)] * 8 + [BED] * 24, 40, True)
+        for i in range(n): x = ((i + .5) / n * 2 - 1) * (W - .06); roll(p, [S(x, s, t) for t in ([0, BAND, .5, .97] if st == 3 else [0, BAND, .97])], (1, 0, 0), disc=T1(1.05) if s > 0 else None, band=9 if i in (0, n - 1) else 1)
+        for i in range(n - 1) if s > 0 else (): x = ((i + 1) / n * 2 - 1) * (W - .06); q = S(x, s, 0); face(p, [q + A3(-.10, .02, .03), q + A3(.10, .02, .03), q + A3(0, -.13, .035)], [[0, 1, 2]], (0, 0, 1), T1(.86))
         zw = 4.95 if s > 0 else -4.5; tw = 1 - abs(zw - zc) / D; eave(p, [S(x, s, 0) - A3(0, .02, 0) for x in X], [A3(x, yE(x, tw) - .20, zw) for x in X], (0, 0, s), 11 if s > 0 else 0)
         for e in (-1, 1): verge(p, [S(e * W, s, t) for t in (0, .33, .67, 1)], e)
     for e in (-1, 1): Z = [-4.5, -2.2, zc, 2.8, 4.95]; V = [(e * 3, 0, z) for z in Z] + [(e * 3, yE(3, 1 - abs(z - zc) / D) - .06, z) for z in Z]; face(p, V, [[i, i + 1, i + 6, i + 5] for i in range(4)], (e, 0, 0), T0(.98), 10, True)
@@ -27,43 +28,61 @@ def _(p):
 def _(p):
     r = RG; W, D, zc, V0, G = r['W'], r['D'], r['z'], r['V'], r['G']; H = W - V0; S = lambda x, z: A3(x, yG(x, z), z + zc); q9 = (-1, -.88, -.66, -.34, 0, .34, .66, .88, 1)
     for s, n in ((1, 17), (-1, 13)):
-        lim = lambda d: W - min(d, H); grid(p, [[S(a * lim(d), s * (D - d)) for a in q9] for d in (0, .55, H, 3.2, D)], (0, 1, 0), BED, 40, True)
+        lim = lambda d: W - min(d, H); grid(p, [[S(a * lim(d), s * (D - d)) for a in q9] for d in (0, .55, H, 3.2, D)], (0, 1, 0), [T1(.62)] * 8 + [BED] * 24, 40, True)
         for i in range(n):
             x = ((i + .5) / n * 2 - 1) * (W - .10); m = D * .97 if abs(x) < V0 - .05 else W - abs(x) - .04
-            if m > .12: roll(p, [S(x, s * (D - d)) for d in ([0, 1.0, 2.8, m] if m > 2 else [0, m])], (1, 0, 0), disc=T1(1.) if s > 0 else None)
-        for i in range(n - 1) if s > 0 else (): x = ((i + 1) / n * 2 - 1) * (W - .10); q = S(x, s * D); face(p, [q + A3(-.10, .02, .03), q + A3(.10, .02, .03), q + A3(0, -.13, .035)], [[0, 1, 2]], (0, 0, 1), dim(TILE, 1.1))
+            if m > .12: roll(p, [S(x, s * (D - d)) for d in ([0, .55, 2.6, m] if m > 2 else [0, .55, m] if m > .7 else [0, m])], (1, 0, 0), disc=T1(1.05) if s > 0 else None, band=1)
+        for i in range(n - 1) if s > 0 else (): x = ((i + 1) / n * 2 - 1) * (W - .10); q = S(x, s * D); face(p, [q + A3(-.10, .02, .03), q + A3(.10, .02, .03), q + A3(0, -.13, .035)], [[0, 1, 2]], (0, 0, 1), T1(.86))
         zw = 4.95 if s > 0 else -4.5; X = [W * a for a in q9]; eave(p, [S(x, s * D) - A3(0, .02, 0) for x in X], [A3(x * .88, yG(x * .8, zw - zc) - .16, zw) for x in X], (0, 0, s), 11 if s > 0 else 0)
         for e in (-1, 1): verge(p, [S(e * V0, s * (D - d)) + A3(0, .01, 0) for d in (H, 2.6, 4., D)], e, .18)
     for e in (-1, 1):
-        q7 = (-1, -.90, -.60, 0, .60, .90, 1); grid(p, [[S(e * (W - d), a * (D - d)) for a in q7] for d in (0, .6, H)] + [[S(e * V0, a * (D - H)) + A3(-e * .25, .16, 0) for a in q7]], (0, 1, 0), BED, 40, True); n = 20
+        q7 = (-1, -.90, -.60, 0, .60, .90, 1); grid(p, [[S(e * (W - d), a * (D - d)) for a in q7] for d in (0, .6, H)] + [[S(e * V0, a * (D - H)) + A3(-e * .25, .16, 0) for a in q7]], (0, 1, 0), [T1(.62)] * 6 + [BED] * 12, 40, True); n = 20
         for i in range(n):
             z = ((i + .5) / n * 2 - 1) * (D - .12); m = min(H + .1, D - abs(z) - .04)
-            if m > .15: a, b = S(e * W, z), S(e * (W - min(m, H)), z); roll(p, [a, b + (A3(-e * .12, .07, 0) if m > H else 0)], (0, 0, 1))
+            if m > .15: a, b = S(e * W, z), S(e * (W - min(m, H)), z); roll(p, [a] + ([S(e * (W - .55), z)] if m > .7 else []) + [b + (A3(-e * .12, .07, 0) if m > H else 0)], (0, 0, 1), band=1)
         Z = [D * a for a in q7]; eave(p, [S(e * W, z) - A3(0, .02, 0) for z in Z], [A3(e * 3, yG(3, z * .8) - .14, z * .82 + zc * .9) for z in Z], (e, 0, 0))
         zs = [-(D - H), -2.2, 0, 2.2, D - H]; b = yG(V0, D - H) + .12; P = [(e * G, b, z + zc) for z in (zs[0], zs[-1])] + [(e * G, yG(G, z) - .05, z + zc) for z in zs[::-1]]; face(p, P, [list(range(len(P)))], (e, 0, 0), T0(.95), 10, True)
         for s in (-1, 1): c = S(e * W, s * D); o = A3(e, 0, s) / math.sqrt(2); horn(p, [c + o * .34 + A3(0, .26, 0), c + o * .12 + A3(0, .09, 0), c - o * .25 + A3(0, -.01, 0), S(e * (W - .75), s * (D - .75)) + A3(0, .05, 0), S(e * V0, s * (D - H)) + A3(0, .07, 0)])
     X = [G * 1.09 * a for a in (-1, -.6, -.2, .2, .6, 1)]; ridge(p, [(x, yG(x, 0) - .03, zc) for x in X])
-def skirt(p, x0, x1, c0=False, c1=False, n=15, m=9, out=.95):
-    """An eave of tiles between two floors; y = 0 is the floor above. c0, c1: it goes on round a corner there."""
+def skirt(p, x0, x1, c0=False, c1=False, n=15, m=9, out=.95, lo=-.66, hi=-.03, own=True):
+    """An eave of tiles between two floors; y = 0 is the floor above, the tiles go from lo to hi. c0, c1: it goes on round a corner there."""
     mid, a = (x0 + x1) / 2, (x1 - x0) / 2; b0, b1 = x0 - (out if c0 else .06), x1 + (out if c1 else .06); e = lambda x: .17 * abs(min(1.4, abs(x - mid) / a)) ** 2.6 + (.16 * max(0, (x - x1 + .5) / (out + .5)) ** 2 if c1 else 0) + (.16 * max(0, (x0 + .5 - x) / (out + .5)) ** 2 if c0 else 0)
-    Y = lambda x, t: -.52 + .46 * rise(t) + e(x) * (1 - .75 * t); L = lambda t: (b0 + (out * t if c0 else 0), b1 - (out * t if c1 else 0)); S = lambda x, t: A3(x, Y(x, t), out * (1 - t)); k = 6
+    Y = lambda x, t: lo + (hi - lo) * (.62 * t + .38 * t * t) + e(x) * (1 - .75 * t); L = lambda t: (b0 + (out * t if c0 else 0), b1 - (out * t if c1 else 0)); S = lambda x, t: A3(x, Y(x, t), out * (1 - t)); k = 6
     grid(p, [[S(lerp(*L(t), i / k), t) for i in range(k + 1)] for t in (0, .5, 1)], (0, 1, 0), BED, 40, True)
     for i in range(n):
         x = lerp(b0 + .04, b1 - .04, (i + .5) / n); t = min(1, (x - b0) / out if c0 else 1, (b1 - x) / out if c1 else 1)
-        if t > .15: roll(p, [S(x, 0), S(x, t * .5), S(x, t)] if False else [S(x, 0), S(x, t)], (1, 0, 0), disc=T1(1.05))
-    for i in range(1, n): x = lerp(b0 + .04, b1 - .04, i / n); q = S(x, 0); face(p, [q + A3(-.10, .02, .03), q + A3(.10, .02, .03), q + A3(0, -.12, .035)], [[0, 1, 2]], (0, 0, 1), dim(TILE, 1.1))
-    X = [lerp(b0, b1, i / k) for i in range(k + 1)]; I = [lerp(x0, x1, i / k) for i in range(k + 1)]; eave(p, [S(x, 0) - A3(0, .02, 0) for x in X], [A3(x, Y(x, 1) - .26, 0) for x in I], (0, 0, 1), m, .13, .7); front(p, x1 - x0, .20, .09, TIM, mid, -.62, 0, .015, sides='b')
+        if t > .15: roll(p, [S(x, 0), S(x, t * .5), S(x, t)], (1, 0, 0), disc=T1(1.05))
+    for i in range(1, n): x = lerp(b0 + .04, b1 - .04, i / n); q = S(x, 0); face(p, [q + A3(-.10, .02, .03), q + A3(.10, .02, .03), q + A3(0, -.12, .035)], [[0, 1, 2]], (0, 0, 1), T1(.86))
+    X = [lerp(b0, b1, i / k) for i in range(k + 1)]; I = [lerp(x0, x1, i / k) for i in range(k + 1)]; eave(p, [S(x, 0) - A3(0, .02, 0) for x in X], [A3(x, lo - .02, 0) for x in I], (0, 0, 1), m, .13, .7); front(p, x1 - x0, .20, .09, TIM, mid, lo - .20, 0, .015, sides='b')
     grid(p, [[(x, Y(x, 1) - .03, .10) for x in I], [(x, Y(x, 1) + .10, .0) for x in I]], (0, .3, 1), T1(.95))
     for c, x, s in ((c0, b0, -1), (c1, b1, 1)):
-        if not c: verge(p, [S(x, 0), S(x, .5), S(x, 1)], s, .15); face(p, [S(x, 0) - A3(s * .02, .15, 0), S(x, 1) - A3(s * .02, .15, 0), A3(x - s * .02, Y(x, 1) - .42, 0)], [[0, 1, 2]], (s, 0, 0), dim(SOFF, .7))
-    if c1: o = A3(1, 0, 1) / math.sqrt(2); c = S(b1, 0); horn(p, [c + o * .28 + A3(0, .22, 0), c + o * .10 + A3(0, .08, 0), c - o * .3 + A3(0, .04, 0), S(b1 - out, 1) + A3(0, .06, 0)], .11, .20)
+        if not c: verge(p, [S(x, 0), S(x, .5), S(x, 1)], s, .15); face(p, [S(x, 0) - A3(s * .02, .15, 0), S(x, 1) - A3(s * .02, .15, 0), A3(x - s * .02, lo - .18, 0)], [[0, 1, 2]], (s, 0, 0), dim(SOFF, .7))
+    if c1 and own: o = A3(1, 0, 1) / math.sqrt(2); c = S(b1, 0); horn(p, [c + o * .28 + A3(0, .22, 0), c + o * .10 + A3(0, .08, 0), c - o * .3 + A3(0, .04, 0), S(b1 - out, 1) + A3(0, .06, 0)], .11, .20)
 @part('skirt', seed=260, reach=.45, gutter=1, ao=.8)                          # between two floors: 6.1 wide, .95 out; y = 0 is the floor above, the eave hangs .5 lower
 def _(p): skirt(p, -3, 3)
+@part('skirtT', seed=261, reach=.45, gutter=1, ao=.8)                         # the tall one, under a floor with windows: its tiles reach .44 up that wall
+def _(p): skirt(p, -3, 3, out=1.05, hi=.44)
+@part('collar', seed=263, reach=.45, gutter=1, ao=.8)                        # under a top floor that stands back on three sides (5.16 wide, its front at z = -.45): the eave goes round it. z = 0 is the front of the floor below
+def _(p):
+    a, b, zf, zw, zb, lo, hi = 2.58, 3.36, .95, -.45, -9.45, -.42, .50; fall = lambda t: lo + (hi - lo) * t; L = lambda q: .24 * abs(q) ** 3
+    F = lambda x, t: A3(x, fall(t) + L(x / b) * (1 - .8 * t), lerp(zf, zw, t)); Sd = lambda s, z, t: A3(s * lerp(b, a, t), fall(t) + .02 + .24 * smooth(-1.6, zf, z) ** 2 * (1 - .8 * t), z); k = 8
+    grid(p, [[F(lerp(-1, 1, i / k) * lerp(b, a, t), t) for i in range(k + 1)] for t in (0, .5, 1)], (0, 1, 0), BED, 40, True); n = 16
+    for i in range(n):
+        x = lerp(-b + .10, b - .10, (i + .5) / n); t = min(1, (b - abs(x)) / (b - a)); roll(p, [F(x, 0), F(x, t * .5), F(x, t)] if t > .3 else [F(x, 0), F(x, t)], (1, 0, 0), disc=T1(1.05))
+        if i: x = lerp(-b + .10, b - .10, i / n); q = F(x, 0); face(p, [q + A3(-.10, .02, .03), q + A3(.10, .02, .03), q + A3(0, -.12, .035)], [[0, 1, 2]], (0, 0, 1), T1(.86))
+    X = [lerp(-b, b, i / k) for i in range(k + 1)]; eave(p, [F(x, 0) - A3(0, .02, 0) for x in X], [A3(x * 3 / b, lo - .02, 0) for x in X], (0, 0, 1), 9, .13, .7); front(p, 6, .20, .09, TIM, 0, lo - .20, 0, .015, sides='b')
+    for s in (-1, 1):
+        Z = [zf, -.6, -2.6, zb]; W = [zw, -.9, -2.6, zb]; grid(p, [[Sd(s, z, 0) for z in Z], [Sd(s, w, 1) for w in W]], (0, 1, 0), BED, 40, True); eave(p, [Sd(s, z, 0) - A3(0, .02, 0) for z in Z], [A3(s * 3, lo - .02, min(z, 0)) for z in Z], (s, 0, 0), 0, .13)
+        for i in range(17): z = lerp(zf - .5, zb + .2, i / 16); t = min(1, (zf - z) / (zf - zw)); roll(p, [Sd(s, z, 0), Sd(s, z, t)], (0, 0, 1), .11, .09)
+        c = F(s * b, 0); o = A3(s * .5, 0, .87); horn(p, [c + o * .28 + A3(0, .22, 0), c + o * .10 + A3(0, .08, 0), c - o * .3 + A3(0, .06, 0), F(s * a, 1) + A3(0, .06, 0)], .11, .20)
+        e = [Sd(s, zb, 0), Sd(s, zb, 1)]; face(p, [e[0], e[1], e[1] - A3(0, .5, 0), e[0] - A3(0, .15, 0)], [[0, 1, 2, 3]], (0, 0, -1), TIM)
+@part('pent', seed=262, reach=.45, gutter=1, ao=.8)                          # for a side that stands free: 8.6 long, .7 out, at any floor. A place sets it, a house in a row has none
+def _(p): skirt(p, -4.3, 4.3, n=20, m=9, out=.72, lo=-.50, hi=.16)
 @part('ridge', seed=232, reach=.35, gutter=1)                                 # the end of a ridge: the keel runs on, bends up, and holds a cup that fills with rain, tips and drips. y = 0 is the ridge; it runs out along +z
 def _(p):
     P = [A3(0, .05, -.30), A3(0, .07, .10), A3(0, .20, .42), A3(0, .50, .66)]; w = [.12, .115, .09, .06]; h = [.17, .17, .14, .10]; V = [q + A3(a * w[i], b * h[i], 0) for i, q in enumerate(P) for a, b in ((-1, -1), (1, -1), (.8, 1), (-.8, 1))]; F, D, C = [], [], []
     for i in range(3): F += [[i * 4 + k, i * 4 + (k + 1) % 4, i * 4 + 4 + (k + 1) % 4, i * 4 + 4 + k] for k in range(4)]; D += [(0, -1, .4), (1, 0, 0), (0, 1, -.4), (-1, 0, 0)]; C += [dim(TILE, .8), dim(TILE, .95), T1(1), dim(TILE, .95)]
-    face(p, V, F, D, C, 40); p.push(0, .60, .70, .42); p.lathe([(.05, -.12), (.20, .0), (.25, .16), (.21, .16), (.17, .07), (0, .06)], 8, [T1(.85), T1(1), T1(1.15), T1(.7), 0x86a3a6], ang=40); p.pop()
+    face(p, V, F, D, C, 40); p.push(0, .60, .70, .42); p.lathe([(.06, -.14), (.24, .0), (.32, .20), (.27, .20), (.21, .09), (0, .08)], 8, [T1(.85), T1(1), T1(1.15), T1(.7), 0x86a3a6], ang=40); p.pop()
 @part('chimney', seed=233, reach=.4, gutter=1)                                # .9 x 1.3 x .7 with .6 to stand in the roof: a limed stack with a little roof of its own; the smoke goes out at the sides
 def _(p):
     p.box(.74, 1.30, .54, T0(.96), 0, -.6, 0, bev=.02); [p.box(.10, .24, .50, T0(.9), x, .70, 0, bev=0) for x in (-.31, 0, .31)]; quad(p, (-.35, .705, .2), (.35, .705, .2), (.35, .705, -.2), (-.35, .705, -.2), OLD)
@@ -108,9 +127,9 @@ def cheeks(p, z, h=U - .08, w=.24): # the white ends of the side walls between w
 def _(p):
     z = -.85; x = 2.76; cheeks(p, z); quad(p, (-x, .05, 0), (x, .05, 0), (x, .05, z), (-x, .05, z), 0x8a7258); face(p, [(-x, U - .10, 0), (x, U - .10, 0), (x, U - .10, z), (-x, U - .10, z)], [[0, 1, 2, 3]], (0, -1, 0), dim(SOFF, .8)); lime(p, -x, x, 0, U - .08, z)
     front(p, 2 * x, .15, .10, dim(TIM, 1.05), 0, -.02, -.03, .015); p.box(2 * x, .20, .15, TIM, 0, U - .60, -.10, bev=.015); quad(p, (-x, U - .42, -.05), (x, U - .42, -.05), (x, U, -.05), (-x, U, -.05), T0(.9))
-    p.push(0, 0, z); ring(p, rect(-2.52, -.86, .05, 2.02), rect(-2.42, -.96, .05, 1.92), 0, .08, TIM); leaf(p, 'scale', -2.06, .74, .06, 1.92, .0); leaf(p, 'scale', -1.32, .74, .06, 1.92, .03); window(p, 'scale', -.45, 2.30, .84, 1.74, 0, mull=(.93,)); p.pop()
+    p.push(0, 0, z); ring(p, rect(-2.52, -.86, .05, 2.02), rect(-2.42, -.96, .05, 1.92), 0, .08, TIM); leaf(p, 'scale', -2.06, .74, .06, 1.92, .0); leaf(p, 'scale', -1.32, .74, .06, 1.92, .03); window(p, 'scale', -.45, 2.30, .84, 1.74, 0, mull=(.93,), cell=.68); p.pop()
     for q in (-.98, .98): post(p, q, -.10, .05, U - .60, .12, False)
-    rail(p, -x, x, -.02, 'scale'); drape(p, 1.86, .87, .95, .56, .03, T3(1.)); [lantern(p, q, 1.80, -.34, .17, .5) for q in (-1.87, 1.87)]; leafy(p, -1.75, .90, .02, .42, 6, droop=2.); leafy(p, -.35, .88, .02, .32, 5, droop=2.1)
+    rail(p, -x, x, -.02, 'scale'); drape(p, 1.86, .87, .95, .56, .03, T3(1.)); [lantern(p, q, 1.80, -.34, .17, .5) for q in (-1.87, 1.87)]; leafy(p, -2.2, .92, .04, .62, 7, droop=1.9, w=.15); leafy(p, .35, .88, .04, .50, 6, droop=2., w=.14)
 @part('upC', seed=246, reach=.5, gutter=1, ao=.85)                            # a room with one long low window, wave; two of its lower shutters are let down and are shelves
 def _(p):
     lime(p, -3, 3, 0, U, 0); window(p, 'wave', -2.45, 2.45, .74, 1.76, .0, .17, mull=(-.82, .82), f=.09); front(p, 6, .10, .06, TIM, 0, -.02, 0, .012)
@@ -131,3 +150,98 @@ def _(p):
     lime(p, -3, 3, 0, U, 0)
     for a in (-1.9, .7): ring(p, rect(a - .08, a + 1.28, .87, 1.73), rect(a, a + 1.2, .95, 1.65), .02, .08, TIM); p.add([(a, .95, .02), (a + 1.2, .95, .02), (a + 1.2, 1.65, .02), (a, 1.65, .02)], [[0, 1, 2, 3]], PAPER_[1], 10, 2, True)
     [lath(p, [(-1.9 + (i + 1) * .171, .95), (-1.9 + (i + 1) * .171, 1.65)], .05, .045) for i in range(6)]; p.push(1.3, 1.72, .08, .95); p.box(1.24, .035, .72, T2(.85), 0, 0, .36, bev=0); p.pop()
+# ---- the store: stone below, loading doors one over the other, a hoist; between end walls that rise over the roof like the sides of a barge
+def leaves(p, x0, x1, y0, y1, z, n=2, light=.55): # tall doors of boards that slide, with a strip of rope lattice at the top
+    w = (x1 - x0) / n
+    for i in range(n):
+        a = x0 + i * w; k = z + .035 * (i % 2); ring(p, rect(a, a + w, y0, y1), rect(a + .07, a + w - .07, y0 + .07, y1 - light), k, k + .05, TIM); m = max(2, round(w / .24))
+        for q in range(m): u, v = lerp(a + .07, a + w - .07, q / m), lerp(a + .07, a + w - .07, (q + 1) / m); quad(p, (u, y0 + .07, k + .01), (v, y0 + .07, k + .01), (v, y1 - light, k + .01), (u, y1 - light, k + .01), T2([.90, .98, .86, 1.02][q % 4]))
+        if light > .2: lattice(p, 'rope', a + .07, a + w - .07, y1 - light + .07, y1 - .07, k + .045, .32); front(p, w, .07, .055, TIM, a + w / 2, y1 - light, k, .01, sides='')
+        front(p, w - .14, .09, .035, OLD, a + w / 2, y0 + .55, k + .01, .01, sides='')
+@part('quayB', seed=222, reach=.5, ground=True, gutter=.8)                    # a store: stone, a gate of two leaves wide enough for a cart, jars and sacks under the posts
+def _(p):
+    arcade(p, (-2.86, -1.72, 1.72, 2.86), (-1.15, 1.15)); masonry(p, -3, 3, [0, .52, 1.02, 1.52, 2.02, 2.66], [(-1.42, 1.42, 0, 2.36)], lay=1.05, d=.07); ring(p, rect(-1.52, 1.52, 0, 2.40), rect(-1.36, 1.36, .02, 2.26), 0, .14, TIM); leaves(p, -1.36, 1.36, .04, 2.26, .02, 2, .5); p.box(3.0, .10, .5, STONE1, 0, 0, .22, bev=.03)
+    front(p, 6, .22, .10, TIM, 0, Q - .26, J, .015); window(p, 'rope', 1.98, 2.62, 1.30, 1.86, .06, .08, sill=False)
+    for x, z, r, h in ((-2.30, .16, .27, .74), (-2.62, .62, .20, .52)): p.lathe([(r * .62, 0), (r, h * .42), (r * .92, h * .72), (r * .55, h * .94), (r * .62, h), (0, h * .97)], 8, [0x7f6a5c, 0x8a7463, 0x86705f, 0x7a6455, 0xb7a27c], x, 0, z, ang=60); hoopy = h * .5; p.lathe([(r * 1.0, hoopy), (r * 1.04, hoopy + .03), (r * .98, hoopy + .06)], 8, CORD, x, 0, z)
+    for x, y, z, a in ((2.28, 0, .26, .2), (2.30, .27, .22, 1.4), (2.66, 0, .62, .7)): p.push(x, y, z, 0, a); p.blob(.30, [0xcfc0a0, 0xbfae8c, 0xd6c9ac][int(a * 5) % 3], 0, .16, 0, sy=.55, sx=1.2, det=1, lump=.07); p.pop()
+@part('upB', seed=242, reach=.5, gutter=1, ao=.85)                            # a loft: lime, two sliding leaves to load through, a small window of rope lattice on either side
+def _(p):
+    lime(p, -3, 3, 0, U, 0); ring(p, rect(-1.0, 1.0, .02, 2.24), rect(-.88, .88, .10, 2.12), 0, .11, TIM); leaves(p, -.88, .88, .10, 2.12, .02, 2, .62); front(p, 2.3, .11, .34, TIM, 0, -.03, 0, .02)
+    for s in (-1, 1): a, b = sorted((s * 1.45, s * 2.55)); window(p, 'rope', a, b, 1.02, 1.66, 0)
+@part('skirtB', seed=264, reach=.45, gutter=1, ao=.8)                         # the eave between two floors of a store: it leaves the middle free, where the goods go up
+def _(p): skirt(p, -3, -1.18, n=5, m=3, out=.90, lo=-.50, hi=.36); skirt(p, 1.18, 3, n=5, m=3, out=.90, lo=-.50, hi=.36)
+@part('endwall', seed=265, reach=.5, gutter=1, ao=.8)                         # stands on the end of a side wall and rises over the roof: lime, .34 thick, with a coping of tiles whose line is that of a barge. x = 0 is its middle, y = 0 the top of the wall
+def _(p):
+    r = RE; zc = r['z']; Z = [-5.35, -4.6, -3.2, -1.6, 0, .6, 2.2, 3.8, 5.2, 5.95]; top = lambda z: yE(3 * 3.3 / 2.97, max(0, 1 - abs(z - zc) / r['D'])) + .28 + .34 * abs((z - zc) / 5.65) ** 5 - .16 * math.exp(-((z - zc) / 1.1) ** 2); foot_ = lambda z: -.02 if -4.55 < z < 5. else (.42 if abs(z - zc) > 5.4 else .02) - .1
+    for s in (-1, 1): grid(p, [[(s * .17, foot_(z), z) for z in Z], [(s * .17, top(z), z) for z in Z]], (s, 0, 0), T0(1), 20, True)
+    for i, s in ((0, -1), (-1, 1)): z = Z[i]; quad(p, *[(a, b, z) for a, b in (((-.17, foot_(z)), (.17, foot_(z)), (.17, top(z)), (-.17, top(z)))[::s])], T0(.95)); z1 = Z[1 if i == 0 else -2]; q = [(-.17, foot_(z1), z1), (.17, foot_(z1), z1), (.17, foot_(z), z), (-.17, foot_(z), z)]; face(p, q, [[0, 1, 2, 3]], (0, -1, 0), T0(.7)); [p.box(.38, .16, .20 + .14 * k, STONE1, 0, -.12 + .17 * k - .1, (z1 if s > 0 else z1) + s * (.02 + .07 * k), bev=0) for k in range(3)]
+    for s in (-1, 1): G = [[(s * .34, top(z) - .06, z) for z in Z], [(s * .02, top(z) + .20, z) for z in Z]]; grid(p, G, (s, 1, 0), BED, 40, True); grid(p, [G[0], [(s * .15, top(z) - .10, z) for z in Z]], (0, -1, 0), SOFF); [roll(p, [(s * .36, top(z) - .05, z), (s * .04, top(z) + .20, z)], (0, 0, 1), .10, .08, T1(1)) for z in [lerp(Z[0] + .1, Z[-1] - .1, i / 15) for i in range(16)]]
+    ridge(p, [(0, top(z) + .16, z) for z in Z], (1, 0, 0), .62)
+@part('hoist', seed=263, reach=.3, gutter=1)                                  # .3 x .6 x 2.4: out of the wall at z = 0 along +z. It ends in a wooden fist that holds the rope
+def _(p):
+    p.box(.20, .24, 1.62, TIM, 0, -.12, .74, bev=0); bracket(p, 0, -.12, .52, .50, 0, .12)
+    p.push(0, 0, 1.56); p.box(.27, .27, .20, PALE, 0, -.135, .20, bev=.05)
+    for i in range(4): p.box(.075, .25, .14, dim(PALE, 1.05 if i % 2 else .96), -.105 + i * .07, -.125 + .008 * (i in (1, 2)), .33, bev=.030)
+    p.push(.13, -.03, .24, .2, 0, .5); p.box(.075, .075, .24, dim(PALE, 1.03), 0, -.06, .06, bev=0); p.pop(); p.pop()
+    p.tube([[0, .10, 1.83], [0, -1.5, 1.85]], .020, 3, CORD, cap=False); p.tube([[0, -1.48, 1.85], [0, -1.62, 1.85], [.08, -1.70, 1.85], [.13, -1.58, 1.85]], [.02, .024, .022, .008], 4, IRN); p.tube([[0, .14, 1.80], [0, .13, .1]], .018, 3, CORD, cap=False)
+# ---- the balcony that hangs, and what goes from house to house
+@part('gallery', seed=262, reach=.45, gutter=1, ao=.85)                       # 6 x 2.6 x 1, on a front with a long window, at its floor, in place of the eave. A deck with the sheer of a boat, a rail of rope, plants under it, an awning over it
+def _(p):
+    z = .92; x = 2.92; n = 8; X = [lerp(-x, x, i / n) for i in range(n + 1)]; e = lambda q: .12 * abs(q / x) ** 2.4; [grid(p, [[(q, e(q) + a, z0) for q in X], [(q, e(q) + b, z1) for q in X]], d, c) for a, b, z0, z1, d, c in ((.0, .0, 0, z + .04, (0, 1, 0), 0x8a7258), (-.16, .0, z + .04, z + .04, (0, 0, 1), dim(TIM, 1.05)), (-.16, -.16, 0, z + .04, (0, -1, 0), dim(SOFF, .8)))]
+    rail(p, -x, x, z, 'rope', .10, .88, .12, posts=(-x + .04, 0, x - .04)); [face(p, [(s * x, .0, 0), (s * x, .0, z), (s * x, .98, z), (s * x, .98, 0)], [[0, 1, 2, 3], [3, 2, 1, 0]][:1], (s, 0, 0), dim(TIM, .9)) or face(p, [(s * x, .0, 0), (s * x, .0, z), (s * x, .98, z), (s * x, .98, 0)], [[0, 1, 2, 3]], (-s, 0, 0), dim(TIM, .8)) for s in (-1, 1)]
+    for q in (-2.6, -.9, .9, 2.6): bracket(p, q, -.14, .86, .66, 0, .12)
+    for q, L in ((-2.1, .7), (-.2, .55), (1.7, .75)): leafy(p, q, .92, z + .03, L * .8, 6, droop=2., w=.15)
+    for q in (-1.4, .6, 2.2): leafy(p, q, -.16, .5, .6, 5, droop=2.2, w=.14)
+    A = [[(lerp(-2.5, 2.5, i / 6), 2.30 - .10 * math.sin(i / 6 * math.pi) * k - .34 * k, .06 + 1.22 * k) for i in range(7)] for k in (0, .5, 1)]; grid(p, A, (0, 1, 0), [T3(1), T3(1), T3(.82), T3(.82), T3(1), T3(1)] * 2, 40); grid(p, [[(a, b - .02, c) for a, b, c in q] for q in A], (0, -1, 0), T3(.7), 40); grid(p, [A[2], [(a, b - .22, c + .01) for a, b, c in A[2]]], (0, 0, 1), T3(1.05)); [bar(p, s * 2.5, 1.92, s * 2.5, .95, .035, 1.24, 1.26, RAW) for s in (-1, 1)]
+@part('housebridge', seed=266, reach=.5, gutter=1, ao=.85)                    # a covered way from house to house, 3.2 long over the lane (x), 1.7 wide: y = 0 is its floor. Under it the bottom of a boat, over it a roof
+def _(p):
+    a, w = 1.6, .85; n = 6; X = [lerp(-a, a, i / n) for i in range(n + 1)]; e = lambda x: .16 * abs(x / a) ** 2.4; arch = lambda x: .20 * (1 - (x / a) ** 2)
+    grid(p, [[(x, arch(x), -w) for x in X], [(x, arch(x), w) for x in X]], (0, 1, 0), 0x8a7258)
+    B = [(w + .03, -.02), (w * .8, -.34), (0, -.48), (-w * .8, -.34), (-w - .03, -.02)]; [grid(p, [[(x, arch(x) + b0[1], b0[0]) for x in X], [(x, arch(x) + b1[1], b1[0]) for x in X]], (0, -1, b0[0] + b1[0]), [dim(TIM, 1.05), dim(TIM, .9), dim(TIM, .9), dim(TIM, 1.05)][k]) for k, (b0, b1) in enumerate(zip(B, B[1:]))]
+    for s in (-1, 1):
+        p.push(0, .16, s * w, 0, 0 if s > 0 else math.pi); rail(p, -a, a, 0, 'wave', .0, .78, .0); [front(p, .10, 2.02, .10, TIM, q, -.12, -.05, .012, sides='lr') for q in (-a + .06, 0, a - .06)]; front(p, 2 * a, .16, .10, TIM, 0, 1.78, -.05, .012, sides='tb'); drape(p, .8 * s, .80, .7, .46, .06, T3(1)); p.pop()
+        S = lambda x, t: A3(x, 1.86 + .74 * rise(t) + e(x) * 1.5, s * (w + .42) * (1 - t)); X2 = [lerp(-a - .1, a + .1, i / 4) for i in range(5)]; grid(p, [[S(x, t) for x in X2] for t in (0, .5, 1)], (0, 1, 0), BED, 40, True); [roll(p, [S(lerp(-a, a, i / 8), t) for t in (0, .5, .96)], (1, 0, 0), disc=T1(1.05)) for i in range(9)]; eave(p, [S(x, 0) - A3(0, .02, 0) for x in X2], [A3(x, 1.95, s * w) for x in X2], (0, 0, s), 6, .12)
+    ridge(p, [(x, 2.56 + e(x) * 1.5, 0) for x in [lerp(-a - .1, a + .1, i / 6) for i in range(7)]], k=.8)
+@part('sunsail', seed=267, reach=.4, gutter=1)                                # an old sail with its battens, let out from a house over the quay: 3.6 x 2.6, y = 0 is the paving, z = 0 the posts of the house. T0 is its colour
+def _(p):
+    n, m = 6, 4; P = lambda i, k: (lerp(-1.8, 1.8, i / n) * (1 - .06 * k / m), 2.52 - .62 * k / m - .16 * math.sin(i / n * math.pi) * math.sin(k / m * math.pi) - (.10 * math.sin(i / n * math.pi) if k == m else 0), 2.6 * k / m); G = [[P(i, k) for i in range(n + 1)] for k in range(m + 1)]; c = [[T0(1), T0(.90)][k % 2] for k in range(m) for i in range(n)]
+    grid(p, G, (0, 1, 0), c, 50); p.ch[-1][4] = 3; grid(p, [[(x, y - .015, z) for x, y, z in g] for g in G], (0, -1, 0), [dim(q, .74) for q in c], 50); p.ch[-1][4] = 3
+    for k in range(m + 1): p.tube([A3(*P(i, k)) + A3(0, .03, 0) for i in (0, 2, 4, 6)], .028, 4, RAW)
+    for s in (0, n): q = P(s, m); p.tube([[q[0], 0, q[2] + .05], [q[0], q[1] + .22, q[2]]], [.05, .042], 5, RAW); p.lathe([(.16, 0), (.15, .10), (.06, .16)], 6, STONE1, q[0], 0, q[2] + .05); rope(p, [A3(*P(s, 0)) + A3(0, .03, 0), A3(*P(s, 0)) + A3(0, .22, -.1)], .015, 3)
+@part('washpole', seed=268, reach=.3, gutter=1)                               # a pole of bamboo from house to house, 3.4 long (x), with what was washed today. y = 0 is the pole
+def _(p):
+    p.tube([[-1.7, .02, 0], [0, -.05, 0], [1.7, .02, 0]], .028, 5, 0xb39b62)
+    for x, w, h, c in ((-1.12, .58, 1.05, T0(1)), (-.42, .50, .72, T1(1)), (.22, .56, 1.2, T0(.94)), (.95, .62, .86, T2(1))):
+        V = [[(x - w / 2, -.05, .03 * s), (x + w / 2, -.05, .03 * s), (x + w / 2 + p.j(.04), -h * .6, .09 * s), (x - w / 2 + p.j(.04), -h * .6, .07 * s), (x + w / 2 + p.j(.06), -h, .05 * s), (x - w / 2 + p.j(.06), -h * .95, .06 * s)] for s in (1, -1)]; p.add(V[0], [[3, 2, 1, 0], [5, 4, 2, 3]], c, 50, 3); p.add(V[1], [[0, 1, 2, 3], [3, 2, 4, 5]], dim(c, .86), 50, 3)
+# ---- the corner house
+@part('upD', seed=247, reach=.5, gutter=1, ao=.85)                            # the last floor of a corner house: a window that leaves room for the lantern room at its corner
+def _(p): lime(p, -3, 3, 0, U, 0); window(p, 'wave', -1.72, 1.72, .78, 1.74, .0, .15, mull=(0,)); front(p, 6, .10, .06, TIM, 0, -.02, 0, .012); drape(p, .9, .72, .8, .5, .30, T3(1))
+@part('skirtK', seed=269, reach=.45, gutter=1, ao=.8)                         # the tall eave round the corner: its origin is the middle of the front (6.45 wide), it goes on along the right side to the back
+def _(p): skirt(p, -3.225, 3.225, c1=True, n=17, out=1.05, hi=.44); p.push(3.225, 0, -3.0, 0, math.pi / 2); skirt(p, -3, 6.45, c0=True, n=23, m=13, out=1.05, hi=.44, own=False); p.pop()
+@part('sideK', seed=236, reach=.4, gutter=.8, ground=True)                    # what is left of the side of a corner house, 3 m: a round window, as high as a person
+def _(p): foot(p, ((-1.5, 1.5),), d=.09); lime(p, -1.5, 1.5, .4, Q, 0); moon(p, 0, 1.62, .72)
+def moon(p, x, y, r, z=0., kind='wave', n=14): # a round window, seldom: one for each corner house, two for each Aunt
+    C = [(x + math.cos(i / n * TAU) * r, y + math.sin(i / n * TAU) * r) for i in range(n)]; ring(p, grow(C, .12), C, z + .02, z + .11, TIM, back=z); flat(p, C, z + .02, PAPER_[0], 2)
+    for k in (-.62, -.22, .22, .62): h = math.sqrt(1 - k * k) * r; lath(p, [(x + k * r, y - h), (x + k * r, y + h)], z + .05, .045)
+    for k in (-.55, -.18, .18, .55): h = math.sqrt(1 - k * k) * r * .97; lath(p, [(x + lerp(-h, h, i / 8), y + k * r + .07 * math.sin(i / 8 * TAU * 1.5)) for i in range(9)], z + .056, .045)
+@part('sideKU', seed=237, reach=.4, gutter=1)
+def _(p): lime(p, -1.725, 1.725, 0, U, 0); window(p, 'rope', -.75, .75, .98, 1.62)
+@part('underK', seed=238, reach=.5, gutter=1)                                 # the post under the corner: origin is the corner of the lowest floor at the height of the next
+def _(p):
+    d = J - .10; post(p, d, d, -Q, -.78, .19, True, ()); face(p, [(0, -.56, 0), (J, -.56, 0), (J, -.56, J), (0, -.56, J)], [[0, 1, 2, 3]], (0, -1, 0), dim(SOFF, .75)); p.box(.5, .22, .18, TIM, d - .20, -.78, d, bev=0); p.box(.18, .22, .5, TIM, d, -.78, d - .20, bev=0)
+    for a, b, o in (((0, J), (J, J), (0, 0, 1)), ((J, J), (J, 0), (1, 0, 0))): face(p, [(a[0], -.58, a[1]), (b[0], -.58, b[1]), (b[0], 0, b[1]), (a[0], 0, a[1])], [[0, 1, 2, 3]], o, T0(.92))
+@part('bay', seed=248, reach=.5, gutter=1, ao=.85)                            # the lantern room on the corner of the last floor: its origin is that corner. Paper all round, a roof of its own above the other
+def _(p):
+    r, a0, m = 1.16, math.radians(22.5), 8; p.push(-.22, 0, -.22); ap = r * math.cos(a0); wd = 2 * r * math.sin(a0); H = U + .55
+    for k in range(m):
+        p.push(0, 0, 0, 0, k * TAU / m); w = wd / 2; quad(p, (-w, -.4, ap), (w, -.4, ap), (w, .86, ap), (-w, .86, ap), T0(1)); quad(p, (-w, .86, ap), (w, .86, ap), (w, H, ap), (-w, H, ap), T0(1))
+        if k in (0, 1, 2): p.push(0, 0, ap); ring(p, rect(-w + .03, w - .03, .80, 2.04), rect(-w + .11, w - .11, .88, 1.96), .02, .09, TIM); lattice(p, 'scale', -w + .11, w - .11, .88, 1.96, .055, .46); p.pop()
+        front(p, wd, .12, .06, TIM, 0, H - .5, ap, .01, sides='b'); p.pop()
+    pr = lambda t: (lerp(1.74, .10, t), H - .30 + 1.75 * (.55 * t + .45 * t * t))
+    for k in range(m):
+        a, b = (k - .5) * TAU / m, (k + .5) * TAU / m; at = lambda q, t: (lambda R, y: A3(math.sin(q) * R, y, math.cos(q) * R))(pr(t)[0], pr(t)[1] + .16 * (abs(q - (a + b) / 2) / (TAU / m / 2)) ** 3 * (1 - t) ** 2)
+        def P(u, t): A_, B_ = at(a, t), at(b, t); q = A_ + (B_ - A_) * u; q[1] = pr(t)[1] + .20 * abs(2 * u - 1) ** 3 * (1 - t) ** 2; return q
+        o = A3(math.sin((a + b) / 2), 0, math.cos((a + b) / 2)); s = A3(o[2], 0, -o[0]); grid(p, [[P(u, t) for u in (0, .5, 1)] for t in (0, .22, .6, 1)], o + A3(0, 1, 0), [T1(.62)] * 2 + [BED] * 4, 40, True); eave(p, [P(u, 0) - A3(0, .02, 0) for u in (0, .5, 1)], [o * ap + s * (w_ * wd / 2) + A3(0, H - .34, 0) for w_ in (-1, 0, 1)], o, 0, .12)
+        for u, tt in ((.16, .42), (.5, .94), (.84, .42)): roll(p, [P(u, 0), P(u, .22), P(lerp(u, .5, tt * .35 if u != .5 else 0), tt)] if tt > .5 else [P(u, 0), P(lerp(u, .5, tt * .35), tt)], s, .10, .09, T1(1.05), band=1)
+        c = P(1, 0); d = A3(math.sin(b), 0, math.cos(b)); horn(p, [c + d * .24 + A3(0, .20, 0), c + d * .06 + A3(0, .05, 0), P(1, .22) + A3(0, .04, 0), P(1, .98) + A3(0, .03, 0)], .08, .13)
+    p.lathe([(.16, H + 1.36), (.10, H + 1.62), (.07, H + 1.78), (.24, H + 1.92), (.32, H + 2.12), (.27, H + 2.12), (.2, H + 2.0), (0, H + 1.99)], 8, [dim(TILE, .8), T1(1), dim(TILE, .9), T1(.9), T1(1.1), T1(.7), 0x86a3a6], ang=40); p.pop()

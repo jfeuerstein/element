@@ -1,36 +1,37 @@
 """What stands and floats along the water: granaries, the mill wheel, boats, the Warm Wall and the edges of the quays. What floats has the water line at y = 0; what turns has its axle at the origin."""
-from base import *
+from family import *
+from m_house import moon, leaves, flatbread, verge
 STRAW1, STRAW2 = 0xb7a070, 0xa58e60
 def turned(p, n, L, cols, ang=12, a0=0, a1=TAU, z=0., inward=False, mat=0): # staves: L gives (radius, height) from the foot up; every stave has a tone of its own and stands a finger in or out
     for i in range(n):
         a, b = lerp(a0, a1, i / n), lerp(a0, a1, (i + 1) / n); e = 0; c = cols[i % len(cols)] if not callable(cols) else cols(i, (a + b) / 2); V = [(math.sin(t) * (r + e), h, math.cos(t) * (r + e) + z) for r, h in L for t in (a, b)]; F = [[2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2] for k in range(len(L) - 1)]; p.add(V, F if not inward else [f[::-1] for f in F], c if not isinstance(c, list) else c[:len(F)], ang, mat)
 def hoop(p, r, y, h=.16, d=.06, n=28, col=IRN, x=0, z=0): p.lathe([(r, y), (r + d, y + .01), (r + d, y + h - .01), (r, y + h)], n, col, x, 0, z, ang=40)
-@part('granary', seed=301, reach=.8, gutter=.8, ground=True, ao=.8)           # one of the Aunts, 10 x 30 x 10: a barrel as high as five houses, in a wide straw hat with a ribbon (T1). On the side of the quay (+z) her staves are limed like an apron, so that spilled grain is seen
+@part('granary', seed=301, reach=.8, gutter=.8, ground=True, ao=.8)           # one of the Aunts, 10 x 30 x 10: three bellied bins one on the other, staves and hoops, an eave of tiles round each waist, and over all of it the wide hat of somebody who works in the rain, tied with a ribbon (T1). T0 is the lime of her apron on the side of the quay (+z), so that spilled grain is seen
 def _(p):
-    B = [(3.72, 1.7), (3.50, 4.6), (3.06, 8.4), (2.62, 12.3), (2.86, 16.6), (2.94, 19.6), (2.50, 22.4), (2.0, 23.9)]; rad = lambda y: next(lerp(a, b, (y - u) / (v - u)) for (a, u), (b, v) in zip(B, B[1:]) if u - 1e-6 <= y <= v + 1e-6); wood = [0xa3967e, 0x968a74, 0xaca089, 0x9b8e77, 0x8f836e]
-    def tone(i, a): w = wood[(i * 3) % 5]; a = (a + math.pi) % TAU - math.pi; l = T0([.95, 1.02, .98][i % 3]); return [l, l, l, w, w, w, w] if abs(a) < .80 else [w] * 7
-    turned(p, 28, B, tone, 11); p.add([(math.sin(i / 18 * TAU) * 3.62, 1.72, math.cos(i / 18 * TAU) * 3.62) for i in range(18)], [list(range(18))[::-1]], dim(OLD, .8), 10)
-    for y in (2.1, 5.2, 8.7, 12.12, 15.8, 19.2, 21.8): hoop(p, max(rad(y), rad(y + .2)) if y != 12.12 else 2.64, y, .20 if y != 12.12 else .46, .07 if y != 12.12 else .10, 28, IRN if y != 12.12 else T1(1))
-    for s in (-1, 1): p.add([(s * .05, 12.45, -2.78), (s * .62, 12.95, -2.98), (s * .78, 12.40, -3.02), (s * .55, 11.95, -2.95)], [[0, 1, 2, 3], [3, 2, 1, 0]], T1(1.04), 10); p.add([(s * .05, 12.3, -2.80), (s * .34, 12.2, -2.86), (s * .62, 9.9, -3.12), (s * .22, 9.7, -3.12)], [[0, 1, 2, 3], [3, 2, 1, 0]], T1(.94), 10)      # an apron is tied behind
+    B = [[(3.30, 1.75), (3.92, 3.6), (4.02, 5.6), (3.66, 8.0), (3.16, 9.5)], [(2.98, 9.3), (3.40, 11.2), (3.42, 13.0), (3.06, 15.2), (2.66, 16.4)], [(2.50, 16.2), (2.80, 17.8), (2.80, 19.8), (2.46, 21.9), (2.10, 23.2)]]; allb = [q for b in B for q in b]
+    rad = lambda y: next((lerp(a, b, (y - u) / (v - u)) for bb in B[::-1] for (a, u), (b, v) in zip(bb, bb[1:]) if u - 1e-6 <= y <= v + 1e-6), 3); wood = [0x9a8a6e, 0x8e7f65, 0xa3937a, 0x94866c, 0x877860]
+    def tone(i, a): w = wood[(i * 3) % 5]; a = (a + math.pi) % TAU - math.pi; l = T0([.96, 1.0, .98][i % 3]); return [l] * 4 if abs(a) < .82 else [w] * 4
+    turned(p, 24, B[0], tone, 14); [turned(p, n, b, lambda i, a: [wood[(i * 3) % 5]] * 4, 14) for n, b in ((22, B[1]), (20, B[2]))]; p.add([(math.sin(i / 18 * TAU) * 3.3, 1.76, math.cos(i / 18 * TAU) * 3.3) for i in range(18)], [list(range(18))[::-1]], dim(OLD, .8), 10)
+    for y in (2.3, 4.5, 7.2, 10.2, 12.1, 14.4, 17.0, 18.8, 21.2): hoop(p, max(rad(y), rad(y + .18)) - .01, y, .18, .07, 24, 0x6d5a3e)
+    def eaves(y, r0, r1, n): # a ring of tiles
+        S = lambda q, t: (lambda a, R: A3(math.sin(a) * R, y + .95 * (.55 * t + .45 * t * t) + .16 * abs(((q % 3) - 1.5) / 1.5) ** 2.4 * (1 - t), math.cos(a) * R))(q / n * TAU, lerp(r1, r0, t)); m = n
+        for i in range(m):
+            o = A3(math.sin((i + .5) / n * TAU), 0, math.cos((i + .5) / n * TAU)); grid(p, [[S(i, t), S(i + 1, t)] for t in (0, .22, 1)], o + A3(0, 1, 0), [T1(.62), BED], 40, True); s = A3(o[2], 0, -o[0]); roll(p, [S(i + .5, 0), S(i + .5, .22), S(i + .5, 1)], s, .13, .12, T1(1.05), band=1); grid(p, [[S(i, 0), S(i + 1, 0)], [S(i, 0) - A3(0, .16, 0), S(i + 1, 0) - A3(0, .16, 0)]], o, TIM); a, b = i / n * TAU, (i + 1) / n * TAU; face(p, [S(i, 0) - A3(0, .16, 0), S(i + 1, 0) - A3(0, .16, 0), (math.sin(b) * r0, y - .10, math.cos(b) * r0), (math.sin(a) * r0, y - .10, math.cos(a) * r0)], [[0, 1, 2, 3]], (0, -1, 0), dim(SOFF, .8))
+    eaves(8.62, 3.0, 4.72, 21); eaves(15.58, 2.52, 4.10, 18)
     for i in range(9): # feet of stone with wide heads: no rat climbs over them
-        a = (i + .5) / 9 * TAU; p.lathe([(.42, 0), (.30, .72), (.34, .92), (.74, 1.02), (.66, 1.22), (.2, 1.32)], 7, [dim(STONE2, [.95, 1.05, 1][i % 3])] * 3 + [STONE1] * 2, math.sin(a) * 2.72, 0, math.cos(a) * 2.72, ang=40)
-    for i in range(3): a = i / 3 * math.pi; p.beam([math.sin(a) * 3.5, 1.50, math.cos(a) * 3.5], [-math.sin(a) * 3.5, 1.50, -math.cos(a) * 3.5], .32, OLD, h=.34, bev=.03)
-    # her hat: five coats of straw, the lowest a brim that hangs, all of it a little askew
-    p.push(0, 22.3, 0, .035, 0, .05); H = [[(5.25, -1.05), (4.75, -.15), (3.3, .75)], [(3.75, .35), (3.30, 1.00), (2.45, 1.55)], [(2.62, 1.42), (2.46, 2.40), (2.22, 3.3)], [(2.42, 3.10), (2.12, 4.25), (1.68, 5.15)], [(1.88, 4.95), (1.25, 6.25), (.42, 7.2), (.30, 7.6)]]
-    for k, L in enumerate(H):
-        n = 26 - 3 * k; ph = p.r.random(n) * .5 + .5; V, F, C = [], [], []; L2 = [(L[0][0] - .22, L[0][1] + .10)] + L
-        for j, (r, h) in enumerate(L2): V += [(math.sin(i / n * TAU) * (r + (.10 * ph[i] - .05 if j == 1 else 0)), h - (.16 * ph[i] if j == 1 else 0), math.cos(i / n * TAU) * (r + (.10 * ph[i] - .05 if j == 1 else 0))) for i in range(n)]
-        for j in range(len(L2) - 1): F += [[j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i] for i in range(n)]; C += [dim(STRAW2, .72)] * n if j == 0 else [[STRAW1, STRAW2, dim(STRAW1, 1.07)][int(p.r.random() * 3)] for i in range(n)]
-        p.add(V, F, C, 28)
-    p.lathe([(4.8, -.62), (3.2, .32)], 20, dim(STRAW2, .6), ang=30) if False else p.add([(math.sin(i / 20 * TAU) * r, h, math.cos(i / 20 * TAU) * r) for r, h in ((5.06, -.96), (2.4, .25)) for i in range(20)], [[20 + i, 20 + (i + 1) % 20, (i + 1) % 20, i] for i in range(20)], dim(STRAW2, .66), 30)
-    p.lathe([(2.62, 1.44), (2.68, 1.48), (2.58, 2.12), (2.46, 2.14)], 24, T1(1.05), ang=40); p.blob(.46, STRAW2, 0, 7.7, 0, sy=1.2, det=1, lump=.12); p.lathe([(.36, 7.32), (.40, 7.38), (.36, 7.5)], 10, T1(1.), ang=50)
-    for s, L in ((-1, 2.6), (1, 1.9)): p.add([(s * .1, 2.0, 2.66), (s * .55, 2.0, 2.6), (s * .75, 1.05, 3.62), (s * .95, -.6 - L * .4, 5.40), (s * .35, -.6 - L * .5, 5.44), (s * .15, 1.05, 3.68)], [[0, 1, 2, 5][::s], [5, 2, 3, 4][::s], [5, 2, 1, 0][::s], [4, 3, 2, 5][::s]], T1(.95), 20)                                                 # the ends of the ribbon hang over the brim
+        a = (i + .5) / 9 * TAU; p.lathe([(.42, 0), (.30, .72), (.34, .92), (.74, 1.02), (.66, 1.22), (.2, 1.32)], 6, [dim(STONE2, [.95, 1.05, 1][i % 3])] * 3 + [STONE1] * 2, math.sin(a) * 2.72, 0, math.cos(a) * 2.72, ang=40)
+    for i in range(3): a = i / 3 * math.pi; p.beam([math.sin(a) * 3.3, 1.54, math.cos(a) * 3.3], [-math.sin(a) * 3.3, 1.54, -math.cos(a) * 3.3], .32, OLD, h=.34, bev=0)
+    # her hat: a low cone of straw, wider than she is, a little askew
+    p.push(0, 22.2, 0, .035, 0, .045); H = [(5.35, -.35), (4.2, .62), (3.05, 1.72), (1.95, 2.95), (.95, 4.25), (.30, 5.25), (.12, 5.75)]; n = 24
+    for k, (a, b) in enumerate(zip(H, H[1:])): V = [(math.sin((i + .5 * (k % 2) * 0) / n * TAU) * r, h, math.cos(i / n * TAU) * r) for r, h in (a, b) for i in range(n)]; p.add(V, [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)], [dim([STRAW1, STRAW2][(i + k) % 2], [.98, 1.05, 1.][int(p.r.random() * 3)]) for i in range(n)], 14)
+    p.add([(math.sin(i / 20 * TAU) * r, h, math.cos(i / 20 * TAU) * r) for r, h in ((5.33, -.38), (1.9, .95)) for i in range(20)], [[20 + i, 20 + (i + 1) % 20, (i + 1) % 20, i] for i in range(20)], dim(STRAW2, .66), 30); p.lathe([(5.36, -.42), (5.44, -.34), (5.34, -.24)], 24, T1(1), ang=50); p.lathe([(3.10, 1.70), (3.16, 1.78), (2.96, 1.98)], 24, T1(1.05), ang=40)
+    p.lathe([(.16, 5.6), (.13, 6.0), (.34, 6.25), (.46, 6.6), (.38, 6.6), (.28, 6.4), (0, 6.36)], 8, [T1(.9), T1(1), T1(1.), T1(1.1), T1(.7), 0x86a3a6], ang=40)
+    for s in (-1, 1): p.add([(s * 2.30, .30, .9), (s * 2.44, .30, .42), (s * 1.02, -4.0, 2.62), (s * .72, -4.0, 2.80)], [[0, 1, 2, 3], [3, 2, 1, 0]], T1(.98), 20); p.add([(s * .06, -4.05, 2.84), (s * .86, -3.62, 2.92), (s * .94, -4.35, 2.96)], [[0, 1, 2], [2, 1, 0]], T1(1.05), 10); p.add([(s * .02, -4.1, 2.86), (s * .40, -4.2, 2.90), (s * .62, -5.9, 3.12), (s * .22, -6.05, 3.12)], [[0, 1, 2, 3], [3, 2, 1, 0]], T1(.92), 10)
     p.pop()
-    for s in (-1, 1): # two round lights under the hat. Yes, everybody sees a face
-        a = s * .36; y = 17.6; r0 = rad(y) + .02; p.push(math.sin(a) * r0, y, math.cos(a) * r0, 0, a); C = [(math.cos(i / 10 * TAU) * .52, math.sin(i / 10 * TAU) * .52) for i in range(10)]; ring(p, grow(C, .13), C, .02, .15, TIM); flat(p, C, .04, WINP[0], 2); bar(p, -.52, 0, .52, 0, .05, .04, .08, OLD); bar(p, 0, -.52, 0, .52, .05, .04, .075, OLD); p.pop()
-    y = 13.4; r0 = rad(y); p.push(0, y, r0 - .02); I = arched(1.3, 1.8, .14, 4); ring(p, grow(I, .14), I, .02, .20, TIM); [plate(p, [(lerp(-.65, .65, i / 4) + .01, .02), (lerp(-.65, .65, (i + 1) / 4) - .01, .02), (lerp(-.65, .65, (i + 1) / 4) - .01, 1.62 + .16 * (i in (1, 2) or .0)), (lerp(-.65, .65, i / 4) + .01, 1.62 + .16 * (i in (1, 2) or .0))], .02, .07, dim(T1(.95), [1., 1.07, .94, 1.03][i]), .012) for i in range(4)]; p.box(1.7, .12, .75, TIM, 0, -.14, .38, bev=.02); [bracket(p, s * .7, -.14, .66, .62) for s in (-1, 1)]; p.pop()                                              # the door where the grain goes in
-    r0 = rad(4.2); p.beam([0, 4.6, r0 - .3], [0, 2.75, r0 + 1.35], .62, 0x85735c, h=.10); [p.beam([s * .32, 4.72, r0 - .3], [s * .32, 2.87, r0 + 1.35], .07, TIM, h=.26, bev=0) for s in (-1, 1)]; p.box(.86, .75, .36, TIM, 0, 4.3, r0 - .02, bev=.03); p.box(.70, .55, .06, IRN, 0, 4.45, r0 + .17, bev=.01); p.box(.09, 1.0, .06, TIM, 0, 4.9, r0 + .14, bev=.01)   # and the chute where it comes out
-    a = .98; p.push(math.sin(a) * rad(3), 1.7, math.cos(a) * rad(3), 0, a); I = arched(.96, 1.9, .16, 4); ring(p, grow(I, .13), I, .0, .16, TIM); flat(p, I, .05, T1(.9)); [front(p, .84, .07, .03, IRN, 0, v, .05, .006, sides='') for v in (.35, 1.35)]; p.box(1.2, .10, 1.1, TIM, 0, -.12, .55, bev=.02); [p.box(1.0, .07, .28, RAW, 0, -.42 - i * .32, 1.05 + i * .26, bev=0) for i in range(4)]; [p.beam([s * .52, -.05, .95], [s * .52, -1.7, 2.25], .08, OLD, h=.2, bev=0) for s in (-1, 1)]; p.pop()
+    for s in (-1, 1): a = s * .40; y = 19.9; r0 = rad(y) - .02; p.push(math.sin(a) * r0, y, math.cos(a) * r0, -.05, a); moon(p, 0, 0, .54, 0, 'wave', 12); p.pop() # two round windows under the hat. Yes, everybody sees a face
+    y = 11.3; r0 = rad(y); p.push(0, y, r0 - .04); ring(p, rect(-.92, .92, 0, 1.92), rect(-.78, .78, .06, 1.78), 0, .24, TIM); leaves(p, -.78, .78, .06, 1.78, .06, 2, .45); p.box(2.1, .12, .85, TIM, 0, -.14, .38, bev=0); [bracket(p, s * .8, -.14, .72, .62) for s in (-1, 1)]; p.pop()                                              # the door where the grain goes in
+    r0 = rad(4.2); p.beam([0, 4.6, r0 - .3], [0, 2.75, r0 + 1.35], .62, 0x85735c, h=.10, bev=0); [p.beam([s * .32, 4.72, r0 - .3], [s * .32, 2.87, r0 + 1.35], .07, TIM, h=.26, bev=0) for s in (-1, 1)]; p.box(.86, .75, .36, TIM, 0, 4.3, r0 - .02, bev=.03); p.box(.09, 1.0, .06, TIM, 0, 4.9, r0 + .14, bev=0)   # and the chute where it comes out
+    a = .98; p.push(math.sin(a) * rad(3), 1.95, math.cos(a) * rad(3), .06, a); ring(p, rect(-.6, .6, 0, 1.94), rect(-.48, .48, .05, 1.82), -.2, .22, TIM); leaves(p, -.48, .48, .05, 1.82, .06, 1, .4); p.box(1.3, .10, 1.2, TIM, 0, -.12, .55, bev=0); [p.box(1.0, .07, .28, RAW, 0, -.50 - i * .36, 1.15 + i * .26, bev=0) for i in range(4)]; [p.beam([s * .52, -.05, 1.0], [s * .52, -1.95, 2.35], .08, OLD, h=.2, bev=0) for s in (-1, 1)]; p.pop()
 @part('mill', seed=302, reach=.45, gutter=1, ao=.8)                           # moves: 6 x 6 x 1.6, turns about z. Every paddle is a baker's shovel set a little aslant, so that it shows its face to the front; the rims are twelve straight boards each
 def _(p):
     n = 12
@@ -71,17 +72,11 @@ def _(p):
     for i in range(5): p.push(-1.1 + (i % 3) * .95, .92 if i < 3 else 1.24, 3.0 + (i // 3) * .1 - .1 * i, 0, .4 * i); p.blob(.42, [0xcfc0a0, 0xbfae8c, 0xd6c9ac][i % 3], 0, 0, 0, sy=.55, sx=1.15, det=1, lump=.08); p.pop()
     p.push(0, 0, -5.5); w, h = 1.36, 1.35 # the cabin aft: a house of this city, only smaller
     for s in (-1, 1):
-        quad(p, *[(s * w, a, b) for a, b in ([(.3, 1.6), (.3, -1.5), (1.7, -1.5), (1.7, 1.6)] if s > 0 else [(.3, -1.5), (.3, 1.6), (1.7, 1.6), (1.7, -1.5)])], T0(.97)); p.push(s * w, 0, 0, 0, s * math.pi / 2); window(p, 0, .95, .8, .48, .10, None, bars=(1, 0)); p.pop()
-        p.push(0, 0, 1.6 if s > 0 else -1.5, 0, 0 if s > 0 else math.pi); K = [(0, 1.), (.13, .765), (.42, .605), (.74, .32), (1., .01)]; flat(p, [(-w, .3), (w, .3), (w, 1.7)] + [(a * w, 1.68 + b * .85) for a, b in K[::-1]][1:] + [(-a * w, 1.68 + b * .85) for a, b in K[1:-1]] + [(-w, 1.7)], 0, T0(1.)); (door(p, 0, .72, 1.35, .32) if s > 0 else window(p, 0, .95, .8, .5, .1, None, bars=(1, 0))); p.pop()
-        for (a, u), (b, v) in zip(K, K[1:]): r = 1.55; V = [(s * a * r, 1.68 + u * .95, 1.95), (s * b * r, 1.68 + v * .95 - .05, 1.95), (s * b * r, 1.68 + v * .95 - .05, -1.85), (s * a * r, 1.68 + u * .95, -1.85)]; V += [(x, y - .10, z) for x, y, z in V]; F = [[0, 1, 2, 3], [4, 5, 1, 0], [3, 2, 6, 7], [7, 6, 5, 4]]; F += [[1, 5, 6, 2]] if b == 1. else []; p.add(V, F if s > 0 else [f[::-1] for f in F], [dim(ROOF, [1., 1.12, .94, 1.06][K.index((a, u))]), TIM, TIM, 0x5d4f40, ROOF][:len(F)], 12)
+        quad(p, *[(s * w, a, b) for a, b in ([(.3, 1.6), (.3, -1.5), (1.7, -1.5), (1.7, 1.6)] if s > 0 else [(.3, -1.5), (.3, 1.6), (1.7, 1.6), (1.7, -1.5)])], T0(.97)); p.push(s * w, 0, 0, 0, s * math.pi / 2); window(p, 'wave', -.8, .8, .92, 1.40, 0, .07, f=.06); p.pop()
+        p.push(0, 0, 1.6 if s > 0 else -1.5, 0, 0 if s > 0 else math.pi); K = [(0, 1.), (.13, .765), (.42, .605), (.74, .32), (1., .01)]; flat(p, [(-w, .3), (w, .3), (w, 1.7)] + [(a * w, 1.68 + b * .85) for a, b in K[::-1]][1:] + [(-a * w, 1.68 + b * .85) for a, b in K[1:-1]] + [(-w, 1.7)], 0, T0(1.)); (leaves(p, -.42, .42, .34, 1.62, .02, 1, .4) if s > 0 else window(p, 'wave', -.5, .5, .92, 1.42, 0, .07, f=.06)); p.pop()
+        for (a, u), (b, v) in zip(K, K[1:]): r = 1.55; V = [(s * a * r, 1.68 + u * .95, 1.95), (s * b * r, 1.68 + v * .95 - .05, 1.95), (s * b * r, 1.68 + v * .95 - .05, -1.85), (s * a * r, 1.68 + u * .95, -1.85)]; V += [(x, y - .10, z) for x, y, z in V]; F = [[0, 1, 2, 3], [4, 5, 1, 0], [3, 2, 6, 7], [7, 6, 5, 4]]; F += [[1, 5, 6, 2]] if b == 1. else []; p.add(V, F if s > 0 else [f[::-1] for f in F], [dim(TILE, [1., 1.10, .94, 1.04][K.index((a, u))]), TIM, TIM, 0x5d4f40, T1(1)][:len(F)], 12)
     p.box(.14, .12, 3.9, OLD, 0, 2.62, .05, bev=0); p.pop()
     p.tube([[.0, 1.35, -7.2], [.25, 1.55, -8.0], [.7, .4, -9.3], [.95, -.35, -9.9]], [.05, .055, .05, .045], 6, RAW); p.push(.95, -.35, -9.9, .5, -.3); p.box(.10, .75, .5, 0x7d6c56, 0, -.5, 0, bev=.02); p.pop()
-def door(p, x, w, h, y=.56, col=None, port=True):
-    c = col or T1(.9); I = arched(w, h, .17); O = grow(I, .13); at = lambda P: [(x + a, y + b) for a, b in P]; ring(p, at(O), at(I), .0, .13, TIM); n = 4
-    for i in range(n): a, b = lerp(-w / 2, w / 2, i / n), lerp(-w / 2, w / 2, (i + 1) / n); t = lambda u: h - .17 * w * (2 * u / w) ** 2; plate(p, at([(a + .006, .02), (b - .006, .02), (b - .006, t(b)), (a + .006, t(a))]), 0, .05, dim(c, [1., 1.08, .95, 1.03][i]), .010)
-    for v in (.30, h - .62): front(p, w * .82, .07, .02, IRN, x - w * .06, y + v, .05, .006, sides='')
-    if port: r = .17; C = [(math.cos(i / 8 * TAU) * r, math.sin(i / 8 * TAU) * r) for i in range(8)]; P = [(x + a, y + h * .70 + b) for a, b in C]; ring(p, grow(P, .05), P, .055, .085, BRASS, .05); flat(p, P, .058, WINP[0], 2)
-    p.tube([[x + w * .33, y + 1.0, .05], [x + w * .33, y + 1.0, .11], [x + w * .33, y + .88, .12]], .016, 4, BRASS)
 @part('tub', seed=305, reach=.3, gutter=1)                                    # 2 x .9 x 1.4, water at y = 0: half a barrel with one oar
 def _(p):
     sx, sz, n = 1.0, .70, 18; R = [(.80, -.32), (.92, .05), (.97, .50)]
@@ -92,37 +87,40 @@ def _(p):
     p.box(1.5, .05, .26, RAW, 0, .20, .08, bev=.012); p.push(.30, .54, .16, 0, .5, .06); p.tube([[-1.15, .06, 0], [.62, .0, 0]], .025, 6, RAW); p.slab([(0, -.05), (.36, -.09), (.42, 0), (.36, .09), (0, .05)], .035, 0x96836a, .58, 0, 0, math.pi / 2, bev=.008); p.pop()
     p.tube(sag((-.86, .56, .1), (-.4, -.16, .2), .1, 4), .016, 4, CORD); p.lathe([(.10, -.2), (.13, -.18), (.10, -.14)], 8, CORD, -.36, 0, .2)
 # ------------------------------------------------------------------ the Warm Wall: eleven ovens in a row, and people who lean on them
-CLAY = [0xc9ab82, 0xc2a278, 0xd0b48c]
-def loafwall(p, open_, w=4., h=5.2): # each bay swells like a loaf in its tin
-    n, m = 10, 8; bulge = lambda u, v: 1.30 * (max(0, 1 - abs(u) ** 2.2)) ** .5 * (1 - .30 * max(0, .25 - v) / .25 - .92 * max(0, (v - .62) / .38) ** 2.2) + .06; X = [-1, -.93, -.78, -.55, -.24, 0, .24, .55, .78, .93, 1]; Y = [0, .10, .20, .33, .50, .66, .80, .92, 1.0]; hole = lambda u, v: abs(u) < .24 and .19 < v < .5
-    P = lambda i, j: (X[i] * w / 2, Y[j] * h * (1.02 - .13 * abs(X[i]) ** 3 * min(1, Y[j] * 1.6)), bulge(X[i], Y[j]))
-    V = [P(i, j) for j in range(m + 1) for i in range(n + 1)]; F, C = [], []
-    for j in range(m):
-        for i in range(n):
-            um, vm = (X[i] + X[i + 1]) / 2, (Y[j] + Y[j + 1]) / 2; F.append([j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i]); C.append([0x9c8264, 0xb89a72, 0xdcc7a2, 0xc4ab86, 0xc0a682, 0xb3946c, 0xa3835c, 0x90734f][j])       # backs have polished one band for three hundred years
-    p.add(V, F, C, 48, 0, True)
-    for k in range(3): # cut across the top like a loaf
-        x0 = -.95 + k * .78; q = [(x0 + t * .50, 3.30 + t * .95) for t in (0, .33, .66, 1)]; W = [.02, .14, .14, .02]; z = lambda x, y: bulge(x / (w / 2), y / h / 1.02) + .05; p.add([(x + s * d * .8, y - s * d * .5, z(x, y) - .0 * s) for (x, y), d in zip(q, W) for s in (-1, 1)], [[2 * i + 1, 2 * i + 3, 2 * i + 2, 2 * i] for i in range(3)], 0xe2d2b0, 20)
-    p.push(0, 0, bulge(0, .28) - .10); I = arched(1.30, .92, .26, 6); I = [(a, b + 1.12) for a, b in I]; O = grow(I, .24); nI = len(I); O[0] = (O[0][0], 1.02); O[1] = (O[1][0], 1.02)
-    for i in range(1, nI): # stones round the mouth
-        j = (i + 1) % nI; plate(p, [I[i], O[i], O[j], I[j]][::1] if poly([I[i], O[i], O[j], I[j]]) > 0 else [I[j], O[j], O[i], I[i]], .0, .22 + .03 * (i % 2), [STONE2, dim(STONE1, .92), dim(STONE2, .9)][i % 3], .025)
+CLAY = [0xb58a5c, 0xc39a6a, 0xcfae80, 0xc8a474, 0xbd9767, 0xa9824f]
+def ovenwall(p, open_, w=4., h=4.05):
+    """A bay: the belly of a clay oven, tall as a room, grown out of the wall. Bread wide as a tray is slapped to the inside of it. The ring round the belly is the baker's stamp, the same as on the bread."""
+    Y = [0, .28, .62, 1.0, 1.5, 2.1, 2.7, 3.2, 3.62, 3.86]; RR = [1.50, 1.60, 1.70, 1.76, 1.78, 1.70, 1.50, 1.18, .72, .30]; n = 12; P = lambda i, k: A3(-math.cos(i / n * math.pi) * RR[k], Y[k], .04 + math.sin(i / n * math.pi) ** .85 * RR[k] * .80)
+    c = [dim(CLAY[0], .84), CLAY[0], dim(CLAY[2], 1.06), CLAY[2], CLAY[3], CLAY[3], CLAY[4], dim(CLAY[4], .94), CLAY[5]]; V = [P(i, k) for k in range(len(Y)) for i in range(n + 1)]; p.add(V, [[k * (n + 1) + i, k * (n + 1) + i + 1, (k + 1) * (n + 1) + i + 1, (k + 1) * (n + 1) + i] for k in range(len(Y) - 1) for i in range(n)], [c[k] for k in range(len(Y) - 1) for i in range(n)], 60, 0, True)       # backs have polished one band for three hundred years
+    quad(p, (-w / 2, 0, 0), (w / 2, 0, 0), (w / 2, h, 0), (-w / 2, h, 0), T0(1), keep=True); foot(p, ((-w / 2, -1.52), (1.52, w / 2)), .46, .10); quad(p, (w / 2, 0, -.9), (-w / 2, 0, -.9), (-w / 2, h, -.9), (w / 2, h, -.9), T0(.94))
+    def on(a, y): # a point on the belly and the way it looks
+        k = next(k for k in range(len(Y) - 1) if y <= Y[k + 1]); u = (y - Y[k]) / (Y[k + 1] - Y[k]); r = lerp(RR[k], RR[k + 1], u); return A3(math.sin(a) * r, y, .04 + abs(math.cos(a)) ** .85 * r * .80), A3(math.sin(a), (RR[k] - RR[k + 1]) / (Y[k + 1] - Y[k]), math.cos(a))
+    for i in range(11): # the stamp: a wreath of dents over the mouth
+        t = lerp(-.62, .62, i / 10); q, o = on(t * 1.05, 2.52 + .34 * math.cos(t * 2.4)); o /= np.linalg.norm(o); s = np.cross((0, 1, 0), o); s /= np.linalg.norm(s); u = np.cross(o, s); face(p, [q + o * .035 + s * math.cos(k / 5 * TAU + .3) * .085 + u * math.sin(k / 5 * TAU + .3) * .11 for k in range(5)], [[0, 1, 2, 3, 4]], o, 0x7d5836 if i % 2 else dim(CLAY[2], 1.12))
+    y0 = 1.42; q, _o = on(0, y0); p.push(0, y0, q[2] - .06, -.10); r = .56; m = 12; C = lambda R: [(math.cos(i / m * TAU) * R, math.sin(i / m * TAU) * R) for i in range(m)]
+    for r0, r1, z0, z1, col in ((r + .24, r + .20, .0, .17, CLAY[1]), (r + .20, r + .02, .17, .23, dim(CLAY[2], 1.05)), (r + .02, r - .04, .23, .02, 0x6e4a30)): A_, B_ = C(r0), C(r1); p.add([(*a, z0) for a in A_] + [(*b, z1) for b in B_], [[i, (i + 1) % m, m + (i + 1) % m, m + i] for i in range(m)], col, 60)
     if open_:
-        flat(p, I, .06, 0x2c211c, 0, True); G = [(a * .86, 1.12 + (b - 1.12) * .84) for a, b in I]; flat(p, G, .075, 0xd8703a, 1); G = [(a * .62, 1.14 + (b - 1.12) * .55) for a, b in I]; flat(p, G, .09, 0xffb45a, 1)
-        for x, r in ((-.32, .12), (.05, .15), (.36, .11)): p.blob(r, 0x7a4a2c, x, 1.16 + r * .4, .16, sy=.6, sx=1.2, det=1, lump=.03)
-        p.push(-.74, 1.12, .26, 0, -1.9); A = [(a + .65, b - 1.12) for a, b in I]; plate(p, A, 0, .05, IRN, .012, back=0); p.add([(a, b, 0) for a, b in A], [list(range(nI))[::-1]], dim(IRN, .8), 10); [p.box(.9, .06, .03, 0x5c5953, .6, v, .05, bev=0) for v in (.2, .6)]; p.pop()
-    else: plate(p, I, .06, .10, IRN, .02); [front(p, 1.1, .07, .03, 0x5c5953, 0, v, .16, .01, sides='') for v in (1.32, 1.72)]; p.tube([[-.16, 1.50, .16], [-.16, 1.50, .24], [.16, 1.50, .24], [.16, 1.50, .16]], .022, 5, BRASS); [quad(p, *[(x + a, 1.92 + b, .172) for a, b in ((-.03, 0), (.03, 0), (.03, .1), (-.03, .1))], 0xffa040, mat=1) for x in (-.2, 0, .2)]
-    p.box(1.9, .15, .62, STONE1, 0, .96, .22, bev=.035); [bracket(p, s * .66, .96, .46, .42, .02, .18, STONE2) for s in (-1, 1)]; p.pop()
-    y = h - .02; [p.box(w / 2 - .015, .24, .95, pick(p, [STONE1, dim(STONE1, .94), STONE2]), s * w / 4, y, -.52, bev=.035) for s in (-1, 1)]; quad(p, (-w / 2, 0, -.9), (-w / 2, h, -.9), (w / 2, h, -.9), (w / 2, 0, -.9), 0x97806a); quad(p, (-w / 2, h * .80, -.02), (w / 2, h * .80, -.02), (w / 2, h, -.02), (-w / 2, h, -.02), dim(STONE2, .8), keep=True)
-    p.lathe([(.30, y + .15), (.26, y + .85), (.34, y + 1.0), (.32, y + 1.12), (.20, y + 1.12), (0, y + 1.0)], 8, [0x97806f, 0x9d8574, 0x826d5e, 0x826d5e, 0x2f2b28], .95, .04, -.52, ang=45)
-    for i, d in enumerate((.05, .30)): pass
-@part('warmA', seed=311, reach=.6, gutter=.8, ground=True, ao=.8)             # one bay of the Warm Wall, 4 x 5.2: an oven at work. Set them side by side, 4 m apart; z = 0 is the back of the swelling, which comes forward 1.36
-def _(p): loafwall(p, True)
-@part('warmB', seed=312, reach=.6, gutter=.8, ground=True, ao=.8)             # the same with its door shut: bread is in. A bench for those who come at five
+        flat(p, C(r - .03), .025, 0x33211a, 0, True); flat(p, C(r * .80), .032, 0xa8502c, 1); flat(p, [(-.40, -.36), (.40, -.36), (.30, -.16), (.12, -.02), (0, .08), (-.14, -.04), (-.28, -.14)], .040, 0xe08a3c, 1); flat(p, [(-.24, -.37), (.24, -.37), (.12, -.20), (0, -.10), (-.13, -.22)], .048, 0xffc76a, 1)
+        for x, y, k in ((-.40, .06, .135), (-.27, .30, .15), (.02, .39, .15), (.30, .27, .15), (.41, .02, .13)): p.push(x, y, .05, math.pi / 2 - .15); p.lathe([(k, 0), (k * .96, .04), (k * .4, .05), (0, .035)], 7, [0xa8713c, 0xdcae68, 0xc98f4c]); p.pop()
+    else: p.push(0, 0, .16); p.lathe([(0, 0)], 3, 0) if False else flat(p, C(r + .06), .10, T2(1.)); A_ = C(r + .06); p.add([(*a, .0) for a in A_] + [(*a, .10) for a in A_], [[i, (i + 1) % m, m + (i + 1) % m, m + i] for i in range(m)], T2(.8), 40); front(p, 1.02, .10, .06, TIM, 0, -.05, .10, .01); p.tube([[-.14, .05, .15], [-.10, .05, .25], [.10, .05, .25], [.14, .05, .15]], .026, 4, OLD); [quad(p, *[(x + a, r + .02 + b, .18) for a, b in ((-.035, 0), (.035, 0), (.035, .07), (-.035, .07))], 0xffa040, mat=1) for x in (-.16, 0, .16)]; p.pop()
+    p.pop(); p.box(1.7, .12, .56, STONE1, 0, .60, q[2] + .10, bev=.03); [p.box(.22, .60, .34, STONE2, s * .58, 0, q[2] + .10, bev=.02) for s in (-1, 1)]
+    # the wall wears an eave of tiles like any house; the smoke comes out under it
+    for s, y1, z1 in ((1, h - .10, .80), (-1, h - .10, -1.45)):
+        z_ = -.35; S = lambda x, t: A3(x, y1 + .80 * rise(t) + .10 * abs(x / 2) ** 2.4, lerp(z1, z_, t)); X = [-2, -1.2, 0, 1.2, 2]; grid(p, [[S(x, t) for x in X] for t in (0, .22, 1)], (0, 1, 0), [T1(.62)] * 4 + [BED] * 4, 40, True); [roll(p, [S(x, 0), S(x, .22), S(x, .97)], (1, 0, 0), disc=T1(1.05) if s > 0 else None, band=1) for x in [lerp(-1.8, 1.8, i / 9) for i in range(10)]]; eave(p, [S(x, 0) - A3(0, .02, 0) for x in X], [A3(x, y1 + .05, 0 if s > 0 else -.9) for x in X], (0, 0, s), 6 if s > 0 else 0, .13)
+    ridge(p, [(x, h + .68 + .10 * abs(x / 2) ** 2.4, -.35) for x in (-2, -1, 0, 1, 2)], k=.8); [quad(p, (x - .16, h - .36, .012), (x + .16, h - .36, .012), (x + .16, h - .18, .012), (x - .16, h - .18, .012), 0x3a2e28) for x in (-1.7, 1.7)]
+@part('warmA', seed=311, reach=.6, gutter=.8, ground=True, ao=.8)             # one bay of the Warm Wall, 4 x 5.2: an oven at work. Set them side by side, 4 m apart; z = 0 is the wall, the belly comes forward 1.46
 def _(p):
-    loafwall(p, False)
-    for s in (-1, 1): p.box(1.05, .09, .42, RAW, s * 1.36, .44, 1.42, bev=.02); [p.box(.10, .44, .34, OLD, s * 1.36 + e * .4, 0, 1.42, bev=0) for e in (-1, 1)]
-@part('warmend', seed=313, reach=.6, gutter=.8, ground=True)                  # a pier of stone between the wall and what stands next to it, .8 x 5.6
-def _(p): ys = [0, .92, 1.54, 2.50, 3.16, 4.0, 4.7, 5.4]; [p.box(.80 - .03 * (i % 2), b - a - .015, 1.75 - .05 * (i % 2), [STONE1, STONE2, dim(STONE1, .94)][i % 3], 0, a, 0, bev=.04) for i, (a, b) in enumerate(zip(ys, ys[1:]))]; p.box(1.0, .18, 1.95, STONE1, 0, 5.4, 0, bev=.05)
+    ovenwall(p, True); p.push(-1.62, 0, 1.0, -.16, 0, .06); p.tube([[0, 0, 0], [0, 2.1, 0]], .028, 4, RAW); p.box(.34, .46, .03, PALE, 0, 2.05, 0, bev=0); p.pop()                # the long hook and the paddle
+    [flatbread(p, .50 + p.j(.02), .725 + i * .05, 1.58, .22) for i in range(4)]; p.lathe([(.23, 0), (.235, .15), (.2, .16), (0, .17)], 8, [0xc9a869, 0xb08f55, 0xd6bd86], -.52, .72, 1.58, ang=40)
+@part('warmB', seed=312, reach=.6, gutter=.8, ground=True, ao=.8)             # the same with its lid on: bread is in. A bench for those who come at five
+def _(p):
+    ovenwall(p, False)
+    for s in (-1, 1): p.box(1.0, .08, .40, RAW, s * 1.45, .42, 1.36, bev=.02); [p.box(.10, .42, .32, OLD, s * 1.45 + e * .38, 0, 1.36, bev=0) for e in (-1, 1)]
+@part('warmend', seed=313, reach=.6, gutter=.8, ground=True)                  # a pier between the wall and what stands next to it, .8 x 5.6: stone, with a small roof
+def _(p):
+    ys = [0, .92, 1.54, 2.50, 3.16, 4.0, 4.7]; [p.box(.80 - .03 * (i % 2), b - a - .015, 1.75 - .05 * (i % 2), [STONE1, STONE2, dim(STONE1, .94)][i % 3], 0, a, 0, bev=.04) for i, (a, b) in enumerate(zip(ys, ys[1:]))]
+    for s in (-1, 1): S = lambda x, t: A3(x, 4.66 + .62 * rise(t) + .10 * abs(x / .62) ** 2.4, s * 1.22 * (1 - t)); X = [-.62, 0, .62]; grid(p, [[S(x, t) for x in X] for t in (0, .25, 1)], (0, 1, 0), [T1(.62)] * 2 + [BED] * 2, 40, True); [roll(p, [S(x, 0), S(x, .25), S(x, .96)], (1, 0, 0), disc=T1(1.05), band=1) for x in (-.48, -.16, .16, .48)]; eave(p, [S(x, 0) - A3(0, .02, 0) for x in X], [A3(x, 4.72, s * .8) for x in X], (0, 0, s), 0, .12); [verge(p, [S(e * .62, t) for t in (0, .5, 1)], e, .14) for e in (-1, 1)]
+    ridge(p, [(x, 5.26 + .10 * abs(x / .62) ** 2.4, 0) for x in (-.62, -.3, 0, .3, .62)], k=.7)
 # ------------------------------------------------------------------ edges
 @part('quayrim', seed=321, reach=.35, gutter=1)                               # the edge of an ordinary quay, 4 x .35 x 1: y = 0 is the paving, the wall below stands at z = 0 and the rim hangs a hand over it (+z). A ring to tie up to
 def _(p):

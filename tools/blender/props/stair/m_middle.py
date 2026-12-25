@@ -1,128 +1,139 @@
-"""The same houses from 32 metres on: one box, a roof, and openings that are painted on. Names end in M. And from 160 metres on: one stamp for each house, at most 70 triangles."""
-from base import *
+"""The same houses from 32 metres on: walls, roofs and eaves with their sheer, openings painted on. Names end in M. And from 160 metres on: one stamp for each house, at most 70 triangles."""
+from family import *
 import re
-Q, U, J = 3.2, 2.6, .45; SL = 9.45; RG = (3.32, 2.3); RE = (5.45, 2.3, .225)
-KEEL = [(0, 1.), (.05, .875), (.13, .765), (.26, .68), (.42, .605), (.58, .495), (.72, .35), (.84, .19), (.93, .07), (1., .01)]
-ROWS = [0, .055, .14, .26, .39, .51, .62, .72, .82, .91, 1.]
-def hull(s):
-    """Height of the roof, 0..1, at s = 0 (keel) .. 1 (eave)."""
-    s = min(1, abs(s))
-    for (a, u), (b, v) in zip(KEEL, KEEL[1:]):
-        if s <= b: return lerp(u, v, (s - a) / (b - a))
-WINP = [dim(c, .84) for c in WINP]                                            # no reveal shades them here, so they are painted darker
-K5 = [(0, 1.), (.12, .775), (.42, .605), (.74, .32), (1., .01)]
-def lid(p, x, y, w, h, z=.04, k=.14, pane=WINP[0], shelf=None, up=None, green=True, frame=.10):
-    A = arched(w, h, k, 2 if w < 2 else 4); flat(p, [(x + a, y + b) for a, b in grow(A, frame)], z, TIM); flat(p, [(x + a, y + b) for a, b in A], z + .05, up if up is not None else pane, 0 if up is not None else 2)
-    if up is None: quad(p, *[(x + a, y + b, z + .09) for a, b in ((-.03, 0), (.03, 0), (.03, h - .02), (-.03, h - .02))], OLD)
-    if shelf is not None:
-        a = w / 2; p.add([(x - a, y - .02, .1), (x + a, y - .02, .1), (x + a, y - .08, .74), (x - a, y - .08, .74), (x - a, y - .13, .74), (x + a, y - .13, .74), (x + a, y - .10, .1), (x - a, y - .10, .1)], [[3, 2, 1, 0], [4, 5, 2, 3], [7, 6, 5, 4]], [shelf, dim(shelf, .8), dim(shelf, .62)], 10)
-        if green: p.add([(x - a * .7, y - .03, .45), (x + a * .6, y - .03, .45), (x + a * .3, y + .24, .42), (x - a * .35, y + .20, .42)], [[0, 1, 2, 3]], 0x6f8658, 10)
-def foot(p): front(p, 6, .50, .15, STONE2, 0, 0, 0, .03, sides='t'); quad(p, (-3, .5, .02), (3, .5, .02), (3, .62, .02), (-3, .62, .02), TIM)
-def ledgeM(p):
-    quad(p, (-3, 2.76, .03), (3, 2.76, .03), (3, 2.96, .03), (-3, 2.96, .03), TIM); quad(p, (-3, 2.96, .02), (3, 2.96, .02), (3, Q, .02), (-3, Q, .02), dim(OLD, .7)); quad(p, (-3, Q - .015, 0), (3, Q - .015, 0), (3, Q - .015, J), (-3, Q - .015, J), dim(TIM, .74))
-    for x in (-2.8, -1.68, -.56, .56, 1.68, 2.8): quad(p, (x - .1, Q - .24, J + .03), (x + .1, Q - .24, J + .03), (x + .1, Q - .01, J + .03), (x - .1, Q - .01, J + .03), OLD); quad(p, (x - .1, Q - .24, .02), (x + .1, Q - .24, .02), (x + .1, Q - .24, J + .03), (x - .1, Q - .24, J + .03), dim(OLD, .7))
-    for x in (-2.8, 2.8): p.add([(x - .06, Q - .24, J), (x + .06, Q - .24, J), (x + .06, Q - .95, .05), (x - .06, Q - .95, .05)], [[3, 2, 1, 0], [0, 3, 2, 1][::-1]][:1], TIM, 10)
-def quoinM(p): [quad(p, *[(s * a, b, .03) for a, b in (((3, .62), (2.64, .62), (2.64, 2.76), (3, 2.76)) if s < 0 else ((2.64, .62), (3, .62), (3, 2.76), (2.64, 2.76)))], STONE1) for s in (-1, 1)]
+from m_house import RE, RG, yE, yG, BAND
+SHADY = [dim(c, .84) for c in PAPER_]; DUSKY = 0x4a3b2f                      # no reveal shades the paper here, so it is painted darker; the inside of a gallery
+def R_(p, x0, x1, y0, y1, z, col, mat=0, keep=False): return quad(p, (x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z), col, keep, mat)
+def pane(p, x0, x1, y0, y1, z=.04, n=3, rows=2): # frame, paper, and a few bars for the lattice
+    R_(p, x0 - .08, x1 + .08, y0 - .10, y1 + .08, z, TIM); R_(p, x0, x1, y0, y1, z + .04, SHADY[int(p.r.random() * 3)], 2)
+    for i in range(1, n): x = lerp(x0, x1, i / n); R_(p, x - .035, x + .035, y0, y1, z + .07, LATH)
+    for i in range(1, rows): y = lerp(y0, y1, i / rows); R_(p, x0, x1, y - .03, y + .03, z + .08, LATH)
+def slope(p, S, X, T, o, cols, th=.15, soffit=None): # a roof plane: rows of points, its thick edge, the shade under it
+    grid(p, [[S(x, t) for x in X] for t in T], (0, 1, 0), cols, 40, True); E = [S(x, T[0]) for x in X]; grid(p, [E, [q - A3(0, th, 0) for q in E]], o, dim(TIM, .9)); a, b = E[0] - A3(0, th, 0), E[-1] - A3(0, th, 0)
+    if soffit: face(p, [a, b, (soffit[1], a[1] + .05, soffit[2]) if len(soffit) > 2 else b, (soffit[0], a[1] + .05, soffit[2]) if len(soffit) > 2 else a], [[0, 1, 2, 3]], (0, -1, 0), dim(SOFF, .8))
+def foot_(p, w): R_(p, -w / 2, w / 2, 0, .46, .11, STONE2)
+def arcadeM(p, posts):
+    z = J - .10; R_(p, -3, 3, 0, 2.66, 0, T0(.80), keep=True); front(p, 6, .24, .09, TIM, 0, 2.42, z, .02, sides='b'); quad(p, (-3, 2.66, J), (3, 2.66, J), (3, Q, J), (-3, Q, J), T0(.92)); face(p, [(-3, 2.6, 0), (3, 2.6, 0), (3, 2.6, J), (-3, 2.6, J)], [[0, 1, 2, 3]], (0, -1, 0), dim(SOFF, .7))
+    for x in posts: p.box(.15, 2.42, .15, TIM, x, 0, z, bev=0)
+    for s in (-1, 1): face(p, [(s * 3, 2.42, 0), (s * 3, 2.42, J), (s * 3, Q, J), (s * 3, Q, 0)], [[0, 1, 2, 3]], (s, 0, 0), T0(.92))
 @part('quayAM', seed=1, gutter=.8, ground=True)
-def _(p): foot(p); plaster(p, 6, .5, Q); quoinM(p); ledgeM(p); lid(p, -1.85, .56, 1.02, 2.06, up=T1(.95), k=.17); lid(p, .98, 1.16, 2.9, 1.22, k=.055, up=0x3b3029, shelf=T1(1), green=False); quad(p, (-.3, 1.2, .12), (2.2, 1.2, .12), (2.2, 1.34, .12), (-.3, 1.34, .12), 0xb98a55)
+def _(p): arcadeM(p, (-2.86, -.95, .95, 2.86)); foot_(p, 6); R_(p, -2.62, -1.52, .06, 2.16, .12, T2(.9)); pane(p, -2.50, -1.64, .75, 2.05, .12, 2, 2); R_(p, -1.2, 2.62, .92, 2.16, .12, 0x3f3128); R_(p, -1.2, 2.62, .30, .92, .30, T2(.92)); quad(p, (-1.2, .92, .30), (2.62, .92, .30), (2.62, .95, .02), (-1.2, .95, .02), RAW); R_(p, -.9, 2.3, .96, 1.22, .26, 0xc9a263); R_(p, -1.2, 2.62, 1.74, 2.16, .22, T3(1))
 @part('quayBM', seed=1, gutter=.8, ground=True)
 def _(p):
-    foot(p); c = [STONE1, dim(STONE1, .92), dim(STONE2, 1.12), dim(STONE1, 1.05), STONE2]; ys = [.5, 1.12, 1.56, 2.02, 2.46, 2.76]
-    for i, (a, b) in enumerate(zip(ys, ys[1:])): q = p.j(1.5); [quad(p, (u, a, 0), (v, a, 0), (v, b, 0), (u, b, 0), c[(i * 2 + k) % 5], keep=True) for k, (u, v) in enumerate(((-3, q), (q, 3)))]
-    ledgeM(p); lid(p, -.55, .2, 2.7, 2.18, k=.085, up=T1(.95), frame=.16); flat(p, [(1.92 + math.cos(i / 6 * TAU) * .5, 1.86 + math.sin(i / 6 * TAU) * .46) for i in range(6)], .04, TIM); flat(p, [(1.92 + math.cos(i / 6 * TAU) * .38, 1.86 + math.sin(i / 6 * TAU) * .33) for i in range(6)], .09, WINP[1], 2); p.box(.62, .8, .6, 0x7d6b54, 2.05, 0, .5, bev=0)
+    arcadeM(p, (-2.86, -1.72, 1.72, 2.86)); c = [STONE1, dim(STONE1, .92), dim(STONE2, 1.12), dim(STONE1, 1.05), STONE2]
+    for i, (a, b) in enumerate(((0, .9), (.9, 1.8), (1.8, 2.42))): q = p.j(.8); [R_(p, u, v, a, b, .05, c[(i * 2 + k) % 5], keep=True) for k, (u, v) in enumerate(((-3, -1.5 - .5 * i), (-1.5 - .5 * i, 1.6 + .4 * i), (1.6 + .4 * i, 3)))]
+    R_(p, -1.5, 1.5, 0, 2.38, .10, TIM); R_(p, -1.36, -.04, .06, 2.26, .14, T2(.95)); R_(p, .04, 1.36, .06, 2.26, .14, T2(.9)); p.box(.8, .5, .5, 0x86705f, -2.4, 0, .36, bev=0)
 @part('quayCM', seed=1, gutter=.8, ground=True)
-def _(p): foot(p); plaster(p, 6, .5, Q); quoinM(p); ledgeM(p); lid(p, 1.83, .56, 1.02, 2.06, up=T1(.95), k=.17); lid(p, -1.40, 1.34, 1.30, 1.12, k=.12, shelf=T1(1)); lid(p, .30, 1.48, .62, .92, k=.16, up=T1(1.03)); p.box(1.9, .42, .36, RAW, -1.45, 0, .46, bev=0)
-def edgesM(p): front(p, 6, .13, .12, TIM, 0, -.01, 0, .02, sides='tb'); [quad(p, *[(s * (3 - .065) + a, b, .075) for a, b in ((-.065, .1), (.065, .1), (.065, U), (-.065, U))], TIM) for s in (-1, 1)]; clad(p, -2.9, 2.9, .12, U, 6, 0, over=.06)
+def _(p): arcadeM(p, (-2.86, -.95, .95, 2.86)); foot_(p, 6); R_(p, -2.70, 1.42, 0, 2.26, .12, TIM); R_(p, -2.60, 1.32, .08, .74, .15, T2(.92)); [R_(p, a, a + .72, .82, 2.10, .15, SHADY[i % 3], 2) for i, a in enumerate((-2.56, -1.78, -1.0, .56))]; R_(p, -2.6, 1.32, 1.42, 1.50, .18, LATH); R_(p, -.2, .54, .06, 2.14, .16, 0x3b2f27); pane(p, 1.72, 2.62, 1.12, 1.74, .03, 2, 2); p.box(1.2, .42, .34, RAW, 2.12, 0, .36, bev=0)
+def railM(p, x0, x1, z, y0=.10, y1=.84): R_(p, x0, x1, y1 - .10, y1 + .02, z + .03, dim(TIM, 1.12)); R_(p, x0, x1, y0 - .10, y0 + .06, z + .03, TIM); [R_(p, lerp(x0, x1, (i + .5) / 8) - .06, lerp(x0, x1, (i + .5) / 8) + .06, y0, y1, z, dim(TIM, 1.02)) for i in range(8)]
 @part('upAM', seed=2, gutter=1)
-def _(p): edgesM(p); [lid(p, x, .86, 1.02, 1.24, .07, .15, up=T1(1) if x == 0 else None, shelf=T1(1) if x else None) for x in (-1.88, 0, 1.88)]
+def _(p):
+    z = -.5; R_(p, -3, -2.76, 0, U, 0, T0(1), keep=True); R_(p, 2.76, 3, 0, U, 0, T0(1), keep=True); R_(p, -2.76, 2.76, 0, U, z, T0(.78), keep=True); [face(p, [(s * 2.76, 0, 0), (s * 2.76, 0, z), (s * 2.76, U, z), (s * 2.76, U, 0)], [[0, 1, 2, 3]], (-s, 0, 0), T0(.8)) for s in (-1, 1)]; face(p, [(-2.76, 2.0, 0), (2.76, 2.0, 0), (2.76, 2.0, z), (-2.76, 2.0, z)], [[0, 1, 2, 3]], (0, -1, 0), dim(SOFF, .7)); face(p, [(-2.76, .05, 0), (2.76, .05, 0), (2.76, .05, z), (-2.76, .05, z)], [[0, 1, 2, 3]], (0, 1, 0), 0x7a644e)
+    R_(p, -2.76, 2.76, 2.0, 2.22, -.03, TIM); R_(p, -2.76, 2.76, 2.22, U, -.05, T0(.9)); R_(p, -2.52, -.86, .05, 2.0, z + .03, T2(.8)); pane(p, -2.4, -.98, .75, 1.9, z + .04, 2, 1); pane(p, -.45, 2.30, .84, 1.74, z + .03, 3, 2); [R_(p, q - .07, q + .07, .05, 2.0, -.06, TIM) for q in (-.98, .98)]; railM(p, -2.76, 2.76, -.02); R_(p, 1.4, 2.34, .30, .88, .05, T3(1)); [p.add([(x - .34, .92, .04), (x + .30, .94, .04), (x + .16, .34, .05), (x - .22, .40, .05)], [[3, 2, 1, 0]], 0x6f8658, 10) for x in (-2.2, .35)]
 @part('upBM', seed=3, gutter=1)
-def _(p): edgesM(p); lid(p, 0, .24, 1.56, 1.98, .07, .11, up=T1(.96), frame=.13); front(p, 1.96, .13, .28, OLD, 0, .14, 0, .02, sides='tb'); [lid(p, x, .92, .62, 1.06, .07, .16, up=T1(1) if x > 0 else None) for x in (-1.9, 1.9)]
+def _(p): R_(p, -3, 3, 0, U, 0, T0(1), keep=True); R_(p, -1.0, 1.0, 0, 2.24, .04, TIM); R_(p, -.88, -.03, .10, 2.12, .08, T2(.95)); R_(p, .03, .88, .10, 2.12, .08, T2(.88)); [pane(p, *sorted((s * 1.45, s * 2.55)), 1.02, 1.66, .03, 3, 1) for s in (-1, 1)]
+def longwin(p, a, y0, y1, n): R_(p, -3, 3, 0, U, 0, T0(1), keep=True); pane(p, -a, a, y0, y1, .04, n, 3)
 @part('upCM', seed=4, gutter=1)
-def _(p):
-    edgesM(p); n = 4; a = 2.5; lo = lambda x: .90 - .16 * (1 - (x / a) ** 2); hi = lambda x: 2.02 + .20 * (1 - (x / a) ** 2); X = [lerp(-a, a, i / n) for i in range(n + 1)]
-    for i in range(n): u, v = X[i], X[i + 1]; [quad(p, (u, lo(u) + d0, z), (v, lo(v) + d0, z), (v, hi(v) + d1, z), (u, hi(u) + d1, z), c, mat=m) for d0, d1, z, c, m in ((-.14, .13, .20, TIM, 0), (.0, .0, .23, WINP[i % 3], 2))]
-    for i in range(1, 6): x = lerp(-a, a, i / 6); quad(p, (x - .05, lo(x), .26), (x + .05, lo(x), .26), (x + .05, hi(x), .26), (x - .05, hi(x), .26), OLD)
-    quad(p, (-a, .78, .0), (a, .78, .0), (a, .78, .20), (-a, .78, .20), OLD); quad(p, (-a, 2.12, .20), (a, 2.12, .20), (a, 2.12, .0), (-a, 2.12, .0), TIM)
-    for x in (-1.23, 1.23): p.add([(x - .39, .74, .26), (x + .39, .74, .26), (x + .39, .70, .66), (x - .39, .70, .66)], [[3, 2, 1, 0], [0, 1, 2, 3]], T1(1), 10); p.add([(x - .3, .74, .46), (x + .3, .74, .46), (x + .1, 1.02, .44)], [[0, 1, 2]], 0x6f8658, 10)
+def _(p): longwin(p, 2.45, .74, 1.76, 6); [p.add([(q - .66, .66, .10), (q + .66, .66, .10), (q + .66, .58, .60), (q - .66, .58, .60)], [[0, 1, 2, 3], [3, 2, 1, 0]], T2(.95), 10) for q in (-1.63, 1.63)]
 @part('upDM', seed=4, gutter=1)
-def _(p): edgesM(p); lid(p, -.92, .86, .92, 1.24, .07, .15, shelf=T1(1)); lid(p, .92, .86, .92, 1.24, .07, .15, up=T1(1))
-@part('hoistM', seed=4, gutter=1)
-def _(p): p.box(.2, .24, 1.7, TIM, 0, -.12, .75, bev=0); p.box(.28, .28, .34, 0x8d7a60, 0, -.14, 1.78, bev=0)
-@part('sideKM', seed=5, gutter=.8, ground=True)
-def _(p): quad(p, (-1.5, 0, .14), (1.5, 0, .14), (1.5, .52, .14), (-1.5, .52, .14), STONE2); plaster(p, 3, .5, Q); lid(p, .1, 1.5, .7, .8, up=T1(1)); quad(p, (-1.5, 2.76, .03), (1.5, 2.76, .03), (1.5, Q, .03), (-1.5, Q, .03), OLD); quad(p, (-1.5, Q - .015, 0), (1.5, Q - .015, 0), (1.5, Q - .015, J), (-1.5, Q - .015, J), dim(TIM, .74))
-@part('sideKUM', seed=5, gutter=1)
-def _(p): w = 3.45; clad(p, -w / 2, w / 2, .10, U, 4, 0, over=.05); quad(p, (-w / 2, -.01, .09), (w / 2, -.01, .09), (w / 2, .12, .09), (-w / 2, .12, .09), TIM); lid(p, -.1, .92, .62, 1.02, .07)
-@part('underKM', seed=5, gutter=1)
-def _(p): quad(p, (0, -.015, 0), (J, -.015, 0), (J, -.015, J), (0, -.015, J), dim(TIM, .74)); p.push(0, 0, 0, 0, math.pi / 4); p.box(.15, .9, .30, TIM, 0, -.95, .16, bev=0); p.pop()
+def _(p): longwin(p, 1.72, .78, 1.74, 4); R_(p, .5, 1.3, .24, .76, .16, T3(1))
 @part('sideQM', seed=5, gutter=.8, ground=True)
-def _(p): quad(p, (-4.5, 0, .08), (4.5, 0, .08), (4.5, .52, .08), (-4.5, .52, .08), STONE2); plaster(p, 9, .5, Q)
+def _(p): foot_(p, 9); R_(p, -4.5, 4.5, 0, Q, 0, T0(1), keep=True)
 @part('sideUM', seed=6, gutter=1)
-def _(p): [quad(p, (-SL / 2, U * i / 3, .04), (SL / 2, U * i / 3, .04), (SL / 2, U * (i + 1) / 3, .01), (-SL / 2, U * (i + 1) / 3, .01), T0([.95, 1.02, .98][i]), keep=True) for i in range(3)]; quad(p, (-SL / 2, -.01, .08), (SL / 2, -.01, .08), (SL / 2, .12, .08), (-SL / 2, .12, .08), TIM)
+def _(p): R_(p, -4.725, 4.725, 0, U, 0, T0(1), keep=True)
+@part('sideWM', seed=6, gutter=1)
+def _(p): R_(p, -4.725, 4.725, 0, U, 0, T0(1), keep=True); pane(p, .4, 2.0, 1.05, 1.68, .03, 3, 1)
 @part('backQM', seed=7, gutter=.8, ground=True)
-def _(p): quad(p, (-3, 0, .08), (3, 0, .08), (3, .52, .08), (-3, .52, .08), STONE2); plaster(p, 6, .5, Q); lid(p, -1.18, .56, .92, 1.9, up=0x6b5a48, k=.17); lid(p, 1.1, 1.52, .7, .72, k=.12)
+def _(p): foot_(p, 6); R_(p, -3, 3, 0, Q, 0, T0(1), keep=True); R_(p, -1.8, -.5, 0, 2.1, .14, T2(.8)); pane(p, .7, 1.8, 1.2, 1.8, .03, 3, 1)
 @part('backUM', seed=8, gutter=1)
-def _(p): [quad(p, (-3, U * i / 3, .04), (3, U * i / 3, .04), (3, U * (i + 1) / 3, .01), (-3, U * (i + 1) / 3, .01), T0([.98, .95, 1.02][i]), keep=True) for i in range(3)]; quad(p, (-3, -.01, .08), (3, -.01, .08), (3, .12, .08), (-3, .12, .08), TIM); lid(p, -1.4, .92, .66, 1.0); lid(p, 1.4, .92, .66, 1.0, up=T1(1))
-def hullM(p, half, h, z0, z1, rows=6):
-    S = [0, .08, .26, .51, .72, .88, 1.]
-    for s in (-1, 1):
-        for k in range(6): a, b = S[k], S[k + 1]; V = [(s * b * half * 1.004, hull(b) * h + .05, z0), (s * b * half * 1.004, hull(b) * h + .05, z1), (s * a * half, hull(a) * h + .02, z1), (s * a * half, hull(a) * h + .02, z0)]; p.add(V, [[0, 1, 2, 3]] if s < 0 else [[3, 2, 1, 0]], dim(ROOF, [1.0, .9, 1.12, .96, 1.06, .92][k]), 10, 0, True)
-def stemM(p, half, h, z, face=1, back=True):
-    for s in (-1, 1):
-        for (a, u), (b, v) in zip(K5, K5[1:]): V = [(s * a * half * 1.02, u * h + .08, z), (s * b * half * 1.02, v * h + .08, z), (s * b * half * .97, v * h - .14, z), (s * a * half * .97, u * h - .20, z)]; p.add(V + [(q[0], q[1], z - .11 * face) for q in V], ([[3, 2, 1, 0]] + ([[4, 5, 6, 7]] if back else [])) if s * face > 0 else ([[0, 1, 2, 3]] + ([[7, 6, 5, 4]] if back else [])), TIM, 10)
-def gableM(p, half, h, z, w, face, win=False):
-    P = [(a * half, b * h - .08) for a, b in K5 if a * half < w] + [(w, hull(w / half) * h - .08)]; A = [(w, 0)] + P[::-1] + [(-a, b) for a, b in P[1:]] + [(-w, 0)]; p.push(0, 0, z, 0, 0 if face > 0 else math.pi); flat(p, A, 0, T0(.98), keep=True); quad(p, (-w, -.03, .1), (w, -.03, .1), (w, .12, .1), (-w, .12, .1), TIM)
-    if win: flat(p, [(math.cos(i / 8 * TAU) * .62, .78 + math.sin(i / 8 * TAU) * .53) for i in range(8)], .04, TIM); flat(p, [(math.cos(i / 8 * TAU) * .48, .78 + math.sin(i / 8 * TAU) * .39) for i in range(8)], .09, WINP[2], 2)
-    p.pop()
-@part('roofGM', seed=9, gutter=1)
+def _(p): R_(p, -3, 3, 0, U, 0, T0(1), keep=True); pane(p, -1.9, -.7, .95, 1.65, .03, 3, 1); pane(p, .7, 1.9, .95, 1.65, .03, 1, 1); p.add([(.68, 1.72, .08), (1.92, 1.72, .08), (1.92, 1.32, .64), (.68, 1.32, .64)], [[3, 2, 1, 0], [0, 1, 2, 3]], T2(.85), 10)
+@part('sideKM', seed=5, gutter=.8, ground=True)
+def _(p): foot_(p, 3); R_(p, -1.5, 1.5, 0, Q, 0, T0(1), keep=True); flat(p, [(math.cos(i / 8 * TAU) * .84, 1.62 + math.sin(i / 8 * TAU) * .84) for i in range(8)], .13, TIM); flat(p, [(math.cos(i / 8 * TAU) * .70, 1.62 + math.sin(i / 8 * TAU) * .70) for i in range(8)], .16, SHADY[0], 2)
+@part('sideKUM', seed=5, gutter=1)
+def _(p): R_(p, -1.725, 1.725, 0, U, 0, T0(1), keep=True); pane(p, -.75, .75, .98, 1.62, .03, 3, 1)
+@part('underKM', seed=5, gutter=1)
 def _(p):
-    half, h = RG; hullM(p, half, h, -4.62, 5.85); stemM(p, half, h, 5.92); stemM(p, half, h, -4.60, -1, False); gableM(p, half, h, 4.95, 2.98, 1, True); gableM(p, half, h, -4.5, 2.98, -1); p.box(.26, .22, 10.5, 0x5a5048, 0, h - .05, .62, bev=0)
-    for s in (-1, 1): V = [(s * a * half * .98, b * h - .10, z) for z in (4.95, 5.85) for a, b in K5]; p.add(V, [[i, i + 1, i + 6, i + 5] if s > 0 else [i + 5, i + 6, i + 1, i] for i in range(4)], 0x5d4f40, 10)
-    p.lathe([(.08, -.1), (.07, .42), (.30, .62), (.33, .86), (.1, .7)], 6, [0x5a5048, 0x6a6560, 0x74706a, 0x86a3a6], 0, h + .16, 5.8, ang=30)
+    p.box(.19, 2.42, .19, TIM, J - .10, -Q, J - .10, bev=0)
+    for a, b, o in (((0, J), (J, J), (0, 0, 1)), ((J, J), (J, 0), (1, 0, 0))): face(p, [(a[0], -.78, a[1]), (b[0], -.78, b[1]), (b[0], 0, b[1]), (a[0], 0, a[1])], [[0, 1, 2, 3]], o, T0(.92))
+# ---- roofs
+GL = T1(.86)                                                                  # the band of glaze, a little darker than the tiles near by: no gutters shade it here
+def tone(p, n, a=.84, b=1.02): return [dim(TILE, lerp(a, b, p.r.random())) for _ in range(n)]
 @part('roofEM', seed=9, gutter=1)
 def _(p):
-    half, h, zm = RE; p.push(0, 0, zm, 0, math.pi / 2); hullM(p, half, h, -3.12, 3.12); stemM(p, half, h, 3.13); stemM(p, half, h, -3.13, -1); gableM(p, half, h, 2.98, SL / 2, 1); gableM(p, half, h, -2.98, SL / 2, -1); p.box(.26, .22, 6.4, 0x5a5048, 0, h - .05, 0, bev=0); p.pop()
-    for f, z in ((1, 4.95), (-1, -4.5)): e = zm + f * half; y = hull((z - zm) / half) * h - .1; V = [(-3.1, y, z), (3.1, y, z), (3.1, -.07, e), (-3.1, -.07, e)]; p.add(V, [[0, 1, 2, 3]] if f > 0 else [[3, 2, 1, 0]], 0x5d4f40, 10); q = [(-3, 0, z), (3, 0, z), (3, y, z), (-3, y, z)]; quad(p, *(q if f > 0 else q[::-1]), T0(.9)); front(p, 6, .24, .10, TIM, 0, -.04, z, .02, sides='b') if f > 0 else None
+    W, D, zc = RE['W'], RE['D'], RE['z']; S = lambda s: lambda x, t: A3(x, yE(x, t) + .07, zc + s * D * (1 - t)); X = [W * q for q in (-1, -.7, -.35, 0, .35, .7, 1)]
+    for s in (-1, 1): slope(p, S(s), X, (0, BAND, .5, 1.), (0, 0, s), [GL] * 6 + tone(p, 12), .20, (-3, 3, 4.95 if s > 0 else -4.5)); [grid(p, [[S(s)(e * W, t) for t in (0, .5, 1)], [S(s)(e * W, t) - A3(0, .24, 0) for t in (0, .5, 1)]], (e, 0, 0), dim(TIM, .95)) for e in (-1, 1)]; [grid(p, [[S(s)(e * W, t) + A3(0, .04, 0) for t in (0, .5, 1)], [S(s)(e * (W - .25), t) + A3(0, .04, 0) for t in (0, .5, 1)]], (0, 1, 0), GL) for e in (-1, 1)]
+    for e in (-1, 1): Z = [-4.5, zc, 4.95]; face(p, [(e * 3, 0, z) for z in Z] + [(e * 3, yE(3, 1 - abs(z - zc) / D), z) for z in Z], [[0, 1, 4, 3], [1, 2, 5, 4]], (e, 0, 0), T0(.98), 10, True)
+    keel(p, [(x, yE(x, 1), zc) for x in X[::1]]); R_(p, -3, 3, -.02, .3, 4.95, T0(.86)); face(p, [(-3, -.02, -4.5), (3, -.02, -4.5), (3, .3, -4.5), (-3, .3, -4.5)], [[0, 1, 2, 3]], (0, 0, -1), T0(.86))
+def keel(p, P, k=1.): # the ridge, and a cup at both ends
+    P = [np.array(q, float) for q in P]; u = A3(0, .34 * k, 0); w = A3(0, 0, .13 * k); [grid(p, [[q + w * s for q in P], [q + u for q in P]], (0, 0, s), GL, 40, True) for s in (-1, 1)]
+    for s, q in ((-1, P[0]), (1, P[-1])): a = q + A3(0, .10, 0); b = q + A3(s * .62 * k, .62 * k, 0); face(p, [a - w * .8, a + w * .8, b, a + u], [[0, 2, 3], [1, 2, 3], [0, 1, 2]], [(0, 0, -1), (0, 0, 1), (0, -1, 0)], dim(TILE, .9), 10); p.lathe([(.05, -.1), (.30 * k, .28 * k), (0, .16 * k)], 5, [T1(1), T1(.7)], *b, ang=30)
+@part('roofGM', seed=9, gutter=1)
+def _(p):
+    W, D, zc, V0, G = RG['W'], RG['D'], RG['z'], RG['V'], RG['G']; H = W - V0; S = lambda x, z: A3(x, yG(x, z) + .07, z + zc); q7 = (-1, -.88, -.55, 0, .55, .88, 1); lim = lambda d: W - min(d, H)
+    for s in (-1, 1):
+        g = lambda a, d: S(a * lim(d), s * (D - d)); slope(p, g, q7, (0, .55, H, D), (0, 0, s), [GL] * 6 + tone(p, 12), .20, (-3, 3, 4.95 if s > 0 else -4.5)); [grid(p, [[g(e, d) for d in (H, 3.4, D)], [g(e, d) - A3(0, .2, 0) for d in (H, 3.4, D)]], (e, 0, 0), TIM) for e in (-1, 1)]
+    for e in (-1, 1):
+        q5 = (-1, -.88, 0, .88, 1); slope(p, lambda a, d: S(e * (W - d), a * (D - d)), q5, (0, .55, H), (e, 0, 0), [GL] * 4 + tone(p, 4), .20); face(p, [S(e * W, D) - A3(0, .2, 0), S(e * W, -D) - A3(0, .2, 0), A3(e * 3, -.1, -4.5), A3(e * 3, -.1, 4.95)], [[0, 1, 2, 3]], (0, -1, 0), dim(SOFF, .8))
+        b = yG(V0, D - H) + .1; face(p, [(e * G, b, zc - (D - H)), (e * G, b, zc + D - H), (e * G, yG(G, 0), zc)], [[0, 1, 2]], (e, 0, 0), T0(.95), 10, True)
+        for s in (-1, 1): c = S(e * W, s * D); o = A3(e, 0, s) / math.sqrt(2); d = A3(-o[2], 0, o[0]) * .12; face(p, [c - o * .4 - d, c - o * .4 + d, c + o * .34 + A3(0, .30, 0), c - o * .3 - A3(0, .25, 0), S(e * V0, s * (D - H)) + A3(0, .16, 0)], [[0, 1, 2], [0, 3, 2], [1, 3, 2], [0, 1, 4]], [(0, 1, 0), -d, d, (0, 1, 0)], [GL, TIM, TIM, GL], 10)
+    keel(p, [(x, yG(x, 0), zc) for x in [G * 1.09 * a for a in (-1, -.5, 0, .5, 1)]])
+def skirtM(p, x0, x1, out, lo, hi, c1=False, c0=False, n=4, sheer=.17):
+    m, a = (x0 + x1) / 2, (x1 - x0) / 2; b0, b1 = x0 - (out if c0 else .06), x1 + (out if c1 else .06); e = lambda x: sheer * min(1.4, abs(x - m) / a) ** 2.6 + .04; S = lambda u, t: A3(lerp(b0 + (out * t if c0 else 0), b1 - (out * t if c1 else 0), u), lerp(lo, hi, t) + e(lerp(b0, b1, u)) * (1 - .75 * t), out * (1 - t)); X = [i / n for i in range(n + 1)]
+    grid(p, [[S(u, t) for u in X] for t in (0, .16, 1)], (0, 1, 0), [GL] * n + tone(p, n), 40, True); E = [S(u, 0) for u in X]; grid(p, [E, [q - A3(0, .15, 0) for q in E]], (0, 0, 1), dim(TIM, .9)); face(p, [E[0] - A3(0, .15, 0), E[-1] - A3(0, .15, 0), (x1, lo - .05, 0), (x0, lo - .05, 0)], [[0, 1, 2, 3]], (0, -1, 0), dim(SOFF, .75))
+    for c, u, s in ((c0, 0, -1), (c1, 1, 1)):
+        if not c: face(p, [S(u, 0) - A3(0, .15, 0), S(u, 0), S(u, 1), A3(S(u, 1)[0], lo - .1, 0)], [[0, 1, 2, 3]], (s, 0, 0), TIM)
+@part('skirtM', seed=9, gutter=1)
+def _(p): skirtM(p, -3, 3, .95, -.66, -.03)
+@part('skirtTM', seed=9, gutter=1)
+def _(p): skirtM(p, -3, 3, 1.05, -.66, .44)
+@part('skirtBM', seed=9, gutter=1)
+def _(p): skirtM(p, -3, -1.18, .90, -.50, .36, n=2); skirtM(p, 1.18, 3, .90, -.50, .36, n=2)
+@part('skirtKM', seed=9, gutter=1)
+def _(p): skirtM(p, -3.225, 3.225, 1.05, -.66, .44, c1=True); p.push(3.225, 0, -3., 0, math.pi / 2); skirtM(p, -3, 6.45, 1.05, -.66, .44, c0=True); p.pop()
+@part('collarM', seed=9, gutter=1)
+def _(p):
+    a, b, zf, zw, zb, lo, hi = 2.58, 3.36, .95, -.45, -9.45, -.42, .50; L = lambda q: .24 * abs(q) ** 3 + .06; F = lambda u, t: A3(u * lerp(b, a, t), lerp(lo, hi, t) + L(u) * (1 - .8 * t), lerp(zf, zw, t)); X = (-1, -.6, 0, .6, 1); slope(p, F, X, (0, .16, 1), (0, 0, 1), [GL] * 4 + tone(p, 4), .15, (-3, 3, 0))
+    for s in (-1, 1): Z = [zf, -1.6, zb]; W = [zw, -1.7, zb]; l = [.30, .06, .06]; E = [A3(s * b, lo + l[i], Z[i]) for i in range(3)]; grid(p, [E, [A3(s * a, hi + .06, z) for z in W]], (0, 1, 0), tone(p, 2), 30, True); grid(p, [E, [q - A3(0, .15, 0) for q in E]], (s, 0, 0), dim(TIM, .9)); face(p, [E[0] - A3(0, .15, 0), E[2] - A3(0, .15, 0), (s * 3, lo, zb), (s * 3, lo, 0)], [[0, 1, 2, 3]], (0, -1, 0), dim(SOFF, .75))
+@part('endwallM', seed=9, gutter=1)
+def _(p):
+    r = RE; zc = r['z']; Z = [-5.35, -3.0, 0, 2.4, 5.95]; top = lambda z: yE(3.33, max(0, 1 - abs(z - zc) / r['D'])) + .32 + .34 * abs((z - zc) / 5.65) ** 5; ft = lambda z: -.02 if -4.6 < z < 5. else .3
+    for s in (-1, 1): grid(p, [[(s * .17, ft(z), z) for z in Z], [(s * .17, top(z), z) for z in Z]], (s, 0, 0), T0(1), 20, True); grid(p, [[(s * .36, top(z) - .02, z) for z in Z], [(0, top(z) + .36, z) for z in Z]], (s, 1, 0), GL, 30, True)
+    for z, s in ((Z[0], -1), (Z[-1], 1)): face(p, [(-.17, ft(z), z), (.17, ft(z), z), (.17, top(z), z), (-.17, top(z), z), (0, top(z) + .3, z)], [[0, 1, 2, 4, 3]], (0, 0, s), T0(.95))
+@part('hoistM', seed=4, gutter=1)
+def _(p): p.box(.2, .24, 1.7, TIM, 0, -.12, .75, bev=0); p.box(.28, .28, .34, PALE, 0, -.14, 1.78, bev=0)
 @part('galleryM', seed=10, gutter=1)
 def _(p):
-    n = 4; X = [lerp(-2.92, 2.92, i / n) for i in range(n + 1)]; e = lambda x: abs(x / 2.92) ** 2.4; z = lambda x: .96 - .3 * e(x); b = lambda x: .52 + .16 * e(x); g = lambda x: .90 + .16 * e(x)
-    for u, v in zip(X, X[1:]): quad(p, (u, -.06, z(u) - .06), (v, -.06, z(v) - .06), (v, b(v), z(v)), (u, b(u), z(u)), T1(1)); quad(p, (u, g(u) - .06, z(u) + .03), (v, g(v) - .06, z(v) + .03), (v, g(v) + .06, z(v) + .03), (u, g(u) + .06, z(u) + .03), TIM); quad(p, (u, -.05, 0), (v, -.05, 0), (v, -.05, z(v) - .06), (u, -.05, z(u) - .06), 0x6f5f4b); quad(p, (u, .0, z(u) - .1), (u, b(u), z(u) - .04), (v, b(v), z(v) - .04), (v, .0, z(v) - .1), T1(.8))
-    for s in (-1, 1): p.add([(s * 2.92, -.05, 0), (s * 2.92, -.05, .6), (s * 2.92, .68, .66), (s * 2.92, .68, 0)], [[0, 1, 2, 3], [3, 2, 1, 0]], T1(.96), 10)
-    for x in (-2.62, 0, 2.62): p.add([(x, 1.7, .05), (x, 2.2, .1), (x, 2.42, .5), (x, 2.42, .95), (x, 2.54, .95), (x, 2.54, .3), (x, 2.2, .0)], [[0, 1, 6], [1, 2, 5, 6], [2, 3, 4, 5], [6, 1, 0], [6, 5, 2, 1], [5, 4, 3, 2]], TIM, 10)
-    for x in (-2.1, -1.15, .75, 1.9): p.add([(x - .2, -.05, .5), (x + .2, -.05, .5), (x + .05, -.55, .55)], [[2, 1, 0], [0, 1, 2]], 0x6f8658, 10)
+    z, x = .92, 2.92; face(p, [(-x, 0, 0), (x, 0, 0), (x, 0, z), (-x, 0, z)], [[0, 1, 2, 3]], (0, 1, 0), 0x7a644e); face(p, [(-x, -.16, 0), (x, -.16, 0), (x, -.16, z), (-x, -.16, z)], [[0, 1, 2, 3]], (0, -1, 0), dim(SOFF, .7)); R_(p, -x, x, -.16, .04, z + .04, TIM); railM(p, -x, x, z, .10, .90); [face(p, [(s * x, 0, 0), (s * x, 0, z), (s * x, .92, z), (s * x, .92, 0)], [[0, 1, 2, 3], [3, 2, 1, 0]], [(s, 0, 0), (-s, 0, 0)], dim(TIM, .9)) for s in (-1, 1)]
+    face(p, [(-2.5, 2.3, .06), (2.5, 2.3, .06), (2.5, 1.96, 1.28), (-2.5, 1.96, 1.28)], [[0, 1, 2, 3], [3, 2, 1, 0]], [(0, 1, 0), (0, -1, 0)], [T3(.95), T3(.7)]); R_(p, -2.5, 2.5, 1.72, 1.96, 1.28, T3(1)); [p.add([(q - .3, .95, z + .06), (q + .3, .95, z + .06), (q + .12, .3, z + .08), (q - .2, .36, z + .08)], [[3, 2, 1, 0]], 0x6f8658, 10) for q in (-2.1, -.2, 1.7)]
 @part('bayM', seed=11, gutter=1)
 def _(p):
-    r, a0 = 1.18, math.radians(22.5); p.push(-.22, 0, -.22); ap = r * math.cos(a0); wd = 2 * r * math.sin(a0); p.lathe([(.12, -1.1), (.66, -.62), (r + .02, 0)], 8, [TIM, dim(TIM, .9)], a0=a0, ang=25); p.lathe([(r + .23, U - .05), (.92, U + .66), (.34, U + 1.04), (0, U + 1.74)], 8, [ROOF, dim(ROOF, 1.1), ROOF], a0=a0, ang=20)
-    for k in range(-1, 4): p.push(0, 0, 0, 0, k * math.pi / 4); quad(p, (-wd / 2, 0, ap), (wd / 2, 0, ap), (wd / 2, U, ap), (-wd / 2, U, ap), T0(.98)); (quad(p, (-wd / 2, .8, ap + .03), (wd / 2, .8, ap + .03), (wd / 2, 2.2, ap + .03), (-wd / 2, 2.2, ap + .03), TIM), quad(p, (-wd / 2 + .1, .92, ap + .06), (wd / 2 - .1, .92, ap + .06), (wd / 2 - .1, 2.08, ap + .06), (-wd / 2 + .1, 2.08, ap + .06), WINP[k], mat=2)) if 0 <= k <= 2 else None; p.pop()
-    p.pop()
+    r, a0 = 1.16, math.radians(22.5); p.push(-.22, 0, -.22); ap = r * math.cos(a0); wd = 2 * r * math.sin(a0); H = U + .55
+    for k in range(-1, 4): p.push(0, 0, 0, 0, k * math.pi / 4); R_(p, -wd / 2, wd / 2, -.4, H, ap, T0(.98)); R_(p, -wd / 2 + .03, wd / 2 - .03, .80, 2.04, ap + .03, TIM); R_(p, -wd / 2 + .11, wd / 2 - .11, .88, 1.96, ap + .06, SHADY[k % 3], 2); R_(p, -.03, .03, .88, 1.96, ap + .09, LATH); p.pop()
+    p.lathe([(1.74, H - .24), (1.45, H + .05), (.75, H + .72), (.12, H + 1.42), (.08, H + 1.8)], 8, [GL, TILE, dim(TILE, .9), GL], a0=a0, ang=20); p.lathe([(ap, H - .3), (1.74, H - .38), (1.74, H - .24)], 8, [dim(SOFF, .7), TIM], a0=a0, ang=10); p.lathe([(.06, H + 1.78), (.32, H + 2.12), (0, H + 2.0)], 6, [T1(1), T1(.7)], ang=30); p.pop()
 @part('chimneyM', seed=12, gutter=1)
-def _(p): p.box(.96, 1.4, .6, STONE2, 0, -.6, 0, bev=0); p.box(1.06, .1, .7, STONE1, 0, .8, 0, bev=0); [p.lathe([(.14, .85), (.15, .85 + h)], 4, 0x97806f, x, 0, 0, ang=20) for x, h in ((-.31, .44), (0, .78), (.31, .54))]
+def _(p):
+    p.box(.74, 1.55, .54, T0(.94), 0, -.6, 0, bev=0); R_(p, -.3, .3, .72, .90, .28, OLD); [grid(p, [[(-.56, .92, s * .46), (.56, .92, s * .46)], [(-.56, 1.28, 0), (.56, 1.28, 0)]], (0, 1, s), GL, 10, True) for s in (-1, 1)]; face(p, [(-.56, .92, .46), (.56, .92, .46), (.56, .92, -.46), (-.56, .92, -.46)], [[0, 1, 2, 3]], (0, -1, 0), SOFF)
 # ------------------------------------------------------------------ from far off: one part for each house. Which floors a house has is said once, in src/regions/stair/parts.ts
 UPPER = {k: re.findall(r"'(\w*)'", v) for k, v in re.findall(r'(\w): \[([^\]]*)\]', re.search(r'export const UPPER = \{(.*?)\}', open(os.path.join(HERE, '..', '..', '..', 'src', 'regions', 'stair', 'parts.ts')).read()).group(1))}
-def far(kind, n, ups, roof):
+def far(kind, n, ups):
     def f(p):
-        ys = Q + n * U; z0 = 4.5; z1 = z0 + J; wall = lambda a, b, c, d, col: quad(p, a, b, c, d, col, keep=True); c = [T0(.97), T0(1.), T0(.95)]
-        wall((-3, 0, z0), (3, 0, z0), (3, Q, z0), (-3, Q, z0), T0(.86) if kind != 'B' else STONE1); wall((3, 0, z0), (3, 0, -z0), (3, ys, -z0), (3, ys, z0), c[0]); wall((-3, 0, -z0), (-3, 0, z0), (-3, ys, z0), (-3, ys, -z0), c[2]); wall((3, 0, -z0), (-3, 0, -z0), (-3, ys, -z0), (3, ys, -z0), c[2])
-        if n: wall((-3, Q, z1), (3, Q, z1), (3, ys, z1), (-3, ys, z1), c[1]); wall((3, Q, z1), (3, Q, z0), (3, ys, z0), (3, ys, z1), c[0]); wall((-3, Q, z0), (-3, Q, z1), (-3, ys, z1), (-3, ys, z0), c[2])
-        rect = lambda x, y, w, h, z, col, m=0: quad(p, (x - w / 2, y, z), (x + w / 2, y, z), (x + w / 2, y + h, z), (x - w / 2, y + h, z), col, mat=m)
-        rect(0, 2.76, 6, .44, z0 + .06, OLD)
-        if kind == 'A': rect(.98, 1.1, 2.9, 1.2, z0 + .06, 0x4a3b2e); rect(-1.85, .5, 1.1, 2.0, z0 + .06, T1(.9))
-        elif kind == 'B': rect(-.55, .1, 2.8, 2.2, z0 + .06, T1(.9))
-        else: rect(1.83, .5, 1.1, 2.0, z0 + .06, T1(.9)); rect(-1.4, 1.3, 1.4, 1.1, z0 + .06, dim(WINP[0], .72), 2)
+        ys = Q + n * U; z0 = 4.5; z1 = z0 + J; step = kind in 'AC' and n > 1; ym = ys - U if step else ys; W = lambda a, b, c, d, o, col: face(p, [a, b, c, d], [[0, 1, 2, 3]], o, col, 10, True); up = z1 if n else z0; R = lambda x0, x1, y0, y1, z, col, m=0: quad(p, (x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z), col, mat=m)
+        R(-3, 3, 0, 2.6, z0, T0(.62) if kind != 'B' else dim(STONE2, .8)); [W((s * 3, 0, -z0), (s * 3, 0, up), (s * 3, ym, up), (s * 3, ym, -z0), (s, 0, 0), T0(.97)) for s in (-1, 1)]; W((-3, 0, -z0), (3, 0, -z0), (3, ym, -z0), (-3, ym, -z0), (0, 0, -1), T0(.95))
+        if n: R(-3, 3, 2.6, ym, z1, T0(1.))
+        if step: a = 2.58; R(-a, a, ym, ys, z0, T0(1.)); [W((s * a, ym, -z0), (s * a, ym, z0), (s * a, ys, z0), (s * a, ys, -z0), (s, 0, 0), T0(.97)) for s in (-1, 1)]; W((-a, ym, -z0), (a, ym, -z0), (a, ys, -z0), (-a, ys, -z0), (0, 0, -1), T0(.95))
+        R(-2.6, 1.3 if kind != 'B' else 1.4, .1, 2.2, z0 + .05, dim(PAPER_[0], .62) if kind in 'CK' else T2(.8), 2 if kind in 'CK' else 0)
         for i, u in enumerate(ups):
-            y = Q + i * U
-            if u == 'C': rect(0, .80 + y, 5.0, 1.35, z1 + .06, dim(WINP[0], .70), 2)
-            elif u == 'B': rect(0, y + .24, 1.7, 1.95, z1 + .06, T1(.94)); rect(-1.9, y + .92, .8, 1.1, z1 + .06, dim(WINP[1], .72), 2)
-            else: rect(-1.88, y + .82, 1.2, 1.3, z1 + .06, dim(WINP[2], .68), 2); rect(1.88, y + .82, 1.2, 1.3, z1 + .06, dim(WINP[0], .70), 2); (rect(0, y + .82, 1.1, 1.3, z1 + .06, T1(1)) if n < 4 else None)
-        K = [(0, 1.), (.15, .75), (.60, .46), (1., .0)]; half, h = (RG[0], RG[1]) if roof == 'G' else (RE[0], RE[1]); a, b = (-4.95, 5.85) if roof == 'G' else (-3.15, 3.15); p.push(0, ys, 0 if roof == 'G' else RE[2], 0, 0 if roof == 'G' else math.pi / 2)
-        for s in (-1, 1):
-            for (q, u), (r, v) in zip(K, K[1:]): V = [(s * r * half, v * h, a), (s * r * half, v * h, b), (s * q * half, u * h + .1, b), (s * q * half, u * h + .1, a)]; p.add(V, [[0, 1, 2, 3]] if s < 0 else [[3, 2, 1, 0]], dim(ROOF, [1.08, .96, 1.02][K.index((q, u))]), 10, 0, True)
-        for f_, z in ((1, (z1 if roof == 'G' else 3.0)), (-1, (-4.5 if roof == 'G' else -3.0))): G = [(-half, 0), (half, 0), (.60 * half, .46 * h), (0, h), (-.60 * half, .46 * h)]; p.push(0, 0, z, 0, 0 if f_ > 0 else math.pi); flat(p, G, 0, T0(.98), keep=True); p.pop()
-        # the dark edge of the roof: without it a gable far away has no top
-        if roof == 'G':
-            for s in (-1, 1):
-                for (x0, y0), (x1, y1) in (((half, .02), (.52 * half, .52 * h)), ((.52 * half, .52 * h), (0, h + .1))): V = [(s * x0, y0 - .34, b + .01), (s * x0, y0 + .06, b + .01), (s * x1, y1 + .06, b + .01), (s * x1, y1 - .34, b + .01)]; p.add(V, [[0, 1, 2, 3]] if s > 0 else [[3, 2, 1, 0]], OLD, 10, 0, True)
-        p.pop()
-        if roof == 'E': rect(0, ys - .34, 6.3, .36, z1 + .16, OLD)
+            y = Q + i * U; last = step and i == n - 1; k = .86 if last else 1; z = (z0 if last else z1) + .05; lo, hi, out = (-.42, .5, 1.4) if last else (-.6, 0., .95) if u == 'A' else (-.6, .44, 1.0)
+            if u == 'A': R(-2.76 * k, 2.76 * k, y + .1, y + 2.1, z, dim(TIM, .82)); R(-2.2 * k, 2.2 * k, y + .9, y + 1.8, z + .05, dim(PAPER_[1], .62), 2)
+            elif u == 'B': R(-1., 1., y, y + 2.2, z, T2(.9))
+            else: R(-2.45 * k, 2.45 * k, y + .74, y + 1.76, z, dim(PAPER_[2], .66), 2)
+            w = 3.3 if last else 3.05; zf = (z0 if last else z1) + out; V = [(-w, y + lo + .2, zf), (0, y + lo, zf), (w, y + lo + .2, zf), (-w * (k if last else 1), y + hi, z), (w * (k if last else 1), y + hi, z)]; p.add(V, [[0, 1, 3], [1, 4, 3], [1, 2, 4]], TILE, 10, 0, True)
+        hip = kind in 'AK'; r = RG if hip else RE; k = .86 if step else 1; kz = .9524 if step else 1; dz = -.214 if step else 0; p.push(0, ys, dz + r['z'] * kz); w, d, h, L = r['W'] * k, r['D'] * kz, r['h'] - .15, r['L']; e = r['V'] * k if hip else w
+        for s in (-1, 1): # each slope is folded in the middle: that is the sheer
+            V = [(-w, -.15 + L, s * d), (0, -.15, s * d), (w, -.15 + L, s * d), (-e, h + .35, 0), (0, h, 0), (e, h + .35, 0)]; face(p, V, [[0, 1, 4, 3], [1, 2, 5, 4]], (0, 1, 0), [dim(TILE, .94), TILE], 10, True); q = .09; V2 = [(-w, -.38 + L, s * d), (0, -.40, s * d), (w, -.38 + L, s * d), (-w, .06 + L, s * (d - .3)), (0, .04, s * (d - .3)), (w, .06 + L, s * (d - .3))]; face(p, [(a, b + .04, c + s * .03) for a, b, c in V2], [[0, 1, 4, 3], [1, 2, 5, 4]], (0, 0, s), T1(.82), 10, True)
+            if hip: face(p, [(s * w, -.15 + L, -d), (s * w, -.15, 0), (s * w, -.15 + L, d), (s * e, h + .35, 0)], [[0, 1, 3], [1, 2, 3]], (s, .5, 0), dim(TILE, .9), 10, True)
+            else: face(p, [(s * 3 * k, 0, -4.8 * kz), (s * 3 * k, 0, 4.65 * kz), (s * 3 * k, h, 0)], [[0, 1, 2]], (s, 0, 0), T0(.98), 10, True)
+        p.add([(-e - .5, h + .9, .1), (0, h - .05, .15), (e + .5, h + .9, .1), (0, h + .28, .15)], [[0, 1, 3], [1, 2, 3], [3, 1, 0], [3, 2, 1]], T1(.9), 10, 0, True); p.pop()
     return f
 for kd in 'ABCK':
-    for n, ups in enumerate(UPPER[kd]): part(f'far{kd}{len(ups) + 1}', seed=20 + n, ao=.5, gutter=1)(far(kd, len(ups), ups, 'E' if kd == 'C' else 'G'))
+    for n, ups in enumerate(UPPER[kd]): part(f'far{kd}{len(ups) + 1}', seed=20 + n, ao=.5, gutter=1)(far(kd, len(ups), ups))
