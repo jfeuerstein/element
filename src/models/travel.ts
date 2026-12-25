@@ -1,6 +1,7 @@
 import { clamp, lerp } from '../core/math';
 import type { V3 } from './sdf';
 import { between, hh, mh, mirror, type Draw, type Foot, type Hand } from './moves';
+import { ROLL, rollStep } from './tuck';
 
 /** Drawings for getting about: off the ground, down again, over in a roll, up a wall, under the sail, in the water, on a back. Same terms as moves.ts. They are drawn with the left leg leading and turned over when the right one does. */
 const S = Math.sin, C = Math.cos, ease = (x: number) => { x = clamp(x); return x * x * (3 - 2 * x); };
@@ -33,19 +34,12 @@ export const landed = (hard: number, lead: number): Draw => way(between(SOFT, SQ
 const HALT: Draw = { h: 0.8, by: [0, -0.16], hip: [-0.5, -0.12, 0.02], chest: [-0.75, -0.16, -0.06], head: [-0.12, 0.06, 0], L: { at: [0.42, 0.05, 0.72], el: [0.8, -1, -0.1], fist: 0.05, f: [0.3, 0.6, 0.8], p: [0, -0.7, 0.8] }, R: { at: [-0.72, -0.3, -0.3], el: [-0.7, -0.2, -1], fist: 0.1, f: [-0.9, 0, -0.3], p: [0, -1, 0.2] }, l: FL([0.13, 0.4], 0, -0.3, 0.1), r: FL([-0.15, -0.26], 0, 0.0, -0.75), sk: -0.25 };
 export const halt = (lead: number): Draw => way(HALT, lead);
 
-// ───────── a roll
-const turnX = (v: V3, a: number): V3 => [v[0], v[1] * C(a) - v[2] * S(a), v[1] * S(a) + v[2] * C(a)];
-/** Curled up and turned over by `a`: the hips are at height h, the shins and hands go round with them. */
-const ball = (a: number, h: number, z: number, curl: number): Draw => { const f = (s: number): Foot => { const q = turnX([s * 0.1, -0.2, 0.3], a); return { at: [q[0], z + q[2]], y: 0.01, ay: h * 0.874 + q[1], heel: a + 0.5, yaw: s * 0.1, knee: s * 0.25 }; }, g = (s: number): Hand => ({ at: turnX([s * 0.12, -0.5, 0.72], a + curl), el: turnX([s, 0, 0.2], a + curl) as V3, fist: 0.5, p: turnX([-s, 0, -0.4], a + curl) as V3 }); return { h, by: [0, z], hip: [0.0, a, 0.0], chest: [0.12, a + curl, 0.08], head: [0.1, a + curl + 0.6, 0.1], L: g(1), R: g(-1), l: f(1), r: f(-1), sk: 0.9 }; };
-const ROLL: Draw[] = [
-  { h: 0.66, by: [0, 0.14], hip: [-0.15, 0.95, 0.05], chest: [0.35, 1.35, 0.1], head: [0.1, 1.2, 0], L: { at: [0.25, -0.62, 0.62], el: [1, 0.1, 0], fist: 0, f: [-0.3, -0.5, 0.8], p: [0, -0.9, -0.4] }, R: { at: [-0.12, -0.66, 0.72], el: [-1, 0.2, 0], fist: 0, f: [0.4, -0.5, 0.8], p: [0, -0.9, -0.4] }, l: FL([0.1, -0.24], 0, 1.05, 0.1), r: FL([-0.12, -0.52], 0.22, 1.5, -0.15), sk: 0.5 },
-  ball(2.35, 0.62, 0.1, 0.95), ball(4.3, 0.28, 0.0, 0.75),
-  { h: 0.5, by: [0, -0.02], hip: [-0.3, 0.42, 0.02], chest: [0.35, 0.95, 0.05], head: [0.05, 0.1, 0], L: { at: [0.62, -0.5, -0.35], el: [0.7, 0.3, -1], fist: 0.3, p: [-0.3, 0.9, 0] }, R: { at: [-0.3, -0.72, 0.5], el: [-1, 0.1, -0.2], fist: 0.1, f: [0, -0.8, 0.6], p: [0, -0.5, -0.9] }, l: FL([0.14, 0.24], 0, 0, 0.12), r: FL([-0.16, -0.42], 0, 1.1, -0.2), sk: 0.6 }];
+// ───────── a roll (tuck.ts), or a hop back
 /** Backwards out of reach: a low hop, everything still pointing at what it hops away from. */
 const BACK: [Draw, Draw] = [
   { h: 0.74, by: [0, -0.06], hip: [-0.45, -0.1, 0], chest: [-0.55, 0.3, 0.02], head: [-0.2, 0.05, 0], L: { at: [0.42, -0.05, 0.75], el: [0.9, -1, 0], fist: 0, f: [0.1, 0.8, 0.6], p: [-0.2, -0.3, 1] }, R: { at: [-0.6, -0.3, 0.3], el: [-1, -0.4, -0.5], fist: 0.2, f: [-0.4, 0.1, 0.8], p: [0.2, -1, 0] }, l: FL([0.15, 0.62], 0.05, -0.35, 0.1), r: FL([-0.16, 0.12], 0, 0.5, -0.5), sk: -0.5 },
   { h: 0.68, by: [0, -0.02], hip: [-0.5, 0.2, 0], chest: [-0.6, 0.52, 0.02], head: [-0.2, 0.05, 0], L: { at: [0.5, -0.2, 0.7], el: [0.9, -0.6, 0], fist: 0, f: [0.2, 0.4, 1], p: [-0.2, -0.8, 0.5] }, R: { at: [-0.55, -0.66, 0.2], el: [-1, 0.1, -0.5], fist: 0.1, f: [-0.3, -0.8, 0.4], p: [0, -0.4, -0.9] }, l: FL([0.18, 0.44], 0, 0, 0.15), r: FL([-0.2, -0.34], 0, 0.55, -0.6), sk: 0.1 }];
-export const rollOf = (t: number, back: boolean, lead: number): Draw => way(back ? BACK[t < 0.4 ? 0 : 1] : ROLL[Math.min(3, Math.floor(t * 4))], lead);
+export const rollOf = (t: number, back: boolean, lead: number): Draw => way(back ? BACK[t < 0.4 ? 0 : 1] : ROLL[rollStep(t)], lead);
 
 // ───────── on a wall. The rock is `W` ahead of the feet.
 const W = 0.31;
@@ -66,9 +60,9 @@ export const climbOf = (ph: number, going: boolean, t: number, k?: Rock): Draw =
 function climbing(ph: number, going: boolean, t: number): Draw { if (!going) { const b = S(t * 1.9); return { ...HANG, h: HANG.h + b * 0.008, R: { ...HANG.R, at: [-0.5 + 0.03 * S(t * 3.1), -0.8, -0.16 + 0.05 * b] } }; } const x = C(ph * Math.PI * 2), d = x > 0 ? WALL_UP : mirror(WALL_UP), q = Math.abs(x); return between(x > 0 ? WALL_IN : mirror(WALL_IN), d, ease(clamp((q - 0.1) / 0.7))); }
 
 // ───────── under the sail
-/** Hung by both hands from the bar, the body swinging out behind and to the outside of a turn, one knee bent. */
-export function glideOf(t: number, grip: V3, bank: number): Draw { const w = S(t * 1.3) * 0.04, u = S(t * 2.2), b = clamp(bank, -1, 1), H = (s: number): Hand => ({ at: [0, 0, 0], to: [s * grip[0], grip[1] - 0.075, grip[2] - 0.03], el: [s * 0.9, -0.5, -0.4], fist: 1, f: [0, 0.75, 0.65], p: [0, -0.3, 1] });
-  return { h: 0.985, by: [-0.1 * b, -0.1], hip: [-0.22 - 0.3 * b, 0.86 + w, -0.2 * b], chest: [0.1, 0.56 + w * 0.5, -0.08 * b], head: [0.18 * b, 0.02, 0.1 * b], L: H(1), R: H(-1), l: { at: [0.12 - 0.12 * b, -0.72 + u * 0.03], ay: 0.42 + u * 0.03 + 0.05 * b, y: 0.01, heel: 1.25, yaw: 0.08 }, r: { at: [-0.13 - 0.12 * b, -0.56 - u * 0.02], ay: 0.64 - u * 0.04 - 0.05 * b, y: 0.01, heel: 1.75, yaw: -0.15, knee: -0.35 }, sk: 0.16 + S(t * 11) * 0.08 }; }
+/** Hung by both hands from the bar, the body swinging out behind and to the outside of a turn, one knee bent. Nothing hangs still in the wind: the body swings slowly under the bar, one leg goes up and down and the other comes after it, the coat beats. The faster it goes the flatter the body lies; falling, the legs are blown up behind. */
+export function glideOf(t: number, grip: V3, bank: number, v = 12, vy = -2): Draw { const w = 0.09 * S(t * 1.7) + 0.05 * S(t * 2.9 + 1), a = S(t * 6.4), c = S(t * 6.4 - 1.5), b = clamp(bank, -1, 1), go = clamp((v - 7) / 9), sink = clamp(-vy / 9), H = (s: number): Hand => ({ at: [0, 0, 0], to: [s * grip[0], grip[1] - 0.075, grip[2] - 0.03], el: [s * 0.9, -0.5, -0.4], fist: 1, f: [0, 0.75, 0.65], p: [0, -0.3, 1] }), flat = lerp(-0.2, 0.06, go) + w;
+  return { h: 0.985 + 0.014 * a, by: [-0.1 * b, -0.1], hip: [-0.22 - 0.3 * b, 0.86 + flat, -0.2 * b + 0.05 * c], chest: [0.1, 0.56 + flat * 0.45, -0.08 * b], head: [0.18 * b, 0.02, 0.1 * b], L: H(1), R: H(-1), l: { at: [0.12 - 0.12 * b, -0.72 - 0.04 * go + 0.05 * a], ay: 0.42 + 0.35 * flat + 0.14 * a + 0.1 * sink + 0.05 * b, y: 0.01, heel: 1.25 + 0.2 * a, yaw: 0.08 }, r: { at: [-0.13 - 0.12 * b, -0.56 - 0.05 * go - 0.09 * c], ay: 0.62 + 0.35 * flat - 0.13 * c + 0.1 * sink - 0.05 * b, y: 0.01, heel: 1.75 - 0.25 * c, yaw: -0.15, knee: -0.35 }, sk: 0.44 + 0.08 * go + 0.3 * S(t * 10.5) } /* the wave in the coat runs with the left leg (DRAPE) */; }
 
 // ───────── in the water. The surface is about 1.22 over the soles.
 type Way = [V3, V3]; const CRAWL: Way[] = [[[0.06, 0.12, 0.98], [0.9, 0.3, -0.3]], [[0.2, -0.6, 0.66], [1, 0.3, 0.1]], [[0.24, -0.66, -0.3], [1, 0.2, 0]], [[0.42, 0.12, -0.72], [0.7, 1, 0]], [[0.6, 0.46, -0.12], [0.6, 1, -0.2]], [[0.34, 0.42, 0.66], [0.9, 0.9, -0.1]]];

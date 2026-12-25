@@ -5,15 +5,16 @@ import { CREW, NPCS } from '../data/cast';
 import { HARP, LAKES } from '../world/layout';
 import type { Col, Physics } from '../world/physics';
 import type { Terrain } from '../world/terrain';
-import { Geo } from './geo';
+import { FRONT, Geo, LEFT, OVER, REAR, RIGHT } from './geo';
 import { Kit } from './kit';
 import { ringside } from './ringside';
 type V3 = [number, number, number];
 
 const TAU2 = Math.PI * 2, WOOD = 0x8b6c52, DARK = 0x5c483b, PLASTER = 0xc9bca3, STONE = 0xa39a8c, MOSS = 0x7f8a6a, STEEL = 0x5d6670, RUST = 0x9a5a3e, TEAL = 0x2f7f7a, CORAL = 0xcf5f45, PLUM = 0x6a4468, OCHRE = 0xd79a3e, INDIGO = 0x35507e, JADE = 0x5a9a78, CREAM = 0xf2e6cc;
 
+/** The side of a box that looks away from the wall it is laid against. */ const outer = (sx: number, s: number) => (sx ? (s > 0 ? RIGHT : LEFT) : s > 0 ? FRONT : REAR);
 /** Footing of rough blocks, two courses, no two alike. */
-function footing(k: Kit, w: number, d: number, y0: number, y1: number) { const g = k.g; g.box(w - 0.14, y1 - y0, d - 0.14, 0x8a8074, 0, y0, 0); const rows = Math.max(1, Math.round((y1 - Math.max(y0, y1 - 0.9)) / 0.32)); for (let r = 0; r < rows; r++) for (const [L, sx] of [[w, 0], [d, 1]] as [number, number][]) { const n = Math.round(L / 0.72); for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const q = (i + 0.5 + (r % 2 ? 0.22 : -0.1)) / n * L - L / 2, c = [0xa39a8c, 0x968c7f, 0xb0a594, 0x8d8479][(i * 7 + r * 3 + (s > 0 ? 1 : 0)) % 4], bw = (L / n) * 0.93; if (Math.abs(q) > L / 2 - bw * 0.3) continue; sx ? g.box(0.2, 0.29, bw, c, s * (w / 2 - 0.02), y1 - 0.32 * (r + 1) + 0.01, q, 0.96) : g.box(bw, 0.29, 0.2, c, q, y1 - 0.32 * (r + 1) + 0.01, s * (d / 2 - 0.02), 0.96); } } }
+function footing(k: Kit, w: number, d: number, y0: number, y1: number) { const g = k.g; g.box(w - 0.14, y1 - y0, d - 0.14, 0x8a8074, 0, y0, 0); const rows = Math.max(1, Math.round((y1 - Math.max(y0, y1 - 0.9)) / 0.32)); for (let r = 0; r < rows; r++) for (const [L, sx] of [[w, 0], [d, 1]] as [number, number][]) { const n = Math.round(L / 0.72); for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const q = (i + 0.5 + (r % 2 ? 0.22 : -0.1)) / n * L - L / 2, c = [0xa39a8c, 0x968c7f, 0xb0a594, 0x8d8479][(i * 7 + r * 3 + (s > 0 ? 1 : 0)) % 4], bw = (L / n) * 0.93; if (Math.abs(q) > L / 2 - bw * 0.3) continue; g.only = outer(sx, s) | (r ? 0 : OVER); sx ? g.box(0.2, 0.29, bw, c, s * (w / 2 - 0.02), y1 - 0.32 * (r + 1) + 0.01, q, 0.96) : g.box(bw, 0.29, 0.2, c, q, y1 - 0.32 * (r + 1) + 0.01, s * (d / 2 - 0.02), 0.96); } } g.only = 0; }
 /** Lattice window in its own frame, looking out along +z of the pushed space. */
 /** A window in its frame, `w` by `h`, standing on y = 0. Styles: square grid, upright bars, cracked ice, and 3, a propped flap for the back of a house. */
 function lattice(k: Kit, w: number, h: number, style: number, planter = false) { const g = k.g; k.part(['winA', 'winB', 'winC', 'winD'][style], 0, 0, 0, 0, [w / 1.2, h / 0.8, 1]); if (planter) { g.box(w * 0.9, 0.2, 0.24, 0x7a5a44, 0, -0.34, 0.2); for (let i = 0; i < 5; i++) g.blob(0.12, i % 2 ? 0x6c8652 : 0x7f9659, -w * 0.36 + i * w * 0.18, -0.1, 0.22, 0.9, 0.2, 1); } }
@@ -37,7 +38,7 @@ function courtWall(k: Kit, ax: number, az: number, bx: number, bz: number, roof 
   for (const i of on) {
     const t = (i + 0.5) / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t, d = L / n, y = k.t.height(x, z), q = Math.abs(Math.sin(i * 12.9 + ax) * 43758.5) % 1, a = !on.includes(i - 1), b = !on.includes(i + 1); g.push(x - k.x, y - k.y, z - k.z, ry);
     g.box(0.42, 0.62, d + 0.02, [0x9a8d7c, 0x8c8072, 0xa69985][(i * 5) % 3], 0, -0.3, 0); g.box(0.28, h - 0.3, d + 0.02, q > 0.8 ? 0xc9b795 : q > 0.5 ? 0xd6c6a4 : 0xdccdad, 0, 0.3, 0); if (q > 0.86) g.box(0.31, 0.3, d * 0.5, 0xa58a6c, 0, 0.34, 0);
-    for (const s of [-1, 1]) { g.push(s * 0.2, h + 0.06, 0, 0, 0, -s * 0.5); g.box(0.46, 0.07, d + 0.05, roof, 0, 0, 0); for (let j = 0; j < 3; j++) g.box(0.48, 0.05, 0.11, ((roof & 0xfefefe) >> 1) + ((roof & 0xf8f8f8) >> 3) * 5, s * 0.01, 0.065, (j - 1) * d * 0.33); g.pop(); } g.box(0.17, 0.15, d + 0.06, ((roof & 0xfefefe) >> 1) + ((roof & 0xfcfcfc) >> 2), 0, h + 0.17, 0);
+    for (const s of [-1, 1]) { g.push(s * 0.2, h + 0.06, 0, 0, 0, -s * 0.5); g.box(0.46, 0.07, d + 0.05, roof, 0, 0, 0); g.only = OVER; for (let j = 0; j < 3; j++) g.box(0.48, 0.05, 0.11, ((roof & 0xfefefe) >> 1) + ((roof & 0xf8f8f8) >> 3) * 5, s * 0.01, 0.065, (j - 1) * d * 0.33); g.only = 0; g.pop(); } g.box(0.17, 0.15, d + 0.06, ((roof & 0xfefefe) >> 1) + ((roof & 0xfcfcfc) >> 2), 0, h + 0.17, 0);
     for (const [e, s] of [[a, -1], [b, 1]] as [boolean, number][]) if (e) { g.box(0.44, h + 0.34, 0.4, 0x968a7a, 0, -0.3, s * d * 0.5); g.box(0.58, 0.12, 0.54, 0xaca08c, 0, h + 0.04, s * d * 0.5); g.box(0.3, 0.3, 0.3, 0x8a7e6e, 0, h + 0.16, s * d * 0.5, 0.7); }
     g.pop(); k.cols.push(k.ph.add({ x, z, y0: y - 0.3, y1: y + h + 0.2, hw: 0.2, hd: d / 2, s: Math.sin(ry), c: Math.cos(ry), climb: true, group: k.name }));
   }
@@ -65,7 +66,8 @@ function yard(k: Kit, w: number, d: number, sd: number, st: number) {
 }
 /** Stone lamp on a post, lit after dark. */
 const stoneLamp = (k: Kit, x: number, z: number, s = 1) => { if (!free(k, x, z, 0.5)) return; const y = k.gy(x, z); k.part('stoneLamp', x, y, z, pick(k, x, z, 6) / 3, s); k.colCyl(0.3 * s, 1.5 * s, x, y, z); const [X, Z] = k.w(x, z); k.lamps.push([X, k.y + y + 1.1 * s, Z, 0.3]); };
-function house(k: Kit, o: { w?: number; d?: number; h?: number; roof?: number; wall?: number; stilt?: number; porch?: boolean; two?: boolean; lamp?: boolean; gable?: boolean; shop?: number } = {}) {
+function house(k: Kit, o: Parameters<typeof build>[1] = {}) { k.asOne(() => build(k, o)); }
+function build(k: Kit, o: { w?: number; d?: number; h?: number; roof?: number; wall?: number; stilt?: number; porch?: boolean; two?: boolean; lamp?: boolean; gable?: boolean; shop?: number } = {}) {
   const w = o.w ?? 6, d = o.d ?? 5, h = o.h ?? 2.7, st = o.stilt ?? 0.4, wall = o.wall ?? PLASTER, roof = o.roof ?? TEAL, g = k.g, sd = Math.abs(Math.round(k.x * 13 + k.z * 7)), gab = o.gable ?? (sd % 5 < 2 && !o.two);
   const low = Math.min(k.gy(-w / 2, -d / 2), k.gy(w / 2, -d / 2), k.gy(-w / 2, d / 2), k.gy(w / 2, d / 2), 0) - 0.3;
   if (st > 0.8) { for (const x of [-1, 0, 1]) for (const z of [-1, 1]) g.cyl(0.17, 0.14, st - low, 7, DARK, x * (w / 2 - 0.25), low, z * (d / 2 - 0.25)); for (const z of [-1, 1]) for (const x of [-1, 1]) g.beam([x * (w / 2 - 0.25), 0.05, z * (d / 2 - 0.25)], [x * 0.2, st - 0.1, z * (d / 2 - 0.25)], 0.09, DARK); } else footing(k, w + 0.5, d + 0.5, low, st);
@@ -74,11 +76,11 @@ function house(k: Kit, o: { w?: number; d?: number; h?: number; roof?: number; w
   const body = (bw: number, bd: number, bh: number, y: number, up: boolean) => {
     g.box(bw, bh, bd, wall, 0, y, 0); k.col(bw, bh, bd, 0, y, 0); const dado = up ? 0.14 : bh * 0.25, P = [0x7d614b, 0x876a52, 0x735845, 0x8f7259];
     // boarded below, plastered above, posts at the corners and thirds
-    for (const [L, sx] of [[bw, 0], [bd, 1]] as [number, number][]) { const n = Math.round(L / 0.3); if (!up) for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const q = -L / 2 + ((i + 0.5) * L) / n, c = P[(i * 5 + sd + s) & 3], t = (L / n) * 0.93; sx ? g.box(0.08, dado, t, c, s * (bw / 2 + 0.02), y, q) : g.box(t, dado, 0.08, c, q, y, s * (bd / 2 + 0.02)); }
-      for (const s of [-1, 1]) for (const [yy, t] of [[dado, 0.12], [bh - 0.2, 0.2], [bh * 0.8, 0.09]]) sx ? g.box(0.13, t, bd + 0.06, DARK, s * (bw / 2), y + yy, 0) : g.box(bw + 0.12, t, 0.13, DARK, 0, y + yy, s * (bd / 2)); const m = up ? 3 : 3; for (let i = 1; i < m; i++) for (const s of [-1, 1]) { const q = -L / 2 + (i * L) / m; if (!sx && s > 0 && !up && Math.abs(q) < w * 0.12) continue; sx ? g.box(0.12, bh, 0.13, DARK, s * (bw / 2), y, q) : g.box(0.13, bh, 0.12, DARK, q, y, s * (bd / 2)); } }
+    for (const [L, sx] of [[bw, 0], [bd, 1]] as [number, number][]) { const n = Math.round(L / 0.3); if (!up) for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const q = -L / 2 + ((i + 0.5) * L) / n, c = P[(i * 5 + sd + s) & 3], t = (L / n) * 0.93; g.only = outer(sx, s); sx ? g.box(0.08, dado, t, c, s * (bw / 2 + 0.02), y, q) : g.box(t, dado, 0.08, c, q, y, s * (bd / 2 + 0.02)); g.only = 0; }
+      for (const s of [-1, 1]) for (const [yy, t] of [[dado, 0.12], [bh - 0.2, 0.2], [bh * 0.8, 0.09]]) { g.only = outer(sx, s) | OVER; sx ? g.box(0.13, t, bd + 0.06, DARK, s * (bw / 2), y + yy, 0) : g.box(bw + 0.12, t, 0.13, DARK, 0, y + yy, s * (bd / 2)); } g.only = 0; const m = up ? 3 : 3; for (let i = 1; i < m; i++) for (const s of [-1, 1]) { const q = -L / 2 + (i * L) / m; if (!sx && s > 0 && !up && Math.abs(q) < w * 0.12) continue; sx ? g.box(0.12, bh, 0.13, DARK, s * (bw / 2), y, q) : g.box(0.13, bh, 0.12, DARK, q, y, s * (bd / 2)); } }
     for (const x of [-1, 1]) for (const z of [-1, 1]) { g.box(0.22, bh + 0.04, 0.22, DARK, x * (bw / 2), y, z * (bd / 2)); g.beam([x * (bw / 2), y + bh * 0.72, z * (bd / 2 + 0.1)], [x * (bw / 2), y + bh - 0.02, z * (bd / 2 + 0.52)], 0.1, DARK); }
     // stains under the eaves and at the foot of the plaster
-    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const q = ((sd * (i + 3) + i * 37) % 100) / 100 - 0.5, W2 = 0.3 + ((sd + i * 11) % 5) * 0.12; g.box(W2, 0.34, 0.02, 0xc2ad8c, q * bw * 0.8, y + dado + 0.08, s * (bd / 2 + 0.005)); }
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const q = ((sd * (i + 3) + i * 37) % 100) / 100 - 0.5, W2 = 0.3 + ((sd + i * 11) % 5) * 0.12; g.only = outer(0, s); g.box(W2, 0.34, 0.02, 0xc2ad8c, q * bw * 0.8, y + dado + 0.08, s * (bd / 2 + 0.005)); g.only = 0; }
     const wy = y + bh * 0.44, wh = bh * 0.3, sty = sd % 3, win = (x: number, z: number, ry: number, ww: number, q: number, pl = false) => { g.push(x, wy, z, ry); lattice(k, ww, wh, q, pl); g.pop(); }; for (const s of [-1, 1]) { win(s * bw * 0.33, bd / 2 + 0.03, 0, bw * 0.2, sty, !up && (sd + s) % 3 === 0); win((s * bw) / 2 + s * 0.03, 0, (s * Math.PI) / 2, bd * 0.22, (sty + 1) % 3); if (up || back(s)) win(s * bw * 0.33, -bd / 2 - 0.03, Math.PI, bw * 0.2, up ? 1 : 3); } if (up) win(0, bd / 2 + 0.03, 0, bw * 0.24, 1);
   };
   body(w, d, h, st + 0.2, false); // door: two boarded leaves, a lintel and a short curtain

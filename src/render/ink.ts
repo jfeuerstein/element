@@ -24,6 +24,8 @@ export const surveyData = new Uint8Array(SURVEY_N * SURVEY_N);
 export const surveyTex = new THREE.DataTexture(surveyData, SURVEY_N, SURVEY_N, THREE.RedFormat); surveyTex.magFilter = surveyTex.minFilter = THREE.LinearFilter; surveyTex.unpackAlignment = 1; surveyTex.needsUpdate = true;
 
 /** Uniforms shared by every material in the world. */
+/** Every person leaves a mark in the stencil (body, hair, face, outline, what is in the hand); they are drawn after the world, so what is marked is what one sees of them. `NOT_FIGURE`: an effect that is never laid over them. */
+export const FIGURE = { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp } as const, NOT_FIGURE = { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc } as const;
 export const U = {
   uTime: { value: 0 }, uSurvey: { value: surveyTex }, uNoise: { value: noiseTexture() }, uColorAll: { value: 0 },
   /** whom the player must be able to see: the middle of the hero, and how much leaves give way to it (`CARD_OUT` in flora.ts) */ uSee: { value: new THREE.Vector4(0, 0, 0, 0) },
