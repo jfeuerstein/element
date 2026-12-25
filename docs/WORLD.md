@@ -2,6 +2,8 @@
 
 The plan for growing the game from one delta to a whole world. Nothing here is built yet except the delta itself.
 
+**The goal, set on 25 December 2026:** an open world comparable to Breath of the Wild in scope and in playing time. Building starts when the look of the delta is finished (see "When the look is finished"), and as much of it as possible is done by several agents side by side.
+
 - The map and every place on it: `tools/world/atlas.mjs`. It is the one source; change a place there and nowhere else.
 - `node tools/world/check.mjs` checks the map on paper: places on dry land, in their own region, reachable in every stage, and how long each trip takes.
 - `node tools/world/draw.mjs [folder]` draws it. The last drawing is `docs/world/map.webp`.
@@ -19,6 +21,55 @@ The plan for growing the game from one delta to a whole world. Nothing here is b
 
 The world is big because of the ground between places, and that ground is generated. It only works if it is never empty, so there is a rule: **something made by hand is always in sight, and something small is found at least once a minute.** The small things are of eight kinds, spread by rule and then looked at one by one: a view with a bench, a camp with a story, a bout, a creature to draw, a wrong note on the map, a stray page, a shortcut, a stranger who needs one thing.
 
+## How long it is
+
+Players report about 50 hours for the story of Breath of the Wild, just under 100 with extras and about 190 for everything (HowLongToBeat, quoted in the press). Our map is large enough: 106 km² of land against 62 km² in the Guinness record. What was missing is things to do. The first version of this plan had one page per region, which would have been a walk of ten hours or so.
+
+`node tools/world/length.mjs` adds up what each region holds and fails when the sum leaves the goal. The tables below are written by it.
+
+<!-- length -->
+| What | How many | Asked for by the story | Minutes each | What it is |
+|---|---|---|---|---|
+| Region story | 13 | 13 | 75 | the way in, learning the region's own thing to do, the turn, one great set piece |
+| Pages | 80 | 80 | 20 | a place with a question and three answers, as in the delta |
+| Proofs | 117 | 36 | 12 | a small built place where an old surveyor claims something about the world and you prove or break it with your hands |
+| Tales | 105 | 0 | 14 | a named person who needs something, in two to five steps, with a result that stays |
+| Teachers | 26 | 10 | 10 | a bout that ends in a new move |
+| Creatures | 67 | 0 | 5 | an animal to find, watch and draw |
+| Wrong notes | 126 | 0 | 6 | something the old map says that is not so |
+| Small finds | 840 | 0 | 4 | a view with a bench, a camp with a story, a stray leaf of paper, a shortcut |
+| Hours on the road | 6.7 | 6.7 | 60 | getting from one to the next |
+
+| Region | Story | With extras | Everything | Words |
+|---|---|---|---|---|
+| The Lantern Delta | 3.2 h | 6.7 h | 10 h | 15k |
+| The Stair Country | 5.6 h | 11 h | 19 h | 26k |
+| The Folds | 4.6 h | 8.2 h | 14 h | 17k |
+| The Floe Coast | 5.0 h | 9.1 h | 15 h | 20k |
+| The Middle Sea | 3.8 h | 6.5 h | 11 h | 13k |
+| The Quarrel Isles | 4.4 h | 8.0 h | 13 h | 17k |
+| The Truce Orchards | 4.4 h | 8.3 h | 14 h | 18k |
+| The Kettle Hills | 4.1 h | 7.4 h | 12 h | 16k |
+| The Cinder Coast | 5.4 h | 9.9 h | 16 h | 22k |
+| The Answering Wood | 4.4 h | 7.9 h | 14 h | 17k |
+| The Blank | 4.2 h | 7.2 h | 13 h | 14k |
+| The Hour Valley | 4.0 h | 6.8 h | 11 h | 14k |
+| The Open Grass | 5.4 h | 8.7 h | 14 h | 19k |
+| **All** | **58 h** | **106 h** | **176 h** | **229k** |
+<!-- /length -->
+
+The minutes are estimates for a first visit. Only the delta has been timed, and only by the bot: 27 to 30 minutes, knowing the way and reading nothing. When people have played, the minutes are corrected and the numbers of things follow; the goal stays.
+
+Hours are only worth having if they differ from one another. So: no two proofs in one region use the same idea, no tale is "bring me five of these", and nothing is counted twice.
+
+## What a world this long needs
+
+Three things the delta does without. They are built and tried in the delta first, before any new region is filled.
+
+1. **The world answers.** Today earth, water, fire and air mostly act on people and on places made for them. They must act on everything by the same few rules: fire runs through dry grass, warms air that lifts a glider and melts ice; water puts fire out, freezes, floats wood and makes stone slippery; wind pushes what is light, fans flames and turns wheels; stone blocks, holds, bridges and rolls. One table (`src/game/world/rules.ts`) of stuffs and forces, no exceptions written for one place. A player who has an idea should be right.
+2. **Proofs.** The first survey, a hundred years ago, left small built places all over the world, each with one line cut in stone: "Water finds its level." "No fire burns uphill in this valley." You prove it or break it with your hands. They are put together from one shared kit (plates, basins, wheels, sluices, bowls of fire, sails, weights, doors), written as data, and each one must be solved by a program before a person sees it, and have more than one answer wherever it can. They stand in the open and belong to their place; none is a room behind a loading screen.
+3. **Things that grow.** Breath (climbing, gliding, swimming) grows with every four proofs. Teachers each give one move, two to six for each of the five disciplines. Clothes for ice, heat and rain, made by the people of each region. Food and tea from what grows there, for warmth, breath and courage. Button learns snow and sand; a boat from stage 4. The atlas room on Halfway harbour fills with what you brought home, and the finished book is the picture of your own journey.
+
 ## The world in one paragraph
 
 A broken ring of land round the Middle Sea, open to the south. The Lantern Delta sits in the middle of the north shore, where the great river comes out, and stays exactly where it is. Up that river is the city on the locks. Behind the city are the mountains, behind the mountains the ice. West are the old front line, the hot springs and the volcano coast. East are the flooded wood, the white desert and the valley of the sundial. In the middle of the sea is the new city the four peoples are building together.
@@ -27,7 +78,8 @@ A broken ring of land round the Middle Sea, open to the south. The Lantern Delta
 
 The delta's story stays whole. Finishing it is no longer the end of the game: Meridian House has an atlas of the entire world, it is a hundred years old, and the delta has just shown you how a page can lie. You are asked to check the rest.
 
-- Each region is one page with one question and three answers, as in the delta: publish, seal, amend. The answer changes the place.
+- Each region is one sheet of the atlas: four to nine pages with a question and three answers, as in the delta (publish, seal, amend), and one great question that runs through all of them. Every answer changes its place; the great one changes the region.
+- Each region's story takes four to five hours and stands on its own. They can be done in any order, and people in one have heard what you did in another.
 - The roads out of the delta open after the first finished page, not after the last one. Someone who wants to walk to the far ice on the first evening can.
 - Each region has its own thing to do that no other region has (`verb` in the atlas data). Bearings, climbing, gliding and the four hands work everywhere.
 - Six wind houses still stand, one of them in the delta. Reach two, and a standing wind runs between them. That is the fast travel: two to five minutes in the air over country you know, flown by you.
@@ -84,6 +136,9 @@ Every stage ends with a game that can be played and delivered. It is fine to sto
 5. Physics grid per sheet, people and animals per sheet, save version 4.
 6. Harbour down from 6.5 to 3 million triangles: far versions of houses, people and trees, one draw call for things that repeat.
 7. A first pass of the whole world in grey, with roads. Ride it end to end and correct the sizes on paper before anything is modelled.
+8. The rules of the world (`rules.ts`), tested as a table without a browser: every stuff against every force.
+9. The kit for proofs, the program that solves them, and the first six, in the delta. Growth, clothes and food. Eight tales for people who already live there.
+10. Given to the player. What they say about these six proofs and eight tales decides how the other hundred of each are made.
 
 ### Stages 2 to 7, the same steps each time
 1. Ground and roads of the region, crossed on foot, riding and in the air.
@@ -109,7 +164,32 @@ All of today's checks stay. New ones, each running per region so that they can r
 
 ## Who builds what
 
-One region folder has one owner at a time, so work side by side does not collide: one for ground and roads, one for parts and places, one or two for people, one for the region's own thing to do and its story. The engine, the merges and the final judgement stay in one hand.
+A region goes along a line of stations. Each station has one owner, writes only its own files, and hands on through a gate that a program checks and one judge looks at. As soon as one region leaves a station the next one enters it, so up to four regions are in work at once at different stations.
+
+| Station | Makes | Files | Gate |
+|---|---|---|---|
+| 1 Ground | hills, water, roads, plants | `regions/<id>/ground.ts` | no seams, every road ridden, budgets |
+| 2 Kit | parts of houses, landmarks, props | `tools/blender/props/<id>/` | sheets from all sides, size, originality |
+| 3 Places | the hand-shaped places, set down with the kit | `regions/<id>/places.ts` | `reach`, budgets, looked at from the road and from the air |
+| 4 People | heads, bodies, outfits, ways of standing and walking | `tools/blender/cast/<id>/` | all angles, always dressed, originality |
+| 5 Story | great question, pages, tales, small finds | `regions/<id>/story.ts` | bot through every branch, read aloud by a second agent |
+| 6 Play | the region's own thing to do, proofs, teachers, creatures | `regions/<id>/play.ts` | solver, bot, abuse |
+| 7 Air | sky, weather, light, sounds, music | `regions/<id>/air.ts` | day, dusk, night and rain beside the delta |
+| 8 Judge | fresh eyes that built none of it | findings only | ten worst things fixed, then full checks |
+
+- Before the line starts, one hand writes the region's sheet: the story in one page, the people, what each page asks, what must not be copied from anywhere. All stations read the same sheet.
+- Shared engine files have one owner. A station that needs a change there asks for it.
+- Pictures are the narrow place: one machine takes three at a time. Checks by number run first, pictures only of what changed.
+- The Stair Country goes down the line alone and slowly. It shows what the line gets wrong. Only then do others follow close behind.
+
+## When the look is finished
+
+The look loop has no natural end, so here is one. It is finished when:
+
+1. the round in work on 25 December is merged: far versions of people, the remaining named people's bodies, the townspeople's outfits, fire and water, dust and stone, ground and dusk, swing trails;
+2. a judge who built none of it has looked at everybody, every attack and every region from all sides, and everything that is *broken* in that report is mended (a hole, a tear, a face covered, a foot in the ground). What is only a matter of taste goes on a list for later;
+3. every place in the delta draws under 3 million triangles;
+4. the full checks pass on the build that is handed over.
 
 ## Risks
 
@@ -121,6 +201,9 @@ One region folder has one owner at a time, so work side by side does not collide
 | Cities are too heavy to draw | Kits of repeating parts, far models, one district loaded at a time |
 | Safari behaves differently | Tested on the Mac at the end of stage 1, not at the end of everything |
 | It never ends | Every stage is a finished game |
+| A hundred hours of the same thing | Six proofs and eight tales are tried in the delta by the player before the rest are made; no two proofs in a region share an idea |
+| Agents write a lot that sounds alike | One sheet per region from one hand; each region has its own way of talking; a reader compares every region's lines with all others |
+| Words and models outgrow the file | Budgets per region are checked at every gate; the one-file game may be split into one file per region if it passes 36 MB |
 
 ## Regions and places
 
