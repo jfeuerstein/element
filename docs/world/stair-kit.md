@@ -50,6 +50,7 @@ Two leaves meet at an angle a: the opening between the hinges is 19 × cos a. At
 |---|---|---|
 | `quayrim` | 4 × .35 × 1 | y = 0 is the paving, z = 0 the face of the wall below; it hangs .14 over the water |
 | `flags` | 4 × 4 | y = 0 is its top; turn every second one by half a turn |
+| `setts` | 4 × 4 | the same in stones of half the size, uneven: quays, squares, wall tops, wherever people walk every day |
 | `auntsrim` | 8 × 5.3 × 1.7 | y = 0 is the paving; fenders go down to −4.2. For loading quays |
 | `pontoon` | 3 × 1.2 × 8 | y = 0 is the water, deck at .45 |
 | `barge` | 4 × 3.6 × 18.5 | y = 0 is the water, bow towards +z |
@@ -134,7 +135,9 @@ The limits are those of section 4 in `stair-country.md`; it was brought up to da
 
 Limits: near 9,000, middle 900, far 100; the corner house has two fronts and gets a tenth more. **A house of three floors costs about 6,000 near, one of five 9,000: keep the tall ones for the ends of a view.**
 
-**The pack:** 103 parts, 45,100 triangles, 167,044 bytes, 3.7 for each triangle.
+**Stones in rows.** Walls, paving, rims, parapets and side eaves are not poured into the meshes of a place: `tile` (`places/tiles.ts`) writes down where each stands, and `Tiling` draws every copy from one. Breadwater has 2,560 of them in 14 lists. Poured, the place weighed 229 MB on the graphics card; now 81, city and houses included, and it is built in a third of the time.
+
+**The pack:** 104 parts, 45,470 triangles, 168,416 bytes, 3.7 for each triangle.
 
 ## Where it differs from the specification
 
