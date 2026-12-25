@@ -15,7 +15,7 @@ The plan for growing the game from one delta to a whole world. Nothing here is b
 |---|---|---|
 | Sheet of paper | 1.28 x 1.28 km | 16.6 x 14.1 km (13 x 11 sheets of the same size) |
 | Land | 1.6 km² | 106 km² |
-| Ground shaped by hand | 1.6 km² | 7.4 km² more, in 47 places |
+| Ground shaped by hand | 1.6 km² | 8.8 km² more, in 47 places |
 | Longest trip between two places | 2 minutes riding | 21 minutes riding |
 | Typical gap between neighbouring places | | 1.05 km: 80 seconds riding, under 3 minutes running |
 
@@ -142,7 +142,7 @@ Every stage ends with a game that can be played and delivered. It is fine to sto
 |---|---|---|---|---|---|
 | 1 A table big enough | The engine above; the delta unchanged on it; grey ground for the whole world, so all of it can be crossed | | | | |
 | 2 The city on the river | The Stair Country | 6.9 km² | 1.5 km² | 4 | 14 |
-| 3 North to the ice | The Folds, the Floe Coast | 23.4 km² | 1.7 km² | 9 | 18 |
+| 3 North to the ice | The Folds, the Floe Coast | 23.4 km² | 3.1 km² | 9 | 18 |
 | 4 Out to sea | The Middle Sea, the Quarrel Isles; sailing | 2.5 km² | 1.1 km² | 7 | 14 |
 | 5 West to the fire | The Truce Orchards, the Kettle Hills, the Cinder Coast | 26.9 km² | 2.0 km² | 12 | 22 |
 | 6 East to the blank | The Answering Wood, the Blank, the Hour Valley | 32.7 km² | 0.9 km² | 11 | 16 |
