@@ -70,6 +70,26 @@ Three things the delta does without. They are built and tried in the delta first
 2. **Proofs.** The first survey, a hundred years ago, left small built places all over the world, each with one line cut in stone: "Water finds its level." "No fire burns uphill in this valley." You prove it or break it with your hands. They are put together from one shared kit (plates, basins, wheels, sluices, bowls of fire, sails, weights, doors), written as data, and each one must be solved by a program before a person sees it, and have more than one answer wherever it can. They stand in the open and belong to their place; none is a room behind a loading screen.
 3. **Things that grow.** Breath (climbing, gliding, swimming) grows with every four proofs. Teachers each give one move, two to six for each of the five disciplines. Clothes for ice, heat and rain, made by the people of each region. Food and tea from what grows there, for warmth, breath and courage. Button learns snow and sand; a boat from stage 4. The atlas room on Halfway harbour fills with what you brought home, and the finished book is the picture of your own journey.
 
+## One world, one family
+
+Every place has to look as if it stood in the same world as the delta: the drawn, eastern world of `docs/STYLE.md`. The first kit for the great city lost that and came out as a town in northern Europe; it cost a round. So each region gets its teachers before a line is modelled. They are real buildings, clothes and tools, studied for how they work, mixed, and never copied; other people's drawings and games are not teachers.
+
+| Region | Teachers |
+|---|---|
+| Stair Country | river cities of the Song time, white walls and dark tiles south of the Yangtze, covered bridges, merchants' streets of Kyoto and Hoi An, climbing kilns |
+| Folds | plank roads and rope bridges of Sichuan and Yunnan, stone and timber houses of Ladakh, Mongolian felt |
+| Floe Coast | boats and winter houses of the Arctic coast peoples, Ainu weaving, driftwood halls; ask what is sacred and leave it out |
+| Middle Sea, Quarrel Isles | junks and outriggers, stilt harbours of the Malay islands, the stone villages of Ryukyu |
+| Truce Orchards | rammed earth walls, round houses of Fujian, Korean mountain forts |
+| Kettle Hills | tea terraces, bath towns of Japan, wooden drying lofts |
+| Cinder Coast | tiled roofs over black stone, bronze casting, brick kilns, early steam as if invented there |
+| Answering Wood | stilt villages of Borneo and the Mekong, woven walls |
+| Blank | wind towers and mud brick of the dry lands along the Silk Road |
+| Hour Valley | stone observatories of Jaipur and Gyeongju, cave dwellings of the loess |
+| Open Grass | felt tents and carts of the steppe, kites |
+
+Clothes are wrapped, sashed and layered everywhere, and each region changes the cut, the cloth and the hat. No half-timbering, no gothic, no frock coats, no real script, no religious signs. People keep the names of this world, family name first where there is one. **The test:** one picture of the new place beside one of the delta, both 200 pixels wide, and a stranger says that they are the same world.
+
 ## The world in one paragraph
 
 A broken ring of land round the Middle Sea, open to the south. The Lantern Delta sits in the middle of the north shore, where the great river comes out, and stays exactly where it is. Up that river is the city on the locks. Behind the city are the mountains, behind the mountains the ice. West are the old front line, the hot springs and the volcano coast. East are the flooded wood, the white desert and the valley of the sundial. In the middle of the sea is the new city the four peoples are building together.
