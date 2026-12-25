@@ -114,7 +114,7 @@ Edge of the world: the **Flaw**, z about −6,120: open water with drift ice tha
 | | State | Sky | Sea ice | City |
 |---|---|---|---|---|
 | 0 | **Long night** | no sun; blue hours round noon | as above | closed, winter order; streets 32 cm thick |
-| 1 | **The Opening**, one evening, 20 min | night, then the first sun | lanes grow, streets lose 1 cm in 10 s | comes apart, up to 36 m between towns; the furthest goes 135 m |
+| 1 | **The Opening**, one evening, 21 min | night, then the first sun | lanes grow, streets lose 1 cm in 10 s | comes apart, up to 36 m between towns; the furthest goes 135 m |
 | 2 | **Moored** (publish) | spring | by day a belt of 50 m along the shore, open water beyond; **by night black ice everywhere** | closed for good, winter order, three towns missing |
 | 3 | **Wide** (seal) | spring | the same | spring order, 43 to 64 m apart for good, rim 876 m, nearest land 62 m |
 | 4 | **Breathing** (amend) | spring | the same | touching at night (6 m), 20 to 28 m apart by day, rim 758 m; the empty place is taken |
@@ -125,7 +125,7 @@ Edge of the world: the **Flaw**, z about −6,120: open water with drift ice tha
 
 | Way, by day, in states 2 to 4 | How |
 |---|---|
-| Shore → city | the big ferry, a raft of 6 × 4 on a rope, from the beach at 366, −4259 to the nearest town: 318 m to Left Boot (2), 62 m to Low Voice (3), 170 m to Low Voice (4). 5 m/s; a bell calls it |
+| Shore → city | the big ferry, a raft of 6 × 4 on a rope, from the beach at 640, −4320, 281 m along the shore from the Hinge, to the nearest town: 318 m to Left Boot (2), 62 m to Low Voice (3), 170 m to Low Voice (4; at night 233, and one skates). 5 m/s; a bell calls it |
 | City → Breathing Hole | *Smew's Walk*: pans moored on a line, gaps of 3 to 4 m, about 60 of them (*est.*). The ring of thick ice round the pool, out to 150 m, stays all year |
 | Breathing Hole → shore below the Hush | the same, about 40 pans |
 | Keel → city | by land over the Slow River, or with the boat of the year, twice a day |
@@ -134,7 +134,7 @@ Between 1 and 2, 3 or 4 the page is written, and three weeks pass behind it. The
 
 ### Ask the engine for this
 
-1. **Ice as ground.** `ice(x, z, state, hour)`: section above. `height(x, z)` answers the floe, else the ice top where there is ice, else the sea bed with water over it. A pure function of place, state and hour; tiles draw it as one flat sheet in the colours of a mask, one byte per 10 m, 130 KB for the region.
+1. **Ice as ground.** `ice(x, z, state, hour)`: state 0 is written, as `ice(x, z)` in `floe.mjs`; the belt, the moored pans and the black ice of spring nights are rules in the table above and **still to be written**. `height(x, z)` answers the floe, else the ice top where there is ice, else the sea bed with water over it. A pure function of place, state and hour; tiles draw it as one flat sheet in the colours of a mask, one byte per 10 m, 130 KB for the region.
 2. **Holes.** The last 64 broken places as x, z, radius, time. A hole skins over in 40 s (3 cm) and is as before after 3 minutes. Not saved, but none under anybody's feet after loading.
 3. **Forty rigid frames.** Everything on a floe (hulls, colliders, lamps, plants, people, pins) is stored in the *winter* place and never rewritten. A list of 41 offsets moves it: `uTown[41]` in the shaders, one lookup in `Physics.near` (which town, then ask at x − offset). So a city that moves costs one uniform a frame and no collider moves. Whoever stands on a floe is carried, as the moored boats of the delta do it today. **No turning**, only sliding: the lookup stays exact.
 4. **The city does not load by sheets.** It lies across the border between sheets 6,1 and 7,1, and a town may cross it. It loads by town: 41 records, near ones first; ground beneath is only ice.
@@ -928,7 +928,7 @@ A wrong note is one thing the old map says that your eyes deny within 30 m. Look
 | 6 | tales, seven proofs, creatures, finds, the Board, sound, music | all | one small thing a minute on every way, also on the ice |
 | 7 | whole-region pass | one judge, beside the delta and the Stair Country | limits, size, reading aloud |
 
-**Who waits for whom.** Everybody has the plan as data: `floe.mjs` gives every hull, street, thickness and pin in every state, today. Story and people need only this sheet. Places need the kit's *sizes*, grey boxes on day one. Ground freezes the lanes at gate 1; after that nobody moves a town without running `floe.mjs`.
+**Who waits for whom.** Everybody has the plan as data: `floe.mjs` gives every hull, street and pin in every state, and the winter ice, today; the ice of states 1 to 4 is the ground builder's first job. Story and people need only this sheet. Places need the kit's *sizes*, grey boxes on day one. Ground freezes the lanes at gate 1; after that nobody moves a town without running `floe.mjs`.
 
 **Five builders, five first questions.**
 
