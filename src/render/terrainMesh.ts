@@ -69,12 +69,13 @@ ${GROUND}${CLIFF}${BLOCKS}\nuniform float uTide; uniform sampler2D uShadeMap; fl
     let v = n * n; for (let e = 0; e < 4; e++) { for (let k = 0; k < n; k++) put(v + k, i0 + (e < 2 ? k : e === 2 ? 0 : n - 1) * step, j0 + (e > 1 ? k : e ? n - 1 : 0) * step, step * 1.6); v += n; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('aKn', new THREE.BufferAttribute(kn, 1)); g.setIndex(this.net(step)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(X0 + W / 2, (lo + hi) / 2, Z0 + W / 2), Math.hypot(W / 2, W / 2, (hi - lo) / 2)); return g;
   }
+  private x = 1e9; private z = 1e9;
   update(x: number, z: number) {
-    // Underfoot first, then the next ring, and never more than a millisecond and a half a frame. A walk needs one piece now and then; after a jump across the map this is what brings the ground up before a coarse piece can stand out of the water.
-    const t0 = performance.now(); for (let near = 0; near < 2; near++) for (const c of this.chunks) {
+    // Underfoot first, then the next ring, and never more than a millisecond and a half a frame. A walk needs one piece now and then; the one frame after a jump across the map has longer, or a coarse piece would stand out of the water for a moment.
+    const t0 = performance.now(), most = Math.hypot(x - this.x, z - this.z) > 60 ? 12 : 1.5; this.x = x; this.z = z; for (let near = 0; near < 2; near++) for (const c of this.chunks) {
       const d = Math.max(Math.abs(c.x - x), Math.abs(c.z - z)) - 64, want = d < 70 ? 0 : d < 230 ? 1 : 2;
       if (want === c.lod || (near === 0) !== (want === 0)) continue;
-      if (want < 2 && !c.lods[want]) { if (performance.now() - t0 > 1.5) continue; const [i, j] = c.mesh.userData.c; c.lods[want] = this.geo(i, j, [1, 2][want]); }
+      if (want < 2 && !c.lods[want]) { if (performance.now() - t0 > most) continue; const [i, j] = c.mesh.userData.c; c.lods[want] = this.geo(i, j, [1, 2][want]); }
       if (want === 2 || c.lod === 2) c.q.stale = true; if (want < 2) c.mesh.geometry = c.lods[want]!; c.mesh.visible = want < 2; c.lod = want;
     }
     this.list();
