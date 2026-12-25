@@ -20,6 +20,7 @@ With `npm run dev` running and `HERO_BASE` set to the hero's `work/base.blend` (
 | `sewn.py` | armholes, lapels, closings, short skirts, sandals |
 | `hang.py` | padded jack, shoulder pieces, belts, sashes, hanging cloth, capes, trousers, shin wraps, boots |
 | `town.py`, `town_pack.py` | the six outfits of the crowd, see below |
+| `named.py` | Jin, Liang and Una, and the small things they carry (ladle, towel, pegs, bandages, jar); `tape`, `wrapped`, `leaned` |
 | `kit.py` | measures, palette, small shapes |
 | `pack.py` | checks and packs |
 
@@ -29,6 +30,13 @@ With `npm run dev` running and `HERO_BASE` set to the hero's `work/base.blend` (
 
 ## Worth knowing
 
+- **A band sewn on is a `tape`** (`named.py`). It is laid on the folded and thinned cloth that is really there, and is as high all across as the highest point under it. `band` follows every dent, and round a neck it comes out ragged. Thin the coat first, sew afterwards.
+- **A wrapped front is one band** (`wrapped`): up one side, round the edge of the neck, down the other. Two bands meeting at the nape show their ends.
+- **A belt is a straight tube, a back is not** (`leaned`): on a flat oval waist its upper half leans in to the coat, or it stands off the back like a shelf.
+- **No `ball` with thick bare arms.** It holds the cloth inside the arm, and the skin comes through at the armhole.
+- **Two skirts one over the other** take `two=True` in the person's row: the tube round a raised thigh is then as wide as two layers need.
+- **After `thin` comes `faced`.** Thinning turns a few triangles over, and the black outline shows through them as spots.
+- **A black spot is found by asking, not by guessing.** Draw once without the outline: if the spot goes, a triangle there is turned over; if it stays, something dark from the layer below is coming through.
 - **The packing itself is shared** with the hero and the heads: `../../figure_pack.py`, see the hero's README.
 - **Nobody is packed undressed.** `pack.py` stops when a garment in `need` is missing or skin lies anywhere but on the arms, shins and feet a person's row allows. Nothing before the dressed figure is saved or drawn.
 - **Places are given on cloth, not in space.** Heights count from the hip joint, places on a leg from 0 (hip) over 1 (knee) to 2 (ankle), on an arm in metres from the shoulder. The same line then fits a boy and a sergeant.
