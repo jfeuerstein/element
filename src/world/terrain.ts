@@ -1,5 +1,6 @@
 import { clamp, fbm, lerp, noise2, ridged, segDist, smooth, spline, TAU } from '../core/math';
 import { cut, drift, KNOLLS } from './knolls';
+import { type Course, cutRiver } from './river';
 import { FLATS, FOLD, HALF, HARP, LAKES, RAMPS, RIVERS, ROADS, SITES, TERN } from './layout';
 
 export const N = 641, CELL = (HALF * 2) / (N - 1);
@@ -12,7 +13,8 @@ export class Terrain {
   riverLevel = new Float32Array(N * N).fill(-99);
   rivers = RIVERS.map(r => ({ id: r.id, depth: r.depth, pts: spline(r.pts, 6) }));
 
-  constructor() { this.base(); this.stamps(); this.rivers_(); this.sites(); this.roads(); this.ramps(); this.trodden(); this.finish(); this.knolls(); }
+  course: Course;
+  constructor() { this.base(); this.stamps(); this.rivers_(); this.sites(); this.roads(); this.ramps(); this.trodden(); this.finish(); this.knolls(); this.course = cutRiver(this); }
 
   private each(f: (x: number, z: number, k: number) => void) {
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) f(-HALF + i * CELL, -HALF + j * CELL, idx(i, j));
