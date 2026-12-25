@@ -83,3 +83,4 @@ CAST = dict(
 )
 import folk; CAST.update(folk.CAST)      # elders, children, traders: folk.py
 import town; CAST.update(town.CAST)      # the outfits of the crowd
+import named; CAST.update(named.CAST)    # Jin, Liang, Una, Somi, Sanna
