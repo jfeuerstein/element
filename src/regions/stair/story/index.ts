@@ -1,0 +1,56 @@
+import type { Talk, Y } from '../../../data/story';
+import { CAST, done, pieces, said, told, type Beat, type Idle, type SC, type Say } from './base';
+import * as gullet from './gullet';
+import * as low from './low';
+import * as hour from './hour';
+import * as high from './high';
+import * as top from './top';
+import * as out from './out';
+import * as turn from './turn';
+import { PAGES } from './pages';
+/** Everything of the Stair Country that is said, put together: who answers, in which order, and what there is to look at. */
+export * from './base';
+export { CALLS, HEARD, calls, overheard } from './crowd';
+export { EPILOGUE, LM, PAGES } from './pages';
+export { REACT } from './turn';
+import { REACT } from './turn';
+
+/** The turn goes first, so that nobody chats while something waits. */
+export const BEATS: Beat[] = [turn, gullet, low, hour, high, top, out].flatMap(m => m.beats);
+export const IDLE: Record<string, Idle> = { ...gullet.idle, ...low.idle, ...hour.idle, ...high.idle, ...top.idle, ...out.idle };
+/** Which pages a person can finish. The Twelfth is finished at the Sink and nowhere else (`page` in turn.ts). */
+export const VOICE: Record<string, string[]> = { anka: ['gullet'], veck: ['gullet'], kip: ['first', 'sixth'], ilo: ['first', 'eleventh'], sela: ['fourth'], imrae: ['fourth'], gant: ['sixth', 'ninth'], nesu: ['ninth'], miryel: ['eleventh'], kori: ['kilnback'], tull: ['kilnback'], ondai: ['halfmountain'], lowen: ['halfmountain'] };
+
+const fresh = (c: SC, b: Beat) => !said(c, b.id);
+/** One beat, and the memory of it. */
+export function* play(c: SC, b: Beat): Say { yield* b.say(c); c.f['t_st_' + b.id] = 1; }
+/** One talk with one person: first what cannot wait, then a page that is ready, then what is new, then the ordinary lines. */
+function* visit(c: SC, id: string): Say {
+  const mine = BEATS.filter(b => b.who === id && b.when(c)), now = mine.find(b => b.now && (fresh(c, b) || b.again === 'always')); if (now) { yield* play(c, now); return; }
+  const ready = (VOICE[id] ?? []).filter(p => c.ready(p)); if (ready.length) {
+    const i = yield ready.length === 1 ? ["I'm ready to finish this page.", 'Not yet.'] : [...ready.map(p => `The page of ${PAGES.find(q => q.id === p)!.title}.`), 'Not yet.'];
+    if (i < ready.length) { const p = ready[i], ch: 'publish' | 'seal' | 'amend' = yield { decide: p }; for (const l of REACT[p][ch]) yield l; return; } }
+  const next = mine.find(b => fresh(c, b)) ?? mine.find(b => b.again === 'always') ?? (c.f['st_i_' + id] ? undefined : mine.find(b => b.again === 'turns')); if (next) { yield* play(c, next); if (!fresh(c, next) && next.again === 'turns') c.f['st_i_' + id] = 1; return; }
+  c.f['st_i_' + id] = 0; const all = IDLE[id](c), n = +(c.f['st_n_' + id] ?? 0) % all.length; c.f['st_n_' + id] = n + 1; const l = all[n]; if (typeof l === 'string') yield l; else for (const q of l) yield q;
+}
+/** Short names of the region become 'stair.eda'; whoever comes from the delta keeps their name. */
+const OURS = new Set(CAST.map(p => p.id));
+export const lift = (y: Y): Y => typeof y === 'string' ? y.replace(/^@(\w+) /, (m, id: string) => OURS.has(id) ? `@stair.${id} ` : m) : y;
+function lifted(t: (c: SC) => Say): Talk { return function* (c0) { const g = t(c0 as SC); let r = g.next(); while (!r.done) r = g.next(yield lift(r.value)); }; }
+/** For the region's `talk`: ids as the game knows them. */
+export const TALK: Record<string, Talk> = Object.fromEntries(CAST.map(p => ['stair.' + p.id, lifted(c => visit(c, p.id))]));
+/** Things to look at now: the game shows the label near `at` and plays `look(beat)` with `talk('you', …)`. */
+export const sights = (c: SC): Beat[] => BEATS.filter(b => b.who === 'you' && (fresh(c, b) || b.again === 'always') && b.when(c));
+export const look = (b: Beat): Talk => lifted(c => play(c, b));
+
+/** The notebook, in the hand of whoever comes back after a week. Each line says where something is, not what to do. */
+export const NOTES: { id: string; title: string; line(c: SC): string }[] = [
+  { id: 'rope', title: 'The rope', line: c => c.f.st_rope || c.is('hauled') ? 'The barge is up. The loop you had belongs to somebody who only left. Of the other empty ones nobody speaks.' : said(c, 'anka_size') ? 'At the bottom of the gorge there is a loop that is your size. Anka is waiting by the barge.' : 'In the gorge above the delta somebody is knocking, and people breathe in time.' },
+  { id: 'water', title: 'The windle', line: c => !c.f.st_windle ? 'A girl at the first lock has two cranks, and only two hands.' : c.is('gate1') ? 'Fish is low, hand is standing, bird is high. What leaves one basin goes into the next.' : 'The windle fits every square peg in the city. The first gate is right behind the lock office.' },
+  { id: 'top', title: 'The top basin', line: c => done(c) ? { publish: 'The page says: basin twelve, meadow.', seal: 'The page says twelve, and there are twelve.', amend: 'The page says four hands and a thumb, and the date.' }[done(c)!] : said(c, 'eda_meadow') ? 'Eda opened the last gate because of a fire. There was a team in the gorge. She does not say how many.' : c.f.st_asked ? 'The weighmaster would be obliged if you did not go up to the Twelfth. The stairs never close.' : said(c, 'eda_hello') ? 'Eda would like you to be asked not to come. The weighmaster does that, in the Sixth.' : 'The top basin is dry. Everybody tells you so. There is a man in the Sixth who will tell you why nobody signs it.' },
+  { id: 'tile', title: 'Half a bird', line: c => c.f.st_tile ? 'You have the tile. The fire stopped half way across it.' : said(c, 'tile') ? 'The tile for the top basin sits in the wall of the thirteenth chamber, in Kilnback.' : said(c, 'q_tile') ? 'Every spring a new tile came from Kilnback for the post at the top. One year it did not.' : 'In Kilnback they say that their fire has never been out.' },
+  { id: 'stone', title: 'A round stone', line: c => c.is('stone_up') ? 'The stone lies beside the Sink.' : c.f.st_stone ? 'You have the page: one round stone, paid, not collected. "For:" and then nothing.' : said(c, 'ledger') ? 'The clerk at Halfmountain has a page about a round stone. He has never torn one out.' : said(c, 'q_stone') ? 'A round stone closed the Sink. Eda has heard of another. The wind was from Halfmountain.' : 'The clerk at Halfmountain leaves his ledger open, and looks at birds.' },
+  { id: 'block', title: 'One word, well printed', line: c => c.f.st_block ? '"Opened by hand, to put out the fire. A child was sent to warn the rope." Under one big word.' : said(c, 'q_word') ? 'There was a notice for the people in the gorge. The printers in the Ninth may still have the wood.' : 'In the Ninth a young woman prints money, and does not look at it.' },
+  { id: 'table', title: 'One loaf', line: c => c.f.st_table ? `Thirty-seven. ${told(c) === 1 ? c.f.st_pullyes ? 'Anka knows it from you.' : 'You have a piece of bread for Anka.' : told(c) === 2 ? c.f.st_pullyes ? 'The five went down and told it themselves.' : 'The five are on the stairs tonight. See Anka tomorrow.' : done(c) ? 'Anka heard it last.' : 'Anka does not know what she is pulling, or for whom.'}` : said(c, 'sela_buns') ? 'After the last bell, in the bakehouse. Nobody has ever said no to a bun.' : pieces(c) ? 'A tile, a page, a sheet of pencil. The baker in the Fourth knows who has to see them.' : 'Several people in this city are being very polite to each other.' },
+  { id: 'pull', title: 'The Long Pull', line: c => c.is('stone_up') ? done(c) ? 'It went up through all twelve in one night.' : 'The stone is up. The page is done at sunrise, at the Sink, with everybody there.' : c.f.st_pullyes ? 'At dusk, at the foot pool. Water lifts it, people move it, you work the water.' : c.f.st_table ? 'Sixty tons lie at the slip by the foot pool. Only one team can move that. Ask Anka.' : 'Nobody in the gorge has ever pulled anything through all twelve in one night.' },
+];
