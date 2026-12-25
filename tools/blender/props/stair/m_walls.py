@@ -17,10 +17,11 @@ def _(p): lockwall(p, [(0, .10), (1, .28), (2, .47), (3, .66), (4, .84)])
 def _(p): lockwall(p, [(3, .22)])
 @part('lockrung', seed=203, reach=.35, gutter=1, ao=.75)                     # with rungs: old oar shafts, two of them with what is left of the blade
 def _(p):
+    thrift(p)
     lockwall(p, [], True)
     for s in (-1, 1): p.box(.17, 4.0, .16, OLD, s * .62, 0, 1.38, bev=.03)
     for i in range(10):
-        y = .22 + i * .4; e = p.j(.06); c = [RAW, 0x7d6c56, 0x94826a][i % 3]; l = [(-.86 + e, y), (.86 + e, y)]; p.tube([[l[0][0], y, 1.52], [l[1][0], y + p.j(.02), 1.52]], .046, 6, c)
+        y = .22 + i * .4; e = p.j(.06); c = [RAW, 0x7d6c56, 0x94826a][i % 3]; l = [(-.86 + e, y), (.86 + e, y)]; p.tube([[l[0][0], y, 1.52], [l[1][0], y + p.j(.02), 1.52]], .046, 5, c)
         if i in (2, 6): s = 1 if i == 2 else -1; p.box(.50, .20, .045, dim(c, 1.08), s * 1.06 + e, y - .10, 1.52, bev=.02); p.box(.10, .105, .105, 0x8c3f34 if i == 2 else 0x4d6a74, s * .74 + e, y - .052, 1.52, bev=.01)
 @part('lockend', seed=209, reach=.35, gutter=1, ao=.75)                      # what closes the free end of a lock wall, at every gate: 2.7 x 4 x .1, its back on the end of the wall
 def _(p): wall(p, -1.34, 1.34, 0, 1.0, tooth=0)
@@ -83,15 +84,17 @@ def leaf(p, H, Y, thick, marks, zones, bands):
     for y, h in Y: p.box(W - .5, h, thick - .06, tone(y + h / 2), W / 2 + .02, y, 0, bev=.04)
     for f in (1, -1):
         for y in marks: wetline(p, .66, W - .42, y, .185, f, 0xb7b7a2 if y > 3 else 0x8d9680)
-    for y in bands: p.lathe([(.33, y - .12), (.375, y - .11), (.375, y + .11), (.33, y + .12)], 10, IRN, .33, 0, 0, ang=40); [p.box(1.5, .15, .03, IRN, 1.36, y - .075, f * (t + .0), bev=.01) for f in (1, -1)]; [p.blob(.045, 0x66635c, x, y, f * (t + .03), det=0, lump=0) for f in (1, -1) for x in (1.0, 1.85)]
+    for y in bands: p.lathe([(.33, y - .12), (.375, y - .11), (.375, y + .11), (.33, y + .12)], 10, IRN, .33, 0, 0, ang=40); [p.box(1.5, .15, .03, IRN, 1.36, y - .075, f * (t + .0), bev=.01) for f in (1, -1)]; [p.box(.08, .08, .03, 0x66635c, x, y - .04, f * (t + .045), bev=0) for f in (1, -1) for x in (1.0, 1.85)]
 @part('gatelow', seed=206, reach=.4, gutter=1, ao=.8)                        # 9.5 x 12 x .7. Lower water at 2.4 (hand) and 4.0 (bird), upper water at 10.4; the top is bird
 def _(p):
+    thrift(p)
     leaf(p, 12, [(0, .42), (3.9, .34), (7.5, .34), (11.58, .42)], .62, (2.4, 4.0, 10.4), [(2.4, SUNK), (10.4, DAMP), (12, DRY)], (.75, 5.8, 11.0))
     for f in (1,):                                                          # a small trap low down, for the last of the water: a board in two rails with a rod up to the top
         x = 6.9; p.box(1.5, 1.35, .10, 0x3b3731, x, .55, .36, bev=.02); [p.box(.15, 1.9, .20, 0x4b443a, x + s * .72, .5, .38, bev=.03) for s in (-1, 1)]; [p.box(1.24, .07, .05, IRN, x, .55 + q, .42, bev=.008) for q in (.2, .95)]
         p.tube([[x, 1.9, .42], [x, 11.7, .42]], .035, 5, IRN); [p.box(.24, .10, .16, IRN, x, y, .37, bev=.015) for y in (5.7, 9.6)]
 @part('gatehigh', seed=207, reach=.4, gutter=1, ao=.8)                       # 9.5 x 7.3 x .6. It stands on the bed: water at 4.6 (hand) and 6.2 (bird); the walkway at 6.4 is level with the quay
 def _(p):
+    thrift(p)
     leaf(p, 6.2, [(0, .36), (3.0, .30), (5.86, .34)], .52, (4.6,), [(4.6, SUNK), (6.2, DRY)], (.8, 4.9)); n = 9
     for i in range(n): p.box(9.5 / n - .02, .07, 1.06, BOARDS2[(i * 5) % 4], (i + .5) * 9.5 / n, 6.33, -.12, bev=.014)
     for i in range(5): x = .5 + i * 2.12; p.beam([x, 5.72, -.24], [x, 6.32, -.60], .09, OLD, bev=.012); p.box(.085, .98, .085, TIM, x, 6.36, -.58, bev=.012)
@@ -101,6 +104,7 @@ def arrow(p, x, y, z, s, up):                                               # br
     k = 1 if up else -1; P = [(0, .15), (.11, .03), (.045, .03), (.045, -.13), (-.045, -.13), (-.045, .03), (-.11, .03)]; P = [(x + a * s, y + b * s * k) for a, b in P]; plate(p, P if not up else P[::-1], z, .025, BRASS, .008)
 @part('sluice', seed=209, reach=.25, gutter=.7, ground=True)                 # 1.6 x 2.4 x .8. Two square pegs to put the windle on, at the height of the chest: arrow up lets water in, arrow down lets it out
 def _(p):
+    thrift(p)
     p.box(1.6, .26, .8, STONE1, 0, 0, 0, bev=.05); p.box(1.34, .10, .58, STONE2, 0, .26, 0, bev=.03)
     for s in (-1, 1): p.box(.21, 1.86, .30, TIM, s * .60, .34, 0, bev=.03, tx=.86); p.slab([(s * a, b) for a, b in ((.52, 0), (.80, 0), (.72, .16), (.62, .52), (.52, .56))][::s], .16, OLD, 0, .34, 0, bev=.02)
     p.slab([(-.80, .02), (-.74, 0), (.74, 0), (.80, .02), (.78, .15), (.42, .20), (.20, .31), (0, .34), (-.20, .31), (-.42, .20), (-.78, .15)], .40, TIM, 0, 2.04, 0, bev=.03)          # the crosshead, bowed like a yoke
@@ -119,6 +123,7 @@ HAND = [(-.10, -.20), (.10, -.20), (.13, -.03), (.21, .06), (.175, .11), (.10, .
 BIRD = [(-.33, .03), (-.22, .10), (-.10, .055), (.0, .10), (.10, .27), (.16, .26), (.13, .09), (.22, .05), (.36, .11), (.30, -.02), (.12, -.09), (-.05, -.10), (-.18, -.02)]
 @part('gauge', seed=210, reach=.25, gutter=1)                               # .5 x 7 x .5, from -4.4 to 2.6: y = 0 is the water at Standing. Fish at -4, hand at 0, bird at 1.6, a small bell on top. The marks look along +z
 def _(p):
+    thrift(p)
     for a, b, c in ((-4.4, -.02, 0x4b463d), (-.02, 1.58, 0x5d5142), (1.58, 2.36, TIM)): p.box(.34, b - a, .34, c, 0, a, 0, bev=.045)
     p.box(.46, .16, .46, OLD, 0, 2.34, 0, bev=.03, tx=.5, tz=.5)
     for y, P, c in ((-4., FISH, 0xd9d2b4), (0, HAND, 0xe6dfc8), (1.6, BIRD, 0xe6dfc8)):
@@ -144,7 +149,8 @@ def _(p):
     for s in (-1, 1): p.push(s * 1.22, cy, zf + .28, 0, 0, math.pi / 2); p.cyl(.13, .13, .16, 8, IRN, 0, -.08, 0, bev=.02); p.pop()
 @part('culvertlid', seed=212, reach=.3, gutter=1, ao=.8)                     # moves. The hinge runs through both corners of the eye: x is its axis. Turned back by 1.5 about x it lies up under the brow
 def _(p):
+    thrift(p)
     arc = lambda x, a: (x, math.sin(a) * R(x), math.cos(a) * R(x)); R = lambda x: .80 * math.sqrt(max(0, 1 - (x / 1.17) ** 2)) * (1 - .08 * (x / 1.1) ** 2) + .03
-    for k in range(5): a = -1.32 + k * .66; p.tube([arc(x, a) for x in (-1.14, -.86, -.45, 0, .45, .86, 1.14)], [.03, .038, .042, .045, .042, .038, .03], 5, IRN if k != 4 else 0x5c5a54)
-    for x in (-.78, -.39, 0, .39, .78): p.tube([arc(x, a) for a in (-1.32, -.80, -.27, .27, .80, 1.32)], .034, 5, 0x55524c)
+    for k in range(5): a = -1.32 + k * .66; p.tube([arc(x, a) for x in (-1.14, -.86, -.45, 0, .45, .86, 1.14)], [.03, .038, .042, .045, .042, .038, .03], 4, IRN if k != 4 else 0x5c5a54)
+    for x in (-.78, -.39, 0, .39, .78): p.tube([arc(x, a) for a in (-1.32, -.80, -.27, .27, .80, 1.32)], .034, 4, 0x55524c)
     a = 1.32; p.tube([arc(x, a + .06) for x in (-1.12, -.80, -.40, 0, .40, .80, 1.12)], [.05, .085, .10, .105, .10, .085, .05], 6, OLD); p.tube([[-.13, *arc(0, 1.0)[1:]], [-.13, .80, .58], [.13, .80, .58], [.13, *arc(0, 1.0)[1:]]], .024, 5, BRASS)

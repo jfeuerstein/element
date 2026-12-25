@@ -231,6 +231,7 @@ The list for later, none of it broken:
 - Movement: running up very steep stairs a foot still cuts in now and then; the rear foot floats one drawing at push-off; Wick's leap is short.
 - Blows: the sling's swing is faint against cloud; the smear of Dalt's earth blow stretches; the wind that meets a kick, seen from 35 degrees.
 - World: 31 cliff wedges push a little at their tips; people gain a line and some colour in one step at about 21 m; a flat brown patch of rock at 493,-350.
+- the pebbles of the plant "tuft" (`flora.ts`) are set level, so on a slope the lower ones hang in the air: tilt the tuft to the ground (moves plants, so write golden anew)
 
 ## Risks
 

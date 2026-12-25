@@ -14,7 +14,7 @@ let scene: THREE.Object3D | null = null;
 export function root(sc: THREE.Object3D, cam: THREE.Object3D) { scene = sc; if (cam.parent !== sc) sc.add(cam); place(); }
 function place() { if (!scene) { if (O.x || O.z) throw Error('origin: call root() first'); return; } scene.position.set(-O.x, 0, -O.z); scene.updateMatrixWorld(true); }
 /** Put the middle of the drawing there, in true metres. Whole sheets (1280 m), or the patterns shift by a hair. */
-export function shift(x: number, z: number) { if (x === O.x && z === O.z) return; O.x = x; O.z = z; place(); }
+export function shift(x: number, z: number) { if (x === O.x && z === O.z) return; if (!Number.isFinite(x + z)) throw Error(`origin: no place: ${x}, ${z}`); O.x = x; O.z = z; place(); }
 export const STEP = 1280;
 /** Let the middle follow somebody: always the middle of a sheet, and a new one only once he is well inside it, so that walking along a border does not make it jump to and fro. True when it moved. */
 export function follow(x: number, z: number, slack = 90) { const go = (v: number, o: number) => (Math.abs(v - o) > STEP / 2 + slack ? Math.round(v / STEP) * STEP : o), X = go(x, O.x), Z = go(z, O.z); if (X === O.x && Z === O.z) return false; shift(X, Z); return true; }

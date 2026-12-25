@@ -3,10 +3,10 @@
 import * as THREE from 'three';
 import { person, animate, type Rig, type Look } from '../../src/models/people';
 import { CREW, NPCS, CROWD, CAME, PLAYER } from '../../src/data/cast'; import { HEADS } from '../../src/data/crowd';
-import { U } from '../../src/render/ink';
+import { U } from '../../src/render/ink'; import { FOLK } from '../regions';
 import { faceOf, rowsOf } from '../../src/models/head';
 import { TU } from '../../src/game/tuning';
-const looks = new Map<string, Look>([['player', { id: 'player', ...PLAYER } as Look], ...[...CREW, ...NPCS, ...CROWD, ...CAME].map(w => [w.id, w.look] as [string, Look]), ...HEADS.map(h => [h.id, { ...h.look, id: h.id }] as [string, Look]), ...HEADS.flatMap(h => h.wear.map((q, i) => [`${h.id}:${i}`, { ...h.look, beard: q.beard ?? 'none', head: { id: h.id, side: 1, wide: 1, tall: 1, on: q.on } }] as [string, Look])) /* every way to wear a head of the crowd */]);
+const looks = new Map<string, Look>([['player', { id: 'player', ...PLAYER } as Look], ...[...CREW, ...NPCS, ...CROWD, ...CAME, ...FOLK].map(w => [w.id, w.look] as [string, Look]), ...HEADS.map(h => [h.id, { ...h.look, id: h.id }] as [string, Look]), ...HEADS.flatMap(h => h.wear.map((q, i) => [`${h.id}:${i}`, { ...h.look, beard: q.beard ?? 'none', head: { id: h.id, side: 1, wide: 1, tall: 1, on: q.on } }] as [string, Look])) /* every way to wear a head of the crowd */]);
 const R = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); R.outputColorSpace = THREE.LinearSRGBColorSpace; document.body.append(R.domElement);
 const sc = new THREE.Scene(); sc.background = new THREE.Color(0xb9c4c8);
 const sun = new THREE.DirectionalLight(0xfff0d2, 3.1), hemi = new THREE.HemisphereLight(0xa9c4dc, 0x9a8f80, 1.25); sc.add(sun, sun.target, hemi);

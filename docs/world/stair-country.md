@@ -144,9 +144,9 @@ From the middle outwards, both sides: water; quay wall; **quay street 4.5 wide, 
 
 | Form | Shown | Triangles |
 |---|---|---|
-| Near house | to 32 m | ≤ 9,000 |
-| Middle house: box, roof, painted openings | to 160 m | ≤ 900 |
-| Far house, merged into the basin model | beyond | ≤ 70 |
+| Near house | to 32 m | ≤ 9,000, a corner house 9,900 |
+| Middle house: box, roof, painted openings | to 160 m | ≤ 900, a corner house 990 |
+| Far house, merged into the basin model | beyond | ≤ 100: eaves and a window for every floor go round it, or a terrace reads as blocks of flats |
 | Basin model, houses included | any basin not next to yours | ≤ 10,000 |
 | City model | beyond 600 m from the city's edge | ≤ 20,000 |
 
@@ -249,31 +249,39 @@ Half a mountain. The other half is downriver, and people live in it.
 
 ## 4. Kit list
 
-*Stored* is what the pack holds; *used* is how often it stands in the region. Made in `tools/blender/props/stair/`. Backs are finished. No writing: signs are shapes. **Colours:** stone `b9b4a2`, `97948a`, wet `6a6f6c`; timber `6b5a48`, `4c4238`; plaster `e2dccb`; roof `4f4d50`; brass `b08a4a`.
+*Stored* is what the pack holds; *used* is how often it stands in the region. Made in `tools/blender/props/stair/`. Backs are finished. No writing: signs are shapes. **Colours:** stone `b9b4a2`, `97948a`, wet `6a6f6c`; timber `65503f`, `48392f`; plaster `d8cfb9` in five shades; roof tiles `6c665b`; one glaze for each basin on ridge, eaves and doors (the Fourth: honey `b0862c`, crust `88603a`); brass `b08a4a`. How the parts are used: `stair-kit.md`.
 
 | Part | Size w×h×d | Stored | Used | What makes it ours |
 |---|---|---|---|---|
-| gate leaf, low | 9.5×12×0.7 | 2,600 | 24 | planks laid like fish ribs, a wet line at each mark |
-| gate leaf, high | 9.5×7×0.6 | 1,500 | 22 | the same, with a walkway and rail |
+| gate leaf, low | 9.5×12×0.7 | 2,650 | 24 | planks laid like fish ribs, a wet line at each mark |
+| gate leaf, high | 9.5×7×0.6 | 1,800 | 22 | the same, with a walkway and rail |
 | sluice frame | 1.6×2.4×0.8 | 1,400 | 24 | two square pegs, brass arrow |
 | lock wall | 8×4×2.5 | 900 | 300 | every fifth stone sticks out, a step for cats |
-| lock wall with rungs | 8×4×2.5 | 900 | 48 | rungs are old oar shafts |
-| parapet | 4×0.9×0.5 | 260 | 400 | worn hollow where people lean |
-| wet stair | 2.4×4×6 | 700 | 60 | water runs down the middle beside you |
-| gauge post | 0.5×6×0.5 | 800 | 12 | fish, hand, bird; small bell |
-| culvert mouth | 3×3×1.5 | 900 | 8 | grille lifts like an eyelid |
+| lock wall with rungs | 8×4×2.5 | 1,050 | 48 | rungs are old oar shafts |
+| parapet | 4×0.9×0.5 | 300 | 400 | worn hollow where people lean |
+| wet stair | 2.4×4×6 | 1,000 | 60 | water runs down the middle beside you |
+| gauge post | 0.5×7×0.5 | 800 | 12 | fish, hand, bird; small bell |
+| culvert mouth, a whole piece of wall | 8×4×2.5 | 1,800 | 8 | grille lifts like an eyelid |
 | water lift | 4×14×4 | 3,600 | 3 | two tubs on one beam; the full one lifts the empty |
-| quay fronts, three | 6×3.2×0.5 | 4,500 | 456 | sill at knee height, boat hook by the door |
-| upper fronts, three | 6×2.6×0.4 | 2,700 | 1,400 | shutters hinge downwards and become shelves |
-| corner bay | 3×2.6×3 | 800 | 120 | window looks both ways |
+| quay fronts, three | 6×3.2×1 | 4,500 | 456 | a row of posts along the quay, folding fronts behind it |
+| upper fronts, four | 6×2.6×1 | 2,700 | 1,400 | an open gallery, or shutters that hinge downwards and become shelves |
+| corner bay | 3×5.5×3 | 1,100 | 120 | a lantern room of paper with a roof of its own |
 | hoist beam | 0.3×0.6×2.4 | 320 | 120 | ends in a wooden fist |
 | hanging gallery | 6×2.6×1 | 700 | 90 | plants hang below the floor |
-| ridge end | 1×1.2×0.6 | 300 | 200 | a tipped cup that catches rain |
-| chimney | 1×2.2×1 | 350 | 160 | three pots, middle one tallest |
+| ridge end | 1×1.2×0.8 | 300 | 900 | the ridge bends up like a stem and holds a cup that catches rain |
+| roofs, two | 7×3.6×11 | 2,400 | 456 | ridge and eave have the sheer of a hull, one strake of glaze |
+| eaves between floors, six | 6–9×1×1 | 3,000 | 1,400 | a tall house is a stack of roofs |
+| gable with a fish | 9×3.4×0.5 | 240 | 300 | a wooden fish hangs head down under the peak |
+| end wall | 0.7×4×11 | 600 | 200 | rises over the roof with the line of a barge |
+| house bridge | 3.2×3.2×2.6 | 900 | 40 | a covered way over a lane |
+| old sail | 3.6×2.8×2.7 | 350 | 80 | an awning with its patches and reef cords |
+| washing pole | 3.4×1.3×0.2 | 60 | 200 | out over the quay from any gallery |
+| Warm Wall, three pieces | 4×5.2×2.9 | 2,800 | 24 | clay ovens as tall as a room |
+| chimney | 1×1.6×1 | 350 | 300 | a limed stack under its own small roof |
 | Hour Bell house | 9×46×9 | 9,000 | 1 | bell hangs mouth up, fills, tips and rings |
-| granary | 10×30×10 | 4,600 | 5 | stave tower in a wide straw hat |
+| granary | 11×29×11 | 4,600 | 5 | three bellied bins with an eave round each waist, a wide straw hat |
 | mill wheel | 6×6×1.6 | 1,900 | 6 | paddles are bread shovels |
-| pontoon | 3×1.2×8 | 650 | 24 | floats on sealed jars |
+| pontoon | 3×1.2×8 | 950 | 24 | floats on sealed jars |
 | grain barge | 16×2.6×4 | 3,000 | 14 | bow like a folded letter |
 | tub boat | 2×0.9×1.4 | 600 | 40 | half a barrel with one oar |
 | market raft | 6×0.6×6 | 1,400 | 10 | shop folds up when water moves |
@@ -301,7 +309,7 @@ Half a mountain. The other half is downriver, and people live in it.
 | bridge span | 6×1.4×1.6 | 700 | 10 | planks from old boats, no two alike |
 | hut extras | 4×3×3 | 900 | 4 | chimney leans out over the gorge |
 
-**Stored sum: 70,360 triangles** at 4.1 bytes = 288 KB.
+**Stored sum: 83,050 triangles** at 4.3 bytes = 357 KB. The houses take more than was planned, because eaves, roofs and galleries are modelled and not only the fronts.
 
 - *From the shared pack:* windows, door, bracket, pendant, stall, cart, crate, barrel, basket, jars, sack, lantern, stone lamp, awning, ladder, logs, goods, trees.
 - *Moving, origin at the hinge:* gate leaf, culvert grille, water lift, bell, mill wheel, loft shutters, dye frame.

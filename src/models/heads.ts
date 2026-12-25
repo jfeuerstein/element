@@ -5,6 +5,9 @@ import { MADE } from './made'; import { unpack, type Pack, type Raw } from './fi
 import { LINE, mix } from './skin';
 import type { Look } from './people'; import { seatOf, stretch, wear } from './crowd';
 const files = import.meta.glob('./heads/*.ts', { eager: true }) as Record<string, { HEAD: Pack }>, packs = new Map(Object.entries(files).map(([k, v]) => [k.replace(/^.*\/|\.ts$/g, ''), v.HEAD])), raws = new Map<string, Raw>();
+/** A region brings the heads of its own people (`src/regions/<name>/people`) and takes them away again. */
+export function addHeads(m: Record<string, Pack>) { for (const k in m) packs.set(k, m[k]); }
+export function dropHeads(ids: string[]) { for (const k of ids) { packs.delete(k); raws.delete(k); } }
 /** Which pack a person's head is in: their own, or one of the crowd's (crowd.ts). */
 const packOf = (l: Look) => (l.id && packs.has(l.id) ? l.id : l.head && packs.has(l.head.id) ? l.head.id : '');
 export const hasOwn = (l: Look) => MADE.off || (!!l.id && packs.has(l.id));
