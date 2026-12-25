@@ -89,20 +89,31 @@ def _(p):
     p.tube(sag((-.86, .56, .1), (-.4, -.16, .2), .1, 4), .016, 4, CORD); p.lathe([(.10, -.2), (.13, -.18), (.10, -.14)], 8, CORD, -.36, 0, .2)
 # ------------------------------------------------------------------ the Warm Wall: eleven ovens in a row, and people who lean on them
 CLAY = [0xb58a5c, 0xc39a6a, 0xcfae80, 0xc8a474, 0xbd9767, 0xa9824f]
+BRICK = [0xa8644a, 0x97573f, 0xb57a5e, 0x8c5240, 0xa36a4c]
+def hearth(p, y0, z1):
+    """What one sees through the mouth: a vault of clay, light where the fire is, a floor of stone, and round loaves behind and beside the fire. The flames themselves are drawn by the game (fires.ts), at x 0, y .99, z .66."""
+    O = [(-.80, .90), (-.80, 1.45), (-.62, 1.87), (-.25, 2.12), (.25, 2.12), (.62, 1.87), (.80, 1.45), (.80, .90)]; fl = lambda z: .90 + .11 * (z1 - z) / 1.1; Z = [(z1, 1.), (.85, .98), (.18, .90)]; R = [[(x * k, y if y > 1 else fl(z), z) for x, y in O] for z, k in Z]
+    for q, col in ((0, [0x35170f, 0x2e1510, 0x27120f]), (1, [0x5f2814, 0x4f2013, 0x3f1a11])): A, B = R[q], R[q + 1]; p.add(A + B, [[i, i + 8, i + 9, i + 1] for i in range(7)], [col[[0, 0, 1, 2, 1, 0, 0][i]] for i in range(7)], 30, 1, True)
+    p.add(R[2], [list(range(8))[::-1]], 0x732f16, 10, 1, True); flat(p, [(math.cos(i / 9 * TAU) * .46, 1.30 + math.sin(i / 9 * TAU) * .44) for i in range(9)], .19, 0x98431c, 1, True)
+    X, S = [-.80, -.27, .30, .80], [z1, .93, .55, .18]
+    for i in range(3): [quad(p, *[(x * (1 if z > .8 else .95), fl(z), z) for x, z in ((X[i] + .008, S[j] - .008), (X[i + 1] - .008, S[j] - .008), (X[i + 1] - .008, S[j + 1] + .008), (X[i] + .008, S[j + 1] + .008))], [0x7c4c32, 0x6d422c, 0x89573a][(i * 2 + j) % 3], True, 1) for j in range(3)]
+    quad(p, (-.80, fl(z1) - .012, z1), (.80, fl(z1) - .012, z1), (.76, fl(.18) - .012, .18), (-.76, fl(.18) - .012, .18), 0x4a2a1e, True, 1)
+    for x, z, k in ((-.47, .99, .185), (.48, .95, .19), (-.42, .55, .19), (.40, .52, .18), (-.02, .33, .17)): p.lathe([(k * .94, 0), (k, .05), (k * .84, .105), (k * .45, .145), (0, .15)], 8, [0x9c5626, 0xc98440, 0xe3a75c, 0xf0c17c], x, fl(z), z, mat=1); p.push(x, fl(z) + .149, z, 0, x * 5); [p.box(k * .9, .006, .022, 0xa8662f, 0, 0, 0, bev=0, ry=q, mat=1) for q in (.5, 2.1)]; p.pop()
+    p.lathe([(.27, 0), (.22, .06), (.12, .10), (0, .115)], 9, [0x5e2114, 0xb8421e, 0xe8742c], 0, fl(.66), .66, sz=.8, mat=1); [p.beam(a, b, .085, c, mat=1) for a, b, c in (((-.27, .985, .60), (.16, 1.10, .74), 0x3a1a14), ((.28, .985, .78), (-.12, 1.13, .58), 0x4c2018), ((-.05, .98, .90), (.02, 1.12, .60), 0x31160f))]
 def ovenwall(p, open_, w=4., h=4.05):
     """A bay: the belly of a clay oven, tall as a room, grown out of the wall. Bread wide as a tray is slapped to the inside of it. The ring round the belly is the baker's stamp, the same as on the bread."""
     Y = [0, .28, .62, 1.0, 1.5, 2.1, 2.7, 3.2, 3.62, 3.86]; RR = [1.50, 1.60, 1.70, 1.76, 1.78, 1.70, 1.50, 1.18, .72, .30]; n = 12; P = lambda i, k: A3(-math.cos(i / n * math.pi) * RR[k], Y[k], .04 + math.sin(i / n * math.pi) ** .85 * RR[k] * .80)
-    c = [dim(CLAY[0], .84), CLAY[0], dim(CLAY[2], 1.06), CLAY[2], CLAY[3], CLAY[3], CLAY[4], dim(CLAY[4], .94), CLAY[5]]; V = [P(i, k) for k in range(len(Y)) for i in range(n + 1)]; p.add(V, [[k * (n + 1) + i, k * (n + 1) + i + 1, (k + 1) * (n + 1) + i + 1, (k + 1) * (n + 1) + i] for k in range(len(Y) - 1) for i in range(n)], [c[k] for k in range(len(Y) - 1) for i in range(n)], 60, 0, True)       # backs have polished one band for three hundred years
+    c = [dim(CLAY[0], .84), CLAY[0], dim(CLAY[2], 1.06), CLAY[2], CLAY[3], CLAY[3], CLAY[4], dim(CLAY[4], .94), CLAY[5]]; V = [P(i, k) for k in range(len(Y)) for i in range(n + 1)]; W = [(k, i) for k in range(len(Y) - 1) for i in range(n) if not (open_ and 2 <= k <= 4 and 4 <= i <= 7)]; p.add(V, [[k * (n + 1) + i, k * (n + 1) + i + 1, (k + 1) * (n + 1) + i + 1, (k + 1) * (n + 1) + i] for k, i in W], [c[k] for k, i in W], 60, 0, True)       # backs have polished one band for three hundred years
     quad(p, (-w / 2, 0, 0), (w / 2, 0, 0), (w / 2, h, 0), (-w / 2, h, 0), T0(1), keep=True); foot(p, ((-w / 2, -1.52), (1.52, w / 2)), .46, .10); quad(p, (w / 2, 0, -.9), (-w / 2, 0, -.9), (-w / 2, h, -.9), (w / 2, h, -.9), T0(.94))
     def on(a, y): # a point on the belly and the way it looks
         k = next(k for k in range(len(Y) - 1) if y <= Y[k + 1]); u = (y - Y[k]) / (Y[k + 1] - Y[k]); r = lerp(RR[k], RR[k + 1], u); return A3(math.sin(a) * r, y, .04 + abs(math.cos(a)) ** .85 * r * .80), A3(math.sin(a), (RR[k] - RR[k + 1]) / (Y[k + 1] - Y[k]), math.cos(a))
     for i in range(11): # the stamp: a wreath of dents over the mouth
         t = lerp(-.62, .62, i / 10); q, o = on(t * 1.05, 2.52 + .34 * math.cos(t * 2.4)); o /= np.linalg.norm(o); s = np.cross((0, 1, 0), o); s /= np.linalg.norm(s); u = np.cross(o, s); face(p, [q + o * .035 + s * math.cos(k / 5 * TAU + .3) * .085 + u * math.sin(k / 5 * TAU + .3) * .11 for k in range(5)], [[0, 1, 2, 3, 4]], o, 0x7d5836 if i % 2 else dim(CLAY[2], 1.12))
     y0 = 1.42; q, _o = on(0, y0); p.push(0, y0, q[2] - .06, -.10); r = .56; m = 12; C = lambda R: [(math.cos(i / m * TAU) * R, math.sin(i / m * TAU) * R) for i in range(m)]
-    for r0, r1, z0, z1, col in ((r + .24, r + .20, .0, .17, CLAY[1]), (r + .20, r + .02, .17, .23, dim(CLAY[2], 1.05)), (r + .02, r - .04, .23, .08, 0x6e4a30)): A_, B_ = C(r0), C(r1); p.add([(*a, z0) for a in A_] + [(*b, z1) for b in B_], [[i, (i + 1) % m, m + (i + 1) % m, m + i] for i in range(m)], col, 60)
-    if open_: # the belly swells .06 over the plane of its mouth: whatever lies in the mouth must be higher than that, or the clay covers the fire
-        flat(p, C(r - .03), .085, 0x33211a, 0, True); flat(p, C(r * .80), .092, 0x7e3a22, 1); flat(p, [(-.40, -.36), (.40, -.36), (.30, -.16), (.12, -.02), (0, .08), (-.14, -.04), (-.28, -.14)], .100, 0xe08a3c, 1); flat(p, [(-.24, -.37), (.24, -.37), (.12, -.20), (0, -.10), (-.13, -.22)], .108, 0xffc76a, 1)
-        for x, y, k in ((-.40, .06, .135), (-.27, .30, .15), (.02, .39, .15), (.30, .27, .15), (.41, .02, .13)): p.push(x, y, .11, math.pi / 2 - .15); p.lathe([(k, 0), (k * .96, .04), (k * .4, .05), (0, .035)], 7, [0xa8713c, 0xdcae68, 0xc98f4c]); p.pop()
+    for i in range(14): a = (i + .5) / 14 * TAU; p.push(math.cos(a) * (r + .005), math.sin(a) * (r + .005), .055 + p.j(.012), 0, 0, a - math.pi / 2 + p.j(.02)); p.box(.240, .235 + p.j(.012), .34, BRICK[(i * 3) % 5], bev=.022, tx=1.42); p.pop()   # a ring of bricks set on edge
+    if open_:
+        p.pop(); B = [P(i, 2) for i in range(4, 9)] + [P(8, 3), P(8, 4)] + [P(i, 5) for i in range(8, 3, -1)] + [P(4, 4), P(4, 3)]; zc = q[2] - .06; T = [math.atan2(b[1] - y0, b[0]) for b in B]; F = lambda R, d: [(math.cos(a) * R, y0 + math.sin(a) * R * .995 - d * .10, zc + d - math.sin(a) * R * .10) for a in T]; m = len(B)
+        A_, B_, C_ = F(.62, .09), F(.575, .10), F(.55, -.12); p.add(B + A_, [[i, (i + 1) % m, m + (i + 1) % m, m + i] for i in range(m)], [CLAY[2]] * m, 60, 0, True); p.add(B_ + C_, [[i, (i + 1) % m, m + (i + 1) % m, m + i] for i in range(m)], 0x5a2c1c, 60, 1, True); hearth(p, y0, 1.28); p.push(0, y0, zc, -.10)
     else: p.push(0, 0, .16); p.lathe([(0, 0)], 3, 0) if False else flat(p, C(r + .06), .10, T2(1.)); A_ = C(r + .06); p.add([(*a, .0) for a in A_] + [(*a, .10) for a in A_], [[i, (i + 1) % m, m + (i + 1) % m, m + i] for i in range(m)], T2(.8), 40); front(p, 1.02, .10, .06, TIM, 0, -.05, .10, .01); p.tube([[-.14, .05, .15], [-.10, .05, .25], [.10, .05, .25], [.14, .05, .15]], .026, 4, OLD); [quad(p, *[(x + a, r + .02 + b, .18) for a, b in ((-.035, 0), (.035, 0), (.035, .07), (-.035, .07))], 0xffa040, mat=1) for x in (-.16, 0, .16)]; p.pop()
     p.pop(); p.box(1.7, .12, .56, STONE1, 0, .60, q[2] + .10, bev=.03); [p.box(.22, .60, .34, STONE2, s * .58, 0, q[2] + .10, bev=.02) for s in (-1, 1)]
     # the wall wears an eave of tiles like any house; the smoke comes out under it
@@ -136,6 +147,13 @@ def _(p):
     for x in (-2.0, 2.3): p.box(.9, .13, .10, 0x3b3833, x, -.02, .125, bev=0); quad(p, (x - .45, .165, -.7), (x - .45, .165, .12), (x + .45, .165, .12), (x + .45, .165, -.7)[:3] if False else (x + .45, .165, -.7), 0xc2a868)
     p.lathe([(.30, .16), (.26, .30), (.24, .62), (.36, .78), (.40, .92), (.30, 1.06), (0, 1.12)], 10, [STONE2, 0x5a5650, 0x5a5650, 0x66625b, 0x706b63, 0x66625b], .1, 0, -.52, ang=45); [p.lathe([(.265, y), (.315, y + .03), (.315, y + .06), (.265, y + .09)], 9, CORD, .1, 0, -.52, ang=60) for y in (.32, .41, .50)]; rope(p, sag((.36, .40, -.45), (.62, .12, .16), .02, 4) + [np.array([.66, -.6, .20]), np.array([.62, -1.6, .20])], .035, 5)
     for i, x in enumerate((-3.0, -2.72, 3.0)): p.push(x, .16, -.72 + .1 * i, 0, i * .7); p.blob(.30, [0xcfc0a0, 0xbfae8c][i % 2], 0, .26 if i != 1 else .26, 0, sy=.95, sx=1., det=1, lump=.08); p.lathe([(.10, .48), (.07, .54), (.14, .62)], 6, 0xbfae8c); p.pop() if i != 1 else p.pop()
+@part('setts', seed=327, reach=.25, gutter=1)                                 # the paving of a street, 4 x 4: half as large as `flags`, in rows of uneven depth, rubbed smooth and pale along the middle
+def _(p):
+    from m_walls import flag
+    zs = [-2, -1.44, -.95, -.36, .12, .74, 1.22, 2]; cols = [dim(STONE1, k) for k in (.74, .81, .86, .78, .9)]
+    for r, (a, b) in enumerate(zip(zs, zs[1:])):
+        x = -2 + (.31 if r % 2 else 0); n = 5 + (r % 3 == 1); w = 4 / n
+        for k in range(n): u = x + k * w + (p.j(.07) if k else 0); v = x + (k + 1) * w + (p.j(.05) if k < n - 1 else 0); flag(p, u, max(v, u + .3), a, b, 0., dim(pick(p, cols), 1.08 if abs((a + b) / 2) < .7 else 1.), b=.028, g=.012)
 @part('flags', seed=323, reach=.3, gutter=1)                                  # paving, 4 x 4: y = 0 is its top
 def _(p):
     from m_walls import paving

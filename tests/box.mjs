@@ -1,4 +1,8 @@
-import { readFileSync } from 'node:fs'; import { inflateSync } from 'node:zlib';
+import { readFileSync } from 'node:fs';
+/** Who says "don't". Everybody else says "do not", and then it means something. The bench at the Warm Wall and the people in the streets shorten theirs, too. */
+export const LOOSE = ['wick', 'kip', 'rin', 'veck', 'ilo', 'sela', 'min', 'harrit'], SHORT = /\b(\w+n't|\w+'(m|ve|re|ll|d)|(it|that|there|who|what|where|he|she|let|here)'s)\b/i, LONG = /\b(do not|does not|did not|is not|cannot|could not|would not|I am [a-z]|it is [a-z]|that is [a-z]|there is [a-z])/i;
+export const loose = who => LOOSE.includes(who.replace('stair.', ''));
+ import { inflateSync } from 'node:zlib';
 // ── the box: 800 wide, less a frame of 30 and a margin of 12 on each side; two lines high (style.css, `.talk`), as in tales.test.mjs
 const BOX = 800 - 60 - 24;
 function widths(file, size) { // advance widths out of a .woff

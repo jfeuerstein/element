@@ -1,6 +1,6 @@
 import { shared } from '../models/parts';
 import { Builder, type Built } from './builder';
-import type { GroundData, Job, Region, Tile } from './contract';
+import type { GroundData, Job, Region, River, Tile } from './contract';
 import Inline from './ground.worker?worker&inline';
 import { Clock } from './jobs';
 import { MADE, ROUND } from './made'; import type { Reply } from './ground.worker';
@@ -31,6 +31,11 @@ export class Stream {
     this.sheets = new Set(Object.keys('sheets' in beside ? beside.sheets : beside.land === 'round' ? ROUND : MADE)); this.tiles = new Tiles(t, false); const me = this;
     this.clock.add('window', (function* (): Job { yield* me.tiles.opening(); t.open(me.tiles); me.open = true; })(), -1); if (worker) this.hire(); else this.alone('switched off');
   }
+  /** All rivers beside the delta, each once, however many sheets name it. */
+  get rivers(): River[] { return this.once(g => g.rivers); }
+  /** And all round lakes. */
+  get lakes(): GroundData['lakes'] { return this.once(g => g.lakes); }
+  private once<T extends { id: string }>(of: (g: GroundData) => T[]): T[] { const B = this.beside, M = new Map<string, T>(); for (const g of 'sheets' in B ? Object.values(B.sheets) : Object.values(B.land === 'round' ? ROUND : MADE).map(k => k.ground)) for (const r of of(g)) if (!M.has(r.id)) M.set(r.id, r); return [...M.values()]; }
   private hire() {
     try { const w = (this.worker = new Inline()); this.hired = performance.now(); w.onmessage = (e: MessageEvent<Reply>) => { if (this.worker !== w) return; this.heard = performance.now(); this.state = 'worker'; const m = e.data; if ('tile' in m) this.come(m.tile); else if ('built' in m) this.settle(`${m.built.region}/${m.built.place}`, m.built); else if ('opened' in m) this.settle(m.opened, null); else if ('error' in m) { if (m.of && this.waits.has(m.of)) this.settle(m.of, null, m.error); else this.fail(m.error); } }; w.onerror = e => { e.preventDefault?.(); if (this.worker === w) this.alone('stopped: ' + (e.message || 'no reason given')); }; w.onmessageerror = () => { if (this.worker === w) this.alone('could not be read'); }; w.postMessage('sheets' in this.beside ? { tell: this.beside.sheets, parts: shared() } : { know: this.beside.land }); } catch (e) { this.alone(String(e)); }
   }
@@ -49,7 +54,9 @@ export class Stream {
   /** Has one of its places built. */
   build(region: string, place: string) { const k = `${region}/${place}`; return this.wait(k, () => { if (this.worker) { this.worker.postMessage({ build: [region, place] }); return; } const me = this, { r, sheets } = this.brought.get(region)!; this.builder!.bring(r, sheets); this.clock.add(k, (function* (): Job { let b: Built; try { b = yield* me.builder!.build(region, place); } catch (e) { me.settle(k, null, String(e)); return; } me.settle(k, b); })(), 1, 'build'); }) as Promise<Built>; }
   /** A region has gone. Its tiles go by themselves once they are far away, or now. */
-  leave(id: string) { const q = this.brought.get(id); if (!q) return; this.brought.delete(id); for (const k of [...this.waits.keys()]) if (k === id || k.startsWith(id + '/')) this.settle(k, null, 'gone'); if (this.worker) this.worker.postMessage({ close: id, sheets: q.sheets }); else this.builder!.leave(id, q.sheets); for (const s of q.sheets) { for (const h of [...this.tiles.held]) if (h.t.sheet === s) this.clock.drop(h.owner); this.tiles.drop(s); } }
+  leave(id: string) { const q = this.brought.get(id); if (!q) return; this.brought.delete(id); for (const k of [...this.waits.keys()]) if (k === id || k.startsWith(id + '/')) this.settle(k, null, 'gone'); if (this.worker) this.worker.postMessage({ close: id, sheets: q.sheets }); else this.builder!.leave(id, q.sheets); for (const k of [...this.asked.keys()]) { const [a, b] = k.split(',').map(Number); if (q.sheets.includes(sheetOf(a, b))) this.halt(a, b); } for (const s of q.sheets) { for (const h of [...this.tiles.held]) if (h.t.sheet === s) this.halt(h.a, h.b); this.tiles.drop(s); } }
+  /** Stops whatever is being done for a tile. One that was just being taken in counts as not asked for again, or it would be waited for for ever. */
+  private halt(a: number, b: number) { const o = `${sheetOf(a, b)}/${within(a)},${within(b)}`; if (!this.clock.has(o)) return; this.clock.drop(o); this.asked.delete(a + ',' + b); }
 
   private fail(why: string) { const [k] = this.asked.keys(); if (k) { this.failed.set(k, why); this.asked.delete(k); } console.warn('ground: ' + why); } // they come in the order they were asked for
   private *near(x: number, z: number, r: number): Generator<[number, number]> { const g = (v: number) => Math.floor(v / TILE + ACROSS / 2); for (let b = g(z - r); b <= g(z + r); b++) for (let a = g(x - r); a <= g(x + r); a++) if (away(a, b, x, z) <= r) yield [a, b]; }
@@ -58,7 +65,7 @@ export class Stream {
   /** Once a frame, with the place of whoever is played. `ms` is what loading may take of this frame. */
   update(x: number, z: number, ms?: number) {
     const T = this.tiles; if (this.open) {
-      for (const h of [...T.held]) if (away(h.a, h.b, x, z) > LEAVE && !this.hold()) { this.clock.drop(h.owner); T.letGo(h.a, h.b); } for (const [a, b] of [...T.lent]) if (away(a, b, x, z) > LEAVE) T.back(a, b);
+      for (const h of [...T.held]) if (away(h.a, h.b, x, z) > LEAVE && !this.hold()) { this.halt(h.a, h.b); T.letGo(h.a, h.b); } for (const [a, b] of [...T.lent]) if (away(a, b, x, z) > LEAVE) T.back(a, b);
       if (this.worker && this.state === 'starting' && performance.now() - this.hired > PATIENCE) this.alone('no answer');
       const want: { a: number; b: number; d: number; k: string }[] = []; for (const [a, b] of this.near(x, z, LOAD)) { const k = a + ',' + b; if (this.mine(a, b)) { if (!T.lent.some(q => q[0] === a && q[1] === b) && !this.clock.has('lend')) this.clock.add('lend', (function* (): Job { T.lend(a, b); })(), 0); } else if (this.sheets.has(sheetOf(a, b)) && this.may(sheetOf(a, b)) && !T.has(a, b) && !this.asked.has(k) && !this.failed.has(k)) want.push({ a, b, k, d: away(a, b, x, z) }); }
       this.missing = want.length + this.asked.size; want.sort((p, q) => p.d - q.d); for (const q of want) { if (this.asked.size >= MOST) break; this.ask(q.a, q.b, q.k, q.d); }
