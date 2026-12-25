@@ -1,12 +1,24 @@
 # The Stair Country: region sheet
 
-For five builders: ground, kit, places, people, story. Folder `src/regions/stair/`; person ids like `stair.edda`.
+For five builders: ground, kit, places, people, story. Folder `src/regions/stair/`; person ids like `stair.eda`.
 
 **In short.** The river comes down a hundred metres in twelve steps. The largest city in the world lives on them. The top step is dry. Everyone will tell you so. Nobody will sign it.
 
 **Numbers.** Metres, +x east, +z south, 0,0 the middle of the delta. Heights are absolute. *Left* and *right*: looking upstream. Story 5.6 h, with extras 11 h.
 
 **Changed against `WORLD.md`:** the city does not look away; it tells you, and will not sign. Height is not rank. "Closing time" is the lock keepers' sleep. Nothing and nobody rides down a chute. The water was let out against a fire, not an enemy.
+
+
+## 0. The family this city belongs to (added 25 December, before anything is built)
+
+The delta and the city are one people. The delta was settled from here: its houses, clothes and food are the country cousins of these. The first kit forgot that and came out as an old town of northern Europe. So for all five builders:
+
+- **Teachers:** the great river cities of old eastern Asia. A river city of the Song time on a market morning; white walls and dark tiles in the water towns south of the Yangtze; stilt houses and covered bridges; merchants' streets of old Kyoto and Hoi An; tile kilns and quarry villages of Korea. Learn how they work, mix them through our boatbuilders, copy no building and nobody's drawing. No real script, no religious signs. Paper money, water clocks, trackers on the towpath, lock boats, paper mills and night markets are at home there: the story needs no change.
+- **Not here:** half-timbering, barn gables, arched windows with bars, plank walls, chimneys like church towers; lacing, frilled caps, bodices, waistcoats, clogs like boats, knee breeches, frock coats, ruffs.
+- **Clothes** are cut like the delta's: wrapped fronts, sashes, standing collars, wide or tied-up sleeves, split skirts over trousers, cloth shoes, straw sandals on boards, rain capes and hats of straw and oiled paper. City people wear more layers, longer lines and quieter cloth with one strong lining. Where section 5 says *smock*, *tabard*, *frock*, *clogs* or *stockings*, make the thing of this family that does the same work, and keep the black shape and the colour.
+- **Food:** flat bread as wide as a tray, slapped to the inside of a clay oven; buns steamed in towers of baskets; noodles, congee, pickles, river fish, tea. A *loaf* in this sheet is that wide round bread; it is torn, never cut.
+- **Names:** family name first where there is one. Ten people were renamed so that they sound like neighbours of Guo Sen, Qiu Lan and Rukan.
+- **Test:** a stranger who knows the delta sees one picture of the city, 200 pixels wide, and says that both are the same world.
 
 ---
 
@@ -100,12 +112,12 @@ Size is length along the river × width. Upstream, in degrees east of north: 22,
 | 3 | Clatter | 526, −1603 | 80×140 | 98 | coppersmiths, boatwrights; you shout | buy, cross | C |
 | 4 | Breadwater | 577, −1698 | 120×220 | 106 | granaries, mills, ovens; warm, watchful | page, the table scene | **A** |
 | 5 | Blueing | 628, −1790 | 75×140 | 113 | dyers; the water has a colour each day | dye proof | B |
-| 6 | Hourwater | 686, −1890 | 140×280 | 123 | guild table, squares players; on time | page, Imre, Gant | **A** |
+| 6 | Hourwater | 686, −1890 | 140×280 | 123 | guild table, squares players; on time | page, Im Rae, Gant | **A** |
 | 7 | Haggle | 739, −1985 | 60×120 | 131 | floating market; no fixed price or floor | trade, tale 5 | C |
 | 8 | Softwater | 776, −2053 | 80×150 | 138 | baths, nurses; whispering | rest, heal | C |
 | 9 | Paperwater | 817, −2132 | 80×140 | 147 | paper, printing, money | page, the block | B |
 | 10 | Smallfry | 850, −2202 | 60×120 | 155 | hatchery by day, night school | tale 8 | C |
-| 11 | Greenlid | 884, −2283 | 100×230 | 164 | floating gardens; slow | page, Mirrel | B |
+| 11 | Greenlid | 884, −2283 | 100×230 | 164 | floating gardens; slow | page, Miryel | B |
 | 12 | The Twelfth | 916, −2407 | 140×300 | 176 on paper, floor 165 | dry: a hay meadow, one house | the great question | **A** |
 
 Basins 1135 m, twelve lock walls of 8 m, lifts 102 m. A lock wall stands at the lower end of its basin. Basin floors lie 4.6 below Standing. Plan: `stair-city.svg`.
@@ -116,12 +128,12 @@ From the middle outwards, both sides: water; quay wall; **quay street 4.5 wide, 
 
 - *Whole houses:* 456, by basin 70, 24, 30, 64, 30, 84, 20, 26, 32, 20, 36, 20. About 900 more behind them as far forms.
 - *What repeats:* sixteen house stamps (five heights, 5.2 to 15.6, × three fronts, plus a corner).
-- *Inside:* four rooms below y −100: Edda's gatehouse 8×6, Gisla's bakehouse 12×8, Imre's note office 10×8, the night school 9×7.
+- *Inside:* four rooms below y −100: Eda's gatehouse 8×6, Sela's bakehouse 12×8, Im Rae's note office 10×8, the night school 9×7.
 - *All roofs carry you* and are finished on top.
 
 **What stands where in the four A basins** (points in sections 5 and 6):
 
-- **First.** Left: the Thumb, Kip's lock office, the soup square under the Ladle, the Underquay below. Right: Yes and No, barge sheds, Ivo's barge. Bottom right: the stone slip.
+- **First.** Left: the Thumb, Kip's lock office, the soup square under the Ladle, the Underquay below. Right: Yes and No, barge sheds, Ilo's barge. Bottom right: the stone slip.
 - **Fourth.** Left: the Warm Wall with eleven ovens, the bakehouse behind it, the Polite Gap, west gate. Right: the Aunts on a loading quay. Under the lower wall: six mills.
 - **Sixth.** Left: the Hour Bell. Right: the Twelve Handles, note office, guild hall, east gate. Middle: the Lily, float bridges to both quays.
 - **Twelfth.** Grass wall to wall. One mown path from the gate past the Sink to the Last Door on the left. Eleven ricks on the right. Empty houses on the rim, shutters painted every year. Pass road upper left.
@@ -223,7 +235,7 @@ Eighteen kiln chambers climb a hill like loaves on a board. People live in seven
 
 - **Plan:** the kiln runs 214 m from (−430, −1560) at 128 to (−600, −1690) at 176, rising 48. A ringing stair on each side, 2.4 wide; the Dinner Stair is the middle of the east one. The Mouth and the pot market at the foot, Old Cough at the top, clay pits to the south.
 - **Walk:** up either stair, or through the row of cooled chambers. **Climb:** saggar walls are as good as a ladder. **Glide:** warm air stands over the burning chamber and Old Cough, 30 m high and 12 across. From there one breath carries you half way to the city.
-- **Set piece, "Carrying the fire"** (8 min): at dusk Corrie moves the fire up one chamber. You run beside her inside the hill, opening and closing dampers in time. Behind you the old chamber cools and rings, brick by brick.
+- **Set piece, "Carrying the fire"** (8 min): at dusk Kori moves the fire up one chamber. You run beside her inside the hill, opening and closing dampers in time. Behind you the old chamber cools and rings, brick by brick.
 
 ### Halfmountain
 
@@ -231,7 +243,7 @@ Half a mountain. The other half is downriver, and people live in it.
 
 - **Plan:** a horseshoe of cut rock round (1720, −1500), radius 190, open to the city; floor 150, rim 262. The face is a kilometre long and 112 high, in seven tiers of 16 with ledges 2 to 5 wide. Clerk's hut at the mouth, the round stone on the north floor, the Hat on the rim.
 - **Walk:** cart zigzag to the third tier, scaffold to the fifth. **Climb:** five named lines, none over 32 m without a ledge. **Glide:** from the Hat down into the quarry. To the city it is 1,020 m and needs two updrafts over the sledge way.
-- **Set piece, "The last tier"** (10 min): Ondra climbs with you, and each tier wants a different way up. At the top is the last grass of the old summit. She sits down on it, as every evening, and teaches you Three Steps.
+- **Set piece, "The last tier"** (10 min): Ondai climbs with you, and each tier wants a different way up. At the top is the last grass of the old summit. She sits down on it, as every evening, and teaches you Three Steps.
 
 ---
 
@@ -298,41 +310,41 @@ Half a mountain. The other half is downriver, and people live in it.
 
 ## 5. People
 
-Edda, Imre, Kip and Anka get their own bodies. The other ten wear an outfit plus one signature piece of at most 14 KB. All have their own head. Main colours are at least 45 apart (sum of three channels) from each other and from everyone in the delta; only Tull is closer, to Dalt and Daro. Skin: pale Imre, Ivo, Lowen; ruddy Gisla, Tull, Anka; olive Gant, Kip, Ondra; brown Edda, Mirrel, Veck; dark Ines, Corrie.
+Eda, Im Rae, Kip and Anka get their own bodies. The other ten wear an outfit plus one signature piece of at most 14 KB. All have their own head. Main colours are at least 45 apart (sum of three channels) from each other and from everyone in the delta; only Tull is closer, to Dalt and Daro. Skin: pale Im Rae, Ilo, Lo Wen; ruddy Sela, Tull, Anka; olive Gant, Kip, Ondai; brown Eda, Miryel, Veck; dark Nesu, Kori.
 
 | Who (build, metres) | Black shape | Face and hair | Clothes and colour | Stands, walks |
 |---|---|---|---|---|
-| **Edda Marrow**, 74, keeper of the Twelfth (f, reed, 1.66) | a question mark with a long ladle across both shoulders | narrow, deep eyes; two white tufts like a thistle | hay-yellow wrap coat `bfae72`, bare shins, cut-down boots | bent at the hips; lifts her feet as if out of water |
-| **Imre Kell**, 58, weighmaster (m, veteran, 1.78) | a plate on two sticks: round stiff collar as wide as his arms | long upper lip, tired lids; two grey wings of hair | pewter robe to the knee `8d938c`, thin dark stockings | heels together, hands under the collar; small exact steps |
+| **Moru Eda**, 74, keeper of the Twelfth (f, reed, 1.66) | a question mark with a long ladle across both shoulders | narrow, deep eyes; two white tufts like a thistle | hay-yellow wrap coat `bfae72`, bare shins, cut-down boots | bent at the hips; lifts her feet as if out of water |
+| **Im Rae**, 58, weighmaster (m, veteran, 1.78) | a plate on two sticks: round stiff collar as wide as his arms | long upper lip, tired lids; two grey wings of hair | pewter robe to the knee `8d938c`, thin dark stockings | heels together, hands under the collar; small exact steps |
 | **Gant**, 46, bell-ringer (m, wedge, 1.80) | arms to the knee, head on one side | broken nose, soft mouth; quilted ear flaps, no hair seen | verdigris jerkin `5f8a7a`, long felt gloves, worn through | turns his good right ear; swings from the shoulders |
 | **Kip**, 13, lock runner (f, small, 1.48) | a figure 7: all leg, crank on her back | wide mouth, chipped tooth; one side plait through a cork ring | duck-egg oilskin `93b3ae`, belt of corks | never on two feet; runs on her toes, stops too late |
-| **Gisla Vane**, 61, baker (f, round, 1.62) | a bell with a tall folded loaf on it | pink, a shiny scar along the jaw; hair under the cap | crust-gold smock `d6a85f`, white sleeves | feet planted, forearms crossed; rolls like a boat |
-| **Ivo Tarn**, 35, barge pilot (m, slight, 1.76) | a thin man under a wide winnowing tray | sharp, freckled, one raised eyebrow; fair crop | chaff-green jacket `a9b24a`, plum trousers | one hip out; sideways through crowds |
-| **Ines Lanter**, 25, note printer (f, slight, 1.64) | a dandelion on a stem | small chin, ink on the nose; a ball of dark frizz | printer's red blouse `c4514a`, black apron to the floor | wrists held off her clothes; glides, feet hidden |
-| **Mirrel Sedge**, 40, gardener (f, plain, 1.68) | a haystack on two trays | flat calm face, sunburnt; straw hood, one fringe | straw rain cape over sedge green `4f6e3a`, board shoes | sinks a little; lifts each board, sets it flat |
-| **Anka Dray**, 52, haul captain (f, barrel, 1.79) | a door with crossed straps | square, split lips; grey brush of hair | rope-brown felt `93806e`, two wide straps, bare calves | leans forward even at rest; pushes the ground |
+| **Gi Sela**, 61, baker (f, round, 1.62) | a bell with a tall folded loaf on it | pink, a shiny scar along the jaw; hair under the cap | crust-gold smock `d6a85f`, white sleeves | feet planted, forearms crossed; rolls like a boat |
+| **Tan Ilo**, 35, barge pilot (m, slight, 1.76) | a thin man under a wide winnowing tray | sharp, freckled, one raised eyebrow; fair crop | chaff-green jacket `a9b24a`, plum trousers | one hip out; sideways through crowds |
+| **An Nesu**, 25, note printer (f, slight, 1.64) | a dandelion on a stem | small chin, ink on the nose; a ball of dark frizz | printer's red blouse `c4514a`, black apron to the floor | wrists held off her clothes; glides, feet hidden |
+| **Miryel**, 40, gardener (f, plain, 1.68) | a haystack on two trays | flat calm face, sunburnt; straw hood, one fringe | straw rain cape over sedge green `4f6e3a`, board shoes | sinks a little; lifts each board, sets it flat |
+| **Dorai Anka**, 52, haul captain (f, barrel, 1.79) | a door with crossed straps | square, split lips; grey brush of hair | rope-brown felt `93806e`, two wide straps, bare calves | leans forward even at rest; pushes the ground |
 | **Veck**, 80, rope counter (m, small, 1.55) | a skein of rope with feet | nut-small, toothless, bright; four white hairs | faded blue shirt `3c4f86` under coils to the knee | fingers always counting; shuffles, one coil drags |
-| **Corrie Ash**, 19, kiln hand (f, reed, 1.70) | an exclamation mark: tall wet head wrap, tongs | singed brows, high cheekbones; no hair seen | biscuit-pink tunic `c9a596`, clogs | tongs on one shoulder; quick, loud, on her heels |
+| **Kori**, 19, kiln hand (f, reed, 1.70) | an exclamation mark: tall wet head wrap, tongs | singed brows, high cheekbones; no hair seen | biscuit-pink tunic `c9a596`, clogs | tongs on one shoulder; quick, loud, on her heels |
 | **Tull**, 66, kiln father (m, round, 1.70) | a lidded jar: felt hat with a knob | huge brows, small nose, shaved red cheeks | iron-red coat `8a3324` down to the clogs | hands on belly; turns all of himself to look |
-| **Ondra Quill**, 55, stonehand (f, plain, 1.74) | a capital A: legs wide, mallet between | straight nose, pale eyes; grey hair cut square at the jaw | chalk-blue shirt `a9bcc8`, belt of iron wedges | chin on the mallet; tests every step, even on roads |
-| **Lowen Addis**, 30, quarry clerk (m, reed, 1.83) | an L: writing board hung out at the chest | long neck, round eyes; centre parting, ears out | ink-violet coat `6d5fa0`, paper cuffs | peers over the board; stops to note things |
+| **Ondai**, 55, stonehand (f, plain, 1.74) | a capital A: legs wide, mallet between | straight nose, pale eyes; grey hair cut square at the jaw | chalk-blue shirt `a9bcc8`, belt of iron wedges | chin on the mallet; tests every step, even on roads |
+| **Lo Wen**, 30, quarry clerk (m, reed, 1.83) | an L: writing board hung out at the chest | long neck, round eyes; centre parting, ears out | ink-violet coat `6d5fa0`, paper cuffs | peers over the board; stops to note things |
 
 | Who | Stands at x, z | Outfit + piece | Wants | Voice | Says |
 |---|---|---|---|---|---|
-| Edda | 798, −2371 | own | to be asked properly, once | slow, exact, dry | "It is a very good meadow. I would swap it." |
-| Imre | 800, −1795 | own | nobody hungry on his watch | whole sentences, no names | "I have never told a lie. I have rounded." |
+| Eda | 798, −2371 | own | to be asked properly, once | slow, exact, dry | "It is a very good meadow. I would swap it." |
+| Im Rae | 800, −1795 | own | nobody hungry on his watch | whole sentences, no names | "I have never told a lie. I have rounded." |
 | Gant | 577, −1992 | `s_oil` + flaps, gloves | one whole night's sleep | short; answers the last question | "What? No. It rings by itself. That is what we say." |
 | Kip | 327, −1420 | own | to be first through every gate | all in one breath | "Up is fish hand bird, down is bird hand fish, do not put your foot there." |
-| Gisla | 461, −1730 | `s_mill` + loaf cap | to be told off, at last | talks while feeding you | "Eat. Then ask. Then eat." |
-| Ivo | 571, −1407 | `s_rope` + tray | his turn | sums, grudges, charm | "I have been next since Tuesday." |
-| Ines | 743, −2155 | `s_vat` + floor apron | to print one true thing | quiet, precise about paper | "It is lovely paper. That is the worst of it." |
-| Mirrel | 780, −2315 | `s_vat` + cape, boards | not to be decided | long pauses, two answers | "It is land when I plant it. It is water when I sell it." |
+| Sela | 461, −1730 | `s_mill` + loaf cap | to be told off, at last | talks while feeding you | "Eat. Then ask. Then eat." |
+| Ilo | 571, −1407 | `s_rope` + tray | his turn | sums, grudges, charm | "I have been next since Tuesday." |
+| Nesu | 743, −2155 | `s_vat` + floor apron | to print one true thing | quiet, precise about paper | "It is lovely paper. That is the worst of it." |
+| Miryel | 780, −2315 | `s_vat` + cape, boards | not to be decided | long pauses, two answers | "It is land when I plant it. It is water when I sell it." |
 | Anka | 84, −757 | own | a reason, not an apology | orders, then kindness | "Lean. The river will tell you if you are lying." |
 | Veck | 329, −1194 | `s_rope` + coils | a full rope once more | numbers, then a name | "Thirty-seven gaps. People say gaps. They have names." |
-| Corrie | −452, −1577 | `s_mill` + wrap, tongs | someone to take a night | brisk, yawning | "It is not a holy fire. It just has not stopped." |
+| Kori | −452, −1577 | `s_mill` + wrap, tongs | someone to take a night | brisk, yawning | "It is not a holy fire. It just has not stopped." |
 | Tull | −422, −1550 | `s_desk` + hat | the kiln to be old | booms, then checks | "Two hundred years! Roughly. Sit down." |
-| Ondra | 1735, −1560; the Hat at dusk | `s_rope` + wedges, mallet | a pupil who looks first | dry, few words | "You climbed it. Now climb it as if it minds." |
-| Lowen | 1570, −1480 | `s_desk` + board | somebody to read his ledger | footnotes, blushes | "One item is not collected. I write that every year." |
+| Ondai | 1735, −1560; the Hat at dusk | `s_rope` + wedges, mallet | a pupil who looks first | dry, few words | "You climbed it. Now climb it as if it minds." |
+| Lo Wen | 1570, −1480 | `s_desk` + board | somebody to read his ledger | footnotes, blushes | "One item is not collected. I write that every year." |
 
 ### Six outfits (≤ 50 KB each, six ways to wear each)
 
@@ -370,11 +382,11 @@ No lacing, no button rows. The same outfit in nearly the same colour never stand
 
 ### What happened
 
-Eleven years ago flour dust caught fire at Breadwater. Three granaries went. Edda opened the Twelfth, all of it, and put the fire out. She saved the city and the winter grain of three provinces. The stone that closed the basin broke and went down with the water. The water ran on through the Gullet, in the dark, and took **thirty-seven people off the hauling rope**.
+Eleven years ago flour dust caught fire at Breadwater. Three granaries went. Eda opened the Twelfth, all of it, and put the fire out. She saved the city and the winter grain of three provinces. The stone that closed the basin broke and went down with the water. The water ran on through the Gullet, in the dark, and took **thirty-seven people off the hauling rope**.
 
 The city told the hauliers it was a cloudburst. Its money, the *water note*, says "payable in water, from the Twelfth", so everybody's savings are drawn on a meadow. The river charter runs "so long as twelve stand full". That is why nobody signs.
 
-Five people each believe it was their fault, and that they alone know. **Edda** opened it. **Gisla's** lamp lit the dust. **Gant** closed the Sixth on time, in the face of a runner. **Ines** was that runner, fourteen, with a warning for the Gullet in her hand; she knocked politely. **Imre** wrote "cloudburst". He also ordered a new stone, paid for it himself, and never dared collect it.
+Five people each believe it was their fault, and that they alone know. **Eda** opened it. **Sela's** lamp lit the dust. **Gant** closed the Sixth on time, in the face of a runner. **Nesu** was that runner, fourteen, with a warning for the Gullet in her hand; she knocked politely. **Im Rae** wrote "cloudburst". He also ordered a new stone, paid for it himself, and never dared collect it.
 
 Nobody here is bad.
 
@@ -384,9 +396,9 @@ Nobody here is bad.
 
 | Answer | On the page | For good | Who pays |
 |---|---|---|---|
-| **Publish:** Print it dry | "Basin 12: meadow." | The stone stands beside the Sink with thirty-seven names. The notes fail; Gisla's bread notes replace them. The hauliers get the truth. | Savings are halved. Ivo sells his barge and hauls. Imre leaves office on foot. |
+| **Publish:** Print it dry | "Basin 12: meadow." | The stone stands beside the Sink with thirty-seven names. The notes fail; Sela's bread notes replace them. The hauliers get the truth. | Savings are halved. Ilo sells his barge and hauls. Im Rae leaves office on foot. |
 | **Seal:** Print twelve full | "Basin 12: full." | The stone goes in, the water rises, the twelfth weir runs. The lie becomes true and the money holds. | The meadow and the eleven ricks drown. The hauliers have pulled the lid over their own dead, and you know it. If Anka was told, they leave the gorge to mules. |
-| **Amend:** Print the level, with the date | "Basin 12: four hands and a thumb, this spring." | Every basin gives a hand of water (0.1 m): 0.44 m over the meadow. A pale strip stays on every wall in the city. Notes are drawn on the true figure and lose a tenth. The names are cut in the sill. | Edda's meadow is a marsh. Everyone loses a little, and says so every spring. |
+| **Amend:** Print the level, with the date | "Basin 12: four hands and a thumb, this spring." | Every basin gives a hand of water (0.1 m): 0.44 m over the meadow. A pale strip stays on every wall in the city. Notes are drawn on the true figure and lose a tenth. The names are cut in the sill. | Eda's meadow is a marsh. Everyone loses a little, and says so every spring. |
 
 ### The way through
 
@@ -394,8 +406,8 @@ Nobody here is bad.
 |---|---|---|---|---|
 | 1 Way in | Haul with Anka's team | Gullet | 12 | `st_rope` |
 | 2 Learning | Kip lends the windle: first lock, then Breadwater, where Low shows burnt beams | First, Fourth | 10 | `st_windle` |
-| 3 The polite wall | Everyone tells you. Imre explains the money, and asks you not to go up | Sixth | 6 | `st_asked` |
-| 4 Up | Edda and the meadow. Come sooner and she says: "Come back when they have asked you not to" | Twelfth | 7 | `st_up` |
+| 3 The polite wall | Everyone tells you. Im Rae explains the money, and asks you not to go up | Sixth | 6 | `st_asked` |
+| 4 Up | Eda and the meadow. Come sooner and she says: "Come back when they have asked you not to" | Twelfth | 7 | `st_up` |
 | 5 Three pieces | The gauge tile in the kiln wall; the paid stone; a printing block with a line scraped off | Kilnback, Halfmountain, Ninth | in the pages | `st_tile`, `st_stone`, `st_block` |
 | 6 Turn | Five people at one table. Then you choose: tell Anka before the pull, or not | bakehouse | 10 | `st_table`, `st_told` |
 | 7 Set piece | The Long Pull | all twelve | 22 | `st_pull` |
@@ -412,14 +424,14 @@ In italics the two voices, a / b. Every answer changes the place at once. Titles
 | Page and question | Publish | Seal | Amend (needs the clue) | Clue, x, z |
 |---|---|---|---|---|
 | **gullet** What does the page say about the towpath? *Anka / Veck* | *Open.* Traders come; the rope is hired by the day | *Closed.* The team keeps its work, and stays poor | *Print the posts by name.* People stop to read; carts wait | names in the haul posts; touch five |
-| **first** Whose turn does it print? *Kip / Ivo* | *Grain first.* Bread is cheap; people queue | *No order.* Whoever shouts | *Grain by day, people by night.* Lamps on the gates | Kip's lock log: night lines empty; 327, −1420 |
-| **fourth** How many granaries? *Gisla / Imre* | *Five.* Three provinces want their grain back | *Eight, as before.* Three hats are built on nothing | *Print the loaves.* A daily number hangs on the Warm Wall | at fish: grain fused to glass; 502, −1778 |
+| **first** Whose turn does it print? *Kip / Ilo* | *Grain first.* Bread is cheap; people queue | *No order.* Whoever shouts | *Grain by day, people by night.* Lamps on the gates | Kip's lock log: night lines empty; 327, −1420 |
+| **fourth** How many granaries? *Sela / Im Rae* | *Five.* Three provinces want their grain back | *Eight, as before.* Three hats are built on nothing | *Print the loaves.* A daily number hangs on the Warm Wall | at fish: grain fused to glass; 502, −1778 |
 | **sixth** Who rings the Hour Bell? *Gant / Kip* | *Gant, by hand.* Pity, and helpers he does not want | *Water, as always.* He goes on alone | *Print his hours.* Silent from midnight to six; he sleeps | at fish: the bell's pipe, full of nests; 589, −1997 |
-| **ninth** Where does the white water go? *Ines / Gant* | *Draw the outfall.* The mill stops for a year | *Draw clear water.* The baths go on itching | *Draw the settling pool.* It is dug again; paper costs more | an old pool full of bricks; 745, −2127 |
-| **eleventh** Water or land? *Mirrel / Ivo* | *Land.* A seat in the guild, and a tax | *Water.* No tax, no seat | *Both, by season.* Two clerks, one table | at fish: mooring rings under the mats; 925, −2221 |
-| **kilnback** How old is the fire? *Corrie / Tull* | *Eleven years.* The sign comes down; Tull sits outside | *Two hundred.* Guests come; Corrie never sleeps | *Print who keeps it.* A list, a night each. She sleeps | the gauge tile, fired that night; chamber 13, −552, −1653 |
-| **halfmountain** Where does the cutting line go? *Ondra / Lowen* | *The next cut.* Work for ten years; the Hat goes | *Draw it whole.* They cut, unmentioned | *As it stands, stone for stone.* Each block gets its house | ledger: "one round stone, paid, not collected"; 1570, −1480 |
-| **twelfth** Does the page say so? *Edda / Imre* | above | above | above | the three pieces of step 5 |
+| **ninth** Where does the white water go? *Nesu / Gant* | *Draw the outfall.* The mill stops for a year | *Draw clear water.* The baths go on itching | *Draw the settling pool.* It is dug again; paper costs more | an old pool full of bricks; 745, −2127 |
+| **eleventh** Water or land? *Miryel / Ilo* | *Land.* A seat in the guild, and a tax | *Water.* No tax, no seat | *Both, by season.* Two clerks, one table | at fish: mooring rings under the mats; 925, −2221 |
+| **kilnback** How old is the fire? *Kori / Tull* | *Eleven years.* The sign comes down; Tull sits outside | *Two hundred.* Guests come; Kori never sleeps | *Print who keeps it.* A list, a night each. She sleeps | the gauge tile, fired that night; chamber 13, −552, −1653 |
+| **halfmountain** Where does the cutting line go? *Ondai / Lo Wen* | *The next cut.* Work for ten years; the Hat goes | *Draw it whole.* They cut, unmentioned | *As it stands, stone for stone.* Each block gets its house | ledger: "one round stone, paid, not collected"; 1570, −1480 |
+| **twelfth** Does the page say so? *Eda / Im Rae* | above | above | above | the three pieces of step 5 |
 
 ### Twenty-seven landmarks
 
@@ -493,7 +505,7 @@ yield '@gant ~s I closed the Sixth on time. ~D I was proud of it for an hour.';
 yield '@ines ~D I was at your gate. I had the warning in my hand. I knocked politely.';
 yield '@imre ~y I wrote "cloudburst". Mine is the only one that needed ink.';
 yield '@edda ~q All of you? ~w All this time? ~D I thought I had it to myself.';
-yield '*Gisla cuts six pieces. The sixth is for whoever walks down to the rope.';
+yield '*Sela cuts six pieces. The sixth is for whoever walks down to the rope.';
 const i = yield ['I will take it to Anka tonight.', 'After the pull.'];
 ```
 Told before, Anka comes with every empty loop filled: `~c We are not pulling for you. ~D We are pulling so that it is finished.` Told after: `~S You let me lean on that rope and you knew.`
@@ -511,17 +523,17 @@ One line each, after that page is done.
 
 | Delta page | Who | Publish / Seal / Amend |
 |---|---|---|
-| harbour | Ivo | "Port Vigilance. Like a cough medicine." / "Saltlantern. My gran called it that." / "Halfway. Well, it is, if you start here." |
+| harbour | Ilo | "Port Vigilance. Like a cough medicine." / "Saltlantern. My gran called it that." / "Halfway. Well, it is, if you start here." |
 | flats | Anka | "Forty carts on the mud. We pull up what they drop." / "No road, they say. My cousin walked it." / "A map that says when to be afraid. Good." |
-| magpie | Ivo | "Everyone sells there now." / "A wreck. I bought this tray in it." / "Two doors, on paper. Honest thieves." |
-| terns | Mirrel | "Lines on a wet field. They move." / "No lines? How do they quarrel?" / "They print who planted it. I would like that." |
-| tollgate | Gisla | "My flour goes by tunnel. It smells of chalk." / "Over the snow, then. That is why it costs." / "The carts stop for lessons. I send buns." |
+| magpie | Ilo | "Everyone sells there now." / "A wreck. I bought this tray in it." / "Two doors, on paper. Honest thieves." |
+| terns | Miryel | "Lines on a wet field. They move." / "No lines? How do they quarrel?" / "They print who planted it. I would like that." |
+| tollgate | Sela | "My flour goes by tunnel. It smells of chalk." / "Over the snow, then. That is why it costs." / "The carts stop for lessons. I send buns." |
 | mirror | Gant | "They queue to ask a lake for things." / "Only a lake, I hear. I hear badly." / "It has opening hours. I envy it." |
-| fold | Lowen | "A whole valley. My sheets no longer add up." / *he looks at the white patch and changes the subject* / "A letterbox and nothing else. I have written to it." |
-| windharp | Ondra | "You printed the stair. Did you ask it?" / "Unclimbable. I go on Thursday." / "Carry something down. A proper rule." |
-| `c.f.fin` 1, 2, 3 | Veck, Ines, Kip | "You finished a page. Do not get used to it." / "I kept the bad copy of yours." / "Is it true you wrote on it? With your hand?" |
+| fold | Lo Wen | "A whole valley. My sheets no longer add up." / *he looks at the white patch and changes the subject* / "A letterbox and nothing else. I have written to it." |
+| windharp | Ondai | "You printed the stair. Did you ask it?" / "Unclimbable. I go on Thursday." / "Carry something down. A proper rule." |
+| `c.f.fin` 1, 2, 3 | Veck, Nesu, Kip | "You finished a page. Do not get used to it." / "I kept the bad copy of yours." / "Is it true you wrote on it? With your hand?" |
 
-Once, Gisla, on Pell's tale of the day the river smelled of toast: `~d Did they like it? ~D ...Good. Somebody should have.`
+Once, Sela, on Pell's tale of the day the river smelled of toast: `~d Did they like it? ~D ...Good. Somebody should have.`
 
 ---
 
@@ -563,16 +575,16 @@ Each has a stone with one line by Orsa Pike, who surveyed this sheet a hundred y
 | 9 | Raft to Let, Eleventh | a garden moors elsewhere every night | The owner died in spring. Neighbours move it so that the clerk still counts her. Moor it; a bench stays |
 | 10 | A Cup a Night, Kilnback | someone steals cups | Sootmartens line nests with warm shards. The potters now leave one out |
 | 11 | Bed Seven, Kilnback | who sleeps in the warmest bed by day? | Gant. It is the only place he cannot hear his bell. He gets it by deed |
-| 12 | A Stone With Two Names, Halfmountain and First | find where a summit block went | Ondra and Anka cut their names in it at twenty. It is a doorstep. They share a bench again |
+| 12 | A Stone With Two Names, Halfmountain and First | find where a summit block went | Ondai and Anka cut their names in it at twenty. It is a doorstep. They share a bench again |
 | 13 | The Late Echo, Gullet | the echo has better manners than the team | A boy in the hut answers so that they will keep calling. He becomes the caller |
-| 14 | Toast, Fourth | a delta boy seeks the bakery the river once smelled of | It was the fire. Tell him or not. He stays with Gisla, or goes home with a loaf |
+| 14 | Toast, Fourth | a delta boy seeks the bakery the river once smelled of | It was the fire. Tell him or not. He stays with Sela, or goes home with a loaf |
 
 ### Three teachers
 
 | Teacher | Bout | Move |
 |---|---|---|
-| **Ondra**, stone, the Hat (**S**) | she stands on tiers and never comes down | **Three Steps:** three slabs rise ahead of your run, each a metre higher; in a bout the third throws |
-| **Edda**, tide, the dry floor of the Twelfth | she has one ladle of water for the whole bout | **Held Water:** a block of water, 3×3×5, stands for six seconds; swim up through it, or catch a blow in it |
+| **Ondai**, stone, the Hat (**S**) | she stands on tiers and never comes down | **Three Steps:** three slabs rise ahead of your run, each a metre higher; in a bout the third throws |
+| **Eda**, tide, the dry floor of the Twelfth | she has one ladle of water for the whole bout | **Held Water:** a block of water, 3×3×5, stands for six seconds; swim up through it, or catch a blow in it |
 | **Anka**, rope and hook, the Long Breath | she never lets the line go slack | **The Haul:** hook something heavy, set your feet and walk; it comes along |
 
 ### Four creatures
@@ -634,7 +646,7 @@ Each has a stone with one line by Orsa Pike, who surveyed this sheet a hundred y
 | Picture: quay at noon beside the delta harbour | nobody can say which is newer | mend the stamps before any other basin |
 | 200 random turns of the water | nobody stuck, wet or in the air | fixed boats only |
 
-**What would change the plan.** If a frame still takes over 15 ms, lock walls get closed gatehouses; only the Bench and the Twelfth keep the long view. If a body cannot be packed under 130 KB, only Edda and Anka keep their own and one outfit goes.
+**What would change the plan.** If a frame still takes over 15 ms, lock walls get closed gatehouses; only the Bench and the Twelfth keep the long view. If a body cannot be packed under 130 KB, only Eda and Anka keep their own and one outfit goes.
 
 ### Then
 
@@ -642,7 +654,7 @@ Each has a stone with one line by Orsa Pike, who surveyed this sheet a hundred y
 |---|---|---|---|
 | 0 | engine list above | alone | delta pictures unchanged |
 | 1 | Breadwater test | ground (all, rough), kit (first 20 parts), places | table above passes |
-| 2 | Edda and one wardrobe person (Gisla); one outfit | people; kit and ground finish | 110 and 14 KB; told apart in black at 60 px |
+| 2 | Eda and one wardrobe person (Sela); one outfit | people; kit and ground finish | 110 and 14 KB; told apart in black at 60 px |
 | 3 | First, Sixth, Twelfth; Gullet | two place builders; people make the other twelve; story works with grey stand-ins | reach in 243 states; the way in plays |
 | 4 | the eight B and C basins; Kilnback; Halfmountain | three place builders; proofs 1–4, teachers | bot plays steps 1 to 6 |
 | 5 | the Long Pull; three endings | story and play; nobody else in the city | bot through all, told and not told |
