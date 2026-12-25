@@ -1,6 +1,7 @@
 import type { Talk, Y } from '../../../data/story';
-import { CAST, done, pieces, said, told, type Beat, type Idle, type SC, type Say } from './base';
+import { CAST, FIVE, done, five as allFive, pieces, said, told, type Beat, type Idle, type SC, type Say } from './base';
 import * as gullet from './gullet';
+import * as five from './five';
 import * as low from './low';
 import * as hour from './hour';
 import * as high from './high';
@@ -18,7 +19,7 @@ export { PROPS } from './things';
 import { REACT } from './turn';
 
 /** The turn goes first, so that nobody chats while something waits. */
-export const BEATS: Beat[] = [turn, gullet, low, hour, high, top, out, things].flatMap(m => m.beats);
+export const BEATS: Beat[] = [turn, gullet, five, low, hour, high, top, out, things].flatMap(m => m.beats);
 export const IDLE: Record<string, Idle> = { ...gullet.idle, ...low.idle, ...hour.idle, ...high.idle, ...top.idle, ...out.idle };
 /** A page can be finished with either voice, as in the delta. But what happens then happens at the first one's place, so you take it there. */
 const THERE: Record<string, string> = { 'imrae:fourth': '*~n You take it down to Sela.', 'kip:sixth': '*~n You take it up to the bell house.', 'gant:ninth': '*~n You take it up to the print shop.', 'eda:eleventh': '*~n You take it down to the gardens.', 'kori:halfmountain': '*~n You take it over to the quarry.' };
@@ -59,6 +60,7 @@ export const NOTES: { id: string; title: string; line(c: SC): string }[] = [
   { id: 'tile', title: 'Half a bird', line: c => c.f.st_tile ? 'You have the tile. The fire stopped half way across it.' : said(c, 'tile') ? 'The tile for the top basin sits in the wall of the thirteenth chamber, in Kilnback.' : said(c, 'q_tile') ? 'Every spring a new tile came from Kilnback for the post at the top. The last one was still in the kiln when the city burned.' : 'In Kilnback they say that their fire has never been out.' },
   { id: 'stone', title: 'A round stone', line: c => c.is('stone_up') ? 'The stone lies beside the Sink.' : c.f.st_stone ? 'You have the page: one round stone, paid, not collected. "For:" and then nothing.' : said(c, 'ledger') ? 'The clerk at Halfmountain has a page about a round stone. He has never taken one out.' : said(c, 'q_stone') ? 'There is another round stone. It lies in the grass at Halfmountain.' : 'At Halfmountain everything that was cut has been collected, except one.' },
   { id: 'block', title: 'One word, well printed', line: c => c.f.st_block ? '"It was not rain. We opened the Twelfth. Signed, Im Rae." It was planed off, under one big word.' : said(c, 'q_word') ? 'There was a notice for the people in the gorge. The printers in the Ninth may still have the wood.' : 'In the Ninth a young woman prints money. She has a drawer that she keeps shut.' },
-  { id: 'table', title: 'One loaf', line: c => c.f.st_table ? `Thirty-seven. ${told(c) === 1 ? c.f.st_pullyes ? 'Anka knows it from you.' : 'You have a piece of bread for Anka.' : told(c) === 2 ? c.f.st_pullyes ? 'The five went down and told it themselves.' : 'The five are on the stairs tonight. See Anka tomorrow.' : done(c) ? 'Anka heard it last.' : 'Anka does not know what she is pulling, or for whom.'}` : said(c, 'sela_buns') ? 'After the last bell, in the bakehouse. Nobody has ever said no to a bun.' : pieces(c) ? 'A tile, a page, a sheet of pencil. The baker in the Fourth knows who has to see them.' : 'Several people in this city are being very polite to each other.' },
+  { id: 'night', title: 'That night', line: c => { const has = FIVE.filter(k => said(c, 'five_' + k)); return has.length ? has.map(k => ({ lamp: 'Sela has the second lamp.', plane: 'Im Rae has a plane.', bolt: 'Gant has a bolt.', handle: 'Eda has the handle.', belt: 'Nesu has a belt of corks.' })[k]).join(' ') : 'Five people in this city have kept something from the night of the fire.'; } },
+  { id: 'table', title: 'One loaf', line: c => c.f.st_table ? `Thirty-seven. ${told(c) === 1 ? c.f.st_pullyes ? 'Anka knows it from you.' : 'You have a piece of bread for Anka.' : told(c) === 2 ? c.f.st_pullyes ? 'The five went down and told it themselves.' : 'The five are on the stairs tonight. See Anka tomorrow.' : done(c) ? 'Anka heard it last.' : 'Anka does not know what she is pulling, or for whom.'}` : said(c, 'sela_buns') ? 'After the last bell, in the bakehouse. Nobody has ever said no to a bun.' : pieces(c) ? allFive(c) ? 'A tile, a page, a sheet of pencil. The baker in the Fourth knows who has to see them.' : 'A tile, a page, a sheet of pencil. Not everybody who was there that night has shown you what they kept.' : 'Several people in this city are being very polite to each other.' },
   { id: 'pull', title: 'The Long Pull', line: c => c.is('stone_up') ? done(c) ? 'It went up through all twelve in one night.' : 'The stone is up. The page is done at sunrise, at the Sink, with everybody there.' : c.f.st_pullyes ? 'At dusk, at the foot pool. Water lifts it, people move it, you work the water.' : c.f.st_table ? 'Sixty tons lie at the slip by the foot pool. Only one team can move that. Ask Anka.' : 'Nobody in the gorge has ever pulled anything through all twelve in one night.' },
 ];

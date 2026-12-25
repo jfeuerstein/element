@@ -33,7 +33,7 @@ export const beats: Beat[] = [
 
   // ── Gant
   { id: 'gant_first', who: 'gant', when: () => true, *say(c) {
-    c.learn('s_bell'); if (c.f.st_table) { yield '*~n He stands under the Hour Bell, and he turns round before you have said anything.'; yield '~n You. From the table. ~w I can hear quite well, you know.'; return; }
+    c.learn('s_bell');
     yield '*~n A man kneels on the stair, and oils a hinge. It is as long as his arm. There is no gate on it.'; yield '*~n He turns one ear first, and then the rest of him.'; yield '~q What?'; const i = yield ['What is that hinge for?', 'I am drawing a map.'];
     yield '~s No. It rings by itself. ~n That is what we say.'; const j = yield ['Who is "we"?', 'Do you ring it yourself?'];
     if (i === 0) yield '*~n He screws the lid on the can. Then he takes it off again, and looks in, and screws it on.'; else yield '~n A map? Good. ~s Do not put me on it.'; const k = yield ['When do you sleep?', 'Can you hear me now?'];
@@ -43,7 +43,7 @@ export const beats: Beat[] = [
     c.hear('sixth', 'a'); if (done(c) === 'seal') { yield '~n By itself. Really. ~n Eleven years I did it, with a bucket. ~w You could put that down somewhere.'; const i = yield ['And now?', 'What did you do with the bucket?']; yield '~n Or you put down the water. It is there now.'; yield i === 0 ? '~n Now I wake up, and stand next to it.' : '~n It is up there. I still carry it.'; return; }
     yield '~n The water does it. There is a pipe. It fills, it tips, it rings. ~q Can you not read? ~s It says so on the plate.'; const p = said(c, 'pipe'), i = yield [p ? 'There are birds in the pipe.' : c.f.st_table ? 'Do your hands hurt?' : 'You have holes in your gloves.', 'Since when do you do it by hand?'];
     yield '~n On the plate, yes. Very good letters.'; const j = yield ['Is it heavy?', 'Does anybody help you?'];
-    yield i === 0 ? (p ? '~w Wrens. ~n One has to go round them.' : '~n That is from the rope. It runs.') : '~n Since that night. ~q What day is it? ~n Then eleven years.';
+    yield i === 0 ? (p ? '~w Wrens. ~n One has to go round them.' : '~n The gloves? That is from the rope. It runs through them.') : '~n Since that night. ~q What day is it? ~n Then eleven years.';
     yield '~n The water came down from the top. One day it was six, and nothing rang. People stood in the street with one shoe on.'; yield '~n So I went up with a bucket. I thought, only this once. ~y And then it was seven.';
     yield '*~n The bucket hangs on a piece of old hauling rope, and there is still a loop in it. He puts his arm through the loop, and leans.'; yield j === 0 ? '~n Like a child of six. A wet one. ~q Do you want to try?' : '~n No. ~q Can you carry?'; } },
   { id: 'gant_milk', who: 'gant', when: c => said(c, 'gant_page'), *say(c) { c.hear('ninth', 'b'); c.learn('s_milk'); yield `~n It is white. The water in the bucket. It comes down ${W.milk}, from the paper people, and it sticks. ~s The bell goes "tock" now.`; const i = yield ['Have you told them?', 'What did it do before?']; yield '~q White, I said. ~n In the bucket.'; yield i === 0 ? '~D No. I do not go there. ~q Do you go there?' : '~n "Dong." ~q Could you tell them? The one who prints?'; } },
