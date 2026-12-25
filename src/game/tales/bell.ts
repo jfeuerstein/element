@@ -6,7 +6,6 @@ import { Geo } from '../../models/geo';
 import { MATS } from '../../models/kit';
 import { loafMove, pupMove } from '../../models/pup';
 import type { Co, Game } from '../game';
-import { TU } from '../tuning';
 import { Flare } from './lamp';
 import type { Shot, Side, Tales } from './index';
 
@@ -18,7 +17,7 @@ const X0 = 20, Z0 = 404, Y0 = -3.4, TURN = 0.5, LEAN = 0.13, by = (x: number, y:
 /** The beam: its pivot; the weight hangs from its end, and the end from the wall by this much. */
 const PIVOT = up(2.05, 11.45, 1.15), OUT = 1.25, FLOOR = 6.2, ALONG = TURN - Math.PI / 2;
 /** The way down, on the side of the land: three ledges, then the sea. x along the wall, z where the wall is there. */
-const LEDGE = [{ x: -0.35, y: 4.3, z: -1.2, n: 'bellstepA', w: 2.6, d: 1.25 }, { x: 1.75, y: 2.55, z: -1.5, n: 'bellstepB', w: 1.55, d: 1.15 }, { x: -0.6, y: 1.0, z: -1.78, n: 'bellstepC', w: 1.9, d: 1.2 }];
+const LEDGE = [{ x: -0.55, y: 4.3, z: -1.2, n: 'bellstepA', w: 2.6, d: 1.25 }, { x: 1.7, y: 2.2, z: -1.55, n: 'bellstepB', w: 1.55, d: 1.15 }, { x: -0.6, y: 1.0, z: -1.78, n: 'bellstepC', w: 1.9, d: 1.2 }];
 const POST = { x: 110, z: 318 }, POLE = V(98, 0, 300), STUB = V(150, 0, 548), BOAT = { x: 101.6, z: 323.4, ry: 1.72 };
 /** Away from that wall, and out along the channel, as turns. */ const toWall = TURN + Math.PI, AWAY = TURN + Math.PI * 1.25;
 
@@ -40,14 +39,14 @@ export function bell(g: Game, T: Tales): Side {
   const loaf = beast('puploaf') as Rigged, pup = beast('sealpup') as Rigged, mum = beast('heronseal') as Rigged; for (const b of [loaf, pup, mum]) { b.root.rotation.order = 'YXZ'; b.root.visible = false; sc.add(b.root); b.u.uShade.value = 1; }
 
   // ── what is so
-  const num = (k: string) => +(f()[k] ?? 0), gone = () => !!f().w_bell_off || (!!f().w_bell_lamps && g.s.day >= num('w_bell_lamps') + 9), late = () => !gone();
+  const num = (k: string) => +(f()[k] ?? 0), /** the ninth low water of the lamps is also the first at which the bell is right: they agree once, and then the lamps are no longer needed */ ninth = () => !!f().w_bell_lamps && T.now >= (num('w_bell_lamps') + 8) * 24 + 23.35, gone = () => !!f().w_bell_off || ninth(), late = () => !gone();
   /** It grew into this: two minutes at first. Since the third week it has been fifteen, and that is when Noro began to doubt himself. */
   const lateBy = () => !late() ? 0 : f().c_ledger || f().t_ommi ? LATE : LATE * Math.min(1, [0.13, 0.27, 0.47, 0.7][g.s.day - 1] ?? 1), size = () => (0.72 + 0.28 * (lateBy() / LATE)) * (1 + (f().w_bell_lamps ? Math.min(9, g.s.day - num('w_bell_lamps')) * 0.012 : 0));
   const angry = () => T.now < num('w_bell_mum');
   // ── what moves
-  let tip = NaN, kick = 0, rung = 0, count = -1, countH = 0, eye = 0, eyeTo = 0, turned = 0.35, unseen = 0, look = '', lampT = -1, held = 0, side = 0, tilt = 0, mumAt = '', loafUp = 1;
+  let tip = NaN, kick = 0, rung = 0, count = -1, countH = 0, eye = 0, eyeTo = 0, turned = 0.35, unseen = 0, look = '', lampT = -1, held = 0, side = 0, tilt = 0;
   /** The pup on its way down: which place it has reached, and where it is in the hop to the next. */
-  let led = -1, hop = -1, from = V(0, 0, 0), to = V(0, 0, 0), wait = 0, alone = 0, boot = false, swim = -1; const at = V(0, 0, 0), aim = V(0, 0, 0);
+  let stared = 0, led = -1, hop = -1, from = V(0, 0, 0), to = V(0, 0, 0), wait = 0, alone = 0, boot = false, swim = -1; const at = V(0, 0, 0), aim = V(0, 0, 0);
   const STEP = [up(1.9, 9.55, 0.6), up(0.9, 9.55, -2.1), ...LEDGE.map(l => by(l.x, l.y, l.z - 0.62))];
   const end = () => V(0, 0, 0).copy(PIVOT).add(V(C(TURN) * OUT * C(beam.rotation.x), OUT * S(beam.rotation.x) - 0.2, -S(TURN) * OUT * C(beam.rotation.x)));
   /** Can the player see this? Only what is in the picture, near enough, and not behind a wall. */
@@ -86,12 +85,12 @@ export function bell(g: Game, T: Tales): Side {
     post: () => ({ p: V(POST.x + 5.6, postY + 1.5, POST.z - 2.6), l: V(POST.x - 1.2, postY + 2.9, POST.z + 0.7), f: 50 }),
     wide: () => ({ p: by(5.6, 7.7, -1.6), l: by(2.7, 6.65, 2.3), f: 44 }), close: () => ({ p: by(4.9, 6.75, 0.9), l: V(0, 0.32, 0).add(weight.position), f: 34 }),
     sea: () => ({ p: by(0.6, 7.9, -1.2), l: by(9, 5.8, 16), f: 52 }), boot: () => { const d = V(S(g.pl.yaw + 0.5), 0, C(g.pl.yaw + 0.5)); return { p: V(at.x + d.x * 2.1, at.y + 0.75, at.z + d.z * 2.1), l: V(at.x, at.y + 0.38, at.z), f: 40 }; },
-    bell: () => ({ p: by(4.4, 7.2, -0.9), l: up(0.3, 10.9, 0.3), f: 50 }), far: () => ({ p: by(1.4, 8.4, -1.6), l: V(75, 1.5, 372), f: 34 }), over: () => ({ p: up(0.3, 11.4, -0.6), l: by(LEDGE[0].x, 4.6, LEDGE[0].z - 0.7), f: 50 }), mother: () => ({ p: by(-3.3, 5.6, -4.2), l: by(-0.4, 5.2, -1.6), f: 46 }), down: () => ({ p: by(1.9, 1.75, -6.4), l: by(-0.4, 1.35, -2.4), f: 42 }), pole: () => ({ p: V(92.5, h0(98, 300) + 1.5, 293), l: V(99, h0(98, 300) + 6.5, 302), f: 55 }),
+    bell: () => ({ p: by(4.4, 7.2, -0.9), l: up(0.3, 10.9, 0.3), f: 50 }), far: () => ({ p: by(1.4, 8.4, -1.6), l: V(75, 1.5, 372), f: 34 }), over: () => ({ p: up(0.3, 11.4, -0.6), l: by(LEDGE[0].x, 4.6, LEDGE[0].z - 0.7), f: 50 }), mother: () => ({ p: by(-3.3, 5.6, -4.2), l: by(-0.4, 5.2, -1.6), f: 46 }), down: () => { const s = (at.x - g.pl.p.x) * C(TURN) - (at.z - g.pl.p.z) * S(TURN) > 0 ? 1 : -1, d = V(at.x, at.y, at.z), o = by(s * 0.9, 0, -2.7), c = by(0, 0, 0); return { p: d.clone().add(V(o.x - c.x, 0.75, o.z - c.z)), l: d.lerp(g.pl.p, 0.3).setY(at.y + 0.5), f: 42 }; }, gone: () => ({ p: by(-0.1, 3.1, -2.6), l: pup.root.position.clone().setY(0.1), f: 48 }), pole: () => ({ p: V(92.5, h0(98, 300) + 1.5, 293), l: V(99, h0(98, 300) + 6.5, 302), f: 55 }),
   };
   const FIRST: Record<string, string> = { post: 'post', pup: 'wide', mother: 'mother', down: 'down', night: 'pole' };
   const cue = (n: string) => {
     if (n in shots) look = n; if (n === 'close') eyeTo = 1; if (n === 'shut') eyeTo = 0; if (n === 'boot') { boot = true; const y = g.pl.yaw; at.set(g.pl.p.x + S(y + 0.35) * 0.42, g.pl.p.y, g.pl.p.z + C(y + 0.35) * 0.42); side = 0; breath(3.1, 0.5); }
-    if (n === 'back') { boot = false; eyeTo = 0; turned += 2.4; } if (n === 'held') { held = 1; breath(3.4, 0.7); } if (n === 'far') T; if (n === 'gone') { swim = 0; mumAt = 'sea'; const e = by(-0.9, 0, -4.4); from.copy(pup.root.position); to.set(e.x, w.tide - 0.1, e.z); }
+    if (n === 'back') { boot = false; eyeTo = 0; turned += 2.4; } if (n === 'held') { held = 1; breath(3.4, 0.7); } if (n === 'over') breath(0.45, 1.6); if (n === 'gone') { quit(); swim = 0; const e = by(-0.9, 0, -4.4); from.copy(pup.root.position); to.set(e.x, w.tide - 0.1, e.z); }
   };
 
   // ── every picture
@@ -115,12 +114,12 @@ export function bell(g: Game, T: Tales): Side {
     if (swim >= 0) { swim += dt; const q = pup.root.position; if (swim < 0.6) { const k = swim / 0.6; q.lerpVectors(from, to, k); q.y += S(k * Math.PI) * 0.5; place(pup, q, toWall, 1.15); pupMove(pup, t, { flat: 0, side: 0, up: 0.2, clap: 1 }); if (swim + dt >= 0.6) { w.fx.splash(to.x, sea, to.z, 0.7); g.au.play('splash', undefined, undefined, undefined, 0.7); } } else { const k = (swim - 0.6) * 1.1, e = by(-0.9 - k * 0.7, 0, -4.4 - k * 0.7); place(pup, V(e.x, sea - 0.13 + S(t * 2.2) * 0.03, e.z), AWAY, 1.15); pupMove(pup, t, { swim: 1, side: S(t * 0.7) * 0.5, up: 0.15 }); if (swim > 46) swim = -1; } show(pup, swim >= 0); }
     else if (held > 0 || boot || led >= 0) { show(pup, true); if (boot && led < 0) { const y = Math.atan2(P.x - at.x, P.z - at.z); place(pup, at, y + 0.35, 1.15); pupMove(pup, t, { side: -0.25, up: 0.9 }); } else if (held > 0) { place(pup, V(at.x, at.y, at.z), toWall + Math.PI * 0.75, 1.15); pupMove(pup, t, { clap: held > 0.6 ? 1 : 0, up: 0.4, flat: 0.2 }); } }
     else after(t, sea, hour);
-    mother(dt, t, sea, hour); void TU; void loafUp;
+    mother(t, sea, hour);
   };
   /** It comes down behind you, a ledge at a time, while you look at something else. Looked at, it is only sitting there. */
   const lead = (dt: number, play: boolean) => {
-    const P = g.pl.p, t = w.time, here = STEP[led], next = STEP[led + 1], seen = sees(V(at.x, at.y + 0.35, at.z)); if (hop >= 0) { hop += dt / 0.55; const k = clamp(hop); at.lerpVectors(from, to, k); at.y = from.y + (to.y - from.y) * k * k + S(k * Math.PI) * 0.35; if (hop >= 1) { hop = -1; at.copy(to); led++; wait = 0.5 + Math.random() * 0.5; breath(3 + Math.random() * 0.5, 0.35); } }
-    else { at.copy(here); if (play) { wait -= dt; const ahead = P.y < (next ? next.y : 0) - 0.4 || Math.hypot(P.x - here.x, P.z - here.z) > 3.2 || (led === 0 && P.y < FLOOR - 0.6); if (next && !seen && wait < 0 && (ahead || led === 0)) { hop = 0; from.copy(here); to.copy(next); } if (!next && wait < 0 && Math.hypot(P.x - here.x, P.z - here.z) < 9 && g.pl.mode !== 'climb' && g.pl.mode !== 'air') { T.lookAt('bell', 'down'); return; } } }
+    const P = g.pl.p, t = w.time, here = STEP[led], next = STEP[led + 1], seen = sees(V(at.x, at.y + 0.35, at.z), 0.62) /* at the edge of the picture it dares: that is where one sees it move */; if (play && seen && next && hop < 0 && wait < 0 && P.y < here.y - 0.4) { const s = stared; stared += dt; if (s < 5 && stared >= 5) T.call('bell', 'pup_waits', 6); } else if (!seen) stared = Math.min(stared, 5.1); /* whoever stares at it all the same: in the end it was going that way anyway */ const go1 = !seen || stared > 15; if (hop >= 0) { hop += dt / 0.55; const k = clamp(hop); at.lerpVectors(from, to, k); at.y = from.y + (to.y - from.y) * k * k + S(k * Math.PI) * 0.35; if (hop >= 1) { hop = -1; at.copy(to); led++; wait = 0.5 + Math.random() * 0.5; breath(3 + Math.random() * 0.5, 0.35); } }
+    else { if (play) { wait -= dt; const ahead = P.y < (led < 3 && next ? next.y : here.y) - 0.4 || Math.hypot(P.x - here.x, P.z - here.z) > 3.2 || (led === 0 && P.y < FLOOR - 0.6); if (!late()) return; if (next && go1 && wait < 0 && (ahead || led === 0)) { hop = 0; stared = Math.min(stared, 5.1); from.copy(at); to.copy(next); /* not onto somebody's feet */ const q = (P.x - next.x) * C(TURN) - (P.z - next.z) * S(TURN); if (Math.hypot(P.x - next.x, P.z - next.z) < 1 && Math.abs(P.y - next.y) < 0.6) { const m = q > 0 ? -0.5 : 0.5; to.x += m * C(TURN); to.z -= m * S(TURN); } } if (!next && wait < 0 && Math.hypot(P.x - here.x, P.z - here.z) < 9 && g.pl.mode !== 'climb' && g.pl.mode !== 'air') { T.lookAt('bell', 'down'); return; } } }
     if (play) { alone = Math.hypot(P.x - X0, P.z - Z0) > 48 ? alone + dt : 0; if (alone > 4) { quit(); return; } }
     const a = wrapAngle(Math.atan2(P.x - at.x, P.z - at.z)), sea = toWall - 0.6, yaw = seen && play ? sea : a; side = damp(side, wrapAngle(yaw - pup.root.rotation.y), 6, dt); const go = hop >= 0 ? Math.atan2(to.x - from.x, to.z - from.z) : seen ? pup.root.rotation.y : a; place(pup, at, pup.root.rotation.y + wrapAngle(go - pup.root.rotation.y) * (1 - Math.exp(-10 * dt)), 1.15); show(pup, true); pupMove(pup, t, { side: clamp(side, -1.1, 1.1), up: seen ? 0.1 : 0.5, flat: hop >= 0 ? (hop < 0.15 || hop > 0.9 ? 1 : 0) : 0 });
   };
@@ -131,25 +130,25 @@ export function bell(g: Game, T: Tales): Side {
     const on = hour > 4.6 && hour < 11.2; if (show(pup, on)) { const x = 167.2, z = 533.6, y = h0(x, z); place(pup, V(x, Math.max(y, sea - 0.13), z), 2.6, 1.2); pupMove(pup, t, { swim: sea - 0.13 > y ? 1 : 0, side: S(t * 0.31) * 0.8, up: 0.4, clap: S(t * 0.5) > 0.93 ? 1 : 0 }); }
   };
   /** Its mother: on the uppermost ledge when it has been picked up, in the water when it comes down, and with it in the mornings. */
-  const mother = (dt: number, t: number, sea: number, hour: number) => {
+  const mother = (t: number, sea: number, hour: number) => {
     const P = g.pl.p; let p: THREE.Vector3 | null = null, yaw = 0, sp = 0; if (g.state === 'title') { show(mum, false); return; }
     if (angry()) { const l = LEDGE[0]; p = by(l.x + 0.1, l.y, l.z - 0.62); yaw = toWall + Math.PI / 2 + 0.12; }
     else if (swim >= 0) { const k = Math.max(0, swim - 2) * 1.05, e = by(-2.4 - k * 0.7, 0, -6.4 - k * 0.7); p = V(e.x, sea - 0.16, e.z); yaw = AWAY - (swim < 2.4 ? 1.9 * (1 - clamp((swim - 1.6) / 0.8)) : 0); sp = swim > 2 ? 0.6 : 0; }
     else if (gone() && num('tale_bell') === 1 && hour > 4.6 && hour < 11.2) { const x = 168.9, z = 535.2; p = V(x, Math.max(h0(x, z) - 0.02, sea - 0.16), z); yaw = 2.2; }
-    if (!show(mum, !!p)) return; place(mum, p!, yaw, 1); const a = wrapAngle(Math.atan2(P.x - p!.x, P.z - p!.z) - yaw), d = Math.hypot(P.x - p!.x, P.z - p!.z); heed(mum, d < 14 && swim < 0, clamp(a, -2.1, 2.1), P.y + 1.4 - p!.y, d, false); animBeast(mum, t, sp, 0.7); void dt; void mumAt;
+    if (!show(mum, !!p)) return; place(mum, p!, yaw, 1); const a = wrapAngle(Math.atan2(P.x - p!.x, P.z - p!.z) - yaw), d = Math.hypot(P.x - p!.x, P.z - p!.z); heed(mum, d < 14 && swim < 0, clamp(a, -2.1, 2.1), P.y + 1.4 - p!.y, d, false); animBeast(mum, t, sp, 0.7); 
   };
 
   return {
     is: {
-      bell_late: late, post_seen: () => !!f().w_bell_seen, mother: angry, bell_rung: () => !!f().w_bell_rung && T.now - num('w_bell_rung') < 24, nine_days: () => gone() && !!f().w_bell_lamps, pup_down: () => led === STEP.length - 1 && hop < 0,
+      bell_late: late, post_seen: () => !!f().w_bell_seen, mother: angry, bell_rung: () => !!f().w_bell_rung && T.now - num('w_bell_rung') < 24, nine_days: () => gone() && !!f().w_bell_lamps, bell_right: () => ninth() || (!!f().w_bell_off && T.now > Math.floor(num('w_bell_off') / 24) * 24 + (LOW.find(h => h > num('w_bell_off') % 24) ?? LOW[0] + 24)), pup_down: () => late() && led === STEP.length - 1 && hop < 0,
     },
     act: {
       wait_turn: () => T.then(function* () { const h = w.hour < 11.35 || w.hour >= 23.35 ? 11.34 : 23.34; yield* T.until(h, () => { const a = face + Math.PI / 2, d = V(-S(a) * 0.55 + C(a) * 0.83, 0, -C(a) * 0.55 - S(a) * 0.83); const x = POST.x + d.x * 4.4, z = POST.z + d.z * 4.4; g.pl.place(x, w.ph.ground(x, z, postY + 1.5, 1).y + 0.05, z, Math.atan2(-d.x, -d.z)); g.yaw = g.pl.yaw + Math.PI; g.pitch = 0.05; }); }),
-      wait_lamps: () => T.then(function* () { yield* lampScene(); }), stay_nine: () => T.then(function* () { const n = Math.max(1, num('w_bell_lamps') + 9 - g.s.day); yield* lampScene(n - (w.hour >= 23.4 ? 1 : 0)); }),
+      wait_lamps: () => T.then(function* () { yield* lampScene(); }), stay_nine: () => T.then(function* () { yield* lampScene(Math.max(0, num('w_bell_lamps') + 8 - g.s.day - (w.hour >= 23.4 ? 1 : 0))); }),
       wait_ebb: () => T.then(function* () { const h = HIGH.find(q => q > w.hour) ?? HIGH[0]; yield* T.until(h + 0.05); f().w_bell_mum = 0; }),
-      lead_pup: () => { boot = false; led = 0; hop = -1; wait = 0.2; alone = 0; at.copy(STEP[0]); }, coax_pup: () => { quit(); f().w_bell_off = 1; cue('gone'); }, wake_mother: () => { f().w_bell_mum = T.now + (HIGH.map(q => (q - w.hour + 24) % 24 || 24).sort((a, b) => a - b)[0]); breath(0.45, 1.6); }, ring_bell: () => { f().w_bell_rung = T.now; strike(1.4); }, two_lamps: () => { f().w_bell_lamps = g.s.day; f().w_bell_met = 0; },
+      lead_pup: () => { if (!boot) at.copy(STEP[0]); boot = false; stared = 0; led = 0; hop = -1; wait = 0.2; alone = 0; }, coax_pup: () => { f().w_bell_off = T.now; }, wake_mother: () => { f().w_bell_mum = T.now + (HIGH.map(q => (q - w.hour + 24) % 24 || 24).sort((a, b) => a - b)[0]); }, ring_bell: () => { f().w_bell_rung = T.now; strike(1.4); }, two_lamps: () => { f().w_bell_lamps = g.s.day + (w.hour > 23.3 ? 1 : 0); f().w_bell_met = 0; },
     },
-    tick, clock, cue: n => cue(n), open: b => (b === 'pup' ? led < 0 : b === 'down' ? led === STEP.length - 1 && hop < 0 : true),
+    peek: () => ({ led, hop: +hop.toFixed(2), seen: led >= 0 && sees(V(at.x, at.y + 0.35, at.z)), wait: +wait.toFixed(1), at, me: g.pl.p.toArray().map(v => +v.toFixed(1)), mode: g.pl.mode, beam: +beam.rotation.x.toFixed(3) }), tick, clock, cue: n => cue(n), open: b => (b === 'pup' ? led < 0 : b === 'down' ? led === STEP.length - 1 && hop < 0 : true),
     shot: b => { const s = shots[look || FIRST[b]]; return s ? s() : null; },
     reset: () => { quit(); swim = -1; lampT = -1; count = -1; held = 0; eye = eyeTo = 0; look = ''; tip = NaN; kick = 0; },
   };

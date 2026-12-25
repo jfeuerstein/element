@@ -32,6 +32,7 @@ export const WORLD = {
   mother: 'the big heron-seal lies across the only way down from the steeple, until the next ebb',
   bell_rung: 'somebody has rung Low Water Bell by hand at the wrong time, less than a day ago',
   nine_days: 'nine days have gone by since the two lamps were agreed, or the pup has left the weight sooner',
+  bell_right: 'the bell has rung on the true minute since the pup left',
   pup_down: 'the pup has come down behind whoever led it, and sits on the lowest ledge',
   // 4. knock
   heard_knocks: 'the eleven knocks have been heard on board, at a high water',
@@ -116,6 +117,7 @@ export const EVENTS = {
   dock_goes: 'the pontoon comes off its mooring',
   dock_back: 'the pontoon is made fast again',
   post_tips: 'the arm of the tide post tips over, seen from near by',
+  pup_waits: 'the pup has been stared at for a while on its way down, and has not moved',
   lamps_meet: "Ommi's pole and the Stub are both lit, seen from either shore",
   knocks: 'the eleven knocks, heard on board',
   pipe_closes: 'the pipe mouth is closed at low water',
@@ -374,7 +376,7 @@ const bell: Tale = {
       yield '*~n You go first, down the ledges. You do not look round. ~w It seems to be that kind of friendship.'; deed(c, 'lead_pup');
     } },
     { id: 'down', who: 'you', at: [18.4, 402.2, 1], label: 'Look at the pup', again: 'always', when: c => c.is('pup_down'), *say(c) {
-      yield '*~w It has come down behind you, one ledge at a time. It looks at the sea as if it were new.'; deed(c, 'coax_pup'); if (end(c, 'bell') === 0) c.f.tale_bell = 1; yield '*~n Then it is gone. Above you the chain moves, and is a little lighter.';
+      yield '*~w It has come down behind you, one ledge at a time. It looks at the sea as if it were new.'; deed(c, 'coax_pup'); cue(c, 'gone'); if (end(c, 'bell') === 0) c.f.tale_bell = 1; yield '*~n Then it is gone. Above you the chain moves, and is a little lighter.';
     } },
     { id: 'mother', who: 'you', at: [19.5, 403.5, 6.3], label: 'Look over the edge', again: 'always', when: c => c.is('mother'), *say(c) {
       yield '*~n The mother. She lies across the whole ledge. She has a neck, and she is using it to look at you.';
@@ -401,10 +403,11 @@ const bell: Tale = {
       const long = said(c, 'bell_night') && !c.is('nine_days'), i = yield long ? ['(Wait for low water, tonight.)', '(Stay until the pup can swim.)', '(Another time.)'] : ['(Wait for low water, tonight.)', '(Another time.)']; if (i === 0) deed(c, 'wait_lamps'); if (long && i === 1) deed(c, 'stay_nine');
     } },
     { id: 'red', who: 'noro', when: c => end(c, 'bell') === 1 && !c.is('bell_late'), *say(c) {
-      if (!said(c, 'bell_told')) { yield '~O Eleven twenty-four. And the bell, eleven twenty-four! ~q Was that you? ~t What was it?'; yield '*~n You tell him about the heron-seal. He asks how big. You show him with your hands.'; }
+      if (!said(c, 'bell_told')) { yield c.is('bell_right') ? '~O Eleven twenty-four. And the bell, eleven twenty-four! ~q Was that you? ~t What was it?' : '~n Wet to the knee, and one white hair on the sleeve. ~q You have been up there? ~t What was it?'; yield '*~n You tell him about the heron-seal. He asks how big. You show him with your hands.'; }
+      if (!c.is('bell_right')) yield "~t Then it will be eleven twenty-four, and the bell with it. ~w I shall not need to listen. ~c I shall listen.";
       yield '~c I have put down fifteen minutes that did not happen. ~w In red. ~t Red is people.'; yield '~p It was somebody.';
     } },
-    { id: 'right', who: 'ommi', when: c => end(c, 'bell') === 1 && !c.is('bell_late'), *say() { yield '~n Bell is right again. ~r I still go by his lamp. ~s You do not have to mention it.'; } },
+    { id: 'right', who: 'ommi', when: c => end(c, 'bell') === 1 && !c.is('bell_late'), *say(c) { yield c.is('bell_right') ? '~n Bell is right again.' : '~n A heron-seal went by my boat. Small one. ~s So that was your bell.'; yield '~r I still go by his lamp. ~s You do not have to mention it.'; } },
     { id: 'dur_n', who: 'noro', again: 'turns', when: c => end(c, 'bell') === 2 && !c.is('nine_days'), *say(c) { yield ['~p Finger lit at eleven twenty-four. To the minute. ~t I answered. One does not have to answer. ~s It is navigation.', '~w She is eleven seconds early. ~c I have not put that down.', '~t I put the lamp up and down twice, last night. ~F I do not know why. It is not a signal.'][c.day % 3]; } },
     { id: 'dur_o', who: 'ommi', again: 'turns', when: c => end(c, 'bell') === 2 && !c.is('nine_days'), *say(c) {
       if (once(c, 'bell_twice')) { yield '~r He answers, you know. With his lamp. ~s Last night he did it twice. ~q What is twice?'; const i = yield ['Good night, I think.', 'You could row over and ask him.']; yield i === 0 ? '~y ...Is it. ~w Then he will want it back.' : '~S And say what? ~r I have not been out there in six years. ~t I would need a passenger.'; return; }
@@ -412,9 +415,9 @@ const bell: Tale = {
     } },
     { id: 'red2', who: 'noro', when: c => end(c, 'bell') === 2 && c.is('nine_days'), *say() { yield '~n Bell, eleven twenty-four. It has swum. ~t So we do not need the lamps now.'; yield '~w She lit hers last night. ~p So I answered. One would not like to be rude.'; yield '~c I have put down nine nights in red. ~t I was not sure whose. ~w I put both.'; } },
     { id: 'pays', who: 'ommi', when: c => end(c, 'bell') === 2 && c.is('nine_days'), *say() { yield '~r There is a heron-seal behind my boat. All day. It does not pay.'; yield '~s I told it, ferry is a copper. ~p It brought me a fish. ~c I gave it change.'; } },
-    { id: 'long_n', who: 'noro', again: 'turns', when: c => end(c, 'bell') > 0 && !c.is('bell_late') && said(c, end(c, 'bell') === 1 ? 'bell_red' : 'bell_red2'), *say(c) { yield end(c, 'bell') === 2 ? ['~p Three times, last night. ~t There is no three. ~w I looked it up.', '~n Bell right. Lamp right. ~c I have started a second book. It is for the lamps.'][c.day % 2] : ['~n Bell right to the minute. ~w So am I. I have put that down.', '~t There were two of them on the step this morning. ~r The small one was the rude one.'][c.day % 2]; } },
+    { id: 'long_n', who: 'noro', again: 'turns', when: c => end(c, 'bell') > 0 && c.is('bell_right') && said(c, end(c, 'bell') === 1 ? 'bell_red' : 'bell_red2'), *say(c) { yield end(c, 'bell') === 2 ? ['~p Three times, last night. ~t There is no three. ~w I looked it up.', '~n Bell right. Lamp right. ~c I have started a second book. It is for the lamps.'][c.day % 2] : ['~n Bell right to the minute. ~w So am I. I have put that down.', '~t There were two of them on the step this morning. ~r The small one was the rude one.'][c.day % 2]; } },
   ],
-  calls: [{ on: 'post_tips', who: 'you', text: 'The arm tips over. The sea has turned. There is no bell.' }, { on: 'lamps_meet', who: 'you', text: 'A light on the pole. A moment later, a light at the Stub. Then both, for as long as it takes.' }],
+  calls: [{ on: 'post_tips', who: 'you', text: 'The arm tips over. The sea has turned. There is no bell.' }, { on: 'pup_waits', who: 'you', text: 'It sits quite still. It will not come while you look at it.' }, { on: 'lamps_meet', who: 'you', text: 'A light on the pole. A moment later, a light at the Stub. Then both, for as long as it takes.' }],
   note: c => end(c, 'bell') === 1 ? 'Low Water Bell is right again. Fifteen minutes, entered in red.' : end(c, 'bell') === 2 ? (c.is('nine_days') ? 'The bell is right again. The lamps go on anyway. It is navigation.' : 'Nine nights: Ommi lights the Finger at true low water, Noro answers from the Stub. The pup sleeps on.') : said(c, 'bell_ask') ? 'Noro would leave the pup where it is, if somebody gave the true minute from the shore. Somebody is Ommi.' : said(c, 'bell_pup1') ? 'A heron-seal pup is asleep on the bell weight, up in the steeple. Noro ought to know that it is not him.' : c.is('post_seen') ? 'The bell is fifteen minutes behind the sea. Noro is not. Something is the matter up in the steeple.' : said(c, 'bell_mind') ? 'Be at the tide post under Ommi\'s pole at low water: 11:24, morning or night. Watch the arm, then listen.' : 'Low Water Bell rings when the sea turns. Or it used to.',
 };
 /** Fetch it down, or leave it until it can swim. */
