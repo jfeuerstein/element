@@ -11,11 +11,11 @@ import { Maker } from './tile';
 import { ACROSS, away, sheetOf, TILE, tileOf, Tiles, within } from './tiles';
 
 /** How near a tile is asked for, how far away it is let go (a tile's length apart from the next one that wants its place in the window: `Tiles.make`), and how many are asked for at once. */
-export const LOAD = 680, LEAVE = 760, MOST = 2;
+export const LOAD = 680, LEAVE = 760, MOST = 2, EARLY = 960;
 /** How long a worker has to answer for the first time before the page does the work itself. */
 const PATIENCE = 8000;
 /** What there is beside the delta: a made-up land by its name (`made.ts`, for tests), or the ground of every sheet of every region (`RegionHead.sheets`). */
-export type Beside = { land: 'north' | 'round' } | { sheets: Record<string, GroundData> };
+export type Beside = { land: 'north' | 'round' } | { sheets: Record<string, GroundData>; early?: Record<string, number> };
 /** The test flags: `?land=north` lays a made-up sheet beside the delta, `?land=round` eight of them; `&noworker` makes everything in the page. */
 export const flag = (): { land: 'north' | 'round' | null; worker: boolean } => { const q = typeof location === 'undefined' ? null : new URLSearchParams(location.search), l = q?.get('land'); return { land: l === 'north' || l === 'round' ? l : null, worker: !q?.has('noworker') }; };
 
@@ -60,14 +60,16 @@ export class Stream {
 
   private fail(why: string) { const [k] = this.asked.keys(); if (k) { this.failed.set(k, why); this.asked.delete(k); } console.warn('ground: ' + why); } // they come in the order they were asked for
   private *near(x: number, z: number, r: number): Generator<[number, number]> { const g = (v: number) => Math.floor(v / TILE + ACROSS / 2); for (let b = g(z - r); b <= g(z + r); b++) for (let a = g(x - r); a <= g(x + r); a++) if (away(a, b, x, z) <= r) yield [a, b]; }
+  /** How much further off than others this tile is asked for and let go (`RegionHead.early`). */
+  private more(a: number, b: number) { const e = 'sheets' in this.beside ? this.beside.early?.[`${sheetOf(a, b)}/${within(a)},${within(b)}`] : undefined; return e ? Math.max(0, Math.min(e, EARLY) - LOAD) : 0; }
   private mine(a: number, b: number) { return a >= 0 && b >= 0 && a < ACROSS && b < ACROSS; }
 
   /** Once a frame, with the place of whoever is played. `ms` is what loading may take of this frame. */
   update(x: number, z: number, ms?: number) {
     const T = this.tiles; if (this.open) {
-      for (const h of [...T.held]) if (away(h.a, h.b, x, z) > LEAVE && !this.hold()) { this.halt(h.a, h.b); T.letGo(h.a, h.b); } for (const [a, b] of [...T.lent]) if (away(a, b, x, z) > LEAVE) T.back(a, b);
+      for (const h of [...T.held]) if (away(h.a, h.b, x, z) > LEAVE + this.more(h.a, h.b) && !this.hold()) { this.halt(h.a, h.b); T.letGo(h.a, h.b); } for (const [a, b] of [...T.lent]) if (away(a, b, x, z) > LEAVE) T.back(a, b);
       if (this.worker && this.state === 'starting' && performance.now() - this.hired > PATIENCE) this.alone('no answer');
-      const want: { a: number; b: number; d: number; k: string }[] = []; for (const [a, b] of this.near(x, z, LOAD)) { const k = a + ',' + b; if (this.mine(a, b)) { if (!T.lent.some(q => q[0] === a && q[1] === b) && !this.clock.has('lend')) this.clock.add('lend', (function* (): Job { T.lend(a, b); })(), 0); } else if (this.sheets.has(sheetOf(a, b)) && this.may(sheetOf(a, b)) && !T.has(a, b) && !this.asked.has(k) && !this.failed.has(k)) want.push({ a, b, k, d: away(a, b, x, z) }); }
+      const want: { a: number; b: number; d: number; k: string }[] = []; for (const [a, b] of this.near(x, z, 'sheets' in this.beside && this.beside.early ? EARLY : LOAD)) { if (away(a, b, x, z) > LOAD + this.more(a, b)) continue; const k = a + ',' + b; if (this.mine(a, b)) { if (!T.lent.some(q => q[0] === a && q[1] === b) && !this.clock.has('lend')) this.clock.add('lend', (function* (): Job { T.lend(a, b); })(), 0); } else if (this.sheets.has(sheetOf(a, b)) && this.may(sheetOf(a, b)) && !T.has(a, b) && !this.asked.has(k) && !this.failed.has(k)) want.push({ a, b, k, d: away(a, b, x, z) }); }
       this.missing = want.length + this.asked.size; want.sort((p, q) => p.d - q.d); for (const q of want) { if (this.asked.size >= MOST) break; this.ask(q.a, q.b, q.k, q.d); }
     }
     return this.clock.run(ms);
