@@ -14,7 +14,7 @@ import type { Col, Physics } from '../world/physics';
 import type { Discipline, FX } from './player';
 import { TU } from './tuning';
 
-const C = new THREE.Color(), WET = new THREE.Color(0x93a99c), HEAVES: THREE.BufferGeometry[] = [], BOULDERS: THREE.BufferGeometry[] = []; // 0 the thrown one, 1 the pillar, 2 its brother of ice, 3 a floe
+const C = new THREE.Color(), WET = new THREE.Color(0x93a99c), HEAVES: THREE.BufferGeometry[] = [], BOULDERS: THREE.BufferGeometry[] = []; // 0 the thrown one, 1 the pillar; those of ice are in models/ice.ts
 /** Stone someone is moving is always in colour, even over blank paper. */
 const STONE = inkMat({ vertexColors: true, force: 1, paint: 0.4 });
 /** Where the hand that throws is at full reach: ahead, up and to the side, measured from the poses in people.ts (for wind it is the foot). Measure again when a blow is redrawn. */
