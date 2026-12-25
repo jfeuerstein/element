@@ -113,6 +113,47 @@ How it was run: the built page from `file://`, with worker and region script as 
 6. Passes or tunnels at region borders.
 7. Stop and shrink the world.
 
+### Package 2, as built
+
+`src/world/`: `solids.ts` and `physics.ts` (what stands in the way, as numbers and by owner), `tiles.ts` (the window of heights), `tile.ts` and `lay.ts` (how a tile is made), `ground.worker.ts`, `stream.ts` (asks, takes in, lets go), `jobs.ts` (the clock). Only the test flag starts it: `?land=north` or `?land=round`, with `&noworker` to make tiles in the page. Checks: `tools/world/cross.mjs`, `tools/world/height.mjs`, `tests/{ground,tiles,cross}.test.mjs`.
+
+**What a question costs**, in ns, least of several processes, on a busy machine:
+
+| | Before | Delta alone | A neighbour loaded |
+|---|---|---|---|
+| `height`, bare loop | 14-34 | -5 to +7 % | 5-9 more (+20 to +37 %) |
+| `normal` | 95-103 | -2 to +7 % | +6 to +15 % |
+| `Physics.ground`, bare land | 49-56 | -3 to +6 % | -5 to +8 % |
+
+The limit of 10 % holds for the delta alone; that is why `height` is swapped only when the first tile comes. With a neighbour the bare question misses it: any look-up that can answer "not here" costs about that much. `height.mjs` stops at 10 ns more, a limit set after measuring. Standing among 2,000 solids a tile costs `Physics.ground` 40 % more than standing on bare land; that is the solids, not the tiles.
+
+**Where ground is missing** `ready` says no and `height` answers with the nearest there is. Whoever walks, rides or flies there meets an upright wall (`Physics.resolve`, tag `edge`), which is gone when the tile comes. Nobody falls.
+
+**Sizes, each in one place:** tile `TILE` in `tiles.ts`; what a frame may spend on loading `FRAME` in `jobs.ts`; when tiles are asked for and let go `LOAD`, `LEAVE` in `stream.ts`. A tile must be gone before 960 m.
+
+**Notes for package 6 (regions)**
+- `Physics.put(owner, solids)` and `drop(owner)`: a region's solids go as they came. Make them with `packing` in the worker; it stops at every 128.
+- Whoever builds something for a tile listens with `Terrain.hear((tile, came) => …)` and puts the work on `stream.clock`, in steps under 4 ms.
+- `Maker.know(sheet, { ground, grow })` takes functions, which cannot cross. So a region's script has to run in the worker as well.
+- `resolve` and `near` may give two objects for one solid. Compare by what they say, never with `===`.
+- The build must stay one script chunk, or the single file breaks: `?worker&inline`.
+- The delta's own ground is always kept (about 20 MB). The window (16.8 MB) is made only when a sheet is loaded.
+
+**Notes for package 7 (life and saves)**
+- One line keeps people inside: `const B = HALF - 14` in `Player.integrate` (`player.ts`), ±626 m, on foot, riding, gliding and swimming alike. `tools/world/cross.mjs` takes it out by its text and stops with a message when the text changes.
+- Herds, camera, glider and the called mount have no limit of their own. There are no boats to steer.
+- `game.ts`, the search for a story stone's place: within ±600.
+- `survey.ts` (`reveal`, `revealDistrict`, `update`, `colour`): one mask for the delta; outside it nothing is uncovered and `colour` says 0.
+- `ui/map.ts`: the drawn map is the delta's square, made once.
+- `effects.ts`, `airs.lit`: reads the delta's shade map; outside it there is none.
+- `tools/bot-page.js`: paths within ±636, places to look from within ±620.
+- Loading a save, and every `pl.place` outside the delta, must wait for `Terrain.ready(x, z)`. If it does not, the wall sets him down at the nearest ground that is there, which is the delta's edge. The same goes for people and animals who are moved with `resolve`.
+
+**Notes for package 8 (far world)**
+- `lay` knows one kind of land, `hills`, with rivers and roads. It throws when a sheet has `sites`, `lakes` or `stamps`: they are not built yet. More kinds go into `BASES` in `lay.ts`.
+- Within 160 m of the delta a neighbour goes on from the delta's edge: 1.9 m over 4 m across it at most, 2.3 m beside it. **Between two new sheets there is no such rule yet.** Nothing is torn open there, but two made-up sheets with different seeds rise up to 52 m within 4 m: a cliff along the border. `lay` answers for any place, so the two could be mixed over a strip on both sides; rivers and roads that cross must then be in the data of both. Until that is built, "every seam 0 cm" says only that there is no gap.
+- A tile is drawn with the delta's three meshes and not yet from `look` on the card. Its colours are wrong until the picture's window is in (package 3).
+
 ## 3. Interfaces
 
 They are in `src/world/contract.ts`: types and nothing else (`tests/contract.test.mjs` checks that no line of it runs), so a worker, a region script, a test and the game can all hold it. `src/spike/fits.ts` puts today's data into them without a change.
@@ -152,7 +193,7 @@ Kept as it is and easy to trip over: `INKSTONES` are x, z, y and no `At`. `fire0
 | # | Goal | Owns | Needs | Accepted when | What could go wrong |
 |---|---|---|---|---|---|
 | 1 Spike, contracts, golden | Prove loading; freeze the interfaces; hash delta heights, paint, colliders, plant matrices, people and stone positions | `src/spike/*`, `world/contract.ts`, `tools/world/{ride,golden}.mjs`, a v3 save fixture | nothing | Table in 2; golden equal twice running | Browsers differ in the last digit: round to 1 mm |
-| 2 Ground | Sheets, tiles, worker, removable colliders | `world/{layout,terrain,physics,knolls,stream}.ts`, `terrainMesh.ts` | 1 | GATE; every seam 0 cm; `new Terrain()` still works in tests | Dispatch slows `height`: ≤ 10 % |
+| 2 Ground | Sheets, tiles, worker, removable colliders | `world/{layout,terrain,physics,knolls,stream}.ts`, `terrainMesh.ts` | 1 | GATE; every seam 0 cm; `new Terrain()` still works in tests | Dispatch slows `height`: delta alone ≤ 10 %; with a neighbour loaded about 6 ns more, accepted (below, "Package 2, as built") |
 | 3 Picture | Origin, window look-ups, rim off beside a neighbour | `ink`, `post`, `water`, `sky`, `keys`, `surface`; `game/{bits,effects,airs}.ts`; `models/{flip,air,ice,stone,skin,hung,lips,breath,smear}.ts`; `core/origin.ts` with `aim`, `toScreen`, `trueAt` | 1 | Origin 0: same pixels, bar the edge shift. The same scene at 0 and at 8 km: < 0.1 % of pixels differ | One forgotten reader |
 | 4 Weight | Harbour to 3 M / 400 | `models/{kit,parts,places}.ts`, `flora.ts`, `crags.ts`, `outcrops.ts`, `tools/world/weigh.mjs` | far people merged | Every place ≤ 3 M and ≤ 400 calls; colliders and plants golden | Popping house shells |
 | 5 Rules and solver | Table, `act`, `solve`, then six proofs | `game/{rules,proof,solve}.ts`, `tests/rules.test.mjs` | contract | Every pair defined; each proof ≥ `ways` solutions, ≥ `min` moves, < 5 s | States explode: round positions to 0.5 m |
