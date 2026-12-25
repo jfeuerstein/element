@@ -52,7 +52,7 @@ export const beats: Beat[] = [
   /** The bad day. It is there on the first day only: if the page says that the basin is dry, and, in another way, if it says how much is in it. */
   { id: 'queue', who: 'you', at: [803, -1790], label: 'Look at the queue', when: c => done(c) === 'publish' && c.is('first_day'), *say() {
     yield '*~n It begins at his table, and goes down the Long Stair as far as the Third. All the chairs are out, and nobody sits.'; yield '*~n A man lays down nine years. Im Rae reads him the small line, and says that there is no water, and that he has known it.';
-    yield '*~D "And my house?" says the man. He goes on standing there. Behind him nobody pushes.'; yield '*~n By noon the first window is broken. By evening there is no bread. Sela stands in the door, and holds up her hands. They are empty.'; } },
+    yield '*~D "And my house?" says the man. He goes on standing there. Behind him nobody pushes.'; /* That is the last line. What the day does after it (a broken window, Sela in the door with empty hands) is seen, and not told. */ } },
   { id: 'queue2', who: 'you', at: [803, -1790], label: 'Look at the queue', when: c => done(c) === 'amend' && c.is('first_day'), *say() {
     yield '*~n It is a loud queue. Everybody wants to know whose tenth that was.'; yield '*~n A woman lays down forty notes. That is what the doctor costs, she says, she has it exactly. "Thirty-six," says Im Rae. She counts them three times.';
     yield '*~D "Four," she says. Not to him. To you.'; yield '*~n He takes four notes out of his own collar. She looks at them, and leaves them there, and goes.'; } },
