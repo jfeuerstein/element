@@ -25,7 +25,7 @@ kbd{font:700 calc(13px*var(--fs))/1 Ale;display:inline-block;min-width:1.75em;te
 .crew{right:26px;bottom:22px;text-align:right;color:#fffaf0;text-shadow:0 1px 2px #1a1418cc,0 0 12px #1a141899}.crew b{font:400 calc(18px*var(--fs))/1.2 Zen;display:block}.crew span{font-size:calc(15px*var(--fs));opacity:.94}
 .tide{left:28px;bottom:22px;color:#fffaf0;text-shadow:0 1px 2px #1a1418cc,0 0 12px #1a141899;font-size:calc(15px*var(--fs))}
 .fps{right:12px;top:8px;font:700 12px/1.2 ui-monospace,monospace;color:#fff;text-shadow:0 1px 2px #000}
-.toast{right:28px;top:26px;width:min(340px,30vw);display:flex;flex-direction:column;gap:10px;transition:top .5s}.boxed .toast{top:calc(7.5vh + 18px)}
+.toast{right:28px;top:26px;width:min(340px,30vw);display:flex;flex-direction:column;gap:10px;transition:top .5s}.boxed .toast{top:calc(7.5vh + 18px)}.boxed.optl .toast{right:auto;left:28px}
 .toast div{border:20px solid transparent;border-image:var(--frame) 30 fill;padding:0 6px 2px;filter:drop-shadow(0 3px 7px #1a141855);animation:in .35s cubic-bezier(.2,.8,.2,1)}
 .toast b{font:400 calc(18px*var(--fs))/1.2 Zen;display:block}.toast .out{opacity:0;transform:translateX(24px);transition:all .4s}
 @keyframes in{from{opacity:0;transform:translateX(30px)}}
