@@ -22,7 +22,7 @@ The proofs were built a hundred years ago by surveyors, from stone, oak, rope an
 
 ## The parts
 
-Set down with `k.part(name, …)`; what moves is its own part with its origin at the hinge, the axle or the middle of its weight. Metres; x right, y up, z to the front. Size is what is drawn, feet in the ground and ropes included; the sizes that count for the solver are in the text. KB: packed alone, for comparison; together they add 91 KB to `parts.data.ts`.
+Set down with `k.part(name, …)`; what moves is its own part with its origin at the hinge, the axle or the middle of its weight. Metres; x right, y up, z to the front. Size is what is drawn, feet in the ground and ropes included; the sizes that count for the solver are in the text. KB: packed alone, for comparison; together they add 90 KB to `parts.data.ts`.
 
 **Weights, plates, water**
 
