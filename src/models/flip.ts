@@ -47,8 +47,8 @@ interface Slot { w: THREE.Vector4; map: { value: THREE.Texture | null }; m: THRE
 /** One kind of effect and a few places to show it at once. Every place is a handful of meshes that share the drawing: the colour round it, the line round it, the body, and the mark that tells `post.ts` this is an effect. */
 export class Flip {
   private s: Slot[] = []; private n = 0; private g: THREE.BufferGeometry[];
-  constructor(group: THREE.Group, pack: FlipPack, look: FlipLook, slots = 4) {
-    this.g = flipFrames(pack); // while the game loads: unpacked at the first blow it would hold that blow up
+  constructor(group: THREE.Group, pack: FlipPack | THREE.BufferGeometry[] /* or drawings made in code */, look: FlipLook, slots = 4) {
+    this.g = Array.isArray(pack) ? pack : flipFrames(pack); // while the game loads: unpacked at the first blow it would hold that blow up
     const od = look.order ?? (look.behind ? 0.5 : 4.7), tr = !look.behind, base = { transparent: tr, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, ...(look.under ? NOT_FIGURE : {}) } as const, vertexShader = VERT(look.bend ?? '');
     for (let i = 0; i < slots; i++) {
       const a = new THREE.Vector4(), b = new THREE.Vector4(), c = new THREE.Vector4(), wl = new THREE.Vector4(0, 0, 0, -1), map = { value: null as THREE.Texture | null }, uni = (wide: number, pull: number) => ({ uA: { value: a }, uB: { value: b }, uC: { value: c }, uWall: { value: wl }, uMap: map, uWide: { value: wide }, uPull: { value: pull }, uTime: U.uTime, uNight: U.uNight }), ms: THREE.ShaderMaterial[] = [], near = look.behind ? 0.45 : -(look.back ?? 0);
