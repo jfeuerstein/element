@@ -1,3 +1,4 @@
+import { TU } from './tuning';
 import * as THREE from 'three';
 import { Sight } from '../render/field';
 import { clamp, damp } from '../core/math';
@@ -47,7 +48,9 @@ export class World implements Env {
   level(x: number, z: number, sea = this.tide) { const f = this.t.fresh(x, z); return f > 0.25 ? f : sea; }
   updraft(x: number, y: number, z: number) { let u = this.fx.updraft(x, y, z); const h = this.t.height(x, z); if (y - h < 34) { const n = this.t.normal(x, z, 6), w = this.breeze(); u = Math.max(u, clamp(-(n[0] * w[0] + n[2] * w[1]) * 1.6, 0, 3.4) * clamp((36 - (y - h)) / 20)); } return u; }
   private breeze() { return breezeAt(this.time); }
-  wind(_x: number, y: number, _z: number): [number, number, number] { const b = this.breeze(), k = clamp(y / 90, 0.15, 1); return [b[0] * k, 0, b[1] * k]; }
+  /** The glider's ceiling lies as high over high land as over the delta. */
+  ceiling(x: number, z: number) { return TU.skyTop + this.t.lift(x, z); }
+  wind(x: number, y: number, z: number): [number, number, number] { const b = this.breeze(), k = clamp((y - this.t.lift(x, z)) / 90, 0.15, 1); return [b[0] * k, 0, b[1] * k]; }
   setKit(n: string, on: boolean) { const k = this.places.get(n), m = this.mesh.get(n); if (k && m) { k.setOn(m, on); if (m.userData.was !== undefined) { m.userData.was = on; m.visible = false; } } }
   /** Show what the player's choices have done to each place. */
   consequences(s: Save) { this.actors?.pages(s.pages); for (const n of this.places.keys()) if (n.includes(':')) { const [p, c] = n.split(':'); this.setKit(n, s.pages[p] === c); } this.setKit('past', false); this.setKit('stakes', s.pages.terns === undefined || s.pages.terns === 'publish'); this.setKit('harbour:war', !s.pages.harbour || s.pages.harbour === 'publish'); }

@@ -211,6 +211,11 @@ export class Terrain implements Ground {
   private outside(x: number, z: number) { return x < -HALF || x > HALF || z < -HALF || z > HALF; }
 
   height(x: number, z: number): number { return this.bed(this.h, x, z); }
+  /** How much higher the wide land lies here than in the delta: 0 everywhere in the delta, to the last digit, then more and more over 240 m. Out of nine heights 130 m apart, so a gorge or a tower does not shake it. What counts height from the sea (how high a glider may go, how strong the wind is up there) counts from this. */
+  lift(x: number, z: number): number {
+    const d = Math.max(Math.abs(x), Math.abs(z)) - HALF; if (d <= 0 || !this.tiles) return 0; let s = 0, n = 0; for (let i = -130; i <= 130; i += 130) for (let j = -130; j <= 130; j += 130) if (this.ready(x + i, z + j)) { s += this.height(x + i, z + j); n++; }
+    return n ? smooth(0, 240, d) * Math.max(0, s / n - 35) : 0;
+  }
   /** One of the delta's arrays at a place. Outside the delta it gives what the tiles have of the same kind. */
   sample(a: Float32Array, x: number, z: number): number {
     if (this.tiles && this.outside(x, z)) for (const k of PAINT) if (a === this[k]) return this.tiles.tint(k, x, z); return this.bed(a, x, z);

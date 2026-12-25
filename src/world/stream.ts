@@ -32,7 +32,10 @@ export class Stream {
     this.clock.add('window', (function* (): Job { yield* me.tiles.opening(); t.open(me.tiles); me.open = true; })(), -1); if (worker) this.hire(); else this.alone('switched off');
   }
   /** All rivers beside the delta, each once, however many sheets name it. */
-  get rivers(): River[] { const B = this.beside, M = new Map<string, River>(); for (const g of 'sheets' in B ? Object.values(B.sheets) : Object.values(B.land === 'round' ? ROUND : MADE).map(k => k.ground)) for (const r of g.rivers) if (!M.has(r.id)) M.set(r.id, r); return [...M.values()]; }
+  get rivers(): River[] { return this.once(g => g.rivers); }
+  /** And all round lakes. */
+  get lakes(): GroundData['lakes'] { return this.once(g => g.lakes); }
+  private once<T extends { id: string }>(of: (g: GroundData) => T[]): T[] { const B = this.beside, M = new Map<string, T>(); for (const g of 'sheets' in B ? Object.values(B.sheets) : Object.values(B.land === 'round' ? ROUND : MADE).map(k => k.ground)) for (const r of of(g)) if (!M.has(r.id)) M.set(r.id, r); return [...M.values()]; }
   private hire() {
     try { const w = (this.worker = new Inline()); this.hired = performance.now(); w.onmessage = (e: MessageEvent<Reply>) => { if (this.worker !== w) return; this.heard = performance.now(); this.state = 'worker'; const m = e.data; if ('tile' in m) this.come(m.tile); else if ('sketch' in m) this.drew(m.sketch); else if ('built' in m) this.settle(`${m.built.region}/${m.built.place}`, m.built); else if ('opened' in m) this.settle(m.opened, null); else if ('error' in m) { if (m.of === 'map') this.drew(null); else if (m.of && this.waits.has(m.of)) this.settle(m.of, null, m.error); else this.fail(m.error); } }; w.onerror = e => { e.preventDefault?.(); if (this.worker === w) this.alone('stopped: ' + (e.message || 'no reason given')); }; w.onmessageerror = () => { if (this.worker === w) this.alone('could not be read'); }; w.postMessage('sheets' in this.beside ? { tell: this.beside.sheets, parts: shared() } : { know: this.beside.land }); } catch (e) { this.alone(String(e)); }
   }

@@ -8,9 +8,10 @@ import type { Landmark, Page } from '../data/landmarks';
 import type { Talk } from '../data/story';
 import type { Discipline } from '../game/player';
 import type { Save } from '../game/state';
-import type { Kit } from '../models/kit';
+import type { Kit, Swap } from '../models/kit';
 import type { Pack } from '../models/parts';
 import type { Over } from '../models/rooftop';
+import type { Many } from '../render/copies';
 import type { Sight } from '../render/field';
 import type { Site } from './layout';
 import type { Mover, Rider } from './movers';
@@ -18,6 +19,7 @@ import type { Col, Physics } from './physics';
 import type { Terrain } from './terrain';
 import type { Grow } from './tile';
 import type { Pool, Strip } from './waters';
+import type { Weir } from '../render/weirs';
 
 /** A place in true metres: +x east, +z south, 0, 0 the middle of the delta. The order `Who.at` has today. */
 export type At = [x: number, z: number, yaw?: number, y?: number];
@@ -26,10 +28,10 @@ export type At = [x: number, z: number, yaw?: number, y?: number];
 
 /** The side of a sheet, how many tiles lie along it, how far two points of the ground lie apart, and how many points a tile has along a side: its own 320, the first row of the next tile, and one more row all round so that slopes at the edge come out the same from both sides. */
 export type GroundSizes = { sheet: 1280; tiles: 2; cell: 2; row: 323; own: 320 };
-export interface River { id: string; /** how deep under its level */ depth: number; /** x, z, level, half width */ pts: number[][]; bank?: number }
+export interface River { id: string; /** how deep under its level */ depth: number; /** x, z, level, half width */ pts: number[][]; bank?: number; /** its banks are walls of rock that climb in steps: how many metres lie between two ledges. `bank` has to reach to where they are higher than the land */ wall?: number }
 export interface Road { id: string; /** half width */ w: number; /** how far its edges run out */ grade?: number; /** x, z, and the height it has there. In a new region every point has its height: one that is left out has to be looked up in the ground on both sides of a tile's edge, and only the delta may do that */ pts: number[][] }
 /** How the ground of one sheet comes about, as data (crosses). `base` names the recipe: 'delta' is the code in terrain.ts and reads nothing of the rest. */
-export interface GroundData { seed: number; base: string; sites: Site[]; rivers: River[]; roads: Road[]; lakes: { id: string; x: number; z: number; r: number; level: number; depth: number }[]; stamps: [kind: string, ...n: number[]][]; /** what grows on it. Without it: what grows in the delta */ wild?: Wild }
+export interface GroundData { seed: number; base: string; sites: Site[]; rivers: River[]; roads: Road[]; lakes: { id: string; x: number; z: number; r: number; level: number; depth: number }[]; stamps: Stamp[]; /** for the base `relief`: how high the wide land lies, in metres, on a grid of `n` to a row whose first point is x, z. A tool writes it (`tools/world/relief.mjs`); all sheets of a region share one */ relief?: { x: number; z: number; step: number; n: number; h: number[]; /** how much small up and down lies on it: 1 for meadows */ rough?: number }; /** what grows on it. Without it: what grows in the delta */ wild?: Wild }
 /** How much a tree likes a place: `much` against the others of its sheet, between which heights, and how many metres from water. `size` is times the delta's trees, `lone` how gladly it stands alone (0: never). */
 export interface Taste { kind: string; much: number; high?: [number, number]; wet?: [number, number]; size?: number; lone?: number }
 /**
@@ -37,6 +39,11 @@ export interface Taste { kind: string; much: number; high?: [number, number]; we
  * `clear`: circles (x, z, r) in which nothing grows, for doors and pages; the circles of `sites` are clear anyway. `sights`: how many of a hundred squares of 128 m have a lone tree, a group of stones, a clearing (as parts of 1).
  */
 export interface Wild { trees: Taste[]; thick?: number; top?: number; bloom?: number; rows?: { road?: string; kind: string; every: number; off: number; size?: number; sides?: 1 | 2; gap?: number }[]; clear?: [x: number, z: number, r: number][]; sights?: [number, number, number] }
+/** Something large that is cut into the ground in one piece. All in true metres; an angle is `ry`, as everywhere.
+ * `terrace`: a basin with a town on both banks, in its own frame (x to the right as one looks up the river, z down the river). Half its length and half its width of water, how deep the banks are left and right, the bed, how low the ground lies under the banks, where walls have their feet, and how high it lies behind the last house left and right.
+ * `quarry`: a horseshoe of steps. Radius at its rim, floor, rim, how many steps, how wide a ring they take, the way it is open (`ry`) and half of that opening.
+ * `sight`: keeps the view clear from a place at height y, for directions from a0 to a1 (0 north, clockwise, degrees) out to r: the ground falls away before it by so much a metre at first. */
+export type Stamp = [kind: 'terrace', x: number, z: number, ry: number, long: number, wide: number, left: number, right: number, bed: number, under: number, topLeft: number, topRight: number] | [kind: 'quarry', x: number, z: number, r: number, floor: number, rim: number, steps: number, ring: number, open: number, half: number] | [kind: 'sight', x: number, z: number, y: number, a0: number, a1: number, r: number, fall: number];
 /** `id` is where it lies in the atlas: '6,5' is the delta, '6,4' the sheet north of it. Its middle is ((a - 6) * 1280, (b - 5) * 1280). Where two sheets meet, the one that comes first in `RegionHead.sheets` of the older region owns the row of points between them; the delta owns all of its own. */
 export interface Sheet { id: string; region: string; ground: GroundData }
 /** What stands in somebody's way, as it crosses: `Col` without the one function in it. A roof is named by its kind and measures (`hipOver`, `gableOver` in models/rooftop.ts). A stone's cuts are planes in world coordinates. */
@@ -92,7 +99,7 @@ export interface Plot { t: Terrain; ph: Physics }
  * `build` runs in the worker, or in the page if there is none: kits and numbers, no mesh, no texture, nothing that remembers. As a generator it can stop between two houses. What it returns has to be plain (crosses) and comes back as `here.data`.
  * `live` runs in the page, when the kits stand there: whatever moves, glows or is drawn in a way of its own. Each step takes a millisecond at the most.
  */
-export interface Place { id: string; at: [x: number, z: number]; r: number; near?: number; /** for what is only seen: one may walk there before it stands */ later?: boolean; build?(k: (name: string) => Kit, plot: Plot): unknown | Generator<void, unknown>; live?(here: Here): Generator<void, Life | void> }
+export interface Place { id: string; at: [x: number, z: number]; r: number; near?: number; /** for what is only seen: one may walk there before it stands */ later?: boolean; /** it is what one sees from afar of the place with this id: it steps aside, solids and all, while that one stands. Give it a `near` that is larger */ instead?: string; build?(k: (name: string) => Kit, plot: Plot): unknown | Generator<void, unknown>; live?(here: Here): Generator<void, Life | void> }
 /** What a place has to do while it is there. `who`: whoever is played. */
 export interface Life { step?(dt: number, who: { x: number; y: number; z: number }): void; look?(eye: Sight, sun: Vector3): void; close?(): void }
 /** A place in the page. What is shown through `show` and `lamp` goes when the place goes. Everything is written in true metres. Buffers of your own are built round `mid`, with their object standing there, or their numbers would be too coarse far from the middle of the world. A material of your own that shall go with the place says so: `material.userData.region = true`. */
@@ -101,6 +108,8 @@ export interface Here {
   /** a kit of this place. Only one with `loose` has `cols` here */ kit(name: string): { cols: Col[]; ph: Physics; mesh: Object3D }; /** the same of another place of this region, if it is there */ other(place: string): Here | undefined; life?: Life;
   show(o: Object3D): void; lamp(x: number, y: number, z: number, r: number, d?: number): void; updraft(x: number, y: number, z: number, r: number, h: number, k: number): void;
   /** Water with a level of its own. The level first (`level('b4', 106)`), then every piece that has it: whoever swims, throws or sails knows of it at once, and all pieces of one place are drawn as one mesh. `strip` is not drawn: it is for water that has its own look, a fall or a race. Later on only `level` is called, in each step of a level that moves */ level(of: string, y?: number): number; pool(p: Pool): void; strip(s: Strip): void;
+  /** Water that comes down over a sill, by the levels above and below it. What is given back is what was given: `open` may be changed later */ weir(w: Weir): Weir; /** a chimney that smokes, and a fire that burns, by their mouth and their foot. `big` for an oven, `s` 1 for a flame of 0.7 m */ smoke(x: number, y: number, z: number, big?: boolean): void; fire(x: number, y: number, z: number, s?: number): void;
+  /** One thing in very many places, for what `Kit.many` cannot do: forms of its own (houses in three of them), a colour for each copy. `rows` puts the places in order; in `build` that costs the page nothing */ many(q: Many): void;
   /** Makes a kit with `loose` something that moves and takes along whoever stands on it: `to(x, y, z, turn)` in `step`, and nothing at all while it stands still */ mover(kit: string): Mover; /** does anybody stand on it: it had better wait */ on(m: Mover): boolean; /** everybody in an upright box, for a gate or a culvert */ within(x: number, z: number, ry: number, hw: number, hd: number, y0: number, y1: number): Rider[];
   /** What a save remembers of this region: a few numbers by name (`Save.things`), and always whole, never a thing half way (`[1, 2, 0]`: which mark each basin stands at). Undefined in a new game */ kept(name: string): number[] | undefined; keep(name: string, what: number[]): void;
 }
@@ -110,7 +119,7 @@ export interface Here {
  */
 export interface Region {
   id: string; places: Place[]; people: Spawn[]; pages: Page[]; talk: Record<string, Talk>; proofs: Proof[]; fires: Record<string, At>; keys: unknown; air: unknown; landmarks?: Landmark[];
-  /** models of its own, by name, on both sides (`addPack`) */ packs?: Record<string, Pack>; /** roofs one stands on, by name: they are made from their numbers where they are needed, since a function cannot cross */ roofs?: Record<string, (...n: number[]) => Over>; /** what grows on its sheets */ grow?: Grow;
+  /** models of its own, by name, on both sides (`addPack`) */ packs?: Record<string, Pack>; /** roofs one stands on, by name: they are made from their numbers where they are needed, since a function cannot cross */ roofs?: Record<string, (...n: number[]) => Over>; /** what grows on its sheets */ grow?: Grow; /** from how far off its places are drawn plainly, and so on: what differs from the delta (`PLAIN` in kit.ts) */ swap?: Partial<Swap>;
   open?(): unknown; close?(): void;
 }
 /** What a region's script is given, since it can import nothing: `atlas.region('stair', engine => ({ ... }))`. Nobody writes that by hand: a region imports what it needs like everything else, and the build turns it into this (`tools/pack.mjs`). */

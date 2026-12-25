@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { River } from '../world/contract';
+import type { GroundData, River } from '../world/contract';
 import type { Stream } from '../world/stream';
 import type { Terrain } from '../world/terrain';
 import { edgeOf, type Held, TILE, tileAt } from '../world/tiles';
@@ -25,10 +25,15 @@ export function ribbon(r: River, mat: THREE.Material, mid: { x: number; z: numbe
     const base = pos.length / 3, turn = Math.atan2((p[0] - c[0]) * (d[1] - p[1]) - (p[1] - c[1]) * (d[0] - p[0]), (p[0] - c[0]) * (d[0] - p[0]) + (p[1] - c[1]) * (d[1] - p[1])); for (let k = 0; k <= K; k++) { const s = ((k / K) * 2 - 1) * w; pos.push(p[0] - dz * s - mid.x, p[2], p[1] + dx * s - mid.z); lie.push(s, far, p[3], turn); } if (want[i]) for (let k = 0; k < K; k++) ix.push(base + k, base + k - K - 1, base + k + 1, base + k - K - 1, base + k - K, base + k + 1); });
   if (!ix.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('lie', new THREE.Float32BufferAttribute(lie, 4)); g.setAttribute('flow', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3).fill(1), 1)); g.setIndex(ix); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.position.set(mid.x, 0, mid.z); m.renderOrder = 2; m.name = 'river ' + r.id; return m;
 }
-/** The rivers of all new ground, one piece for each tile: they come and go with it. */
+/** A lake of a sheet: a round piece of still water that goes on 4 m into the bank, where the ground cuts its edge. */
+export function pond(l: GroundData['lakes'][number], mat: THREE.Material, mid: { x: number; z: number }): THREE.Mesh {
+  const K = 32, R = Math.max(2, Math.round(l.r / 8)), pos = [l.x - mid.x, l.level, l.z - mid.z], ix: number[] = []; for (let r = 1; r <= R; r++) for (let k = 0; k < K; k++) { const a = (k / K) * Math.PI * 2, d = ((l.r + 4) * r) / R; pos.push(l.x - mid.x + Math.sin(a) * d, l.level, l.z - mid.z + Math.cos(a) * d); const at = 1 + (r - 1) * K, n = (k + 1) % K; if (r === 1) ix.push(0, 1 + k, 1 + n); else ix.push(at - K + k, at + k, at - K + n, at - K + n, at + k, at + n); }
+  const g = new THREE.BufferGeometry(), n = pos.length / 3; g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('flow', new THREE.BufferAttribute(new Float32Array(n).fill(0.1), 1)); g.setAttribute('lie', new THREE.BufferAttribute(new Float32Array(n * 4), 4)); g.setIndex(ix); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.position.set(mid.x, 0, mid.z); m.renderOrder = 2; m.name = 'lake ' + l.id; return m;
+}
+/** The rivers and lakes of all new ground, one piece for each tile: they come and go with it. A lake belongs to the tile its middle lies on. */
 export class Rivers {
   private there = new Map<string, THREE.Mesh[]>();
   constructor(private stream: Stream, t: Terrain, private group: THREE.Object3D, private mat: THREE.Material) { t.hear((h, on) => { if (on) this.come(h); else this.go(h.owner); }); }
-  private come(h: Held) { const L = this.stream.rivers, me = this; if (!L.length) return; this.stream.clock.add(h.owner, (function* () { const mid = { x: edgeOf(h.a) + TILE / 2, z: edgeOf(h.b) + TILE / 2 }, out: THREE.Mesh[] = []; me.there.set(h.owner, out); for (const r of L) { const m = ribbon(r, me.mat, mid, (x, z) => tileAt(x) === h.a && tileAt(z) === h.b); if (m) { out.push(m); me.group.add(m); m.updateMatrixWorld(true); } yield; } })(), 2, 'river'); }
+  private come(h: Held) { const L = this.stream.rivers, P = this.stream.lakes.filter(l => tileAt(l.x) === h.a && tileAt(l.z) === h.b), me = this; if (!L.length && !P.length) return; this.stream.clock.add(h.owner, (function* () { const mid = { x: edgeOf(h.a) + TILE / 2, z: edgeOf(h.b) + TILE / 2 }, out: THREE.Mesh[] = []; me.there.set(h.owner, out); for (const r of L) { const m = ribbon(r, me.mat, mid, (x, z) => tileAt(x) === h.a && tileAt(z) === h.b); if (m) { out.push(m); me.group.add(m); m.updateMatrixWorld(true); } yield; } for (const l of P) { const m = pond(l, me.mat, mid); out.push(m); me.group.add(m); m.updateMatrixWorld(true); yield; } })(), 2, 'river'); }
   private go(owner: string) { for (const m of this.there.get(owner) ?? []) { m.removeFromParent(); m.geometry.dispose(); } this.there.delete(owner); }
 }
