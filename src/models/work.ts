@@ -10,7 +10,7 @@ export type Tool = 'book' | 'broom' | 'hoe' | 'rake' | 'pot';
 /** Who does which work. Everybody else who sweeps has a broom. */
 export const TOOL: Record<string, Tool> = { rilla: 'rake', t1: 'hoe', f1: 'rake', daro: 'pot' };
 const mesh = (g: Geo) => { const q = g.build(), m = new THREE.Mesh(q, MATS.held); m.castShadow = true; m.add(new THREE.Mesh(ownLine(q), HELD_LINE)); m.renderOrder = m.children[0].renderOrder = 1; return m; };
-const LEN: Record<string, number> = { broom: 1.42, hoe: 1.6, rake: 1.6 };
+const LEN: Record<string, number> = { broom: 1.42, hoe: 1.74, rake: 1.74 };
 export function toolMesh(k: Tool): THREE.Object3D[] {
   const g = new Geo(); if (k === 'book') { /* a surveyor's notebook, open on the palm, and a brush */ g.box(0.27, 0.011, 0.185, 0x6d3526, 0, -0.011, 0); g.box(0.122, 0.014, 0.165, 0xefe3c4, -0.064, 0, 0, 0.98); g.box(0.122, 0.014, 0.165, 0xf4ead0, 0.064, 0, 0, 0.98); for (let i = 0; i < 4; i++) g.box(0.07 - (i % 2) * 0.02, 0.0012, 0.007, 0x5b4a4c, -0.066, 0.0142, -0.05 + i * 0.03); g.box(0.075, 0.0012, 0.055, 0xb9764a, 0.062, 0.0142, 0.015); const b = new Geo(); b.tube([[0, 0.012, 0], [0, 0.12, 0], [0, 0.2, 0]], 0.0065, 0.005, 6, 0xb98a4e); b.cyl(0.0085, 0.0055, 0.03, 6, 0x2b2226, 0, 0, 0); return [mesh(g), mesh(b)]; }
   if (k === 'pot') { g.lathe([[0.035, 0], [0.075, 0.012], [0.105, 0.06], [0.112, 0.1], [0.1, 0.135], [0.106, 0.15], [0.094, 0.15], [0.088, 0.12], [0.05, 0.03]], 14, [0xa5603f, 0xa5603f, 0xb46c48, 0xb46c48, 0x7c4430, 0x7c4430, 0x5e3426, 0x5e3426]); return [mesh(g)]; }
@@ -29,7 +29,7 @@ function broom(t: number): Draw { const u = (t * 0.62) % 1, a = u < 0.58 ? ease(
 /** The two wrists where the arms can bring them, the handle going past the left hip and never through it; the blade is wherever that puts it, on the ground or above it (`foot`). */
 const chop = (h: number, by: [number, number], hip: V3, chest: V3, head: V3, R: V3, L: V3, foot: number): Draw => ({ h, by, hip, chest, head, L: { at: [0, 0, 0], to: L, el: [0.9, -0.1, -0.7], fist: 1 }, R: { at: [0, 0, 0], to: R, el: [-0.9, -0.3, -0.5], fist: 1 }, l: { at: [0.17, 0.3], yaw: 0.2 }, r: { at: [-0.19, -0.2], yaw: -0.7 }, sk: 0.12, slide: -1.05, foot });
 /** Up, down, and the earth drawn towards the toes. */
-const HOE = [chop(0.95, [-0.03, -0.1], [-0.2, -0.05, 0], [-0.3, 0.04, 0], [-0.1, 0.26, 0], [0.0, 1.24, 0.34], [0.28, 1.42, 0.0], 0.7), chop(0.84, [0.02, 0.06], [-0.3, 0.3, 0], [-0.4, 0.5, 0.02], [0.1, 0.55, 0], [0.02, 0.8, 0.44], [0.27, 1.07, 0.18], 0), chop(0.88, [-0.01, -0.06], [-0.3, 0.2, 0], [-0.45, 0.32, 0], [0.1, 0.5, 0], [0.06, 0.84, 0.26], [0.29, 1.12, 0.06], 0)];
+const HOE = [chop(0.95, [-0.03, -0.1], [-0.2, -0.05, 0], [-0.3, 0.04, 0], [-0.1, 0.26, 0], [0.0, 1.24, 0.34], [0.28, 1.42, 0.0], 0.7), chop(0.84, [0.02, 0.06], [-0.3, 0.3, 0], [-0.4, 0.5, 0.02], [0.1, 0.55, 0], [-0.02, 0.79, 0.54], [0.23, 1.08, 0.36], 0), chop(0.88, [-0.01, -0.06], [-0.3, 0.2, 0], [-0.45, 0.32, 0], [0.1, 0.5, 0], [0.03, 0.86, 0.34], [0.27, 1.21, 0.17], 0)];
 function hoe(t: number): Draw { const u = (t * 0.5) % 1; return u < 0.3 ? between(HOE[2], HOE[0], ease(u / 0.26)) : u < 0.4 ? between(HOE[0], HOE[1], ((u - 0.3) / 0.1) ** 2) : u < 0.5 ? HOE[1] : between(HOE[1], HOE[2], ease((u - 0.5) / 0.35)); }
 const TAKE = { ...HOE[1], foot: 0.1 };
 function rake(t: number): Draw { const u = (t * 0.45) % 1; return u < 0.55 ? between(HOE[1], HOE[2], ease(u / 0.5)) : between(HOE[2], u < 0.95 ? TAKE : between(TAKE, HOE[1], (u - 0.95) / 0.05), ease((u - 0.55) / 0.4)); }
