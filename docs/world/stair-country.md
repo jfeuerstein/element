@@ -630,6 +630,18 @@ Each has a stone with one line by Orsa Pike, who surveyed this sheet a hundred y
 | Picture: quay at noon beside the delta harbour | nobody can say which is newer | mend the stamps before any other basin |
 | 200 random turns of the water | nobody stuck, wet or in the air | fixed boats only |
 
+**Measured on 25 December** (Breadwater dressed, `tools/stair`):
+
+| Test | Result |
+|---|---|
+| Bench | 1.95 M triangles, 162 calls |
+| Upper wall top | 1.5 M, 301 to 313 calls at noon; 333 at dusk, 13 too many: the lit panes (see "Where calls can still be saved" in `stair-kit.md`) |
+| Street, the fullest view | 2.8 M, 390 calls at night: over the numbers above, inside the game's own 3 M and 400 |
+| Memory of the whole stage | 81 MB, Breadwater alone 64 (counted in node) |
+| Water, 200 random turns | 0 stuck, wet or in the air; longest way out 39 s |
+| Load step | not measured: the stage loads at once. Building the place takes 0.8 s of script and belongs in the worker |
+| Frame on the Mac | open: the page from `tools/stair/build.mjs`, key P |
+
 **What would change the plan.** If a frame still takes over 15 ms, lock walls get closed gatehouses; only the Bench and the Twelfth keep the long view. If a body cannot be packed under 130 KB, only Eda and Anka keep their own and one outfit goes.
 
 ### Then
