@@ -98,7 +98,8 @@ A broken ring of land round the Middle Sea, open to the south. The Lantern Delta
 
 The delta's story stays whole. Finishing it is no longer the end of the game: Meridian House has an atlas of the entire world, it is a hundred years old, and the delta has just shown you how a page can lie. You are asked to check the rest.
 
-- Each region is one sheet of the atlas: four to nine pages with a question and three answers, as in the delta (publish, seal, amend), and one great question that runs through all of them. Every answer changes its place; the great one changes the region.
+- Each region is one sheet of the atlas: four to nine pages, and one great question that runs through all of them. Every answer changes its place; the great one changes the region.
+- Each region has its own way of asking. The delta teaches one form (two voices, three answers, a clue); it comes at most once in each later region, as something one knows from home. No form is used more than twice within one region. Whoever is hurt is met again, and no answer is the clever one. The forms of the Stair Country: `docs/world/stair-country.md`, section 6.
 - Each region's story takes four to five hours and stands on its own. They can be done in any order, and people in one have heard what you did in another.
 - The roads out of the delta open after the first finished page, not after the last one. Someone who wants to walk to the far ice on the first evening can.
 - Each region has its own thing to do that no other region has (`verb` in the atlas data). Bearings, climbing, gliding and the four hands work everywhere.

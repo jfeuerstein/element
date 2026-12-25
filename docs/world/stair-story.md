@@ -152,7 +152,7 @@ Each thing is said once, in one place. The test guards the two that must wait.
 - At the table: Eda, Im Rae, Gant (gloves off, hands rubbed raw), Nesu, Sela, in coats; the ally sits by and says nothing.
 - After the haul Anka and Veck are at the hut (331, −1198). In seal, if Anka was told, the hut is empty and she stands at the First Post with mules; Veck stays.
 - Kori's cup has no handle. In amend it is the first to be poured out.
-- Min, about ten, holds the bakehouse door with one foot. He never speaks. The stonehand never speaks either.
+- Min, about ten, holds the bakehouse door with one foot. He speaks once in the whole story, on the bench, if the page of the Fourth is changed to five (`wall.ts`). The stonehand never speaks.
 - Ilo in publish pulls in loop 17, and stays angry with you for good; in amend he points at you; in seal the barge is his; Im Rae in publish is out of office.
 - Clothes and food by section 0 of the sheet: cloth shoes, wide round bread that is torn, buns.
 
