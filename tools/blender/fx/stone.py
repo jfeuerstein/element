@@ -2,6 +2,7 @@
 blender -b --factory-startup --python-exit-code 1 --python tools/blender/fx/stone.py"""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fxkit import *
+from mathutils.bvhtree import BVHTree
 # the palette (colours are in src/models/stone.ts): 0-3 stone, 4 a fresh break, 14 the same where it must not shine, 5 crack, 6 paving top, 7 paving side, 8 the hole, 9 a line in the floor, 10 11 ice, 12 its pale top, 13 a flaw in it
 CR, HOLE, FLO = 5, 8, 9
 R = random.Random(5)
@@ -44,6 +45,26 @@ def box(c, r, yaw, lean, roll, kind=1):
     for f in bm.faces: f[lay] = kind
     bm.transform(Matrix.Translation(c) @ rot(yaw, lean, roll)); bmesh.ops.triangulate(bm, faces=bm.faces); return bm
 def copy(bm): return bm.copy()
+def split(pk, bm, M, H, side, whose):
+    """Where it has struck it is split: three dark cracks of unequal length start at the peak and run down over whatever faces they meet, one on each side, wide at the top and thinning to nothing. They belong to the rock: `whose` says which of its pieces a point lies on, so they part with it."""
+    tree = BVHTree.FromBMesh(bm); top = max((v.co for v in bm.verts), key=lambda p: p.y).copy()
+    def run(p, a, L, w, n):
+        q = [tree.find_nearest(p)[:2]]
+        for k in range(n):
+            b = a + (.62 if k % 2 else -.62) * rnd(.5, 1.3); go = V((math.cos(b), -1.5, math.sin(b))); no = q[-1][1]; go = (go - no * go.dot(no)).normalized() * L / n * rnd(.6, 1.4)
+            for j in range(3): c = tree.find_nearest(q[-1][0] + go / 3); q.append(c[:2])
+        m = len(q) - 1
+        for k in range(m):
+            (A, na), (B, nb) = q[k], q[k + 1]; t = B - A
+            if t.length < 1e-4: continue
+            oa, ob = na.cross(t).normalized() * w * (1 - k / m) ** .8, nb.cross(t).normalized() * w * (1 - (k + 1) / m) ** .8; A, B = A + na * .007, B + nb * .007; pc = whose((A + B) / 2)
+            for tri in ((A - oa, B - ob, B + ob), (A - oa, B + ob, A + oa)):
+                e = (tri[1] - tri[0]).cross(tri[2] - tri[0])
+                if e.length > 1e-7: tri = [M @ v for v in (tri if e.dot(na) > 0 else (tri[0], tri[2], tri[1]))]; pk.tri(*tri, CR, pc)
+        return [c[0] for c in q]
+    for i, (a, L, w) in enumerate(((3.1, .66, .046), (.1, .52, .038), (1.5, .36, .032))):
+        a += rnd(-.25, .25); q = run(top + V((math.cos(a) * .05, -.05, math.sin(a) * .05)), a, H * L, w, 6)
+        if i < 2: run(q[len(q) // 3], a + (.9 if i else -.9), H * L * .38, w * .6, 3)
 def crag(pk, x, z, w, d, H, yaw, lean, roll, delay, col=0, side=1):
     """The stone that leads. Not a slab: rings of rough corners, wide at the root, each ring smaller, turned and pushed further to one side, up to a peak that stands off the middle. No two edges run alongside each other, so it is a rock and not a lid from every side. The old ground lies on its long slope.
     It comes up in one and breaks in three: the delays of the upper two carry 10 and 20 on top, and src/models/stone.ts throws them (`crackOff`) once the blow has landed."""
@@ -53,12 +74,12 @@ def crag(pk, x, z, w, d, H, yaw, lean, roll, delay, col=0, side=1):
     bm = hull(p); cut(bm, (side * w * .02, H * .80, 0), (side * 1.25, 1, rnd(-.25, .10)), 3)
     cs = [box((-side * w * 1.02, H * rnd(.50, .58), rnd(-.2, .2) * d), (w * .34, H * .10, d * 1.5), rnd(-.3, .3), .15, side * .5), box((side * w * .98, H * .30, d * rnd(.3, .6)), (w * .26, H * .08, d), rnd(-.5, .5), .2, -side * .7)]
     bm.normal_update(); lay = bm.faces.layers.int[KIND]; c1 = col % 4; bm = bite(bm, cs); crack(Pack(), bm, M, 0, H * .55, .024, 2); was = R.getstate(); paint = lambda k, nn: {0: c1, 1: 14, 2: CR, 3: 6}.get(k, c1); no = [V((side * .34, 1, .22)), V((-side * .30, 1, -.26))]; at = [V((0, H * .40, 0)), V((-side * w * .2, H * .67, 0))]
+    ids = [pc] + [pk.piece(M.to_3x3() @ V((0, 1, 0)), H + .3, delay + 10 * i) for i in (1, 2)]; split(pk, bm, M, H, side, lambda p: ids[2 if (p - at[1]).dot(no[1]) > 0 else 1 if (p - at[0]).dot(no[0]) > 0 else 0])
     for i in range(3):
         part = copy(bm)
         if i > 0: cut(part, at[i - 1], -no[i - 1], 1)
         if i < 2: cut(part, at[i], no[i], 1)
-        part.normal_update(); q = pc if i == 0 else pk.piece(M.to_3x3() @ V((0, 1, 0)), H + .3, delay + 10 * i)
-        if i < 2: crack(pk, part, M, q, H * .34, .022, 1)
+        part.normal_update(); q = ids[i]
         pk.add(part, M, q, paint)
     R.setstate(was); return pc
 def tooth(pk, x, z, w, d, H, yaw, lean, roll, delay, col=0, side=1, skin='', steps=1, cr=1, base=.45, lead=False):
