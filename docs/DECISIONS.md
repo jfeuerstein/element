@@ -116,6 +116,8 @@
 - **The side slits of the coat have no trim.** Two pieces of cloth slide through each other there in a run, and a yellow edge flickered.
 - **Fire and water attacks are sculpted in Blender, drawing by drawing.** They were painted on cards that turn to the camera, tuned for the side view of a bout; from behind, from above and out in the world they fell apart. Each is now five to nine small meshes shown in turn, about 1.2 MB of the one-file game.
 - **The main cast has modelled bodies as well**, each from one body, one box of garments and a few lines (`tools/blender/cast/body`). Their designs, joints and poses are the old ones. Scarves, rope, hats and gear on the back stay coded, because they already worked.
+- **Heads went up and shoulders down.** Five of the first eight had the head sunk in the collar. Lowering the collar alone bared a neck that was not there, so the joints of head and arm moved by a few centimetres for everyone with a modelled head (`up` and `sy` in `people.ts`). The hero kept his.
+- **Skirts left the leg bones.** Three rounds of weights could not stop a hem from closing round a raised thigh. Now the place of each thread is worked out from the hips and the two thighs, in the shader, and the bones only say which leg it belongs to.
 - **A cape is pushed by the legs only below the hips.** The push used to reach the shoulders, and every cape slid off them at each stride (`DRAPE`).
 - **The outer side of a cape is weighed a little nearer to the eye.** Two cloths that hang on different joints cannot be kept apart everywhere, and the coat bit holes into the cape.
 - **What lies under a stiff garment moves with that garment.** A coat that kept its own share of the arm came through the padded jack at the shoulder blades.

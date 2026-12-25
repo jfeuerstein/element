@@ -47,7 +47,7 @@ def tail(x1, y1, w0, w1, sw, z1, lift):
     for (a, b) in list(ed):
         if (b, a) not in ed: FF.append([b, a, a + k, b + k])
     return np.concatenate([P, Pb]), np.array(FF)
-T1, T2 = tail(-.030, .700, .013, .020, 1, .040, 0), tail(.040, .640, .013, .021, -1, .036, .007); P, F, C = join((*T1, PAL['trim']), (*T2, PAL['trim'])); L_ = np.clip((TOP + .02 - P[:, 2]) / .30, 0, 1); W = np.zeros((len(P), 30)); W[:, J['skirt']] = .42 * L_; W[:, J['hips']] = 1 - W[:, J['skirt']]; G4 = np.stack([np.full(len(P), 90.), .968 - P[:, 2], np.zeros(len(P)), np.full(len(P), .452)], 1); save('ends', P, F, C, W, G=G4, N=calm_normals(P, F, 2, .5), L=np.full(len(P), .8))
+T1, T2 = tail(-.030, .700, .013, .020, 1, .040, 0), tail(.040, .640, .013, .021, -1, .036, .007); P, F, C = join((*T1, PAL['trim']), (*T2, PAL['trim'])); L_ = np.clip((TOP + .02 - P[:, 2]) / .30, 0, 1); W = np.zeros((len(P), 30)); W[:, J['hips']] = .4; W[:, J['lL']] = .6 * .53; W[:, J['lR']] = .6 * .47; G4 = np.stack([np.full(len(P), 70.), TOP - P[:, 2], np.full(len(P), .04), np.full(len(P), .452)], 1); save('ends', P, F, C, W, G=G4, N=calm_normals(P, F, 2, .5), L=np.full(len(P), .8))
 # ---- skirt: it hangs clear of the trousers
 tr = np.load(work('trousers.npz')); Str = Surf(tr['P'], tr['F'])
 def legs(y, a): dd = B2(np.cos(a), 0, np.sin(a)); o = B2(0, y, -.002); h = Str.ray(o + dd * .4, -dd, .4); return .4 - h if h is not None else 0.
@@ -75,8 +75,8 @@ def panel(a0, a1, hem, front, flutes, name, a1h=None):
         for i in range(4): ed[(f[i], f[(i + 1) % 4])] = c
     for (a, b), c in list(ed.items()):
         if (b, a) not in ed: FF.append([b, a, a + k, b + k]); CC.append(PAL['trim'] if c != PAL['coat'] else PAL['coat'])
-    PP = np.concatenate([P, Pi]); FF = np.array(FF); ang = ANG.ravel(); y = P[:, 2]; hipw = np.interp(y, [.5, .6, .7, .8, .9, .95], [.05, .17, .22, .44, .87, 1]); lft = sstep(-.075, .075, P[:, 0]) if not front else (P[:, 0] > 0).astype(float); W = np.zeros((k, 30)); W[:, J['hips']] = hipw; W[:, J['lL']] = (1 - hipw) * lft; W[:, J['lR']] = (1 - hipw) * (1 - lft); W = np.concatenate([W, W])
-    x = ang + .55 + (50 if front else 0); z = np.full(k, .2 if front else -.2); Ln = np.repeat([0], k) + .42; G4 = np.stack([x, TOP - y, z, Ln], 1); Gi = G4.copy(); Gi[:, 0] -= 50; Gi[:, 1] = TOP - Pi[:, 2]
+    PP = np.concatenate([P, Pi]); FF = np.array(FF); ang = ANG.ravel(); y = P[:, 2]; hipw = np.interp(y, [.5, .6, .7, .8, .9, .95], [.05, .17, .22, .44, .87, 1]); hipw = np.minimum(hipw, .6); lft = sstep(-.11, .11, P[:, 0]); lft = lft if not front else np.maximum(lft, .53) if name == 'skirtL' else np.minimum(lft, .47); W = np.zeros((k, 30)); W[:, J['hips']] = hipw; W[:, J['lL']] = (1 - hipw) * lft; W[:, J['lR']] = (1 - hipw) * (1 - lft); W = np.concatenate([W, W])
+    x = ang + .55 + (50 if front else 0); z = np.full(k, .04 if front else -.04); Ln = np.full(k, round(TOP - min(hem(q) for q in u), 3)); G4 = np.stack([x, TOP - y, z, Ln], 1); Gi = G4.copy(); Gi[:, 0] -= 50; Gi[:, 1] = TOP - Pi[:, 2]
     sh = np.concatenate([ink(hl, .34, .72), np.ones(k)]); NN = np.concatenate([calm_normals(P, F, 5, .5), -N]); save(name, PP, FF, CC, W, G=np.concatenate([G4, Gi]), N=NN, U=np.concatenate([N, -N]), L=np.concatenate([np.clip(1 - .8 * hl, .2, 1), np.full(k, .0)]), S=sh)
 hf = lambda u: .518 - .062 * u ** 2.2 + .005 * np.sin(u * 9); hb = lambda u: .515 + .010 * np.cos((u - .5) * np.pi) - .012 + .006 * np.sin(u * 14 + 1)
 fL = [(.06, .27, .019, .04), (.72, .25, .015, .14), (1.12, .12, .006, .22)]
