@@ -33,7 +33,7 @@ The delta and the city are one people. The delta was settled from here: its hous
 | Delta edge | 96, −650 | 58 | 9 |
 | | 100, −770 | 59 | 9 |
 | | 120, −900 | 61 | 8 |
-| Swaybacked Bridge | 240, −1050 | 66 | 8 |
+| Swaybacked Bridge | 165, −962 | 63 | 8 |
 | Long Breath | 350, −1200 | 71 | 10 |
 | Foot pool | 424, −1360 | 74 | 22 |
 | Twelve basins | section 2 | 82 to 176 | |
@@ -58,7 +58,7 @@ The delta and the city are one people. The delta was settled from here: its hous
 
 The atlas runs the pass road through the Twelfth at (820, −2500): move that point to (745, −2560).
 
-- **Gorge:** 60 across at the rim, 18 at the water; 17 deep at the delta end, 45 under the Bench. Walls in blocks, a ledge every 12 to 18 m. **Bridge deck** at 100; from its east end a trail follows the rim to the sledge way at (600, −1320).
+- **Gorge:** 60 across at the rim, 18 at the water; 17 deep at the delta end, 45 under the Bench. Walls in blocks, a ledge every 12 to 18 m. **Bridge deck** from 96 (road) to 91.5, hanging 4.6 lower in the middle; from its east end a trail follows the rim to the sledge way at (600, −1320).
 - **City sides:** west of the terraces the ground falls 1 in 12 to about 110; east of the Race it climbs to 180 to 200.
 - **Sheets:** `6,4` Gullet, Kilnback, First to Fifth; `7,4` Sixth, Halfmountain; `7,3` Seventh to Twelfth, pass; `6,3` pass. The city sits on a corner of sheets, so **it loads by basin, not by sheet**.
 - **Seams:** the delta edge keeps its 160 m blend; the river meets it at 58.0. The pass meets the next region at 242.
@@ -228,7 +228,7 @@ Plans: `stair-gullet.svg`, `stair-kilnback.svg`, `stair-halfmountain.svg`.
 
 A gorge, a rope, and a gap on the rope your size.
 
-- **Plan:** towpath on the west bank, road on the rim above, bridge in the middle, a wide ledge with a hut at the top end, the Bench 45 m above it.
+- **Plan:** towpath on the west bank, road on the rim above. At the lower end the gorge bends, and there the rope hangs in one long curve, with the First Post at its tail. Stairs come down from the road to it; half way they reach out over the river, and from there one sees the whole row. The bridge hangs just above the bend. Hut and opening two thirds up, the Bench 45 m above them; stairs up to the gate of the First at the top end. Barges can lie at 174, 474 and 760 m (measured up the river).
 - **Walk:** the towpath, on brackets where the rock comes down. **Climb:** three lines from path to road with ledges at 14 and 28 m. **Glide:** from the Bench to the First Post in one breath, 480 m; morning wind upstream gives lift. **Swim:** down only.
 - **Set piece, "The place on the rope"** (12 min): you take the empty loop and haul a grain barge to the foot pool. Step on the knock; miss, and the others take your weight. Half way the barge swings onto a rock, and the team holds while you free it with whatever hand you have. You cannot fail, only be slow. Sixteen people, one rope. Some loops hang empty; nobody explains them.
 
@@ -519,8 +519,8 @@ Range: how near you must be to take a bearing.
 
 | Page | Name | Old map | x, z | Range | Note |
 |---|---|---|---|---|---|
-| gullet | The First Post | Haul Post 1 | 85, −742 | 70 | A hand thinner than it was. Hands did it. |
-| | The Swaybacked Bridge | Rope Bridge | 240, −1050 | 95 | It has never fallen. Somebody asks it every morning. |
+| gullet | The First Post | Haul Post 1 | 95, −844 | 70 | A hand thinner than it was. Hands did it. |
+| | The Swaybacked Bridge | Rope Bridge | 165, −962 | 95 | It has never fallen. Somebody asks it every morning. |
 | | The Long Breath | Halting Place 4 | 331, −1198 | 80 | A hut with a crooked chimney. Everybody sits here. |
 | first | The Thumb | Mooring 1 | 329, −1426 | 80 | Captains are rude about it, and tie up to it. |
 | | Yes and No | Lift, public | 580, −1414 | 90 | Two tubs on one beam. People have watched it all their lives. |

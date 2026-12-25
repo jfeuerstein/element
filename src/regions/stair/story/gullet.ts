@@ -13,11 +13,11 @@ const AND_ME: Record<string, string[]> = {
 
 /** The posts along the path, bottom to top. The first is the landmark. Whoever builds the path sets these down on its water side. */
 const POSTS: [id: string, x: number, z: number, lines: string[]][] = [
-  ['post1', 85, -742, ['*~n The rope has cut a spiral into the wood, as deep as a thumb. You put your hand in, and follow it round to the back.', '*~t There are letters there, on the side that the rope does not touch. "Noh Bai."']],
-  ['post2', 102, -860, ['*~n "Ruan Po." Under it, smaller: "Ruan Gil." Under that, smaller still: "the younger one".']],
-  ['post3', 171, -982, ['*~n "Bae Soto." After the name somebody has cut one more word, and taken more trouble over it. "Sang."']],
-  ['post4', 271, -1112, ['*~n "Hoa Lin." And under that: "Set down a basket first."']],
-  ['post5', 321, -1180, ['*~n "Dorai Ren." There is nothing under it.', '*~t The letters are deeper here than on the others. Somebody comes by and keeps them clean.']],
+  ['post1', 95, -844, ['*~n The rope has cut a spiral into the wood, as deep as a thumb. You put your hand in, and follow it round to the back.', '*~t There are letters there, on the side that the rope does not touch. "Noh Bai."']],
+  ['post2', 119, -915, ['*~n "Ruan Po." Under it, smaller: "Ruan Gil." Under that, smaller still: "the younger one".']],
+  ['post3', 166, -978, ['*~n "Bae Soto." After the name somebody has cut one more word, and taken more trouble over it. "Sang."']],
+  ['post4', 280, -1117, ['*~n "Hoa Lin." And under that: "Set down a basket first."']],
+  ['post5', 331, -1190, ['*~n "Dorai Ren." There is nothing under it.', '*~t The letters are deeper here than on the others. Somebody comes by and keeps them clean.']],
 ];
 export const postsRead = (c: SC) => POSTS.filter(p => said(c, p[0])).length;
 

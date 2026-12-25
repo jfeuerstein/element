@@ -17,8 +17,8 @@ export const PAGES: Page[] = [
 
 /** y is the height above the ground that the glass aims at. `r`: how near you have to be. */
 export const LM: Landmark[] = [
-  { id: 's_post', page: 'gullet', x: 85, z: -742, y: 2, name: 'The First Post', crown: 'Haul Post 1', r: 70, note: 'A hand thinner than it was. Hands did it.' },
-  { id: 's_bridge', page: 'gullet', x: 240, z: -1050, y: 0, name: 'The Swaybacked Bridge', crown: 'Rope Bridge', r: 95, note: 'It has never fallen. Somebody asks it every morning.' },
+  { id: 's_post', page: 'gullet', x: 95, z: -844, y: 2, name: 'The First Post', crown: 'Haul Post 1', r: 70, note: 'A hand thinner than it was. Hands did it.' },
+  { id: 's_bridge', page: 'gullet', x: 165, z: -962, y: 0, name: 'The Swaybacked Bridge', crown: 'Rope Bridge', r: 95, note: 'It has never fallen. Somebody asks it every morning.' },
   { id: 's_breath', page: 'gullet', x: 331, z: -1198, y: 4, name: 'The Long Breath', crown: 'Halting Place 4', r: 80, note: 'A hut with a crooked chimney. Everybody sits here.' },
   { id: 's_thumb', page: 'first', x: 329, z: -1426, y: 7, name: 'The Thumb', crown: 'Mooring 1', r: 80, note: 'Captains are rude about it, and tie up to it.' },
   { id: 's_yesno', page: 'first', x: 580, z: -1414, y: 12, name: 'Yes and No', crown: 'Lift, public', r: 90, note: 'Two tubs on one beam. People have watched it all their lives.' },
