@@ -161,8 +161,8 @@ export const FIRES: [number, number][] = [[-160, 330], [268, 276], [-410, 352], 
 export const TUNNEL = { x: -92, z0: -251, z1: -343, dy: -300, s: [-92, -249], n: [-92, -345] };
 export const SHIP = { x: -47, z: 352, deck: 2.05 };
 
-export function buildPlaces(t: Terrain, ph: Physics): Map<string, Kit> {
-  const M = new Map<string, Kit>(), K = (n: string) => { let k = M.get(n); if (!k) M.set(n, k = new Kit(t, ph, n)); return k; }, R = new RNG(5); AF = K('afloat');
+export function buildPlaces(t: Terrain, ph: Physics, /** who makes the kits, and keeps them */ make = (n: string) => new Kit(t, ph, n)): Map<string, Kit> {
+  const M = new Map<string, Kit>(), K = (n: string) => { let k = M.get(n); if (!k) M.set(n, k = make(n)); return k; }, R = new RNG(5); AF = K('afloat');
 
   { // ───────── Saltlantern Harbour
     const k = K('harbour');
@@ -399,7 +399,7 @@ continue; }
     const k = K('past'); k.at(48, -246, 0); const by = 37.35 - k.y; for (let i = 0; i < 20; i++) { const x = -38 + i * 4; k.g.box(4.1, 0.9, 5, STONE, x, by, 0); for (const s of [-1, 1]) k.g.box(4.1, 1, 0.5, 0x8f8a86, x, by + 0.9, s * 2.3); } k.col(80, 0.9, 5, 0, by, 0, { surf: 'stone' }); for (const x of [-24, -8, 8, 24]) { const b = k.gy(x, 0); k.g.box(3, by - b + 1, 4.4, 0x8f8a86, x, b - 1, 0, 0.9); }
     k.at(-14, -262, 0); k.g.push(9, 0, -8); k.roof(9.6, 9.6, 3.4, 0x54606e, 9.6, 0.2, 0.7); k.g.pop(); k.g.push(-15, 0, -6); k.roof(9.6, 9.6, 3.4, 0x54606e, 15.4, 0.2, 0.7); k.g.pop(); for (const [x, z] of [[-6, 8], [2, 10]]) { k.g.push(x, 0, z); k.awning(4, 3, 2.4, OCHRE, CREAM); k.g.pop(); }
     k.at(HARP.x + 9, HARP.z + 5, 0, HARP.top); k.g.lathe([[2.62, -0.4], [2.62, 2.6]], 14, 0xd9cdb4); k.g.lathe([[3.4, 2.5], [2.7, 3.5], [1.2, 4.3], [0.1, 4.7]], 14, 0xe0a040); }
-  { const k = new Kit(t, { add: (c: Col) => c } as unknown as Physics, 'ringside'); ringside(k); M.set('ringside', k); } /* its collision is added after the planting (world.ts), or every tree in the delta would move */
+  { const k = K('ringside'); k.ph = { add: (c: Col) => c } as unknown as Physics; ringside(k); } /* its collision is added after the planting (world.ts), or every tree in the delta would move */
   M.get('tollgate')!.g.push(0, 0, 0).pop();
   return M;
 }

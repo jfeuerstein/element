@@ -18,7 +18,7 @@
     "uniform": [2, "package 7: uSee through .at"]
   },
   "src/game/player.ts": {
-    "square": [2, "package 7: how far one may walk"]
+    "square": [9, "the fence: the delta alone ends there, and tiles are counted from its corner"]
   },
   "src/game/survey.ts": {
     "square": [17, "package 6: the survey picture covers the one square; the shader already asks WIN.survey"]
@@ -84,7 +84,7 @@
     "list": [4, "PV is compared with p+uOrg where it is used; the ring in the worn plaster by the .replace before customProgramCacheKey"]
   },
   "src/render/lamps.ts": {
-    "square": [6, "the picture of the lamps covers the one square; the shader already asks WIN.lamps"]
+    "square": [9, "half the width of the picture of the lamps, whose middle follows the eye (WIN.lamps)"]
   },
   "src/render/post.ts": {
     "matrix": [1, "iPV is a drawn matrix and gives drawn places"],

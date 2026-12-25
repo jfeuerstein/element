@@ -53,8 +53,10 @@ uniform vec3 uPaper, uInk, uFogCol, uSunDir, uSunCol, uCam, uKeyA, uKeyB, uTone;
 /** Brush marks laid along whichever plane a surface faces. r broad, g dab, b dry, a wash */
 vec4 strokesAt(vec3 p, vec3 n, float s, vec2 o){ vec3 w = pow(abs(n), vec3(5.)); w /= w.x+w.y+w.z; return texture2D(uPaint, p.xz*s+o)*w.y + texture2D(uPaint, p.zy*s+vec2(o.y,0.)+.37)*w.x + texture2D(uPaint, p.xy*s+vec2(o.x,0.)+.61)*w.z; }
 vec4 strokes(vec3 p, vec3 n, float s){ return strokesAt(p, n, s, fract(uOrg*s)); }
-/** Marks that are wider from afar: s goes from a to b with t. A place far out times a changing width is dust, so only the drawing's own metres are, and the way to its middle counts where the width stands still. */
-vec4 strokesFar(vec3 p, vec3 n, float a, float b, float t){ vec2 q = uOrg-uNear; return strokesAt(p+vec3(uNear.x,0.,uNear.y), n, mix(a, b, t), mix(fract(q*a), fract(q*b), t)); }
+/** Marks that are wider from afar: s goes from a to b with t. A place far out times a changing width is dust, so only the way from a middle nearby is (fade in origin.ts), and the way to that one counts where the width stands still. */
+vec4 strokesFrom(vec2 m, vec3 p, vec3 n, float a, float b, float t){ vec2 q = uOrg-m; return strokesAt(p+vec3(m.x,0.,m.y), n, mix(a, b, t), mix(fract(q*a), fract(q*b), t)); }
+vec4 strokesFar(vec3 p, vec3 n, float a, float b, float t){ vec4 r = strokesFrom(uNear, p, n, a, b, t); if(uNext.z > 0.) r = mix(r, strokesFrom(uNext.xy, p, n, a, b, t), uNext.z); return r; }
+float pencil(vec2 m, vec3 p, float n, float t){ float o = dot(uOrg-m, vec2(.62,.46)); return abs(fract(dot(p+vec3(m.x,0.,m.y), vec3(.62,1.25,.46))*mix(1.6, .35, t) + mix(fract(o*1.6), fract(o*.35), t) + n*1.4) - .5)*2.; }
 /** Value and temperature move together: thick strokes warm and light, thin ones cool and dark. */
 vec3 painted(vec3 c, vec4 a, vec4 b, float k){ float v = (a.r-.5)*.62 + (b.g-.5)*.34 + (a.a-.5)*.3; return c*mix(vec3(1.), exp(v*vec3(.86,.72,.46)*1.25), k); }
 float revealAt(vec2 p){
@@ -72,8 +74,7 @@ vec3 inkStage(vec3 col, vec3 wp, vec3 nW, float force){
   float n = texture2D(uNoise, laid(wp.xz,23.) + wp.y*.021).r;
   float t = L*(1.-uNight*.15) + (n-.5)*.22 - (1.-abs(nW.y))*.2;
   float wash = .53 + .19*smoothstep(.17,.25,t) + .16*smoothstep(.36,.46,t) + .12*smoothstep(.58,.70,t); /* a drawing not yet coloured in: nearly all of it is bare paper, and only the deepest shade gets a grey */
-  float ht = smoothstep(12., 140., dist), hf = mix(1.6, .35, ht), ho = dot(uOrg-uNear, vec2(.62,.46)); /* as with strokesFar */
-  float h = abs(fract(dot(wp+vec3(uNear.x,0.,uNear.y), vec3(.62,1.25,.46))*hf + mix(fract(ho*1.6), fract(ho*.35), ht) + n*1.4) - .5)*2.;
+  float ht = smoothstep(12., 140., dist), h = pencil(uNear, wp, n, ht); if(uNext.z > 0.) h = mix(h, pencil(uNext.xy, wp, n, ht), uNext.z); /* as with strokesFar */
   float hatch = smoothstep(.10,.42, h + smoothstep(.14,.32,t)*1.2) /* pencil strokes only where no light falls */;
   wash *= mix(.80, 1., mix(hatch, 1., smoothstep(14.,48.,dist)));
   vec3 pap = uPaper*mix(vec3(1.), vec3(.13,.19,.46), sqrt(uNight))*mix(vec3(1.), vec3(.95,.58,.60), uLow*(1.-uNight)); /* the bare sheet lies in the light of the hour: rosy at dusk, blue under the moon. White, it cut a hole into the night */ vec3 ink = mix(uInk*mix(1., .5, uNight), pap, wash);

@@ -8,7 +8,7 @@ For five builders: ground, kit, places, people, story. Folder `src/regions/floe/
 
 **Plans:** `floe-coast.svg` (the ice), `floe-city.svg` (closed), `floe-spring.svg` (open), `floe-keel.svg`, `floe-breathing.svg`, `floe-hush.svg`, `floe-firstsight.svg` and `floe-ledge.svg` (what the eye sees from the pass, projected from the data).
 
-**Changed against `WORLD.md`:** Wintermeet needs 0.76 km round its middle in spring, 0.88 if it is printed as water, not 0.58. Keel lies 311 m from the nearest sea, so its slipway is the longest anyone has seen; that is now what Keel is about. The northern lights are weather and mean nothing.
+**Changed against `WORLD.md`:** Wintermeet needs 0.76 km round its middle in spring, 0.88 if it is printed as water, not 0.58; the atlas says 0.88 now. Keel lies 311 m from the nearest sea, so its slipway is the longest anyone has seen; that is now what Keel is about. The northern lights are weather and mean nothing.
 
 ---
 
@@ -98,12 +98,12 @@ Sea level is 0 here and the tide of the delta (±0.82) fades out over the pass, 
 | Lane | Middle | Width | Crossed by |
 |---|---|---|---|
 | The Hinge, all along the shore | 7 cm | 6 to 12 | every way; the tide works in it |
-| First Reach | 4.2 | 34 | the way in, for 32 m at 373, −4446 |
+| First Reach | 4.0 | 34 | the way in, for 32 m at 373, −4446 |
 | Keel Reach | 4.6 | 44 | Keel to the city, 58 m at −383, −4772 |
 | The Plait, three strands | 4.4, 4.0, 5.2 | 28, 24, 36 | city to the Breathing Hole, three times |
 | Long Reach | 4.4 | 64 | Breathing Hole to the shore: 430 m along it |
 | Ship's Way | 5 | 26 | out of Long Street to the north-east, 560 m |
-| **The Board** | 4.2, with 51 white pans of 7 to 16 m radius | 660 × 470 | nobody has to. Everybody does |
+| **The Board** | 4.0, with 51 white pans of 7 to 16 m radius | 660 × 470 | nobody has to. Everybody does |
 
 Edge of the world: the **Flaw**, z about −6,120: open water with drift ice that moves west at 0.3 m/s and carries nobody back. Swimming out, the current turns you round; the engine's usual border stands behind it.
 
@@ -562,11 +562,11 @@ Any one is enough. They never disagree. A setting shows the thickness as rings r
 
 | Move | How | What it gives | Numbers |
 |---|---|---|---|
-| **Creep** | crouch, or walk | crosses all ice from 4 cm; lying flat (hold crouch): from 3 | 1.8 m/s; lying 1.1, load × 0.6 |
+| **Creep** | hold the low key (a keyboard has no walk, so it needs a key of its own) | crosses all ice from 4 cm; lying flat (hold crouch): from 3 | 1.8 m/s; lying 1.1, load × 0.6 |
 | **Pad** | get fast where it is white | the bad speeds happen on good ice | push 6 m/s²: 8 m/s after 5.3 m, 13 after 14 m |
 | **Line** | from pad to pad without dropping under 8 | the skater's puzzle | tightest bend at 13 m/s: radius 24; coast loses 0.35 m/s² |
-| **The hump** | on black ice, push through 5 to 6.6 without a break | starting where there is no pad | 0.27 s at full push; the ice opens after 0.35. Tight, and it can be learnt |
-| **The Throw** (Ilko teaches it) | stop dead on ice of 6 to 15 cm | your own wave arrives 0.4 s later and throws you | 0.24 m up for each m/s over 6: 1.7 m from runners, 4.3 from a sledge |
+| **The hump** | on black ice, push through 5 to 6.6 without a break | starting where there is no pad | 0.27 s at full push; the ice opens after 0.35. Two stars open behind you and you are through. Works from 3.7 cm; on 3 it does not |
+| **The Throw** (Ilko teaches it) | stop dead on ice of 6 to 15 cm | your own wave arrives 0.4 s later and throws you. On ice under 5 cm it breaks it instead: **never stop dead on black** | 0.24 m up for each m/s over 6: 1.7 m from runners, 4.3 from a sledge |
 | **Borrowed wave** | hop when a wave passes under you: a friend's, a sledge's, your own come back from a wall | a jump half as high again | waves run at 5.8 m/s and turn at every flank and pressure ridge |
 | **Knock** | run in a circle on purpose | a hole just where you want one | radius 6, each round doubles the load, for you run in your own wave: 6 cm opens after one, 10 cm after three |
 | **Tow** | rope and hook to a sledge, a sail hare, a friend | speed for nothing | to 24 m/s |
@@ -575,11 +575,22 @@ So running, the thing one does everywhere else in this world, is here a tool for
 
 **With the four hands:** tide makes plates (6 s; here always 12, it is night) and mends stars before they open. Stone throws a weight ahead: where it stays, you may go. Ember must keep its hands in its pockets, or uses them: a warm line drawn across a floe is a saw. Wind pushes you through the hump, from any pad and none. Plainhand has the pole: laid across, it saves you from every hole once.
 
+### What the grey page taught
+
+The rule was built before any model: `src/spike/bend`, one page (`node src/spike/bend/build.mjs`), First Reach and fifteen pans of the Board, played so far only by scripts (`node tools/world/bend.mjs`, `tests/bend.test.mjs`). Until people have played it, read this as what the numbers say, not as what is fun.
+
+1. **The bend has to be drawn, and as a map draws a hill.** One line for each 3 cm down or up. Slow, it is round and lies under you. At a run it is three times as deep and a crest stands before your feet. Fast, you run on the crest and the hollow lies behind. The picture comes from a true wave field (128 × 128 over 64 m, 0.7 ms) and is as deep as the rule says at every pace to within a tenth, up to a sprint.
+2. **"Fast is dry" hides the rule from whoever always sprints.** They cross First Reach in 22 s and meet nothing. So the wind puts **deep snow, 11 m of it, before the first black ice**: nobody leaves it faster than 4.8 m/s. A sprinter then hears two stars open behind them within ten seconds, and comes through dry. A runner gets wet. A creeper hears it sing. First Reach needs this drift, and so does every place where the rule is met for the first time.
+3. **Black ice that teaches is 3.8 to 4.2 cm.** At 4.3 a run only makes stars and never opens; under 3.7 the hump cannot be done. Lanes of 4.4 to 5 cm in the table of section 1 forgive a run: right for Long Reach, too kind for First Reach and the Board. Both are 4.0 now, and vary by no more than 0.2 (the other lanes by 0.4).
+4. **Spots of 3 cm** (frost flowers) belong at least 8 m behind the edge, where one is fast again.
+5. **Letting go is the commonest way in.** In boots you slide from a sprint through the bad pace within two seconds: wet. On blades it takes 170 m, and then: wet. Stop on white. This is the second half of the rule, and nobody will guess it from the first.
+6. **The one who goes first must be seen.** Mirrel waits at the edge of the black until you are within 20 m (14 s at most), goes low, and shows her own rings.
+
 ### Falling in
 
-You fall in often. It costs eight seconds and some dignity.
+You fall in often. It costs eight seconds and some dignity: 7.3 from the splash until you stand.
 
-Swim to the edge you came from; roll out, do not climb (hold back, then jump). Then you are wet, and in 20 s your coat is frozen: you clatter, glide 15 % shorter, slide twice as far, and the first blow in a bout breaks ice instead of you. Any kitchen, any fire, five seconds, and you are dry. No damage, no meter, no death by cold. People throw you a rope and a remark. Forty kitchens have forty remarks.
+1.3 s without breath, in which you hardly swim. Then to the edge *you want*, not the one you came from: the way out should lead on, or the lane is never crossed. Hold on; jump, or just keep pushing for two seconds. Out on your belly (1.6 s), roll 2.5 m away from the hole, lie, kneel, stand (2.2 s). The hole stays for 45 s and then skins over. Then you are wet, and in 20 s your coat is frozen: you clatter, glide 15 % shorter, slide twice as far, and the first blow in a bout breaks ice instead of you. Any kitchen, any fire, five seconds, and you are dry. No damage, no meter, no death by cold. People throw you a rope and a remark. Forty kitchens have forty remarks.
 
 ### What cold gives you, and no other region does
 

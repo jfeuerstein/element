@@ -43,5 +43,7 @@ export const PAGES: Page[] = [
   { id: 'fold', title: 'The Quiet Fold', war: '(blank)', lm: ['barn', 'kiln', 'needle'], blurb: 'The old map is white here. The old map is wrong.', q: 'Does the valley go on the map at all?', publish: ['Draw the valley', 'Letters could finally arrive.'], seal: ['Leave the page white', 'They have been hiding for nine years. Let them.'], amend: ['Draw a letterbox', 'A box at the Needle. The valley is nobody’s business.'], clue: 'letters', clueText: 'Jossa has written home sixty times and posted none of it.' },
   { id: 'windharp', title: 'The Windharp', war: 'High Point', lm: ['harp', 'landing', 'pine'], blurb: 'The last house of the wind people.', q: 'What does the page say about the climb?', publish: ['Draw the stair', 'So that nobody forgets it was here.'], seal: ['Draw it as unclimbable', 'So that nobody sells tickets.'], amend: ['Write down their rule', 'Come up. Carry something down. Say who told you.'], clue: 'rule', clueText: 'The rule stone on the Doorstep is still readable.' },
 ];
-export const page = (id: string) => PAGES.find(p => p.id === id)!;
-export const lm = (id: string) => LM.find(l => l.id === id)!;
+/** Pages and landmarks of the regions that are there just now. `PAGES` and `LM` stay the delta's: its story counts them. */
+export const MORE: { pages: Page[]; lm: Landmark[] } = { pages: [], lm: [] };
+export const page = (id: string) => (PAGES.find(p => p.id === id) ?? MORE.pages.find(p => p.id === id))!;
+export const lm = (id: string) => (LM.find(l => l.id === id) ?? MORE.lm.find(l => l.id === id))!;
