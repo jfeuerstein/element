@@ -14,7 +14,7 @@ export const VIEWS = {
   // things in motion, twelve pictures each
   fire: { n: 12, d: 3, a: "at(-118,330,2.2,18.6);side(2.2);g.pl.disc='fire';tap('KeyR')" }, water: { n: 12, d: 3, a: "at(236,290,2.6,10);side(2.6);g.pl.disc='water';tap('KeyR')" }, air: { n: 12, d: 3, a: "at(-440,410,1.5,10);side(1.5);g.pl.disc='air';tap('KeyR')" }, earth: { n: 12, d: 3, a: "at(-440,410,1.5,10);side(1.5);g.pl.disc='earth';tap('KeyR')" },
   fire2: { n: 12, d: 3, a: "at(-60,300,2.2,21);side(2.2);g.pl.disc='fire';tap('KeyQ')" }, water2: { n: 12, d: 3, a: "at(-440,410,1.5,16);side(1.5);g.pl.disc='water';tap('KeyQ')" }, air2: { n: 12, d: 3, a: "at(-440,410,1.5,10);side(1.5);g.pl.disc='air';tap('KeyQ')" }, earth2: { n: 12, d: 3, a: "at(-440,410,1.5,10);side(1.5);g.pl.disc='earth';tap('KeyQ')" },
-  dust: { n: 12, d: 5, a: "at(-118,330,1.5,10);key('KeyW');key('ShiftLeft')", z: "key('KeyW',false);key('ShiftLeft',false)" }, steps: { n: 12, d: 6, a: "at(246,296,-.5,17);key('KeyW')", z: "key('KeyW',false)" },
+  dust: { n: 12, d: 5, a: "at(-118,330,1.5,10);key('KeyW');key('ShiftLeft')", z: "key('KeyW',false);key('ShiftLeft',false)" }, steps: { n: 12, d: 6, a: "at(252,278,2.356,17);key('KeyW')", z: "key('KeyW',false)" },
   smear: { n: 12, d: 2, a: "bout('tools');hit()" }, blows: { n: 12, d: 4, a: "bout('earth');hit()" }, burst: { n: 12, d: 4, a: "bout('water');hit()" }, theirs: { n: 12, d: 4, a: "bout('air');wind()" },
   cloth: { n: 12, d: 4, a: "at(-392,-386,2.4,16.5,1);side(2.4);key('KeyW');go(8);key('KeyW',false);key('KeyS')", z: "key('KeyS',false)" }, glide: { n: 12, d: 12, a: "glide()", z: "key('KeyW',false)" }, swim: { n: 12, d: 6, a: "at(-30,352,1.8,9);key('KeyW')", z: "key('KeyW',false)" },
 };
