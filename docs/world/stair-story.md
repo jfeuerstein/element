@@ -27,6 +27,7 @@ The form is that of `src/data/tales.ts`. A **beat** belongs to a person, or to a
 | `out.ts` | Kori, Tull, Lo Wen, the tile, the ledger, the round stone, the grass on the Hat |
 | `things.ts` | what the rope has left lying about: two things to look at, and five that only stand there (`PROPS`) |
 | `turn.ts` | the table, how Anka hears of it, the pull, the page at the Sink, what follows each of the other pages |
+| `sheet.ts`, `wall.ts`, `asked.ts` | the nine pages in their new form, not switched on yet (stair-country.md, section 6) |
 | `pages.ts`, `crowd.ts`, `index.ts` | pages, landmarks, the end of the book; the calls; the order of a visit and the notebook |
 
 | Memory | Meaning |
