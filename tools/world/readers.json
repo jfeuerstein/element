@@ -116,6 +116,14 @@
     "picture": [1, "all of it runs along the fall, in its own metres"],
     "hash": [1, "the number of a needle, no place"]
   },
+  "src/regions/stair/places/falls.ts": {
+    "picture": [1, "runs along the fall, in its own metres"],
+    "hash": [1, "the number of a needle, no place"]
+  },
+  "src/regions/stair/places/smoke.ts": {
+    "picture": [2, "looked up by the puff's own numbers"],
+    "hash": [1, "the number of a puff, no place"]
+  },
   "src/ui/map.ts": {
     "square": [24, "package 6: the map of the one square, and one page cut out of it (`sheet`)"]
   }
