@@ -20,7 +20,7 @@ const KINDS = [
   ['screen', /\.project\(|\.unproject\(|\.lookAt\(/g, null, 'the picture, or a look at something'],
   ['light', /new THREE\.(HemisphereLight|SpotLight|RectAreaLight|LightProbe)\b/g, null, 'three.js reads the place of a hemisphere light as its direction: it has to stand at O.x, 1, O.z'],
   ['uniform', /\bu(Cam|See|Ring|Glow|GlowA|Flare|Stones|MkP|Me|Foot)\.value\b/g, null, 'a place in a uniform, not through .at'],
-  ['square', /\bHALF\b/g, null, 'the one square of the delta'], // not asked in src/world: that is the ground as numbers, in true metres, and there HALF is the delta's own sheet
+  ['square', /\bHALF\b|\boutside\(/g, null, 'the one square of the delta'], // not asked in src/world: that is the ground as numbers, in true metres, and there HALF is the delta's own sheet
   ['copies', /\.setMatrixAt\(/g, null, 'copies set down in one buffer: seat() them, or build them round their own middle'],
   ['pattern', /\b(vWP|wp)(\.(x|z|xz|zx|xy|zy|yx|yz|xyz|zyx))?\b(?!\s*[;=,)]|\.y\b)\s*[-+*/]|\bdot\(\s*(vWP|wp)\b/g, /uOrg/, 'something drawn on the world'],
   ['picture', new RegExp(`texture2D\\(\\s*(${PICT})\\s*,`, 'g'), /uOrg|\u0001/, 'a picture that repeats or that shows the land'],
@@ -31,7 +31,7 @@ const KINDS = [
 export const readers = () => readdirSync(root + 'src', { recursive: true }).map(f => String(f).replaceAll('\\', '/')).filter(f => f.endsWith('.ts') && !f.endsWith('.data.ts') && !f.startsWith('spike/') && f !== 'core/origin.ts').sort().flatMap(f => scan('src/' + f, readFileSync(root + 'src/' + f, 'utf8')));
 /** All readers in the text of one file. */
 export function scan(f, raw) { const L = [], t = comments(raw), b = bare(t);
-    for (const [kind, re, ok, what] of KINDS) for (const m of kind === 'square' && (/src\/world\//.test(f) || !/import[^;]*\bHALF\b[^;]*layout'/.test(t)) ? [] : t.matchAll(re)) {
+    for (const [kind, re, ok, what] of KINDS) for (const m of kind === 'square' && (/src\/world\//.test(f) || !/import[^;]*\b(HALF|outside)\b[^;]*layout'/.test(t)) ? [] : t.matchAll(re)) {
       const from = kind === 'list' ? t.lastIndexOf(';', m.index) + 1 : Math.max(...[';', '{', '}'].map(c => t.lastIndexOf(c, m.index)), 0), ends = [';', '{', '}'].map(c => t.indexOf(c, m.index + m[0].length)).filter(i => i > 0), to = kind === 'list' ? t.indexOf(';', m.index) : ends.length ? Math.min(...ends) : t.length; let st = (kind === 'list' ? t : b).slice(from, to < 0 ? t.length : to);
       if (kind === 'picture') { let i = m.index + m[0].length, d = 1; while (i < t.length && d) { const c = t[i++]; if (c === '(') d++; else if (c === ')') d--; } st = b.slice(m.index, i); }
       const hidden = b[m.index] === '\u0001', right = hidden && kind !== 'list' || !!ok?.test(st); L.push({ file: f, line: raw.slice(0, m.index).split('\n').length, kind, what, right, text: raw.slice(Math.max(0, m.index - 40), m.index + 90).replace(/\s+/g, ' ') });

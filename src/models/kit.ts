@@ -44,6 +44,7 @@ export class Kit {
   /** It moves: it is built round 0, 0, 0 and set down by whoever moves it, and its solids stay single objects. To be said before anything is built. */ private free = false; get loose() { return this.free; } set loose(b: boolean) { this.free = b; if (b) this.mid = { x: 0, z: 0 }; }
   /** from where on it is drawn how */ swap: Swap = PLAIN; private rowsOf = new Map<string, { name: string; tint: number[]; at: number[] }>(); copies: Copies | null = null;
   constructor(public t: Terrain, public ph: Physics, public name = '') { this.g.fine = () => this.near().a; this.g.thin = new Geo(); this.g.runs = []; }
+  /** It is a room far under the ground: drawn only for whoever is in it. */ deep = false;
   private near() { const e = this.g.m.elements, k = this.g.unit || squareOf(e[12], e[14]); let q = this.small.get(k); if (!q) this.small.set(k, q = { a: new Geo(), b: new Geo(), f: new Geo(), s: new Geo(), l: new Geo() }); return q; }
   /** Whatever `f` builds stays in one piece and is drawn in full, or plainly, all at once. */
   asOne(f: () => void) { const g = this.g, was = g.unit; g.unit ||= squareOf(this.x - this.mid.x, this.z - this.mid.z); f(); g.unit = was; return this; }
@@ -103,7 +104,7 @@ export class Kit {
     for (const q of C.squares) { const near = of(q.near, MATS.solid), far = q.n ? mk(stretch(plain, q.at, q.n, q.ball), MATS.solid) : null, shade = q.n ? forShadow(mk(stretch(plain, q.at, q.n, q.ball), MATS.solid)) : null, small = q.s ? forShadow(mk(stretch(G[q.few], 0, q.s, q.low), MATS.solid)) : null, props = of(q.props, MATS.solid), few = of(q.few, MATS.solid), c = (far ?? near ?? props ?? few)!.geometry.boundingSphere!; if (far) far.visible = false; if (few) few.visible = false; shade?.geometry.setDrawRange(q.at + q.f, q.n - q.f);
       this.squares.push({ x: c.center.x, y: c.center.y, z: c.center.z, r: c.radius, near, far, shade, small, props, few, less: false, at: q.at, f: q.f, n: q.n, plain: false }); }
     if (this.squares.length > 1) { this.whole = mk(plain, MATS.solid); this.whole.visible = false; } of(C.lit, MATS.lit); of(C.win, MATS.win); this.sails = of(C.cloth, MATS.cloth); if (this.sails) { this.sails.castShadow = true; this.sails.customDepthMaterial = clothDepth; } if (C.many.length) { const R = (this.copies = new Copies(C.mid, this.swap.back)); for (const q of C.many) { const more = ([[q.lit, MATS.lit], [q.win, MATS.win]] as const).filter(([i]) => i >= 0).map(([i, mat]) => ({ geo: G[i], mat })), form = (i: number) => (i < 0 ? more : [{ geo: G[i], mat: MATS.solid }, ...more]); R.add({ rows: q.rows, forms: [{ to: this.swap.from, bits: form(q.near) }, { to: Infinity, bits: form(q.far) }], dark: q.flat || q.far < 0 ? null : { geo: G[q.far], mat: MATS.solid, to: this.swap.shade } }); } R.darks.forEach(forShadow); o.add(R.group); }
-    o.userData.lamps = this.lamps; return o;
+    this.deep = C.balls.length > 0 && C.balls.every(b => b[1] + b[3] < -100); o.userData.lamps = this.lamps; return o;
   }
   /** Chooses for an eye at this place how finely each square is drawn. In a bout nothing of the backdrop throws a shadow into the ring (`off`), and never what throws none into the picture. */
   view(x: number, y: number, z: number, off = false, eye?: Sight, sun?: THREE.Vector3) {
@@ -113,7 +114,11 @@ export class Kit {
   }
   /** Gives everything back that `take` made. */
   drop(o: THREE.Object3D) { letGo(o); this.squares = []; this.whole = this.sails = null; this.copies = null; }
-  setOn(g: THREE.Object3D, on: boolean) { g.visible = on; for (const c of this.cols) c.off = !on; }
+  /** How far the nearest of it is from here, over the ground. */
+  off(x: number, z: number) { let d = Infinity; for (const q of this.squares) d = Math.min(d, Math.hypot(q.x - x, q.z - z) - q.r); return d; }
+  /** It is put away while it lies too far behind whoever has left the delta, and comes back as it was. */ private away = false;
+  behind(g: THREE.Object3D, far: boolean) { if (far && g.visible) { g.visible = false; this.away = true; } else if (!far && this.away) { this.away = false; g.visible = true; } }
+  setOn(g: THREE.Object3D, on: boolean) { this.away = false; g.visible = on; for (const c of this.cols) c.off = !on; }
 }
 /** An outline of its own for a thing that is drawn like the people, such as stone thrown up in a bout or a staff in the hand: the same shape again, pushed out a line's width behind itself. */
 const lineMat = (a: number) => { const m = new THREE.MeshBasicMaterial({ color: 0x2c2624, side: THREE.BackSide, fog: false }); m.onBeforeCompile = s => { s.uniforms.uPxM = U.uPxM; s.uniforms.uLineW = U.uLineW; s.vertexShader = 'attribute vec3 aOut; uniform float uPxM, uLineW;\n' + s.vertexShader.replace('#include <project_vertex>', 'vec4 mvPosition = modelViewMatrix*vec4(position,1.); mvPosition.xyz += normalize((modelViewMatrix*vec4(aOut,0.)).xyz+vec3(0.,0.,1e-4))*max(uLineW*1.15, 1.3*-mvPosition.z/uPxM); gl_Position = projectionMatrix*mvPosition;'); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.a = ' + a.toFixed(1) + ';'); }; m.customProgramCacheKey = () => 'ownline' + a; return m; };

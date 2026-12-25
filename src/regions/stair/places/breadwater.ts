@@ -1,6 +1,6 @@
 // Breadwater, the Fourth of the twelve basins: walls, quays, terraces, stairs, the Warm Wall, the Polite Gap, the Aunts, the weirs, two locks and six mills. `build` is handed kits and gives back what an engine needs to know; it makes no mesh, and runs in the worker (index.ts).
 // Everything is written in the frame of the basin (plan.ts): x to the right bank, z down the river, y the true height.
-import type { At } from '../../../world/contract';
+import type { At, Door } from '../../../world/contract';
 import type { Kit } from '../../../models/kit';
 import { AUNTS, AXLE, B, backOf, basin, BED, EDGE, F4, type Frame, FRAMES, GAP, LOCK, MILLS, QUAY, RISE, ROAD, ROWS, STAIRS, THICK, WALK, WARM, WEIR, X } from './plan';
 import { freeSide, houseCols } from '../parts';
@@ -17,7 +17,6 @@ import type { Locks } from './water';
 
 /** A square peg for the windle: `up` lets water in, the other way lets it out. `lock`: the pegs of the chamber that stands in basin `n`; `bell`: the bell on the gauge post. */
 export interface Peg { kind: 'basin' | 'lock' | 'bell'; n: number; at: At }
-export interface Door { at: At; to: At; name: string }
 /** What the builders write down beside the kits: plain numbers, true metres. */
 export interface Notes { doors: Door[]; /** places with a name and the height of the floor */ spots: Record<string, [x: number, y: number, z: number, yaw: number]>; /** lamps of what moves; those of the kits know their place themselves */ lamps: [number, number, number, number][]; pegs: Peg[]; /** trees and pots, for whoever keeps the plants */ plants: Plant[]; /** chimneys that smoke */ smoke: Chimney[]; fires: Fire[]; /** What a story can ask for: `hats`, has walked past every one of these five; `rings`, has stood in one of these three. True metres and how near. */ marks: Record<'hats' | 'rings', [x: number, y: number, z: number, near: number][]> }
 export const notes = (): Notes => ({ doors: [], spots: {}, lamps: [], pegs: [], plants: [], smoke: [], fires: [], marks: { hats: [], rings: [] } });
@@ -39,7 +38,7 @@ export function* build(kit: Get): Generator<void, Notes> {
   const P = notes(), use = using(kit, 'stair.4.walls'), spot = (id: string, x: number, y: number, z: number, yaw = 0) => { const [X0, Z0] = F4.out(x, z); P.spots[id] = [X0, y, Z0, yaw + F4.ry]; };
   P.marks.hats = AUNTS.map(([, z]) => { const [a, b] = F4.out(B.W + 5, z); return [a, B.quay, b, 8]; }); P.marks.rings = GAP.z.map(z => { const [a, b] = F4.out(-B.W - GAP.d, z); return [a, B.quay, b, 7]; });
   banks(use); yield; lower(use); yield; upper(use); gap(use('stair.4.left')); warm(use('stair.4.left'), P); yield; aunts(use('stair.4.right')); road(use('stair.4.left')); yield; next(use, 5); solids(use('stair.5.houses'), 5); yield; solids(use('stair.4.houses'), 4); yield; moving(kit, P); room(use('stair.4.room'), P); yield;
-  const [dx, dz] = F4.out(-124.4, WARM.door), [ix, iz] = F4.out(-131, WARM.door + 1.5); P.doors.push({ name: 'The bakehouse', at: [dx, dz, F4.ry - H, B.quay], to: [ix, iz, F4.ry - H, ROOM] });
+  const [dx, dz] = F4.out(-124.4, WARM.door), [ix, iz] = F4.out(-131, WARM.door + 1.5); P.doors.push({ label: 'Go into the bakehouse', at: [dx, dz, F4.ry - H, B.quay], to: [ix, iz, F4.ry - H, ROOM] });
   spot('quay', -112.5, B.quay, 22, PI); spot('square', -117, B.quay, 26, -H); spot('warm', -124, B.quay, 25, -H); spot('sela', -117, B.quay, 28, H); spot('gap', -121, B.quay, -34, H); spot('west', -148, B.quay, 1, H); spot('aunts', 114, B.quay, -4, -H); spot('wall', 0, B.up, -64, 0); spot('mills', -40, B.quay, 65.5, 0); spot('glass', -104, B.bed + 0.8, -34, 0); spot('lock', 44, B.quay, 63, 0); spot('fifth', -76, B.up, -64, PI); spot('terrace', -130, B.two, 24, H); spot('roofs', -145, B.three, 40, H); spot('mill quay', 20, B.quay, 64, 0);
   const on = (id: string): Dress => ({ k: use(id), plant: (kind, x, y, z, s = 1) => { const [a, b] = F4.out(x, z); P.plants.push([kind, a, y, b, s]); }, smoke: (x, y, z) => { const [a, b] = F4.out(x, z); P.smoke.push({ x: a, y, z: b, big: true }); } }); leftBank(on('stair.4.left')); yield; rightBank(on('stair.4.right')); wallLow(on('stair.4.low')); wallUp(on('stair.4.up')); piles(use('stair.4.bed')); yield; hung(use, 4); yield; hung(use, 5); yield; trees(use('stair.4.trees'), P.plants);
   const peg = (kind: Peg['kind'], n: number, x: number, z: number, y: number) => { const [a, b] = F4.out(x, z); P.pegs.push({ kind, n, at: [a, b, 0, y] }); }; peg('basin', 4, -22, 65.2, B.quay); peg('lock', 4, L0 - 1.4, 60.4, B.quay); peg('lock', 5, L0 - 1.4, -67.6, B.up); peg('bell', 4, -111, 20, B.quay); return P;

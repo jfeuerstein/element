@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Unfinished Atlas: rope test</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b0d11;color:#dfe3e8;font:17px/1.5 Georgia,'Times New Roman',serif;overflow:hidden} canvas{display:block;position:fixed;inset:0;width:100vw;height:100vh;filter:grayscale(1);outline:none}
+  #key{position:fixed;left:0;right:0;bottom:5vh;text-align:center;pointer-events:none} #key span{margin:0 .4em;background:#0b0d11b8;padding:6px 14px 6px 8px;border-radius:3px;white-space:nowrap} #key span.bare{padding:6px 2px 6px 8px}
+  kbd{font:inherit;border:1px solid #dfe3e8aa;border-radius:4px;padding:1px 9px;margin:0 6px 0 0;background:#0b0d11b8} kbd.long{padding:1px 26px}
+  #bag{position:fixed;left:24px;bottom:5vh;pointer-events:none;letter-spacing:.2em;font-size:22px;text-shadow:0 0 5px #000} #esc{position:fixed;right:20px;top:16px;opacity:.75;pointer-events:none} #esc kbd{margin:0 0 0 8px}
+  .card{position:fixed;inset:0;background:#0b0d11e8;overflow:auto;display:flex} .card[hidden]{display:none} .card>div{max-width:34em;padding:4vh 24px;margin:auto} h1{font-size:26px;font-weight:normal;margin:0 0 .6em}
+  button{font:inherit;padding:8px 22px;border:1px solid #dfe3e8;background:none;color:inherit;border-radius:3px;cursor:pointer;margin:0 12px 12px 0} button.main{background:#dfe3e8;color:#0b0d11} button:focus-visible{outline:2px solid #dfe3e8;outline-offset:3px} button:disabled{opacity:.5} .set{margin:1.4em 0} .set button{border-color:#dfe3e866}
+  textarea{font:inherit;width:100%;box-sizing:border-box;background:#161a20;color:inherit;border:1px solid #dfe3e866;border-radius:3px;padding:10px} pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,Menlo,monospace;background:#161a20;padding:12px;border-radius:3px;user-select:all} label{display:block;margin:1.2em 0 .4em}
+</style></head>
+<body><div id="key"></div><div id="bag"></div><div id="esc"></div>
+<div class="card" id="start"><div><h1>Rope test</h1><p>Five minutes. Nothing you do here is sent anywhere. <kbd>Esc</kbd> stops it whenever you like.</p>
+<div class="set"><button id="snd" aria-pressed="true">Sound: on</button><button id="low" aria-pressed="false">Heights: as they are</button></div><button id="go" class="main" disabled>One moment</button><button id="new" hidden>From the start</button></div></div>
+<div class="card" id="rest" hidden><div><h1>Stopped</h1><button id="on" class="main">Go on</button><button id="done">I stop here</button><div class="set"><button id="snd2" aria-pressed="true">Sound: on</button></div></div></div>
+<div class="card" id="end" hidden><div></div></div>
+<script type="module" src="./page.ts"></script></body></html>

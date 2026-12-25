@@ -53,7 +53,7 @@ ${GROUND}${CLIFF}${BLOCKS}\nuniform float uTide; uniform sampler2D uShadeMap; fl
             diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb*vec3( .27, .22, .25 ), ln*.8*pen*gRk ); } }`,
       normalFrag: `if( gRk > .01 ){ vec3 wn = vec3( 0. ); for( int i = 0; i < 4; i++ ){ vec2 of = vec2( i < 2 ? -1. : 1., i == 0 || i == 2 ? -1. : 1. )*3.4; wn += lieAt( uHeight, vWP.xz+of ).gab; } wn = normalize( mix( inverseTransformDirection( normal, viewMatrix ), normalize( wn.xzy ), gRk*.85 ) ); vec3 sd = normalize( vec3( wn.z, .0001, -wn.x ) ); wn = normalize( wn + ( sd*gCl.x*.75 + vec3( 0., 1., 0. )*gCl.y*.6 )*gRk ); normal = normalize( ( viewMatrix*vec4( wn, 0. ) ).xyz ); }`,
     });
-    this.mat = groundMat({ uMat: DELTA.paint, uHeight: DELTA.height, uWin: win(WIN.delta) }); this.far = groundMat({ uMat: U.uMat, uHeight: U.uHeight, uShadeMap: { value: NONE } /* the plants of the tiles lay no shade in a picture yet */ });
+    this.mat = groundMat({ uMat: DELTA.paint, uHeight: DELTA.height, uWin: win(WIN.delta) }); this.far = groundMat({ uMat: U.uMat, uHeight: U.uHeight, uShadeMap: this.dark });
     // what is far away is drawn by quarters of the map, not by pieces: each quarter holds all its pieces at their plainest and lists those that are plain at the moment
     const H = Math.ceil(CH / 2), land: Land = { h: t.h, row: N, at: 0, x: -HALF, z: -HALF, delta: true }; for (let b = 0; b < 4; b++) this.quarters.push({ mesh: null!, parts: [], stale: true });
     for (let cj = 0; cj < CH; cj++) for (let ci = 0; ci < CH; ci++) this.piece(land, ci, cj, this.quarters[(cj < H ? 0 : 2) + (ci < H ? 0 : 1)]);
@@ -69,7 +69,8 @@ ${GROUND}${CLIFF}${BLOCKS}\nuniform float uTide; uniform sampler2D uShadeMap; fl
 
   // ── ground that comes and goes ──
   /** Tells where the pictures of new land go. Has to be called before the first frame. */
-  card(r: THREE.WebGLRenderer, x: number, z: number) { if (!this.stream || this.view) return; this.view = new LandWindow(r, { height: DELTA.height.value!, paint: DELTA.paint.value! }, this.stream); this.stream.clock.add('land', this.view.opening(x, z), -2, 'draw'); }
+  card(r: THREE.WebGLRenderer, x: number, z: number) { if (!this.stream || this.view) return; this.view = new LandWindow(r, { height: DELTA.height.value!, paint: DELTA.paint.value! }, this.stream); this.dark.value = this.view.shade; this.stream.clock.add('land', this.view.opening(x, z), -2, 'open'); }
+  /** The shade of what grows on tiles. */ private dark = { value: NONE };
   /** The tiles that can be seen: their ground is drawn and has its colours. */
   drawn: Held[] = [];
   private tiles = new Map<string, Quarter>();

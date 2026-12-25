@@ -649,7 +649,7 @@ Never by falling to death, always by hanging there. **Every failure is back in p
 | From the Loft to the Post | 1.9 km | the Teeth, the glider, the Slot, no foot on the ground | 2.5 min |
 | Round the three rocks | 240 m | against the wind on one side | 45 s |
 
-**The Teeth are yours to build.** Three of the fifteen lines hang there. Twelve gaps are left, and twelve lines are what you may leave in the region. From below nothing can be thrown: they stand in ice, 100 m tall. One walks up to the Loft and *flies* the ropes down, from top to top, with the end at the belt. It takes an evening. Then it hangs there, seen from three places, and from the next day on there are small dots on it that are not you. Page `loft` is about that.
+**The Teeth are yours to build.** Three of the fifteen lines hang there. Twelve gaps are left, and twelve lines are what you may leave in the region. (The grey page says nine, not twelve: see below.) From below nothing can be thrown: they stand in ice, 100 m tall. One walks up to the Loft and *flies* the ropes down, from top to top, with the end at the belt. It takes an evening. Then it hangs there, seen from three places, and from the next day on there are small dots on it that are not you. Page `loft` is about that.
 
 Why it lasts: the first line is about you, the second about the wind, and the tenth about who else is on it.
 
@@ -673,6 +673,18 @@ Why it lasts: the first line is about you, the second about the wind, and the te
 >
 > **Do not:** build the town, the people, the glacier; change the player's file (say what you need); make anything that pulls one along by a key press.
 
+### What the grey page has taught so far
+
+It stands: `src/spike/sag/`, one file with `node src/spike/sag/build.mjs`, played by five scripts (`node tools/world/sag.mjs`), held by `tests/sag.test.mjs`. **Nobody has sat down at it yet.** What follows was learnt by building it; whether the rule is felt is for five people to say.
+
+- **Flying a rope down works only where it falls little.** The tops are 5.8 m wide. Of eighteen ways to steer from one to the next, twelve land where it falls 0.3 m for each metre, five at 0.63, four at 0.74. Six of the fifteen gaps of the Teeth fall more than 0.7. So those six hang from the start, or get a shelf a little lower that one can land on; *nine* are left to build, not twelve. On the page the two upper lines hang and the two lower ones are the player's.
+- **The first look is from the side.** One starts next to the practice line, not behind it, and sees the first small one go down, come to a stand and pull herself up before one has touched a key. Behind the line one sees a dot.
+- **The game's jump key is let go, catch, and change in one.** It works because of one rule: a press in the last moments of a line means *on to the next one*, a press a little earlier does nothing worse than let him stand on the horn. Without that second half everybody who is early falls.
+- **The coat needs a key of its own.** The glider's key is the key to let go. On the page it is the one for running.
+- **Aim and take home share a key** and are told apart by where one looks: ahead to throw, back along one's own line to take it home. No script has ever mixed them up; people may.
+- **A line over an edge ends at the edge.** One hangs under it and has to pull oneself up (0.85 s). It needs no horn, but every place where a hook may bite needs a free spot of 70 cm behind the edge.
+- **The larger child says the rule from the other side.** She goes third, puts her feet down half way, then sets the frame level and hangs in the middle, on purpose, laughing. It costs one figure. Whether anybody sees it is a question for the first five.
+
 ---
 ## 8. Story
 
@@ -684,7 +696,7 @@ The office printed what it had. That was his first letter from the spring: "I am
 
 **Sixty-one years ago** the Crown sent forty men up to take the pass. Their map showed nothing there. They sat on the crest for nine days. In the tenth night they took off their boots, set them down in pairs with the toes pointing home, and went down in their socks, *because a man without boots cannot be sent any further.* Somebody pushed the boots into a crack in the ice, so that nobody would count them. One of the forty had frozen feet and only got as far as the inn. He was the last in. He told them that he had held the pass, alone, against thirty-nine. It is a good story, and nobody at that table has ever been obliged to tell a true one. His son is Dask, and heard it every winter.
 
-**Nineteen years ago** a boy went down from Letter Pass with forty spoons to sell. At the door his mother said: "Do not come home until you have sold the spoons." It was a joke. At the bend he turned round and nodded. In the delta one meets him under the name of Dobb. That autumn he wrote to her that all forty were sold. The letter was in the bag that Osk, the carrier, dropped through the snow on the crest; two hundred and twelve letters. Osk said that the post was late. Then that it had been a bad year. In spring he put a chair beside the ice.
+**Nineteen years ago** a boy went down from Letter Pass with forty spoons to sell. At the door his mother said: "Do not come home until you have sold the spoons." It was a joke. At the bend he turned round and nodded. In the delta one meets him under the name of Dobb. (Not yet: until the owner has said yes, no line in the Folds calls him her son, and none says he is not. The delta's words are frozen and stay as they are.) That autumn he wrote to her that all forty were sold. The letter was in the bag that Osk, the carrier, dropped through the snow on the crest; two hundred and twelve letters. Osk said that the post was late. Then that it had been a bad year. In spring he put a chair beside the ice.
 
 **In the war** the arms were taken off the signpost. Nobody has put them back, because nobody could agree on what should stand on them.
 
@@ -705,7 +717,7 @@ There is no best way, and no fourth answer. The three ways go to three different
 | **By the Chairs and Last Lamp. Four days. Any day of the year** (the Long Way) | 3. The inn is full to the stairs. Nobody is lost any more | **Halla** of Dry Socks: Edo has a fever, and the doctor comes on the fifth day, for four is what it takes and one went by before he heard. **Nebba**: nobody passes; the lines hang empty but for hers. **Hetta** has thirty coming in at the same moment, and nobody is last: the rule is over. She gives out numbers | Halla on the stairs of the inn, with the boy across her knees. She has set off herself. They must have passed the doctor. Nebba takes in the lines and rolls them up |
 | **Nothing** (the Post stays bare) | 0, and closed. The page prints a hole, with its worn edge | people go up with a finger in it. **Lubo** did. Kesse and the children went on ahead by another way, because they had agreed to meet | A lamp at the edge of the Slot. It has been filled up twice, by different people. Mim asks whether you are the one who draws |
 
-**Nobody with a name dies by a page.** Pirre keeps her life, Edo gets well. *Lubo* is found after eleven days, by the goat, behind a stable wall on the wrong side; he does not talk about it, and puts the lamp back where it stood, for the next. (Whether one of them may die is a question for the owner. The sheet is written so that nothing else changes if the answer is yes.)
+**Nobody with a name dies by a page.** Pirre keeps her life, Edo gets well. *Lubo* is found after eleven days, by the goat, behind a stable wall on the wrong side; he does not talk about it, and puts the lamp back where it stood, for the next. (For now this stays as it is, until the owner says otherwise. The sheet is written so that nothing else changes if he does.)
 
 **What it changes in Ropewalk is weight.** After each end some leave and some come, and the streets stand higher or lower: Road, nine houses fewer, streets up to 0.8 m higher, doors that no longer close; Rope, four houses more, and the Lap hangs so deep that the catch nets have to be lowered; Long Way, four fewer; bare, as it was. One walks over it and knows without being told.
 
@@ -742,7 +754,7 @@ Sum 75. With six pages of 20 (120), three proofs of 12 (36), one teacher of 10 a
 
 **Whoever comes from the ice** reaches the crest, the north door of Ropewalk, or the inn first, and comes to the Post from behind. All forty-one ask at once: "It is open? You came from there?" and pick up their bundles, and put them down again when they see that you were alone. Second openings are needed for steps 1, 2 and 3.
 
-**The Crossing** (23 min). *You asked nobody to come. They come.* Saved after each beat; a mistake costs time, never a life.
+**The Crossing** (23 min; three of them, as decided, and beats are shared wherever the ground is shared: that saves about a third). *You asked nobody to come. They come.* Saved after each beat; a mistake costs time, never a life.
 
 *Setting out* (3 min, for all ways). Thirteen people and two mules; the others will come after. Doctor Sallow, Pirre, Lubo, Kesse, Mim, Tock and Bo, Captain Shale, Grit, Olla, Harrow, a woman with her shawl in front of her face, and a young man with a hen. The dog stays. Mim counts, and says: fourteen. There are thirteen. She has counted you. Bo is walking.
 

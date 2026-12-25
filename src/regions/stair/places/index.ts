@@ -42,7 +42,7 @@ const afar = (id: string, basins: number[], instead?: string): Place => ({
 });
 
 /** What every basin one walks about in has in common: its own walls keep their broad stains, its plants, smoke, fires and lamps come out of the notes. */
-function* dressed(here: Here, kits: string[], N: Notes): Generator<void, Plants | null> { for (const k of kits) { calm(here.kit(k).mesh); yield; } for (const s of N.smoke) here.smoke(s.x, s.y, s.z, s.big); for (const f of N.fires) here.fire(f.x, f.y, f.z, f.s); for (const l of N.lamps) here.lamp(...l); if (!N.plants.length) return null; const P = yield* Plants.make(N.plants, here.mid); here.show(P.group); yield; return P; }
+function* dressed(here: Here, kits: string[], N: Notes): Generator<void, Plants | null> { for (const k of kits) { calm(here.kit(k).mesh); yield; } for (const s of N.smoke) here.smoke(s.x, s.y, s.z, s.big); for (const f of N.fires) here.fire(f.x, f.y, f.z, f.s); for (const l of N.lamps) here.lamp(...l); for (const d of N.doors) here.door(d); if (!N.plants.length) return null; const P = yield* Plants.make(N.plants, here.mid); here.show(P.group); yield; return P; }
 const names = (g: Get, to: string[]): Get => id => { if (!to.includes(id)) to.push(id); return g(id); };
 type Built = { kits: string[]; notes: Notes };
 
