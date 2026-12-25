@@ -15,7 +15,7 @@
    "film:intro ruyen:1 ruyen line fix:tower yun:1 pell:0 fix:cranes,bell bo:1 ruyen tavik ally:tavik",
    "near:flats bark:f1 ommi:0 fix:pole,rock dalt:1 noro:0 fix:stub dalt",
    "near:magpie bark:m1 sool:1 jin:0 fix:warship,ribs pao:2 fix:mound sool",
-   "near:tollgate ruyen brakka:0 tam fix:keep,bridge,falls fen:0 brakka pin:guo ruyen",
+   "near:tollgate ruyen brakka:0 tam fix:keep,bridge,falls fen:0 brakka pin:guo ruyen case",
    "near:terns rilla:1 liang:0 hesh:0 fix:banyan,wheel,flag liang tavik:0",
    "near:mirror sanna:1 dru:1 fix:pagoda,oldgran,listener sanna",
    "near:fold harl:0 jossa:0 daro:0 fix:barn,kiln,needle daro",
@@ -62,12 +62,12 @@
    "film:intro ruyen:2 ruyen line fix:tower pell:0 yun:1 zhan:0 bo:1 fix:cranes,bell yun hanzei:1 ally:hanzei tavik wick",
    "near:fold bark:w3 harl:0 jossa:1,1 daro:0 fix:barn,kiln,needle daro jossa una",
    "near:mirror bark:r1 dru:0 sanna:1 fix:pagoda,oldgran,listener dru sanna dru",
-   "ruyen near:tollgate bark:g2 fen:0 brakka:0 tam fix:keep,bridge,falls brakka pin:guo ruyen fen tam hanzei:1",
+   "ruyen near:tollgate bark:g2 fen:0 brakka:0 tam fix:keep,bridge,falls brakka pin:guo ruyen case fen tam hanzei:1",
    "near:windharp bark:p1 dobb:0 somi:1 fix:harp,landing,pine dobb somi pin:tenpa hanzei",
    "near:terns hesh:0 rilla:0 liang:0 fix:banyan,wheel,flag liang hesh wick:1",
    "near:magpie bark:d6 jin:0 sool:0 pao:0,1 pao fix:warship,ribs,mound jin sool jin",
    "near:flats bark:f1 dalt:1 ommi:0 noro:1 fix:pole,rock,stub dalt ommi dalt",
-   "ruyen:2,2 hanzei daro jossa ruyen"
+   "ruyen:2,2 case hanzei daro jossa ruyen"
   ]
  }
 }

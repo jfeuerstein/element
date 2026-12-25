@@ -16,7 +16,7 @@ To read one walk as a player hears it: `READ=thorough node tests/delta-story.tes
 
 | Who | With | Pages | Words |
 |---|---|---|---|
-| Thorough | Dao | mends all eight, finds all clues and pins, looks after everybody again, divides the atlas | 4,400 |
+| Thorough | Dao | mends all eight, finds all clues and pins, looks after everybody again, divides the atlas | 4,800 |
 | Contrary | Hanzei | seals all eight, begins with the last ones, hands the atlas on unfinished | 3,600 |
 | Hurried | Tavik | prints all eight, talks only to those who stand in the way | 3,200 |
 
@@ -40,7 +40,39 @@ Nearly everybody ended a talk on a dry last sentence: a short flat fact with a j
 | Liang | a maxim about progress | the form has a box for it |
 | Dao | two maxims about roads and bridges | says a proud thing twice; finds her own mistake |
 
-**Left alone, because it is good:** Ruyen's confession, Sanna's letter, Jin's "I would rather be a wreck than an address", Bo's "Then who is it for?", the Still One, Hanzei, Guo's and Tenpa's pins, Fen, Hesh, Una on the goat, nearly all the lines after a page.
+**Left alone, because it is good:** Ruyen's confession, Jin's "I would rather be a wreck than an address", Bo's "Then who is it for?", Jossa's medal, the Still One, Hesh, nearly all the lines after "publish" and "seal".
+
+**After the first reader** (section 6) the rhythm of these was cut again, because six people still sounded like one:
+
+| Person | How they talk now |
+|---|---|
+| Yun Qiao | in her offices: "As harbourmaster ...", "As dock inspector ...", "As my mother's daughter ..." |
+| Jin | gives people something to eat, and says little else |
+| Harl | asks what is in your bag, and does not wait for the answer |
+| Jossa | orders; counts who comes |
+| Fen | a lesson: read that out, say that again, that way |
+| Hanzei | tells on himself, with an example ("I said, wind.") |
+| Daro | confides, and swears you to silence. Shortens his words. The long breath belongs to Pell alone |
+| Bo, Tam, Wick | shorten their words, like children. Nobody else does, and a test watches it |
+
+A person names at most one place of the map in a talk, and says first what they have to say; the second name comes when one asks again. A test watches that too. Eight captions on the map are plain facts now.
+
+**Numbers.** Forty belongs to Noro's books. Eleven belongs to Jin's crew (and to the road from Sanna's village). Nine days belong to the barn. A hundred sails are Rukan's.
+
+**Who pays for the mended answer.** The first reader never had to be afraid of choosing, because the third answer pleased everybody within three lines. Now one meets the person who pays, a little later:
+
+| Page | Who | What |
+|---|---|---|
+| Harbour | the old people | sit by the well, where one cannot see the new board |
+| Flats | Ommi | four fares a week. She says no at once, and stays at no |
+| Magpie | Jin | has moved his bed next to the second door, and sleeps in his boots |
+| Terns | three families who came after the war | are not on the tree. Liang Qu asked about them at once, and nobody answered |
+| Tollgate | Brakka's carters | stood in the snow at noon, until the bell, and nobody knocked. Fen writes a line into her timetable |
+| Mirrormere | number twelve | one a night. Old Dru has to say "not tonight" |
+| Fold | Daro | wanted a name on a map, and got a box. He stays at no |
+| Windharp | Somi | a man carries down a roof tile and shows her the rule |
+
+At the end Liang Qu says what the answer will cost, and it stands. Ruyen has no answer. The last pages of the book keep the prices too.
 
 # 4. The years
 
@@ -57,19 +89,21 @@ One line of years. Every sentence has to fit it.
 
 # 5. Seeds for the regions outside
 
-Each is one plain line that also works for somebody who never travels on.
+Each is one plain line about the person who says it.
 
 | Who says it | The line | Where it comes up |
 |---|---|---|
-| Pell, after "Good tea." | the river smelled of toast once, for two days, eleven years ago | Stair Country: the loaves of the First; opens the question about the smell |
-| Sool, before the page is done | no water notes, "Payable in water" | Stair Country: the money of the Twelfth |
-| A caller on the Tern Steps | "My people came down the river, from a city that is all stairs." | Stair Country: the city itself |
-| Tavik, asked whether the ice is missed | taught a carrier the whole way home, eight verses, in one evening | Floe Coast: there are nine |
-| Una, first talk | a box for a carrier going north to a fever; "two spoons, morning and evening" | Floe Coast: whom it reached, and her letter |
+| Pell, first talk | the river smelled of toast once, for two whole days; she put the butter out, and nobody ever came | Stair Country: the loaves of the First; opens the question about the smell |
+| Sool, before the page is done | no water notes, "Payable in water"; she lives in a ship with a hole in it | Stair Country: the money of the Twelfth |
+| A woman on the Tern Steps | "Where I come from is all stairs. I still look for the next step." She is one of those who are not on the tree | Stair Country: the city itself |
+| Una, first talk | ran out after a carrier with a box of medicine, in daylight, and Jossa did not speak to her for a month | Floe Coast: the fever, and whom the box reached |
+| Tavik, now and then | taught somebody the whole way home once, eight verses, in one evening | Floe Coast: there are nine. Out of the main way, because the first reader found it "clearly means something, but not here" |
 
 # 6. What the readers said
 
-(three, one after the other; nothing yet)
+Three, one after the other. Each reads another walk, has seen nothing before, and is told nothing.
+
+**First reader** (the thorough walk with Dao; the text after the first mending). Remembered: Jossa's medal and the answer to it, the adjectives, the road builder who cannot read, the letters in the flour tin, the pencil that is not on the list of weapons, the school in the tunnel, the lantern on the back door. Did not remember: place names, the Four Tables, the Windharp. What was wrong: names of places before anybody had said anything; captions that joke like the people; no line of years; Sanna quoting the creature before she had been there; six people with one voice, and two with the same long breath; the same confession three times, the best one last; forty and eleven everywhere; five keys that open nothing; and above all "eight times I find the clever third way, and within three lines everyone has agreed to it". All of it is mended, the keys by a case (section 7).
 
 # 7. The case under the map table (for the builder)
 
@@ -100,7 +134,6 @@ The five pins give five keys, and the keys opened nothing. Now they open a flat 
 | five | eight empty covers, titles in five hands. "You do not keep the covers of a thing that you have lost." |
 | later | one cover for each look |
 
-
 # 8. The column: how every talk ends
 
 `READ=last node tests/delta-story.test.mjs` prints this. Left, the last sentence of each talk; right, how many words its sentences have (the last nine). A plus marks an ending that is new. Read it down, one person at a time, and ask: could this column belong to somebody else?
@@ -108,133 +141,137 @@ The five pins give five keys, and the keys opened nothing. Now they open a flat 
 ```
 ruyen
   If your two lines run close together they tell you nothing.     6 6 11
-  Look under that bridge.                                         7 6 9 5 13 4
-  I find I am sleeping badly.                                     6 6
-  ...e told students for fifty years that he was a poor engineer. 4 2 13
-  I have only ever known one of them.                             7 5 8
-  They gave it back to the sea rather than find out twice.        4 11 8 6 7 8 11 10 12
-+ The waves are very good.                                        4 2 10 4 5
-+ I have decided to get used to them.                             2 1 8
-  Raise the glass, hold it steady, and mark the line.             9 10
   I believe I was cheated.                                        9 7 1 2 11 11 12 3 5
-  I said, that is the trick of it.                                10 8
-  They came up this river with my handwriting in their coats.     3 4 11 8 6 7 8 11
-  A map with the wrong names is only a picture.                   13 10
   Your sevens are still a disgrace.                               4 6
-+ Nobody has asked me for a copy of anything today.               10
+  Look under that bridge.                                         7 6 9 5 13 4
   ...use I wanted it finished by someone who would argue with me. 4 11 8 6 7 8 11 5 13
+  ...e told students for fifty years that he was a poor engineer. 4 2 13
++ The waves are very good.                                        4 2 10 4 5
 + ...goat was on my feet, so I could not have got up in any case. 4 16
+  Raise the glass, hold it steady, and mark the line.             9 10
+  I have only ever known one of them.                             7 5 8
+  I find I am sleeping badly.                                     6 6
+  They came up this river with my handwriting in their coats.     3 4 11 8 6 7 8 11
++ I have decided to get used to them.                             2 1 8
+  A map with the wrong names is only a picture.                   13 10
+  I said, that is the trick of it.                                10 8
++ Nobody has asked me for a copy of anything today.               10
++ Forty-eight years later a gentleman asked me.                   11 8 6 7 8 11 7 8 7
   There is something I should have said on the first morning.     4 2 10 11
++ Look under this table.                                          4 2 13 7 2 4
 
 dao
-  Ready when you are.                                             4
+  Shall we go?                                                    15 2 9 4 6 3 17 3 3
   ...ne, and if I am still speaking to you, another one tomorrow. 7 4 8 11 6 1 14
-  You build the whole thing hoping no one ever asks.              5 4 6 10
+  Ready when you are.                                             4
   You can feel it thinking.                                       3 5
   K is showing off.                                               7 4
-  Shall we go?                                                    15 2 9 4 6 3 17 3 3
+  You build the whole thing hoping no one ever asks.              5 4 6 10
 + It does drain well.                                             7 4 8 11 6 3 4
 + It was me.                                                      7 3
 
 tavik
   If you forget a verse you get wet.                              1 7 15 8 8
   Shall we?                                                       5 2
-+ I have never had another.                                       8 6 6 3 8 10 5 7 5
-  That cloud has been following us since Tuesday.                 8
+  Then I go home and miss the noodles.                            8 8 6 6 3 8
   It means both "lost" and "kept".                                7 8 6
+  That cloud has been following us since Tuesday.                 8
   Terrifying man.                                                 6 4 2
+  As if the coast drew itself.                                    8 8 6 6
++ I have never had another.                                       8 5 7 5
 
 hanzei
-  The sort with arrows on.                                        1 7 2 11 5
++ So is the mould in the hold.                                    1 7 2 11 7
   It is the one thing I am sure of.                               7 9
   We only had to choose the adjectives.                           8 1 1 5 9 7
-  It is a short walk from one to the other.                       10 3 15 4 10
-  I recommend it.                                                 4 3 3
   So did I.                                                       7 3
-  I sharpened my pencil.                                          7 10 11 4
-+ So is the mould in the hold.                                    1 7 2 11 7
   Everyone else keeps being kind about it.                        10 3 15 1 1 7
+  I sharpened my pencil.                                          7 10 11 4
+  I recommend it.                                                 4 3 3
++ I said, wind.                                                   10 3 15 9 8 3
+  The sort with arrows on.                                        1 7 2 11 5
 
 wick
-  It goes further than any of them can jump.                      1 4 14 5 9 4 11 7 9
+  It goes further than any of them can jump.                      1 4 14 5 6 4 11 7 9
   Going up?                                                       2
   I packed.                                                       16 3 4 2 2
-  She looks better in it.                                         4 2 5
-+ If it stops creaking, that's bad.                               6 5 6
 + ...nk that's why nobody asks me to do the important things yet. 3 8 4 13
+  She looks better in it.                                         4 2 5
   ... for somewhere better, and see if I can tell the difference. 16 3 4 4 13
++ If it stops creaking, that's bad.                               6 5 6
 
 yun
-  As in, this will do for now.                                    9 7 9 4 7 8 5 5 7
-  They would be offended.                                         11 6 4
-  He pretends not to watch the quay.                              10 7
-  I am leaving it.                                                5 1 5 2 4
-  Nobody has arrived and nobody has left.                         6 9 7 9 4 7 1 8 7
-  The elders come and stand under the board in the evenings.      1 11
++ As dock inspector I have eaten the food.                        1 10 8 6 5 8 1 8 8
++ As fire brigade I have been up there a great deal.              6 9 6 11
   They found us on the first try.                                 5 7
+  The elders come and stand under the board in the evenings.      1 11
++ ...e here running from somewhere, and this is as far as we got. 2 1 10 8 6 5 8 5 16
+  He pretends not to watch the quay.                              10 7
++ You cannot see the board from the well.                         11 7 8
++ I am off duty.                                                  5 4 7 4
 
 pell
-+ More?                                                           2 6 1 30 29 7 7 22 1
-  Marks first, gossip after.                                      3 4
-+ Tea?                                                            22 1
-+ ...nd we are both right, because two of them were for the mule. 27
++ More?                                                           2 6 1 30 6 26 1
 + ... worth the smell, and nobody will tell me what the smell is. 31
++ Tea?                                                            22 1
++ ... down in a storm, and nobody had the heart to tell the bell. 33
++ ...nd we are both right, because two of them were for the mule. 27
 
 zhan
-  It has not been stolen once.                                    1 1 1 6 3 4 6 2 6
-  Mind the third plank.                                           4
-  I am fairly sure.                                               6 4
-  I have written back to say no, thank you.                       3 5 9
   I have decided to consider it again in the autumn.              1 1 1 6 3 4 6 4 10
+  Mind the third plank.                                           4
+  I have written back to say no, thank you.                       3 5 9
+  I am fairly sure.                                               6 4
   When it rings, the sea is coming back.                          10 8
+  It has not been stolen once.                                    1 1 1 6 3 4 6 2 6
 
 bo
   Just write "Bo" really big across the middle.                   4 5 3 1 3 1 8
-  But I know that there are twenty.                               7 2 4 7
-  I know it is me.                                                7 8 5
++ But there's twenty.                                             6 2 3 3
++ I know it's me!                                                 7 7 4
   Then who is it for?                                             4 5 5
 
 ommi
-+ And when I run, they run.                                       15 9 9 8 9 1 6 5 6
-  Mind the bell.                                                  3
-  I am not complaining.                                           5 6 5 4
++ And when I run, they run.                                       5 3 11 8 9 1 6 5 6
++ When its feet are wet, you run.                                 6 7
   No sense.                                                       6 2 2
-  It is an illness.                                               9 9 8 9 2 5 13 4 4
   My shoulders ache.                                              2 2 3
++ Nobody asks.                                                    4 10 5 2
++ He has written down my hat.                                     3 11 8 9 2 5 13 4 6
 
 dalt
-  That is my whole trade.                                         6 14 5 17 2 6 3 5 5
-  I cannot, but I will.                                           3 3 5
-  Four times I would have gone.                                   11 6
   That is what sorry is for.                                      4 6 14 5 17 2 6 3 6
+  I cannot, but I will.                                           3 3 5
   I have ordered a second goose.                                  6
   Do you know how that feels, for me?                             6 5 8
+  Four times I would have gone.                                   11 6
+  That is my whole trade.                                         6 14 5 17 2 6 3 5 5
 
 noro
-  Red is people.                                                  5 12 7 7 3 14 3 5 3
+  Red is people.                                                  9 7 5 7 3 14 3 5 3
   I have put that down.                                           2 4 5
-  One was rude.                                                   5 3
   Tell her anyway.                                                10 2 3
+  One was rude.                                                   5 3
 
 sool
   Talk to him.                                                    2 1 4 15 12 5 3 4 3
 + ...r", it says on them, and I live in a ship with a hole in it. 6 3 3 18
 + I have put a stall there.                                       15 6
 + Take two bowls, and I will give you a rivet.                    6 14 2 1 4 15 1 3 10
-  But everyone is still here, so.                                 2 6
   In a ship that is lying down!                                   3 7
+  But everyone is still here, so.                                 2 6
 
 jin
   I would rather be a wreck than an address.                      7 12 3 11 4 4 17 10 9
 + It is a bit of a squeeze.                                       3 7
-  I just like seeing it.                                          8 5 5
-  You look curious.                                               4 4 3
++ I sleep in my boots.                                            7 8 5
++ It is a long crawl.                                             4 5 5
++ They were very thin men.                                        7 4 5
++ Then I went back in for the pot.                                4 4 17 10 7 5 12 6 8
   I slept with the hatch open last night.                         8
-  No one else has ever looked.                                    4 4 17 10 7 5 12 6 6
-  Sool sold them so many noodles they forgot why they came.       7 11
 
 pao
-  It did not have my name on it.                                  8 9 4 5 4 10 7 4 8
+  It did not have my name on it.                                  8 9 5 5 4 10 7 4 8
   I am getting used to it.                                        2 6
   He spelled "sergeant" three ways.                               2 5
   I am going to see the sea from the other side.                  4 4 11
@@ -248,101 +285,102 @@ hesh
   I have moved the shrine a little.                               7 7
 
 rilla
-+ No, by the roots.                                               2 3 2 6 8 13 4 4 4
-+ The edge!                                                       9 5 2
++ No, by the roots.                                               3 2 3 2 7 13 4 4 4
++ The edge!                                                       5 4 9 5 2
+  The holes where pegs used to be, that is me.                    3 2 3 2 7 13 5 10
   She would have been unbearable about it.                        6 7
-  The holes where pegs used to be, that is me.                    3 2 3 2 6 8 13 5 10
   I have run out of bean poles.                                   4 7
   I pay it in very small coppers.                                 8 2 7
 
 liang
-  They keep pointing at a tree.                                   10 7 4 5 16 5 8 3 6
+  Twice.                                                          10 7 4 5 13 7 7 5 1
   Though I admit it is blue.                                      13 4 6
-  Hesh says I have learned to say nine.                           9 8
-  I have been trying since breakfast.                             7 6
-  Twice.                                                          10 7 4 5 16 7 7 5 1
++ I gave each of them a sheet of paper with a stamp on it.        7 6 6 14
++ I have been wrong twice.                                        12 6 5
   and nothing else.                                               3 4 3
+  They keep pointing at a tree.                                   10 7 4 5 13 5 8 3 6
++ The first complaint was mine.                                   3 4 5
 + I have ticked it.                                               3 2 9 4
 
 brakka
   ... who knew about it was speaking to anybody who had a pencil. 6 17 8 5 8 2 4 14 14
-  Mind the teacher.                                               6 11 3
+  Mind the teacher.                                               15 3
++ Nobody knocked.                                                 7 13 2
   I bought Regret better boots.                                   5 5 5
-  I do not think they knew.                                       3 6 6 6
   I have not got past the school teacher.                         8 5 8 2 4 14 3 4 8
   It took hours.                                                  4 6 5 3
 
 fen
   I am not saying no because it is easy.                          15 1 5 8 12 2 5 5 9
   Sit anywhere that is not Tam.                                   3 6
++ I wrote that in on Tuesday evening.                             9 4 7
   I am so pleased.                                                3 4
-  It is stricter than mine.                                       4 5 5
-  But thank you.                                                  15 15 1 5 8 12 2 6 3
++ They were a week painting that wall.                            15 1 5 8 12 2 4 8 7
   They keep looking out of it, so that is geography.              8 4 10
 
 tam
-  There is a thing stuck in it with writing on.                   3 4 5 13 3 10
-  It is the best one.                                             4 5 5
++ There's a thing stuck in it with writing on.                    3 4 5 13 3 9
++ It's the best one.                                              3 4 4
   It's Guo's Mercy now, I decided.                                4 6 3 3 6
 
 sanna
   I have been sitting here four days practising what to say.      2 4 6 15 12 5 16 6 11
   I have seen the light on the water.                             6 8
-  Then I felt a great deal better.                                2 3 7
-  "He ran down the lane."                                         3 5 5 5
-  Would you be the one to tell them that you knew?                4 6 15 12 5 16 4 5 11
   We are trying to be good about it.                              4 3 8
+  "He ran down the lane."                                         6 4 5
+  Would you be the one to tell them that you knew?                4 6 15 12 5 16 4 5 11
+  Then I felt a great deal better.                                2 3 7
   I am going home in the morning.                                 5 10 7
 
 dru
   ... I would like it to still be here for the next ones who are. 6 16 8 3 3 8 13 1 15
-  And bring nothing.                                              2 3
-+ There.                                                          9 1 1
+  And bring nothing.                                              2 7 3
   There is a man selling cups.                                    6
++ I say sorry as well.                                            12 6 5
   The stepping stones will hold you.                              8 3 3 8 13 10 8 2 6
   Lovely.                                                         6 2 1
 
 spirit
   i could do that for a long while.                               6 2 8 7 4 5 8
+  i am trying.                                                    6 3
   you may stay.                                                   2 3
   it is a very good sound.                                        3 6
-  i am trying.                                                    6 3
 
 jossa
-  My mother has a medal.                                          6 4 7 16 14 4 2 8 5
+  My mother has a medal.                                          18 4 7 16 14 4 2 8 5
   All right.                                                      4 3 2
-  I went up to the Needle to look at nobody coming.               2 11
-  And then ask which service.                                     3 6 4 7 16 14 4 9 5
   She says she always thought the medal looked cheap.             3 2 9
-+ You are counting.                                               3 2 2 3
+  And then ask which service.                                     7 18 4 7 16 14 4 9 5
 + He may not bring the paper.                                     2 2 7 5 6
+  I went up to the Needle to look at nobody coming.               2 11
++ You are counting.                                               3 2 2 3
 
 daro
-  It depends who has been dreaming.                               1 3 8 7 12 9 1 2 6
-  I did not tell you that.                                        6 6
-  There is a shelf.                                               6 5 4
-  I used to say I was looking for clay.                           15 9
-  She thinks we think it is flour.                                8 7 12 9 3 4 10 2 7
++ It depends who's been dreaming.                                 1 3 7 7 12 8 1 2 5
++ I didn't tell you that.                                         5 5
++ It isn't a name on a map.                                       9 6 4 7
   Then we ate it.                                                 3 6 6 4
++ There's a shelf.                                                5 5 3
++ She thinks we think it's flour.                                 7 7 12 8 3 4 9 2 6
 
 una
-+ I said, two spoons, morning and evening.                        6 10 19 6 15 5 4 6 7
++ Jossa did not speak to me for a month.                          8 6 10 19 6 17 10 2 9
   I just like people to hold still.                               2 4 7
-  ...ney and thyme, and steam, and that I said she is doing well. 20
++ And tell her she is doing well.                                 14 5 7
 
 harl
-  I expect you could work it out.                                 4 8 8 5 6 8 7
-+ I have you down twice now.                                      3 6
-  I bring flowers to both sides.                                  4 8 8 5 6 3 6 5 6
++ Is that all?                                                    4 8 8 5 6 2 7 4 3
++ Who sews your buttons?                                          3 6 4
   The envelopes are a scandal.                                    8 1 7 5
++ I bring flowers to both.                                        4 8 8 5 6 3 6 6 5
 
 somi
-  I can never read the middle line.                               10 4 11 8 9 9 8 9 7
+  Then I do not know.                                             10 4 11 8 9 9 7 4 5
   All of it.                                                      4 3
   I let him stay.                                                 3 1 5 9 4
-  Then I do not know.                                             10 4 11 8 9 9 7 4 5
+  I can never read the middle line.                               10 4 11 8 9 9 8 9 7
   Then I went up and told it about its day.                       2 3 10
-  He told me who told him.                                        14 4 6
++ He was very moved.                                              7 9 3 4
 
 dobb
   That is why I got the feathers.                                 8 7 20 5 4 8 2 4 7
