@@ -2,7 +2,7 @@
 import { writeFileSync } from 'node:fs'; import { open } from '../../../browser.mjs';
 const [out, ...ids] = process.argv.slice(2), E = process.env, cw = +(E.CW ?? 1800), ch = +(E.CH ?? 330), url = 'http://127.0.0.1:' + (E.PORT ?? 5199) + '/', { b, p, errs } = await open('about:blank', cw, ch);
 await p.route('**/__stage', r => r.fulfill({ contentType: 'text/html', body: '<!doctype html><body><script type="module" src="/tools/blender/props/stair/stage.ts"></script>' })); await p.goto(url + '__stage'); await p.waitForFunction(() => window.__s, null, { timeout: 120000 }); const shots = [];
-const row = async (code, turn, n) => { await p.evaluate(c => __s.show(new Function('k', 'p', 's', 'h', c)), code); await p.evaluate(([w]) => __s.black(0, 3, 150, 0, 7, 0, w), [2 * Math.atan(10.5 / 150) * 180 / Math.PI]); shots.push(await p.screenshot({ type: 'png' })); };
+const row = async (code, turn, n) => { await p.evaluate(c => __s.show(new Function('k', 'p', 's', 'h', c)), code); await p.evaluate(([w]) => __s.black(0, 4, 150, 0, 9.4, 0, w), [2 * Math.atan(10.5 / 150) * 180 / Math.PI]); shots.push(await p.screenshot({ type: 'png' })); };
 const all = ids.length ? ids : ['A1', 'A2', 'A3', 'A4', 'A5', 'B1', 'B2', 'B3', 'B4', 'B5', 'C1', 'C2', 'C3', 'C4', 'C5', 'K3'], w = 21 * cw / ch, step = 13;
 const delta = [`{ roof: 0x4d6864, two: true, w: 7 }`, `{ roof: 0x46605f, w: 7 }`, `{ roof: 0x587067, w: 5.5 }`, `{ roof: 0x4d6864, two: true, w: 6 }`, `{ roof: 0x4d6864, stilt: 1.2, w: 5.4 }`, `{ roof: 0x4d6864, w: 6.5 }`];
 await row(delta.map((o, i) => `k.at(${(i - 2.5) * step},0,${i % 2 ? 0.5 : -0.4}); p.house(k, ${o});`).join('') + 'k.at(0,0,0);');

@@ -43,11 +43,12 @@ def _(p):
     p.push(0, 0, 0, math.pi / 2); p.lathe([(0, -.80), (.16, -.80), (.16, -.42), (.34, -.40), (.38, -.2), (.38, .2), (.34, .40), (.16, .42), (.16, .80), (0, .80)], 10, [IRN, IRN, OLD, TIM, dim(TIM, 1.1), TIM, OLD, IRN, IRN], ang=40); p.pop()
 @part('pontoon', seed=303, reach=.4, gutter=1)                                # 3 x 1.2 x 8, water at y = 0, deck at .45. It floats on sealed jars
 def _(p):
+    thrift(p)
     for i in range(12): p.box(3.0 - .10 * p.r.random(), .07, .645, BOARD3[(i * 5) % 4], p.j(.04), .38, -3.67 + i * .667, bev=0)
     for s in (-1, 1): p.box(.16, .16, 7.9, TIM, s * 1.28, .22, 0, bev=.0); p.box(.14, .14, 7.9, OLD, s * .28, .24, 0, bev=0)
     for s in (-1, 1):
         for i in range(5):
-            z = -3.2 + i * 1.6; p.push(s * .78, -.18, z, math.pi / 2, 0, 0); p.lathe([(0, -.71), (.16, -.70), (.43, -.30), (.43, .22), (.18, .56), (.20, .68), (0, .70)], 7, [0x8a6e5c, 0x957763, 0x9c7e6a, 0x957763, CORD, 0xc9b78a], ang=60); p.pop(); p.tube([[s * 1.36, .34, z], [s * 1.24, -.10, z], [s * .98, -.52, z]], .024, 3, CORD, cap=False)
+            z = -3.2 + i * 1.6; p.push(s * .78, -.18, z, math.pi / 2, 0, 0); p.lathe([(0, -.70), (.18, -.68), (.43, -.28), (.43, .22), (.19, .62), (0, .64)], 6, [0x8a6e5c, 0x957763, 0x9c7e6a, 0x957763, 0xc9b78a], ang=60); p.pop(); p.tube([[s * 1.36, .34, z], [s * 1.24, -.10, z], [s * .98, -.52, z]], .024, 3, CORD, cap=False)
     for s in (-1, 1): p.cyl(.11, .09, .50, 7, TIM, s * 1.2, .44, s * 3.5, bev=.02); p.lathe([(.15, .58), (.16, .62), (.15, .66)], 8, CORD, s * 1.2, 0, s * 3.5)
 BOARD3 = [0x85735c, 0x79684f, 0x907e66, 0x6f5f4b]
 @part('barge', seed=304, reach=.5, gutter=1, ao=.8)                           # 16 x 2.6 x 4, bow along +z, water at y = 0. Folded, not bent: flat sides and sharp creases, a bow like the flap of a letter
@@ -111,7 +112,7 @@ def ovenwall(p, open_, w=4., h=4.05):
 @part('warmA', seed=311, reach=.6, gutter=.8, ground=True, ao=.8)             # one bay of the Warm Wall, 4 x 5.2: an oven at work. Set them side by side, 4 m apart; z = 0 is the wall, the belly comes forward 1.46
 def _(p):
     ovenwall(p, True); p.push(-1.62, 0, 1.0, -.16, 0, .06); p.tube([[0, 0, 0], [0, 2.1, 0]], .028, 4, RAW); p.box(.34, .46, .03, PALE, 0, 2.05, 0, bev=0); p.pop()                # the long hook and the paddle
-    [flatbread(p, .50 + p.j(.02), .725 + i * .05, 1.58, .22) for i in range(4)]; p.lathe([(.23, 0), (.235, .15), (.2, .16), (0, .17)], 8, [0xc9a869, 0xb08f55, 0xd6bd86], -.52, .72, 1.58, ang=40)
+    [flatbread(p, .50 + p.j(.02), .725 + i * .05, 1.58, .22, 0, i < 3) for i in range(4)]; p.lathe([(.23, 0), (.235, .15), (.2, .16), (0, .17)], 8, [0xc9a869, 0xb08f55, 0xd6bd86], -.52, .72, 1.58, ang=40)
 @part('warmB', seed=312, reach=.6, gutter=.8, ground=True, ao=.8)             # the same with its lid on: bread is in. A bench for those who come at five
 def _(p):
     ovenwall(p, False)

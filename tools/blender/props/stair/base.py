@@ -5,6 +5,8 @@ TIM, OLD, STONE1, STONE2, WET, LIME, ROOF, BRASS = 0x6b5a48, 0x4c4238, 0xb9b4a2,
 IRN, SOAK, WEED, RAW, CORD, FOAM, RILL = 0x4a4844, 0x3f3b35, 0x59644c, 0x8d7a60, 0xa8946c, 0xdfe6e0, 0x8fb0b2
 T0, T1 = (lambda k=1.: ('T0', k)), (lambda k=1.: ('T1', k))
 STONES = [T0(.90), T0(1.), T0(1.06), T0(.95), T0(1.12), T0(.80), T0(1.02)]                      # one wall takes one tint: dry or wet
+def thrift(p, least=.13): # small sticks and straps get no taken-off edges: the pen draws their line anyway
+    box = p.box; p.box = lambda w, h, d, col, x=0, y=0, z=0, bev=.014, **k: box(w, h, d, col, x, y, z, 0 if min(w, h, d) < least else bev, **k); return p
 def pick(p, L): return L[int(p.r.random() * len(L))]
 def front(p, w, h, d, col, x=0, y=0, z=0, bev=.02, wob=.3, sides='lrtb', rz=0, face=None, tx=1, ry=0, rx=0):
     """A board or stone seen from the front only: its back lies at z on something else. The four edges of its face are taken off. `sides`: which of left, right, top, bottom are to be had."""

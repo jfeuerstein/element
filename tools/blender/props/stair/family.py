@@ -2,7 +2,7 @@
 One glaze for each basin (T1) on the ridge, on the ends of the tiles, on doors and cloth. T0 is the lime."""
 from base import *
 TIM, OLD, RAW, PALE = 0x65503f, 0x48392f, 0x8f7757, 0xb39b78
-TILE, BED, LATH, SOFF = 0x64645c, 0x504f48, 0x5e4c3e, 0x5d4a3b
+TILE, BED, LATH, SOFF = 0x6c665b, 0x585248, 0x5e4c3e, 0x5d4a3b
 PAPER_ = [0xeadfbe, 0xe3d6b2, 0xf0e7cb]; CLOTH = [0xb4553a, 0xe9d8ae, 0x5b7a83]
 Q, U, J = 3.2, 2.6, .45                                                       # height of the floor on the quay, of an upper one; how far the first upper floor stands out
 T2, T3 = (lambda k=1.: ('T2', k)), (lambda k=1.: ('T3', k))                    # doors and shutters; cloth

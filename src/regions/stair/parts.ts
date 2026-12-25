@@ -11,7 +11,7 @@ export const loadStair = async () => addPack('stair', await import('./parts.data
 /** The upper floors of each house from below, one letter each: A an open gallery, B a store with a loading door, C the long window. The far forms are modelled from this same row. */
 export const UPPER = { A: ['', 'A', 'CA', 'ACA', 'CAAC'], B: ['', 'B', 'BB', 'BAB', 'BBAB'], C: ['', 'C', 'CA', 'AAC', 'ACAA'], K: ['CD'] } as Record<string, string[]>;
 /** Every basin has one glaze: the first on ridges and the ends of the tiles, the second on doors, shutters and cloth. Everything else on a house keeps to stone and timber. */
-export const GLAZES = { /** honey and crust */ fourth: [0xb0862c, 0x88603a] } as const, /** what hangs over the counters and rails, one for each stamp in turn */ CLOTHS = [0xa9503a, 0x3f6272, 0xe3cf9c, 0x9c7a2e, 0x5f7f5a] as const, LIME = 0xd8cfb9;
+export const GLAZES = { /** honey and crust */ fourth: [0xb0862c, 0x88603a] } as const, /** what hangs over the counters and rails, one for each stamp in turn */ CLOTHS = [0xb0523a, 0x3a6478, 0xe6d3a0, 0xb58a2c, 0x5c8460] as const, LIME = 0xd8cfb9;
 /** Five limes. A house is stamped in plain lime and each copy is multiplied by one of these, so timber and roof turn a shade with the wall. */
 export const LIMES = [[1.02, 1, 0.94], [1.02, 0.93, 0.78], [0.86, 0.93, 0.95], [1.02, 0.88, 0.8], [0.9, 0.95, 0.83]] as const;
 export const STAMPS = Object.entries(UPPER).flatMap(([k, u]) => u.map(f => k + (f.length + 1))); export type Form = 'near' | 'middle' | 'far';
@@ -39,15 +39,15 @@ export function rows(id: string, form: Form): Row[] {
   const [rx, rz, dz] = roofFit(id); put(hipped(id) ? 'roofG' : 'roofE', cx, top, dz, 0, rx, rz);
   if (!M) for (const s of [-1, 1]) { const r = hipped(id) ? ROOF_G.G * 1.09 : ROOF_E.W, y = (hipped(id) ? overG(r, 0) : overE(r, 0)) - BACK; R.push(['ridge', cx + s * r * rx, top + y + 0.1, ROOF_E.z * rz + dz, s * H]); }
   if (kind === 'B') { put('hoist', 0, top - 0.24, F); for (const s of [-1, 1]) put('endwall', s * 3, top, 0); }
-  if (kind === 'C') put('chimney', id === 'C3' ? 1.5 : -1.5, top + 2.3, -1.7);
+  if (kind === 'C') { for (const s of [-1, 1]) put('gable', s * 3 * rx, top, ROOF_E.z * rz + dz, s * H, rz); put('chimney', id === 'C3' ? 1.5 : -1.5, top + 2.3, -1.7); }
   if (kind === 'A' && up.length) put('chimney', up.length % 2 ? 1 : -1, top + 2.1, -2.2);
   if (K) { put('quayA', 3, 0, 1.5, H); put('sideK', 3, 0, -3, H); put('underK', 3, Q, FRONT); [...up].forEach((u, i) => { const y = Q + i * UP; put(u === 'C' ? 'upA' : 'up' + u, 3 + JETTY, y, F - 3, H); put('sideKU', 3 + JETTY, y, F - 6 - 1.725, H); }); put('bay', 3 + JETTY, top - UP, F); }
   return R;
 }
-/** What a side that stands free wears besides: an eave of tiles at every floor. s: 1 for the right side, -1 for the left. A house in a row does without. */
-export const freeSide = (id: string, s: 1 | -1): Row[] => [...floors(id)].flatMap((_, i, a) => (steps(id) && i === a.length - 1 ? [] : [['pent', s * 3, Q + i * UP, JETTY / 2, (s * Math.PI) / 2] as Row]));
+/** What a side that stands free wears besides: an eave of tiles at every floor. s: 1 for the right side, -1 for the left. A house in a row does without, and the far form has them in it. */
+export const freeSide = (id: string, s: 1 | -1, form: Form = 'near'): Row[] => form === 'far' ? [] : [...floors(id)].flatMap((_, i, a) => (steps(id) && i === a.length - 1 ? [] : [['pent' + (form === 'middle' ? 'M' : ''), s * 3, Q + i * UP, JETTY / 2, (s * Math.PI) / 2] as Row]));
 /** How much a roof is stretched across and along, and moved, to lie on the walls of this house. */
-const roofFit = (id: string): [number, number, number] => { if (id[0] === 'K') return [1 + JETTY / 6, 1, 0]; if (id[0] === 'B') return [0.9, 1, 0]; if (!steps(id)) return [1, 1, 0]; const d = (2 * FRONT) / (2 * FRONT + JETTY); return [1 - STEP / 3, d, FRONT * (d - 1)]; };
+export const roofFit = (id: string): [number, number, number] => { if (id[0] === 'K') return [1 + JETTY / 6, 1, 0]; if (id[0] === 'B') return [0.9, 1, 0]; if (!steps(id)) return [1, 1, 0]; const d = (2 * FRONT) / (2 * FRONT + JETTY); return [1 - STEP / 3, d, FRONT * (d - 1)]; };
 /** One stamp in one form, poured into as many geometries as it has surfaces: walls and roof, and the panes that light up at night. For InstancedMesh with WALLS and MATS.win. */
 export function houseGeo(id: string, form: Form, glaze: readonly number[] = GLAZES.fourth) {
   const to = [new Geo(), new Geo(), new Geo(), new Geo()], M = new THREE.Matrix4(), N = new THREE.Matrix3(), T = [LIME, ...glaze, CLOTHS[(id.charCodeAt(0) + +id[1]) % 5]]; for (const [n, x, y, z, ry, w = 1, d = 1] of rows(id, form)) { M.makeRotationY(ry).scale(new THREE.Vector3(w, 1, d)).setPosition(x, y, z); N.getNormalMatrix(M); stamp(to, n, M, N, T); }

@@ -2,7 +2,13 @@
 
 For whoever builds a basin. Modelled in `tools/blender/props/stair`, packed into `src/regions/stair/parts.data.ts` (never by hand), put together in `src/regions/stair/parts.ts`. The specification is `stair-country.md`, sections 2, 4 and 8.
 
-**The idea in one line: this city was built by boatbuilders.** Ground floors are stone, because at *bird* the quay is wet. Everything above is lapped boards on grown knees, limed white. Roofs are hulls turned over, with a keel, and the end of the keel holds a cup that fills with rain and tips. Galleries hang from davits like lifeboats. A corner window has the bow of a boat under it. If a new part does not look as if a shipyard made it, it belongs somewhere else.
+**The idea in one line: this is where the delta learned to build, and its builders were boatbuilders.** White lime, dark tiles, paper behind lattice, open galleries: a player who comes up the gorge knows every one of these from home, only here they are older, taller and richer. The boatbuilder shows in the lines. Ridge and eave are low in the middle and rise to both ends, like the side of a boat. One band of glaze runs along every eave, as a boat has one painted strake under its rail. A ridge ends in a cup that fills with rain and tips. The rafter under a corner bends up like a stem. Old sails hang over the quay as awnings.
+
+Three rules for a new part:
+
+1. **Roofs lead.** Eaves look at the water. Every floor has an eave of tiles, so a tall house is a stack of roofs. A tall shop or home steps back at its last floor.
+2. **Walls are quiet, life is outside.** Lime between few slender posts, never a frame that makes panels. Windows are wide and low, paper behind lattice: fish scale on shops, rope on stores, wave on homes. A round window is an event: one on each corner house, two on each Aunt.
+3. **One glaze for each basin**, on ridge, eaves, doors and shutters. Strong colour comes from cloth, plants, goods and people.
 
 ## Loading
 
@@ -15,7 +21,9 @@ leaveStair();          // after it nothing is left
 
 Names must not clash with the shared pack: `addPack` throws if they do. Build one part again with `build.sh <beginning of its name>`; look at it with `look.mjs`, at the street with `street.mjs` (both explain themselves in their first lines).
 
-**Tints.** Every part takes two: `[T0, T1]`. Houses, barge and granary: T0 lime `e2dccb`, T1 the paint of doors, shutters and galleries. Walls, stairs, parapets and culverts: T0 is the stone, `b9b4a2` dry, `97948a` below the marks, `6a6f6c` always wet. **Always give the stone its tint**; without one it comes out brown.
+**Tints.** Houses, granary, Warm Wall, barge, `pent`, `housebridge`: `[LIME, ...GLAZES.fourth]`, that is T0 lime `d8cfb9`, T1 the glaze of ridge and eaves (honey `b0862c`), T2 doors and shutters (crust `88603a`); `housebridge` takes a fourth, its cloth. A new basin is one new line in `GLAZES`, and `houseGeo(id, form, GLAZES.fifth)`. Walls, stairs, parapets and culverts: T0 is the stone, `b9b4a2` dry, `97948a` below the marks, `6a6f6c` always wet. **Always give the stone its tint**; without one it comes out brown.
+
+**Calm walls.** The game draws cracks, specks and stains on every pale wall. On a large lime wall that reads as dirt. `wallMat()` is the same surface with a few broad washes and nothing small: use it for the stamps, and wrap what `k.mesh()` gives in `calm(…)` for the parts set down with `k.part`. The delta does not change by it.
 
 ## Walls and water
 
@@ -51,26 +59,41 @@ An ordinary quay: `lockwall` with its foot at quay − 4, `quayrim` on its edge,
 
 ## Houses
 
-Sixteen stamps: `A1`–`A5` shops, `B1`–`B5` stores with a hoist, `C1`–`C5` homes with the keel along the quay, `K3` the corner. The number is the floors. Origin: the middle of 6 × 9 m at street height, looking along +z. Set them 6 m apart (the sides are plain, neighbours hide them) or leave an alley of 2.4 m.
+Sixteen stamps: `A1`–`A5` shops, `B1`–`B5` stores with a hoist, `C1`–`C5` homes, `K3` the corner. The number is the floors. Origin: the middle of 6 × 9 m at street height, looking along +z. Set them 6 m apart (the sides are plain, neighbours hide them) or leave a lane of 2.4 to 3 m.
 
 | | |
 |---|---|
-| Floors | 3.2 m below, 2.6 m each above; the upper floors stand .45 out |
-| Eaves | 3.2 + 2.6 × (floors − 1), the keel 2.45 higher |
-| `K3` | is 6.45 wide; its second front looks along +x, the bay is on the corner (+x, +z) |
+| Floors | 3.2 m below, 2.6 m each above; the upper floors stand .45 out over a row of posts |
+| Eaves | wall top at 3.2 + 2.6 × (floors − 1), the ridge 3.2 higher, its cup .9 more |
+| Roof | `A` and `K` slope to all four sides with a small gable high up; `B` and `C` slope to the water and to the lane. `B` stands between two end walls that rise over the roof |
+| Last floor | from three floors on, `A` and `C` step back .42 at the sides and .45 at the front |
+| `K3` | is 6.45 wide; its second front looks along +x, the lantern room is on the corner (+x, +z) |
 | Front, side, back | all closed; nobody looks into a house from behind or above |
 
-`houseGeo(id, form)` gives `{ solid, win }`, for `InstancedMesh` with `MATS.solid` and `MATS.win`: **two draw calls for each stamp and form**, not one, because panes have their own material and light up at night. Forms: `near` to 32 m, `middle` to 160 m, `far` beyond. Each copy takes one of the five `LIMES` as its instance colour; choose it by a fixed number from the place, and never the same twice in a row.
+`houseGeo(id, form, glaze)` gives `{ solid, win }`, for `InstancedMesh` with `wallMat()` and `MATS.win`: **two draw calls for each stamp and form**, because panes have their own material and light up at night. Forms: `near` to 32 m, `middle` to 160 m, `far` beyond. Each copy takes one of the five `LIMES` as its instance colour; choose it by a fixed number from the place, and never the same twice in a row.
 
-`houseCols(k, id, x, y, z, ry)` sets what one runs into and stands on: walls that can be climbed, a roof that carries over its whole width, the floor of a gallery, the bay. The feet stay within 20 cm of the boards (tested on all sixteen). Loose pieces (`gallery`, `chimney`, `hoist`, `ridge`, `bay` …) are placed by `rows`; to make a new house, write a new line there, not a new model.
+**A side that stands free needs its eaves.** At the end of a row and at a lane, set down `freeSide(id, 1)` (right) or `freeSide(id, -1)` (left) with `k.part`: one `pent` for each floor. Without them the side of a tall house is a white slab.
+
+`houseCols(k, id, x, y, z, ry)` sets what one runs into and stands on: walls that can be climbed, a roof that carries over its whole width, the eaves between the floors, the lantern room. The feet stay within 20 cm of the tiles (tested on all sixteen). Loose pieces are placed by `rows`; to make a new house, write a new line there, not a new model.
+
+**From house to house**, all set down with `k.part`:
+
+| Part | Box | Use |
+|---|---|---|
+| `housebridge` | 3.2 × 3.2 × 2.6 | a covered way over a lane, at the floor of an upper storey (3.2, 5.8, 8.4 …). It runs along x and reaches into both walls |
+| `washpole` | 3.4 × 1.3 × .2 | a pole with washing across a lane, along x. T0, T1, T2 are its cloths; they move in the wind |
+| `sunsail` | 3.6 × 2.8 × 2.7 | an old sail over the quay: y = 0 is the paving, z = 0 the row of posts (4.85 from the middle of the house). T0 is its colour |
+| `pent` | 8.7 × .9 × .8 | see above |
+
+Rows of lanterns are `k.lanternString`. Every house brings its own lanterns under the posts and on the galleries.
 
 ## The Fourth
 
 | Part | Box | Use |
 |---|---|---|
-| `granary` | 10.5 × 30.5 × 10.7 | an Aunt. T1 is her ribbon; turn her so that the apron looks at the water |
-| `warmA`, `warmB` | 4 × 6.3 × 2.8 | one bay of the Warm Wall, oven open, oven shut. 4 m apart, back against something: the back is plain |
-| `warmend` | 1 × 5.6 × 2 | a pier at each end of the wall |
+| `granary` | 10.9 × 29 × 10.9 | an Aunt: three bellied bins, an eave round each waist, the hat of somebody who works in the rain. T1 is her ribbon; turn her so that the apron looks at the water |
+| `warmA`, `warmB` | 4 × 5.2 × 2.9 | one bay of the Warm Wall: a clay oven as tall as a room, bread stuck to its inside; the second has its lid on. 4 m apart, back against something: the back is plain |
+| `warmend` | 1.3 × 5.6 × 2.5 | a pier at each end of the wall |
 | `mill` | 6 × 6 × 1.6 | turns about z, origin on the axle |
 
 Moving parts turn about their origin: gate leaves about y, `culvertlid` about x, `mill` about z.
@@ -106,16 +129,17 @@ Not in the specification: the two roofs 1,093 and 719, sides and backs 2,113, th
 
 ## Compared with others
 
-- *Walled cities of shows (great plain ring walls, half-timbered houses, red roofs):* the first version had a timber grid and looked like it. Dropped: there is no timber frame in the kit, and walls are stepped, wet and low enough to climb.
-- *Canal cities, real and in games:* no stepped or bell gables, no pointed window arches, no striped poles, no black slender boats.
-- *Water cities of animated shows:* no ice, no fountains in tiers, no round moon gates.
-- *Hull roofs* have real relatives, Norwegian wharves and the keel gables of northern wooden churches. That is a craft, not somebody's design; the rain cup, the shelf shutters, the davits and the boat-bow bay are ours.
-- *The delta:* its roofs curl up at the corners and are tiled; these run down like planking and end in a cup. Its walls are plaster in dark frames; these are boards.
+- *The delta, on purpose:* the same lime, dark tile, dark timber, paper windows and lanterns. What is different: no timber frame on the wall, so no panels; an eave at every floor; galleries; the line of a hull instead of the curl at the corner; the cup instead of the scroll at the end of a ridge; one glaze for a basin.
+- *The great harbour city of a well-known open-world game of the same family:* red and gold timber, brackets in many tiers, broad stairs up to palaces, lanterns that float. Here there is no red timber, no palace and nothing in tiers but the roofs of plain houses; the ways are water and locks.
+- *The ringed capital of a well-known animated show:* plain walls in rings and districts, green and gold official roofs. Here walls are quays, wet and low enough to climb, and each district is a water level.
+- *The bath house town of a well-known animated film:* red front, stacked bath house over a bridge, rows of eating stalls with written signs. Here nobody writes; a cloth says with a shape what is sold.
+- *Real teachers:* white walls and dark tiles, and end walls that rise over the roof, from the water towns south of the Yangtze; rows of posts along the street from the trading ports of the south; lattice, sliding fronts and the fish under the gable from old Japanese streets; lifted tile lines and smoke holes from Korea; houses over the water from Vietnam. No building is copied, no letter and no religious sign is used.
+- *Ours:* the sheer of ridge and eave, the painted strake, the cup that tips, the wooden fist, shutters that become shelves, old sails as awnings, the clay oven as tall as a room, the Aunts in their straw hats.
 
 This comparison was made from memory, not with pictures side by side.
 
 ## Known weak points
 
-- The game draws cracks and stains on every pale wall (`ink.ts`). On boards they read as flaked paint, close up as dirt. A flag for boards would help.
-- By day the city is quiet in colour. It needs what the shared pack brings: awnings, washing, lanterns, plants.
 - `lockend` hides the core of a free end; the paving on top still reaches .4 m over it. Put a parapet or a sluice there.
+- Houses of one height beside each other share a line of eaves. Mix the floors, and never set the same stamp twice within three.
+- The far form has no galleries and no cloth: from far off the colour of a street has to come from its lanterns and its banners in the middle form.

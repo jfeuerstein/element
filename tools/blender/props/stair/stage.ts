@@ -58,12 +58,15 @@ function street(city: boolean) {
   part_('housebridge', -(C + 0.6), Y + 5.9, -9.5, P / 2, 1, [...TINT, 0xa9503a]); part_('housebridge', C - 1.6, Y + 5.9, -9.3, P / 2, 1, [...TINT, 0x3f6272]);
   for (const [x, y, z, c] of [[-(C - 2.6), 9.4, -9.4, 0], [-(C + 2.8), 7.2, -9.4, 1], [C - 3.4, 10.9, -9.3, 1], [C + 1.5, 8.4, -9.3, 0]]) part_('washpole', x, y, z, P / 2, 1, c ? [0xefe6cf, 0x3f6272, 0xb0862c] : [0xefe6cf, 0xa9503a, 0x5f7f5a]);
   for (const [s, z, c] of [[-1, 1, 0xb08a4a], [-1, -19.6, 0xa9503a], [1, -5, 0x3f6272], [1, -13.6, 0xb08a4a]]) part_('sunsail', s * (F - 0.35), Y, z, (-s * P) / 2, 1, [c]);
+  // poles with washing out over the quay, and a row of lanterns along each row of houses
+  for (const [s, z, y, c] of [[-1, 4.4, 8.2, 1], [-1, -1.8, 5.7, 0], [-1, -22.4, 8.2, 0], [1, -2.2, 8.2, 0], [1, -16.4, 10.8, 1], [1, -10.9, 5.7, 1]]) part_('washpole', s * (F - 1.5), Y + y - 1.2, z, 0, 1, c ? [0xefe6cf, 0x3a6478, 0xe6d3a0] : [0xb0523a, 0xefe6cf, 0x5c8460]);
+  for (const s of [-1, 1]) for (const [a, b] of [[10, -8], [-10.6, -28.6]]) k.lanternString([s * (F - .75), Y + 3.35, a], [s * (F - .75), Y + 3.35, b], 11);
   k.lanternString([-(F - 1.2), 6.3, -8.2], [F - 1.2, 6.6, -10.2], 15); k.lanternString([-(F - 1.2), 7.1, 10.4], [-(F - 1.3), 6.6, 27.6], 12);
   lampMap(lamps);
   if (city) { const ids = STAIR.STAMPS, near = (i: number) => ids[(i * 7 + 3) % 15]; let i = 0;
     for (const s of [-1, 1]) { const ry = (-s * P) / 2; for (let q = 0; q < 8; q++) { part_('lockwallB', s * (C + 7.9), Y, -28 + q * 8, ry, 1, dry); part_('parapet', s * (C + 7), Y + 5.2, -30 + q * 8, ry, 1, dry); part_('parapet', s * (C + 7), Y + 5.2, -26 + q * 8, ry, 1, dry); } g.box(60, 1.25, 64, 0xa8a493, s * (C + 6.8 + 30), Y + 3.95, 0);
       for (let z = 28; z > -31; z -= 6.4) list.push([near(i++), 'middle', s * (C + 13.6), Y + 5.2, z, ry, i % 5]); for (let z = 28; z > -31; z -= 6.7) list.push([near(i++), 'far', s * (C + 27), Y + 10.4, z, ry, i % 5]);
-      g.box(60, 0.4, 130, 0xa8a493, s * (W + 1 + 30), Y + 7.6, -99); for (let z = -43; z > -150; z -= 6.4) { list.push([near(i++), z > -90 ? 'middle' : 'far', s * C, Y + 8, z, ry, i % 5]); list.push([near(i++), 'far', s * (C + 14), Y + 13.2, z - 2, ry, i % 5]); } } }
+      g.box(60, 0.4, 130, 0xa8a493, s * (W + 1 + 30), Y + 7.6, -99); for (let z = -43; z > -150; z -= 6.4) { const id = near(i++); if (z === -43) { g.push(s * C, Y + 8, z, ry); for (const [n, a, b, c, d] of STAIR.freeSide(id, s > 0 ? -1 : 1, 'middle')) part_(n, a, b, c, d, 1, TINT); g.pop(); } list.push([id, z > -90 ? 'middle' : 'far', s * C, Y + 8, z, ry, i % 5]); list.push([near(i++), 'far', s * (C + 14), Y + 13.2, z - 2, ry, i % 5]); } } }
   o.add(STAIR.calm(k.mesh()), houses(list)); return o;
 }
 const TINT = [STAIR.LIME, ...STAIR.GLAZES.fourth], P0: any = { near: () => [], add: (c: any) => c, all: [] };

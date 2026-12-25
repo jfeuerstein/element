@@ -29,7 +29,7 @@ def railM(p, x0, x1, z, y0=.10, y1=.84): R_(p, x0, x1, y1 - .10, y1 + .02, z + .
 @part('upAM', seed=2, gutter=1)
 def _(p):
     z = -.5; R_(p, -3, -2.76, 0, U, 0, T0(1), keep=True); R_(p, 2.76, 3, 0, U, 0, T0(1), keep=True); R_(p, -2.76, 2.76, 0, U, z, T0(.78), keep=True); [face(p, [(s * 2.76, 0, 0), (s * 2.76, 0, z), (s * 2.76, U, z), (s * 2.76, U, 0)], [[0, 1, 2, 3]], (-s, 0, 0), T0(.8)) for s in (-1, 1)]; face(p, [(-2.76, 2.0, 0), (2.76, 2.0, 0), (2.76, 2.0, z), (-2.76, 2.0, z)], [[0, 1, 2, 3]], (0, -1, 0), dim(SOFF, .7)); face(p, [(-2.76, .05, 0), (2.76, .05, 0), (2.76, .05, z), (-2.76, .05, z)], [[0, 1, 2, 3]], (0, 1, 0), 0x7a644e)
-    R_(p, -2.76, 2.76, 2.0, 2.22, -.03, TIM); R_(p, -2.76, 2.76, 2.22, U, -.05, T0(.9)); R_(p, -2.52, -.86, .05, 2.0, z + .03, T2(.8)); pane(p, -2.4, -.98, .75, 1.9, z + .04, 2, 1); pane(p, -.45, 2.30, .84, 1.74, z + .03, 3, 2); [R_(p, q - .07, q + .07, .05, 2.0, -.06, TIM) for q in (-.98, .98)]; railM(p, -2.76, 2.76, -.02); R_(p, 1.4, 2.34, .30, .88, .05, T3(1)); [p.add([(x - .34, .92, .04), (x + .30, .94, .04), (x + .16, .34, .05), (x - .22, .40, .05)], [[3, 2, 1, 0]], 0x6f8658, 10) for x in (-2.2, .35)]
+    R_(p, -2.76, 2.76, 2.0, 2.22, -.03, TIM); R_(p, -2.76, 2.76, 2.22, U, -.05, T0(.9)); R_(p, -2.52, -.86, .05, 2.0, z + .03, T2(.8)); pane(p, -2.4, -.98, .75, 1.9, z + .04, 2, 1); pane(p, -.45, 2.30, .84, 1.74, z + .03, 3, 2); [R_(p, q - .07, q + .07, .05, 2.0, -.06, TIM) for q in (-.98, .98)]; railM(p, -2.76, 2.76, -.02); R_(p, 1.4, 2.34, .30, .88, .05, T3(1)); face(p, [(-2.88, .48, .60), (-2.88, .48, 1.16), (-2.88, 2.1, 1.16), (-2.88, 2.1, .60)], [[0, 1, 2, 3], [3, 2, 1, 0]], [(1, 0, 0), (-1, 0, 0)], T3(1)); [p.add([(x - .34, .92, .04), (x + .30, .94, .04), (x + .16, .34, .05), (x - .22, .40, .05)], [[3, 2, 1, 0]], 0x6f8658, 10) for x in (-2.2, .35)]
 @part('upBM', seed=3, gutter=1)
 def _(p): R_(p, -3, 3, 0, U, 0, T0(1), keep=True); R_(p, -1.0, 1.0, 0, 2.24, .04, TIM); R_(p, -.88, -.03, .10, 2.12, .08, T2(.95)); R_(p, .03, .88, .10, 2.12, .08, T2(.88)); [pane(p, *sorted((s * 1.45, s * 2.55)), 1.02, 1.66, .03, 3, 1) for s in (-1, 1)]
 def longwin(p, a, y0, y1, n): R_(p, -3, 3, 0, U, 0, T0(1), keep=True); pane(p, -a, a, y0, y1, .04, n, 3)
@@ -42,11 +42,11 @@ def _(p): foot_(p, 9); R_(p, -4.5, 4.5, 0, Q, 0, T0(1), keep=True)
 @part('sideUM', seed=6, gutter=1)
 def _(p): R_(p, -4.725, 4.725, 0, U, 0, T0(1), keep=True)
 @part('sideWM', seed=6, gutter=1)
-def _(p): R_(p, -4.725, 4.725, 0, U, 0, T0(1), keep=True); pane(p, .4, 2.0, 1.05, 1.68, .03, 3, 1)
+def _(p): R_(p, -4.725, 4.725, 0, U, 0, T0(1), keep=True); pane(p, .4, 2.0, 1.05, 1.68, .03, 1, 1)
 @part('backQM', seed=7, gutter=.8, ground=True)
 def _(p): foot_(p, 6); R_(p, -3, 3, 0, Q, 0, T0(1), keep=True); R_(p, -1.8, -.5, 0, 2.1, .14, T2(.8)); pane(p, .7, 1.8, 1.2, 1.8, .03, 3, 1)
 @part('backUM', seed=8, gutter=1)
-def _(p): R_(p, -3, 3, 0, U, 0, T0(1), keep=True); pane(p, -1.9, -.7, .95, 1.65, .03, 3, 1); pane(p, .7, 1.9, .95, 1.65, .03, 1, 1); p.add([(.68, 1.72, .08), (1.92, 1.72, .08), (1.92, 1.32, .64), (.68, 1.32, .64)], [[3, 2, 1, 0], [0, 1, 2, 3]], T2(.85), 10)
+def _(p): R_(p, -3, 3, 0, U, 0, T0(1), keep=True); pane(p, -1.9, -.7, .95, 1.65, .03, 1, 1); pane(p, .7, 1.9, .95, 1.65, .03, 1, 1); p.add([(.68, 1.72, .08), (1.92, 1.72, .08), (1.92, 1.32, .64), (.68, 1.32, .64)], [[3, 2, 1, 0], [0, 1, 2, 3]], T2(.85), 10); E = [(-3.04, -.24, .5), (0, -.34, .5), (3.04, -.24, .5)]; grid(p, [E, [(x, .06, 0) for x in (-3.04, 0, 3.04)]], (0, 1, 0), tone(p, 2), 30, True); face(p, [E[0], E[1], E[2], A3(3.04, -.38, .5), A3(-3.04, -.38, .5)], [[0, 1, 4], [1, 2, 3], [1, 3, 4]], (0, 0, 1), GL)
 @part('sideKM', seed=5, gutter=.8, ground=True)
 def _(p): foot_(p, 3); R_(p, -1.5, 1.5, 0, Q, 0, T0(1), keep=True); flat(p, [(math.cos(i / 8 * TAU) * .84, 1.62 + math.sin(i / 8 * TAU) * .84) for i in range(8)], .13, TIM); flat(p, [(math.cos(i / 8 * TAU) * .70, 1.62 + math.sin(i / 8 * TAU) * .70) for i in range(8)], .16, SHADY[0], 2)
 @part('sideKUM', seed=5, gutter=1)
@@ -62,19 +62,19 @@ def tone(p, n, a=.84, b=1.02): return [dim(TILE, lerp(a, b, p.r.random())) for _
 def _(p):
     W, D, zc = RE['W'], RE['D'], RE['z']; S = lambda s: lambda x, t: A3(x, yE(x, t) + .07, zc + s * D * (1 - t)); X = [W * q for q in (-1, -.7, -.35, 0, .35, .7, 1)]
     for s in (-1, 1): slope(p, S(s), X, (0, BAND, .5, 1.), (0, 0, s), [GL] * 6 + tone(p, 12), .20, (-3, 3, 4.95 if s > 0 else -4.5)); [grid(p, [[S(s)(e * W, t) for t in (0, .5, 1)], [S(s)(e * W, t) - A3(0, .24, 0) for t in (0, .5, 1)]], (e, 0, 0), dim(TIM, .95)) for e in (-1, 1)]; [grid(p, [[S(s)(e * W, t) + A3(0, .04, 0) for t in (0, .5, 1)], [S(s)(e * (W - .25), t) + A3(0, .04, 0) for t in (0, .5, 1)]], (0, 1, 0), GL) for e in (-1, 1)]
-    for e in (-1, 1): Z = [-4.5, zc, 4.95]; face(p, [(e * 3, 0, z) for z in Z] + [(e * 3, yE(3, 1 - abs(z - zc) / D), z) for z in Z], [[0, 1, 4, 3], [1, 2, 5, 4]], (e, 0, 0), T0(.98), 10, True)
+    for e in (-1, 1): Z = [-4.5, zc, 4.95]; face(p, [(e * 3, 0, z) for z in Z] + [(e * 3, yE(3, 1 - abs(z - zc) / D), z) for z in Z], [[0, 1, 4, 3], [1, 2, 5, 4]], (e, 0, 0), dim(TIM, .92), 10, True)
     keel(p, [(x, yE(x, 1), zc) for x in X[::1]]); R_(p, -3, 3, -.02, .3, 4.95, T0(.86)); face(p, [(-3, -.02, -4.5), (3, -.02, -4.5), (3, .3, -4.5), (-3, .3, -4.5)], [[0, 1, 2, 3]], (0, 0, -1), T0(.86))
 def keel(p, P, k=1.): # the ridge, and a cup at both ends
     P = [np.array(q, float) for q in P]; u = A3(0, .34 * k, 0); w = A3(0, 0, .13 * k); [grid(p, [[q + w * s for q in P], [q + u for q in P]], (0, 0, s), GL, 40, True) for s in (-1, 1)]
-    for s, q in ((-1, P[0]), (1, P[-1])): a = q + A3(0, .10, 0); b = q + A3(s * .62 * k, .62 * k, 0); face(p, [a - w * .8, a + w * .8, b, a + u], [[0, 2, 3], [1, 2, 3], [0, 1, 2]], [(0, 0, -1), (0, 0, 1), (0, -1, 0)], dim(TILE, .9), 10); p.lathe([(.05, -.1), (.30 * k, .28 * k), (0, .16 * k)], 5, [T1(1), T1(.7)], *b, ang=30)
+    for s, q in ((-1, P[0]), (1, P[-1])): a = q + A3(0, .10, 0); b = q + A3(s * .70 * k, .50 * k, 0); face(p, [a - w * .8, a + w * .8, b, a + u], [[0, 2, 3], [1, 2, 3], [0, 1, 2]], [(0, 0, -1), (0, 0, 1), (0, -1, 0)], dim(TILE, .9), 10); p.lathe([(.08, -.08), (.40 * k, .24 * k), (0, .08 * k)], 5, [T1(1), T1(.7)], *b, ang=30)
 @part('roofGM', seed=9, gutter=1)
 def _(p):
     W, D, zc, V0, G = RG['W'], RG['D'], RG['z'], RG['V'], RG['G']; H = W - V0; S = lambda x, z: A3(x, yG(x, z) + .07, z + zc); q7 = (-1, -.88, -.55, 0, .55, .88, 1); lim = lambda d: W - min(d, H)
     for s in (-1, 1):
         g = lambda a, d: S(a * lim(d), s * (D - d)); slope(p, g, q7, (0, .55, H, D), (0, 0, s), [GL] * 6 + tone(p, 12), .20, (-3, 3, 4.95 if s > 0 else -4.5)); [grid(p, [[g(e, d) for d in (H, 3.4, D)], [g(e, d) - A3(0, .2, 0) for d in (H, 3.4, D)]], (e, 0, 0), TIM) for e in (-1, 1)]
     for e in (-1, 1):
-        q5 = (-1, -.88, 0, .88, 1); slope(p, lambda a, d: S(e * (W - d), a * (D - d)), q5, (0, .55, H), (e, 0, 0), [GL] * 4 + tone(p, 4), .20); face(p, [S(e * W, D) - A3(0, .2, 0), S(e * W, -D) - A3(0, .2, 0), A3(e * 3, -.1, -4.5), A3(e * 3, -.1, 4.95)], [[0, 1, 2, 3]], (0, -1, 0), dim(SOFF, .8))
-        b = yG(V0, D - H) + .1; face(p, [(e * G, b, zc - (D - H)), (e * G, b, zc + D - H), (e * G, yG(G, 0), zc)], [[0, 1, 2]], (e, 0, 0), T0(.95), 10, True)
+        q5 = (-1, -.88, 0, .88, 1); slope(p, lambda a, d: S(e * (W - min(d, H - .002)), a * (D - d)), q5, (0, .55, H), (e, 0, 0), [GL] * 4 + tone(p, 4), .20); face(p, [S(e * W, D) - A3(0, .2, 0), S(e * W, -D) - A3(0, .2, 0), A3(e * 3, -.1, -4.5), A3(e * 3, -.1, 4.95)], [[0, 1, 2, 3]], (0, -1, 0), dim(SOFF, .8))
+        b = yG(V0, D - H) + .1; face(p, [(e * G, b, zc - (D - H)), (e * G, b, zc + D - H), (e * G, yG(G, 0), zc)], [[0, 1, 2]], (e, 0, 0), dim(TIM, .92), 10, True)
         for s in (-1, 1): c = S(e * W, s * D); o = A3(e, 0, s) / math.sqrt(2); d = A3(-o[2], 0, o[0]) * .12; face(p, [c - o * .4 - d, c - o * .4 + d, c + o * .34 + A3(0, .30, 0), c - o * .3 - A3(0, .25, 0), S(e * V0, s * (D - H)) + A3(0, .16, 0)], [[0, 1, 2], [0, 3, 2], [1, 3, 2], [0, 1, 4]], [(0, 1, 0), -d, d, (0, 1, 0)], [GL, TIM, TIM, GL], 10)
     keel(p, [(x, yG(x, 0), zc) for x in [G * 1.09 * a for a in (-1, -.5, 0, .5, 1)]])
 def skirtM(p, x0, x1, out, lo, hi, c1=False, c0=False, n=4, sheer=.17):
@@ -108,8 +108,15 @@ def _(p):
 @part('bayM', seed=11, gutter=1)
 def _(p):
     r, a0 = 1.16, math.radians(22.5); p.push(-.22, 0, -.22); ap = r * math.cos(a0); wd = 2 * r * math.sin(a0); H = U + .55
-    for k in range(-1, 4): p.push(0, 0, 0, 0, k * math.pi / 4); R_(p, -wd / 2, wd / 2, -.4, H, ap, T0(.98)); R_(p, -wd / 2 + .03, wd / 2 - .03, .80, 2.04, ap + .03, TIM); R_(p, -wd / 2 + .11, wd / 2 - .11, .88, 1.96, ap + .06, SHADY[k % 3], 2); R_(p, -.03, .03, .88, 1.96, ap + .09, LATH); p.pop()
-    p.lathe([(1.74, H - .24), (1.45, H + .05), (.75, H + .72), (.12, H + 1.42), (.08, H + 1.8)], 8, [GL, TILE, dim(TILE, .9), GL], a0=a0, ang=20); p.lathe([(ap, H - .3), (1.74, H - .38), (1.74, H - .24)], 8, [dim(SOFF, .7), TIM], a0=a0, ang=10); p.lathe([(.06, H + 1.78), (.32, H + 2.12), (0, H + 2.0)], 6, [T1(1), T1(.7)], ang=30); p.pop()
+    for k in range(-1, 4): p.push(0, 0, 0, 0, k * math.pi / 4); R_(p, -wd / 2, wd / 2, -.4, H, ap, T0(.98)); R_(p, -wd / 2 + .03, wd / 2 - .03, .80, 2.04, ap + .03, TIM); R_(p, -wd / 2 + .11, wd / 2 - .11, .88, 1.96, ap + .06, SHADY[k % 3], 2); p.pop()
+    p.lathe([(1.74, H - .24), (1.40, H + .04), (.68, H + .70), (.10, H + 1.8)], 8, [GL, TILE, dim(TILE, .9)], a0=a0, ang=20); p.lathe([(ap, H - .3), (1.74, H - .38), (1.74, H - .24)], 8, [dim(SOFF, .7), TIM], a0=a0, ang=10); p.lathe([(.08, H + 1.76), (.41, H + 2.04), (0, H + 1.94)], 5, [T1(1), T1(.7)], ang=30)
+    for k in range(-1, 5): b = (k - .5) * math.pi / 4; d = A3(math.sin(b), 0, math.cos(b)); w = A3(d[2], 0, -d[0]) * .16; face(p, [d * 1.30 + w + A3(0, H + .10, 0), d * 1.30 - w + A3(0, H + .10, 0), d * 2.02 + A3(0, H + .12, 0), d * 1.6 + A3(0, H - .34, 0)], [[0, 1, 2], [0, 2, 3], [1, 3, 2]], [(0, 1, 0), w, -w], [GL, TIM, TIM], 10)
+    p.pop()
+@part('pentM', seed=14, gutter=1)
+def _(p): skirtM(p, -4.3, 4.3, .72, -.50, .16)
+@part('gableM', seed=13, gutter=1)
+def _(p):
+    a = 4.6; X = (-a, -a * .5, a * .5, a); y = lambda x: .16 if abs(x) == a else .04; grid(p, [[(x, y(x), .46) for x in X], [(x, y(x) + .10, .32) for x in X], [(x, .44, .02) for x in X]], (0, 1, .3), [GL] * 3 + tone(p, 3), 30, True); grid(p, [[(x, y(x) - .12, .46) for x in X], [(x, y(x), .46) for x in X]], (0, 0, 1), TIM); R_(p, -2.6, 2.6, 1.42, 1.56, .05, PALE); R_(p, -.06, .06, .34, 2.7, .04, PALE); face(p, [(0, 2.2, .3), (.2, 2.6, .3), (0, 3.05, .3), (-.2, 2.6, .3)], [[0, 1, 2, 3]], (0, 0, 1), T1(1))
 @part('chimneyM', seed=12, gutter=1)
 def _(p):
     p.box(.74, 1.55, .54, T0(.94), 0, -.6, 0, bev=0); R_(p, -.3, .3, .72, .90, .28, OLD); [grid(p, [[(-.56, .92, s * .46), (.56, .92, s * .46)], [(-.56, 1.28, 0), (.56, 1.28, 0)]], (0, 1, s), GL, 10, True) for s in (-1, 1)]; face(p, [(-.56, .92, .46), (.56, .92, .46), (.56, .92, -.46), (-.56, .92, -.46)], [[0, 1, 2, 3]], (0, -1, 0), SOFF)
@@ -124,16 +131,21 @@ def far(kind, n, ups):
         R(-2.6, 1.3 if kind != 'B' else 1.4, .1, 2.2, z0 + .05, dim(PAPER_[0], .62) if kind in 'CK' else T2(.8), 2 if kind in 'CK' else 0)
         for i, u in enumerate(ups):
             y = Q + i * U; last = step and i == n - 1; k = .86 if last else 1; z = (z0 if last else z1) + .05; lo, hi, out = (-.42, .5, 1.4) if last else (-.6, 0., .95) if u == 'A' else (-.6, .44, 1.0)
+            if kind == 'K': face(p, [(3.05, y + .8, 4.2), (3.05, y + .8, -1.0), (3.05, y + 1.8, -1.0), (3.05, y + 1.8, 4.2)], [[0, 1, 2, 3]], (1, 0, 0), dim(PAPER_[1], .66), 10, True, 2)
             if u == 'A': R(-2.76 * k, 2.76 * k, y + .1, y + 2.1, z, dim(TIM, .82)); R(-2.2 * k, 2.2 * k, y + .9, y + 1.8, z + .05, dim(PAPER_[1], .62), 2)
             elif u == 'B': R(-1., 1., y, y + 2.2, z, T2(.9))
             else: R(-2.45 * k, 2.45 * k, y + .74, y + 1.76, z, dim(PAPER_[2], .66), 2)
             w = 3.3 if last else 3.05; zf = (z0 if last else z1) + out; V = [(-w, y + lo + .2, zf), (0, y + lo, zf), (w, y + lo + .2, zf), (-w * (k if last else 1), y + hi, z), (w * (k if last else 1), y + hi, z)]; p.add(V, [[0, 1, 3], [1, 4, 3], [1, 2, 4]], TILE, 10, 0, True)
+            for s in (-1, 1): a = 3 * (k if last else 1); W((s * a, y + .02, -z0), (s * a, y + .02, z), (s * (a + .62), y - .58, zf), (s * (a + .62), y - .58, -z0), (s, .6, 0), dim(TILE, .9)) # from far off every side wears its eaves: nobody can see there whether a neighbour hides them
         hip = kind in 'AK'; r = RG if hip else RE; k = .86 if step else 1; kz = .9524 if step else 1; dz = -.214 if step else 0; p.push(0, ys, dz + r['z'] * kz); w, d, h, L = r['W'] * k, r['D'] * kz, r['h'] - .15, r['L']; e = r['V'] * k if hip else w
         for s in (-1, 1): # each slope is folded in the middle: that is the sheer
             V = [(-w, -.15 + L, s * d), (0, -.15, s * d), (w, -.15 + L, s * d), (-e, h + .35, 0), (0, h, 0), (e, h + .35, 0)]; face(p, V, [[0, 1, 4, 3], [1, 2, 5, 4]], (0, 1, 0), [dim(TILE, .94), TILE], 10, True); q = .09; V2 = [(-w, -.38 + L, s * d), (0, -.40, s * d), (w, -.38 + L, s * d), (-w, .06 + L, s * (d - .3)), (0, .04, s * (d - .3)), (w, .06 + L, s * (d - .3))]; face(p, [(a, b + .04, c + s * .03) for a, b, c in V2], [[0, 1, 4, 3], [1, 2, 5, 4]], (0, 0, s), T1(.82), 10, True)
             if hip: face(p, [(s * w, -.15 + L, -d), (s * w, -.15, 0), (s * w, -.15 + L, d), (s * e, h + .35, 0)], [[0, 1, 3], [1, 2, 3]], (s, .5, 0), dim(TILE, .9), 10, True)
-            else: face(p, [(s * 3 * k, 0, -4.8 * kz), (s * 3 * k, 0, 4.65 * kz), (s * 3 * k, h, 0)], [[0, 1, 2]], (s, 0, 0), T0(.98), 10, True)
-        p.add([(-e - .5, h + .9, .1), (0, h - .05, .15), (e + .5, h + .9, .1), (0, h + .28, .15)], [[0, 1, 3], [1, 2, 3], [3, 1, 0], [3, 2, 1]], T1(.9), 10, 0, True); p.pop()
+            else: face(p, [(s * 3 * k, 0, -4.8 * kz), (s * 3 * k, 0, 4.65 * kz), (s * 3 * k, h, 0)], [[0, 1, 2]], (s, 0, 0), T0(.98) if kind == 'B' else dim(TIM, .92), 10, True)
+        p.add([(-e - .5, h + .75, .1), (0, h - .05, .15), (e + .5, h + .75, .1), (0, h + .28, .15)], [[0, 1, 3], [1, 2, 3], [3, 1, 0], [3, 2, 1]], T1(.9), 10, 0, True); p.pop()
+        if kind == 'K': # its second front, and the lantern room
+            face(p, [(3.05, .1, 4.2), (3.05, .1, -1.2), (3.05, 2.2, -1.2), (3.05, 2.2, 4.2)], [[0, 1, 2, 3]], (1, 0, 0), dim(PAPER_[0], .62), 10, True, 2); c = A3(3.0, ys, z1 - .1); q = [c + A3(a, 0, b) for a, b in ((-.9, 1.1), (.6, 1.1), (1.1, .6), (1.1, -.9))]; g = [c + (v - c) * 1.6 + A3(0, .35, 0) for v in q]; top = c + A3(0, 2.6, 0)
+            for i in range(3): o = (q[i] + q[i + 1]) / 2 - c; face(p, [q[i] - A3(0, 1.7, 0), q[i + 1] - A3(0, 1.7, 0), q[i + 1] + A3(0, .6, 0), q[i] + A3(0, .6, 0)], [[0, 1, 2, 3]], o, dim(PAPER_[2], .74), 10, True, 2); face(p, [g[i], g[i + 1], top], [[0, 1, 2]], o + A3(0, 1, 0), [TILE, dim(TILE, .9), dim(TILE, .82)][i], 10, True)
     return f
 for kd in 'ABCK':
     for n, ups in enumerate(UPPER[kd]): part(f'far{kd}{len(ups) + 1}', seed=20 + n, ao=.5, gutter=1)(far(kd, len(ups), ups))
