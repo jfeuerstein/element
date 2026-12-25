@@ -28,6 +28,8 @@ vec3 lipMove(vec3 q, float t){ float W = uLp.y, s = clamp(q.x/W*.5+.5, 0., 1.), 
 `;
 /** Fragment shader: the mouth in the coordinates of the mesh. `q` is where the point lies on the resting face, `t` how far down the inside, or negative. */
 export const LIPS_DRAW = `uniform vec4 uLp, uNr, uNo; uniform vec3 uLq;
+/** 1 for a grown woman of any age with a sculpted face: read off uLq.z, which lipsFit sets by it */
+float woman(){ return step(.0638, uLq.z)*(1.-uAg.z); }
 /** lower and upper edge of the shade under a nose, u of the way out to a wing: deepest in the middle, where it runs down to a soft point, then up and out to a thin hook round each wing. How pointed, how lifted and how full is a matter of the person (uNo.z). */
 vec2 noseB(float u){ float r = uNo.z, D = uNr.x-uNr.z, v = min(u, 1.); vec2 a = vec2(uNr.z+uNr.w*v*v, uNr.x+uNr.y*v*v); float lo = max(uNr.z+D*mix(.34, .62, r)*pow(v, mix(1.7, 1.05, r)), mix(a.x, uNr.z, .4)), t = D*(mix(.66, .56, r)*pow(1.-v, mix(.9, 1.25, r))+mix(.20, .28, r)*exp(-pow((v-.76)/.17, 2.))*(1.-smoothstep(.86, 1., v))); return vec2(lo, lo+t); }
 /** the underside of the nose, 0 to 1: one shape, the same in every light, that lies on the plane sculpted for it. f is the point of the face. */

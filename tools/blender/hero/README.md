@@ -37,7 +37,7 @@ Body, head, hands and ears start from the two stylised bodies in **Human Base Me
 
 1. `node tools/blender/cast/dump.mjs all` saves each figure as the game builds it. Do it again after changing `own` in `cast.ts` or the rows in `head.ts`.
 2. `bash tools/blender/cast/run.sh head dao yun` fits a skull to the measures of each face. `muzzle.py` lays the mouth (two lip edges and the folded inside) and the plane under the nose; its last function does the same for the hero, from `p_extra.py`. What it measures goes into the pack as `m` and from there to `src/models/lips.ts`.
-3. `bash tools/blender/cast/run.sh hair dao yun` builds the hair from `designs.py`: one function per person. This is the file to change.
+3. `bash tools/blender/cast/run.sh hair dao yun` builds the hair from `designs.py`: one function per person. This is the file to change. The eight heads of the crowd are in `crowd.py`, with ids that begin with `c_`; what is made inside `with piece(h, 1)` is a loose piece the game can leave off (`src/data/crowd.ts` says who wears what). Their necks are grown down to where the coats built in code begin.
 4. `python3 tools/blender/cast/pack.py dao yun` writes `src/models/heads/<id>.ts`. Never change those by hand.
 
 `node tools/studio/shot.mjs heads out.png dao yun` draws them from all sides in seconds, without the world; `Q='?hero=old'` shows the coded ones.
