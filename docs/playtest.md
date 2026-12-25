@@ -12,6 +12,8 @@ Try these in order, and note anything that feels wrong:
 6. **Each companion's moves** (Q and C). Which one do you never use?
 7. **Frame rate.** Settings, Show frame rate. Note the lowest number and where you were.
 8. **A decision you regretted.** Which page, and did the place change enough to notice?
+9. **Walking up to people.** They get their fine detail at about 20 metres. Do you see it switch on?
+10. **The camera beside walls and cliffs.** Does it ever get in the way, or show the inside of something?
 
 ## Changing the feel yourself
 

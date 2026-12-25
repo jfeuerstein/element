@@ -195,6 +195,17 @@ The look loop has no natural end, so here is one. It is finished when:
 3. every place in the delta draws under 3 million triangles;
 4. the full checks pass on the build that is handed over.
 
+**It was finished on 25 December 2026.** Marks from the last judge, before the last mends: day 8.5, dusk 8, night 8.5, townspeople 8.5, animals 9, fire 9, water 9, earth 8.5, air 8, tools 7, hero 8.5, named people 8.5, movement 8. All eight broken points are mended.
+
+The list for later, none of it broken:
+
+- Light: lanterns look unlit at about 18.7 h; shaded foreground very dark at dusk by the falls and the mound; pools on the beach go navy in the shade of trees; an earth blow is dark on dark at night.
+- Water: walking behind the fall is mostly white foam; a bold drawn line round the falling sheet stays heavy from close by.
+- Cloth: Tavik's lap cloth crumples when sitting; the corner at Harl's knee in the highest kick; one steep step in the longest robes in the highest kick; Una's hem.
+- Movement: running up very steep stairs a foot still cuts in now and then; the rear foot floats one drawing at push-off; Wick's leap is short.
+- Blows: the sling's swing is faint against cloud; the smear of Dalt's earth blow stretches; the wind that meets a kick, seen from 35 degrees.
+- World: 31 cliff wedges push a little at their tips; people gain a line and some colour in one step at about 21 m; a flat brown patch of rock at 493,-350.
+
 ## Risks
 
 | Risk | What we do about it |
