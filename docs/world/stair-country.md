@@ -1,0 +1,652 @@
+# The Stair Country: region sheet
+
+For five builders: ground, kit, places, people, story. Folder `src/regions/stair/`; person ids like `stair.edda`.
+
+**In short.** The river comes down a hundred metres in twelve steps. The largest city in the world lives on them. The top step is dry. Everyone will tell you so. Nobody will sign it.
+
+**Numbers.** Metres, +x east, +z south, 0,0 the middle of the delta. Heights are absolute. *Left* and *right*: looking upstream. Story 5.6 h, with extras 11 h.
+
+**Changed against `WORLD.md`:** the city does not look away; it tells you, and will not sign. Height is not rank. "Closing time" is the lock keepers' sleep. Nothing and nobody rides down a chute. The water was let out against a fire, not an enemy.
+
+---
+
+## 1. Ground
+
+### Heights come from the river
+
+`shape.mjs` keeps this river at 8 to 12 m. The delta's own river already stands at 58 m where the two sheets meet. So: **base height = level of the nearest river point + 0.6 × the relief from `shape.mjs`**, then roads and pads. Further than 500 m from river and places, blend back to `shape.mjs` over 300 m.
+
+| River point | x, z | Level | Half width |
+|---|---|---|---|
+| Delta edge | 96, −650 | 58 | 9 |
+| | 100, −770 | 59 | 9 |
+| | 120, −900 | 61 | 8 |
+| Swaybacked Bridge | 240, −1050 | 66 | 8 |
+| Long Breath | 350, −1200 | 71 | 10 |
+| Foot pool | 424, −1360 | 74 | 22 |
+| Twelve basins | section 2 | 82 to 176 | |
+| Intake | 925, −2540 | 181 | 12 |
+| | 850, −2650 | 190 | 8 |
+| Next region | 620, −3100 | 236 | 6 |
+
+**The Race** carries the river past the city; the basins only sip from it. A chain of falls, 6 wide, with grilles across. Points: intake; (1109, −2379) 170; (1039, −2226) 158; (951, −2064) 141; (856, −1793) 118; (718, −1622) 101; (609, −1371) 80; foot pool.
+
+### Roads and pads
+
+| Way | Points (x, z, height) | Slope |
+|---|---|---|
+| Delta road, west rim of the gorge | (60, −640) 62; (70, −800) 76; (120, −960) 94; (210, −1090) 108; **the Bench** (300, −1180) 118 | 1 in 11 |
+| Bench to city | (250, −1270) 107; (330, −1300) 98; (290, −1380) 88; First's gate (355, −1400) 84 | 1 in 9 |
+| Towpath, west bank, 2.5 above the water, 2.2 wide | along the river, 820 long | rises 16 |
+| Kilnback road | Fourth's west gate (445, −1770) 108; (100, −1750) 112; (−260, −1640) 120; (−430, −1560) 128; on west to (−1000, −1700) | 1 in 40 |
+| Halfmountain road | Sixth's east gate (843, −1801) 125; bridge over the Race; (1200, −1750) 138; (1545, −1500) 148; trail on to (2000, −1000) | 1 in 32 |
+| Sledge way, 6 wide | (1545, −1470) 148; (1250, −1400) 128; (900, −1330) 104; (600, −1320) 84; slip at the foot pool (480, −1345) 76 | 1 in 15, always down |
+| Pass road | Twelfth's rim (751, −2440) 178; (745, −2560) 186; (720, −2850) 215; (620, −3100) 242 | 1 in 11 |
+
+The atlas runs the pass road through the Twelfth at (820, −2500): move that point to (745, −2560).
+
+- **Gorge:** 60 across at the rim, 18 at the water; 17 deep at the delta end, 45 under the Bench. Walls in blocks, a ledge every 12 to 18 m. **Bridge deck** at 100; from its east end a trail follows the rim to the sledge way at (600, −1320).
+- **City sides:** west of the terraces the ground falls 1 in 12 to about 110; east of the Race it climbs to 180 to 200.
+- **Sheets:** `6,4` Gullet, Kilnback, First to Fifth; `7,4` Sixth, Halfmountain; `7,3` Seventh to Twelfth, pass; `6,3` pass. The city sits on a corner of sheets, so **it loads by basin, not by sheet**.
+- **Seams:** the delta edge keeps its 160 m blend; the river meets it at 58.0. The pass meets the next region at 242.
+
+### First sight
+
+The road climbs beside a gorge: wall and noise. At the Bench it turns, and there it is: **twelve weirs one above another, eleven glittering, the top one not.** From the eye at 119.6 the First lies 9° down and the Twelfth 2.6° up. At 1080p the falls stand 84, 34, 24, 16, 15, 8, 6, 7, 5, 6 and 6 pixels apart, so each is drawn white and at least 3 px thick. All you need to know can be seen from the road.
+
+Keep this picture clear: nothing over 4 m high between bearings 20° and 38° out to 250 m.
+
+### Colours, plants, weather, sound
+
+One `KEYS` row per place. One centre is too small for a city: use one per basin.
+
+| Place | Light, dark | Haze, mix | Tone |
+|---|---|---|---|
+| Open road | [1.05, 1.02, .88], [.94, .97, 1.06] | dfe0bd .38 | aaa582 dry grass |
+| The Gullet | [.95, 1, 1.04], [.82, .93, 1.14] | bccbd0 .5 | 687884 wet slate |
+| Twelvelock | [1.04, 1.02, .93], [.92, .97, 1.08] | d9dccb .46 | 9c9c86 old limewash |
+| The Twelfth | [1.09, 1.04, .8], [.92, .98, .98] | e8e0a8 .42 | b8ac5e hay |
+| Kilnback | [1.1, .98, .9], [1.03, .9, 1] | ecc8b8 .46 | b88a7c biscuit |
+| Halfmountain | [1.02, 1.02, 1.02], [.88, .94, 1.1] | dfe2e2 .5 | a6a8a8 chalk |
+
+| Place | Plants | Weather | Sound |
+|---|---|---|---|
+| Gullet | ferns, hanging ivy, alder | mist to the rim until 9, wind upstream | water close by, one knock per step |
+| City | pollard willows, pots, duckweed at High | basin mist at dusk, thin rain | each weir one note higher than the last; the twelfth silent |
+| Twelfth | oxeye, clover, eleven years of grass, no tree over 3 m | always a little wind | grass, one lark-like whistle |
+| Kilnback | thyme, broom, leaning pine | dry, warm air over chimneys | every step rings |
+| Halfmountain | saxifrage in cracks, birch on the rim | thunder on two afternoons in five | hammers, a late echo |
+
+**Music:** one tune; each basin adds an instrument. In the Twelfth only a whistle is left.
+
+---
+
+## 2. Twelvelock
+
+### How it feels like the largest city in the world
+
+**You always see more than you can reach in a minute:** walls and upper storeys above, roofs and the sea below. **Something always moves:** boats rise, gates knock, washing crosses the street. **It is twelve small towns,** each with one trade, one smell, one note.
+
+Height is not rank: trades sit where they need the water, and rich and poor doors stand on every quay. No palace, no guards. The locks rest from midnight to six; the stairs never close.
+
+### The twelve basins
+
+Size is length along the river × width. Upstream, in degrees east of north: 22, 23, 27, 29, 30, 30, 29, 28, 27, 24, 20, 8. **Care:** A = made with most care, walked in full; B = one quay loop; C = crossed on the stair, house fronts straight in the water.
+
+| # | Name | Centre x, z | Size | Level | Trade and mood | What you do there | Care |
+|---|---|---|---|---|---|---|---|
+| 1 | Wetfoot | 456, −1431 | 140×220 | 82 | hauliers, arrivals, soup; loud and kind | get the windle, first lock | **A** |
+| 2 | Weighhouse | 492, −1533 | 60×110 | 89 | tolls; everyone holds their breath | tale 4 | B |
+| 3 | Clatter | 526, −1603 | 80×140 | 98 | coppersmiths, boatwrights; you shout | buy, cross | C |
+| 4 | Breadwater | 577, −1698 | 120×220 | 106 | granaries, mills, ovens; warm, watchful | page, the table scene | **A** |
+| 5 | Blueing | 628, −1790 | 75×140 | 113 | dyers; the water has a colour each day | dye proof | B |
+| 6 | Hourwater | 686, −1890 | 140×280 | 123 | guild table, squares players; on time | page, Imre, Gant | **A** |
+| 7 | Haggle | 739, −1985 | 60×120 | 131 | floating market; no fixed price or floor | trade, tale 5 | C |
+| 8 | Softwater | 776, −2053 | 80×150 | 138 | baths, nurses; whispering | rest, heal | C |
+| 9 | Paperwater | 817, −2132 | 80×140 | 147 | paper, printing, money | page, the block | B |
+| 10 | Smallfry | 850, −2202 | 60×120 | 155 | hatchery by day, night school | tale 8 | C |
+| 11 | Greenlid | 884, −2283 | 100×230 | 164 | floating gardens; slow | page, Mirrel | B |
+| 12 | The Twelfth | 916, −2407 | 140×300 | 176 on paper, floor 165 | dry: a hay meadow, one house | the great question | **A** |
+
+Basins 1135 m, twelve lock walls of 8 m, lifts 102 m. A lock wall stands at the lower end of its basin. Basin floors lie 4.6 below Standing. Plan: `stair-city.svg`.
+
+### One basin, cut across
+
+From the middle outwards, both sides: water; quay wall; **quay street 4.5 wide, 1.8 above Standing** (7 at a loading quay); houses 9 deep; alley 2.4; second terrace 5.2 higher; alley; third terrace. Stairs between terraces are 2.4 wide, one every 40 m or less. Squares: First 24×18, Fourth 20×16, Sixth 26×26. **The Long Stair**, 3.2 wide, runs up the left quays and takes each lock wall by its wet stair. Bottom to top at a run: about four minutes.
+
+- *Whole houses:* 456, by basin 70, 24, 30, 64, 30, 84, 20, 26, 32, 20, 36, 20. About 900 more behind them as far forms.
+- *What repeats:* sixteen house stamps (five heights, 5.2 to 15.6, × three fronts, plus a corner).
+- *Inside:* four rooms below y −100: Edda's gatehouse 8×6, Gisla's bakehouse 12×8, Imre's note office 10×8, the night school 9×7.
+- *All roofs carry you* and are finished on top.
+
+**What stands where in the four A basins** (points in sections 5 and 6):
+
+- **First.** Left: the Thumb, Kip's lock office, the soup square under the Ladle, the Underquay below. Right: Yes and No, barge sheds, Ivo's barge. Bottom right: the stone slip.
+- **Fourth.** Left: the Warm Wall with eleven ovens, the bakehouse behind it, the Polite Gap, west gate. Right: the Aunts on a loading quay. Under the lower wall: six mills.
+- **Sixth.** Left: the Hour Bell. Right: the Twelve Handles, note office, guild hall, east gate. Middle: the Lily, float bridges to both quays.
+- **Twelfth.** Grass wall to wall. One mown path from the gate past the Sink to the Last Door on the left. Eleven ricks on the right. Empty houses on the rim, shutters painted every year. Pass road upper left.
+
+### How it stays under the limits
+
+**What blocks the view.** A lock wall is 7 to 12 m high and the houses above it up to 15.6. So from a quay you see your own basin and the upper storeys of the next. Only from a wall top do you see many, all below you. **The twelve wall tops are the test spots.**
+
+| Form | Shown | Triangles |
+|---|---|---|
+| Near house | to 32 m | ≤ 9,000 |
+| Middle house: box, roof, painted openings | to 160 m | ≤ 900 |
+| Far house, merged into the basin model | beyond | ≤ 70 |
+| Basin model, houses included | any basin not next to yours | ≤ 10,000 |
+| City model | beyond 600 m from the city's edge | ≤ 20,000 |
+
+- **Three basins are alive**: yours, one up, one down. The rest are models: no shadows, no people, colliders only for roofs and walls.
+- House stamps are instanced, one call per stamp and form. Each copy gets one of five plaster tints.
+- **Crowd:** at most 24 full people, then a far crowd of 160 solid figures of 140 triangles, instanced, walking the quays.
+- **Mist** lies in each basin at dusk, 3 m over the water. The limits must hold without it.
+
+**Worst spot, by sum** (top of the Seventh's wall, looking down, two people talking):
+
+| | Thousand triangles | Calls |
+|---|---|---|
+| Hero | 250 | 6 |
+| Two talking | 310 | 12 |
+| Six middle, sixteen far people | 423 | 41 |
+| Far crowd | 22 | 2 |
+| Houses | 441 | 75 |
+| Gates, walls | 78 | 18 |
+| Landmarks | 45 | 18 |
+| Boats | 44 | 13 |
+| Street things, lamps | 76 | 34 |
+| Plants | 124 | 18 |
+| Ground | 160 | 26 |
+| Water, falls | 24 | 3 |
+| Mist, effects | 66 | 16 |
+| Animals | 60 | 8 |
+| Middle and far world, sky, finish | 250 | 14 |
+| **Sum** | **2,373** | **304** |
+| Limit | 3,000 | 400 |
+
+### Working the water
+
+**The windle** is a folding brass crank. Kip lends it. Each working gate has two square pegs: arrow up lets the Race in, arrow down lets water out below. Hold the button and the water moves.
+
+Painted marks on the gauge post, for people who cannot read:
+
+| Mark | State | Water | Note |
+|---|---|---|---|
+| fish | 0 Low | −4.0 | 0.6 of water is left |
+| hand | 1 Standing | 0 | quay is 1.8 above |
+| bird | 2 High | +1.6 | quay stays dry |
+
+It moves at 0.25 m/s: 16 seconds from fish to hand, 6.4 from hand to bird. Boats, rafts and whoever stands on them ride along.
+
+**Five basins work: 1, 4, 5, 6, 11.** The others stay at Standing.
+
+**The one rule: water goes somewhere.** What leaves a basin raises the next one below by one mark, if that one works and is not at bird. Otherwise it runs into the Race. So the Sixth feeds the Fifth, and the Fifth the Fourth.
+
+| Basin | Low opens | High opens |
+|---|---|---|
+| 1 Wetfoot | the Underquay, a row of vaults with stalls; culvert to the Second | rafts reach the Ladle's upper gallery |
+| 4 Breadwater | burnt beams, fused grain, floor of the lost granaries; mills stop | six mills turn, hoists take grain from boats |
+| 5 Blueing | the coloured pipes in the bed | dye rafts make a bridge to the far quay |
+| 6 Hourwater | the bell's dry pipe; the Lily sits by the drains | the Lily is level with the balconies |
+| 11 Greenlid | mooring rings under the mats | rafts reach the Lip, and the gate sill of the Twelfth at 165 |
+
+**How boats climb.** At the right end of each lock wall a chamber, 24×20, stands in the basin above, with a low gate, a high gate and two pegs of its own. Its water goes up or down to meet either side at 0.5 m/s: about 20 seconds. The keepers pass a barge every few minutes, and you may ride it. An empty chamber always sinks back, so it is not saved. The Twelfth's has only a low gate, at the meadow's sill.
+
+**Code:** `things['stair.water'] = [1,1,1,1,1,0]` for First, Fourth, Fifth, Sixth, Eleventh, Twelfth. The Twelfth is 0 dry, 1 a hand, 2 full, and only its page sets it. The *target* is stored, never a level half way. `fresh(x, z)` returns the current level.
+
+**Never stuck:**
+1. Any state can be reached from any other: all 243 were checked, ten turns at most.
+2. Both pegs are on the wall top. Every lock wall has rungs and a wet stair that never floods.
+3. Ring the bell on a gauge post and the keeper sets that basin to Standing. Sleep sets them all.
+4. A gate waits while anyone is in a culvert. Every culvert has an open shaft.
+5. No person or pin exists in only one state. Three clues do, each near a gauge post (Fourth, Sixth, Eleventh).
+6. `tools/reach.mjs` runs once per state (243) on quays and culverts.
+
+---
+
+## 3. The other places
+
+Plans: `stair-gullet.svg`, `stair-kilnback.svg`, `stair-halfmountain.svg`.
+
+### The Gullet
+
+A gorge, a rope, and a gap on the rope your size.
+
+- **Plan:** towpath on the west bank, road on the rim above, bridge in the middle, a wide ledge with a hut at the top end, the Bench 45 m above it.
+- **Walk:** the towpath, on brackets where the rock comes down. **Climb:** three lines from path to road with ledges at 14 and 28 m. **Glide:** from the Bench to the First Post in one breath, 480 m; morning wind upstream gives lift. **Swim:** down only.
+- **Set piece, "The place on the rope"** (12 min): you take the empty loop and haul a grain barge to the foot pool. Step on the knock; miss, and the others take your weight. Half way the barge swings onto a rock, and the team holds while you free it with whatever hand you have. You cannot fail, only be slow. Sixteen people, one rope. Some loops hang empty; nobody explains them.
+
+### Kilnback
+
+Eighteen kiln chambers climb a hill like loaves on a board. People live in seventeen. Fire walks up through them, a chamber a day.
+
+- **Plan:** the kiln runs 214 m from (−430, −1560) at 128 to (−600, −1690) at 176, rising 48. A ringing stair on each side, 2.4 wide; the Dinner Stair is the middle of the east one. The Mouth and the pot market at the foot, Old Cough at the top, clay pits to the south.
+- **Walk:** up either stair, or through the row of cooled chambers. **Climb:** saggar walls are as good as a ladder. **Glide:** warm air stands over the burning chamber and Old Cough, 30 m high and 12 across. From there one breath carries you half way to the city.
+- **Set piece, "Carrying the fire"** (8 min): at dusk Corrie moves the fire up one chamber. You run beside her inside the hill, opening and closing dampers in time. Behind you the old chamber cools and rings, brick by brick.
+
+### Halfmountain
+
+Half a mountain. The other half is downriver, and people live in it.
+
+- **Plan:** a horseshoe of cut rock round (1720, −1500), radius 190, open to the city; floor 150, rim 262. The face is a kilometre long and 112 high, in seven tiers of 16 with ledges 2 to 5 wide. Clerk's hut at the mouth, the round stone on the north floor, the Hat on the rim.
+- **Walk:** cart zigzag to the third tier, scaffold to the fifth. **Climb:** five named lines, none over 32 m without a ledge. **Glide:** from the Hat down into the quarry. To the city it is 1,020 m and needs two updrafts over the sledge way.
+- **Set piece, "The last tier"** (10 min): Ondra climbs with you, and each tier wants a different way up. At the top is the last grass of the old summit. She sits down on it, as every evening, and teaches you Three Steps.
+
+---
+
+## 4. Kit list
+
+*Stored* is what the pack holds; *used* is how often it stands in the region. Made in `tools/blender/props/stair/`. Backs are finished. No writing: signs are shapes. **Colours:** stone `b9b4a2`, `97948a`, wet `6a6f6c`; timber `6b5a48`, `4c4238`; plaster `e2dccb`; roof `4f4d50`; brass `b08a4a`.
+
+| Part | Size w×h×d | Stored | Used | What makes it ours |
+|---|---|---|---|---|
+| gate leaf, low | 9.5×12×0.7 | 2,600 | 24 | planks laid like fish ribs, a wet line at each mark |
+| gate leaf, high | 9.5×7×0.6 | 1,500 | 22 | the same, with a walkway and rail |
+| sluice frame | 1.6×2.4×0.8 | 1,400 | 24 | two square pegs, brass arrow |
+| lock wall | 8×4×2.5 | 900 | 300 | every fifth stone sticks out, a step for cats |
+| lock wall with rungs | 8×4×2.5 | 900 | 48 | rungs are old oar shafts |
+| parapet | 4×0.9×0.5 | 260 | 400 | worn hollow where people lean |
+| wet stair | 2.4×4×6 | 700 | 60 | water runs down the middle beside you |
+| gauge post | 0.5×6×0.5 | 800 | 12 | fish, hand, bird; small bell |
+| culvert mouth | 3×3×1.5 | 900 | 8 | grille lifts like an eyelid |
+| water lift | 4×14×4 | 3,600 | 3 | two tubs on one beam; the full one lifts the empty |
+| quay fronts, three | 6×3.2×0.5 | 4,500 | 456 | sill at knee height, boat hook by the door |
+| upper fronts, three | 6×2.6×0.4 | 2,700 | 1,400 | shutters hinge downwards and become shelves |
+| corner bay | 3×2.6×3 | 800 | 120 | window looks both ways |
+| hoist beam | 0.3×0.6×2.4 | 320 | 120 | ends in a wooden fist |
+| hanging gallery | 6×2.6×1 | 700 | 90 | plants hang below the floor |
+| ridge end | 1×1.2×0.6 | 300 | 200 | a tipped cup that catches rain |
+| chimney | 1×2.2×1 | 350 | 160 | three pots, middle one tallest |
+| Hour Bell house | 9×46×9 | 9,000 | 1 | bell hangs mouth up, fills, tips and rings |
+| granary | 10×30×10 | 4,600 | 5 | stave tower in a wide straw hat |
+| mill wheel | 6×6×1.6 | 1,900 | 6 | paddles are bread shovels |
+| pontoon | 3×1.2×8 | 650 | 24 | floats on sealed jars |
+| grain barge | 16×2.6×4 | 3,000 | 14 | bow like a folded letter |
+| tub boat | 2×0.9×1.4 | 600 | 40 | half a barrel with one oar |
+| market raft | 6×0.6×6 | 1,400 | 10 | shop folds up when water moves |
+| dye frame | 2.5×6×2.5 | 1,100 | 12 | long cloth on a wheel, dips itself |
+| loft shutters | 6×4×0.4 | 800 | 10 | open and close like gills |
+| hatch tray | 2×0.5×1 | 400 | 20 | slate lid with a peephole |
+| garden raft | 5×0.8×3 | 600 | 26 | woven edge, roots below |
+| the Twelve Handles | 6×5×6 | 2,400 | 1 | eleven bright pump handles, one green |
+| the Thumb | 2.6×9×2.6 | 700 | 1 | mooring stone bent by years of rope |
+| the Ladle | 2×6×1 | 900 | 1 | copper sign that pours when it rains |
+| the Lily | 14×1.4×14 | 1,800 | 1 | eight wooden leaves round a games board |
+| round stone | 4.4×1.6×4.4 | 1,600 | 1 | one face polished like a coin |
+| the Sink | 14×0.8×14 | 1,200 | 1 | worked stone ring, 4.4 m hole |
+| kiln chamber | 8×5×6 | 2,600 | 18 | clay loaf with a front door |
+| pot chimney | 2×7×2 | 1,100 | 22 | jars stacked neck in neck |
+| saggar wall | 4×2.2×0.6 | 900 | 30 | burnt clay drums, a lamp in some |
+| the Mouth | 9×7×4 | 1,700 | 1 | three fire doors under one brow |
+| ringing step | 3×0.2×0.6 | 120 | 120 | one glazed slab, four pitches |
+| cut block | 3×2×2 | 260 | 120 | pick rows all lean one way |
+| derrick | 5×14×5 | 3,600 | 4 | mast is a tree with its roots left on |
+| stone sledge | 2×1×4.5 | 900 | 6 | runners shod with bone |
+| scaffold bay | 4×3×2 | 700 | 30 | poles tied, no nails |
+| haul post | 0.7×2.4×0.7 | 500 | 26 | grooves in a spiral; names in the grooves |
+| towpath bracket | 4×2×2 | 500 | 60 | rope groove along the edge |
+| bridge span | 6×1.4×1.6 | 700 | 10 | planks from old boats, no two alike |
+| hut extras | 4×3×3 | 900 | 4 | chimney leans out over the gorge |
+
+**Stored sum: 70,360 triangles** at 4.1 bytes = 288 KB.
+
+- *From the shared pack:* windows, door, bracket, pendant, stall, cart, crate, barrel, basket, jars, sack, lantern, stone lamp, awning, ladder, logs, goods, trees.
+- *Moving, origin at the hinge:* gate leaf, culvert grille, water lift, bell, mill wheel, loft shutters, dye frame.
+
+---
+
+## 5. People
+
+Edda, Imre, Kip and Anka get their own bodies. The other ten wear an outfit plus one signature piece of at most 14 KB. All have their own head. Main colours are at least 45 apart (sum of three channels) from each other and from everyone in the delta; only Tull is closer, to Dalt and Daro. Skin: pale Imre, Ivo, Lowen; ruddy Gisla, Tull, Anka; olive Gant, Kip, Ondra; brown Edda, Mirrel, Veck; dark Ines, Corrie.
+
+| Who (build, metres) | Black shape | Face and hair | Clothes and colour | Stands, walks |
+|---|---|---|---|---|
+| **Edda Marrow**, 74, keeper of the Twelfth (f, reed, 1.66) | a question mark with a long ladle across both shoulders | narrow, deep eyes; two white tufts like a thistle | hay-yellow wrap coat `bfae72`, bare shins, cut-down boots | bent at the hips; lifts her feet as if out of water |
+| **Imre Kell**, 58, weighmaster (m, veteran, 1.78) | a plate on two sticks: round stiff collar as wide as his arms | long upper lip, tired lids; two grey wings of hair | pewter robe to the knee `8d938c`, thin dark stockings | heels together, hands under the collar; small exact steps |
+| **Gant**, 46, bell-ringer (m, wedge, 1.80) | arms to the knee, head on one side | broken nose, soft mouth; quilted ear flaps, no hair seen | verdigris jerkin `5f8a7a`, long felt gloves, worn through | turns his good right ear; swings from the shoulders |
+| **Kip**, 13, lock runner (f, small, 1.48) | a figure 7: all leg, crank on her back | wide mouth, chipped tooth; one side plait through a cork ring | duck-egg oilskin `93b3ae`, belt of corks | never on two feet; runs on her toes, stops too late |
+| **Gisla Vane**, 61, baker (f, round, 1.62) | a bell with a tall folded loaf on it | pink, a shiny scar along the jaw; hair under the cap | crust-gold smock `d6a85f`, white sleeves | feet planted, forearms crossed; rolls like a boat |
+| **Ivo Tarn**, 35, barge pilot (m, slight, 1.76) | a thin man under a wide winnowing tray | sharp, freckled, one raised eyebrow; fair crop | chaff-green jacket `a9b24a`, plum trousers | one hip out; sideways through crowds |
+| **Ines Lanter**, 25, note printer (f, slight, 1.64) | a dandelion on a stem | small chin, ink on the nose; a ball of dark frizz | printer's red blouse `c4514a`, black apron to the floor | wrists held off her clothes; glides, feet hidden |
+| **Mirrel Sedge**, 40, gardener (f, plain, 1.68) | a haystack on two trays | flat calm face, sunburnt; straw hood, one fringe | straw rain cape over sedge green `4f6e3a`, board shoes | sinks a little; lifts each board, sets it flat |
+| **Anka Dray**, 52, haul captain (f, barrel, 1.79) | a door with crossed straps | square, split lips; grey brush of hair | rope-brown felt `93806e`, two wide straps, bare calves | leans forward even at rest; pushes the ground |
+| **Veck**, 80, rope counter (m, small, 1.55) | a skein of rope with feet | nut-small, toothless, bright; four white hairs | faded blue shirt `3c4f86` under coils to the knee | fingers always counting; shuffles, one coil drags |
+| **Corrie Ash**, 19, kiln hand (f, reed, 1.70) | an exclamation mark: tall wet head wrap, tongs | singed brows, high cheekbones; no hair seen | biscuit-pink tunic `c9a596`, clogs | tongs on one shoulder; quick, loud, on her heels |
+| **Tull**, 66, kiln father (m, round, 1.70) | a lidded jar: felt hat with a knob | huge brows, small nose, shaved red cheeks | iron-red coat `8a3324` down to the clogs | hands on belly; turns all of himself to look |
+| **Ondra Quill**, 55, stonehand (f, plain, 1.74) | a capital A: legs wide, mallet between | straight nose, pale eyes; grey hair cut square at the jaw | chalk-blue shirt `a9bcc8`, belt of iron wedges | chin on the mallet; tests every step, even on roads |
+| **Lowen Addis**, 30, quarry clerk (m, reed, 1.83) | an L: writing board hung out at the chest | long neck, round eyes; centre parting, ears out | ink-violet coat `6d5fa0`, paper cuffs | peers over the board; stops to note things |
+
+| Who | Stands at x, z | Outfit + piece | Wants | Voice | Says |
+|---|---|---|---|---|---|
+| Edda | 798, −2371 | own | to be asked properly, once | slow, exact, dry | "It is a very good meadow. I would swap it." |
+| Imre | 800, −1795 | own | nobody hungry on his watch | whole sentences, no names | "I have never told a lie. I have rounded." |
+| Gant | 577, −1992 | `s_oil` + flaps, gloves | one whole night's sleep | short; answers the last question | "What? No. It rings by itself. That is what we say." |
+| Kip | 327, −1420 | own | to be first through every gate | all in one breath | "Up is fish hand bird, down is bird hand fish, do not put your foot there." |
+| Gisla | 461, −1730 | `s_mill` + loaf cap | to be told off, at last | talks while feeding you | "Eat. Then ask. Then eat." |
+| Ivo | 571, −1407 | `s_rope` + tray | his turn | sums, grudges, charm | "I have been next since Tuesday." |
+| Ines | 743, −2155 | `s_vat` + floor apron | to print one true thing | quiet, precise about paper | "It is lovely paper. That is the worst of it." |
+| Mirrel | 780, −2315 | `s_vat` + cape, boards | not to be decided | long pauses, two answers | "It is land when I plant it. It is water when I sell it." |
+| Anka | 84, −757 | own | a reason, not an apology | orders, then kindness | "Lean. The river will tell you if you are lying." |
+| Veck | 329, −1194 | `s_rope` + coils | a full rope once more | numbers, then a name | "Thirty-seven gaps. People say gaps. They have names." |
+| Corrie | −452, −1577 | `s_mill` + wrap, tongs | someone to take a night | brisk, yawning | "It is not a holy fire. It just has not stopped." |
+| Tull | −422, −1550 | `s_desk` + hat | the kiln to be old | booms, then checks | "Two hundred years! Roughly. Sit down." |
+| Ondra | 1735, −1560; the Hat at dusk | `s_rope` + wedges, mallet | a pupil who looks first | dry, few words | "You climbed it. Now climb it as if it minds." |
+| Lowen | 1570, −1480 | `s_desk` + board | somebody to read his ledger | footnotes, blushes | "One item is not collected. I write that every year." |
+
+### Six outfits (≤ 50 KB each, six ways to wear each)
+
+| Id | Who | Cut | Loose pieces | Colours |
+|---|---|---|---|---|
+| `s_rope` | hauliers | short felt jacket, trousers to the knee, wide shoulder strap | second strap, hip pad, neck cloth, coil | brown, moss, brick |
+| `s_oil` | lock keepers | oilskin tabard, rolled sleeves, hip boots | hood, cork belt, wheel pouch | duck-egg, slate, mustard |
+| `s_mill` | bakers, potters | wide smock gathered at the wrist | flour cap, half apron, sack | cream, crust, grey-rose |
+| `s_vat` | dyers, papermakers | wrapped waxed skirt, sleeves tied up, stained forearms | bib, tongs, head cloth | the colour of the day |
+| `s_desk` | guilds, clerks, nurses | long narrow coat, stand collar, paper cuffs | tablet, shoulder cape, soft hat | plum, ink, sand |
+| `s_small` | children | cut-down oilskin, short trousers, cork float behind | cap, scarf, fish basket | all bright, all patched |
+
+No lacing, no button rows. The same outfit in nearly the same colour never stands within 15 m. Heads: the eight shared ones.
+
+### Size of the region
+
+| | KB |
+|---|---|
+| 14 heads × 42 | 588 |
+| 4 bodies × 110 | 440 |
+| 10 signature pieces × 14 | 140 |
+| 6 outfits × 50 | 300 |
+| Kit | 288 |
+| 4 creatures × 50 | 200 |
+| Words, packed | 85 |
+| Code | 70 |
+| Ground and pages | 15 |
+| **Sum** (limit 2,200) | **2,126** |
+
+**This is tight.** Today a named body packs to 156 KB, a head to 50, an outfit to 85, an animal to about 90. At those sizes this list is 2.8 MB. The saving must come from shared hands, shoes and trousers, and no skin under cloth. Gate 2 proves it.
+
+---
+
+## 6. Story
+
+### What happened
+
+Eleven years ago flour dust caught fire at Breadwater. Three granaries went. Edda opened the Twelfth, all of it, and put the fire out. She saved the city and the winter grain of three provinces. The stone that closed the basin broke and went down with the water. The water ran on through the Gullet, in the dark, and took **thirty-seven people off the hauling rope**.
+
+The city told the hauliers it was a cloudburst. Its money, the *water note*, says "payable in water, from the Twelfth", so everybody's savings are drawn on a meadow. The river charter runs "so long as twelve stand full". That is why nobody signs.
+
+Five people each believe it was their fault, and that they alone know. **Edda** opened it. **Gisla's** lamp lit the dust. **Gant** closed the Sixth on time, in the face of a runner. **Ines** was that runner, fourteen, with a warning for the Gullet in her hand; she knocked politely. **Imre** wrote "cloudburst". He also ordered a new stone, paid for it himself, and never dared collect it.
+
+Nobody here is bad.
+
+### The great question
+
+*The top basin is dry. Does the page say so?* The stone is hauled up in every ending; the page decides what it is for.
+
+| Answer | On the page | For good | Who pays |
+|---|---|---|---|
+| **Publish:** Print it dry | "Basin 12: meadow." | The stone stands beside the Sink with thirty-seven names. The notes fail; Gisla's bread notes replace them. The hauliers get the truth. | Savings are halved. Ivo sells his barge and hauls. Imre leaves office on foot. |
+| **Seal:** Print twelve full | "Basin 12: full." | The stone goes in, the water rises, the twelfth weir runs. The lie becomes true and the money holds. | The meadow and the eleven ricks drown. The hauliers have pulled the lid over their own dead, and you know it. If Anka was told, they leave the gorge to mules. |
+| **Amend:** Print the level, with the date | "Basin 12: four hands and a thumb, this spring." | Every basin gives a hand of water (0.1 m): 0.44 m over the meadow. A pale strip stays on every wall in the city. Notes are drawn on the true figure and lose a tenth. The names are cut in the sill. | Edda's meadow is a marsh. Everyone loses a little, and says so every spring. |
+
+### The way through
+
+| Step | What | Where | Minutes | Flag |
+|---|---|---|---|---|
+| 1 Way in | Haul with Anka's team | Gullet | 12 | `st_rope` |
+| 2 Learning | Kip lends the windle: first lock, then Breadwater, where Low shows burnt beams | First, Fourth | 10 | `st_windle` |
+| 3 The polite wall | Everyone tells you. Imre explains the money, and asks you not to go up | Sixth | 6 | `st_asked` |
+| 4 Up | Edda and the meadow. Come sooner and she says: "Come back when they have asked you not to" | Twelfth | 7 | `st_up` |
+| 5 Three pieces | The gauge tile in the kiln wall; the paid stone; a printing block with a line scraped off | Kilnback, Halfmountain, Ninth | in the pages | `st_tile`, `st_stone`, `st_block` |
+| 6 Turn | Five people at one table. Then you choose: tell Anka before the pull, or not | bakehouse | 10 | `st_table`, `st_told` |
+| 7 Set piece | The Long Pull | all twelve | 22 | `st_pull` |
+| 8 The page | At the Sink, at sunrise | Twelfth | 8 | page `twelfth` |
+
+Sum 75. With nine pages of 20, four proofs of 12, one teacher of 10 and 24 of road: 337 minutes, 5.6 h. Steps 1, 2, 3 and 5 in any order; 4 needs 3; 6 needs all before it. Pages at any time, the Twelfth last.
+
+**The Long Pull.** The sixty-ton stone comes down the sledge way, is set on a raft of pontoons, and enters the First at dusk. One rope runs up the Long Stair. The whole city takes hold, and nobody sings. **Water lifts it, people move it, you work the water.** Each basin is a beat of 90 seconds: across, into the chamber, up. A raft this heavy crosses a sill only at bird. The First is plain. The Sixth empties into the Fifth, so you must think a basin ahead. At the Fifth the raft jams and you free it. In the others the keepers stand ready, and nod. At the Eleventh the gardens part like a crowd, and at bird the raft floats level with the sill of the Twelfth. The last fifty metres are grass, and Anka's team pulls alone. A mistake costs time, never the run. Saved at every lock wall.
+
+### Nine pages
+
+In italics the two voices, a / b. Every answer changes the place at once. Titles are the place names; the old map says Haulage Section, Basin 1, 4, 6, 9, 11 and 12, Kiln, Stone Reserve.
+
+| Page and question | Publish | Seal | Amend (needs the clue) | Clue, x, z |
+|---|---|---|---|---|
+| **gullet** What does the page say about the towpath? *Anka / Veck* | *Open.* Traders come; the rope is hired by the day | *Closed.* The team keeps its work, and stays poor | *Print the posts by name.* People stop to read; carts wait | names in the haul posts; touch five |
+| **first** Whose turn does it print? *Kip / Ivo* | *Grain first.* Bread is cheap; people queue | *No order.* Whoever shouts | *Grain by day, people by night.* Lamps on the gates | Kip's lock log: night lines empty; 327, −1420 |
+| **fourth** How many granaries? *Gisla / Imre* | *Five.* Three provinces want their grain back | *Eight, as before.* Three hats are built on nothing | *Print the loaves.* A daily number hangs on the Warm Wall | at fish: grain fused to glass; 502, −1778 |
+| **sixth** Who rings the Hour Bell? *Gant / Kip* | *Gant, by hand.* Pity, and helpers he does not want | *Water, as always.* He goes on alone | *Print his hours.* Silent from midnight to six; he sleeps | at fish: the bell's pipe, full of nests; 589, −1997 |
+| **ninth** Where does the white water go? *Ines / Gant* | *Draw the outfall.* The mill stops for a year | *Draw clear water.* The baths go on itching | *Draw the settling pool.* It is dug again; paper costs more | an old pool full of bricks; 745, −2127 |
+| **eleventh** Water or land? *Mirrel / Ivo* | *Land.* A seat in the guild, and a tax | *Water.* No tax, no seat | *Both, by season.* Two clerks, one table | at fish: mooring rings under the mats; 925, −2221 |
+| **kilnback** How old is the fire? *Corrie / Tull* | *Eleven years.* The sign comes down; Tull sits outside | *Two hundred.* Guests come; Corrie never sleeps | *Print who keeps it.* A list, a night each. She sleeps | the gauge tile, fired that night; chamber 13, −552, −1653 |
+| **halfmountain** Where does the cutting line go? *Ondra / Lowen* | *The next cut.* Work for ten years; the Hat goes | *Draw it whole.* They cut, unmentioned | *As it stands, stone for stone.* Each block gets its house | ledger: "one round stone, paid, not collected"; 1570, −1480 |
+| **twelfth** Does the page say so? *Edda / Imre* | above | above | above | the three pieces of step 5 |
+
+### Twenty-seven landmarks
+
+Range: how near you must be to take a bearing.
+
+| Page | Name | Old map | x, z | Range | Note |
+|---|---|---|---|---|---|
+| gullet | The First Post | Haul Post 1 | 85, −742 | 70 | A hand thinner than it was. Hands did it. |
+| | The Swaybacked Bridge | Rope Bridge | 240, −1050 | 95 | It has never fallen. It has thought about it. |
+| | The Long Breath | Halting Place 4 | 331, −1198 | 80 | A hut with a crooked chimney. Everything important was said here. |
+| first | The Thumb | Mooring 1 | 329, −1426 | 80 | Captains are rude about it and tie up to it. |
+| | Yes and No | Lift, public | 580, −1414 | 90 | Two tubs on a beam. That is the whole trick, and people still watch. |
+| | The Ladle | Relief Kitchen | 333, −1469 | 75 | The soup is older than the wall behind it. |
+| fourth | The Aunts | Granaries, 8 | 696, −1645 | 120 | Five of them, in hats. |
+| | The Warm Wall | Ovens | 450, −1729 | 70 | In winter the whole district leans on it. |
+| | The Polite Gap | Granaries 6 to 8 | 481, −1789 | 80 | Three round floors. People walk round walls that are not there. |
+| sixth | The Hour Bell | Clock | 575, −2001 | 140 | It hangs mouth up, fills, tips, and says you are late. |
+| | The Lily | Ornamental Water | 686, −1890 | 90 | A floor that has seen both the drains and the balconies. |
+| | The Twelve Handles | Charter Stone | 807, −1787 | 80 | Eleven are bright from use. |
+| ninth | Monday | Drying Loft 1 | 896, −2103 | 100 | The largest of seven. |
+| | The Stamper | Mill | 737, −2160 | 75 | Ninety years of beating rags, and still angry. |
+| | Milk Street | Channel 3 | 764, −2116 | 70 | White, warm, and not milk. |
+| eleventh | The Old Bed | Island | 824, −2294 | 80 | The only raft that stays put. It is proud of this. |
+| | The Seasick Pear | Tree | 930, −2292 | 85 | It leans every way in turn. Excellent pears. |
+| | The Lip | Weir 12 | 901, −2329 | 110 | Eleven weirs talk all day. This one listens. |
+| kilnback | The Mouth | Kiln | −430, −1560 | 90 | Fed every day, like a relative. |
+| | The Dinner Stair | Steps, 60 | −512, −1626 | 75 | Children come home up it in the right key. |
+| | Old Cough | Chimney 18 | −600, −1690 | 120 | It coughs at dusk. That is the martens. |
+| halfmountain | The Other Half | Quarry Face | 1830, −1420 | 140 | For the rest, see downriver. |
+| | Nobody's Millstone | (not on map) | 1655, −1640 | 80 | Sixty tons, round, and paid for. So it is somebody's. |
+| | The Hat | Summit | 1850, −1640 | 120 | They will take it last, out of manners. |
+| twelfth | The Sink | Basin 12, centre | 914, −2387 | 80 | The path goes round it. So does the conversation. |
+| | The Last Door | Gatehouse | 787, −2365 | 80 | It opens before you knock. |
+| | Eleven Ricks | Basin 12, water | 1007, −2404 | 90 | One a summer. Ask her who they are for. |
+
+### Key scenes
+
+**The rope.** `*anka`, first meeting.
+```
+yield '~s You. How heavy are you?';
+const i = yield ['Heavy enough.', 'Why?'];
+yield i === 0 ? '~r Nobody is. That is why there is a rope.' : '~w There is a gap, and you are the size of it.';
+yield '*She holds out a loop. Others hang empty along the line. The team walks round them as if they were warm.';
+yield '~s Lean on the knock. And if you fall, you let go. ~S You let go. Say it.';
+```
+
+**The small line.** `*imre`, sets `st_asked`.
+```
+yield '~c The top basin is dry. I can see it from my window. So can my window cleaner.';
+const i = yield ['Will you sign that?', 'Why does nobody write it down?'];
+yield i === 0 ? '~w No.' : '~t Take a note out of your purse. Read me the small line.';
+yield '*Payable in water, from the Twelfth.';
+yield '~D There are four million of those. ~y I would be obliged if you did not go up.';
+```
+
+**The meadow.** `*edda`, sets `st_up`.
+```
+yield '~c There was flour in the air at Breadwater. It burns like a thought.';
+yield '~n I had one gate that mattered, and I opened it. ~p The fire was out before the bell finished.';
+const i = yield ['You saved the city.', 'Where did the water go?'];
+yield i === 0 ? '~w They baked me a cake. ~d Now ask me where the water went.' : '~D You are the first from up here to ask.';
+yield '~D Down. It was night. There is a path down there, and there was a team on it.';
+yield '*Someone has cut lines in the doorpost, in bundles of five. Seven bundles, and two.';
+```
+
+**One loaf.** Bakehouse, needs all three pieces; sets `st_table`.
+```
+yield '*Five people. One loaf. Nobody cuts it.';
+yield '@gisla ~d It was my lamp. ~D I have never said that with the door open.';
+yield '@gant ~s I closed the Sixth on time. ~D I was proud of it for an hour.';
+yield '@ines ~D I was at your gate. I had the warning in my hand. I knocked politely.';
+yield '@imre ~y I wrote "cloudburst". Mine is the only one that needed ink.';
+yield '@edda ~q All of you? ~w All this time? ~D I thought I had it to myself.';
+yield '*Gisla cuts six pieces. The sixth is for whoever walks down to the rope.';
+const i = yield ['I will take it to Anka tonight.', 'After the pull.'];
+```
+Told before, Anka comes with every empty loop filled: `~c We are not pulling for you. ~D We are pulling so that it is finished.` Told after: `~S You let me lean on that rope and you knew.`
+
+**The page.** `REACT.twelfth`.
+```
+publish: ['@edda ~c There. It weighs less written down.', '@imre ~y The queue is already at the door. I will bring them chairs.', '@anka ~D Read me the names. ~d Slowly. I will tell you where you say them wrong.'],
+seal: ['@imre ~w Twelve. ~D Twelve. I could sleep.', '@edda ~d It sounds just as it did. ~D I had forgotten that I liked it.', '*Down on the towpath someone asks why the water has stopped sounding wrong. Nobody says.'],
+amend: ['@edda ~t Four hands and a thumb. ~r You could at least have rounded.', '@imre ~D I am told I may not.', '@kip ~q So we do it again next spring? ~j Everybody? ~p I am holding the stick.'],
+```
+
+### What people say about the delta
+
+One line each, after that page is done.
+
+| Delta page | Who | Publish / Seal / Amend |
+|---|---|---|
+| harbour | Ivo | "Port Vigilance. Like a cough medicine." / "Saltlantern. My gran called it that." / "Halfway. Well, it is, if you start here." |
+| flats | Anka | "Forty carts on the mud. We pull up what they drop." / "No road, they say. My cousin walked it." / "A map that says when to be afraid. Good." |
+| magpie | Ivo | "Everyone sells there now." / "A wreck. I bought this tray in it." / "Two doors, on paper. Honest thieves." |
+| terns | Mirrel | "Lines on a wet field. They move." / "No lines? How do they quarrel?" / "They print who planted it. I would like that." |
+| tollgate | Gisla | "My flour goes by tunnel. It smells of chalk." / "Over the snow, then. That is why it costs." / "The carts stop for lessons. I send buns." |
+| mirror | Gant | "They queue to ask a lake for things." / "Only a lake, I hear. I hear badly." / "It has opening hours. I envy it." |
+| fold | Lowen | "A whole valley. My sheets no longer add up." / *he looks at the white patch and changes the subject* / "A letterbox and nothing else. I have written to it." |
+| windharp | Ondra | "You printed the stair. Did you ask it?" / "Unclimbable. I go on Thursday." / "Carry something down. A proper rule." |
+| `c.f.fin` 1, 2, 3 | Veck, Ines, Kip | "You finished a page. Do not get used to it." / "I kept the bad copy of yours." / "Is it true you wrote on it? With your hand?" |
+
+Once, Gisla, on Pell's tale of the day the river smelled of toast: `~d Did they like it? ~D ...Good. Somebody should have.`
+
+---
+
+## 7. The rest of the hours
+
+### Fourteen proofs
+
+Each has a stone with one line by Orsa Pike, who surveyed this sheet a hundred years ago. **S** = the story needs it. The program solves each first; each has at least two ways.
+
+| # | Line on the stone | Where | Idea and twist |
+|---|---|---|---|
+| 1 **S** | "Water finds its level." | Gullet, below the bridge | Two bowls, one pipe: lift one to fill the other. The second is over your head; ice does not spill. |
+| 2 **S** | "A full boat sits lower." | under the First | A boat must pass a low arch, then stand high enough to step off. Load it; unload it inside. |
+| 3 **S** | "Fire eats dust before wood." | cellar in the Fourth | Clear a door with flour in the air. Then stop the next room doing the same. |
+| 4 **S** | "One hand from each is enough." | under the Twelfth | Eleven bowls, one empty. A big gift stops a wheel you need. The amend answer, in small. |
+| 5 | "No stone rolls uphill." | Halfmountain, tier 2 | Prove it false: wheel, weight and rope roll one up. |
+| 6 | "Cold opens what iron cannot." | Halfmountain, tier 4 | Wet the crack, freeze it, twice. A third time splits the floor you stand on. |
+| 7 | "Warm air carries a sheet, not a stone." | Kilnback yard | Send a key up a shaft on a sail. Too heavy, until a second bowl burns. |
+| 8 | "What is fired cannot be made soft." | chamber 5 | One brick in the wall was never fired. Listen: it alone does not ring. Water does the rest. |
+| 9 | "Colour tells where it has been." | bed of the Fifth | Five pipes, two pots of dye. Find which feeds which in two tries. |
+| 10 | "The wheel does not care which side." | under the Hour Bell | A door needs the wheel turned both ways, by the same water. |
+| 11 | "Wind on a wet sail is wasted." | wall of the Race | Spray wets every sail. Dry one and catch the gust before the next wave. |
+| 12 | "Steam climbs, and comes down as rain." | bath vault, Eighth | Fill a bowl nobody can reach: boil another, and cool the right piece of ceiling. |
+| 13 | "Mud bears a patient man." | bed of the Eleventh | Stand and you sink; run and you sink faster. The plate is where you stopped. |
+| 14 | "Nothing here is level." | pass road | Nine plates look flat. A bowl of water knows which one is. The bowl leaks. |
+
+### Fourteen tales
+
+| # | Name, place | What you do | Twist, and what stays |
+|---|---|---|---|
+| 1 | The Thirty-Eighth, Gullet and Eighth | Veck has 37 gaps but knots 38. Find the man | He let go in time, and nurses in Softwater from shame. He walks the rope again |
+| 2 | Second-hand Soup, First | the soup has lost its taste | It was the old copper ladle, now a weathercock in Breadwater. Swap them; the soup gives more breath |
+| 3 | Number Nine and a Half, Fifth | a letter for a house between two houses | The window shows at bird. She writes to herself so that the postman keeps coming |
+| 4 | Lighter Than Empty, Second | a barge weighs less than nothing | The weigher shaved the stone so that hauliers' widows pay nothing. Post a widows' rate, or put it right |
+| 5 | One Coin Round the Haggle, Seventh | nine traders each owe the next | One coin goes round and all are free. The last nails it to the mast |
+| 6 | The Colour of Tuesday, Fifth | two dye houses claim one colour | Milk Street made it. If the pool is dug it is gone; one flag remains |
+| 7 | The Important Man, Eighth | everyone serves a guest nobody dares ask | A tired barge cook. In a bath nobody can tell. The nurses knew |
+| 8 | The Back Row, Tenth | why does one pupil never read aloud? | He has signed the lock log for eleven years and cannot read it. He signs your page with his own name |
+| 9 | Raft to Let, Eleventh | a garden moors elsewhere every night | The owner died in spring. Neighbours move it so that the clerk still counts her. Moor it; a bench stays |
+| 10 | A Cup a Night, Kilnback | someone steals cups | Sootmartens line nests with warm shards. The potters now leave one out |
+| 11 | Bed Seven, Kilnback | who sleeps in the warmest bed by day? | Gant. It is the only place he cannot hear his bell. He gets it by deed |
+| 12 | A Stone With Two Names, Halfmountain and First | find where a summit block went | Ondra and Anka cut their names in it at twenty. It is a doorstep. They share a bench again |
+| 13 | The Late Echo, Gullet | the echo has better manners than the team | A boy in the hut answers so that they will keep calling. He becomes the caller |
+| 14 | Toast, Fourth | a delta boy seeks the bakery the river once smelled of | It was the fire. Tell him or not. He stays with Gisla, or goes home with a loaf |
+
+### Three teachers
+
+| Teacher | Bout | Move |
+|---|---|---|
+| **Ondra**, stone, the Hat (**S**) | she stands on tiers and never comes down | **Three Steps:** three slabs rise ahead of your run, each a metre higher; in a bout the third throws |
+| **Edda**, tide, the dry floor of the Twelfth | she has one ladle of water for the whole bout | **Held Water:** a block of water, 3×3×5, stands for six seconds; swim up through it, or catch a blow in it |
+| **Anka**, rope and hook, the Long Breath | she never lets the line go slack | **The Haul:** hook something heavy, set your feet and walk; it comes along |
+
+### Four creatures
+
+| Creature | Where | Outline and colours | What it does |
+|---|---|---|---|
+| **Stepling** | stairs, all day, in tens | a partridge, round as a fist, with a hedgehog's back of broad flat spines. Dun, cream; orange feet | hops up in single file, rolls down for fun |
+| **Slate hog** | Halfmountain, dawn | a low heavy boar under overlapping roof slates; no legs seen. Grey, chalk; pink snout | rubs against the face; the polished stripes are the best climbing lines |
+| **Sootmarten** | Kilnback chimneys, dusk | a marten's long body between two narrow swift's wings. Black, ash; ember throat | dozens spiral up out of Old Cough and show you the warm air |
+| **Sill newt** | culverts, at fish | a three-metre newt with a walrus's whiskers and a back like wet timber. Dark oak, moss; yellow belly | asleep across the way; raise the water and it floats off, still asleep |
+
+### Wrong notes (14) and small finds (90)
+
+1. A wrong note is one thing the old map says that your eyes deny within 30 m. Look, and correct it in three words. It pays ink and one dry line.
+2. Finds: 22 views with a bench, 18 camps or rooms with a story, 26 stray leaves, 24 shortcuts. 40 in the city, 10 in each other place, 20 between.
+3. None within 60 m of its own kind. From each, the next small thing can be seen or heard.
+4. A camp tells its story in five objects, no text. A leaf: 30 words. A shortcut: 40 seconds saved. A bench looks at something that changes.
+5. Never reward lifting a stone, completing a ring, or matching a shape.
+
+| Wrong note | Truth | | Find | What |
+|---|---|---|---|---|
+| "Ferry", foot pool | a restaurant now, still moored | | bench, Swaybacked Bridge | carved "sit here if you are second" |
+| "Danger", Long Breath | a kettle | | bench, the Lip | faces the wrong way: towards the grass |
+| "Wall, sound", First | three cats live in it | | bench, Warm Wall | warm at five, when bread goes in |
+| "Eight granaries" | five, and three gaps | | camp, tier 5 | two mugs, one dusty, one used today |
+| "Statue", Sixth | a very patient fisherman | | room behind Milk Street | a child's height marks, stopping at fourteen |
+| "No echo", Halfmountain | it is late, not absent | | camp, sledge way | six ropes, one mended with a hair ribbon |
+| "Well", Kilnback | a chimney | | room under the Thumb | a full bed, a full plate, an oar across the door |
+| "Uninhabited", Eleventh | someone waves | | leaf, Second | "Weighed today: one wardrobe, one apology." |
+| | | | leaf, haul post 12 | "If found, keep. If kept, sing." |
+| | | | leaf, Tenth | a child's sum: "11 basins + 1 = do not ask" |
+| | | | shortcut, Third | washing pole over an alley, holds one |
+| | | | shortcut, Ninth | paper chute from Monday to the quay, six seconds |
+
+---
+
+## 8. Order of building
+
+### Ask the engine first
+
+1. `GroundData` gets `basins: [id, x, z, turn, length, width, level, works]`; `fresh()` reads the current level.
+2. One water mesh, with a level per basin and per lock chamber (23).
+3. The glider's ceiling `TU.skyTop` (230) must count from the ground. Halfmountain's rim is 262.
+4. Instanced house stamps, a far crowd, basin models that load alone. A swap distance per region: 32 m here, not 62.
+5. At most 20 moving colliders; other boats carry nobody.
+6. The delta's general props move to the shared pack.
+
+### First: one basin, one gate, one crowd
+
+**Breadwater, the Fourth.** Build it whole, with one working gate, 24 people and the far crowd. The other eleven stand in place as grey models.
+
+| Test, from the Fourth's upper wall top and the Bench | Pass | If not |
+|---|---|---|
+| Triangles, calls | ≤ 2.4 M, ≤ 320 | near houses from 32 to 22 m; then basin models without shadow |
+| Frame on the Mac, at the user's window size | ≤ 12 ms | half the near houses in B and C basins |
+| Longest load step | ≤ 4 ms | split stamps by height |
+| Memory of three live basins | ≤ 90 MB | two live basins, one coming |
+| Picture: Bench, small, black and white | a stranger counts ten steps, and says the top one is different | falls wider, fewer houses near them |
+| Picture: quay at noon beside the delta harbour | nobody can say which is newer | mend the stamps before any other basin |
+| 200 random turns of the water | nobody stuck, wet or in the air | fixed boats only |
+
+**What would change the plan.** If a frame still takes over 15 ms, lock walls get closed gatehouses; only the Bench and the Twelfth keep the long view. If a body cannot be packed under 130 KB, only Edda and Anka keep their own and one outfit goes.
+
+### Then
+
+| Gate | Work | Side by side | Done when |
+|---|---|---|---|
+| 0 | engine list above | alone | delta pictures unchanged |
+| 1 | Breadwater test | ground (all, rough), kit (first 20 parts), places | table above passes |
+| 2 | Edda and one wardrobe person (Gisla); one outfit | people; kit and ground finish | 110 and 14 KB; told apart in black at 60 px |
+| 3 | First, Sixth, Twelfth; Gullet | two place builders; people make the other twelve; story works with grey stand-ins | reach in 243 states; the way in plays |
+| 4 | the eight B and C basins; Kilnback; Halfmountain | three place builders; proofs 1–4, teachers | bot plays steps 1 to 6 |
+| 5 | the Long Pull; three endings | story and play; nobody else in the city | bot through all, told and not told |
+| 6 | tales, ten proofs, creatures, finds, sound, music | all | one small thing a minute on every road |
+| 7 | whole-region pass | one judge, beside the delta | limits, size, reading aloud |
+
+**Who waits for whom.** Story and people need only this sheet. Places need the kit's *sizes*: grey boxes on day one. Ground freezes river, pads and basins at gate 1.
