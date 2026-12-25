@@ -2,6 +2,7 @@
 import type { Who } from '../../../data/cast';
 import { giveHeads } from '../../../data/crowd';
 import { giveDress } from '../../../data/outfits';
+import { LOOKS } from './folk.data';
 import type { Look } from '../../../models/people';
 import type { Stance } from '../../../models/stance';
 import type { Hand } from '../../../models/moves';
@@ -36,13 +37,19 @@ export const PEOPLE: Person[] = [
   P('tea1', 'sit', R(5.7), Q, 46.1, -H, face({})), P('tea2', 'sit', R(4.1), Q, 50.3, H, face({ ...fem })), P('wall1', 'lean', -24.6, B.up, -B.L - 1.0, 0, face({ ...fem })), P('wall2', 'lean', -22.8, B.up, -B.L - 1.0, 0.25, face({})), P('gate', 'stand', 46.2, Q, 62.6, -H, face({ ...old, stout: 1.1 })), P('wait', 'sit', 36.4, Q, B.L + 1.15, 0, face({ ...fem })),
   P('fish', 'sit', -34, B.water, 38, 1.1, face(old), { afloat: -0.02 }), P('raft', 'sit', -71.2, B.water, 12.7, -H + 0.18, face({ ...fem }), { afloat: 0.06 }),
 ];
-/** In the worker, where this is read along with the crane, nobody is drawn and the tables of heads and clothes are missing. */
-const PAGE = typeof document !== 'undefined';
-if (PAGE) { const all: Who[] = PEOPLE.filter(p => p.look.skin).map(p => ({ id: p.id, name: '', role: '', look: { ...p.look, dress: undefined }, at: [p.x, p.z] }) as Who), own = new Map(PEOPLE.map(p => [p.id, p.look.dress?.on])); giveHeads(all); giveDress(all.filter(w => !own.get(w.id))); for (const w of all) { const p = PEOPLE.find(q => q.id === w.id)!, m = own.get(w.id); p.look = { ...(m ? wear(w.look, 's_mill', m[0], m[1]) : w.look), id: w.id }; } }
 
 /** Twelve who walk about: near by they are people, further off figures of a few faces in the same colours. */
 export const WALKERS: Who[] = ([mill(0, 0), face({ ...fem }), face({ stout: 1.12 }), mill(3, 1), face({ ...fem, ...old }), face({}), face(kid), mill(1, 2, fem), face({ ...old }), face({ ...fem, hat: 'cone', hatCol: 0xd8b878 }), face({ hat: 'cone', hatCol: 0xd8b878 }), face({ ...kid, fem: 1 })] as Look[]).map((look, i) => ({ id: 'bw.w' + i, name: '', role: '', look, at: [i * 3, 0] }) as Who);
-if (PAGE) { const own = WALKERS.map(w => w.look.dress?.on); WALKERS.forEach(w => (w.look = { ...w.look, dress: undefined })); giveHeads(WALKERS); giveDress(WALKERS.filter((_, i) => !own[i])); WALKERS.forEach((w, i) => (w.look = { ...(own[i] ? wear(w.look, 's_mill', own[i]![0], own[i]![1]) : w.look), id: w.id })); }
+/** Who has which head and wears what. Working it out takes forty milliseconds, everybody is compared with everybody: so it is done once, by `node tools/stair/looks.mjs`, and lies in folk.data.ts. This says how, for that tool and for the test. */
+export function looks(): Record<string, Partial<Who['look']>> {
+  const out: Record<string, Partial<Who['look']>> = {}, put = (id: string, was: Who['look'], now: Who['look']) => { const o: Record<string, unknown> = {}; for (const [k, v] of Object.entries(now)) if (v !== undefined && JSON.stringify(v) !== JSON.stringify((was as Record<string, unknown>)[k])) o[k] = v; out[id] = o as Partial<Who['look']>; };
+  { const all: Who[] = PEOPLE.filter(p => p.look.skin).map(p => ({ id: p.id, name: '', role: '', look: { ...p.look, dress: undefined }, at: [p.x, p.z] }) as Who), own = new Map(PEOPLE.map(p => [p.id, p.look.dress?.on])); giveHeads(all); giveDress(all.filter(w => !own.get(w.id))); for (const w of all) { const p = PEOPLE.find(q => q.id === w.id)!, m = own.get(w.id); put(p.id, p.look, { ...(m ? wear(w.look, 's_mill', m[0], m[1]) : w.look), id: w.id }); } }
+  { const own = WALKERS.map(w => w.look.dress?.on), all = WALKERS.map(w => ({ ...w, look: { ...w.look, dress: undefined } })); giveHeads(all); giveDress(all.filter((_, i) => !own[i])); all.forEach((w, i) => put(w.id, WALKERS[i].look, { ...(own[i] ? wear(w.look, 's_mill', own[i]![0], own[i]![1]) : w.look), id: w.id })); }
+  return out;
+}
+/** As it was written, before anybody is dressed: for `looks` when the table is there already. */
+export const plain = () => { for (const w of [...PEOPLE, ...WALKERS]) if (BARE.has(w.id)) w.look = BARE.get(w.id)!; };
+const BARE = new Map([...PEOPLE, ...WALKERS].map(w => [w.id, w.look])); for (const w of [...PEOPLE, ...WALKERS]) if (LOOKS[w.id]) w.look = { ...w.look, ...LOOKS[w.id] };
 /** Where people walk: a line of points in the frame of a basin, how high, and how many are on it. None of it crosses anything that stands there (tools/stair/walk.mjs goes along all of Breadwater's). */
 export interface Walk { frame: number; y: number; at: [number, number][]; many: number }
 export const WALKS: Walk[] = [
