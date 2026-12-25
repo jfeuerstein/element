@@ -62,7 +62,7 @@ High mountains with ropes and winds belong, in most people's heads, to living pe
 | Ropewalk | *Octavia* in Italo Calvino's *Invisible Cities*: a town in a net over a gorge | ours has streets and house numbers, and is about moving house; the net is a square of 0.23 hectares, not the town. Nobody here talks about the net giving way |
 | | a town of houses hung between cliffs in mist (*Misteria*, a card game); tree villages with rope bridges in films and games | no bridge from door to door: a street is a pair of ropes, and one hangs under it. No tree, no mist as a rule, no ambush |
 | | the bird people's village round one rock pillar in a well-known game | three rocks, and nobody lives on them; nobody flies |
-| The Loft | the air temples and flying monks of the owner's favourite series | one untidy house on a nail, two inhabitants, no order, no bald head, no staff. Neither of them can move air. "I only live where they did" |
+| The Loft | the mountain monasteries and flying monks of a well-known series | one untidy house on a nail, two inhabitants, no order, no bald head, no staff. Neither of them can move air. "I only live where they did" |
 | The rope | hook games: *Sekiro*, *Just Cause*, *Spider-Man* | those pull you to where you look. Ours hangs, and stays |
 | | *Death Stranding*: ropeways that other players use | ours are used by people of this world, by name, and some of them you would rather not have helped |
 | | *Jusant*: a climb with rope and pegs, alone, for hours | we climb little, ride much, and are seldom alone |

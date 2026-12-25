@@ -34,7 +34,7 @@ People here are townspeople. They argue about soup, mend things, keep accounts, 
 
 | Place or thing | Could be taken for | Turned away how |
 |---|---|---|
-| Wintermeet | the white ice city with canals, tower palace, moon pool and great wall in the owner's favourite series | no wall, tower, canal, temple or pool. Nothing is carved of ice. Nothing is higher than a mast. It is brown, low, patched, lit from the cracks. Its streets are ice to walk on, not water to row on |
+| Wintermeet | the white ice city of a well-known series | no wall, tower, canal, temple or pool. Nothing is carved of ice. Nothing is higher than a mast. It is brown, low, patched, lit from the cracks. Its streets are ice to walk on, not water to row on |
 | | cities made of ships roped together (*The Scar*, *Snow Crash*) | nobody here is a pirate or a refugee; a floe is ground, the boats are roofs, and the city comes apart on purpose once a year |
 | | a city of about forty ships that parts before storms and for the winter and finds itself again round a magnet ship (*Solon and the Sea*, a short story on the web; found after the plan stood) | ours gathers in winter and parts in spring, lies on ice, and is about being printed. So: no magnet, no compass that points home, no plague |
 | People of the floes | a tribe of water masters | of our nine, two are tidehands, and neither is the best on ice. Nobody rules through a gift. There is no chief: there is a table |
