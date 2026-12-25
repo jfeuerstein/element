@@ -67,7 +67,7 @@ def split(pk, bm, M, H, side, whose):
         if i < 2: run(q[len(q) * 3 // 5], a + (1.5 if i else -1.5), H * L * .20, w * .5, 2, .25)      # a short one off to the side: two of a length side by side are legs
 def crag(pk, x, z, w, d, H, yaw, lean, roll, delay, col=0, side=1):
     """The stone that leads. Not a slab: rings of rough corners, wide at the root, each ring smaller, turned and pushed further to one side, up to a peak that stands off the middle. No two edges run alongside each other, so it is a rock and not a lid from every side. The old ground lies on its long slope.
-    It comes up in one and breaks in three: the delays of the upper two carry 10 and 20 on top, and src/models/stone.ts throws them (`crackOff`) once the blow has landed."""
+    It comes up in one and breaks in three: the delays of the upper two carry 10 and 20 on top, and src/models/stone.ts takes the top one away (`crackOff`) once the blow has landed."""
     M = Matrix.Translation((x, 0, z)) @ rot(yaw, lean, roll); pc = pk.piece(M.to_3x3() @ V((0, 1, 0)), H + .3, delay); p = []; tw = rnd(0, 6.28)
     for y, k, off, n in ((-.45, 1.12, .0, 6), (H * .16, 1.16, .02, 6), (H * .44, .84, -.10, 5), (H * .72, .58, -.26, 4), (H * .93, .26, -.44, 3), (H, .05, -.50, 1)):
         for i in range(n): a = tw + y * 1.1 + 6.283 * (i + rnd(-.22, .22)) / n; q = k * rnd(.84, 1.12); p.append((math.cos(a) * w * q + side * w * off, y + rnd(-.06, .06) * H * (n > 1), math.sin(a) * d * q * 1.15))

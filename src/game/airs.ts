@@ -73,6 +73,6 @@ export class Airs {
   }
   /** heads stone may not lie on */ heads: THREE.Object3D[] = []; private at: THREE.Vector3[] = [];
   /** What flies, `r` broad: 0 while it would be seen lying on somebody's head or sticking out from behind it like a hat, else 1. Moved behind the head it was a helmet. Good from `update` on until the next. */
-  aside(p: THREE.Vector3, r: number): number { const eye = U.uCam.value as THREE.Vector3; for (const h of this.at) { const d = AX.copy(h).sub(eye), a = d.length() || 1; d.divideScalar(a); S.copy(p).sub(eye); const l = S.dot(d); if (l < 0.3 || l > a + 2.5) continue; if (S.multiplyScalar(a / l).addScaledVector(d, -a).length() < 0.21 + (0.75 * r * a) / l) return 0; } return 1; }
+  aside(p: THREE.Vector3, r: number): number { const eye = U.uCam.value as THREE.Vector3; for (const h of this.at) { const d = AX.copy(h).sub(eye), a = d.length() || 1; d.divideScalar(a); S.copy(p).sub(eye); const l = S.dot(d); if (l < 0.3 || l > a + 2.5) continue; if (S.multiplyScalar(a / l).addScaledVector(d, -a).length() < 0.3 + (0.95 * r * a) / l) return 0; } return 1; }
   clear() { this.clouds = []; this.blows = []; this.stars = []; this.jets = []; this.who = null; for (const r of this.rocks) r.length = 0; }
 }
