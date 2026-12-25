@@ -84,35 +84,27 @@ New files only: `src/spike/`, `tools/world/ride.mjs`.
 
 ## 3. Interfaces
 
-`src/world/contract.ts`, data only, so a worker can hold it:
+They are in `src/world/contract.ts`: types and nothing else (`tests/contract.test.mjs` checks that no line of it runs), so a worker, a region script, a test and the game can all hold it. `src/spike/fits.ts` puts today's data into them without a change.
 
-```ts
-export type At = [x: number, z: number, yaw?: number, y?: number];   // true metres
-export interface GroundData { seed: number; base: string; sites: number[][]; rivers: number[][][]; roads: number[][][]; stamps: [kind: string, ...n: number[]][] }
-export interface Sheet { id: string; /* '6,5' = delta */ region: string; ground: GroundData }
-export interface Tile { sheet: string; i: number; j: number; h: Float32Array; paint: Uint8Array; fresh: Float32Array; lods: Float32Array[]; plants: Record<string, Float32Array>; cols: Col[] }
-/** Terrain keeps height, normal, fresh, clear, plain and gains: */
-export interface Ground { ready(x: number, z: number): boolean; drop(sheet: string): void }
+**What differs from the first plan, and why**
 
-export interface RegionHead { id: string; name: string; sheets: string[]; bytes: number; far: string }   // always loaded
-export interface Region { id: string; sheets: Sheet[]; build(k: (name: string) => Kit): void; /* in the worker */ people: Spawn[]; pages: Page[]; talk: Record<string, Talk>; proofs: Proof[]; fires: Record<string, At>; keys: unknown; air: unknown }
-export interface Spawn { id: string; /* delta ids stay bare, others 'stair.una' */ kind: 'person' | 'beast'; sheet: string; at: At; who?: Who; herd?: string; n?: number; when?: string }
-export interface Jobs { add(owner: string, job: Generator<void>): void; drop(owner: string): void; run(ms: number): void }   // the only clock for load work
+| Planned | Now | Reason |
+|---|---|---|
+| `sites`, `rivers`, `roads` as bare numbers | `Site[]`, `River`, `Road` with id, depth, bank, width, grade; `lakes` added | `terrain.ts` decides by id and width, and the lake is ground |
+| A road reads its height from the ground | Every road point of a new region has its height | It would have to read the ground on both sides of a tile's edge. Only the delta may, see "Notes for package 2" |
+| `Tile.lods`: ground meshes | Gone. `look` instead: height, slope east, slope south, rest of the height, 320² x 4 half floats | Three shared grids read the height on the card. No ground mesh is made, sent or freed; a tile costs 1.23 MB once |
+| `Tile.paint` | 320² x 4 bytes: sand, field, path, wood | Same as the texture of today |
+| `Tile.plants` | In the order of 16 x 16 plots of 40 m, with `starts` | A plot near the eye can be picked out without a look at the rest |
+| `Tile.cols: Col[]` | `solids`: 11 numbers each, cuts of stones apart | `Col.over` is a function and cannot cross. 3,400 objects, one wooded tile, take 4-9 ms to unpack here, in one piece and before any clock is asked |
+| - | `Tile.span` (lowest and highest point per 128 m piece), `ms` | Nothing behind the eye is drawn |
+| `Ground` keeps `plain` | Dropped; `tint(what, x, z)` instead of `sample(t.path, x, z)`; `ready(x, z, r)` | `plain` is only read while building. `sample` needs one array for the world |
+| `Jobs.run(ms)` | `run(ms, bytes)`, gives back what it cost; a step says how many bytes it sent | 1 MB a frame cannot be kept by a clock |
+| `Region` crosses into the worker | A region's script runs twice, in the page and in the worker | `talk` and `build` are functions |
+| `Spawn` | `spread` added | `HERDS` has it |
+| `Stuff`, `Force`, `Thing`, `Proof` | Longer, as in `docs/world/delta-stage1.md` A2 and B2 | That order came later and is more exact |
+| `declare function act, solve, lift` | Types `Act`, `Solve`, `Lift` | A declared function in a module is an import that is missing when the game runs |
 
-export type Stuff = 'stone' | 'earth' | 'wood' | 'cloth' | 'grass' | 'water' | 'ice' | 'steam' | 'metal' | 'glass';
-export type Force = Discipline | 'cold' | 'weight';
-export interface Rule { to?: Stuff; after?: number; gives?: Force; push?: number; spread?: number; holds?: number }
-export type Rules = Record<Stuff, Partial<Record<Force, Rule>>>;
-export interface Thing { stuff: Stuff; at: At; heat: number; wet: number; on?: boolean }
-export declare function act(t: Thing, f: Force, k: number, dt: number): Thing;   // pure; game and solver both call it
-
-export interface Proof { id: string; sheet: string; at: At; line: string; parts: Thing[]; links: [from: number, to: number, how: Force | 'rope' | 'lever'][]; goal: [part: number, key: keyof Thing, value: unknown][]; ways: number; min: number }
-export declare function solve(p: Proof, gear: Force[], limit: number): { ways: string[][]; states: number };   // breadth first, in node
-
-export interface Grow { breath: number; moves: string[]; wear: { head: string; body: string; feet: string }; bag: Record<string, number> }
-export interface Save4 extends Omit<Save, 'v' | 'seen'> { v: 4; region: string; sheet: string; seen: Record<string, string>; things: Record<string, number[]>; proofs: string[]; grow: Grow }
-export declare function lift(s: { v: number }): Save4 | null;
-```
+Kept as it is and easy to trip over: `INKSTONES` are x, z, y and no `At`. `fire0`-`fire8` and `stones` are places in a list. The delta owns the row of points on its edge.
 
 **Old saves**
 - `lift` turns 3 into 4 with region `delta`, sheet `6,5` and default `grow`.

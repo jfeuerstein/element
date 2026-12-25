@@ -26,7 +26,7 @@ export interface GroundData { seed: number; base: string; sites: Site[]; rivers:
 export interface Sheet { id: string; region: string; ground: GroundData }
 /** What stands in somebody's way, as it crosses: `Col` without the one function in it. A roof is named by its kind and measures (`hipOver`, `gableOver` in models/rooftop.ts). A stone's cuts are planes in world coordinates. */
 export interface Solid extends Omit<Col, 'over'> { roof?: ['hip', w: number, d: number, h: number, ridge: number, lift: number] | ['gable', d: number, h: number, over: number] }
-/** Many solids as numbers (crosses). An object each would have to be unpacked on the main thread in one go, before any clock is asked: `n` is what every solid has (x, z, y0, y1, hw, hd, s, c, r, ramp, and which row of `kind` it is), 11 a solid, NaN where there is none; `cuts` those of its stones, one after the other. */
+/** Many solids as numbers (crosses). An object each would have to be unpacked on the main thread in one go, before any clock is asked (3,400 of them, one tile of wood: 4 to 9 ms here): `n` is what every solid has (x, z, y0, y1, hw, hd, s, c, r, ramp, and which row of `kind` it is), 11 a solid, NaN where there is none; `cuts` those of its stones, one after the other. */
 export interface Solids { n: Float64Array; cuts: Float64Array; /** for each row of `kind`: what all of them share, and how many cuts and heads each has */ kind: (Pick<Col, 'climb' | 'solid' | 'tag' | 'surf' | 'group' | 'heads'> & { planes?: number })[] }
 export type Tint = 'sand' | 'field' | 'path' | 'wood';
 /** One quarter of a sheet, 640 m, as the worker hands it over (crosses, every array by handing over and not by copying). `i`, `j` are 0 or 1 inside the sheet. */
@@ -38,7 +38,7 @@ export interface Tile {
   /** level of rivers, 323 x 323, -99 where there is none. Empty where the tile has no river */ fresh: Float32Array;
   /** lowest and highest point of each of its 25 pieces of 128 m, so that what is behind the eye is not drawn */ span: Float32Array;
   /** by kind, 16 numbers a plant, as `Flora.plants()` gives them, in the order of the 16 x 16 plots of 40 m */ plants: Record<string, Float32Array>;
-  /** by kind, where each plot begins in that list, and at the end how many there are: sorting on the main thread would cost more than all the rest */ starts: Record<string, Uint32Array>;
+  /** by kind, where each plot begins in that list, and at the end how many there are: so a plot near the eye can be picked out without looking at the rest */ starts: Record<string, Uint32Array>;
   solids: Solids;
 }
 /**
