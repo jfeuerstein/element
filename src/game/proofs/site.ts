@@ -10,7 +10,7 @@ import type { Proofs } from './index';
 
 export interface Use { x: number; y: number; z: number; r: number; label: string; fn: () => void; pri?: number }
 /** What is written down of a proof in a save: how it stands, on which day each meadow burned, and what has been found out. */
-export interface Saved extends Kept { burnt?: number[]; /** the answer in chalk */ chalk?: string; /** the stone or the row has been seen */ found?: 1; /** the cords were lit one by one, by hand */ hand?: 1; /** what has been seen to happen, for the notebook */ saw?: string[]; helped?: number; /** what happens for good has happened */ after?: 1 }
+export interface Saved extends Kept { burnt?: number[]; /** the answer in chalk */ chalk?: string; /** the stone or the row has been seen */ found?: 1; /** the cords were lit one by one, by hand */ hand?: 1; /** what has been seen to happen, for the notebook */ saw?: string[]; /** which of its grounds have their colour (`land`) */ land?: number[]; helped?: number; /** what happens for good has happened */ after?: 1 }
 /** Metres from which nobody comes back for what they left: it goes home. */
 const GONE = 120, /** a burnt meadow is black for a day and green for two more */ GREENS = 1, DRIES_UP = 3;
 export abstract class Site {
@@ -26,6 +26,7 @@ export abstract class Site {
   /** Its state in a few letters: as long as it stays the same, nothing new has happened. */ protected abstract mark(): string;
   /** For the notebook. */ abstract title(): string; abstract note(): string;
   protected afterwards(): void {}
+  /** The first surveyors have been here: whoever comes as near as the last number gets the ground round x, z in its colours, or straw would stand white on white: x, z, metres, near. */ land: [number, number, number, number][] = [];
   /** Where small plants would hide what stands there: x, z, metres. */ round: number[][] = [];
   bodies = new Map<string, Body>(); /** what is only seen from near by, and what is seen from the next hill */ small = new THREE.Group(); big = new THREE.Group();
   part(id: string) { return part(this.run, id); }
@@ -37,6 +38,7 @@ export abstract class Site {
 
   // ── time
   frame(dt: number, me: { x: number; y: number; z: number }) {
+    this.land.forEach(([x, z, , near], i) => { if (Math.hypot(x - me.x, z - me.z) < near && !this.keepsake.land?.includes(i)) { (this.keepsake.land ??= []).push(i); this.colour(i); } });
     const g = this.g, w = g.w, r = this.run, now = g.s.day + w.hour / 24, d = this.far(me.x, me.z); if (now - this.clock > 0.02 && !this.busy()) { /* somebody has slept, or walked to another fire */ this.awake = false; if (this.loose()) this.tidy(); } this.clock = now; this.heal(now);
     if (d > GONE && this.awake) { this.awake = false; if (this.loose() || this.busy()) this.tidy(); } if (this.keepsake.chalk && !this.keepsake.after && (d > GONE || (this.keepsake.burnt?.length ?? 0) < 0)) { this.keepsake.after = 1; this.afterwards(); }
     if (d > LIMITS.reach && !this.busy()) { this.awake = false; if (d < 200) this.show(dt, 0); return; } if (!this.awake) { this.awake = true; this.acc = 0; r.clock = w.time - r.t; r.hour = w.hour - r.t / 60; }
@@ -48,6 +50,7 @@ export abstract class Site {
   }
   /** What burnt is black for a day, then green, then dry again. */
   private heal(now: number) { const B = this.keepsake.burnt; if (!B) return; this.run.grass.forEach((m, i) => { const t = B[i]; if (t == null || m.lit.length) return; const old = now - t; if (old < GREENS) return; let any = false; for (let k = 0; k < m.n; k++) if (m.st[k] === BLACK || (m.st[k] === GREEN && old >= DRIES_UP)) { m.st[k] = old >= DRIES_UP ? 0 : GREEN; m.got[k] = 0; any = true; } if (any) this.turfs[i].cold = 0; if (old >= DRIES_UP) (B as (number | null)[])[i] = null; }); }
+  private colour(i: number) { const [x, z, r] = this.land[i]; this.g.sv.reveal(x, z, r); }
   cover(): Shelter[] { return covers(this.run); }
 
   // ── what somebody does. The same few numbers as `make` in solve.ts changes
@@ -67,6 +70,6 @@ export abstract class Site {
 
   // ── the save
   save(): Saved | null { const k: Saved = { ...this.keepsake, ...keep(this.run) }; return Object.keys(k).length ? k : null; }
-  load(s: Saved = {}) { const { q, g, up, done, ...rest } = s; this.keepsake = JSON.parse(JSON.stringify(rest)); bring(this.run, { q, g, up, done }); this.awake = false; this.quiet = 0; this.acc = 0; this.was = ''; this.pillars = 0; this.clock = NaN; this.turfs.forEach(f => { f.cold = 0; f.paint(); }); this.fresh(); }
+  load(s: Saved = {}) { const { q, g, up, done, ...rest } = s; this.keepsake = JSON.parse(JSON.stringify(rest)); bring(this.run, { q, g, up, done }); this.awake = false; this.quiet = 0; this.acc = 0; this.was = ''; this.pillars = 0; this.clock = NaN; this.turfs.forEach(f => { f.cold = 0; f.paint(); }); for (const i of this.keepsake.land ?? []) this.colour(i); this.fresh(); }
   /** Nothing of the last atlas may be left over in what is only shown. */ protected fresh(): void {}
 }

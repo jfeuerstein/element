@@ -108,7 +108,7 @@ export class Honest extends Site {
     if (this.part('trough').reads === '54321' && !this.busy() && this.saw('down')) g.ui.hint(T.hint.down, 6);
     if (R.solved && !(k.saw ?? []).includes('solved')) { this.saw('solved'); if (this.rows.some(r => this.part(r.trough).reads === '12345' && [1, 2, 3, 4, 5].every(i => this.hands.has(r.cord + i)))) k.hand = 1; g.au.play('found'); g.ui.hint(k.hand ? T.hint.hand : T.hint.solved, 7); g.save(); }
   }
-  round = [[-485.4, 250.8, 3.4], [-483, 255, 1.9], [-479, 261.6, 2.6], [-556, 328, 1.7], [-560.2, 327.2, 2.2], [-509.5, 283.5, 1.8]]; private read = ''; private lostSails = 0; private hands = new Set<string>();
+  land: [number, number, number, number][] = [[-493, 264, 34, 26], [-547, 319, 32, 24]]; round = [[-485.4, 250.8, 3.4], [-483, 255, 1.9], [-479, 261.6, 2.6], [-556, 328, 1.7], [-560.2, 327.2, 2.2], [-509.5, 283.5, 1.8]]; private read = ''; private lostSails = 0; private hands = new Set<string>();
   protected help(n: number) {
     const g = this.g; if (n === 0) { this.smokeT = 60; g.ui.hint(T.help.smoke, 9); } if (n === 1) { this.settle(); g.ui.hint(T.help.hen, 9); } if (n === 2) g.ui.hint(g.s.ally === 'hanzei' ? T.help.hanzei : T.help.pao, 9);
   }
