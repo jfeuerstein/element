@@ -82,7 +82,7 @@
     "list": [4, "PV is compared with p+uOrg where it is used; the ring in the worn plaster by the .replace before customProgramCacheKey"]
   },
   "src/render/lamps.ts": {
-    "square": [6, "the picture of the lamps covers the one square; the shader already asks WIN.lamps"]
+    "square": [9, "half the width of the picture of the lamps, whose middle follows the eye (WIN.lamps)"]
   },
   "src/render/post.ts": {
     "matrix": [1, "iPV is a drawn matrix and gives drawn places"],

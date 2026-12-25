@@ -8,6 +8,10 @@ export const TILE = 640, ACROSS = (HALF * 2) / TILE, OWN = TILE / CELL, ROW = OW
 export const sheetOf = (a: number, b: number) => `${6 + Math.floor(a / ACROSS)},${5 + Math.floor(b / ACROSS)}`;
 export const within = (a: number) => a - Math.floor(a / ACROSS) * ACROSS;
 export const tileOf = (sheet: string, i: number, j: number): [number, number] => { const [u, v] = sheet.split(',').map(Number); return [(u - 6) * ACROSS + i, (v - 5) * ACROSS + j]; };
+/** Which row or column of tiles a place lies in, and where that begins. */
+export const tileAt = (v: number) => Math.floor((v + HALF) / TILE), edgeOf = (a: number) => a * TILE - HALF;
+/** How far a place lies from a sheet; 0 on it. */
+export const toSheet = (id: string, x: number, z: number) => { const [a, b] = tileOf(id, 0, 0).map(edgeOf), S = TILE * ACROSS, out = (v: number, o: number) => Math.max(0, o - v, v - o - S); return Math.hypot(out(x, a), out(z, b)); };
 export const ownerOf = (t: { sheet: string; i: number; j: number }) => `${t.sheet}/${t.i},${t.j}`;
 /** How far a place is from a tile, as the larger of the two ways: 0 inside. */
 export const away = (a: number, b: number, x: number, z: number) => Math.max(Math.abs(x + HALF - (a + 0.5) * TILE), Math.abs(z + HALF - (b + 0.5) * TILE), TILE / 2) - TILE / 2;

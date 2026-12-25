@@ -5,7 +5,7 @@ import { KNOLLS } from '../world/knolls';
 import { smooth } from '../core/math';
 import type { Job } from '../world/contract';
 import { FRAME } from '../world/jobs';
-import { flag, Stream } from '../world/stream';
+import { type Beside, flag, Stream } from '../world/stream';
 import { type Held, OWN, ROW, TILE } from '../world/tiles';
 import { WIN, win } from '../core/origin';
 import { CLIFF, BLOCKS, GROUND, inkMat, U } from './ink';
@@ -34,8 +34,8 @@ interface Quarter { mesh: THREE.Mesh; parts: { c: Piece; g: THREE.BufferGeometry
 const TP = OWN / Q;
 export class TerrainMesh {
   group = new THREE.Group();
-  private chunks: Piece[] = []; private mat: THREE.Material; private far: THREE.Material; /** the pictures of the land round the eye, once the stream has somewhere to send them (`card`) */ view: LandWindow | null = null; /** brings in what lies beside the delta. Only there with the test flag (`stream.ts`) */ stream: Stream | null = null;
-  constructor(private t: Terrain) {
+  private chunks: Piece[] = []; private mat: THREE.Material; private far: THREE.Material; /** the pictures of the land round the eye, once the stream has somewhere to send them (`card`) */ view: LandWindow | null = null; /** brings in what lies beside the delta. Only there if something does */ stream: Stream | null = null;
+  constructor(private t: Terrain, /** what lies beside the delta, if anything does */ beside: Beside | null = null) {
     const groundMat = (own: Record<string, { value: unknown }>) => inkMat({
       paint: 0.5, key: 'terrain', vertPars: 'attribute float aKn; varying float vKn;', vert: 'vKn = aKn;', uniforms: { uTide: U.uTide, ...own }, pre: `#define DRAWN
 uniform sampler2D uHeight; float gLip = 0., gPool = 0., gBare = 0., gFar = 0., gScuff = 0., gPave = 0.;
@@ -58,7 +58,7 @@ ${GROUND}${CLIFF}${BLOCKS}\nuniform float uTide; uniform sampler2D uShadeMap; fl
     const H = Math.ceil(CH / 2), land: Land = { h: t.h, row: N, at: 0, x: -HALF, z: -HALF, delta: true }; for (let b = 0; b < 4; b++) this.quarters.push({ mesh: null!, parts: [], stale: true });
     for (let cj = 0; cj < CH; cj++) for (let ci = 0; ci < CH; ci++) this.piece(land, ci, cj, this.quarters[(cj < H ? 0 : 2) + (ci < H ? 0 : 1)]);
     for (const q of this.quarters) this.join(q);
-    this.list(); const f = flag(); if (f) { this.stream = new Stream(t, f.land, f.worker); t.hear((h, on) => (on ? this.lay(h) : this.lift(h))); }
+    this.list(); const f = flag(), B = f.land ? { land: f.land } : beside; if (B) { this.stream = new Stream(t, B, f.worker); t.hear((h, on) => (on ? this.lay(h) : this.lift(h))); }
   }
   private piece(land: Land, ci: number, cj: number, q: Quarter) {
     const mesh = new THREE.Mesh(new THREE.BufferGeometry(), land.delta ? this.mat : this.far); mesh.receiveShadow = true; mesh.castShadow = false; mesh.matrixAutoUpdate = false; mesh.visible = false; const c: Piece = { x: land.x + (ci + 0.5) * Q * CELL, z: land.z + (cj + 0.5) * Q * CELL, land, ci, cj, lods: [null, null], mesh, lod: 2, q };

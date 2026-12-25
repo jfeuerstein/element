@@ -1,5 +1,5 @@
 import { clamp } from '../core/math';
-import type { Solids } from './contract';
+import type { Solid, Solids } from './contract';
 import { G, HULL, Live, Lot, loose, OFF, SOFT, W } from './solids';
 import type { Terrain } from './terrain';
 /** Yawed box or cylinder. `ramp` slopes the top from y1 at -z to ramp at +z (local). */
@@ -35,7 +35,7 @@ export class Physics {
   /** Whatever stands on a tile comes and goes with it. */
   constructor(public t: Terrain) { t.hear?.((h, on) => { if (on) this.put(h.owner, h.t.solids); else this.drop(h.owner); }); }
   private lot(owner: string) { let L = this.lots.find(l => l.owner === owner); if (!L) { this.lots.push((L = new Lot(owner))); L.moved = () => { this.age++; }; } return L; }
-  add(c: Col, owner = this.owner): Col { if (c instanceof Live) this.remove(c); const L = c.dyn ? this.moving : this.lot(owner), i = L.add(c); L.adopt(c, i); if (!c.dyn) this.age++; return L.col(i); }
+  add(c: Col & Pick<Solid, 'roof' | 'lean'>, owner = this.owner): Col { if (c instanceof Live) this.remove(c); const L = c.dyn ? this.moving : this.lot(owner), i = L.add(c); L.adopt(c, i); if (!c.dyn) this.age++; return L.col(i); }
   /** Everything a tile brings along, as it came out of the worker. */
   put(owner: string, s: Solids) { this.drop(owner); const L = Lot.from(owner, s); L.moved = () => { this.age++; }; this.lots.push(L); this.age++; return L.size; }
   /** Takes away all that one owner has put down. */
