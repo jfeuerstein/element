@@ -128,7 +128,7 @@ export const HEARD: { on: Event; who: string; text: string; if?: 0 | 1; ally?: s
   { on: 'pull_grass', who: 'veck', text: 'And... LEAN!', if: 1 },
   { on: 'pull_grass', who: 'you', text: 'Veck is singing. It is a very old voice, but it has found the beginning. The team answers him on the second note.', if: 1 },
   { on: 'pull_grass', who: 'you', text: 'The city stops at the sill. The last fifty metres are grass, and there are sixteen people and you.', if: 0 },
-  { on: 'pull_grass', who: 'you', text: 'Tavik walks in front, bent down, one hand in the grass. Where he has been it is white, and the stone slides.', ally: 'tavik' },
+  { on: 'pull_grass', who: 'you', text: 'Tavik walks in front, bent down, one hand in the grass. Where the hand has been it is white, and the stone slides.', ally: 'tavik' },
   { on: 'pull_done', who: 'anka', text: 'Down. ...Rope off. ...Is everybody there?', if: 1 },
   { on: 'pull_done', who: 'anka', text: 'Down. Stay in the loops. ...What is that hole?', if: 0 },
 ];

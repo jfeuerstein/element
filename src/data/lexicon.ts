@@ -7,7 +7,7 @@ export const X = {
   arts: 'the four hands', plain: 'plainhand',
   earth: 'stonehand', water: 'tidehand', fire: 'emberhand', air: 'windhand', earths: 'stonehands', waters: 'tidehands', fires: 'emberhands', airs: 'windhands',
   empire: 'the Ember Crown', imperial: 'Crown', provinces: 'the Clay Provinces', floes: 'the Floe Towns', houses: 'the Wind Houses',
-  war: 'the Long War', warYears: 'ninety years', council: 'the Four Tables', house: 'Meridian House', land: 'the Lantern Delta', ship: 'Patient Heron',
+  war: 'the Long War', council: 'the Four Tables', house: 'Meridian House', land: 'the Lantern Delta', ship: 'Patient Heron',
 };
 export const DISC_NAME = { earth: 'Stone', water: 'Tide', fire: 'Ember', tools: 'Rope and hook', air: 'Wind' } as const;
 export const DISC_VERB = {
