@@ -32,8 +32,8 @@ def _(p):
 @part('tidefloat', seed=212, reach=.2, gutter=.3, ao=.6)
 def _(p):
     """A ball of cork in a net, a rod standing in it."""
-    p.blob(.17, 0xb98a5a, 0, 0, 0, sy=.86, lump=.04, det=2); p.lathe([(.170, -.02), (.184, 0), (.170, .02)], 10, ROPE); [p.tube([[math.sin(a) * .176 * math.cos(b), math.sin(b) * .152, math.cos(a) * .176 * math.cos(b)] for b in np.linspace(-1.3, 1.3, 6)], .010, 4, ROPE, cap=False) for a in np.arange(5) / 5 * TAU]
-    p.cyl(.016, .016, 1.3, 6, IRON, 0, .12, 0)
+    p.blob(.17, 0xb98a5a, 0, 0, 0, sy=.86, lump=.04, det=2); p.lathe([(.170, -.02), (.184, 0), (.170, .02)], 10, ROPE); [p.tube([[math.sin(a) * .176 * math.cos(b), math.sin(b) * .152, math.cos(a) * .176 * math.cos(b)] for b in np.linspace(-1.3, 1.3, 6)], .013, 4, ROPE, cap=False) for a in np.arange(5) / 5 * TAU]
+    p.cyl(.028, .024, .62, 6, IRON, 0, .10, 0)
 @part('bellyoke', seed=213, reach=.35, gutter=.5, ao=.7)
 def _(p):
     """Hangs from the lintel (y 0) and holds the beam at -1.30."""
