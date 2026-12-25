@@ -243,7 +243,7 @@ Half a mountain. The other half is downriver, and people live in it.
 
 - **Plan:** a horseshoe of cut rock round (1720, −1500), radius 190, open to the city; floor 150, rim 262. The face is a kilometre long and 112 high, in seven tiers of 16 with ledges 2 to 5 wide. Clerk's hut at the mouth, the round stone on the north floor, the Hat on the rim.
 - **Walk:** cart zigzag to the third tier, scaffold to the fifth. **Climb:** five named lines, none over 32 m without a ledge. **Glide:** from the Hat down into the quarry. To the city it is 1,020 m and needs two updrafts over the sledge way.
-- **Set piece, "The last tier"** (10 min): Ondai climbs with you, and each tier wants a different way up. At the top is the last grass of the old summit. She sits down on it, as every evening, and teaches you Three Steps.
+- **Set piece, "The last tier"** (10 min): Ondai climbs with you, and each tier wants a different way up. At the top is the last grass of the old summit. She sits down on it, as every evening, and teaches you Three Steps, without a word.
 
 ---
 
@@ -331,19 +331,19 @@ Eda, Im Rae, Kip and Anka get their own bodies. The other ten wear an outfit plu
 
 | Who | Stands at x, z | Outfit + piece | Wants | Voice (told apart by rhythm, not by words) | Says |
 |---|---|---|---|---|---|
-| Eda | 798, −2371 | own | to be asked properly, once | slow, exact, plain. May have the dry last word | "It is a very good meadow. I would swap it." |
+| Eda | 798, −2371 | own | to be asked properly, once | slow, exact, plain. She alone has the dry last word | "It is a very good meadow. I would swap it." |
 | Im Rae | 800, −1795 | own | nobody hungry on his watch | one long, whole, courteous sentence, and then he stops. No names | "There are four million of these, and people marry on them, and pay the midwife with them." |
-| Gant | 577, −1992 | `s_oil` + flaps, gloves | one whole night's sleep | short; answers the question before this one | "Between a quarter past and ten to." |
+| Gant | 577, −1992 | `s_oil` + flaps, gloves | one whole night's sleep | short; answers the question before this one, also one that nobody heard | "Between a quarter past and ten to." |
 | Kip | 327, −1420 | own | to be first through every gate | one breath, commas, no full stop until the end | "Up is fish hand bird, and down is bird hand fish, and do not put your foot there!" |
-| Sela | 461, −1730 | `s_mill` + loaf cap | to be told off, at last | orders while she kneads, talk in between; no "I" until the table | "Hold this. Five, if you look. Not so tight, it is dough." |
-| Ilo | 571, −1407 | `s_rope` + tray | the last ten of 400 notes: his barge | lists, sums, grudges | "Three hundred and ninety. At four hundred she is mine." |
-| Nesu | 743, −2155 | `s_vat` + floor apron | to print one true thing | first this, then that; what the hands do | "First the red, then the blue, then the brown. Then the small line. Then it is money." |
-| Miryel | 780, −2315 | `s_vat` + cape, boards | not to be decided | waits before every half sentence | "...I plant it. ...Then I untie it." |
-| Anka | 84, −757; the Long Breath 331, −1198 after the haul | own | a reason, not an apology | orders and facts of two to five words | "The barge is millet. Say it." |
-| Veck | 329, −1194 | `s_rope` + coils | a full rope once more | numbers, then a name. May have the dry last word | "Loop nine. Old Fei. He owes me a hat." |
-| Kori | −452, −1577 | `s_mill` + wrap, tongs | someone to take a night | very short, flat, never an exclamation mark; one eye on the fire | "I had a cup. I ran the whole way there with a cup." |
-| Tull | −422, −1550 | `s_desk` + hat | the kiln to be old | shouts, then one quiet line | "She was eight. Children cannot count. They can count." |
-| Ondai | 1735, −1560; the Hat at dusk | `s_rope` + wedges, mallet | a pupil who looks first | asks what you see | "What do you see? Look longer." |
+| Sela | 461, −1730 | `s_mill` + loaf cap | to be told off, at last | talks to three at once: you, the dough, and Min behind you. Asks how you slept and does not wait | "Is your tea hot? In with it, in, in!" |
+| Ilo | 571, −1407 | `s_rope` + tray | the last ten of 400 notes: his barge | complains, at length, and takes nothing back | "And my own cousin! He waved!" |
+| Nesu | 743, −2155 | `s_vat` + floor apron | to print one true thing | explains steps, first this, then that, and hides in them; when they run out she is silent | "First you lay the paper on. Then you take a soft pencil, flat. Then you do not press." |
+| Miryel | 780, −2315 | `s_vat` + cape, boards | not to be decided | waits before every half sentence. One talk only | "...I plant it. ...Then I untie it." |
+| Anka | 84, −757; the Long Breath 331, −1198 after the haul | own | a reason, not an apology | gives orders and asks short questions, and ends on one or the other | "The barge is millet. Say it." |
+| Veck | 329, −1194 | `s_rope` + coils | a full rope once more | counts, loses count, starts again; stops in the middle. Finishes once, before the pull | "Fifty, fifty-one, yes? What is it? Now you have made me lose it. One." |
+| Kori | −452, −1577 | `s_mill` + wrap, tongs | someone to take a night | long and eager: asks about everything outside, and forgets to look at the log | "I had a cup. I ran the whole way there with a cup." |
+| Tull | −422, −1550 | `s_desk` + hat | the kiln to be old | shouts, says one thing quietly, shouts something on top of it | "She was eight. Children can count. Not that high!" |
+| Ondai | 1735, −1560; the Hat at dusk | `s_rope` + wedges, mallet | a pupil who looks first | does not speak. She points | (nothing) |
 | Lo Wen | 1570, −1480 | `s_desk` + board | somebody to read his ledger | speaks as he writes: item, colon, number. Never "I" | "Collected: all of it. Not collected: one." |
 
 Changed on 25 December, after two second readings of the written story: nobody but Eda and Veck closes a talk with a small saying, and of all the things in the city only Veck's bridge has feelings.
@@ -392,7 +392,7 @@ Five people each believe it was their fault, and that they alone know. **Eda** o
 
 Nobody here is bad.
 
-**How the player finds out** (nobody says it in one speech, and each thing is said once). On the rope: fifty-four loops, sixteen people, names at the bottom of the grooves. At the top: Eda says what she did, and where the water went she leaves to your ears. On the doorpost: seven bundles, and three. At the Sink one stands still and hears the gorge, a long way down: by day the knock and sixteen people breathing in, at night a voice that counts. On the block: a signature. At the table, and nowhere before it: that a child was sent, and how many. (She counts one too many. Eda had cut a line for the child as well.)
+**How the player finds out** (nobody says it in one speech, and each thing is said once). On the rope: fifty-four loops, sixteen people, names at the bottom of the grooves. At the top: Eda says what she did, and in one plain line that the rest runs out into the gorge; who was there she leaves to your ears. On the doorpost: seven bundles, and three. At the Sink one stands still and hears the gorge, a long way down: by day the knock and sixteen people breathing in, at night a voice that counts. On the block: a signature. At the table, and nowhere before it: that a child was sent, and how many. (She counts one too many. Eda had cut a line for the child as well.)
 
 ### The great question
 
@@ -400,9 +400,9 @@ Nobody here is bad.
 
 | Answer | On the page | For good | Who pays |
 |---|---|---|---|
-| **Publish:** Print it dry | "Basin 12: meadow." | The stone stays out of the hole and stands beside it, with thirty-seven names. The notes fail; Sela's bread notes replace them. The hauliers get the truth. | Savings are halved. Ilo sells his barge and hauls. Im Rae leaves office on foot. |
+| **Publish:** Print it dry | "Basin 12: meadow." | The stone stays out of the hole and stands beside it, with thirty-seven names. The notes fail; Sela's bread notes replace them. The hauliers get the truth. | A note is worth a bun. Ilo sells his barge and hauls. Im Rae leaves office on foot. |
 | **Seal:** Print twelve full | "Basin 12: full." | The stone goes in (one hears it fit, and then one no longer hears the gorge), the water rises, the twelfth weir runs. The lie becomes true and the money holds. | The meadow and the eleven ricks drown. The hauliers have pulled the lid over their own dead, and you know it. If Anka was told, they leave the gorge to mules. |
-| **Amend:** Print the level, with the date | "Basin 12: four hands and a thumb, this spring." | The stone goes in, and every basin gives a hand of water (0.1 m): 0.44 m over the meadow. A pale strip stays on every wall in the city. Notes are drawn on the true figure and lose a tenth. The names are cut in the sill. | Eda's meadow is a marsh. Everyone loses a little, and says so every spring. Must be found: the clue is `hands` (Miryel after the table, or the bowls of the proof under the Twelfth). |
+| **Amend:** Print the level, with the date | "Basin 12: four hands and a thumb, this spring." | The stone goes in, and every basin gives a hand of water (0.1 m): 0.44 m over the meadow. A pale strip stays on every wall in the city. Notes are drawn on the true figure and lose a tenth. The names are cut in the sill. | Eda's meadow is a marsh. Everyone loses a little, and says so every spring. Must be found: the clue is `hands` (Kori's cup, after the table: "It would not be full." "But would it be dry?"; or the bowls of the proof under the Twelfth). |
 
 ### The way through
 
@@ -434,7 +434,7 @@ In italics the two voices, a / b. Every answer changes the place at once, and th
 | **ninth** Where does the white water go? *Nesu / Gant* | *Draw the outfall.* The mill stops for a year | *Draw clear water.* The baths go on itching | *Draw the settling pool.* It is dug again; paper costs more | an old pool full of bricks; 745, −2127 |
 | **eleventh** Water or land? *Miryel / Eda, who sees the gardens from her wall* | *Land.* A seat in the guild, and a tax | *Water.* No tax, no seat | *Both, by season.* Two clerks, one table | at fish: mooring rings under the mats; 925, −2221 |
 | **kilnback** How old is the fire? *Kori / Tull* | *Eleven years.* The sign comes down; Tull sits outside | *Two hundred.* Guests come; Kori never sleeps | *Print who keeps it.* A list, a night each. She sleeps | the gauge tile, fired that night; chamber 13, −552, −1653 |
-| **halfmountain** Where does the cutting line go? *Ondai / Lo Wen* | *The next cut.* Work for ten years; the Hat goes | *Draw it whole.* They cut, unmentioned | *As it stands, stone for stone.* Each block gets its house | ledger: "one round stone, paid, not collected"; 1570, −1480 |
+| **halfmountain** Where does the cutting line go? *Lo Wen / Kori, who sees the hill from the last chimney* | *The next cut.* Work for ten years; the Hat goes | *Draw it whole.* They cut, unmentioned | *As it stands, stone for stone.* Each block gets its house | ledger: "one round stone, paid, not collected"; 1570, −1480 |
 | **twelfth** Does the page say so? *Eda / Im Rae* | above | above | above | the three pieces of step 5 |
 
 ### Twenty-seven landmarks
@@ -487,7 +487,27 @@ Written out in `src/regions/stair/story/`, and described in `stair-story.md`; th
 
 ### What people say about the delta
 
-One line each, after that page is done, for every answer: Ilo on the harbour and the wreck, Anka on the flats, Miryel on the terns, Sela on the tollgate, Gant on the mirror, Lo Wen on the fold, Ondai on the wind harp (and on Guo Sen), and Veck, Nesu and Kip on how the atlas ended. Each says first which place is meant, for a player to whom that is long ago. Once, Sela, on Pell's tale of the day the river smelled of toast.
+One line each, after that page is done, for every answer: Anka on the flats, Sela on the tollgate, Gant on the mirror, Lo Wen on the fold, and Kip on how the atlas ended. There were twelve of these; a player who has forgotten the delta, or never finished it, hears a stranger talking about nothing, so the rest are out. None of them is said between the voice in the hole and the table. Once, Sela, on Pell's tale of the day the river smelled of toast.
+
+### What the rope has left lying about
+
+Between the haul and the table the rope is felt once in every basin, by a thing and never by a remark. All of them stand on the Long Stair or beside it.
+
+| Basin | Thing |
+|---|---|
+| gorge | the pipe from the Sink ends in the rock, its bars bent outwards; the air from it smells of hay |
+| 1 | Kip's basket, with a loop of hauling rope on it |
+| 2 | a brass plate at the scales: take off fifty-four people |
+| 3 | a gong with a hauling knot, the only thing that nobody hits |
+| 4 | fifty-four numbered mugs, a few of them wet, the rest with their faces to the wall |
+| 5 | a swing with five loops, and "not that one" |
+| 6 | the rope on Gant's bucket still has a loop, and he leans in it |
+| 7 | straps, hardly worn, put under the table when he sees your shoulder |
+| 8 | the largest tub: "The rope, on Sundays" |
+| 9 | worn straps among the rags, kept in a drawer |
+| 10 | a hauling song in the school book, the only clean page |
+| 11 | the gardens lie moored on it |
+| 12 | eleven ricks, tied for a mule, and the sound |
 
 ---
 

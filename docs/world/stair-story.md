@@ -2,13 +2,13 @@
 
 The words are in `src/regions/stair/story/`. This page says how they are switched on, what they need from places, play and people, and what was changed from the outline in `stair-country.md` (the sheet has been brought into line). Nothing in the running game calls them yet.
 
-To read one walk as a player hears it: `READ=thorough node tests/stairstory.test.mjs` (or `hurried contrary week`, or `all`).
+To read one walk as a player hears it: `READ=thorough node tests/stairstory.test.mjs` (or `hurried contrary week`, or `all`). To see whether two people sound alike: `READ=last` (section 7).
 
 # 1. How it works
 
 The form is that of `src/data/tales.ts`. A **beat** belongs to a person, or to a thing that is looked at (`who: 'you'`, with `at` and `label`), and is offered when its `when` holds. `when` asks the world (`c.is('hauled')`) or what has been said (`said(c, 'eda_meadow')`), never which step was done last.
 
-- Order of a visit: what cannot wait (`now`), a page that is ready, what is new, then the ordinary lines (`IDLE`, in turn).
+- Order of a visit: what cannot wait (`now`); once, after the last page, what it did to this person's day; a page that is ready; what is new; then the ordinary lines (`IDLE`, in turn).
 - What a talk changes is a deed: `c.act('stair:fetch_stone')`.
 - `calls(c, place, water)` gives what the crowd of a place may call now; `overheard(c, event)` the lines for something that happens; `NOTES` one line for the notebook in every state; `EPILOGUE(c)` the last pages of the book.
 - Ids are short inside the folder (`eda`); `TALK` and `look` hand them to the game as `stair.eda`. People of the delta keep their ids.
@@ -19,12 +19,13 @@ The form is that of `src/data/tales.ts`. A **beat** belongs to a person, or to a
 | File | What is in it |
 |---|---|
 | `base.ts` | words, questions, deeds, events, people, the thirty-seven names with their loops |
-| `gullet.ts` | Anka, Veck, five posts, the hut |
+| `gullet.ts` | Anka, Veck, five posts, the opening in the rock, the hut |
 | `low.ts` | Kip, Ilo, Sela, the lock log, the black floors |
 | `hour.ts` | Im Rae, Gant, the pipe, the hinges |
-| `high.ts` | Nesu and the block, Miryel, the pool, the rings, the bowls |
+| `high.ts` | Nesu and the block, Miryel, the pool, the rings, the dry weir, the bowls |
 | `top.ts` | Eda, the doorpost, the Sink, the ricks, and what stands there afterwards |
-| `out.ts` | Kori, Tull, Lo Wen, Ondai, the tile, the ledger, the round stone |
+| `out.ts` | Kori, Tull, Lo Wen, the tile, the ledger, the round stone, the grass on the Hat |
+| `things.ts` | what the rope has left lying about, one thing in a basin |
 | `turn.ts` | the table, how Anka hears of it, the pull, the page at the Sink, what follows each of the other pages |
 | `pages.ts`, `crowd.ts`, `index.ts` | pages, landmarks, the end of the book; the calls; the order of a visit and the notebook |
 
@@ -35,7 +36,9 @@ The form is that of `src/data/tales.ts`. A **beat** belongs to a person, or to a
 | `st_tile st_stone st_block` | the three pieces |
 | `st_table`, `st_told` | the table has been; who tells Anka: 1 you, 2 the five, 3 nobody before the top |
 | `st_pullyes st_inloop` | Anka has said yes; your ally has a loop |
-| `st_loops`, `st_n_<who>`, `st_i_<who>` | which loop Veck tells next; whose turn it is among the ordinary lines |
+| `st_heavy`, `st_smell`, `st_see` | what you answered Anka, Kori and Nesu, who come back to it |
+| `st_cup` | Kori's cup is in your bag |
+| `st_loops`, `st_n_<who>`, `st_i_<who>`, `st_a_<who>` | which loop Veck tells next; whose turn it is among the ordinary lines; whether they have said what the last page did |
 
 # 2. The voices
 
@@ -43,20 +46,20 @@ They must be told apart by rhythm. A second reader mixed up three pairs in the f
 
 | | How they talk |
 |---|---|
-| Anka | orders and facts of two to five words |
-| Veck | a number, then a name; may have the last word |
+| Anka | gives orders and asks short questions, and ends on one or the other |
+| Veck | counts, loses the count, starts again, and stops in the middle. He gets to the end once, before the pull |
 | Kip | one breath with commas; the full stop comes when the air is gone |
-| Ilo | lists, sums, grudges |
-| Sela | orders while she kneads, the talk in between; no "I" until the table |
+| Ilo | complains at length, with exclamation marks, and takes nothing back |
+| Sela | talks to you, to the dough, and to Min behind you, in one line; asks how you slept and does not wait for the answer; no "I" about the fire until the table |
 | Im Rae | one long whole courteous sentence, and then he stops; no names |
-| Gant | hears badly: answers the question before this one |
-| Nesu | first this, then that: what the hands do |
-| Miryel | waits, says half, waits |
-| Eda | slow and plain; says what she did; may have the last word |
-| Kori | very short, flat, with one eye on the fire |
-| Tull | shouts, and then one quiet line |
+| Gant | hears badly: answers the question before this one, also when nobody heard it asked ("Fine, thank you.") |
+| Nesu | explains steps, first this, then that, and hides in them; when they run out she is silent |
+| Miryel | waits, says half, waits. One talk |
+| Eda | slow and plain; says what she did. **She alone has the dry last word**, and the test watches over it |
+| Kori | nineteen, tired, curious: long and eager, asks about everything outside, forgets the log |
+| Tull | shouts, says one thing quietly, and shouts something on top of it |
 | Lo Wen | speaks as he writes: item, colon, number; never "I" |
-| Ondai | asks what you see |
+| Ondai | does not speak. She points; the clerk writes for her |
 | Dao, Tavik, Hanzei, Wick | as in the delta. They speak where the thing touches them: Dao wants to read it himself, Tavik knows singing, Hanzei knows signatures, Wick wants to throw it. Alone works everywhere |
 
 # 3. How it is found out
@@ -67,8 +70,10 @@ Each thing is said once, in one place. The test guards the two that must wait.
 |---|---|---|
 | Something is wrong with the rope | 54 loops, 16 people; names at the bottom of the grooves | "Whose was it?" gets an answer only for your own loop |
 | Eda did something for the fire | the meadow | everybody says "dry" and nobody signs |
-| Where the water went | the Sink, standing still: the gorge can be heard | Eda sends you there and does not say why |
-| Who knew | the block: a signature | the notice is one big word |
+| Where the water went | Eda, in one plain line; the opening in the gorge that smells of hay | the bars in it are bent outwards |
+| Who was in the way of it | the Sink, standing still: the knock, and sixteen people breathing in | Eda sends you there and does not say why |
+| Who knew | the block: a signature | the notice is one big word. Who planed the line off he says himself |
+| Why somebody hauled at night | Anka, if asked; Sela, at the table: "So that I had my flour by four" | |
 | That a child was sent | the table | the hinges, the corks, "you bang on it", in passing |
 | How many | the table | to be counted, on the rope and on the door (which has one too many) |
 | Whose fault the last loop was | Anka, once, in each way of telling | the fifth post has nothing under the name |
@@ -87,7 +92,7 @@ Each thing is said once, in one place. The test guards the two that must wait.
 | `low11` | the Eleventh stands at fish |
 | `flame` | you stand among flour in the Fourth with a flame or a lamp in the hand |
 | `carried` | you have carried the fire up one chamber with Kori |
-| `hat` | you have come up the last tier with Ondai, and both of you sit on the Hat |
+| `hat` | you have come up the last tier beside the stonehand, and both of you stand on the Hat |
 | `table` | it is past midnight after the buns went round, and five people sit in the bakehouse |
 | `next_day` | a night has gone by since the table |
 | `raft` | the round stone lies on its raft in the foot pool, it is dusk, and the rope is laid out |
@@ -104,7 +109,7 @@ Each thing is said once, in one place. The test guards the two that must wait.
 | `take_rubbing` | the pencil rubbing of the block goes into the atlas |
 | `take_tile` | the half-glazed tile is out of the wall of chamber 13 and in the bag; a gap with light in it stays |
 | `take_receipt` | the page of the ledger is in the bag, cut out along a ruler |
-| `teach_steps` | Ondai has taught you Three Steps |
+| `teach_steps` | the stonehand has shown you Three Steps |
 | `send_buns` | buns go round tonight: at the next midnight Eda, Im Rae, Gant and Nesu sit in the bakehouse with Sela |
 | `fetch_stone` | the round stone is let down the sledge way; from the next day on it lies at the slip |
 | `they_go` | the five walk down the Long Stair tonight, to the hut in the gorge, and are back in their places by noon |
@@ -123,7 +128,10 @@ Each thing is said once, in one place. The test guards the two that must wait.
 - Two oiled hinges on the Long Stair (602, −2018), and no gate. A wren's nest on ten old ones in the pipe (589, −1997), only at fish. Three black floors and a small lamp in glass (502, −1778), only at fish. Mooring rings under the gardens (925, −2221), only at fish. The pool full of bricks, the bench facing away from it (745, −2127).
 - The tile in the wall (−552, −1653) comes out and leaves a gap with light in it. The round stone (1655, −1640) lies polished side up, a cloth over the middle and a pebble on each corner; it is the size of the Sink. After it has gone, a white ring in the grass and the cloth.
 - Kip's basket stands at the first lock, with a loop of hauling rope on it.
-- Afterwards: publish, the stone stands beside the hole, names in chalk, a few cut; seal, eleven round shapes deep under water; amend, a sill (890, −2341) with names under a hand of water, and a pale strip a hand high on every wall in the city.
+- **The rope has to be felt in every basin, by a thing, without a remark.** Seven of these are small sights beside the Long Stair (`things.ts`): the brass plate at the scales (438, −1556), the gong nobody hits (460, −1637), the mugs (459, −1731), the swing with five loops (564, −1827), the straps on the stall (683, −2016), the largest tub (706, −2090), the song book (792, −2228). The others are Kip's basket, the rope on Gant's bucket, the straps in Nesu's drawer, the ropes of the gardens, the ricks. They are meant to be seen in passing: the label may be small, the thing not.
+- The end of the pipe in the gorge (318, −1172), just below the hut: round, higher than a person, iron bars bent outwards. The dry weir (901, −2329) has bread crumbs on it.
+- The grass on the Hat (1850, −1640) is wide enough for two.
+- Afterwards: publish, the stone stands beside the hole, names in chalk, a few cut; seal, eleven ricks deep under water; amend, a sill (890, −2341) with names under a hand of water, and a pale strip a hand high on every wall in the city.
 
 **Play**
 - The haul is the way in, and it can be walked past: everything works for somebody who comes by the road.
@@ -133,10 +141,13 @@ Each thing is said once, in one place. The test guards the two that must wait.
 - The pull has two forms. If Anka knows (`st_told` 1 or 2), every loop is filled, townspeople take the names' places, and Veck sings on the grass. If not, 17 people pull and the city stands and watches. Sixteen people cannot drag 60 tons over grass: give them rollers, a wet track and a block and tackle that one can see.
 - The page can only be done at sunrise beside the Sink, with Eda, Im Rae, Anka and Kip there.
 - `toast` is best set by one line of Pell's in the delta.
+- When the stone is up and Anka did not know, nobody takes the rope off until she has spoken. Show the team standing in the loops.
 
 **People**
 - At the table: Eda, Im Rae, Gant (gloves off, hands rubbed raw), Nesu, Sela, in coats; the ally sits by and says nothing.
 - After the haul Anka and Veck are at the hut (331, −1198). In seal, if Anka was told, the hut is empty and she stands at the First Post with mules; Veck stays.
+- Kori's cup has no handle. In amend it is the first to be poured out.
+- Min, about ten, holds the bakehouse door with one foot. He never speaks. The stonehand never speaks either.
 - Ilo in publish pulls in loop 17; in seal the barge is his; Im Rae in publish is out of office.
 - Clothes and food by section 0 of the sheet: cloth shoes, wide round bread that is torn, buns.
 
@@ -148,11 +159,14 @@ Each thing is said once, in one place. The test guards the two that must wait.
 | Eda tells you where the water went | you hear it | she would have said the best line of the region for the player |
 | "Seven bundles, and two" on first sight | and three. She counted the child as well | a number that does not fit is looked into |
 | The scraped line says what happened | it says who signed | it told a second time what the meadow had told |
-| Amend is offered to everybody | it is found, with Miryel or in the proof | the middle way was the free way |
+| Amend is offered to everybody | it is found: Kori's cup, or the proof | the middle way was the free way; and it belongs to somebody who once ran with a cup |
 | Two ways of telling Anka | three: the five can go themselves | it was a choice between right and wrong |
 | The new stone is a duty | Im Rae has paid for it with his house and cannot send for it, because then he has said it | |
 | Ilo a cheerful man in a queue | he holds 390 notes on an empty basin | he and the crowd had the same job |
-| Ondai knows what the stone is for | she has seen who comes to look after it | the ledger says the rest |
+| Ondai asks what you see | she does not speak; Lo Wen and Kori are the two voices of the page | two readers would not have missed her words. Without them she is one of the best people on the hill |
+| Nobody argues before the page | Im Rae says what he wants and why he should not be asked; Anka wants the stone outside | a choice needs somebody on each side of it |
+| The bread for "down there" is torn and forgotten | you carry it, and she breaks it: soft, or hard as a board | |
+| Everybody remarks on the delta (12) | five people do, and nobody between the voice in the hole and the table | |
 | Ilo as the second voice of the Eleventh | Eda, from her wall | he had nothing to say there |
 | Weirs that listen, gardens that are proud, a mill that is angry | only Veck's bridge | one of them is a joke, six are a habit |
 | Every page ends in two pleased remarks | the printed line, and then something happens; three keep a remark | nine equal endings |
@@ -162,14 +176,16 @@ Each thing is said once, in one place. The test guards the two that must wait.
 
 | Who | Hears | What was mended after it |
 |---|---|---|
-| Hurried, alone | 2,700 words | came to the table without knowing Gant or a single name: lines that said "again" or "you know" were made to fit; the table asks for a name only if one was heard |
-| Thorough, with Dao | 6,200 | Dao explained what he saw; now he wants to read it himself. Eda sent people to the hole who had just been there |
-| Contrary, with Hanzei | 4,300 | seals everything, tells Anka last. That way was a punishment; now it has its own scene and its own afterwards |
-| After a week, with Wick | 2,700 | the notebook knew things that the player had not seen |
+| Hurried, with Tavik | 4,000 words | came to the table without a single name: the table asks for one only if one was heard. After the ending met old talk: now people first say what the last page did to their day, and Ilo has a talk for somebody who comes to him last |
+| Thorough, with Dao | 7,500 | Dao explained what he saw; now he wants to read it himself. Eda sent people to the hole who had just been there |
+| Contrary, with Hanzei | 5,300 | seals everything, tells Anka last. That way was a punishment; now it has its own scene and its own afterwards |
+| After a week, with Wick | 3,000 | the notebook knew things that the player had not seen |
 
-**First second reader** (a fresh agent, the thorough walk of the first version): stopped caring after a hundred lines of city jokes without the rope, came back at Gant's bucket; understood it at the doorpost, and then was told four more times; could not tell three pairs apart; found a small saying at the end of nearly every talk. The whole text was rewritten after that. What stayed with the reader had no twist in it: "you let go", the names in the groove, "I ran the whole way there with a cup", the forgotten eggs, the cloth with the pebbles.
+**First reader** (a fresh agent, the thorough walk of the first version): stopped caring after a hundred lines of city jokes without the rope, came back at Gant's bucket; understood it at the doorpost, and then was told four more times; could not tell three pairs apart; found a small saying at the end of nearly every talk. The whole text was rewritten after that. What stayed with the reader had no twist in it: "you let go", the names in the groove, "I ran the whole way there with a cup", the forgotten eggs, the cloth with the pebbles.
 
-**Second second reader:** still to come.
+**Second reader** (the contrary walk with Hanzei): the plot held, and the table scene, "one knocks twice, and then one waits" and "When?" were the best of it. But eight people spoke in short flat sentences with a dry one at the end, the middle sagged between the rope and the table, there were too many place names, nobody argued for leaving the stone out, and the bread never came back. A reminder to vary the voices had not helped, so the next pass used a method: print the last sentence of every talk, one column for each person, with the number of words in each sentence beside it, and rewrite whoever's column could belong to somebody else, person by person and not talk by talk. The column is at the end of this page.
+
+**Third reader:** still to come.
 
 # 8. Compared with known stories
 
