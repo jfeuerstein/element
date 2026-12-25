@@ -44,10 +44,10 @@ void main(){
   float rv = revealAt(p); f = 1.-exp(-pow(dist*uFog*1.4,1.9));
   float iw = smoothstep(.05,.0,abs(fract(p.y*.11+p.x*.013+n1*1.5-t*.03)-.5))*smoothstep(.48,.6,n2);
   float bnd = smoothstep(.09,.0,abs(fract(dep*.55-t*.08+n1*.4)-.5))*smoothstep(3.4,.6,dep);
-  vec3 ink = mix(uPaper*.95, uInk, .10+.12*smoothstep(0.,7.,dep)+iw*.42*(1.-f)+bnd*.34*(1.-f)); ink = mix(ink, uPaper*(1.-uNight*.45), clamp(f*1.1,0.,.92)); ink *= 1.-uNight*.3;
+  vec3 pap = uPaper*mix(vec3(1.), vec3(.13,.19,.46), sqrt(uNight))*mix(vec3(1.), vec3(.95,.58,.60), uLow*(1.-uNight)); vec3 ink = mix(pap*.95, uInk*mix(1., .5, uNight), .10+.12*smoothstep(0.,7.,dep)+iw*.42*(1.-f)+bnd*.34*(1.-f)); ink = mix(ink, pap*(1.+.15*uNight), clamp(f*1.1,0.,.92));
   col = mix(col, deep, clamp(f*.95,0.,.9));
   float edge = rv*(1.-rv)*4.; vec3 o = mix(ink, col*(1.-edge*.35), rv);
-  float rim = smoothstep(${(HALF - 74).toFixed(1)}, ${(HALF - 6).toFixed(1)}, max(abs(p.x),abs(p.y))+(n1-.5)*46.); o = mix(o, mix(uPaper*(1.-uNight*.5), deep, smoothstep(30.,230.,dist)*rv), rim);
+  float rim = smoothstep(${(HALF - 74).toFixed(1)}, ${(HALF - 6).toFixed(1)}, max(abs(p.x),abs(p.y))+(n1-.5)*46.); o = mix(o, mix(pap, deep, smoothstep(30.,230.,dist)*rv), rim);
   o = mix(o, vec3(dot(o,vec3(.35,.5,.15)))*vec3(1.16,.98,.74), uSepia);
   float al = max(mix(mix(.58,.84,cut(.30,dep+(a-.5)*.5)), 1., max(cut(1.0,dep+(a-.5)*1.2), rim)), foam); gl_FragColor = vec4(o, al);
 }`;
