@@ -8,9 +8,10 @@ import type { Landmark, Page } from '../data/landmarks';
 import type { Talk } from '../data/story';
 import type { Discipline } from '../game/player';
 import type { Save } from '../game/state';
-import type { Kit } from '../models/kit';
+import type { Kit, Swap } from '../models/kit';
 import type { Pack } from '../models/parts';
 import type { Over } from '../models/rooftop';
+import type { Many } from '../render/copies';
 import type { Sight } from '../render/field';
 import type { Site } from './layout';
 import type { Mover, Rider } from './movers';
@@ -84,7 +85,7 @@ export interface Plot { t: Terrain; ph: Physics }
  * `build` runs in the worker, or in the page if there is none: kits and numbers, no mesh, no texture, nothing that remembers. As a generator it can stop between two houses. What it returns has to be plain (crosses) and comes back as `here.data`.
  * `live` runs in the page, when the kits stand there: whatever moves, glows or is drawn in a way of its own. Each step takes a millisecond at the most.
  */
-export interface Place { id: string; at: [x: number, z: number]; r: number; near?: number; /** for what is only seen: one may walk there before it stands */ later?: boolean; build?(k: (name: string) => Kit, plot: Plot): unknown | Generator<void, unknown>; live?(here: Here): Generator<void, Life | void> }
+export interface Place { id: string; at: [x: number, z: number]; r: number; near?: number; /** for what is only seen: one may walk there before it stands */ later?: boolean; /** it is what one sees from afar of the place with this id: it steps aside, solids and all, while that one stands. Give it a `near` that is larger */ instead?: string; build?(k: (name: string) => Kit, plot: Plot): unknown | Generator<void, unknown>; live?(here: Here): Generator<void, Life | void> }
 /** What a place has to do while it is there. `who`: whoever is played. */
 export interface Life { step?(dt: number, who: { x: number; y: number; z: number }): void; look?(eye: Sight, sun: Vector3): void; close?(): void }
 /** A place in the page. What is shown through `show` and `lamp` goes when the place goes. Everything is written in true metres. Buffers of your own are built round `mid`, with their object standing there, or their numbers would be too coarse far from the middle of the world. A material of your own that shall go with the place says so: `material.userData.region = true`. */
@@ -93,6 +94,7 @@ export interface Here {
   /** a kit of this place. Only one with `loose` has `cols` here */ kit(name: string): { cols: Col[]; ph: Physics; mesh: Object3D }; /** the same of another place of this region, if it is there */ other(place: string): Here | undefined; life?: Life;
   show(o: Object3D): void; lamp(x: number, y: number, z: number, r: number, d?: number): void; updraft(x: number, y: number, z: number, r: number, h: number, k: number): void;
   /** Water with a level of its own. The level first (`level('b4', 106)`), then every piece that has it: whoever swims, throws or sails knows of it at once, and all pieces of one place are drawn as one mesh. `strip` is not drawn: it is for water that has its own look, a fall or a race. Later on only `level` is called, in each step of a level that moves */ level(of: string, y?: number): number; pool(p: Pool): void; strip(s: Strip): void;
+  /** One thing in very many places, for what `Kit.many` cannot do: forms of its own (houses in three of them), a colour for each copy. `rows` puts the places in order; in `build` that costs the page nothing */ many(q: Many): void;
   /** Makes a kit with `loose` something that moves and takes along whoever stands on it: `to(x, y, z, turn)` in `step`, and nothing at all while it stands still */ mover(kit: string): Mover; /** does anybody stand on it: it had better wait */ on(m: Mover): boolean; /** everybody in an upright box, for a gate or a culvert */ within(x: number, z: number, ry: number, hw: number, hd: number, y0: number, y1: number): Rider[];
   /** What a save remembers of this region: a few numbers by name (`Save.things`), and always whole, never a thing half way (`[1, 2, 0]`: which mark each basin stands at). Undefined in a new game */ kept(name: string): number[] | undefined; keep(name: string, what: number[]): void;
 }
@@ -102,7 +104,7 @@ export interface Here {
  */
 export interface Region {
   id: string; places: Place[]; people: Spawn[]; pages: Page[]; talk: Record<string, Talk>; proofs: Proof[]; fires: Record<string, At>; keys: unknown; air: unknown; landmarks?: Landmark[];
-  /** models of its own, by name, on both sides (`addPack`) */ packs?: Record<string, Pack>; /** roofs one stands on, by name: they are made from their numbers where they are needed, since a function cannot cross */ roofs?: Record<string, (...n: number[]) => Over>; /** what grows on its sheets */ grow?: Grow;
+  /** models of its own, by name, on both sides (`addPack`) */ packs?: Record<string, Pack>; /** roofs one stands on, by name: they are made from their numbers where they are needed, since a function cannot cross */ roofs?: Record<string, (...n: number[]) => Over>; /** what grows on its sheets */ grow?: Grow; /** from how far off its places are drawn plainly, and so on: what differs from the delta (`PLAIN` in kit.ts) */ swap?: Partial<Swap>;
   open?(): unknown; close?(): void;
 }
 /** What a region's script is given, since it can import nothing: `atlas.region('stair', engine => ({ ... }))`. Nobody writes that by hand: a region imports what it needs like everything else, and the build turns it into this (`tools/pack.mjs`). */

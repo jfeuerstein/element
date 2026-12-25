@@ -14,17 +14,21 @@ const PEOPLE: Spawn[] = [
 /** The vane on its pole: a kit that moves, so `live` can show how that is done. */
 const VANE = { x: 2, z: -880, y: 6.4 };
 const region: Region = {
-  id: 'trial', people: PEOPLE, proofs: [], fires: {}, keys: null, air: null, grow,
+  id: 'trial', people: PEOPLE, proofs: [], fires: {}, keys: null, air: null, grow, /* houses stand closer here than in the delta: they turn plain a little earlier */ swap: { from: 32 },
   pages: [{ id: 'trial.green', title: 'The green', war: 'Sheet 4', lm: [], blurb: 'Three houses, two people, and a vane that is never right.', q: 'Which way is the wind here?', publish: ['Print the wind rose', 'It is wrong on two days out of three.'], seal: ['Print no wind', 'Then everybody asks Benno.'], amend: ['Print where the vane sticks', 'Now it is right about being wrong.'], clue: 'trial.vane', clueText: 'The vane sticks when it is wet.' }],
   talk: {
     *'trial.oda'(c) { yield c.f['t_oda'] ? 'Still here. So is the green.' : 'You have come up from the delta. Then the road is good again.'; c.f['t_oda'] = 1; const i = yield ['Who lives here?', 'Goodbye.']; if (i === 0) { yield 'I do, and Benno. The third house is for whoever comes.'; yield '@trial.benno It has been empty for a while.'; } },
     *'trial.benno'(c) { yield 'The vane sticks when it is wet. So on wet days I know that it is wet.'; c.clue('trial.vane'); },
   },
-  places: [lock, {
+  places: [lock, { /* the same three houses for whoever is still far away: plain boxes, one can stand on them, and they step aside when the real ones are there */
+    id: 'afar', at: [16, -884], r: 34, near: 1200, later: true, instead: 'green',
+    *build(kit) { const k = kit('houses'); for (const [x, z, ry, w] of [[4, -897, 0.2, 6], [28, -899, -0.35, 5.6], [-6, -872, 1.45, 5.4]] as const) { k.at(x, z, ry); k.g.box(w, 3, w * 0.8, 0xded2b6); k.g.box(w + 1, 2.2, w * 0.8 + 1, 0x587067, 0, 3, 0, 0.3); k.col(w, 4, w * 0.8, 0, 0, 0, { surf: 'wood' }); yield; } },
+  }, {
     id: 'green', at: [16, -884], r: 34,
     *build(kit) {
       const k = kit('green'); for (const [x, z, ry, o] of [[4, -897, 0.2, { w: 6, roof: 0x4d6864 }], [28, -899, -0.35, { w: 5.6, roof: 0x587067, porch: true }], [-6, -872, 1.45, { w: 5.4, roof: 0x76604a }]] as const) { k.at(x, z, ry); PARTS.house(k, { ...o }); yield; }
       k.at(16, -884, 0); PARTS.stoneLamp(k, 6, 5); PARTS.stoneLamp(k, -8, -3); PARTS.crate(k, 3, 8.5); PARTS.barrel(k, -3.5, 9); PARTS.campfire(k, 2, -2); yield;
+      /* the lane has an edge of flat stones, and a low wall runs behind the green: long rows of one thing are `many` */ k.at(0, 0, 0, 0); for (let i = 0; i < 60; i++) for (const s of [-1, 1]) { const x = 74 - i * 0.92, z = -850 - i * 0.5 + s * 1.5; k.many('lipStone', x, k.t.height(x, z) - 0.06, z, -0.5 + i, 0.8); } for (let i = 0; i < 90; i++) { const x = -20 + i * 0.8, z = -912 + Math.sin(i * 0.12) * 1.6; k.many('boulderA', x, k.t.height(x, z) - 0.1, z, i * 1.7, 0.55 + (i % 3) * 0.08); } yield;
       const v = kit('vane'); v.loose = true; v.at(0, 0, 0, 0); v.g.box(1.7, 0.36, 0.05, 0xc05a3a, 0.55, -0.18, 0); v.g.cyl(0.06, 0.06, 0.5, 6, 0x4a382c, 0, -0.25, 0); v.g.box(0.36, 0.1, 0.09, 0xe2cf9a, -0.5, -0.05, 0); v.col(2, 0.4, 0.2, 0.3, -0.2, 0, { dyn: true, surf: 'wood' });
       const p = kit('pole'); p.at(VANE.x, VANE.z, 0); p.g.cyl(0.1, 0.07, VANE.y + 0.4, 7, 0x5a4334, 0, -0.4, 0); p.colCyl(0.12, VANE.y, 0, 0, 0); return { vane: [VANE.x, k.t.height(VANE.x, VANE.z) + VANE.y, VANE.z] };
     },
