@@ -109,7 +109,7 @@ def _(p):
 def _(p):
     r, a0 = 1.16, math.radians(22.5); p.push(-.22, 0, -.22); ap = r * math.cos(a0); wd = 2 * r * math.sin(a0); H = U + .55
     for k in range(-1, 4): p.push(0, 0, 0, 0, k * math.pi / 4); R_(p, -wd / 2, wd / 2, -.4, H, ap, T0(.98)); R_(p, -wd / 2 + .03, wd / 2 - .03, .80, 2.04, ap + .03, TIM); R_(p, -wd / 2 + .11, wd / 2 - .11, .88, 1.96, ap + .06, SHADY[k % 3], 2); p.pop()
-    p.lathe([(1.74, H - .24), (1.40, H + .04), (.68, H + .70), (.10, H + 1.8)], 8, [GL, TILE, dim(TILE, .9)], a0=a0, ang=20); p.lathe([(ap, H - .3), (1.74, H - .38), (1.74, H - .24)], 8, [dim(SOFF, .7), TIM], a0=a0, ang=10); p.lathe([(.08, H + 1.76), (.41, H + 2.04), (0, H + 1.94)], 5, [T1(1), T1(.7)], ang=30)
+    p.lathe([(1.74, H - .24), (1.40, H + .04), (.74, H + .56), (.12, H + 1.42)], 8, [GL, TILE, dim(TILE, .9)], a0=a0, ang=20); p.lathe([(ap, H - .3), (1.74, H - .38), (1.74, H - .24)], 8, [dim(SOFF, .7), TIM], a0=a0, ang=10); p.lathe([(.13, H + 1.38), (.08, H + 1.76), (.41, H + 2.04), (0, H + 1.94)], 5, [dim(TILE, .9), T1(1), T1(.7)], ang=30)
     for k in range(-1, 5): b = (k - .5) * math.pi / 4; d = A3(math.sin(b), 0, math.cos(b)); w = A3(d[2], 0, -d[0]) * .16; face(p, [d * 1.30 + w + A3(0, H + .10, 0), d * 1.30 - w + A3(0, H + .10, 0), d * 2.02 + A3(0, H + .12, 0), d * 1.6 + A3(0, H - .34, 0)], [[0, 1, 2], [0, 2, 3], [1, 3, 2]], [(0, 1, 0), w, -w], [GL, TIM, TIM], 10)
     p.pop()
 @part('pentM', seed=14, gutter=1)
@@ -124,10 +124,11 @@ def _(p):
 UPPER = {k: re.findall(r"'(\w*)'", v) for k, v in re.findall(r'(\w): \[([^\]]*)\]', re.search(r'export const UPPER = \{(.*?)\}', open(os.path.join(HERE, '..', '..', '..', 'src', 'regions', 'stair', 'parts.ts')).read()).group(1))}
 def far(kind, n, ups):
     def f(p):
-        ys = Q + n * U; z0 = 4.5; z1 = z0 + J; step = kind in 'AC' and n > 1; ym = ys - U if step else ys; W = lambda a, b, c, d, o, col: face(p, [a, b, c, d], [[0, 1, 2, 3]], o, col, 10, True); up = z1 if n else z0; R = lambda x0, x1, y0, y1, z, col, m=0: quad(p, (x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z), col, mat=m)
-        R(-3, 3, 0, 2.6, z0, T0(.62) if kind != 'B' else dim(STONE2, .8)); [W((s * 3, 0, -z0), (s * 3, 0, up), (s * 3, ym, up), (s * 3, ym, -z0), (s, 0, 0), T0(.97)) for s in (-1, 1)]; W((-3, 0, -z0), (3, 0, -z0), (3, ym, -z0), (-3, ym, -z0), (0, 0, -1), T0(.95))
+        ys = Q + n * U; z0 = 4.5; z1 = z0 + J; step = kind in 'AC' and n > 1; hip = kind in 'AK'; yt = ys + .32; yu = ys + (.62 if hip else .32); ym = ys - U if step else yt; yn = ym if step else yu; # the walls go up into the roof: from below one must not see the sky between them
+        W = lambda a, b, c, d, o, col: face(p, [a, b, c, d], [[0, 1, 2, 3]], o, col, 10, True); up = z1 if n else z0; R = lambda x0, x1, y0, y1, z, col, m=0: quad(p, (x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z), col, mat=m)
+        R(-3, 3, 0, 2.6, z0, T0(.62) if kind != 'B' else dim(STONE2, .8)); [W((s * 3, 0, -z0), (s * 3, 0, up), (s * 3, yn, up), (s * 3, yn, -z0), (s, 0, 0), T0(.97)) for s in (-1, 1)]; W((-3, 0, -z0), (3, 0, -z0), (3, ym, -z0), (-3, ym, -z0), (0, 0, -1), T0(.95))
         if n: R(-3, 3, 2.6, ym, z1, T0(1.))
-        if step: a = 2.58; R(-a, a, ym, ys, z0, T0(1.)); [W((s * a, ym, -z0), (s * a, ym, z0), (s * a, ys, z0), (s * a, ys, -z0), (s, 0, 0), T0(.97)) for s in (-1, 1)]; W((-a, ym, -z0), (a, ym, -z0), (a, ys, -z0), (-a, ys, -z0), (0, 0, -1), T0(.95))
+        if step: a = 2.58; R(-a, a, ym, yt, z0, T0(1.)); [W((s * a, ym, -z0), (s * a, ym, z0), (s * a, yu, z0), (s * a, yu, -z0), (s, 0, 0), T0(.97)) for s in (-1, 1)]; W((-a, ym, -z0), (a, ym, -z0), (a, yt, -z0), (-a, yt, -z0), (0, 0, -1), T0(.95))
         R(-2.6, 1.3 if kind != 'B' else 1.4, .1, 2.2, z0 + .05, dim(PAPER_[0], .62) if kind in 'CK' else T2(.8), 2 if kind in 'CK' else 0)
         for i, u in enumerate(ups):
             y = Q + i * U; last = step and i == n - 1; k = .86 if last else 1; z = (z0 if last else z1) + .05; lo, hi, out = (-.42, .5, 1.4) if last else (-.6, 0., .95) if u == 'A' else (-.6, .44, 1.0)
@@ -136,8 +137,8 @@ def far(kind, n, ups):
             elif u == 'B': R(-1., 1., y, y + 2.2, z, T2(.9))
             else: R(-2.45 * k, 2.45 * k, y + .74, y + 1.76, z, dim(PAPER_[2], .66), 2)
             w = 3.3 if last else 3.05; zf = (z0 if last else z1) + out; V = [(-w, y + lo + .2, zf), (0, y + lo, zf), (w, y + lo + .2, zf), (-w * (k if last else 1), y + hi, z), (w * (k if last else 1), y + hi, z)]; p.add(V, [[0, 1, 3], [1, 4, 3], [1, 2, 4]], TILE, 10, 0, True)
-            for s in (-1, 1): a = 3 * (k if last else 1); W((s * a, y + .02, -z0), (s * a, y + .02, z), (s * (a + .62), y - .58, zf), (s * (a + .62), y - .58, -z0), (s, .6, 0), dim(TILE, .9)) # from far off every side wears its eaves: nobody can see there whether a neighbour hides them
-        hip = kind in 'AK'; r = RG if hip else RE; k = .86 if step else 1; kz = .9524 if step else 1; dz = -.214 if step else 0; p.push(0, ys, dz + r['z'] * kz); w, d, h, L = r['W'] * k, r['D'] * kz, r['h'] - .15, r['L']; e = r['V'] * k if hip else w
+            for s in (-1, 1): a = 3 * (k if last else 1); W((s * a, y + .16, -z0), (s * a, y + .16, z), (s * (a + .66), y - .78, zf), (s * (a + .66), y - .78, -z0), (s, .6, 0), dim(TILE, .74)) # from far off every side wears its eaves: nobody can see there whether a neighbour hides them
+        r = RG if hip else RE; k = .86 if step else 1; kz = .9524 if step else 1; dz = -.214 if step else 0; p.push(0, ys, dz + r['z'] * kz); w, d, h, L = r['W'] * k, r['D'] * kz, r['h'] - .15, r['L']; e = r['V'] * k if hip else w
         for s in (-1, 1): # each slope is folded in the middle: that is the sheer
             V = [(-w, -.15 + L, s * d), (0, -.15, s * d), (w, -.15 + L, s * d), (-e, h + .35, 0), (0, h, 0), (e, h + .35, 0)]; face(p, V, [[0, 1, 4, 3], [1, 2, 5, 4]], (0, 1, 0), [dim(TILE, .94), TILE], 10, True); q = .09; V2 = [(-w, -.38 + L, s * d), (0, -.40, s * d), (w, -.38 + L, s * d), (-w, .06 + L, s * (d - .3)), (0, .04, s * (d - .3)), (w, .06 + L, s * (d - .3))]; face(p, [(a, b + .04, c + s * .03) for a, b, c in V2], [[0, 1, 4, 3], [1, 2, 5, 4]], (0, 0, s), T1(.82), 10, True)
             if hip: face(p, [(s * w, -.15 + L, -d), (s * w, -.15, 0), (s * w, -.15 + L, d), (s * e, h + .35, 0)], [[0, 1, 3], [1, 2, 3]], (s, .5, 0), dim(TILE, .9), 10, True)

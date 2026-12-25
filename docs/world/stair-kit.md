@@ -13,13 +13,13 @@ Three rules for a new part:
 ## Loading
 
 ```ts
-import { loadStair, leaveStair, houseGeo, houseCols, STAMPS, LIMES } from '../regions/stair/parts';
+import { loadStair, leaveStair, houseGeo, houseCols, freeSide, wallMat, calm, STAMPS, LIME, LIMES, GLAZES } from '../regions/stair/parts';
 await loadStair();     // before this call nothing of the kit is in the game
 k.part('lockwall', x, y, z, ry, 1, [0xb9b4a2]);
 leaveStair();          // after it nothing is left
 ```
 
-Names must not clash with the shared pack: `addPack` throws if they do. Build one part again with `build.sh <beginning of its name>`; look at it with `look.mjs`, at the street with `street.mjs` (both explain themselves in their first lines).
+Names must not clash with the shared pack: `addPack` throws if they do. Build one part again with `build.sh <beginning of its name>`; look at it with `look.mjs`, at the street with `street.mjs` (both explain themselves in their first lines). `family.mjs` sets houses into the delta's own street, `shapes.mjs` draws them black beside the delta's: do both before a new house is kept.
 
 **Tints.** Houses, granary, Warm Wall, barge, `pent`, `housebridge`: `[LIME, ...GLAZES.fourth]`, that is T0 lime `d8cfb9`, T1 the glaze of ridge and eaves (honey `b0862c`), T2 doors and shutters (crust `88603a`); `housebridge` takes a fourth, its cloth. A new basin is one new line in `GLAZES`, and `houseGeo(id, form, GLAZES.fifth)`. Walls, stairs, parapets and culverts: T0 is the stone, `b9b4a2` dry, `97948a` below the marks, `6a6f6c` always wet. **Always give the stone its tint**; without one it comes out brown.
 
@@ -72,20 +72,20 @@ Sixteen stamps: `A1`–`A5` shops, `B1`–`B5` stores with a hoist, `C1`–`C5` 
 
 `houseGeo(id, form, glaze)` gives `{ solid, win }`, for `InstancedMesh` with `wallMat()` and `MATS.win`: **two draw calls for each stamp and form**, because panes have their own material and light up at night. Forms: `near` to 32 m, `middle` to 160 m, `far` beyond. Each copy takes one of the five `LIMES` as its instance colour; choose it by a fixed number from the place, and never the same twice in a row.
 
-**A side that stands free needs its eaves.** At the end of a row and at a lane, set down `freeSide(id, 1)` (right) or `freeSide(id, -1)` (left) with `k.part`: one `pent` for each floor. Without them the side of a tall house is a white slab.
+**A side that can be seen needs its eaves.** At the end of a row, at a lane, and beside a house that is lower by two floors or more, set down `freeSide(id, side, form, beside)` with `k.part`: one `pent` for each floor. `side` is 1 for the right, -1 for the left; `beside` is the number of floors of the neighbour, -1 if nobody stands there. Without them the side of a tall house is a white slab. The far form has its eaves already. The test street (`stage.ts`, last lines of `street`) does it for a whole list of houses.
 
-`houseCols(k, id, x, y, z, ry)` sets what one runs into and stands on: walls that can be climbed, a roof that carries over its whole width, the eaves between the floors, the lantern room. The feet stay within 20 cm of the tiles (tested on all sixteen). Loose pieces are placed by `rows`; to make a new house, write a new line there, not a new model.
+`houseCols(k, id, x, y, z, ry, free)` sets what one runs into and stands on: walls that can be climbed, a roof that carries over its whole width, the eaves between the floors, those of a free side (`free`: what `freeSide` gave), the lantern room. The feet stay within 20 cm of the tiles (tested on all sixteen). Loose pieces are placed by `rows`; to make a new house, write a new line there, not a new model.
 
 **From house to house**, all set down with `k.part`:
 
 | Part | Box | Use |
 |---|---|---|
-| `housebridge` | 3.2 × 3.2 × 2.6 | a covered way over a lane, at the floor of an upper storey (3.2, 5.8, 8.4 …). It runs along x and reaches into both walls |
-| `washpole` | 3.4 × 1.3 × .2 | a pole with washing across a lane, along x. T0, T1, T2 are its cloths; they move in the wind |
-| `sunsail` | 3.6 × 2.8 × 2.7 | an old sail over the quay: y = 0 is the paving, z = 0 the row of posts (4.85 from the middle of the house). T0 is its colour |
-| `pent` | 8.7 × .9 × .8 | see above |
+| `housebridge` | 3.4 × 3.6 × 2.6 | a covered way over a lane, at the floor of an upper storey (3.2, 5.8, 8.4 …). It runs along x and reaches into both walls |
+| `washpole` | 3.4 × 1.2 × .2 | a pole with washing, along x: across a lane, or out over the quay from a gallery. T0, T1, T2 are its cloths; they move in the wind |
+| `sunsail` | 3.7 × 2.7 × 2.9 | an old sail over the quay: y = 0 is the paving, z = 0 the row of posts (4.85 from the middle of the house). T0 is its colour |
+| `pent`, `pentM` | 8.7 × 1.1 × .8 | see above |
 
-Rows of lanterns are `k.lanternString`. Every house brings its own lanterns under the posts and on the galleries.
+None of these four stops or carries anybody: the place gives a bridge its floor and rails with `k.col`. Rows of lanterns are `k.lanternString`. Every house brings its own lanterns under the posts and on the galleries.
 
 ## The Fourth
 
@@ -100,30 +100,45 @@ Moving parts turn about their origin: gate leaves about y, `culvertlid` about x,
 
 ## Triangles and bytes
 
+The limits are those of section 4 in `stair-country.md`; it was brought up to date with this kit, and every part keeps to it.
+
 | Part | Limit | Is | | Part | Limit | Is |
 |---|---|---|---|---|---|---|
-| gate leaf, low | 2,600 | **3,004** | | corner bay | 800 | 615 |
-| gate leaf, high | 1,500 | **2,497** | | hoist beam | 320 | **449** |
-| sluice frame | 1,400 | 1,406 | | hanging gallery | 700 | **942** |
-| lock wall | 900 | 859 and 757 | | ridge end | 300 | 194 |
-| lock wall with rungs | 900 | **1,172** | | chimney | 350 | **366** |
-| parapet | 260 | **294** | | granary | 4,600 | 3,725 |
-| wet stair | 700 | **964** | | mill wheel | 1,900 | 1,752 |
-| gauge post | 800 | **889** | | pontoon | 650 | **1,136** |
-| culvert mouth | 900 | **1,848** with lid | | grain barge | 3,000 | 1,428 |
-| quay fronts, three | 4,500 | 3,752 | | tub boat | 600 | 522 |
-| upper fronts, three | 2,700 | 1,911 | | | | |
+| gate leaf, low | 2,650 | 2,625 | | roofs, two | 2,400 | 2,307 |
+| gate leaf, high | 1,800 | 1,775 | | eaves, six | 3,000 | 2,985 |
+| sluice frame | 1,400 | 827 | | gable with a fish | 240 | 200 |
+| lock wall | 900 | 859 and 757 | | end wall | 600 | 562 |
+| lock wall with rungs | 1,050 | 1,006 | | ridge end | 300 | 96 |
+| parapet | 300 | 294 | | chimney | 350 | 195 |
+| wet stair | 1,000 | 964 | | hoist beam | 320 | 266 |
+| gauge post | 800 | 625 | | hanging gallery | 700 | 665 |
+| culvert, with its lid | 1,800 | 1,742 | | corner bay | 1,100 | 1,068 |
+| quay fronts, three | 4,500 | 3,567 | | house bridge | 900 | 846 |
+| upper fronts, four | 2,700 | 1,729 | | old sail, washing pole | 410 | 382 |
+| granary | 4,600 | 4,589 | | Warm Wall, three | 2,800 | 2,652 |
+| mill wheel | 1,900 | 1,752 | | grain barge | 3,000 | 1,297 |
+| pontoon | 950 | 934 | | tub boat | 600 | 522 |
 
-Not in the specification: the two roofs 1,093 and 719, sides and backs 2,113, the Warm Wall 1,845, quay edges and paving 1,759, `lockend` 189, `upD` 485, all middle pieces 1,239, all far houses 806.
+| House | near | middle | far | | House | near | middle | far |
+|---|---|---|---|---|---|---|---|---|
+| A1 | 3,467 | 338 | 34 | | B4 | 7,243 | 729 | 63 |
+| A2 | 5,041 | 487 | 47 | | B5 | 8,177 | 818 | 72 |
+| A3 | 6,288 | 590 | 64 | | C1 | 3,264 | 387 | 32 |
+| A4 | 7,667 | 719 | 75 | | C2 | 4,258 | 474 | 43 |
+| A5 | 8,970 | 822 | 84 | | C3 | 5,890 | 619 | 62 |
+| B1 | 3,996 | 416 | 32 | | C4 | 7,269 | 748 | 73 |
+| B2 | 4,930 | 505 | 43 | | C5 | 8,957 | 893 | 84 |
+| B3 | 5,864 | 594 | 52 | | K3 | 9,805 | 928 | 69 |
 
-**Houses:** near 3,363–8,997 (limit 9,000), middle 286–900 (900), far 34–60 (70).
+Limits: near 9,000, middle 900, far 90; the corner house has two fronts and gets a tenth more. **A house of three floors costs about 6,000 near, one of five 9,000: keep the tall ones for the ends of a view.**
 
-**The pack:** 81 parts, 40,730 triangles, 152,472 bytes: 3.7 bytes a triangle, against 4.1 assumed.
+**The pack:** 101 parts, 43,393 triangles, 160,224 bytes, 3.7 for each triangle.
 
 ## Where it differs from the specification
 
-- Roof `6e645c` instead of `4f4d50`: under this sky the darker one turned navy.
-- Roofs rise 2.3 m and .15 of keel, not 2.0.
+- Roof tiles `6c665b` instead of `4f4d50`: under this sky the darker one turned navy. Lime `d8cfb9` instead of `e2dccb`: with calm walls the paler one burnt out at noon.
+- Roofs rise 3.2 m, not 2.0: they have to lead.
+- Far houses may have 90 triangles instead of 70, for the eaves on their sides.
 - The barge is 18.5 m long with its rudder, the gauge 7 m high.
 - The culvert is a whole piece of wall, because a loose mouth stood open at the back.
 

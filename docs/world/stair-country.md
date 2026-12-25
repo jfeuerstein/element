@@ -270,7 +270,7 @@ Half a mountain. The other half is downriver, and people live in it.
 | hanging gallery | 6×2.6×1 | 700 | 90 | plants hang below the floor |
 | ridge end | 1×1.2×0.8 | 300 | 900 | the ridge bends up like a stem and holds a cup that catches rain |
 | roofs, two | 7×3.6×11 | 2,400 | 456 | ridge and eave have the sheer of a hull, one strake of glaze |
-| eaves between floors, five | 6–9×1×1 | 2,800 | 1,400 | a tall house is a stack of roofs |
+| eaves between floors, six | 6–9×1×1 | 3,000 | 1,400 | a tall house is a stack of roofs |
 | gable with a fish | 9×3.4×0.5 | 240 | 300 | a wooden fish hangs head down under the peak |
 | end wall | 0.7×4×11 | 600 | 200 | rises over the roof with the line of a barge |
 | house bridge | 3.2×3.2×2.6 | 900 | 40 | a covered way over a lane |
@@ -309,7 +309,7 @@ Half a mountain. The other half is downriver, and people live in it.
 | bridge span | 6×1.4×1.6 | 700 | 10 | planks from old boats, no two alike |
 | hut extras | 4×3×3 | 900 | 4 | chimney leans out over the gorge |
 
-**Stored sum: 82,850 triangles** at 4.3 bytes = 356 KB. The houses take more than was planned, because eaves, roofs and galleries are modelled and not only the fronts.
+**Stored sum: 83,050 triangles** at 4.3 bytes = 357 KB. The houses take more than was planned, because eaves, roofs and galleries are modelled and not only the fronts.
 
 - *From the shared pack:* windows, door, bracket, pendant, stall, cart, crate, barrel, basket, jars, sack, lantern, stone lamp, awning, ladder, logs, goods, trees.
 - *Moving, origin at the hinge:* gate leaf, culvert grille, water lift, bell, mill wheel, loft shutters, dye frame.

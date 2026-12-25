@@ -181,7 +181,7 @@ def _(p):
     for s in (-1, 1): a, b = sorted((s * 1.45, s * 2.55)); window(p, 'rope', a, b, 1.02, 1.66, 0)
 @part('skirtB', seed=264, reach=.45, gutter=1, ao=.8)                         # the eave between two floors of a store: it leaves the middle free, where the goods go up
 def _(p): skirt(p, -3, -1.18, n=5, m=3, out=.90, lo=-.50, hi=.36); skirt(p, 1.18, 3, n=5, m=3, out=.90, lo=-.50, hi=.36)
-@part('gable', seed=266, reach=.45, gutter=1, ao=.8)                          # the side of a roof that ends over a wall: a narrow eave along the foot of it, a low vent, the fish. x = 0 is under the ridge, y = 0 the top of the wall
+@part('gable', seed=266, reach=.45, gutter=1, ao=.8)                          # the side of a roof that ends over a wall: a narrow eave along the foot of it, pale strips over the boards, the fish. x = 0 is under the ridge, y = 0 the top of the wall
 def _(p):
     a = 4.6; up = lambda x: .16 * abs(x / a) ** 2.6; X = [a * q for q in (-1, -.72, -.36, 0, .36, .72, 1)]; S = lambda x, t: A3(x, .02 + .36 * (.7 * t + .3 * t * t) + up(x) * (1 - .6 * t), .46 * (1 - t))
     grid(p, [[S(x, t) for x in X] for t in (0, .36, 1)], (0, 1, 0), [T1(.62)] * 6 + [BED] * 6, 40, True); eave(p, [S(x, 0) - A3(0, .02, 0) for x in X], [A3(x, -.08, 0) for x in X], (0, 0, 1), 0, .11)
