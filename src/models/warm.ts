@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Flip } from './flip';
 import { WARM } from './fx.warm.data';
+import { HOME, O } from '../core/origin';
 import { U } from '../render/ink';
 export interface Column { x: number; y: number; z: number; r: number; h: number; k: number; life: number; /** how long it has been there; without it, always */ t?: number }
 /** The jets have to be out and the leap begun before the air over the spot goes up; it climbs this fast, in metres a second; and the last seconds of it leave the ground from below. */
@@ -16,9 +17,9 @@ export class Warm {
   constructor(g: THREE.Group) { this.f = new Flip(g, WARM, { frag: LOOK, bend: BEND, under: true, order: 4.7 }, 6); }
   /** `me`: whoever plays. */
   show(all: Column[][], t: number, me: { x: number; y: number; z: number } | null) {
-    const e = U.uCam.value as THREE.Vector3, N = this.near; N.length = 0; for (const L of all) for (const c of L) { const d = Math.hypot(c.x - e.x, c.z - e.z); if (d < FAR && (c.t === undefined || c.t > WARM_LATE)) N.push({ c, d }); } N.sort((a, b) => a.d - b.d); this.f.begin();
-    const at = Math.floor(t * FPS) / FPS, pal = this.pal; for (const { c } of N) { const w = c.x * 0.37 + c.z * 0.61, n = ((at * c.k * ROUND) / c.h + Math.abs(w)) * DRAWINGS, top = c.t === undefined ? 1.2 : ((c.t - WARM_LATE) * CLIMB) / c.h + 0.06, gone = c.life < GOES ? 1.15 * (1 - c.life / GOES) : -1;
-      if (!this.f.put(Math.floor(n), c.x, c.y, c.z, Math.sin(w), 0, Math.cos(w), 1, { a: [gone, Math.min(1.2, top), c.h, c.r], b: me ? [me.x, me.y + 0.2, me.z, this.room] : [0, 0, 0, 0], c: [(n % 1) / (DRAWINGS * ROUND), pal ? pal.x : 0, pal ? pal.y + 1.15 : -999, pal ? pal.z : 0] })) break; }
+    const e = U.uCam.at, N = this.near; N.length = 0; for (const L of all) for (const c of L) { const d = Math.hypot(c.x - e.x, c.z - e.z); if (d < FAR && (c.t === undefined || c.t > WARM_LATE)) N.push({ c, d }); } N.sort((a, b) => a.d - b.d); this.f.begin();
+    const at = Math.floor(t * FPS) / FPS, pal = this.pal; for (const { c } of N) { const w = (c.x - HOME.x) * 0.37 + (c.z - HOME.z) * 0.61, n = ((at * c.k * ROUND) / c.h + Math.abs(w)) * DRAWINGS, top = c.t === undefined ? 1.2 : ((c.t - WARM_LATE) * CLIMB) / c.h + 0.06, gone = c.life < GOES ? 1.15 * (1 - c.life / GOES) : -1;
+      if (!this.f.put(Math.floor(n), c.x, c.y, c.z, Math.sin(w), 0, Math.cos(w), 1, { a: [gone, Math.min(1.2, top), c.h, c.r], b: me ? [me.x - O.x, me.y + 0.2, me.z - O.z, this.room] : [0, 0, 0, 0], c: [(n % 1) / (DRAWINGS * ROUND), pal ? pal.x - O.x : 0, pal ? pal.y + 1.15 : -999, pal ? pal.z - O.z : 0] })) break; }
     this.f.end();
   }
   clear() { this.f.begin(); this.f.end(); }

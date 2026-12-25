@@ -1,5 +1,6 @@
 // Thrown fire and water: a body in flight that still hangs on the fist, what is left of it once it has struck, and the burst round whoever it strikes. Shapes from tools/blender/fx, colours from looks.ts.
 import * as THREE from 'three';
+import { trueAt } from '../core/origin';
 import { Flip, type FlipPut } from './flip';
 import { FIRE } from './fx.fire.data';
 import { FIRE_BURST } from './fx.fire_burst.data';
@@ -29,7 +30,7 @@ const COOL = [0, 0, 0.06, 0.18, 0.34, 0.48, 0.6, 0.6], /** on a wall: how cool, 
 class Glow {
   private n = 0;
   begin() { this.n = 0; }
-  put(x: number, y: number, z: number, r: number, k: number) { if (this.n > 3) return; k *= 1 - 0.25 * U.uNight.value; FLARE_U.uFlare.value[this.n].set(x, y, z, r); FLARE_U.uFlareK.value.setComponent(this.n++, k); }
+  put(x: number, y: number, z: number, r: number, k: number) { if (this.n > 3) return; k *= 1 - 0.25 * U.uNight.value; FLARE_U.uFlare.at[this.n].set(x, y, z, r); FLARE_U.uFlareK.value.setComponent(this.n++, k); }
   end() { for (let i = this.n; i < 4; i++) FLARE_U.uFlareK.value.setComponent(i, 0); }
 }
 export class Breath {
@@ -42,10 +43,10 @@ export class Breath {
   }
   /** Draws a body from `nose` back along d to the hand, led to where the fist is now. In between it swings out to `side` and up, so that it is seen past whoever threw it; `off` is how far the nose itself is off its line just now. */
   private reach(F: Flip, k: number, nose: THREE.Vector3, d: V3, len: number, size: number, head: number, whole: number, hold: THREE.Object3D[], roll: number, cool: number, side: number, off = 0) {
-    W.copy(U.uCam.value).sub(nose).normalize(); const on = Math.min(1, Math.max(0, (-W.dot(D.set(...d)) - 0.6) / 0.35)); size *= 1 - 0.3 * on; /* seen along the throw, as whoever plays sees nearly all of his own, it is a lump on his own head: there it is slimmer, swings out wider so that its whole way shows, and the eye looks into its heart */
+    W.copy(U.uCam.at).sub(nose).normalize(); const on = Math.min(1, Math.max(0, (-W.dot(D.set(...d)) - 0.6) / 0.35)); size *= 1 - 0.3 * on; /* seen along the throw, as whoever plays sees nearly all of his own, it is a lump on his own head: there it is slimmer, swings out wider so that its whole way shows, and the eye looks into its heart */
     const st = Math.max(0.1, (len / size - head) / (whole - head)); let bx = 0, by = 0, bz = 0; const l = Math.hypot(d[0], d[2]) || 1, X = [d[2] / l, 0, -d[0] / l], Y = [d[1] * X[2], d[2] * X[0] - d[0] * X[2], -d[1] * X[0]], c = Math.cos(roll), s = Math.sin(roll), bow = Math.min(1, len / 3) * ARC * (1 + 0.9 * on); nose.x += X[0] * side * off; nose.y += off * 0.6; nose.z += X[2] * side * off; const to = () => { const x = W.x * X[0] + W.z * X[2], y = W.x * Y[0] + W.y * Y[1] + W.z * Y[2]; bx = (x * c + y * s) / size; by = (y * c - x * s) / size; bz = (W.x * d[0] + W.y * d[1] + W.z * d[2]) / size; };
     W.set(-X[0] * side * off, -off * 0.6, -X[2] * side * off); to();
-    if (hold.length) { let best = -1e9; for (const h of hold) { V.setFromMatrixPosition(h.matrixWorld); const q = V.x * d[0] + V.y * d[1] + V.z * d[2]; if (q > best) { best = q; W.copy(V); } } W.x += d[0] * 0.07 - nose.x + d[0] * len; W.y += d[1] * 0.07 - nose.y + d[1] * len; W.z += d[2] * 0.07 - nose.z + d[2] * len; if (W.length() < 0.95) to(); }
+    if (hold.length) { let best = -1e9; for (const h of hold) { trueAt(V.setFromMatrixPosition(h.matrixWorld)); const q = V.x * d[0] + V.y * d[1] + V.z * d[2]; if (q > best) { best = q; W.copy(V); } } W.x += d[0] * 0.07 - nose.x + d[0] * len; W.y += d[1] * 0.07 - nose.y + d[1] * len; W.z += d[2] * 0.07 - nose.z + d[2] * len; if (W.length() < 0.95) to(); }
     F.put(k, nose.x, nose.y, nose.z, d[0], d[1], d[2], size, { roll, a: [cool - 0.12 * on, 1 - 0.25 * on, st, head], b: [bx, by, bz, whole - head], c: [(side * bow * c + bow * 0.7 * s) / size, (bow * 0.7 * c - side * bow * s) / size, on, 0] });
   }
   begin(dt: number) { for (const k of KINDS) for (const f of Object.values(this.f[k])) f.begin(); this.glow.begin(); this.backed = false; this.big = U.uFore.value < 0.2 ? 1.2 : 1; this.skims(dt);
@@ -71,7 +72,7 @@ export class Breath {
   /** Which side the fist is on that lets go of it: 1 is left of the throw. */
   private which(b: Shot, d: V3) { const hold = this.whose(b); if (hold.length < 2) return b.sd > 0.5 ? 1 : -1; const at = hold.map(h => { V.setFromMatrixPosition(h.matrixWorld); return V.x * d[0] + V.y * d[1] + V.z * d[2]; }); return at[0] > at[1] ? 1 : -1; }
   /** It has struck something at b.p: `man` if that was somebody. */
-  breaks(b: Shot, d: V3, man: boolean, f?: Face, wall?: Hit['wall']) { const far = 1 + 0.28 * Math.min(1, Math.max(0, (b.p.distanceTo(U.uCam.value as THREE.Vector3) - 9) / 11)); if (f) { this.surface.look(f); this.surface.mark(b.kind === 'fire' ? BURNT : WET, f, 1.02 * this.big * far); } if (this.hits.length > 4) this.hits.shift(); this.hits.push({ kind: b.kind as Kind, p: b.p.clone(), o: b.p.distanceTo(b.o) > BODY[b.kind as Kind].far ? b.p.clone().addScaledVector(D.set(...d), -BODY[b.kind as Kind].far) : b.o.clone(), d, t: 0, man, f, wall, far, mine: b.mine, hands: b.hands, size: b.size ?? 1, sd: b.sd, side: (b.side ??= this.which(b, d)) }); }
+  breaks(b: Shot, d: V3, man: boolean, f?: Face, wall?: Hit['wall']) { const far = 1 + 0.28 * Math.min(1, Math.max(0, (b.p.distanceTo(U.uCam.at) - 9) / 11)); if (f) { this.surface.look(f); this.surface.mark(b.kind === 'fire' ? BURNT : WET, f, 1.02 * this.big * far); } if (this.hits.length > 4) this.hits.shift(); this.hits.push({ kind: b.kind as Kind, p: b.p.clone(), o: b.p.distanceTo(b.o) > BODY[b.kind as Kind].far ? b.p.clone().addScaledVector(D.set(...d), -BODY[b.kind as Kind].far) : b.o.clone(), d, t: 0, man, f, wall, far, mine: b.mine, hands: b.hands, size: b.size ?? 1, sd: b.sd, side: (b.side ??= this.which(b, d)) }); }
   end() { for (const k of KINDS) for (const f of Object.values(this.f[k])) f.end(); this.glow.end(); }
 }
 const KINDS: Kind[] = ['fire', 'water'], V = new THREE.Vector3(), W = new THREE.Vector3(), C = new THREE.Vector3(), D = new THREE.Vector3();

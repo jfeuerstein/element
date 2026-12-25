@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Flip } from './flip';
 import { GUST } from './fx.gust.data';
 import { TRAIL } from './looks';
+import { trueAt } from '../core/origin';
 import { U } from '../render/ink';
 import type { Face } from '../render/surface';
 type V3 = [number, number, number];
@@ -24,7 +25,7 @@ export class Gust {
   constructor(g: THREE.Group) { this.f = new Flip(g, GUST, { frag: GUST_LOOK, edge: GUST_EDGE, line: 0.016, clear: true, behind: true, bend: 'if(uC.w > 0.) p.xy *= uC.w; ' + TRAIL }, 5); }
   /** From `nose` back along d to the foot it was kicked off with, wherever that is now. `back`: how far its tail reaches behind `head` as sculpted. */
   private put(k: number, nose: THREE.Vector3, d: V3, from: THREE.Vector3, hold: THREE.Object3D[], size: number, head: number, back: number, roll: number, torn: number, slim = 1, wall?: Pass['wall']) {
-    let best = -1e9; W.copy(from); for (const h of hold) { V.setFromMatrixPosition(h.matrixWorld); const q = V.x * d[0] + V.y * d[1] + V.z * d[2]; if (q > best && V.distanceTo(from) < 1.2) { best = q; W.copy(V); } }
+    let best = -1e9; W.copy(from); for (const h of hold) { trueAt(V.setFromMatrixPosition(h.matrixWorld)); const q = V.x * d[0] + V.y * d[1] + V.z * d[2]; if (q > best && V.distanceTo(from) < 1.2) { best = q; W.copy(V); } }
     W.sub(nose); const z = (W.x * d[0] + W.y * d[1] + W.z * d[2]) / size, st = Math.max(0.12, (-z - head) / back); /* what is left over beside its line */ W.x -= d[0] * z * size; W.y -= d[1] * z * size; W.z -= d[2] * z * size;
     const l = Math.hypot(d[0], d[2]) || 1, X = [d[2] / l, 0, -d[0] / l], Y = [d[1] * X[2], d[2] * X[0] - d[0] * X[2], -d[1] * X[0]], x = W.x * X[0] + W.z * X[2], y = W.x * Y[0] + W.y * Y[1] + W.z * Y[2], c = Math.cos(roll), s = Math.sin(roll);
     this.f.put(k, nose.x, nose.y, nose.z, d[0], d[1], d[2], size, { roll, wall, a: [torn, 0, st, head], b: [(x * c + y * s) / size, (y * c - x * s) / size, 0, back], c: [0, 0, 0, slim] });
@@ -35,7 +36,7 @@ export class Gust {
   /** One that is still on its way; d is the line from where it started to it. */
   thrown(b: Shot, d: V3) { const L = b.p.distanceTo(b.o), far = Math.min(1, L / 2) /* it leaves the foot as a point and opens on its way */; C.copy(b.p).addScaledVector(D.set(...d), 0.25); const from = L > 5 ? V2.copy(b.p).addScaledVector(D, -4.2) : b.o; this.put(GO + (Math.floor(b.t * 20 + b.sd * 6) % 6), C, d, from, L > 5 ? [] : b.hands ?? (b.mine ? this.limbs : []), 0.55 + 0.45 * far, HEAD, LONG - HEAD, this.lean(b), 0, 0.42 + 0.58 * far); this.backed = true; }
   /** Which way it is banked: the blade nearer to the eye is the lower one, so neither hides the other. */
-  private lean(b: Shot) { const e = U.uCam.value as THREE.Vector3; return (e.x - b.p.x) * b.v.z - (e.z - b.p.z) * b.v.x > 0 ? -1.64 : 0; }
+  private lean(b: Shot) { const e = U.uCam.at; return (e.x - b.p.x) * b.v.z - (e.z - b.p.z) * b.v.x > 0 ? -1.64 : 0; }
   /** It has met somebody (`man`), or a wall or the ground (`f`), along which it turns off, or nothing at all, and is torn. */
   breaks(b: Shot, d: V3, man: boolean, f?: Face, wall?: Pass['wall']) { const p = b.p.clone(); let to = d; if (f) { const [x, y, z] = f.n, q = d[0] * x + d[1] * y + d[2] * z; V.set(d[0] - x * q * 0.72, d[1] - y * q * 0.72 + (f.wall ? 0.7 : 0), d[2] - z * q * 0.72); V.addScaledVector(W.set(x, y, z), 0.25).normalize(); to = [V.x, V.y, V.z]; } if (this.hits.length > 2) this.hits.shift(); this.hits.push({ p, o: b.p.distanceTo(b.o) > 5 ? b.p.clone().addScaledVector(D.set(...d), -4) : b.o.clone(), d: to, t: 0, k0: man ? 0 : f ? 1 : 3, size: man ? 1 : f ? 0.8 : 1, roll: f ? -0.82 /* flat along it */ : this.lean(b), wall, hold: b.hands ?? (b.mine ? this.limbs : []) }); }
   /** What a foot has cut through the air on its way up to the kick. */

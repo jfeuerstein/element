@@ -1,5 +1,6 @@
 // What a throw strikes that does not give way. A small picture is taken of the real surface round the point, looking straight at it: how far every spot of it stands out or lies back. The flat bursts of breath.ts are bent over that (`HUG` in looks.ts), so that water goes round a beam and into a joint instead of standing in front of the wall like a plate. And the marks that stay on it for a while: wet, burnt, chipped. Those are painted in post.ts on whatever the eye sees there, so they can neither float nor poke through.
 import * as THREE from 'three';
+import { O, Spots } from '../core/origin';
 type V3 = [number, number, number];
 /** The struck place: the point, which way the surface faces, and two directions that lie in it: `y` is up the wall, or on the ground the way the throw was going; `t` is how the throw ran along the surface, 0-1 in x and y. */
 export interface Face { p: THREE.Vector3; n: V3; x: V3; y: V3; t: [number, number]; wall: boolean; /** on the sea or a lake: no marks, nothing to bend over */ sea: boolean; map?: THREE.Texture }
@@ -13,7 +14,7 @@ export function face(p: THREE.Vector3, n: V3, d: V3, sea = false): Face {
 }
 /** kinds of mark */ export const WET = 0, BURNT = 1, CHIP = 2; const LIFE = [5.2, 6.5, 6], MANY = 6;
 const four = () => Array.from({ length: MANY }, () => new THREE.Vector4());
-export const MARK_U = { uMkN: { value: 0 }, uMkP: { value: four() }, uMkX: { value: four() }, uMkY: { value: four() }, uMkS: { value: four() } };
+export const MARK_U = { uMkN: { value: 0 }, uMkP: new Spots(four()), uMkX: { value: four() }, uMkY: { value: four() }, uMkS: { value: four() } };
 export const MARK_GLSL = `uniform int uMkN; uniform vec4 uMkP[${MANY}], uMkX[${MANY}], uMkY[${MANY}], uMkS[${MANY}];
       float lobe(float a, float m, float w){ float d = abs(mod(a-m+3.14159, 6.28318)-3.14159)/w; return max(0., 1.-d*d); }
       float hs(float n){ return fract(sin(n*91.7)*4375.85); }
@@ -40,11 +41,11 @@ export class Surface {
   look(f: Face) { if (f.sea) return f; const m = this.maps[this.at++ % this.maps.length]; f.map = m.texture; this.due.push({ f, m }); return f; }
   mark(kind: number, f: Face, s: number) { if (f.sea) return; if (this.marks.length >= MANY) this.marks.shift(); this.marks.push({ kind, f, s, t: 0, sd: Math.random() }); }
   clear() { this.marks.length = 0; MARK_U.uMkN.value = 0; }
-  update(dt: number) { for (let i = this.marks.length - 1; i >= 0; i--) if ((this.marks[i].t += dt) > LIFE[this.marks[i].kind]) this.marks.splice(i, 1); const u = MARK_U; u.uMkN.value = this.marks.length; this.marks.forEach((m, i) => { const { p, x, y, t, wall } = m.f; u.uMkP.value[i].set(p.x, p.y, p.z, m.kind); u.uMkX.value[i].set(...x, m.t); u.uMkY.value[i].set(...y, m.s); u.uMkS.value[i].set(m.sd, wall ? 1 : 0, ...t); }); }
+  update(dt: number) { for (let i = this.marks.length - 1; i >= 0; i--) if ((this.marks[i].t += dt) > LIFE[this.marks[i].kind]) this.marks.splice(i, 1); const u = MARK_U; u.uMkN.value = this.marks.length; this.marks.forEach((m, i) => { const { p, x, y, t, wall } = m.f; u.uMkP.at[i].set(p.x, p.y, p.z, m.kind); u.uMkX.value[i].set(...x, m.t); u.uMkY.value[i].set(...y, m.s); u.uMkS.value[i].set(m.sd, wall ? 1 : 0, ...t); }); }
   /** Takes the pictures that are due. `solid` says what of the scene can be struck. */
   flush(r: THREE.WebGLRenderer, sc: THREE.Scene, solid: (o: THREE.Object3D) => boolean, made: THREE.Object3D /* here only what casts a shadow counts: pillars and floes, not flames */) {
     if (!this.due.length) return; const hid = [...sc.children.filter(o => o !== made && !solid(o)), ...made.children.filter(o => !o.castShadow)].filter(o => o.visible), bg = sc.background, sh = r.shadowMap.autoUpdate, need = r.shadowMap.needsUpdate, to = r.getRenderTarget(); for (const o of hid) o.visible = false; sc.background = null; sc.overrideMaterial = this.mat; r.shadowMap.autoUpdate = r.shadowMap.needsUpdate = false; r.getClearColor(COL); const al = r.getClearAlpha(); r.setClearColor(0x000000, 0);
-    for (const { f, m } of this.due) { X.set(...f.x); Y.set(...f.y); Z.set(...f.n); this.cam.matrix.makeBasis(X, Y, Z).setPosition(f.p.x + Z.x * DEEP, f.p.y + Z.y * DEEP, f.p.z + Z.z * DEEP); this.cam.updateMatrixWorld(true); r.setRenderTarget(m); r.clear(); r.render(sc, this.cam); for (const [a, b, k] of [[m, this.spare, 1], [this.spare, m, -1]] as const) { this.tidy.uniforms.uM.value = a.texture; this.tidy.uniforms.uK.value = k; r.setRenderTarget(b); r.render(this.quad, this.cam); } }
+    for (const { f, m } of this.due) { X.set(...f.x); Y.set(...f.y); Z.set(...f.n); this.cam.matrix.makeBasis(X, Y, Z).setPosition(f.p.x - O.x + Z.x * DEEP, f.p.y + Z.y * DEEP, f.p.z - O.z + Z.z * DEEP) /* it hangs in nothing, so its place is a drawn one */; this.cam.updateMatrixWorld(true); r.setRenderTarget(m); r.clear(); r.render(sc, this.cam); for (const [a, b, k] of [[m, this.spare, 1], [this.spare, m, -1]] as const) { this.tidy.uniforms.uM.value = a.texture; this.tidy.uniforms.uK.value = k; r.setRenderTarget(b); r.render(this.quad, this.cam); } }
     this.due.length = 0; r.setClearColor(COL, al); sc.overrideMaterial = null; sc.background = bg; r.shadowMap.autoUpdate = sh; r.shadowMap.needsUpdate = need; r.setRenderTarget(to); for (const o of hid) o.visible = true;
   }
 }

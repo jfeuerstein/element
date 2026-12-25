@@ -94,6 +94,15 @@ How it was run: the built page from `file://`, with worker and region script as 
 - A mesh without a `normal` attribute is drawn in flat facets, even if the shader never reads it.
 - From the air one sees where the loaded ground ends (680-1,300 m). Fog hides it only from about 1.3 km; package 8 has to put its middle ground there.
 
+**The middle of the drawing (package 3, built; off until package 7)**
+- `src/core/origin.ts` says it in full. TRUE places are the simulation's; what a matrix, a shader or the screen holds is a DRAWN place, true - `O`. `root(scene, cam)` once, `follow(x, z)` at the start of a frame, before anything is updated. It moves in whole sheets and only 90 m past their edge.
+- Code: `trueAt`, `drawn`, `aim`, `toScreen`; a uniform with a place in it is a `Spot` (`.at` to read and write, `.value` is for the shader). Shader: `laid(p, 9.)` for `p/9.`, `laidK(p, .3)` for `p*.3`, `p+uOrg` against a list of places.
+- Pictures of the land are read through windows: `WIN.land` (height, paint, shade of the crowns), `WIN.survey`, `WIN.lamps`, each a middle and a size. The spike's 2 x 2 sheets with half a point more are `{ x: 1279, z: 1279, size: 2560 }` on a repeating picture.
+- `RIM` is where the land ends in paper and mist. A side with a neighbour is `Infinity`; then the sea reaches three times as far.
+- A region is built round the middle of its own sheet and its group stands there (`group.position`), never with thousands of metres in the corners of a mesh. The sway of its plants is counted within the group.
+- `npm test` fails when a new reader of a place goes past all this (`tools/world/readers.mjs`, known ones with their reasons in `readers.json`). A place renamed three lines earlier it cannot see: `tools/world/origin.mjs` compares pictures with the middle elsewhere, or with the whole delta carried 8 km out.
+- Only the brush strokes between 12 and 140 m and the hatching of what is not yet mapped are counted from the middle itself, because their scale grows with the distance. They change once at a step.
+
 **Notes for package 6 (regions)**
 - A region of 1.9 MB as an inline script stops the page for 14-16 ms in one piece. By a blob address the longest stop was 0.7-3.4 ms, and that works from `file://` too.
 - Leave packed data as text and hand it to the worker (0.8 ms). Unpacking it on the main thread takes 9-14 ms.

@@ -1,6 +1,7 @@
 // Ice, modelled in Blender (tools/blender/fx/ice.py) and coloured as a drawing is: a pale blue top with a facet or two laid on it, a blue-green body under a bright rim, one flaw, foam where it meets the water. A plate is never blown up from nothing: it grows in four drawings and goes in two.
 import * as THREE from 'three';
 import { unzlibSync } from 'three/examples/jsm/libs/fflate.module.js';
+import { LAID } from '../core/origin';
 import { inkMat } from '../render/ink';
 import { COLUMN, FLOES } from './ice.data';
 import type { StoneData } from './stone';
@@ -21,8 +22,8 @@ const LOOK = /* glsl */`{ float lit = step( .34, dot( reflectedLight.directDiffu
   ic *= mix( mix( vec3( 1.03 ), vec3( .70, .66, .84 ), low ), vec3( .25, .345, .47 ), uNight ); ic = mix( ic, uSunCol*vec3( .62, .52, .46 ), low*day*lit*up_*.55 ); /* a low sun catches the rim and the raised facet, the rest keeps its blue */
   outgoingLight = ic; }`;
 export function iceMat() {
-  const m = inkMat({ vertexColors: true, key: 'ice', force: 1, pre: 'flat varying float vK;', vertPars: 'attribute float aK; flat varying float vK;', vert: 'vK = aK; if( aK > 6.5 && aK < 7.5 ){ vec4 wq = modelMatrix*vec4( position, 1. ); transformed.y += ( .05*sin( wq.x*.21+uTime*.9 )+.05*sin( wq.z*.17-uTime*.7 )+.03 )/length( modelMatrix[1].xyz ); } /* foam lies on the wave, as water.ts lifts it */', vertEnd: 'if( aK > 5.5 && aK < 8.5 ) gl_Position.z -= .0006*gl_Position.w;' }), base = m.onBeforeCompile;
-  m.onBeforeCompile = (s, r) => { base.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('if( uGlow.w > .01 ){ float gr', LOOK + ' if( uGlow.w > .01 ){ float gr').replace('#include <common>', '#include <common>\n').replace(/void main\(\) \{/, 'void main() { bool wash = vK > 6.5 && vK < 7.5; if( wash && texture2D( uNoise, vWP.xz*.31+floor( uTime*4. )*.037 ).r < .40 ) discard;').replace('#include <dithering_fragment>', '#include <dithering_fragment>\nif( wash ) gl_FragColor.a = .8; /* foam is water to the pen, or it draws round every scrap */'); };
+  const m = inkMat({ vertexColors: true, key: 'ice', force: 1, pre: 'flat varying float vK;', vertPars: LAID + 'attribute float aK; flat varying float vK;', vert: 'vK = aK; if( aK > 6.5 && aK < 7.5 ){ vec4 wq = modelMatrix*vec4( position, 1. ); transformed.y += ( .05*sin( ( wq.x+uOrg.x )*.21+uTime*.9 )+.05*sin( ( wq.z+uOrg.y )*.17-uTime*.7 )+.03 )/length( modelMatrix[1].xyz ); } /* foam lies on the wave, as water.ts lifts it */', vertEnd: 'if( aK > 5.5 && aK < 8.5 ) gl_Position.z -= .0006*gl_Position.w;' }), base = m.onBeforeCompile;
+  m.onBeforeCompile = (s, r) => { base.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('if( uGlow.w > .01 ){ float gr', LOOK + ' if( uGlow.w > .01 ){ float gr').replace('#include <common>', '#include <common>\n').replace(/void main\(\) \{/, 'void main() { bool wash = vK > 6.5 && vK < 7.5; if( wash && texture2D( uNoise, laidK( vWP.xz, .31 )+floor( uTime*4. )*.037 ).r < .40 ) discard;').replace('#include <dithering_fragment>', '#include <dithering_fragment>\nif( wash ) gl_FragColor.a = .8; /* foam is water to the pen, or it draws round every scrap */'); };
   return m;
 }
 const made: THREE.BufferGeometry[][] = []; let col: THREE.BufferGeometry | null = null;

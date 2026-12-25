@@ -1,0 +1,110 @@
+{
+  "src/game/airs.ts": {
+    "matrix": [2, "only which way a head leans"],
+    "copies": [1, "seat() before the first one, and P - O"]
+  },
+  "src/game/bits.ts": {
+    "copies": [1, "seat() before the first one, and P - O"]
+  },
+  "src/game/breeze.ts": {
+    "picture": [2, "the smoke of a fire: counted along the band, and aRoll.y is its own number"]
+  },
+  "src/game/chapters.ts": {
+    "screen": [1, "looked at before it hangs in the scene: both ends are true"]
+  },
+  "src/game/game.ts": {
+    "matrix": [3, "package 7: trueAt round all three"],
+    "screen": [7, "package 7: toScreen for the pips and the goal, aim for the cameras"],
+    "uniform": [2, "package 7: uSee through .at"]
+  },
+  "src/game/player.ts": {
+    "square": [2, "package 7: how far one may walk"]
+  },
+  "src/game/survey.ts": {
+    "square": [17, "package 6: the survey picture covers the one square; the shader already asks WIN.survey"]
+  },
+  "src/models/beastmove.ts": {
+    "matrix": [4, "both ways through the same matrix; the foot kept between two frames (o.w) is a drawn place, package 7: add the step of the middle or let the feet be set anew"]
+  },
+  "src/models/breath.ts": {
+    "matrix": [6, "only differences between two limbs, or which hand is further forward"]
+  },
+  "src/models/far.ts": {
+    "matrix": [2, "only how far the lens is away"]
+  },
+  "src/models/held.ts": {
+    "matrix": [4, "hand, stick and skirt of one body, all through its own matrices"]
+  },
+  "src/models/people.ts": {
+    "matrix": [15, "hand and staff of one body; package 7: p.take (what one reaches for) is a true place, drawn() before r.chest.worldToLocal"]
+  },
+  "src/models/skin.ts": {
+    "hash": [1, "its own shape or its own numbers, no place"]
+  },
+  "src/models/smear.ts": {
+    "matrix": [7, "limb and root of one body"],
+    "hash": [2, "its own shape or its own numbers, no place"]
+  },
+  "src/models/stone.ts": {
+    "picture": [1, "laid on the stone itself"]
+  },
+  "src/models/swing.ts": {
+    "hash": [2, "its own shape or its own numbers, no place"]
+  },
+  "src/models/work.ts": {
+    "matrix": [3, "hand and tool of one body"]
+  },
+  "src/render/falls.ts": {
+    "pattern": [1, "a difference to the lens"],
+    "picture": [1, "all of it runs along the water, in metres of the fall"],
+    "hash": [2, "its own shape or its own numbers, no place"]
+  },
+  "src/render/field.ts": {
+    "matrix": [1, "O is added in the same line"]
+  },
+  "src/render/flora.ts": {
+    "matrix": [5, "read out of a list of true places before they are drawn, and the way to the sun"],
+    "square": [11, "where plants are dealt out, and the picture of their shade: the one square of the delta"],
+    "picture": [4, "the bark: wo, one word before, is uOrg; the gust in the grass: counted from the eye (w-c) and from how far it has run (uBreeze.zw)"],
+    "hash": [1, "vTree is counted within the group"],
+    "copy": [1, "vTree is counted within the group"]
+  },
+  "src/render/ink.ts": {
+    "square": [3, "as wide as the end of the land is, asked of rimAt"],
+    "pattern": [8, "differences to the lens, the hips or a light, and uNear; the worn plaster is laid by the .replace before customProgramCacheKey"],
+    "picture": [14, "the strokes get their way as o, the lamps their window one word before, the worn plaster by the .replace before customProgramCacheKey"],
+    "hash": [5, "its own shape or its own numbers, no place"],
+    "copy": [1, "wind: every plant sways by where it stands within its group"],
+    "list": [4, "PV is compared with p+uOrg where it is used; the ring in the worn plaster by the .replace before customProgramCacheKey"]
+  },
+  "src/render/lamps.ts": {
+    "square": [6, "the picture of the lamps covers the one square; the shader already asks WIN.lamps"]
+  },
+  "src/render/post.ts": {
+    "matrix": [1, "iPV is a drawn matrix and gives drawn places"],
+    "pattern": [5, "differences to the ring, or back into the picture through uPV"],
+    "picture": [4, "laid on the picture, not on the world"]
+  },
+  "src/render/sky.ts": {
+    "screen": [1, "only which way the sun shines"],
+    "light": [1, "put to O.x, 1, O.z in set(), every frame"],
+    "picture": [7, "laid on the sky"],
+    "hash": [2, "its own shape or its own numbers, no place"]
+  },
+  "src/render/surface.ts": {
+    "picture": [3, "laid on the mark itself"],
+    "hash": [1, "its own shape or its own numbers, no place"]
+  },
+  "src/render/terrainMesh.ts": {
+    "square": [7, "package 2: the pieces of the one square"],
+    "pattern": [1, "moved on in blocks(), which lays it"]
+  },
+  "src/render/water.ts": {
+    "square": [5, "as wide as the end of the land is, asked of rimAt"],
+    "picture": [3, "along the river, or a window one word before"],
+    "hash": [2, "its own shape or its own numbers, no place"]
+  },
+  "src/ui/map.ts": {
+    "square": [21, "package 6: the map of the one square"]
+  }
+}
