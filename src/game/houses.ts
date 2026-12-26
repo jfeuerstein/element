@@ -95,7 +95,7 @@ export class Homes {
 
   // ── each frame, after the world has moved and before anybody is drawn
   tick(dt: number) {
-    const g = this.g, w = g.w, p = g.pl.p; this.dt = dt; this.doors.tick(dt); if (g.state === 'title') { if (this.in) this.part(); this.lodgers.clear(); if (this.said.size) this.hush(); return; }
+    const g = this.g, w = g.w, p = g.pl.p; this.dt = dt; this.doors.tick(dt); if (g.state === 'title') { if (this.in) this.part(); this.lodgers.clear(); if (this.said.size) this.hush(); /* what stood in a room belongs to the atlas that is being put away */ for (const q of [...this.live.values()]) this.drop(q); return; }
     if (this.in && !w.ph.indoor) this.part(); // somebody was carried off: to a fire, into a chapter, home
     if (!this.in && w.ph.indoor) for (const o of this.outs) { const [x, z] = this.at(o.d, 0, 0), y = deepOf(DOORS.indexOf(o.d)); if (Math.hypot(x - p.x, z - p.z) < 7 && Math.abs(p.y - y) < 5) { const q = this.want(o.d); this.finish(q); this.arrive(q); g.pl.place(p.x, y + 0.02, p.z, g.pl.yaw); } }
     let near: Out | null = null, nd = NEAR; for (const o of this.outs) { const D = Math.hypot(o.d.x - p.x, o.d.z - p.z); if (!this.in && D < nd) { nd = D; near = o; } }
