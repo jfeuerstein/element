@@ -39,7 +39,7 @@ export class Survey {
     for (let j = 0; j < N; j++) for (let i = 0, o = (q * N + j) * 3 * N + p * N; i < N; i++, o++) w.d[o] = c ? Math.round(c[(v ? (v > 0 ? N - 1 : 0) : j) * N + (u ? (u > 0 ? N - 1 : 0) : i)] * 255) : 0;
   }
 
-  lmY(l: Landmark) { return ABS.has(l.id) ? l.y : Math.max(0, this.t.height(l.x, l.z)) + l.y; }
+  lmY(l: Landmark) { return l.high ?? (ABS.has(l.id) ? l.y : Math.max(0, this.t.height(l.x, l.z)) + l.y); }
   /** Take a bearing. Two that cross at 20 degrees or more fix the point. */
   take(id: string, x: number, z: number): Take {
     const s = this.s, l = lm(id); if (s.fixed.includes(id)) return { kind: 'known' }; const old = s.bearings.filter(b => b.l === id);

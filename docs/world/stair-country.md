@@ -138,7 +138,7 @@ From the middle outwards, both sides: water; quay wall; **quay street 4.5 wide, 
 
 - **First.** Its lower wall stands in the mouth of the gorge: the lock, Kip's house beside it, two falls; whoever comes up the river sees the gate first. Stairs go up beside it, the road comes in over a forecourt further left. Left: the Thumb, the soup square under the Ladle, the Underquay below, dry only at fish. Right: Yes and No, barge sheds, Ilo's barge. Bottom right: the yard and the stone slip.
 - **Fourth** (built, `src/regions/stair/places`). Left: the Warm Wall with eleven ovens along a square of 32×15, the bakehouse behind it, the Polite Gap, west gate. Right: the Aunts on a loading quay, 13 to 18 m from its edge. Under the lower wall: six mills. The chamber to the Fifth lies at the right end of the upper wall, x 48 to 68 of the basin. The second terrace begins 18.3 m from the water on the left (26 at the Gap). It has no culverts. In the Warm Wall a bench runs along the sun side and a hatch as wide as a hand opens beside it (`HATCH`); behind the ovens lies the yard with the ash buckets (`YARD`). Both wall tops are streets: five shelters each, now on one side and now on the other (`SHELTERS`), so nobody sees one from end to end.
-- **Sixth.** Left: the Hour Bell. Right: the Twelve Handles, note office, guild hall, east gate. Middle: the Lily, float bridges to both quays.
+- **Sixth.** Left: the Hour Bell. Middle: the Lily, and beside it, on a stone of its own, the Twelve Handles with the wall of pages; float bridges to both quays. Right: note office, guild hall, east gate.
 - **Twelfth.** Grass wall to wall. One mown path from the gate past the Sink to the Last Door on the left. Eleven ricks on the right. Empty houses on the rim, shutters painted every year. Pass road upper left.
 
 ### How it stays under the limits
@@ -343,7 +343,7 @@ Eda, Im Rae, Kip and Anka get their own bodies. The other ten wear an outfit plu
 | Who | Stands at x, z | Outfit + piece | Wants | Voice (told apart by rhythm, not by words) | Says |
 |---|---|---|---|---|---|
 | Eda | 798, −2371 | own | to be asked properly, once | slow, exact, plain. She alone has the dry last word | "It is a very good meadow. I would swap it." |
-| Im Rae | 800, −1795 | own | nobody hungry on his watch | one long, whole, courteous sentence, and then he stops. No names | "There are four million of these, and people marry on them, and pay the midwife with them." |
+| Im Rae | 664, −1905 | own | nobody hungry on his watch | one long, whole, courteous sentence, and then he stops. No names | "There are four million of these, and people marry on them, and pay the midwife with them." |
 | Gant | 577, −1992 | `s_oil` + flaps, gloves | one whole night's sleep | short; answers the question before this one, also one that nobody heard | "Between a quarter past and ten to." |
 | Kip | on the wall beside the lock, `first.kip` in `places/spots.ts` | own | to be first through every gate | one breath, commas, no full stop until the end | "Up is fish hand bird, and down is bird hand fish, and do not put your foot there!" |
 | Sela | 461, −1730 | `s_mill` + loaf cap | to be told off, at last | talks to three at once: you, the dough, and Min behind you. Asks how you slept and does not wait | "Is your tea hot? In with it, in, in!" |
@@ -529,8 +529,8 @@ Range: how near you must be to take a bearing.
 | | The Warm Wall | Ovens | 450, −1729 | 70 | Ovens behind it, and a row of backs in front. |
 | | The Polite Gap | Granaries 6 to 8 | 481, −1789 | 80 | People walk round walls that are not there. |
 | sixth | The Hour Bell | Clock | 575, −2001 | 140 | It hangs with its mouth up, fills, tips, and says that you are late. |
-| | The Lily | Ornamental Water | 686, −1890 | 90 | Eight wooden leaves round a games board. The same game since spring. |
-| | The Twelve Handles | Charter Stone | 807, −1787 | 80 | One for each basin. One is green. |
+| | The Lily | Ornamental Water | 646, −1909 | 90 | Eight wooden leaves round a games board. The same game since spring. |
+| | The Twelve Handles | Charter Stone | 661, −1918 | 80 | One for each basin. One is green. |
 | ninth | Monday | Drying Loft 1 | 896, −2103 | 100 | The largest of seven. Friday leaks. |
 | | The Stamper | Mill | 737, −2160 | 75 | It has been beating rags for ninety years. |
 | | Milk Street | Channel 3 | 764, −2116 | 70 | White, warm, and not milk. |
