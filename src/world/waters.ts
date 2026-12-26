@@ -9,7 +9,7 @@ interface Wet { first: number; x: number; z: number; r: number; at(x: number, z:
  * A place brings its water along and takes it away again (`Here.pool`, `Here.strip`, `Here.level`). Whoever asks how high the water stands, for swimming, for a boat, for a splash, asks `World.level` or `Terrain.fresh` as before and is given the level of now.
  */
 export class Waters {
-  private list: Wet[] = []; private high = new Map<string, number>(); /** goes up with every change of a level, for whoever draws it */ age = 0;
+  private list: Wet[] = []; private high = new Map<string, number>(); private dyes = new Map<string, readonly [number, number, number, number]>(); /** goes up with every change of a level, for whoever draws it */ age = 0;
   /** Is there any at all? The ground asks this first. */
   get any() { return this.list.length > 0; }
   private put(q: Wet) { this.list.push(q); this.list.sort((a, b) => b.first - a.first); return () => { const i = this.list.indexOf(q); if (i >= 0) this.list.splice(i, 1); }; }
@@ -20,7 +20,10 @@ export class Waters {
   }
   level(of: string) { return this.high.get(of) ?? -99; }
   set(of: string, y: number) { if (this.high.get(of) === y) return; this.high.set(of, y); this.age++; }
-  forget(of: string) { this.high.delete(of); }
+  /** What is in it: red, green and blue from 0 to 1 and how much of it, 0 for plain water. All pieces with this level have it. */
+  dye(of: string, r = 0, g = 0, b = 0, k = 0) { const q = this.dyes.get(of); if (q ? q[0] === r && q[1] === g && q[2] === b && q[3] === k : !k) return; this.dyes.set(of, [r, g, b, k]); this.age++; }
+  dyed(of: string): readonly [number, number, number, number] | undefined { return this.dyes.get(of); }
+  forget(of: string) { this.high.delete(of); this.dyes.delete(of); }
   /** The level at a place, -99 where there is none of this water. A chamber comes before the basin it stands in, and both before a line. */
   at(x: number, z: number): number { for (const q of this.list) { if (Math.abs(x - q.x) > q.r || Math.abs(z - q.z) > q.r) continue; const y = q.at(x, z); if (y > -90) return y; } return -99; }
 }
