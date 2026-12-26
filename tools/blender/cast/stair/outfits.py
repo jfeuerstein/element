@@ -66,7 +66,7 @@ def hauler():
     over = PS('coat', 'lapelL', 'belt', 'skirtF', 'skirtB'); m = lambda a: a      # over the left shoulder, the one by the rock: there the big rope pulls
     with piece(2): strap('pull', [*T(over, (m(PI - .25), .080), (m(F_ + .50), .150), (m(F_ + .02), .265), (m(F_ - .42), .375)), B(.104, .492, .016), *T(over, (m(3 * F_ + .52), .385), (m(3 * F_ + .02), .250), (m(3 * F_ - .52), .130))], over, .0290, .0080, 'strap', n=72)
     with piece(1): coiled(sf, PS('coat', 'lapelL', 'belt', 'skirtF', 'skirtB', 'pull'), 1)
-    with piece(3): kerchief('shawl', sf, 'shawl', front=.385, back=.330, lift=.0075)
+    with piece(3): kerchief('shawl', sf, 'shawl', front=.385, back=.330, side=.474, lift=.0105)
     finish(**{**CALM, **THIN, 'trousers': .30, 'coil': .9, 'pull': .5})
 def clerk():
     """For whoever writes: guilds, counting houses, sickrooms. One straight tube from the shoulders to the ankles, wrapped over like every coat here but without a waist, a cord slung low round it; and over the sleeves cuffs of stiff oiled paper, wide as a trumpet, against the ink."""
