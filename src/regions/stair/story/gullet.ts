@@ -34,7 +34,6 @@ export const beats: Beat[] = [
     const k = yield ['I let go.', 'And the barge?']; if (k === 1) { yield '~S The barge is barley. ~s Say it.'; yield '*~n You say it. Sixteen people stand there and listen to you say it.'; } else { yield '~s Again. ~q What do you do?'; yield '*~n You let go, you say. Sixteen people stand there and listen.'; }
     if (AND_ME[c.ally]) for (const l of AND_ME[c.ally]) yield l;
     deed(c, 'give_loop'); } },
-  { id: 'anka_again', who: 'anka', again: 'always', when: c => said(c, 'anka_size') && !c.is('hauled'), *say(c) { yield '~n The barge is where you left it. ~q Well?'; const i = yield ['I am ready.', 'Not today.']; if (i === 0) { yield '~q And if you fall?'; yield '*~n You let go, you say.'; deed(c, 'give_loop'); } else yield '~s Then do not stand on the rope.'; } },
   /** The first rest. One sits where one stood, and that is how one sees where nobody sits. */
   { id: 'rest_one', who: 'you', label: 'Sit down with them', when: c => c.is('rest_1'), *say() {
     yield '*~n They sit down where they stood, all along the rock, each beside a loop. You sit down beside yours.'; yield '*~n The woman in front of you holds out half a bun, without turning round.';
@@ -49,6 +48,8 @@ export const beats: Beat[] = [
   { id: 'rest_left', who: 'anka', now: true, when: c => c.is('rest_2') && c.is('left_rock'), *say() {
     yield '~q Are you hurt?'; const i = yield ['No.', 'I did not know what to do.']; yield i === 0 ? '~n Good. ~s Come here.' : '~n Then you ask. ~s Next time, ask.';
     yield '*~n They have got the barge off the rock by themselves, and tied it up. The woman in front of you is holding your loop open.'; } },
+  /* after what she says at the rests: that comes once, and first */
+  { id: 'anka_again', who: 'anka', again: 'always', when: c => said(c, 'anka_size') && !c.is('hauled'), *say(c) { yield '~n The barge is where you left it. ~q Well?'; const i = yield ['I am ready.', 'Not today.']; if (i === 0) { yield '~q And if you fall?'; yield '*~n You let go, you say.'; deed(c, 'give_loop'); } else yield '~s Then do not stand on the rope.'; } },
   { id: 'anka_rest', who: 'anka', when: c => c.is('hauled'), *say(c) {
     c.f.st_rope = 1; c.learn('s_breath'); yield '~s Sit. ~q Is anything broken?'; yield '*~n She hands you tea in the lid of something. It is the lid that people here use for guests.'; yield '~n This is the Long Breath. ~s So breathe.';
     yield* asks([['Who was knocking?', ['~n Rin, with a stick, on a bit of iron. We had a caller. Now we have a stick. ~s Drink.']], ['You could hire more people.', ['~q For which loop?', '*~n You both look at the rope.']], ['Do you pull at night, too?', ['~n We did. The flour had to be up there before they lit the ovens. ~s Not any more.']]], 'Good tea.');

@@ -1,6 +1,6 @@
 // A proof: a sentence cut in a low grey stone, and the things beside it with which it can be shown to be true, or not. Data and logic only (docs/world/delta-stage1.md, part B).
 // `open` sets one up, `pass` lets time go by in it. What somebody does to it by hand or by a gift is in solve.ts for the solver, and will be in the game for the player: both change the same few numbers and then let `pass` do the rest.
-import { apply, breezeAt, CREAK, DRAFT, FIRE, fills, HOT, idle, LETTERS, MEADOWS, Meadow, need, next, night, PLUG, RED, settle, STRENGTH, swing, TENTH, tideAt, WADE, WARMS, type Air, type At, type Basin, type Land, type Lip, type Shelter, type Thing } from './rules';
+import { apply, BLACK, breezeAt, CREAK, DRAFT, DRIES, FIRE, fills, HOT, idle, LETTERS, MEADOWS, Meadow, need, next, night, OUT, PLUG, RED, settle, STRENGTH, swing, TENTH, tideAt, WADE, WARMS, type Air, type At, type Basin, type Land, type Lip, type Shelter, type Thing } from './rules';
 import type { Goal, Link, Part, Piece, Proof } from '../world/contract';
 
 export type { Goal, Link, Part, Piece, Proof };
@@ -51,6 +51,21 @@ export function home(r: Run) {
   r.held = r.held.map(() => 0); r.me = [p.at[0], p.at[1]]; r.zone = p.zone ? Object.values(p.zone)[0] : ''; sight(r); note(r);
 }
 
+/** A pail of water, or as much from a hand that commands it: over everything that stands there, over what burns near by, and into the grass. */
+export function pour(r: Run, at: At) { for (const o of r.parts) if (!o.gone && near(o.at, at) < 1.6 && o.kit !== 'field' && o.kit !== 'basin') { const c = o.cracks ?? 0, wedge = o.kit === 'wedge'; if (!(wedge && !o.tight) && !(o.kit === 'hole' && r.parts.some(w => w.kit === 'wedge' && !w.gone && w.spot === o.spot))) apply(o, 'water', 1, 0); if ((o.cracks ?? 0) > c) note(r, 'C'); } for (const o of r.parts) if (o.on && (o.fuel ?? 0) > 0 && near(o.at, at) < OUT) { o.on = false; o.fuel = 0; } for (const m of r.grass) m.douse(at[0], at[1]); r.damp = r.damp.filter(o => near([o.x, o.z], at) > 1); if (!r.p.sea) r.damp.push({ x: at[0], z: at[1], t: DRIES }); note(r, 'D'); }
+/** Every ball back on its stake by a fresh cord, the trough empty, and new straw where straw is laid. It takes twenty seconds; whoever calls this lets them go by first. */
+export function hang(r: Run, trough: string) { const t = part(r, trough); for (const k of r.parts) if (k.kit === 'cord' && k.in === trough) { const b = part(r, k.tied!); k.gone = k.on = false; k.fuel = undefined; k.heat = 0; b.spot = k.spot; b.at = k.at; b.away = undefined; } t.reads = ''; if (t.straw) strew(r, t.straw); note(r, 'H'); }
+/** What has to be written down of a proof so that it stands there again as it was left: only what is not as somebody finds it. */
+export interface Kept { /** by number of the part, what is different about it; null: it has it no more */ q?: Record<string, Record<string, unknown>>; /** for each meadow the cells that are not dry: number, state, seconds left, how far caught, wet */ g?: number[][][]; up?: number[][]; done?: 1 }
+const short = (v: unknown) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : Array.isArray(v) ? v.map(n => Math.round(n * 1000) / 1000) : v);
+export function keep(r: Run): Kept { const k: Kept = {}, q: NonNullable<Kept['q']> = {}; const first = open(r.p, r.land, { hour: r.p.hour }).parts; r.parts.forEach((o, i) => { const was = first[i] as unknown as Record<string, unknown>, now = o as unknown as Record<string, unknown>, d: Record<string, unknown> = {}; for (const f of new Set([...Object.keys(was), ...Object.keys(now)])) if (JSON.stringify(short(now[f])) !== JSON.stringify(short(was[f]))) d[f] = short(now[f]) ?? null; if (Object.keys(d).length) q[i] = d; }); if (Object.keys(q).length) k.q = q;
+  const g = r.grass.map(m => { const l: number[][] = []; for (let i = 0; i < m.n; i++) if (m.st[i] || m.got[i] || m.wet[i]) { const c = [i, m.st[i], m.left[i], m.got[i], m.wet[i]].map(v => short(v) as number); while (c.length > 2 && !c[c.length - 1]) c.pop(); l.push(c); } return l; }); if (g.some(l => l.length)) k.g = g; if (r.solved) k.done = 1; return k; }
+/** Puts it back as it was kept, or as somebody finds it. The meadows stay the same ones, so whoever draws them need not know. */
+export function bring(r: Run, k: Kept = {}) {
+  const p = r.p; r.parts = p.parts.map((q, i) => { const o = { ...q, at: place(p, q) } as Record<string, unknown>, d = k.q?.[i]; if (d) for (const f in d) o[f] = d[f] ?? undefined; return o as unknown as Part; }); r.ice = []; r.damp = []; r.up = []; r.torch = -1; r.lips = ''; r.held = r.held.map(() => 0); r.solved = !!k.done; r.done = r.done.map(() => !!k.done);
+  r.grass.forEach((m, j) => { m.st.fill(0); m.left.fill(0); m.got.fill(0); m.wet.fill(0); m.damp = 0; m.lit = []; for (const [i, st, left = 0, got = 0, wet = 0] of k.g?.[j] ?? []) { if (!(i < m.n)) continue; m.st[i] = st; m.left[i] = left; m.got[i] = got; m.wet[i] = wet; m.damp = Math.max(m.damp, wet); if (st === FIRE) left > 0 ? m.lit.push(i) : (m.st[i] = BLACK); } }); sight(r); note(r);
+}
+
 /** What stands on a floor under the sea: 0 dry, 1 wet feet, 2 something floats, 3 too deep to work. */
 const deepness = (d: number) => (d < 0.1 ? 0 : d < DRAFT ? 1 : d < WADE ? 2 : 3);
 function seaMarks(r: Run) { if (!r.p.sea) return ''; const h = hourOf(r); let s = tideAt(h + 0.01) > tideAt(h) ? 'up' : 'down'; for (const k of plan(r.p).floors) s += deepness(depthAt(r, r.p.spots[k])); return s; }
@@ -68,7 +83,7 @@ export const held = (r: Run, q: Part) => r.parts.some(o => o.kit === 'rope' && o
 /** What stands in a gap or a place: a thing, a plug of ice, or a pillar. */
 export function filled(r: Run, spot: string): '' | 'thing' | 'ice' | 'pillar' { for (const q of r.parts) if (q.spot === spot && !q.gone && q.kit !== 'hole') return 'thing'; const at = r.p.spots[spot]; return !at ? '' : r.ice.length && icy(r, at, 0.6) ? 'ice' : r.up.some(q => Math.hypot(q.x - at[0], q.z - at[1]) < 0.6) ? 'pillar' : ''; }
 const lipsOf = (r: Run, w: Plan): Lip[] => w.flows.map(l => ({ of: w.basins.indexOf(w.ix.get(l.from)!), y: l.gap && filled(r, l.gap) ? l.shut! : l.y! }));
-const covers = (r: Run): Shelter[] => !r.up.length && !r.parts.some(q => q.kit === 'sail' && !q.gone && q.at[2] !== undefined) ? [] : [...r.up.map(q => ({ x: q.x, z: q.z, w: 1.18, h: 6.5 })), ...r.parts.filter(q => q.kit === 'sail' && !q.gone && q.spot && r.p.spots[q.spot][2] !== undefined).map(q => ({ x: q.at[0], z: q.at[1], w: 3, h: 4, yaw: q.at[2] }))];
+export const covers = (r: Run): Shelter[] => !r.up.length && !r.parts.some(q => q.kit === 'sail' && !q.gone && q.at[2] !== undefined) ? [] : [...r.up.map(q => ({ x: q.x, z: q.z, w: 1.18, h: 6.5 })), ...r.parts.filter(q => q.kit === 'sail' && !q.gone && q.at[2] !== undefined /* it is set up, at a place that has a name or at any other */).map(q => ({ x: q.at[0], z: q.at[1], w: 3, h: 4, yaw: q.at[2] }))];
 const flames = (r: Run) => { let a: Part[] | null = null; for (const q of r.parts) if (flaming(q)) (a ??= []).push(q); return a ?? NONE; }, NONE: Part[] = [];
 const beside = (hot: Part[], q: Part) => { for (const f of hot) if (f !== q && near(f.at, q.at) < WARMS) return true; return false; };
 const stirred = (r: Run, hot: Part[]) => hot.length > 0 || r.parts.some(q => q.kit === 'waystone' && q.heat >= 0.3);
@@ -184,7 +199,7 @@ export const PROOFS: Proof[] = [
     ways: 4, min: 4, help: ['bet-cask', 'bet-seal', 'bet-dao'], after: 'bet:seat',
   },
   {
-    id: 'honest', sheet: '6,5', at: [-495, 267], by: 'rukan', line: 'No fire burns uphill on this hill.', truth: 'false', hour: 9, windy: true, fire: [-410, 352], water: [-470, 352], grass: ['liar-ne', 'liar-sw'], posts: ['post1', 'post2', 'post3'], lights: ['s1', 's3', 's5', 't1', 't5'], deep: 2,
+    id: 'honest', sheet: '6,5', at: [-495, 267], by: 'rukan', line: 'No fire burns uphill on this hill.', truth: 'false', hour: 9, windy: true, /* Pao's brazier, below the beacon */ fire: [-509.5, 283.5], water: [-470, 352], grass: ['liar-ne', 'liar-sw'], posts: ['post1', 'post2', 'post3'], lights: ['s1', 's3', 's5', 't1', 't5'], deep: 2,
     spots: {
       ...Object.fromEntries([1, 2, 3, 4, 5].flatMap(i => [['s' + i, [-487.5 - 2.83 * (i - 1), 259.5 + 2.83 * (i - 1)]], ['t' + i, [-552.2 + 2.83 * (i - 1), 324.2 - 2.83 * (i - 1)]]])) as Record<string, At>,
       trough: [-483, 255], trough2: [-556, 328], sails: [-480, 262], south1: [-498.5, 274.5, 0], south2: [-492.5, 274.5, 0], top1: [-502.7, 270.5, -Math.PI / 4], top2: [-498.5, 274.7, -Math.PI / 4], west1: [-502.5, 264.8, Math.PI / 2], west2: [-502.5, 270.8, Math.PI / 2], post1: [-502.3, 270.9], post2: [-500.6, 272.6], post3: [-498.9, 274.3],

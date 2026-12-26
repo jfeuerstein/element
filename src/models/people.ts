@@ -4,7 +4,7 @@ import { drawn } from '../core/origin';
 import { carriage, drift, feet, gait, hold, rest, tread, type Carriage, type Feet } from './gait';
 import { PLAIN, posed, SAY, stanceOf, standing } from './stance';
 import { labour, place, potting, TOOL, toolMesh, writing, type Tool } from './work';
-import { airOf, climbOf, glideOf, halt, landed, rideOf, rollOf, skateOf, swimOf, type Rock } from './travel';
+import { airOf, climbOf, glideOf, halt, landed, rideOf, rollOf, skateOf, swimOf, type Rock } from './travel'; import { pullOf, type Pull } from './pull';
 import { clamp, damp, lerp, TAU, smooth } from '../core/math';
 import { Geo } from './geo';
 import { giveOf } from './aid'; import { skimOf } from './skim'; import { rollStep } from './tuck'; import { lie, rise, type Land, type Under } from './slope';
@@ -182,7 +182,7 @@ export function* growing(L: Look): Generator<void, Rig> {
 export function person(L: Look): Rig { const g = growing(L); for (;;) { const r = g.next(); if (r.done) return r.value; } }
 /** Where the glider hangs over whoever holds it, and where each hand closes on its bar. */
 export const GLIDER: V3 = [0, 2.03, 0.44]; export const GRIP: V3 = [0.27, 1.44, 0.68];
-export interface Pose { mode: 'idle' | 'walk' | 'air' | 'glide' | 'climb' | 'swim' | 'ride' | 'sit' | 'talk' | 'point' | 'spy' | 'write' | 'skate' | 'fall' | 'lean' | 'sweep' | 'down' | 'guard' | 'coil' | 'dash' | 'reel' | 'sitlean' | 'sitlow' | 'sitfold' | 'cheer' | /** knocked down for good */ 'floor'; disc?: string; /** in a bout: which side the picture is taken from, 1 their left, -1 their right. The drawing is turned over so the chest always shows */ cam?: number; /** seconds left of a blow the guard has taken */ brace?: number; /** somebody else is speaking, and they listen (`LISTEN`, stance.ts) */ heed?: boolean; /** Getting about: the pose is drawn anew in every frame and one runs into the next. Without it, it is a row of held drawings, as in a bout or in talk */ flow?: boolean; /** something thrown to them: a place in the world for one hand (`s`, 1 left), and how far it is out */ take?: { w: number; x: number; y: number; z: number; s: 1 | -1 }; speed?: number; turn?: number; rock?: Rock; /** the ground under a foot; left out, it is level */ land?: Land; cast?: number; castKind?: string; vy?: number; look?: number; lookP?: number }
+export interface Pose { mode: 'idle' | 'walk' | 'air' | 'glide' | 'climb' | 'swim' | 'ride' | 'sit' | 'talk' | 'point' | 'spy' | 'write' | 'skate' | 'fall' | 'lean' | 'sweep' | 'down' | 'guard' | 'coil' | 'dash' | 'reel' | 'sitlean' | 'sitlow' | 'sitfold' | 'cheer' | /** in the loop of a hauling rope (pull.ts) */ 'haul' | /** knocked down for good */ 'floor'; pull?: Pull; disc?: string; /** in a bout: which side the picture is taken from, 1 their left, -1 their right. The drawing is turned over so the chest always shows */ cam?: number; /** seconds left of a blow the guard has taken */ brace?: number; /** somebody else is speaking, and they listen (`LISTEN`, stance.ts) */ heed?: boolean; /** Getting about: the pose is drawn anew in every frame and one runs into the next. Without it, it is a row of held drawings, as in a bout or in talk */ flow?: boolean; /** something thrown to them: a place in the world for one hand (`s`, 1 left), and how far it is out */ take?: { w: number; x: number; y: number; z: number; s: 1 | -1 }; speed?: number; turn?: number; rock?: Rock; /** the ground under a foot; left out, it is level */ land?: Land; cast?: number; castKind?: string; vy?: number; look?: number; lookP?: number }
 /** Shoulder joint height above the chest joint. */
 /** height of the shoulder joint above the chest joint */
 const SHY = 0.345;
@@ -299,7 +299,7 @@ function wield(r: Rig, d: Draw, stick = r.cane!) {
   if (two) both(); else dir.set(...d.staff!).normalize().applyQuaternion(q0); turn(A); if (two) { turn(B); both(); } set(r, stick, A, dir, sc * (d.slide ?? 0.2), two, turn, G, two ? B : undefined, d.foot);
 }
 /** What is drawn in every frame when `flow` asks for it, and what counts as being on the way. */
-const FLOWS = new Set<string>(['idle', 'walk', 'air', 'fall', 'glide', 'climb', 'swim', 'ride', 'skate', 'lean', 'sit', 'sitlow', 'sitlean', 'sitfold']), FEET = new Set<string>(['walk', 'air', 'fall', 'dash', 'skate', 'swim', 'climb', 'glide', 'ride']);
+const FLOWS = new Set<string>(['idle', 'walk', 'air', 'fall', 'glide', 'climb', 'swim', 'ride', 'skate', 'lean', 'sit', 'sitlow', 'sitlean', 'sitfold', 'haul']), FEET = new Set<string>(['walk', 'air', 'fall', 'dash', 'skate', 'swim', 'climb', 'glide', 'ride']);
 /** Seconds: how long one pose takes to run into the next, and how long somebody stands plainly before they make themselves comfortable. */
 const HAND_OVER = 0.17, SETTLE = 4.5;
 const joints = (r: Rig): Part[] => (r.jl ??= [r.hips, r.chest, r.head, r.aL, r.fL, r.hL, r.aR, r.fR, r.hR, r.lL, r.sL, r.tL, r.lR, r.sR, r.tR]);
@@ -329,7 +329,7 @@ export function animate(r: Rig, p: Pose, t: number, dt: number) {
     case 'coil': dr = coilOf(M.age, dt, p.cam, !!r.cane, who); break;
     case 'reel': case 'floor': dr = reelOf(p.disc ?? 'earth', M.age, p.cam, p.mode === 'floor', who, !!r.cane); break;
     case 'dash': { const f = drift(r, G, dt, 6); if (M.mode !== 'dash') { M.up = f < -1 ? 1 : 0; } const n = M.up === 1 ? M.age < 0.112 ? 5 : 6 : rollStep(M.age / 0.28); if (n !== M.roll) { M.roll = n; due = cut = true; } r.u.uTuck!.value = +(n > 0 && n < 4); /* at its own pace, not fourteen a second */ lay(rollOf(M.age / 0.28, M.up === 1, G.lead)); break; }
-    case 'down': dr = LAND; break;
+    case 'down': dr = LAND; break; case 'haul': lay(pullOf(p.pull!)); break;
     default: { const u = M.fresh && flow && !p.heed ? smooth(SETTLE, SETTLE + 1.1, M.age) : 1; if (u < 1) stand(o, r, tt, br, true, undefined, p.look, 0, 0, false, true); if (u > 0) { if (u >= 1) stand(o, r, tt, br, due, undefined, p.look, 0, 0, p.heed); else { const q = { ...T }; q.hy = o.hy; stand(q, r, tt, br, true, undefined, p.look); for (const n in o) (o as any)[n] = lerp((o as any)[n], (q as any)[n], u); } } }
   }
   let hit = false; const moving = p.mode === 'walk' || p.mode === 'climb' || p.mode === 'swim', air = p.mode === 'air' || p.mode === 'fall' || p.mode === 'glide'; let K = moving ? 22 : p.mode === 'guard' || p.mode === 'dash' ? 26 : p.mode === 'reel' ? 60 : 11;

@@ -79,11 +79,15 @@ const GO = 7, REST = 6, lift = (t: number) => { const c = t % (2 * (GO + REST)),
 export class Wetfoot {
   leaves: Leaf[]; private boats: { m: Mover; x: number; z: number; ry: number; i: number; v: number }[]; private tubs: [Mover, Mover][]; t = 0; /** who may go in next: 0 onions, 1 chair, 2 sheets, -1 nobody */ next = -1;
   constructor(here: Here) { const get = (id: string) => here.mover(id); this.leaves = leavesOf(get, GATE1); this.boats = CRAFT.map(c => ({ m: get(c.id), x: c.wait[0], z: c.wait[1], ry: c.wait[2], i: 0, v: 0 })); this.tubs = sides.map(s => [get(tub(s)), get(line(s))]); }
+  /** its rope is being taken in up on the wall: it comes faster */ tow = 0; /** how one of them lies in the chamber while the water is worked: off the middle, metres, and how it leans */ sway: { i: number; x: number; roll: number } | null = null;
   call(i: number) { this.next = i; }
+  /** Where one of them is, in the frame of the First. */
+  spot(i: number): [x: number, z: number, ry: number] { const b = this.boats[i], s = this.sway?.i === i ? this.sway.x : 0; return [b.x + s, b.z, b.ry]; }
   /** Where each of them is: 0 still below, 1 in the chamber or on the way into it, 2 through and out in the basin. */
   get state() { return this.boats.map(b => (b.i < 1 ? 0 : b.i < 3 ? 1 : 2)); }
   /** One of them lies in the chamber, and waits for the water. */
   inside(i: number) { return this.boats[i].i === 2; }
+  /** The boat itself, for whoever stands on it. */ deck(i: number) { return this.boats[i].m; }
   /** Who has been through, and who lies below: all of them on a morning, none in the evening. */
   put(up: readonly boolean[]) { this.next = -1; this.boats.forEach((b, i) => { [b.x, b.z, b.ry] = up[i] ? CRAFT[i].to : CRAFT[i].wait; b.i = up[i] ? 9 : 0; b.v = 0; }); }
   morning() { this.put([false, false, false]); } evening() { this.put([true, true, true]); }
@@ -93,8 +97,8 @@ export class Wetfoot {
     this.t += dt; const c = w.chamber(1), v = lift(this.t); swing(this.leaves, w, F);
     this.boats.forEach((b, i) => {
       const [tx, tz, tr] = CRAFT[i].to, way: [number, number, number][] = [[MID, 90, 0], [MID, 61, 0], [MID, 34, 0], [tx * 0.8, tz + (tx < 0 ? 22 : 26), tx < 0 ? 0.9 : -0.9], [tx, tz, tr > 3 ? -PI : tr]], may = b.i === 0 ? this.next === i && c.low > 0.98 : b.i === 1 ? c.low > 0.98 || b.z < 66 : b.i === 2 ? c.high > 0.98 || b.z < 50 : b.i < 5, p = way[Math.min(b.i, 4)], dx = p[0] - b.x, dz = p[1] - b.z, d = Math.hypot(dx, dz);
-      if (b.i < 5) { b.v += Math.max(-dt * 1.2, Math.min(dt * 0.5, (may ? Math.min(2.4, 0.3 + d * 0.4) : 0) - b.v)); const s = Math.min(d, b.v * dt); if (d > 1e-4) { b.x += (dx / d) * s; b.z += (dz / d) * s; } b.ry += Math.max(-0.25 * dt, Math.min(0.25 * dt, ((p[2] - b.ry) * b.v) / Math.max(1.5, d))); if (may && d < 0.3) { b.i++; if (b.i === 2 && this.next === i) this.next = -1; } }
-      const [x, z] = F.out(b.x, b.z); b.m.to(x, Math.max(level(x, z), 72.6) + 0.03 * Math.sin(this.t * 0.7 + i * 2), z, F.ry + b.ry, 0, 0.012 * Math.sin(this.t * 0.9 + i));
+      if (b.i < 5) { b.v += Math.max(-dt * 1.2, Math.min(dt * (0.5 + this.tow), (may ? Math.min(2.4 + 3.2 * (b.i < 2 ? this.tow : 0), (b.i ? 0.3 : 1.6) + d * 0.4) : 0) - b.v)); const s = Math.min(d, b.v * dt); if (d > 1e-4) { b.x += (dx / d) * s; b.z += (dz / d) * s; } b.ry += Math.max(-0.25 * dt, Math.min(0.25 * dt, ((p[2] - b.ry) * b.v) / Math.max(1.5, d))); if (may && d < (b.i ? 0.3 : 3)) { b.i++; if (b.i === 2 && this.next === i) this.next = -1; } }
+      const q = this.sway?.i === i ? this.sway : null, [x, z] = F.out(b.x + (q?.x ?? 0), b.z); b.m.to(x, Math.max(level(x, z), 72.6) + 0.03 * Math.sin(this.t * 0.7 + i * 2), z, F.ry + b.ry, 0, 0.012 * Math.sin(this.t * 0.9 + i) + (q?.roll ?? 0));
     });
     this.tubs.forEach(([m, l], i) => { const [x, z] = F.out(ONE.yes[0] - 0.2, ONE.yes[1] + sides[i] * 3.2), y = q + 0.14 + (i ? 1 - v : v) * (RISE - 0.14); m.to(x, y, z, F.ry); const top = q + 12.2, h = top - y - 2.6; l.tall = h; l.to(x, top - 0.001 * (h % 1), z, F.ry); });
   }

@@ -32,9 +32,11 @@ const drill = (l: Look): Look => { const q = put(l, OUTFITS[0], { on: [2, 7] }, 
 /** Somebody in one of the ways to wear an outfit. */
 export const dressAs = (l: Look, id: string, way = 0): Look => { const o = OUTFITS.find(o => o.id === id)!, n = l.seed ?? 1; return put({ ...l, scarf: 0 }, o, o.ways[way % o.ways.length], n, l.coat ?? WOOL[n % WOOL.length]); };
 /** Clothes for people who stand somewhere. First each is dressed after the others, by what suits them; then, a few times over, whoever looks too much like somebody else in the same view changes. */
-export function giveDress(all: Who[]): void {
+export function giveDress(all: Who[]): void { const g = dressing(all); while (!g.next().done); }
+/** The same one by one, for whoever may not take long: several milliseconds each. */
+export function* dressing(all: Who[]): Generator<void, void> {
   const done: { w: Who; o: Outfit; from: Look; ways: Way[]; coats: number[]; n: number }[] = [], used = new Map<Outfit, number>(), free = new Set(all.filter(w => w.when).map(w => w.id));
-  for (const w of all) {
+  for (const w of all) { yield;
     const l = w.look; if (l.armor) { w.look = drill(l); continue; } const mine = OUTFITS.filter(o => suits(o, l)); if (!mine.length) continue; const met = done.filter(q => together(w, q.w)).map(q => ({ o: q.o, d: gap(w, q.w) }));
     const cost = (o: Outfit) => met.filter(q => q.o === o).reduce((s, q) => s + (q.d < 40 ? 3 / Math.max(1, q.d / 6) : 0), 0) + (used.get(o) ?? 0) * 0.12 + age(o, l) * 4, o = [...mine].sort((a, b) => cost(a) - cost(b))[0], n = used.get(o) ?? 0; used.set(o, n + 1);
     done.push({ w, o, from: l, ways: [], coats: [l.coat!, ...WOOL], n }); w.look = put(l, o, waysOf(o, w, l)[n % waysOf(o, w, l).length], n, l.coat!, free.has(w.id));
@@ -44,7 +46,7 @@ export function giveDress(all: Who[]): void {
   const worst = (l: Look, p: (typeof done)[0]) => { let s = 0; for (const { b, d } of seen.get(p)!) { s += near(d) * Math.max(0, alike(l, b.look)) ** 4; if (d < NEXT && l.dress!.id === b.look.dress!.id && away(l.coat!, b.look.coat!) < ALIKE) s += 9; } return s; };
   for (let round = 0; round < 3; round++) for (const p of done) {
     const l = p.from; let best = worst(p.w.look, p), id = 0; if (best < 0.01) continue; let pick: [Outfit, Way, number, number] | null = null; best -= 0.004;
-    for (const o of OUTFITS.filter(o => suits(o, l))) for (const way of waysOf(o, p.w, l)) for (const coat of p.coats) for (const n of [p.n + ++id * 3]) { const c = worst({ ...p.w.look, coat, dress: { ...p.w.look.dress!, id: o.id, on: way.on } }, p) + age(o, l) * 0.2 + (coat === l.coat ? 0 : free.has(p.w.id) ? 0.002 : 0.02); if (c < best) { best = c; pick = [o, way, n, coat]; } }
+    for (const o of OUTFITS.filter(o => suits(o, l))) for (const way of (yield, waysOf(o, p.w, l))) for (const coat of p.coats) for (const n of [p.n + ++id * 3]) { const c = worst({ ...p.w.look, coat, dress: { ...p.w.look.dress!, id: o.id, on: way.on } }, p) + age(o, l) * 0.2 + (coat === l.coat ? 0 : free.has(p.w.id) ? 0.002 : 0.02); if (c < best) { best = c; pick = [o, way, n, coat]; } }
     if (pick) { const [o, way, n, coat] = pick, some = [0, 1, 2, 3, 4, 5].map(k => put(l, o, way, n + k, coat, free.has(p.w.id))); p.w.look = some.sort((a, b) => worst(a, p) - worst(b, p))[0]; p.o = o; }
   }
 }

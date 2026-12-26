@@ -31,6 +31,22 @@ Written from the rules and the solver, before anything was built: what is seen f
 **I learn** that a fire has a direction, and that somebody who is right about his side of the hill is not lying.
 **Dull?** No. It is the best of the six: under a minute for each try, straw and all, each failure shows its reason, and it is hard to get by luck (one in a hundred). It hangs on one thing: whether the wind can be *seen*. If smoke, grass and sails do not all say the same, this is the most unfair of the six.
 
+**Built and played with keys (25 December).** What playing changed:
+- *The breeze tells a stranger the direction to within 45 degrees everywhere and to an eighth on open ground; so no puzzle may ask for finer than that, and none that hangs on the wind stands in a town.* (Three blind tests: 16 of 16 on still pictures, 12 of 16 twice in the game.)
+- Three raised stones stand 26 seconds; the fire took 29 for the row. Now it runs up twice as fast where the air is still (a rule of the world, not of this place), and one has about ten seconds after the last stone.
+- A sail square across the top of the row is right at seven of twelve turns of the wind, two sails side by side at nine. At the others the calm lies beside the row. So every stake is a surveyor's pole with a small flag, and a flag in the calm hangs down: when all five hang, the sail stands right. One sees it before one lights anything.
+- Fire to light it with is a bowl below the beacon, not the camp fire by the road.
+- The hill was blank paper for whoever came for the first time, straw white on white. Near the stone, and near the row on the other side, each flank now gets its colours.
+- Whoever carried the burning branch was not offered the sail. Now taking the sail throws the branch away.
+- Pao said "It always goes down" while the fire climbed behind the sail. He now says what he sees, when he sees it.
+
+**Five players** (each played with keys by `tools/prove.mjs`; what they feel is my reading of it, no person has played it yet):
+- *Hurried* (`cheat`, 36 s): reads nothing, takes the branch, burns the five cords from below. It counts. They have seen no fire run and have learnt nothing; the notebook says so in one line. Fair, and a pity: the best picture of the place passes them by.
+- *Thorough* (`whole`, 3 min 45 s): bottom, top, over the hill, the soot, the far row burns up, back to the stone with the chalk. For them it is what it was meant to be. The walk back over the hill with nothing to do is the dull part, 20 s.
+- *Contrary* (`wrong`, 3 min 5 s): lights the middle, wets the straw, burns the far row from above, sets the sail in the straw and loses it. Every one of these answers with something to see. Losing the sail hurts, and it is their own doing; there is a second one.
+- *The one who burns everything* (`burner`, 3 min 20 s): both flanks at once. The far way is then shut for three days, and the hint says so; straw is laid again only on the near side. They have to think of the sail. Hard, but not shut.
+- *The one who comes back next day* (`nextday`, 4 min 30 s): the sails lie by the stack again, the balls hang again, the ground is still black until one lays new straw with one press. Nothing is lost.
+
 ## 4. Ask It Twice: "Hit it for a year, or ask it twice."
 
 **I see** a boulder by the road with three holes in a line, a fire bowl under it, and a man on a fence who looks forward to something.
