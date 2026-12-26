@@ -1,4 +1,4 @@
-export interface Landmark { id: string; page: string; x: number; z: number; y: number; name: string; crown: string; r: number; /** Empty where somebody has just said it. */ note: string }
+export interface Landmark { id: string; page: string; x: number; z: number; y: number; name: string; crown: string; r: number; /** Empty where somebody has just said it. */ note: string; /** The true height the spyglass aims at, for what does not stand on the ground: in a city the ground lies deep under the streets. */ high?: number }
 /** y is the height above the ground that the spyglass aims at. `name` is what people who live there call it. */
 export const LM: Landmark[] = [
   { id: 'tower', page: 'harbour', x: -182, z: 262, y: 15, name: 'The Long Candle', crown: 'Signal Tower 1', r: 105, note: 'Lit every dusk, war or no war.' },
