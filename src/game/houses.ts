@@ -5,6 +5,7 @@ import { clamp, damp, lerp, smooth, wrapAngle } from '../core/math';
 import { HOMES, LINES, SLIPS } from '../data/houses';
 import { VOICES } from '../data/cast';
 import { TALK } from '../data/story';
+import { trueAt } from '../core/origin';
 import { U } from '../render/ink';
 import { fires } from '../render/smoke';
 import type { Col } from '../world/physics';
@@ -12,38 +13,39 @@ import { bowl, deepOf, type DoorAt, DOORS, LEAF, planned, type Room, roomOf, thi
 import type { Kit } from '../models/kit';
 import type { Co, Game } from './game';
 import { sit, type View } from './pass';
+import { Doors, leaves, type Leaves, swing, turn, WIDE } from './doors';
 import { grab } from './second';
 
-const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), WIDE = 1.32, KEPT = 3, NEAR = 46, SHOWN = 150;
+const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), KEPT = 3, NEAR = 46;
 type Use = { x: number; y: number; z: number; r: number; label: string; fn: () => void; pri?: number };
 type Lamp = { live: boolean; k: number; x: number; y: number; z: number; r: number; d?: number };
-/** Two leaves in their frame. `a`: 0 shut, 1 open; `to`: where they are going, in seconds for the whole way. */
-interface Leaves { root: THREE.Group; l: THREE.Object3D; r: THREE.Object3D; a: number; to: number; sec: number; from: number; t: number }
-interface Live { d: DoorAt; i: number; job: Generator<void, void> | null; room?: Room; kit?: Kit; name: string; stage: THREE.Group; leaves: Leaves; used: number; bits: Record<string, THREE.Object3D>; lamps: Lamp[]; pane?: THREE.MeshBasicMaterial; sun?: THREE.Mesh; lid: number; purr: number; note: number }
-interface Out { d: DoorAt; leaves: Leaves; col: Col; lamp: Lamp }
+/** The same two leaves, seen from inside. */
+interface Pair { root: THREE.Group; l: THREE.Object3D; r: THREE.Object3D; L: Leaves }
+interface Live { d: DoorAt; i: number; job: Generator<void, void> | null; room?: Room; kit?: Kit; name: string; stage: THREE.Group; pair: Pair; used: number; bits: Record<string, THREE.Object3D>; lamps: Lamp[]; pane?: THREE.MeshBasicMaterial; sun?: THREE.Mesh; lid: number; purr: number; note: number }
+interface Out { d: DoorAt; L: Leaves; col: Col }
 
 export class Homes {
+  /** in a corner of a room the eye comes too near to him: 1 is not there at all */ gone = 0;
+  /** the front doors, and who answers at them */ doors: Doors;
   /** the room one is in */ in: Live | null = null; private live = new Map<string, Live>(); private outs: Out[] = []; private dt = 0; private run = 0; private sunT = 0; private was = '';
   constructor(private g: Game) {
     const w = g.w; for (const [id, h] of Object.entries(HOMES)) VOICES[h.host.id] = { name: h.host.name, pitch: h.host.pitch }, TALK[h.host.id] = c => { c.f.hour = w.hour; return h.talk(c); };
-    for (const d of DOORS) if (planned(d.id)) { const leaves = this.pair(); leaves.root.position.set(d.x, d.y, d.z); leaves.root.rotation.y = d.ry; leaves.root.scale.set(d.w / LEAF.w, d.h / LEAF.h, 1); w.sc.add(leaves.root); const lamp: Lamp = { live: true, k: 0, x: d.x + Math.sin(d.ry) * 0.5, y: d.y + 1.2, z: d.z + Math.cos(d.ry) * 0.5, r: 0.3, d: 7 }; w.lamps.push(lamp); this.outs.push({ d, leaves, lamp, col: w.ph.add({ x: d.x, z: d.z, y0: d.y, y1: d.y + d.h, hw: d.w / 2, hd: 0.08, s: Math.sin(d.ry), c: Math.cos(d.ry), climb: false, dyn: true, group: 'homes' }) }); }
+    this.doors = new Doors(g); for (const d of DOORS) if (planned(d.id)) { this.outs.push({ d, L: this.doors.by.get(d.id)!.L, col: w.ph.add({ x: d.x, z: d.z, y0: d.y, y1: d.y + d.h, hw: d.w / 2, hd: 0.08, s: Math.sin(d.ry), c: Math.cos(d.ry), climb: false, dyn: true, group: 'homes' }) }); }
   }
-  private pair(): Leaves { const { t, ph } = this.g.w, root = new THREE.Group(), l = thing(t, ph, 'leafL'), r = thing(t, ph, 'leafR'); l.position.set(-LEAF.w / 2, 0, 0.02); r.position.set(LEAF.w / 2, 0, 0.02); root.add(l, r); return { root, l, r, a: 0, to: 0, sec: 0.5, from: 0, t: 1 }; }
+  private pair(): Pair { const { t, ph } = this.g.w, root = new THREE.Group(), l = thing(t, ph, 'leafL'), r = thing(t, ph, 'leafR'); l.position.set(-LEAF.w / 2, 0, 0.02); r.position.set(LEAF.w / 2, 0, 0.02); root.add(l, r); return { root, l, r, L: leaves() }; }
   /** From the frame of a room or a house into the world. */
   private at(d: DoorAt, x: number, z: number, room = true): [number, number] { const c = Math.cos(d.ry), s = Math.sin(d.ry), q = room ? -2.5 : 0; return [d.x + x * c + (z + q) * s, d.z - x * s + (z + q) * c]; }
-  private swing(L: Leaves, to: number, sec: number) { L.from = L.a; L.to = to; L.sec = sec; L.t = 0; }
-  private turn(L: Leaves, dt: number) { if (L.t < 1) { L.t = Math.min(1, L.t + dt / L.sec); const q = L.t, e = L.to > L.from ? 1 - (1 - q) ** 3 : /* it falls to by its own weight, and gives once in the frame */ q < 0.86 ? (q / 0.86) ** 2 : 1 - 0.035 * Math.sin((q - 0.86) / 0.14 * Math.PI); L.a = lerp(L.from, L.to, e); } L.l.rotation.y = L.a * WIDE; L.r.rotation.y = -L.a * WIDE * 0.94; }
 
   // ── building, a little in each frame
-  private want(d: DoorAt) { let q = this.live.get(d.id); if (!q) { const i = DOORS.indexOf(d); q = { d, i, job: null, name: 'room/' + d.id, stage: new THREE.Group(), leaves: this.pair(), used: 0, bits: {}, lamps: [], lid: 0, purr: 0, note: 0 }; q.job = this.build(q); this.live.set(d.id, q); if (this.live.size > KEPT) { const old = [...this.live.values()].filter(o => o !== q && o !== this.in).sort((a, b) => a.used - b.used)[0]; if (old) this.drop(old); } } q.used = this.g.w.time; return q; }
+  private want(d: DoorAt) { let q = this.live.get(d.id); if (!q) { const i = DOORS.indexOf(d); q = { d, i, job: null, name: 'room/' + d.id, stage: new THREE.Group(), pair: this.pair(), used: 0, bits: {}, lamps: [], lid: 0, purr: 0, note: 0 }; q.job = this.build(q); this.live.set(d.id, q); if (this.live.size > KEPT) { const old = [...this.live.values()].filter(o => o !== q && o !== this.in).sort((a, b) => a.used - b.used)[0]; if (old) this.drop(old); } } q.used = this.g.w.time; return q; }
   private *build(q: Live): Generator<void, void> {
-    const w = this.g.w, { t, ph } = w, room = yield* roomOf(q.d, q.i, t, ph), k = room.kit, it = k.cutting(); let c = it.next(); while (!c.done) { yield; c = it.next(); } const mesh = k.take(c.value); yield;
+    const w = this.g.w, { t, ph } = w, room = yield* roomOf(q.d, q.i, t, ph), k = room.kit, it = k.cutting(); let c = it.next(); while (!c.done) { yield; c = it.next(); } yield; const mesh = k.take(c.value); yield;
     const S = q.stage, Y = deepOf(q.i), [X, Z] = this.at(q.d, 0, 0), H = HOMES[q.d.id], P = room.spots, put = (n: string, o: THREE.Object3D, s: [number, number, number, number]) => { o.position.set(s[0], s[1], s[2]); o.rotation.y = s[3]; S.add(o); q.bits[n] = o; }; S.position.set(X, Y, Z); S.rotation.y = q.d.ry; S.visible = false;
-    q.leaves.root.position.set(0, 0, room.d / 2 + 0.03); S.add(q.leaves.root); put('pot', thing(t, ph, 'pot'), P.pot); put('lid', thing(t, ph, 'chestlid'), P.lid); yield; put('cat', thing(t, ph, 'cat'), P.cat); const head = thing(t, ph, 'cathead'); head.position.set(-0.02, 0.09, 0.12); head.rotation.set(0.35, 0.5, 0.2); q.bits.cat.add(head); q.bits.head = head; put('shade', thing(t, ph, 'lampshade'), P.lamp); yield;
+    q.pair.root.position.set(0, 0, room.d / 2 + 0.03); S.add(q.pair.root); put('pot', thing(t, ph, 'pot'), P.pot); yield; put('lid', thing(t, ph, 'chestlid'), P.lid); yield; put('cat', thing(t, ph, 'cat'), P.cat); yield; const head = thing(t, ph, 'cathead'); head.position.set(-0.02, 0.09, 0.12); head.rotation.set(0.35, 0.5, 0.2); q.bits.cat.add(head); q.bits.head = head; put('shade', thing(t, ph, 'lampshade'), P.lamp); yield;
     put('tobben', thing(t, ph, '', [], b => bowl(b, 13, 0, 0, 0)), P.tray); put('mine', thing(t, ph, '', [], b => { bowl(b, 4, 0, 0, 0); b.g.box(0.075, 0.055, 0.004, 0xf6efd8, 0, -0.035, 0.15); }), [P.gap[0] + 1.62, 0.815, P.gap[2], 0.4]); yield;
     // paper with the day behind it, and what comes through it onto the floor
     const g = new THREE.BufferGeometry(), A: number[] = [], C: number[] = []; for (const p of room.panes) { const cs = Math.cos(p.ry), sn = Math.sin(p.ry), at = (x: number, y: number) => A.push(p.at[0] + x * cs, p.at[1] + y, p.at[2] - x * sn), m = 4; for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { const u = (i + a) / m, v = (j + b) / m, e = 0.80 + 0.2 * Math.min(1, 5 * Math.min(u, 1 - u, v, 1 - v) + 0.2) * (0.86 + 0.14 * v); at((u - 0.5) * p.w, v * p.h); C.push(e, e, e); } }
-    { const z = room.d / 2 + 0.55; for (const [y0, y1, r, g, b] of [[0, 0.62, 0.60, 0.56, 0.50], [0.62, 1.15, 0.78, 0.76, 0.76], [1.15, 2.2, 1, 1, 1]]) for (const [x, y] of [[1.3, y0], [-1.3, y0], [-1.3, y1], [1.3, y0], [-1.3, y1], [1.3, y1]]) { A.push(x, y, z); C.push(r, g, b); } } // the street behind the open door
+    { const D2 = room.d / 2; /* the step lying in the light, its edge, the ground, which fades with the way, and pale air: [up, out, colour] */ const B: [number, number, number[]][] = [[0.004, 0.02, [0.36, 0.31, 0.24]], [0.004, 0.40, [0.60, 0.53, 0.40]], [-0.10, 0.41, [0.13, 0.12, 0.10]], [-0.10, 0.55, [0.12, 0.16, 0.07]], [0.30, 0.56, [0.20, 0.24, 0.12]], [0.72, 0.56, [0.36, 0.38, 0.27]], [1.12, 0.56, [0.55, 0.59, 0.55]], [2.2, 0.56, [0.70, 0.80, 0.92]]]; for (let i = 0; i < B.length - 1; i++) for (const [x, j] of [[1.3, 0], [-1.3, 0], [-1.3, 1], [1.3, 0], [-1.3, 1], [1.3, 1]]) { const b = B[i + j]; A.push(x, b[0], D2 + b[1]); C.push(...b[2]); } } // the street behind the open door
     g.setAttribute('position', new THREE.Float32BufferAttribute(A, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); q.pane = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }); S.add(new THREE.Mesh(g, q.pane));
     const f = new THREE.BufferGeometry(); f.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(room.panes.length * 6 * 21), 3)); f.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(room.panes.length * 6 * 21).fill(1), 3)); q.sun = new THREE.Mesh(f, GLOW()); q.sun.frustumCulled = false; q.sun.renderOrder = 3; S.add(q.sun);
     for (const s of room.fires) { const [x, z] = this.at(q.d, s.x, s.z); const m = fires([{ x, y: Y + s.y, z, s: s.s }], { x: X, z: Z }); m.position.set(0, 0, 0); m.rotation.y = 0; const hold = new THREE.Group(); hold.position.set(0, -Y, 0); hold.rotation.y = 0; hold.add(m); m.name = 'hearth'; const free = new THREE.Group(); free.rotation.y = -q.d.ry; free.add(hold); S.add(free); q.lamps.push({ live: true, k: 1, x, y: Y + 0.9, z, r: 0.5, d: 11 }); } { const [x, z] = this.at(q.d, P.lamp[0] - 0.25, P.lamp[2]); q.lamps.push({ live: true, k: 0, x, y: Y + 1.25, z, r: 0.35, d: 9 }); } yield;
@@ -55,24 +57,26 @@ export class Homes {
 
   // ── through the door
   private *walk(to: [number, number], v: number, face?: number): Co { const p = this.g.pl; yield () => { const x = to[0] - p.p.x, z = to[1] - p.p.z, L = Math.hypot(x, z), s = v * this.dt; if (L <= s || L < 0.02) { p.p.x = to[0]; p.p.z = to[1]; this.run = 0; if (face !== undefined) p.yaw = face; return true; } p.p.x += x / L * s; p.p.z += z / L * s; p.prev.copy(p.p); p.yaw += wrapAngle((L > 0.25 || face === undefined ? Math.atan2(x, z) : face) - p.yaw) * Math.min(1, this.dt * 12); this.run = v; return false; }; }
-  /** A hand on the leaf: `w` how far it is there, `a` how far the leaf has gone. */
-  private hand(d: DoorAt, w: number, room: boolean, z: number, y: number) { grab.w = w; if (w <= 0) return; const dir = room ? 1 : -1, x = 0.12 * dir; const [X, Z] = this.at(d, x, z, room); grab.x = X; grab.y = y + 1.02; grab.z = Z; grab.s = 1; grab.look = 0; }
-  private *open(L: Leaves, d: DoorAt, room: boolean, z: number, y: number): Co { let t = 0; yield () => { t += this.dt; this.hold = () => this.hand(d, smooth(0, 1, clamp(t / 0.18)), room, z, y); return t > 0.2; }; this.g.au.play('door'); this.swing(L, 1, 0.5); let u = 0; yield () => { u += this.dt; this.hold = () => this.hand(d, 1 - clamp((u - 0.14) / 0.2), room, z - 0.5 * L.a * (room ? -1 : 1) * (room ? -1 : 1), y); return u > 0.24; }; }
+  /** The left hand flat on the wood, and with it as far as the arm goes: from the street on the left leaf, which gives way; from inside on the one that comes towards him. */
+  private *open(L: Leaves, d: DoorAt, room: boolean, z: number, y: number): Co {
+    const e = room ? 1 : -1, W = room ? LEAF.w : d.w, h = room ? 1 : d.h / LEAF.h; let t = 0, u = -1; this.hold = () => { t += this.dt; const a = L.a * WIDE * (room ? 0.94 : 1), r = 0.44 * W / LEAF.w, x = e * (W / 2 - r * Math.cos(a)) + (room ? 1 : 1) * Math.sin(a) * 0.036, q = z + (room ? 0 : 0.02) - r * Math.sin(a) - e * Math.cos(a) * 0.036, [X, Z] = this.at(d, x, q, room); this.doors.touch(smooth(0, 1, clamp(t / 0.17)) * (u < 0 ? 1 : 1 - smooth(0, 1, clamp((t - u - 0.16) / 0.2))), X, y + 1.06 * h, Z, t <= this.dt * 1.5); };
+    yield () => t > 0.4; this.g.au.play('door'); swing(L, 1, 0.55); u = t; yield () => t - u > 0.27;
+  }
   private hold: (() => void) | null = null;
   private *dark(f: () => void): Co { const F = this.g.ui.fade.style; F.transition = 'opacity .14s linear'; this.g.fade(1, '#2a1d14'); yield 0.15; f(); yield () => true; this.g.fade(0, '#2a1d14'); }
   enter(o: Out) {
     const g = this.g, p = g.pl, d = o.d, q = this.want(d), me = this; g.state = 'cine'; g.dismount(); g.w.fx.clear();
     g.run((function* (): Co {
-      me.eye = { yaw: d.ry, pitch: -0.16 }; const s0 = me.at(d, 0, 0.78, false); yield* me.walk(s0, 2.4, d.ry + Math.PI); yield* me.open(o.leaves, d, false, 0, d.y); o.col.y0 = -900; o.col.y1 = -899; me.finish(q); yield* me.walk(me.at(d, 0, -0.35, false), 2.5);
-      yield* me.dark(() => { me.hold = null; grab.w = 0; me.arrive(q); const [x, z] = me.at(d, 0, q.room!.d / 2 - 0.85); p.place(x, deepOf(q.i) + 0.02, z, d.ry + Math.PI); /* the eye comes round from beside him: behind him is the wall */ g.yaw = d.ry + 1.05; g.pitch = -0.16; g.camSnap = 0; me.eye = { yaw: d.ry + 0.42, pitch: -0.2 }; q.leaves.a = 1; me.swing(q.leaves, 0, 0.62); o.leaves.a = o.leaves.to = 0; o.leaves.t = 1; o.col.y0 = d.y; o.col.y1 = d.y + d.h; });
+      me.eye = { yaw: d.ry, pitch: -0.16 }; const s0 = me.at(d, 0.04, 0.5, false); yield* me.walk(s0, 2.4, d.ry + Math.PI); yield* me.open(o.L, d, false, 0, d.y); o.col.y0 = -900; o.col.y1 = -899; me.finish(q); yield* me.walk(me.at(d, 0, -0.35, false), 2.5);
+      yield* me.dark(() => { me.hold = null; grab.w = 0; me.arrive(q); const [x, z] = me.at(d, 0, q.room!.d / 2 - 0.85); p.place(x, deepOf(q.i) + 0.02, z, d.ry + Math.PI); /* the eye comes round from beside him: behind him is the wall */ g.yaw = d.ry + 1.05; g.pitch = -0.16; g.camSnap = 0; me.eye = { yaw: d.ry + 0.42, pitch: -0.2 }; q.pair.L.a = 1; swing(q.pair.L, 0, 0.62); o.L.a = o.L.to = 0; o.L.t = 1; o.col.y0 = d.y; o.col.y1 = d.y + d.h; });
       yield* me.walk(me.at(d, 0, q.room!.d / 2 - 2.05), 2.2); me.eye = null; g.au.play('latch'); g.ui.fade.style.transition = ''; g.state = 'play'; g.inp.flush(); g.save(true); if (g.s.flags.open && !g.s.flags.button_waits) { g.s.flags.button_waits = 1; g.ui.hint(LINES.button, 5); }
     })());
   }
   leave() {
     const g = this.g, p = g.pl, q = this.in!, d = q.d, me = this, o = this.outs.find(o => o.d === d)!, Z = q.room!.d / 2; g.state = 'cine'; g.seated = false;
     g.run((function* (): Co {
-      me.eye = { yaw: d.ry + Math.PI, pitch: -0.14 }; yield* me.walk(me.at(d, 0, Z - 0.8), 2.4, d.ry); yield* me.open(q.leaves, d, true, Z, deepOf(q.i)); yield* me.walk(me.at(d, 0, Z - 0.36), 2.4);
-      yield* me.dark(() => { me.hold = null; grab.w = 0; me.part(); o.leaves.a = 1; me.swing(o.leaves, 0, 0.7); q.leaves.a = q.leaves.to = 0; q.leaves.t = 1; const [x, z] = me.at(d, 0, 0.42, false); p.place(x, g.w.ph.ground(x, z, d.y + 0.5, 0.6).y + 0.02, z, d.ry); g.yaw = d.ry + Math.PI; g.pitch = -0.12; g.camSnap = 0; me.eye = null; });
+      me.eye = { yaw: d.ry + Math.PI, pitch: -0.14 }; yield* me.walk(me.at(d, -0.04, Z - 0.47), 2.4, d.ry); yield* me.open(q.pair.L, d, true, Z + 0.03, deepOf(q.i)); yield* me.walk(me.at(d, 0, Z - 0.36), 2.4);
+      yield* me.dark(() => { me.hold = null; grab.w = 0; me.part(); o.L.a = 1; swing(o.L, 0, 0.7); q.pair.L.a = q.pair.L.to = 0; q.pair.L.t = 1; const [x, z] = me.at(d, 0, 0.42, false); p.place(x, g.w.ph.ground(x, z, d.y + 0.5, 0.6).y + 0.02, z, d.ry); g.yaw = d.ry + Math.PI; g.pitch = -0.12; g.camSnap = 0; me.eye = null; });
       yield* me.walk(me.at(d, 0, 1.7, false), 2.5); g.au.play('latch'); g.ui.fade.style.transition = ''; g.state = 'play'; g.inp.flush(); g.save(true);
     })());
   }
@@ -83,16 +87,17 @@ export class Homes {
 
   // ── each frame, after the world has moved and before anybody is drawn
   tick(dt: number) {
-    const g = this.g, w = g.w, p = g.pl.p; this.dt = dt; if (g.state === 'title') { if (this.in) this.part(); return; }
+    const g = this.g, w = g.w, p = g.pl.p; this.dt = dt; this.doors.tick(dt); if (g.state === 'title') { if (this.in) this.part(); return; }
     if (this.in && !w.ph.indoor) this.part(); // somebody was carried off: to a fire, into a chapter, home
     if (!this.in && w.ph.indoor) for (const o of this.outs) { const [x, z] = this.at(o.d, 0, 0), y = deepOf(DOORS.indexOf(o.d)); if (Math.hypot(x - p.x, z - p.z) < 7 && Math.abs(p.y - y) < 5) { const q = this.want(o.d); this.finish(q); this.arrive(q); g.pl.place(p.x, y + 0.02, p.z, g.pl.yaw); } }
-    let near: Out | null = null, nd = NEAR; for (const o of this.outs) { const D = Math.hypot(o.d.x - p.x, o.d.z - p.z), on = !this.in && D < SHOWN; o.leaves.root.visible = on; if (on) { this.turn(o.leaves, dt); o.lamp.k = 0.7 * o.leaves.a; if (D < nd) { nd = D; near = o; } } }
+    let near: Out | null = null, nd = NEAR; for (const o of this.outs) { const D = Math.hypot(o.d.x - p.x, o.d.z - p.z); if (!this.in && D < nd) { nd = D; near = o; } }
     if (near) this.want(near.d); if (g.state === 'play' || g.state === 'talk') for (const q of this.live.values()) if (q.job) { const t = performance.now(); while (q.job && performance.now() - t < 2) if (q.job.next().done) q.job = null; break; }
-    if (this.run) { g.pl.speed = this.run; } this.hold?.(); if (this.eye) { g.yaw += wrapAngle(this.eye.yaw - g.yaw) * Math.min(1, dt * 4); g.pitch = damp(g.pitch, this.eye.pitch, 4, dt); }
+    if (this.run) { g.pl.speed = this.run; } this.hold?.(); this.doors.late(); if (this.eye) { g.yaw += wrapAngle(this.eye.yaw - g.yaw) * Math.min(1, dt * 4); g.pitch = damp(g.pitch, this.eye.pitch, 4, dt); }
+    { const c = trueAt(TMPV.copy(w.cam.position)), n = this.in && !g.cutCam && Math.hypot(c.x - p.x, c.y - p.y - 1.45, c.z - p.z) < (this.gone > 0.5 ? 1.0 : 0.9) ? 1 : 0; this.gone = damp(this.gone, n, 16, dt); if (this.gone < 0.02) this.gone = 0; if (g.rig.u.uGone) g.rig.u.uGone.value = this.gone; if (this.gone > 0.3) g.rig.hull.visible = false; else if (this.in) g.rig.hull.visible = true; }
     g.inp.mute = this.in && g.state === 'play' ? (g.pl.mode === 'air' ? CALM_AIR : CALM) : NONE; if (this.in) this.room(this.in, dt); this.carry(dt);
   }
   private room(q: Live, dt: number) {
-    const g = this.g, w = g.w, f = g.s.flags, B = q.bits, t = w.time, night = U.uNight.value as number, h = w.hour, /* the gold of the evening, and half as much of it in the morning */ low = smooth(16.6, 18.3, h) * (1 - smooth(19.3, 20.2, h)) + 0.5 * smooth(5.4, 6, h) * (1 - smooth(7, 8.4, h)), lit = f['lamp_' + q.d.id] !== 0 && (f['lamp_' + q.d.id] === 1 || w.hour > 17.5 || w.hour < 6.5); this.turn(q.leaves, dt);
+    const g = this.g, w = g.w, f = g.s.flags, B = q.bits, t = w.time, night = U.uNight.value as number, h = w.hour, /* the gold of the evening, and half as much of it in the morning */ low = smooth(16.6, 18.3, h) * (1 - smooth(19.3, 20.2, h)) + 0.5 * smooth(5.4, 6, h) * (1 - smooth(7, 8.4, h)), lit = f['lamp_' + q.d.id] !== 0 && (f['lamp_' + q.d.id] === 1 || w.hour > 17.5 || w.hour < 6.5); turn(q.pair.L, dt); q.pair.l.rotation.y = q.pair.L.a * WIDE; q.pair.r.rotation.y = -q.pair.L.a * WIDE * 0.94;
     const c = q.pane!.color; c.setRGB(0.97, 0.90, 0.74).lerp(TMP.setRGB(1.6, 0.62, 0.13), low).lerp(TMP.setRGB(0.10, 0.14, 0.25), smooth(0.05, 0.8, night)); B.shade.visible = lit; q.lamps[q.lamps.length - 1].k = damp(q.lamps[q.lamps.length - 1].k, lit ? 1.25 : 0, 6, dt); q.lamps[0].k = 0.62 + 0.75 * Math.max(night, low) + 0.05 * Math.sin(t * 9) + 0.04 * Math.sin(t * 13.7);
     if ((this.sunT -= dt) < 0) { this.sunT = 0.5; this.light(q, 1 - smooth(0.0, 0.5, night), low); }
     q.lid = damp(q.lid, this.lidOpen ? 1 : 0, 7, dt); B.lid.rotation.set(0, Math.PI, 0); B.lid.rotateX(-q.lid * 1.25); if (this.lidOpen && g.state === 'play') this.lidOpen = false;
@@ -118,7 +123,7 @@ export class Homes {
     const g = this.g, p = g.pl.p, f = g.s.flags, say = (...l: string[]) => g.talk('you', function* () { yield* l; });
     if (!this.in) {
       for (const o of this.outs) { const [x, z] = this.at(o.d, 0, 0.6, false); if (Math.hypot(x - p.x, z - p.z) < 2.2 && Math.abs(p.y - o.d.y) < 1.2) L.push({ x, y: o.d.y, z, r: 1.9, label: HOMES[o.d.id].label, fn: () => this.enter(o), pri: 1 }); }
-      const d = f.home_bowl === 1 ? g.w.actors.by.get('h4') : null; if (d && !d.hide && Math.hypot(d.x - p.x, d.z - p.z) < 3) L.push({ x: d.x, y: d.y, z: d.z, r: 2.8, label: 'Give Tobben his soup', pri: 3, fn: () => { const T = this.spill >= 2.5 ? LINES.spilt : LINES.given; f.home_bowl = 2; g.talk('h4', function* () { yield* T; yield* LINES.tells; }, () => { d.who = { ...d.who, bark: LINES.after }; g.au.play('found'); g.save(); }); } });
+      this.doors.use(L); const d = f.home_bowl === 1 ? g.w.actors.by.get('h4') : null; if (d && !d.hide && Math.hypot(d.x - p.x, d.z - p.z) < 3) L.push({ x: d.x, y: d.y, z: d.z, r: 2.8, label: 'Give Tobben his soup', pri: 3, fn: () => { const T = this.spill >= 2.5 ? LINES.spilt : LINES.given; f.home_bowl = 2; g.talk('h4', function* () { yield* T; yield* LINES.tells; }, () => { d.who = { ...d.who, bark: LINES.after }; g.au.play('found'); g.save(); }); } });
       else if (Number(f.home_bowl ?? 0) >= 2 && this.was !== 'after') { this.was = 'after'; const h = g.w.actors.by.get('h4'); if (h) h.who = { ...h.who, bark: LINES.after }; } return;
     }
     const q = this.in, P = q.room!.spots, Y = deepOf(q.i), put = (k: string, r: number, label: string, fn: () => void, pri = 0) => { const s = P[k], [x, z] = this.at(q.d, s[0], s[2]); L.push({ x, y: Y, z, r, label, fn, pri }); };
@@ -143,4 +148,4 @@ export class Homes {
 }
 /** Light laid over what is there: it brightens the boards and leaves their lines alone, and it never touches the alpha that tells the pen what a pixel is. */
 const GLOW = () => new THREE.MeshBasicMaterial({ fog: false, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexColors: true, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
-const NONE: ReadonlySet<string> = new Set(), CALM: ReadonlySet<string> = new Set(['strike', 'rise', 'ally', 'mount']), CALM_AIR: ReadonlySet<string> = new Set([...CALM, 'jump']), TMP = new THREE.Color();
+const NONE: ReadonlySet<string> = new Set(), CALM: ReadonlySet<string> = new Set(['strike', 'rise', 'ally', 'mount']), CALM_AIR: ReadonlySet<string> = new Set([...CALM, 'jump']), TMP = new THREE.Color(), TMPV = new THREE.Vector3();
