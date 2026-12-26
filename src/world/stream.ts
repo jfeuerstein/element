@@ -56,7 +56,7 @@ export class Stream {
   private wait(k: string, again: () => void) { return new Promise<Built | null>((done, no) => { this.waits.set(k, { done, no, again }); again(); }); }
   private brought = new Map<string, { r: Region; text: string; sheets: string[] }>();
   /** Tells whoever makes the ground about a region that has come: as text, because functions cannot cross. */
-  bring(r: Region, text: string, sheets: string[]) { this.brought.set(r.id, { r, text, sheets }); return this.wait(r.id, () => { if (this.worker) this.worker.postMessage({ open: r.id, text, sheets }); else { this.builder!.bring(r, sheets); this.settle(r.id, null); } }); }
+  bring(r: Region, text: string, sheets: string[], url?: string) { this.brought.set(r.id, { r, text, sheets }); return this.wait(r.id, () => { if (this.worker) this.worker.postMessage({ open: r.id, text, sheets, url }); else { this.builder!.bring(r, sheets); this.settle(r.id, null); } }); }
   /** Has one of its places built. */
   build(region: string, place: string) { const k = `${region}/${place}`; return this.wait(k, () => { if (this.worker) { this.worker.postMessage({ build: [region, place] }); return; } const me = this, { r, sheets } = this.brought.get(region)!; this.builder!.bring(r, sheets); this.clock.add(k, (function* (): Job { let b: Built; try { b = yield* me.builder!.build(region, place); } catch (e) { me.settle(k, null, String(e)); return; } me.settle(k, b); })(), 1, 'build'); }) as Promise<Built>; }
   /** A region has gone. Its tiles go by themselves once they are far away, or now. */
