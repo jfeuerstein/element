@@ -27,7 +27,7 @@ export function porch(k: Kit) {
 }
 /** What stands before the door of the house with the long roof: the painted hand's breadth, and what one hears of it: pans on the wall, and one as large as a table that leans there. Frame of the Third. */
 export function sign(k: Kit) {
-  const g = k.g, [x, z] = LONG, L: [number, number, number, number] = [x + FRONT - 0.035, q3 + 0.09, z - SIDE, H]; k.lit.push(...L); glow(k, PANSHOP.w, PANSHOP.h, 0, [0xa8683a, 0xe0924a, 0x5c3a28]); k.lit.pop();
+  const f = FRAMES[2], g = k.g, [x, z] = LONG; k.at(f.b.x, f.b.z, f.ry, 0); const L: [number, number, number, number] = [x + FRONT - 0.035, q3 + 0.09, z - SIDE, H]; k.lit.push(...L); glow(k, PANSHOP.w, PANSHOP.h, 0, [0xa8683a, 0xe0924a, 0x5c3a28]); k.lit.pop();
   const pan = (u: number, y: number, r: number, c: number, out = 0.08, lean = 0) => { g.push(x + FRONT - 0.17 + out, q3 + y, z - u, H, H - lean); g.lathe([[0, 0], [r * 0.82, 0], [r, r * 0.34], [r * 0.94, r * 0.34], [r * 0.76, 0.03], [0, 0.03]], 16, [c, c, 0xd98a58, 0xb8693c, 0x9a5432, 0x9a5432]); g.pop(); };
   pan(-3.12 + 0.02, 0.62, 0.46, 0xb8693c, 0.62, 0.24); pan(-1.18, 1.78, 0.15, 0xc4794a, 0.02); pan(-1.18, 1.36, 0.11, 0xa85c36, 0.02);
 }

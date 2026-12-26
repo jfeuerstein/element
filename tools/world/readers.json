@@ -145,5 +145,8 @@
   },
   "src/ui/map.ts": {
     "square": [24, "package 6: the map of the one square, and one page cut out of it (`sheet`)"]
+  },
+  "src/regions/stair/rooms/pans.ts": {
+    "copies": [2, "what hangs from the beams, and the dents in the kettle: counted from the middle of their own room, whose group carries the place"]
   }
 }
