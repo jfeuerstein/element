@@ -1,6 +1,6 @@
 // Who is at home in the houses one can go into: people of the crowd, with heads and clothes out of the same table.
 import type { Talk } from '../../../data/story';
-import { face, faces, fem, mill, type Person, wearing } from '../places/folk';
+import { face, fem, mill, type Person, wearing } from '../places/folk';
 import { PEOPLE } from '../people/cast';
 import { spawns } from '../play/cast';
 import { IDLE } from '../story';

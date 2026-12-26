@@ -3,7 +3,6 @@ import type { Actor } from '../../../game/actors';
 import { BEAT, Felt } from '../../../game/felt';
 import type { Co, Game } from '../../../game/game';
 import type { Tales } from '../../../game/tales';
-import { type Cue, direct } from '../../../models/face';
 import type { Pull } from '../../../models/pull';
 import { PEOPLE } from '../people/cast';
 import type { EighthLife } from '../places';
@@ -24,7 +23,7 @@ const dir = (a: number) => V(Math.sin(a), 0, Math.cos(a)), left = (a: number) =>
 /** Behind both of them, on the side of the towels, low: from there one sees how far they lean, the rope up to the mast, and behind it the whole roof. As the roof goes up it goes a step back and looks up. */
 export const EYE = { from: [-85.4, 1.4, -19.9], to: [-80.9, 1.9, -14.54], f: 56, end: { from: [-85.5, 1.3, -20.0], to: [-81.3, 2.8, -14.4], f: 61 }, ally: [-77.1, -12.7] } as const;
 export class Bathing {
-  /** he, whenever one is near */ him: Actor | null = null; busy = false; /** what is being pulled, for the tools */ felt: Felt | null = null; step = ''; private me: Pull = { lean: 0, l: [0, 0], r: [0, 0], down: 0, way: 0, look: 0, t: 0 }; private cues: Cue[] = []; private soft: Soft | null = null; private said = 0; private t = 0;
+  /** he, whenever one is near */ him: Actor | null = null; busy = false; /** what is being pulled, for the tools */ felt: Felt | null = null; step = ''; private me: Pull = { lean: 0, l: [0, 0], r: [0, 0], down: 0, way: 0, look: 0, t: 0 }; private soft: Soft | null = null; private said = 0; private t = 0;
   constructor(private g: Game, private tales: Tales, private life: () => EighthLife | undefined) {}
   private get sound() { const b = this.g.au.bench; return (this.soft ??= b ? new Soft(b.c, b.out, b.noise) : null); }
   private say(t: string, sec = 1.4 + plain(t).length * 0.047) { this.g.ui.hush(true); this.g.ui.say(plain(t)); this.said = sec; } private hush() { this.said = 0; this.g.ui.say(''); this.g.ui.hush(false); }
@@ -35,7 +34,6 @@ export class Bathing {
     if (!this.him) { const a = (this.him = A.extra(HER, PEOPLE.find(q => q.id === HER)!.look, o.x, o.y, o.z, F.ry)); a.sits = true; a.pose = 'haul'; a.pull = this.me; }
     /* the rope is where the roof has it (`Softwater.lean`), and he has the rope */ const a = this.him, run = L!.run, f = this.felt, k = run.lean, G = grip(k), size = a.rig?.root.scale.y || 1, q = hauls({ p: o, yaw: F.ry }, at(G[0], G[1] + 0.17, G[2]), k, this.t), b = f ? f.breath : 0; q.h += 0.014 * b; q.tilt -= 0.07 * b; q.nod = (q.nod ?? 0) - 0.05 * b; this.me.t += dt; this.me.as = draw(q, size); A.place(a, o.x, o.y, o.z, F.ry);
   }
-  private feel(t: string) { const r = this.him?.rig; if (!r) return; this.cues = direct(t).cues; if (this.cues[0]) r.face.mood = this.cues[0].mood; }
   /** The two of them and the roof. */
   *roof(): Co {
     const g = this.g, w = g.w, I = g.inp, L = this.life(); if (!L || !this.him) return; const run = L.run, f = (this.felt = new Felt(!g.set.rhythm)), halt = menus(g), T = new Tread(), me: Pull = { lean: 0, l: [0, 0], r: [0, 0], down: 0, way: 0, look: 0, t: 0 }, size = () => g.rig.root.scale.y || 1, body = g.pl.p.clone(), place = at(N.second[0], 0, N.second[1]), YAW = N.second[2] + F.ry;
