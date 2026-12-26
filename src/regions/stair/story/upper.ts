@@ -20,7 +20,7 @@ export const HAGGLE = {
   look: '*~n They take it out, and look at it on both sides. Then they put it back.', wrong: ["~d It's not for me. ~n Nobody owes me anything. I'd have remembered.", "~n Lovely. ~d No. It's lying in the wrong place.", '~q For me? What have I done? ~s Send it back.'],
   /** When the ring is closed, before she has it back. */
   quiet: ['*~n It has gone quiet. Nine boats lie side by side, and on every one of them somebody stands and does not know what to shout.', '*~n It is covered with felt, and lands without a sound. "Thank you," says somebody behind it, very softly.'],
-  use: { take: 'Put the coin in the basket', /* TODO-WORDS: without a coin, once it is spent */ swing: 'Swing the basket over', talk: (name: string) => `Talk to ${name[0].toLowerCase()}${name.slice(1)}` },
+  use: { take: 'Put the coin in the basket', swing: 'Swing the basket over', talk: (name: string) => `Talk to ${name[0].toLowerCase()}${name.slice(1)}` },
   /** Only at the first boat, and only until the key has been used. */
   help: { turn: (left: string, right: string, use: string) => `${left} and ${right}: turn the pole. ${use}: let it down.`, pull: (key: string) => `Hold ${key}: pull. Let go, reach out, and pull again.` },
 };
