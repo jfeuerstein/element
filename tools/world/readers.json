@@ -161,6 +161,9 @@
   "src/regions/stair/places/afloat.ts": {
     "copies": [1, "the wake behind a sail: counted from the middle of the Sixth, where the mesh itself stands"]
   },
+  "src/regions/stair/places/rinse.ts": {
+    "copies": [1, "tubs' water, rings, strands and clay on the bed of the Fifth: counted from the middle of its floor, where the mesh itself stands"]
+  },
   "src/regions/stair/places/small.ts": {
     "copies": [8, "poles, ducks, drops and the legs of the dog: counted from the middle of their basin, whose group carries the place"]
   },
