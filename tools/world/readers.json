@@ -191,8 +191,14 @@
   "src/regions/stair/places/hay.ts": {
     "picture": [2, "the tones of the hay: counted from the middle of the meadow, where its mesh stands"]
   },
+  "src/regions/stair/play/shoal.ts": {
+    "copies": [1, "the water in forty pairs of hands: counted from where the hero stands, and there the mesh itself is put before each picture"]
+  },
+  "src/regions/stair/play/small.ts": {
+    "matrix": [2, "the middle between two hands: both go through trueAt before anybody reads them"]
+  },
   "src/regions/stair/places/tenth.ts": {
-    "copies": [3, "the water in the tubs and in the bowl on the wall, and the boards between them: counted from the middle of the Tenth, where the meshes themselves stand"]
+    "copies": [5, "the water in the tubs and in the bowl on the wall, the boards between them, their poles and what falls through the slots: counted from the middle of the Tenth, where the meshes themselves stand"]
   },
   "src/regions/stair/parts.ts": {
     "picture": [4, "the streaks under the old water line: `q1` and `q2` come from laidK just before, the other number is a height"]
