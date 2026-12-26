@@ -22,7 +22,7 @@ export const BLUE: Person[] = wearing([
   // he goes over the water under the cloth, a dry sheet on his back; and comes back under the cloth
   P('bl.hat', 'walk', -W5, Q5, -12, H, mill(3, 0, { hat: 'cone', hatCol: 0xe2c078, stout: 1.06 }), { way: [[-W5 - 2.2, -11.4], [-W5 - 0.4, -11.9, Q5], ...FIVE_AT.rafts.map(([x, z]) => [x, z] as [number, number]), [W5 + 0.4, -28.9, Q5], [W5 + 2.2, -28.9, Q5]], pace: 1.0, rest: 7, afloat: DECK, hours: [6.5, 19.5] }),
   // whoever is done for today, or was done forty years ago
-  P('bl.rest', 'sit', -W5 - 3.32, Q5, 24.1, H, vat(0x6a7f4a, 0xf0dca8, { ...fem }), { mood: 17 }), P('bl.old1', 'sit', W5 + 3.32, Q5, 9.6, -H, face({ ...old, hat: 'cone', hatCol: 0xc9a868 })), P('bl.old2', 'sit', W5 + 3.32, Q5, 8.5, -H, face({ ...old, ...fem })),
+  P('bl.rest', 'sit', -W5 - 3.32, Q5, 24.1, H, vat(0x6a7f4a, 0xf0dca8, { ...fem }), { mood: 17 }), P('bl.old1', 'sit', W5 + 3.32, Q5, 9.6, -H, face({ ...old, hat: 'cone', hatCol: 0xc9a868 })), P('bl.old2', 'sit', W5 + 3.32, Q5, 8.5, -H, face({ ...old, ...fem, hair: 0xb9b2ac })),
   P('bl.run1', 'walk', W5 + 3, Q5, 0, 0, face(kid), { way: [[W5 + 3.3, -1.5], [W5 + 3.0, 5.4], [W5 + 2.3, 7.4], [W5 + 2.3, 11], [W5 + 3.1, 13.2], [W5 + 3.3, 16.4]], pace: 2.9, rest: 3 }),
 ]);
 /** The day on which the red hangs over the water (play/rinse.ts): whoever passes stands still for a moment. Two on the terrace, one at the edge of the quay, and two who only came by. */
