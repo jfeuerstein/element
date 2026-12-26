@@ -31,6 +31,7 @@ export interface Live { d: DoorAt; i: number; job: Generator<void, void> | null;
 interface Out { d: DoorAt; L: Leaves; col: Col }
 
 export class Homes {
+  /** he is the one who does something: no pencil in his hand, and the picture is of him */ busy = false;
   /** in a corner of a room the eye comes too near to him: 1 is not there at all */ gone = 0;
   /** the front doors, and who answers at them */ doors: Doors; /** who is in a house for an hour or two */ lodgers = new Lodgers(this); says(id: string) { return this.lodgers.says(id); }
   /** the room one is in */ in: Live | null = null; private live = new Map<string, Live>(); private outs: Out[] = []; private dt = 0; private run = 0; private sunT = 0;
@@ -62,7 +63,7 @@ export class Homes {
   private finish(q: Live) { while (q.job) if (q.job.next().done) q.job = null; }
 
   // ── through the door
-  private *walk(to: [number, number], v: number, face?: number, y = this.in ? deepOf(this.in.i) : this.g.pl.p.y, by: [number, number][] = []): Co { yield stroll(this.g, [...by, to], y, v, face, () => this.dt, v => { this.run = v; }); }
+  *walk(to: [number, number], v: number, face?: number, y = this.in ? deepOf(this.in.i) : this.g.pl.p.y, by: [number, number][] = []): Co { yield stroll(this.g, [...by, to], y, v, face, () => this.dt, v => { this.run = v; }); }
   /** The left hand flat on the wood, and with it as far as the arm goes: from the street on the left leaf, which gives way; from inside on the one that comes towards him. */
   private *open(L: Leaves, d: DoorAt, room: boolean, z: number, y: number): Co {
     const e = room ? 1 : -1, W = room ? LEAF.w : d.w, h = room ? 1 : d.h / LEAF.h; let t = 0, u = -1; this.hold = () => { t += this.dt; const a = L.a * WIDE * (room ? 0.94 : 1), r = 0.44 * W / LEAF.w, x = e * (W / 2 - r * Math.cos(a)) + (room ? 1 : 1) * Math.sin(a) * 0.036, q = z + (room ? 0 : 0.02) - r * Math.sin(a) - e * Math.cos(a) * 0.036, [X, Z] = this.at(d, x, q, room); this.doors.touch(smooth(0, 1, clamp(t / 0.17)) * (u < 0 ? 1 : 1 - smooth(0, 1, clamp((t - u - 0.16) / 0.2))), X, y + 1.06 * h, Z, t <= this.dt * 1.5); };
@@ -104,16 +105,20 @@ export class Homes {
     if (near) this.want(near.d); if (g.state === 'play' || g.state === 'talk') for (const q of this.live.values()) if (q.job) { const t = performance.now(); while (q.job && performance.now() - t < 2) if (q.job.next().done) q.job = null; break; }
     if (this.run) { g.pl.speed = this.run; } this.hold?.(); this.doors.late(); if (this.eye) { g.yaw += wrapAngle(this.eye.yaw - g.yaw) * Math.min(1, dt * 4); g.pitch = damp(g.pitch, this.eye.pitch, 4, dt); }
     { // all there from 0.85 m, not there at all under 0.7: it is a switch, the dots are only the tenth of a second between. In a talk or a sitting view nobody stands between the eye and the one who speaks
-      const c = trueAt(TMPV.copy(w.cam.position)), set = !!g.cutCam || g.state === 'talk'; let n = 0; if (this.in) { if (Math.hypot(c.x - p.x, c.y - p.y - 1.45, c.z - p.z) < (this.gone > 0.5 ? 0.85 : 0.7)) n = 1; const a = w.actors.by.get(g.talkId ?? ''), l = a && !a.hide ? { x: a.x, y: a.y + 1.3, z: a.z } : g.cutCam ? trueAt(TMPW.copy(g.cutCam.l)) : null; if (set && l) { const dx = l.x - c.x, dz = l.z - c.z, L = dx * dx + dz * dz || 1, k = ((p.x - c.x) * dx + (p.z - c.z) * dz) / L; if (k > 0 && k < 0.94 && Math.hypot(c.x + dx * k - p.x, c.z + dz * k - p.z) < 0.42 && c.y + (l.y - c.y) * k < p.y + 1.85) n = 1; } }
+      const c = trueAt(TMPV.copy(w.cam.position)), set = !!g.cutCam || g.state === 'talk'; let n = 0; if (this.in) { if (Math.hypot(c.x - p.x, c.y - p.y - 1.45, c.z - p.z) < (this.gone > 0.5 ? 0.85 : 0.7)) n = 1; const a = w.actors.by.get(g.talkId ?? ''), l = a && !a.hide ? { x: a.x, y: a.y + 1.3, z: a.z } : g.cutCam ? trueAt(TMPW.copy(g.cutCam.l)) : null; if (set && l && !this.busy) { const dx = l.x - c.x, dz = l.z - c.z, L = dx * dx + dz * dz || 1, k = ((p.x - c.x) * dx + (p.z - c.z) * dz) / L; if (k > 0 && k < 0.94 && Math.hypot(c.x + dx * k - p.x, c.z + dz * k - p.z) < 0.42 && c.y + (l.y - c.y) * k < p.y + 1.85) n = 1; } }
       this.gone = set && n ? 1 : n > this.gone ? Math.min(n, this.gone + dt * 10) : Math.max(n, this.gone - dt * 10); if (g.rig.u.uGone) g.rig.u.uGone.value = this.gone; if (this.gone > 0.3) g.rig.hull.visible = false; else if (this.in) g.rig.hull.visible = true; }
     this.lodgers.tick(dt); this.watch(dt); g.inp.mute = this.in && g.state === 'play' ? (g.pl.mode === 'air' ? CALM_AIR : CALM) : NONE; if (this.in) this.room(this.in, dt); else this.talked(); abroad(this, dt);
   }
   /** Is somebody at home there, just now? */
   home(id: string) { const o = HOMES[id].host, h = this.g.w.hour; return !!o && (!o.hours || (h >= o.hours[0] && h < o.hours[1])); }
   /** What was done in a house is talked about in the street, once, by somebody who can know it. */
-  private said = new Map<string, [Who, string[] | undefined]>();
-  private talked() { const g = this.g, f = g.s.flags; for (const q of TALKED) { const done = Number(f[q.flag] ?? 0) >= q.from; if (this.said.has(q.who)) { if (!done) /* another atlas */ this.hush(); continue; } if (!done || (q.hours && this.now - Number(f[q.hours] ?? 0) < 10)) continue; const a = g.w.actors.by.get(q.who); if (a) { this.said.set(q.who, [a.who, a.who.bark]); a.who = { ...a.who, bark: [...(typeof q.lines === 'function' ? q.lines(f) : q.lines), ...(a.who.bark ?? []).slice(0, 1)] }; } } }
-  private hush() { for (const [id, [w]] of this.said) { const a = this.g.w.actors.by.get(id); if (a) a.who = { ...a.who, bark: w.bark }; } this.said.clear(); }
+  private said = new Map<string, [Who, string[] | undefined, number]>();
+  private sayT = 0; private talked() {
+    if ((this.sayT -= this.dt) > 0) return; this.sayT = 0.4;
+    const g = this.g, f = g.s.flags, now = (q: (typeof TALKED)[number]) => Number(f[q.flag] ?? 0) >= q.from && !(q.hours && this.now - Number(f[q.hours] ?? 0) < 10), first = new Map<string, number>(); TALKED.forEach((q, i) => { if (!first.has(q.who) && now(q)) first.set(q.who, i); }); for (const id of this.said.keys()) if (!first.has(id)) /* another atlas */ { this.hush(); break; }
+    for (const [who, i] of first) { const was = this.said.get(who); if (was?.[2] === i) continue; const a = g.w.actors.by.get(who); if (!a) continue; const own = was ? was[1] : a.who.bark, q = TALKED[i]; this.said.set(who, [a.who, own, i]); a.who = { ...a.who, bark: [...(typeof q.lines === 'function' ? q.lines(f) : q.lines), ...(own ?? []).slice(0, 1)] }; }
+  }
+  private hush() { for (const [id, [, own]] of this.said) { const a = this.g.w.actors.by.get(id); if (a) a.who = { ...a.who, bark: own }; } this.said.clear(); }
   /** Hours since the story began. */
   get now() { return this.g.s.day * 24 + this.g.w.hour; }
   private room(q: Live, dt: number) {

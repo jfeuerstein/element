@@ -209,7 +209,7 @@ export const ROOM3 = {
 /** Out of doors, from the day after. */
 export const AFTER = {
   hum: { dao: '~h Hm, hm, hm. ~n ...What? I am not singing. That is only what the fire does.', tavik: '~w That tune. The whole quay has got it. ~r I caught it from a man with a crate.', hanzei: '~n ...I beg your pardon. It has been in my head since the harbour. ~d It is not a march. I noticed that quite late.', wick: '~j Hm hm HM! ~n It is good for running. The last one is where you jump!' } as Record<string, string>,
-  whistle: ['Somebody whistles three notes', 'Three notes, from somewhere among the houses'],
+  whistle: ['Somebody is whistling. You know those three notes.', '', 'Somebody mends a net, to three notes that you know.'],
   bench: ['*~n They sit next to each other and look at the water. There is room for a third between them, and nobody is sitting there.', '*~n "Fourteen", says he. ~n "Fourteen", says she.', '*~d Then they begin again from the front.'], wall: ['*~n On the wall between them stands a pot. There are two spoons in it.', '*~n They stand on their own sides. They have not got any further than that. ~w It smells of leek.'],
 };
 export const LATER3: { who: string; key: string; when: (f: F) => boolean; lines: string[] }[] = [

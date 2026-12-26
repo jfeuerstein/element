@@ -12,6 +12,7 @@ import { smoke } from '../render/smoke';
 import type { Actor } from './actors';
 import type { Co, Game } from './game';
 import { front, stroll } from './stroll';
+import { knocked } from './acts3';
 import { grab } from './second';
 
 /** Two leaves in their frame. `a`: 0 shut, 1 wide open; `to`: where they are going, and in how many seconds. */
@@ -124,7 +125,7 @@ export class Doors {
   /** Called by the game in each frame of a cut, before anybody is drawn. */
   late() { if (this.slow) this.g.pl.speed = this.slow; this.each?.(); }
   knock(D: Door) {
-    const g = this.g, d = D.d, me = this, k = KNOCKS[d.id], night = this.asleep(D), n = D.times++; g.state = 'cine'; g.dismount();
+    const g = this.g, d = D.d, me = this, k = KNOCKS[d.id], night = this.asleep(D), n = D.times++; g.state = 'cine'; g.dismount(); knocked(g.homes, d.id);
     const text = d.shed ? SHEDS[(D.i * 5 + n * 0) % SHEDS.length] : !k ? OTHERS[(D.i + n) % OTHERS.length] : night && k.how !== 'none' ? (k.night ?? [GRUMBLES[(D.i * 3 + n) % GRUMBLES.length]])[Math.min(n, (k.night?.length ?? 1) - 1)] : (n === 1 || (n === 0 && D.i % 3 === 0)) && k.page?.[g.s.pages[d.place] as 'seal'] ? k.page[g.s.pages[d.place] as 'seal']! : k.day[Math.min(k.page?.[g.s.pages[d.place] as 'seal'] && n > 1 ? n - 1 : n, k.day.length - 1)];
     g.run((function* (): Co {
       yield me.walk(d, [0.02, 0.56], 2.2, d.ry + Math.PI); const [x, z] = me.at(d, -0.1, 0.075), f = [Math.sin(d.ry), Math.cos(d.ry)]; let t = 0, hit = 0; const beats = d.shed ? [0.3] : [0.3, 0.5, 0.78];

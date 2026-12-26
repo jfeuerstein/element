@@ -102,7 +102,7 @@ const oven: Act = {
 // ───────── the ship
 const ship: Act = {
   *make() {},
-  tick(h, q, dt) { const n = q.n, w = h.g.w, f = q.room!.spots.funnel; if ((n.puff = (n.puff ?? 0) - dt) < 0) { n.puff = 0.34; const p = spot(h, q, f[0], f[1], f[2]); w.fx.puff(p.x, p.y, p.z, 1, 0xd8d2c6, { v: 0.05, up: 0.34, s: 0.055, g: -0.1, life: 1.5 }); } },
+  tick(h, q, dt) { const n = q.n, w = h.g.w, f = q.room!.spots.funnel; if ((n.puff = (n.puff ?? 0) - dt) < 0) { n.puff = 0.5; const p = spot(h, q, f[0], f[1], f[2]); w.fx.puff(p.x, p.y + 0.06, p.z, 1, 0xcfc6b6, { v: 0.05, up: 0.4, s: 0.2, g: -0.1, life: 1.4 }); } },
   uses(h, q, put) {
     const g = h.g, f = g.s.flags, T = ROOM2.ship, cap = h.lodgers.who('deck'); put('list', 1.2, 'Read the list by the door', () => tell(h, ...T.list)); put('letters', 0.9, 'Open the letterbox', () => tell(h, ...T.letters)); put('wheel', 1.0, 'Turn the wheel', () => { g.au.play('door'); next(h, 'wheel', T.wheel); }); put('fish', 1.2, 'Look at the fish on the wall', () => tell(h, ...T.wall));
     put('knock', 0.9, 'Knock on her side', () => { g.au.play('knock'); if (cap) g.talk('w3', function* () { yield* T.knock; }); else tell(h, ...T.hollow); });
