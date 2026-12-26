@@ -6,6 +6,7 @@ import { beast } from '../models/animals'; import { Critter, Herds } from './her
 import { animate, growing, Look, person, Pose, Rig, unmake } from '../models/people';
 import type { Pull } from '../models/pull';
 import { LISTEN } from '../models/stance';
+import { overHills } from '../render/fall';
 import { U } from '../render/ink';
 import type { Physics } from '../world/physics'; import type { Job, Spawn } from '../world/contract';
 
@@ -51,7 +52,7 @@ export class Actors {
   /** One piece of work per frame so walking somewhere new never stalls: a little of one waiting person (`grow`), or an animal. */
   pump() { const f = this.queue.shift(); f?.(); return this.queue.length; }
   place(a: Actor, x: number, y: number, z: number, yaw = a.yaw) { a.x = a.tx = a.hx = x; a.y = a.hy = y; a.z = a.tz = a.hz = z; a.yaw = a.hyaw = yaw; if (a.rig) { a.rig.root.position.set(x, y, z); a.rig.root.rotation.y = yaw; } }
-  lit(x: number, y: number, z: number): number { if (this.ph.indoor) return 0; const d = U.uSunDir.value; this.ph.through = U.uFore.value > 0.2 ? 'ringside' : ''; /* the backdrop of a bout takes no light from the two in front of it */ const r = this.ph.ray(x, y, z, d.x, d.y, d.z, 26, 0.6); this.ph.through = ''; return r < 26 ? 0 : 1; }
+  lit(x: number, y: number, z: number): number { if (this.ph.indoor) return 0; const d = U.uSunDir.value; this.ph.through = U.uFore.value > 0.2 ? 'ringside' : ''; /* the backdrop of a bout takes no light from the two in front of it */ const r = this.ph.ray(x, y, z, d.x, d.y, d.z, 26, 0.6); this.ph.through = ''; return r < 26 ? 0 : overHills((a, b) => this.ph.t.height(a, b), x, y, z, d); }
   update(dt: number, t: number, cam: THREE.Vector3, me: { x: number; y: number; z: number; speed: number }, talking: string, cine = false) {
     const ph = this.ph; let feet = 0, alive = 0, worst: Actor | null = null; if (this.work.length) this.tend(me.x, me.z); for (const a of this.list) {
       const d = (a.near = Math.hypot(a.x - me.x, a.z - me.z, (a.y - me.y) * 0.5)), dc = Math.hypot(a.x - cam.x, a.z - cam.z), off = (a.off = Math.min(d, dc)), vis = !a.hide && !(a.who.id !== talking && dc < 1.5 && !cine) && off < SIGHT && (Math.abs(a.y - me.y) < 90); if (a.rig) { alive++; if (!vis && a.who.id !== talking && (a.hide || off > SIGHT + 10) && (!worst || off > worst.off!)) worst = a; } if (!vis) { if (a.rig) a.rig.root.visible = false; if (a.run && (!a.of || ph.t.ready(a.x, a.z))) this.step(a, dt); continue; } if (!a.rig) { if (!(a as any).q) { (a as any).q = 1; this.queue.push(() => this.grow(a)); } continue; }

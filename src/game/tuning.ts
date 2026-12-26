@@ -19,6 +19,8 @@ export const TU = {
   boutRoom: 1.8, boutLow: 2.16, boutFov: 32, boutGap: 2.5, /** room added on the side of the one who is struck */ boutHit: 0.8, /** the same for fire, water and wind, which go on past them, and how far the picture shifts that way besides */ boutWide: 1.5, boutShift: 0.36, /** a turn of the whole figure towards the picture; the drawings in moves.ts open the chest by themselves */ boutTurn: 0, /** and on the side of the one who goes down for good */ boutFall: 1.7,
   /** How far the painted world steps back behind the figures: 0 leaves it as bright as they are, 1 holds it to one quiet hue. */
   stage: 1,
+  /** how much light hangs in the air towards the sun, with gaps behind trees and eaves; 0 none */
+  air: 1,
   /** Width of the light along a figure's edge, and of the line round it, in metres. */
   rim: 0.0125, line: 0.0030, /** how much heavier that line gets in a close-up */ lineClose: 0.8,
 };
