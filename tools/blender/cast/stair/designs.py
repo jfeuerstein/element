@@ -36,6 +36,14 @@ def patch(h, pts, w, n=22, m=5, c=SKIN, rag=0., up=0., dark=0.):
     """Another colour lying on the skin, with no edge of its own: a dab of flour. pts: (degrees, height) along it, w half its width in metres, up: over another one, dark: how deep in shade (with c=SKIN: a fold)."""
     q = np.array(pts, float); t = np.linspace(0, 1, n); a, y = (np.interp(t, np.linspace(0, 1, len(q)), q[:, k]) for k in (0, 1)); a, y = (np.convolve(np.pad(v, 3, 'edge'), np.ones(7) / 7, 'valid') for v in (a, y)); r = w * np.sin(np.pi * np.clip(t * .97 + .015, 0, 1)) ** .55 * (1 + .22 * np.sin(t * 9)); e = lambda i, u: 1 + rag * (np.sin(i * 1.9 + (1.3 if u > 0 else 0)) * .6 + np.sin(i * 3.1 + (2.1 if u > 0 else 0)) * .4); ta, ty = np.gradient(a) * .00175, np.gradient(y); tl = np.hypot(ta, ty); G = np.array([[h.at(A - R * u * e(i, u) * ty[i] / tl[i] / .00175, Y + R * u * e(i, u) * ta[i] / tl[i], .0010 + up - .0006 * abs(u)) for u in np.linspace(-1, 1, m)] for i, (A, Y, R) in enumerate(zip(a, y, r))]); P, F = grid(G, False); N = normals(P, F); F = F if (N * (P - np.array([0, CY0, CZ]))).sum(1).mean() > 0 else F[:, ::-1]; N = unit(normals(P, F) * .4 + unit(P - np.array([0, CY0, CZ])) * .6)
     k = len(P); W = np.zeros((k, 30)); W[:, 2] = 1; h.parts.append(dict(P=P, F=np.array(F), C=np.full(len(F), c), W=W, N=N, U=N, L=np.zeros(k), K=np.full(k, 2), G=np.zeros((k, 4)), S=np.full(k, float(dark))))
+def flecks(h, L, c=SKIN, dark=.8):
+    """Freckles: (degrees, height, half width in metres) of each, a flat dot on the skin. The shader has some of its own, too pale to be seen on a fair face."""
+    P, F, N = [], [], []
+    for a, y, r in L:
+        c0 = h.at(a, y, .0006); o = unit(c0 - np.array([0, CY0 - .02, 0])); k = len(P); P.append(c0 + o * .0003); N.append(o)
+        for t in np.arange(6) / 6 * 2 * np.pi: P.append(h.at(a + np.degrees(r * np.cos(t) / .085), y + r * .8 * np.sin(t), .0006)); N.append(o)
+        for i in range(6): f = [k, k + 1 + i, k + 1 + (i + 1) % 6]; p = [P[j] for j in f]; F.append((f if np.dot(np.cross(p[1] - p[0], p[2] - p[0]), o) > 0 else f[::-1]) + [-1])
+    n = len(P); W = np.zeros((n, 30)); W[:, 2] = 1; N = np.array(N); h.parts.append(dict(P=np.array(P), F=np.array(F), C=np.full(len(F), c), W=W, N=N, U=N, L=np.zeros(n), K=np.full(n, 2), G=np.zeros((n, 4)), S=np.full(n, float(dark))))
 def stubble(h, top, low=None, end=74, step=3):
     """What a razor has not seen for a week: another colour on jaw and lip with a clean edge, as a brush would set it down. top, low: heights by angle; without low it goes round under the jaw."""
     A = np.arange(-end, end + .1, step); lo = low or (lambda a: h.p.cy - .004 + .030 * float(np.clip((abs(a) - 30) / 44, 0, 1)) ** 1.4); T = np.linspace(0, 1, 10 if low is None else 4); G = np.array([[h.at(a, lerp(top(a), min(lo(a), top(a) - .0002), t), .0018 * float(np.clip(min(t, 1 - t) * 8 + .35, 0, 1))) for a in A] for t in T]); P, F = grid(G, False); o = np.array([0, CY0 - .05, 0]); F = F if (normals(P, F) * (P - o)).sum() > 0 else F[:, ::-1]; N = unit(normals(P, F) * .8 + unit(P - o) * .2); k = len(P)
@@ -188,6 +196,7 @@ def ilo(h):
     for a, y, way, L, w in ((-40, 46, 20, .038, .0120), (-26, 48, -6, .048, .0140), (-10, 49, 24, .040, .0125), (4, 50, -4, .054, .0145), (18, 48, -20, .044, .0125), (32, 47, 10, .050, .0135), (46, 42, -8, .036, .0110)): cut(a, y, way, L, w, up=.0135, curl=.002)
     for sg in (1, -1):
         for a, y, way, L, w in ((62, 32, -10, .036, .0110), (72, 16, 4, .030, .0085), (98, 24, 12, .036, .0125), (118, 16, 14, .038, .0135), (138, 0, 10, .038, .0140), (162, -8, 6, .036, .0140)): cut(a * sg, y + float(h.R.uniform(-2, 2)), way * sg + float(h.R.uniform(-8, 8)), L, w, up=.0105, curl=.003)
+    e = h.p.ey; flecks(h, [(sg * a + da, e - y, r) for sg, da in ((1, 0), (-1, 1.6)) for a, y, r in ((13, .0165, .0009), (18, .0205, .0011), (22, .0160, .0008), (26, .0215, .0010), (31, .0175, .0009), (21, .0265, .0008), (35, .0230, .0008), (15, .0235, .0007))] + [(-2.5, e - .0120, .0008), (3.5, e - .0150, .0009), (.5, e - .0195, .0007)])
     winnow(h, [.004, .1960, -.020], .262, (-.05, .10))
 def winnow(h, c, R, tilt, n=64, K=17):
     """A winnowing tray: strips of split bamboo laid over two and under two, so that the plait runs in steps across it, a shallow edge turned up all round and a rim of two hoops bound with cane. It lies upside down on a head."""
