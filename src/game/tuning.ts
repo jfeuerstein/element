@@ -5,7 +5,12 @@ export const TU = {
   glideFwd: 12.5, glideSink: 1.9, glideTurn: 2.3, glideCost: 2.6, skyTop: 230, swim: 3.4, swimFast: 5.2,
   riseV: 14.5, riseCost: 12, riseCd: 0.55, pillarH: 6.5, pillarLife: 26, pillarT: 0.28, jetV: 11.5, jetCost: 16, grappleRange: 38, grappleV: 24,
   skateV: 13, skateCost: 3.2, mountRun: 13.5, mountClimb: 5.2, mountJump: 9.5,
-  camDist: 5.4, camHeight: 1.62, camK: 16, fov: 60,
+  /** what only one companion can do. Stone: how fast one runs up a steep hill, how far and how steep a road goes, how long it stands */ stairV: 8, roadMax: 34, roadRise: 0.85, roadLife: 300,
+  /** tide: the fastest a slide gets downhill, the throw forward, and the room in the sea: its half width, its depth, seconds */ slideMax: 20, slipV: 15, slipT: 0.42, seaR: 15, seaDeep: 13, seaT: 50,
+  /** ember: a start like a shot, and heat under the glider */ heatV: 17, heatT: 1.25, heatCost: 8, soar: 1.5, soarCost: 7.5, campT: 240,
+  /** rope and eyes: the longer line, and what the kite sees */ hookWick: 1.42, kiteR: 260, kiteT: 75,
+  /** seconds the key that asks for help is held to change who walks along */ askHold: 0.34,
+  camDist: 5.4, camHeight: 1.62, camK: 16, fov: 60, /** coming into a house the eye goes from here to there, radians round from behind him */ inFrom: 1.5, inTo: 0.98,
   /** New drawings a second for people and animals; 0 moves them smoothly. */
   drawFps: 14,
   /** Seconds everything holds still when a blow lands. */

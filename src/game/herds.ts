@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { clamp, damp, dampAngle, RNG, wrapAngle } from '../core/math';
 import { HERDS } from '../data/cast';
 import { animBeast, Beast, beast } from '../models/animals'; import { heed, rise, wings } from '../models/beastmove';
-import type { Physics } from '../world/physics';
+import type { Physics } from '../world/physics'; import type { Spawn } from '../world/contract'; import type { Stream } from '../world/stream'; import { ACROSS, type Held, TILE } from '../world/tiles';
 
 /** `size`: the circle it needs to turn round in, metres. `deep`: how much water it stands in and no more. `tide`: it goes out on what the sea leaves dry, the others keep to places that are right at high water too; `shore`: it keeps to the water's edge.
  *  `go`, `run`: metres a second; `turn`: radians a second, what is heavy takes its time; `steep`: rise over run it can walk. `see`: how near you are when it looks up; `shy`: it flees from somebody who runs this near, `near`: from anybody this near; `come`: it comes this close to somebody who stands still, and `lamp`: only to a lit lamp. */
@@ -14,7 +14,7 @@ export const NATURE: Record<string, Nature> = {
   heronseal: { size: 0.95, deep: 1.1 /* it floats */, go: 0.9, run: 3, turn: 1, see: 10, shy: 5, near: 1.6 }, lanterncrab: { size: 0.6, deep: 0.08, tide: true, shore: true, go: 0.7, run: 0.7, turn: 1.6, see: 5 },
   tidehare: { size: 0.55, deep: 0.05, tide: true, go: 1.8, run: 5.5, turn: 5, see: 13, shy: 9, near: 2.6 }, foxhen: { size: 0.45, deep: 0, go: 1.1, run: 5.5, turn: 4, see: 8, shy: 3, come: 1.5 }, bellowl: { size: 0.45, deep: -0.02, go: 0, run: 0, turn: 3, see: 12, shy: 6, near: 2.8 },
 };
-export interface Critter { kind: string; b: Beast | null; x: number; y: number; z: number; yaw: number; hx: number; hz: number; r: number; tx: number; tz: number; wait: number; sp: number; ph: number; fly: boolean; shade: number; scare: number; /** the sea when it was last looked at; NaN: nobody has looked since it was far away */ lv: number; /** seconds it goes on looking at you, and until it looks again */ eye: number; seen: boolean; /** what goes out with the tide: its ways back */ ebb?: Ebb; /** it is on the way back: the crossing it goes to */ up?: number; /** seconds until it minds again whether its place is right */ mull: number; /** a short flight: how far along, how long, from where to where */ air?: { s: number; T: number; a: number[]; b: number[]; h: number } }
+export interface Critter { kind: string; /** the herd of a region it came with */ of?: string; b: Beast | null; x: number; y: number; z: number; yaw: number; hx: number; hz: number; r: number; tx: number; tz: number; wait: number; sp: number; ph: number; fly: boolean; shade: number; scare: number; /** the sea when it was last looked at; NaN: nobody has looked since it was far away */ lv: number; /** seconds it goes on looking at you, and until it looks again */ eye: number; seen: boolean; /** what goes out with the tide: its ways back */ ebb?: Ebb; /** it is on the way back: the crossing it goes to */ up?: number; /** seconds until it minds again whether its place is right */ mull: number; /** a short flight: how far along, how long, from where to where */ air?: { s: number; T: number; a: number[]; b: number[]; h: number } }
 
 /** Quicker than Math.hypot, and asked thousands of times a picture. */ const len = (x: number, z: number) => Math.sqrt(x * x + z * z);
 /** Low plants and stones an animal's body must not touch, each a circle on the ground. */
@@ -23,6 +23,9 @@ const K = 8, key = (i: number, j: number) => (i + 2048) * 4096 + j + 2048;
 export class Cover {
   private grid = new Map<number, number[]>();
   add(x: number, z: number, r: number) { const R = r + 1.8; for (let i = Math.floor((x - R) / K); i <= Math.floor((x + R) / K); i++) for (let j = Math.floor((z - R) / K); j <= Math.floor((z + R) / K); j++) { const k = key(i, j); let a = this.grid.get(k); if (!a) this.grid.set(k, a = []); a.push(x, z, r); } }
+  /** What grows on a tile, and out again. */
+  *join(t: Held): Generator<void> { let n = 0; for (const type in t.t.plants) { const r = LOW[type], m = t.t.plants[type]; if (r) for (let o = 0; o < m.length; o += 16) { this.add(m[o + 12], m[o + 14], r * Math.max(Math.hypot(m[o], m[o + 1], m[o + 2]), Math.hypot(m[o + 8], m[o + 9], m[o + 10]))); if (++n % 300 === 0) yield; } } }
+  leave(t: Held) { const x = (t.a - ACROSS / 2) * TILE, z = (t.b - ACROSS / 2) * TILE, on = (p: number, q: number) => p >= x && q >= z && p < x + TILE && q < z + TILE; for (let i = Math.floor(x / K) - 1; i <= (x + TILE) / K + 1; i++) for (let j = Math.floor(z / K) - 1; j <= (z + TILE) / K + 1; j++) { const k = key(i, j), a = this.grid.get(k); if (!a) continue; const b: number[] = []; for (let q = 0; q < a.length; q += 3) if (!on(a[q], a[q + 1])) b.push(a[q], a[q + 1], a[q + 2]); if (b.length) this.grid.set(k, b); else this.grid.delete(k); } }
   /** How far a circle reaches into the nearest of them. */
   over(x: number, z: number, r: number) { const a = this.grid.get(key(Math.floor(x / K), Math.floor(z / K))); let w = 0; if (a) for (let i = 0; i < a.length; i += 3) { const dx = a[i] - x, dz = a[i + 1] - z, R = a[i + 2] + r; if (dx * dx + dz * dz < R * R) w = Math.max(w, R - len(dx, dz)); } return w; }
 }
@@ -34,13 +37,19 @@ export function cover(flora: object): Cover {
   return C;
 }
 
+/** Work that can be laid down between two steps, done in one go. */ const now = <R>(g: Generator<void, R>): R => { let r; do r = g.next(); while (!r.done); return r.value; };
+
 /** The ground between the tides round the place where one animal sits out high water, metre by metre. `last`: how high the sea may stand, and rise, when it sets off from there and still comes home with dry feet. Where no way leads back it is -9, and there it never goes. */
 class Ebb {
   private n: number; private x0: number; private z0: number; private h: Float32Array; last: Float32Array; /** metres of ground that the sea covers and leaves again */ room = 0;
   /** `need`: the highest sea at which a place is right, -9 if it never is; `rest`: whether it can sit there; `late`: how much the sea rises while the animal walks a metre; `top`: high water. */
-  constructor(private t: { height(x: number, z: number): number }, private need: (x: number, z: number) => number, rest: (x: number, z: number) => boolean, dry: [number, number], x: number, z: number, R: number, private late: number, private top: number) {
-    const n = (this.n = Math.ceil(R) * 2 + 1), x0 = (this.x0 = Math.round(x) - Math.ceil(R)), z0 = (this.z0 = Math.round(z) - Math.ceil(R)), N = n * n, L = (this.last = new Float32Array(N).fill(-9)), q = new Float32Array(N), h = (this.h = new Float32Array(N)); for (let i = 0; i < N; i++) { h[i] = t.height(this.x(i), this.z(i)); q[i] = h[i] < -1.1 ? -9 : need(this.x(i), this.z(i)); }
-    L[dry[0] - x0 + (dry[1] - z0) * n] = 9; for (let turn = 0, more = true; more; turn++) { more = false; for (let k = 0; k < N; k++) { const i = turn % 2 ? N - 1 - k : k; if (q[i] < -8) continue; const j = this.step(i, L[i] + 1e-4); if (j < 0) continue; const v = this.time(i, j);
+  constructor(private t: { height(x: number, z: number): number }, private need: (x: number, z: number) => number, private rest: (x: number, z: number) => boolean, private dry: [number, number], x: number, z: number, R: number, private late: number, private top: number) {
+    const n = (this.n = Math.ceil(R) * 2 + 1); this.x0 = Math.round(x) - Math.ceil(R); this.z0 = Math.round(z) - Math.ceil(R); this.last = new Float32Array(n * n).fill(-9); this.h = new Float32Array(n * n);
+  }
+  /** Goes over all of it until nothing changes any more: up to a tenth of a second, so it is done in small pieces where somebody is playing. */
+  *learn(): Generator<void> {
+    const { n, x0, z0, need, rest, dry, top, last: L, h, t } = this, N = n * n, q = new Float32Array(N); for (let i = 0; i < N; i++) { if (i % 40 === 39) yield; h[i] = t.height(this.x(i), this.z(i)); q[i] = h[i] < -1.1 ? -9 : need(this.x(i), this.z(i)); }
+    L[dry[0] - x0 + (dry[1] - z0) * n] = 9; for (let turn = 0, more = true; more; turn++) { more = false; for (let k = 0; k < N; k++) { if (k % 512 === 511) yield; const i = turn % 2 ? N - 1 - k : k; if (q[i] < -8) continue; const j = this.step(i, L[i] + 1e-4); if (j < 0) continue; const v = this.time(i, j);
       if (q[i] <= top) { if (Math.min(q[i], v) > L[i] + 1e-4) { L[i] = Math.min(q[i], v); more = true; } } else if (L[j] > 8 && v > 8) { /* above high water there is no hurry */ L[i] = v; more = true; } else if (L[i] < 8) { /* a rise that the sea goes round, high enough to wait on */ const l = rest(this.x(i), this.z(i)) ? 8.5 : v; if (l > L[i] + 1e-4) { L[i] = l; more = true; } } } }
     for (const l of L) if (l > -8 && l < 0.8) this.room++;
   }
@@ -57,20 +66,29 @@ class Ebb {
 /** Metres a second at which the sea rises at the most. */ const RISE = 0.0072;
 const high = (d: number) => 1.5 + d * 0.1, S2 = new THREE.Vector3(), C8 = [0, 1, 2, 3, 4, 5, 6, 7].map(i => Math.cos(i * 0.7854));
 export class Herds {
-  beasts: Critter[] = []; /** the water at a place, if the sea stands at `sea` */ lvl: (x: number, z: number, sea?: number) => number = () => 0; sea: () => number = () => 0; private now = 0; private top = 0.82; /** the sea is rising */ private rise = false; cover = new Cover(); /** a lamp is lit in the player's hand */ lamp = false; private R = new RNG(78); private calm = 0;
-  constructor(private ph: Physics, R: RNG) {
-    const room = (k: string) => (NATURE[k] ? NATURE[k].size * 2 : 0);
-    for (const [k, x, z, n, r] of HERDS) for (let i = 0; i < n; i++) { let X = x, Z = z, best = -1; for (let q = 0; q < 24 && best < (k === 'wildgecko' ? 0.6 : 0.95); q++) { const a = R.next() * 6.28, d = Math.sqrt(R.next()) * r, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d, f = k === 'crane' || k === 'bellowl' ? 1 : ph.t.normal(px, pz, 1.6)[1]; if (f > best) { best = f; X = px; Z = pz; } } this.beasts.push({ kind: k, b: null, x: X, y: 0, z: Z, yaw: R.next() * 6.28, hx: x, hz: z, r, tx: X, tz: Z, wait: R.next() * 6, sp: 0, ph: R.next() * 20, fly: k === 'crane', shade: 1, scare: 0, lv: NaN, eye: 0, seen: false, mull: 0 }); }
-    for (let q = 0; q < 6; q++) for (const a of this.beasts) for (const b of this.beasts) { /* nobody starts inside somebody else */ const m = room(a.kind), dx = b.x - a.x, dz = b.z - a.z, d = len(dx, dz) || 0.01; if (a === b || !m || a.kind !== b.kind || d > m) continue; const k = (m - d) / d / 2; a.x -= dx * k; a.z -= dz * k; b.x += dx * k; b.z += dz * k; a.tx = a.x; a.tz = a.z; b.tx = b.x; b.tz = b.z; }
+  beasts: Critter[] = []; /** the water at a place, if the sea stands at `sea` */ lvl: (x: number, z: number, sea?: number) => number = () => 0; sea: () => number = () => 0; private now = 0; private top = 0.82; /** the sea is rising */ private rise = false; cover = new Cover(); /** a lamp is lit in the player's hand */ lamp = false; private R = new RNG(78); private calm = 0; /** he walks on felt, and they hear him half as far */ soft = false;
+  constructor(private ph: Physics, R: RNG) { for (const [k, x, z, n, r] of HERDS) this.strew(this.beasts, R, k, x, z, n, r); this.apart(this.beasts); }
+  private strew(to: Critter[], R: RNG, k: string, x: number, z: number, n: number, r: number) {
+    const ph = this.ph; for (let i = 0; i < n; i++) { let X = x, Z = z, best = -1; for (let q = 0; q < 24 && best < (k === 'wildgecko' ? 0.6 : 0.95); q++) { const a = R.next() * 6.28, d = Math.sqrt(R.next()) * r, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d, f = k === 'crane' || k === 'bellowl' ? 1 : ph.t.normal(px, pz, 1.6)[1]; if (f > best) { best = f; X = px; Z = pz; } } to.push({ kind: k, b: null, x: X, y: 0, z: Z, yaw: R.next() * 6.28, hx: x, hz: z, r, tx: X, tz: Z, wait: R.next() * 6, sp: 0, ph: R.next() * 20, fly: k === 'crane', shade: 1, scare: 0, lv: NaN, eye: 0, seen: false, mull: 0 }); }
   }
+  private apart(L: Critter[]) {
+    const room = (k: string) => (NATURE[k] ? NATURE[k].size * 2 : 0);
+    for (let q = 0; q < 6; q++) for (const a of L) for (const b of L) { /* nobody starts inside somebody else */ const m = room(a.kind), dx = b.x - a.x, dz = b.z - a.z, d = len(dx, dz) || 0.01; if (a === b || !m || a.kind !== b.kind || d > m) continue; const k = (m - d) / d / 2; a.x -= dx * k; a.z -= dz * k; b.x += dx * k; b.z += dz * k; a.tx = a.x; a.tz = a.z; b.tx = b.x; b.tz = b.z; }
+  }
+  /** A herd of a region, once there is ground all round it. Its dice are its own, so it is the same herd whenever one comes. */
+  *join(s: Spawn, seed: number): Generator<void> { const [x, z] = s.at, L: Critter[] = []; this.strew(L, new RNG(seed), s.herd!, x, z, s.n ?? 1, s.spread ?? 10); this.apart(L); yield; for (const c of L) { yield* this.settling(c); c.of = s.id; this.beasts.push(c); yield; } }
+  /** Takes the herds with these names out again, and gives back what was drawn of them. */
+  leave(ids: Set<string>): Beast[] { const out: Beast[] = []; for (let i = this.beasts.length - 1; i >= 0; i--) { const c = this.beasts[i]; if (!c.of || !ids.has(c.of)) continue; if (c.b) out.push(c.b); this.beasts.splice(i, 1); } return out; }
   /** Called once the water and the plants are there: whoever was set down where it cannot stand moves to the nearest place where it can, at high water (`top`) as well. What goes out with the tide learns its ways back from there. */
-  settle(cover: Cover, top: number) {
-    this.cover = cover; this.now = this.top = top;
-    for (const c of this.beasts) { if (c.fly) continue; const n = NATURE[c.kind], from = [c.x, c.z, c.hx, c.hz], put = (q: number[]) => { [c.x, c.z, c.hx, c.hz] = q; }; if (!n.tide || (!n.shore && !this.coast(c.hx, c.hz, c.r + 14))) { this.right(c, true); continue; } let best: { e: Ebb; q: number[] } | null = null; const known = this.known(c.kind);
-      /* a rock that the sea goes all round is no home for what lives at its edge: it looks on until it finds a shore */ for (const tried: Ebb[] = []; tried.length < 6; ) { put(from); if (!this.right(c, true, tried)) break; const e = new Ebb(this.ph.t, known, (x, z) => this.level(c.kind, x, z), [c.x, c.z], c.hx, c.hz, c.r + 14, RISE / n.go / 0.5, top); tried.push(e); if (!best || e.room > best.e.room) best = { e, q: [c.x, c.z, c.hx, c.hz] }; if (!n.shore || e.room > 60) break; }
+  /** Beasts of a region keep out of what grows there, too. */
+  follow(s: Stream) { this.ph.t.hear((h, on) => { s.clock.drop('cover ' + h.owner); if (on) s.clock.add('cover ' + h.owner, this.cover.join(h), 2, 'cover'); else this.cover.leave(h); }); }
+  settle(cover: Cover, top: number) { this.cover = cover; this.now = this.top = top; for (const c of this.beasts) now(this.settling(c)); }
+  private *settling(c: Critter): Generator<void> {
+    const top = this.top; { if (c.fly) return; const n = NATURE[c.kind], from = [c.x, c.z, c.hx, c.hz], put = (q: number[]) => { [c.x, c.z, c.hx, c.hz] = q; }; if (!n.tide || (!n.shore && !this.coast(c.hx, c.hz, c.r + 14))) { yield* this.righting(c, true); return; } let best: { e: Ebb; q: number[] } | null = null; const known = this.known(c.kind);
+      /* a rock that the sea goes all round is no home for what lives at its edge: it looks on until it finds a shore */ for (const tried: Ebb[] = []; tried.length < 6; ) { put(from); if (!(yield* this.righting(c, true, tried))) break; const e = new Ebb(this.ph.t, known, (x, z) => this.level(c.kind, x, z), [c.x, c.z], c.hx, c.hz, c.r + 14, RISE / n.go / 0.5, top); yield* e.learn(); tried.push(e); if (!best || e.room > best.e.room) best = { e, q: [c.x, c.z, c.hx, c.hz] }; if (!n.shore || e.room > 60) break; }
       put(best ? best.q : from); c.ebb = best?.e; this.stop(c); }
   }
-  private places = new Map<string, Map<number, number>>(); private known(k: string) { let m = this.places.get(k)!; if (!m) this.places.set(k, m = new Map()); return (x: number, z: number) => { const i = key(x * 2, z * 2); let v = m.get(i); if (v === undefined) m.set(i, v = this.need(k, x, z)); return v; }; }
+  private places = new Map<string, Map<number, number>>(); private known(k: string) { let m = this.places.get(k)!; if (!m) this.places.set(k, m = new Map()); return (x: number, z: number) => { const i = (x * 2 + 65536) * 131072 + z * 2 + 65536; let v = m.get(i); if (v === undefined) m.set(i, v = this.need(k, x, z)); return v; }; }
   /** Whether the sea comes into this country at all. */
   private coast(x: number, z: number, R: number) { for (let i = -R; i <= R; i += 3) for (let j = -R; j <= R; j += 3) if (this.ph.t.height(x + i, z + j) < this.top) return true; return false; }
   /** The highest sea at which a place on the shore is right, with a hand of room more than it needs, so that the way from one such place to the next is open too. */
@@ -84,10 +102,11 @@ export class Herds {
   private crowd(c: Critter, x: number, z: number) { const s = NATURE[c.kind].size; return this.beasts.some(o => o !== c && !o.fly && len(o.x - x, o.z - z) < s + NATURE[o.kind].size); }
   private fit(c: Critter, x: number, z: number) { return this.wrong(c, x, z) === 0 && this.level(c.kind, x, z) && !this.crowd(c, x, z); }
   /** How far from the height it likes best at the water's edge: a little above it, more when the sea is coming. */
-  private edge(x: number, z: number) { return Math.abs(this.ph.t.height(x, z) - this.now - (this.rise ? 0.2 : 0.05)); }
+  private edge(x: number, z: number, first = false) { return Math.abs(this.ph.t.height(x, z) - (first ? this.top : this.now) - (this.rise && !first ? 0.2 : 0.05)); }
   /** Sets it down on the nearest good place, or for what lives at the water's edge, the best one near that edge. On the `first` day its home moves along if nobody could live there. */
-  private right(c: Critter, first = false, not: Ebb[] = []) {
-    const n = NATURE[c.kind], tide = first && n.tide; if (!tide && this.fit(c, c.x, c.z) && !(n.shore && this.edge(c.x, c.z) > 0.4)) return true; let best = 1e9, X = c.x, Z = c.z; for (let i = 0; i < 1600; i++) { const a = i * 2.39996, d = Math.sqrt(i) * 1.3; let x = c.x + Math.cos(a) * d, z = c.z + Math.sin(a) * d; if (tide) { x = Math.round(x); z = Math.round(z); } if (!n.shore && best < 1e9) break; if ((tide && (not.some(e => e.at(x, z) > -8) || this.need(c.kind, x, z) < this.top + 0.02)) || !this.fit(c, x, z)) continue; const q = n.shore ? this.edge(x, z) * 12 + d * 0.35 : d; if (q < best) { best = q; X = x; Z = z; } }
+  private right(c: Critter) { return now(this.righting(c)); }
+  private *righting(c: Critter, first = false, not: Ebb[] = []): Generator<void, boolean> {
+    const n = NATURE[c.kind], tide = first && n.tide; if (!tide && this.fit(c, c.x, c.z) && !(n.shore && this.edge(c.x, c.z, first) > 0.4)) return true; let best = 1e9, X = c.x, Z = c.z; for (let i = 0; i < 1600; i++) { if (i % 32 === 31) yield; const a = i * 2.39996, d = Math.sqrt(i) * 1.3; let x = c.x + Math.cos(a) * d, z = c.z + Math.sin(a) * d; if (tide) { x = Math.round(x); z = Math.round(z); } if (!n.shore && best < 1e9) break; if ((tide && (not.some(e => e.at(x, z) > -8) || this.need(c.kind, x, z) < this.top + 0.02)) || !this.fit(c, x, z)) continue; const q = n.shore ? this.edge(x, z, first) * 12 + d * 0.35 : d; if (q < best) { best = q; X = x; Z = z; } }
     if (best === 1e9) return false; c.x = c.tx = X; c.z = c.tz = Z; c.sp = 0; const far = len(X - c.hx, Z - c.hz); if (first && far > c.r) { c.hx += (X - c.hx) * (1 - (c.r * 0.6) / far); c.hz += (Z - c.hz) * (1 - (c.r * 0.6) / far); } return true;
   }
   /** How far it can go in a straight line towards a place before something is in the way. */
@@ -114,8 +133,8 @@ export class Herds {
   private round(c: Critter, ox: number, oz: number) { const x = c.x - ox * 0.7 + oz * 0.7, z = c.z - oz * 0.7 - ox * 0.7; if (this.way(c, x, z) > 0.4) this.to(c, x, z); else this.stop(c); }
   /** What it has in mind: called while somebody is within sight of it. */
   private mind(c: Critter, dt: number, me: { x: number; z: number; speed: number }, d: number) {
-    const n = NATURE[c.kind], going = len(c.tx - c.x, c.tz - c.z) > 0.5; c.scare -= dt; c.eye -= dt; if (c.air) return; if (c.up !== undefined) { c.seen = c.seen || d < n.see; if (c.scare <= 0 && n.shy && d < n.shy && me.speed > 3.4) c.scare = 2.6; /* it runs home */ return; } const mull = (c.mull -= dt) < 0; if (mull) c.mull = 0.5; if (mull && c.ebb && this.rise && this.wet(c, c.x, c.z) > 0) { const k = c.ebb.cell(c.x, c.z); if (k >= 0) { this.to(c, c.ebb.x(k), c.ebb.z(k)); c.up = k; return; } }
-    if (c.scare <= 0 && ((n.shy && d < n.shy && me.speed > 3.4) || (n.near && d < n.near && me.speed > 0.4))) { if (c.kind === 'bellowl') this.flit(c, me); else this.flee(c, me); c.scare = 2.6; return; }
+    const n = NATURE[c.kind], near = this.soft ? 0.45 : 1 /* felt under his shoes */, going = len(c.tx - c.x, c.tz - c.z) > 0.5; c.scare -= dt; c.eye -= dt; if (c.air) return; if (c.up !== undefined) { c.seen = c.seen || d < n.see; if (c.scare <= 0 && n.shy && d < n.shy * near && me.speed > 3.4) c.scare = 2.6; /* it runs home */ return; } const mull = (c.mull -= dt) < 0; if (mull) c.mull = 0.5; if (mull && c.ebb && this.rise && this.wet(c, c.x, c.z) > 0) { const k = c.ebb.cell(c.x, c.z); if (k >= 0) { this.to(c, c.ebb.x(k), c.ebb.z(k)); c.up = k; return; } }
+    if (c.scare <= 0 && ((n.shy && d < n.shy * near && me.speed > 3.4) || (n.near && d < n.near * near && me.speed > 0.4))) { if (c.kind === 'bellowl') this.flit(c, me); else this.flee(c, me); c.scare = 2.6; return; }
     if (d < n.see && !c.seen) { /* it looks up */ c.seen = true; c.eye = 2.6 + this.R.next() * 2; if (c.scare <= 0) { this.stop(c); c.wait = Math.max(c.wait, c.eye + 0.5); } } else if (d > n.see * 1.4) c.seen = false; else if (c.eye < -4 - (c.ph % 5)) c.eye = 1.5 + this.R.next() * 2.5; if (c.scare > 0) return;
     if (n.come && (n.lamp ? this.lamp && me.speed < 2 : this.calm > 2.5) && c.seen && d < n.see && c.eye < 0.6 && !going) { if (d > n.come + 0.6) { const k = (d - n.come) / d, x = c.x + (me.x - c.x) * k, z = c.z + (me.z - c.z) * k; if (this.way(c, x, z) > (d - n.come) * 0.5) { this.to(c, c.x + (me.x - c.x) * k, c.z + (me.z - c.z) * k); c.wait = 4 + this.R.next() * 4; } } else { c.wait = Math.max(c.wait, 1); if (c.eye < 0) c.eye = 2 + this.R.next() * 2; } }
     if ((c.wait -= dt) < 0) { c.wait = 5 + this.R.next() * 12; if (n.go) this.wander(c); else if (this.R.next() < 0.12) this.flit(c, null); else c.tz = c.z + 1e-3; } else if (mull && !going && this.wrong(c, c.x, c.z) > 0) { c.wait = 2 + this.R.next(); if (n.go) this.wander(c); else this.flit(c, null); }

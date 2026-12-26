@@ -12,7 +12,7 @@ function* hears(): Say {
   if (i === 0) { yield '~n That I know. I can smell. ~q What else?'; yield '*~n You tell her that there was a child on the stairs.'; } else yield '~O Who?';
   yield '*~n The belt of corks, the gate that had just shut, and how it knocked.'; yield '~q How old?'; yield '*~n Fourteen.'; yield '~q And in eleven years nobody has told us that somebody was sent?';
   yield '*~n She looks at the rope, at the end where nobody walks.'; for (const l of MINE) yield l;
-  yield '*~n She takes the bread, and tears it into sixteen pieces. She is very exact about it.'; yield '~s We pull. ~S Every loop.';
+  yield '*~n She takes the bread, and tears it into sixteen pieces. She is very exact about it.'; yield '~n And the stone has to go back up there. ~q Who else would do that?'; yield '~s We pull. ~S Every loop.';
 }
 
 /** Whoever walks beside you takes a loop too, and is told whose it is. */
@@ -57,12 +57,12 @@ export const beats: Beat[] = [
   { id: 'anka_five', who: 'anka', now: true, when: c => told(c) === 2 && c.is('next_day') && !c.f.st_pullyes, *say(c) {
     yield '~n Five of them, in their good coats, at three in the morning. With bread. ~q Was that you?'; const i = yield ['No. They got up by themselves.', 'What did you say?'];
     yield i === 0 ? '~n The old one had one shoe on. ~s I said, sit, and from the beginning.' : '~s I said, sit, and from the beginning.'; yield '~n Each of them had a piece. It got light. ~q Did you know that the girl had knocked? ~n I told her that it was a good loud knock.'; yield '*~n One of her sleeves is wet to the elbow.';
-    yield '~n Then I told them mine.'; for (const l of MINE) yield l; yield '~s We pull. Every loop. ~q Can you work twelve gates in one night?'; c.f.st_pullyes = 1; deed(c, 'lay_rope'); } },
+    yield '~n Then I told them mine.'; for (const l of MINE) yield l; yield '~n They have a stone for that hole, sixty tons, and nobody who gets it up there. ~s We pull. Every loop. ~q Can you work twelve gates in one night?'; c.f.st_pullyes = 1; deed(c, 'lay_rope'); } },
   { id: 'anka_ask', who: 'anka', now: true, again: 'always', when: c => told(c) === 3 && !c.f.st_pullyes, *say(c) {
     yield said(c, 'anka_ask') ? '~s The stone. ~q Well?' : '~n Sixty tons, up all twelve, in one night. ~q Who pays for that?'; const i = yield ['The weighmaster does.', 'There is something I have to say first.', 'I will come back.'];
     if (i === 2) { yield '~s Then do not stand there. Come, or go.'; return; } if (i === 1) { c.f.st_told = 1; yield* hears(); c.f.st_pullyes = 1; deed(c, 'lay_rope'); return; }
     yield '~n Double rate. ~s And something hot that is not soup. ~q What is it for?'; const j = yield ['It closes a hole.', '(Say nothing.)']; if (j === 0) yield '~q Does it? ~n At dusk, then. ~s Bring gloves.'; else { yield '*~n You look at the river. She waits for longer than one waits for that sort of answer.'; yield '~n At dusk, then. ~q Or is there something else?'; } c.f.st_pullyes = 1; deed(c, 'lay_rope'); } },
-  { id: 'veck_full', who: 'veck', now: true, when: c => !!c.f.st_pullyes && told(c) < 3 && c.is('raft'), *say() { yield '~F I have been up and down it three times, and I do not want to say it, if it is not so.'; yield '*~n The rope lies all the way up the first stair. In every loop there is somebody. A woman holds one, and has not put it on yet.'; yield '~w That was Noh Bai\'s, he was left-handed, so it is the wrong way round for you. ~n Turn it. ~D There.'; yield '~n Fifty-two. Fifty-three. ~W Fifty-four.'; } },
+  { id: 'veck_full', who: 'veck', now: true, when: c => !!c.f.st_pullyes && told(c) < 3 && c.is('raft'), *say() { yield "~F I've been up and down it three times, and I don't want to say it, if it's not so."; yield '*~n The rope lies all the way up the first stair. In every loop there is somebody. A woman holds one, and has not put it on yet.'; yield "~w That was Noh Bai's, he was left-handed, so it's the wrong way round for you. ~n Turn it. ~D There."; yield '~n Fifty-two. Fifty-three. ~W Fifty-four.'; } },
 
   // ── the pull
   { id: 'anka_pull', who: 'anka', now: true, again: 'always', when: c => c.is('raft') && !!c.f.st_pullyes && !c.is('stone_up'), *say(c) {
@@ -87,33 +87,18 @@ export const beats: Beat[] = [
 /** What is seen and said when the last page is done: first the line in print, then the stone, then the people. */
 function* twelfth(c: SC, ch: Choice): Say {
   const knew = told(c) < 3;
-  if (ch === 'publish') { yield '*~W You write: "Basin twelve: meadow."'; yield '*~n They stand the stone on its edge. It takes all of them. The polished side looks down over the city, and there is nothing on it yet.'; yield '@eda ~n I have had that word ready for eleven years. ~r It is a very small word.'; yield knew ? '@anka ~s Now the names, from front to back, and slowly. ~q Who can read?' : '@anka ~s You read them out. All of them. ~q Or have you nothing to say again?'; if (knew) yield '@kip ~p I can, I can do it all in one breath, ~D I will not do it all in one breath.'; yield '@imrae ~n I shall go down now, because the queue will be at the door already, and I should like to bring them chairs.'; }
+  if (ch === 'publish') { yield '*~W You write: "Basin twelve: meadow."'; yield '*~n They stand the stone on its edge. It takes all of them. The polished side looks down over the city, and there is nothing on it yet.'; yield '@eda ~n I have had that word ready for eleven years. ~r It is a very small word.'; yield knew ? '@anka ~s Now the names, from front to back, and slowly. ~q Who can read?' : '@anka ~s You read them out. All of them. ~q Or have you nothing to say again?'; if (knew) yield '@kip ~p I can, I can do it all in one breath, ~D I won\'t do it all in one breath.'; yield '@imrae ~n I shall go down now, because the queue will be at the door already, and I should like to bring them chairs.'; }
   if (ch === 'seal') { yield '*~W You write: "Basin twelve: full."'; yield '*~n The stone goes in. You hear it fit. And then you do not hear the gorge any more.'; yield '*~n It is quiet for a moment. Then the grass begins to move.'; yield '@imrae ~n Twelve. ~D Twelve.'; yield '@eda ~n It sounds just as it did. ~D I had forgotten that I liked it.'; yield knew ? '@anka ~s Coil the rope. ~q What are you all looking at?' : '@anka ~q That is what we pulled it up for?'; yield '@kip ~F The hay! Is nobody going to get the HAY?'; }
   if (ch === 'amend') { yield '*~W You write: "Basin twelve: four hands and a thumb. This spring."'; yield '*~n The stone goes in. You hear it fit. Then, until noon, every basin sends up one hand of water.'; if (c.f.st_cup) yield '*~n Kori\'s cup goes in first.'; yield '*~n On every wall in the city a pale strip is left, a hand high.'; yield '@eda ~n Four hands and a thumb. ~r You could at least have rounded.'; yield '@imrae ~n I have been asked not to.'; yield knew ? '@anka ~s Cut them into the sill, where it runs over. ~q Can one reach that with a hand?' : '@anka ~n A hand each. ~q Is that what they give? ~s Cut the names where it runs over.'; yield '@kip ~q Do we do it again next spring, everybody, ~J can I hold the stick?'; }
   const a = c.ally; if (a === 'dao') yield { publish: '@dao ~t Meadow. ~W M. E. A. ~n I can read most of that.', seal: '@dao ~n It holds. I looked.', amend: '@dao ~w Hands and thumbs. ~p I can read that.' }[ch]; if (a === 'tavik') yield { publish: '@tavik ~n A basin with no water in it, and it says so. ~q Is that allowed?', seal: '@tavik ~n I helped to lift it. ~D It was easy.', amend: '@tavik ~n I have never seen water go uphill because it was asked.' }[ch];
   if (a === 'hanzei') yield { publish: '@hanzei ~n One word. And it is the right one.', seal: '@hanzei ~D I know this silence.', amend: '@hanzei ~n A figure, with a date on it.' }[ch]; if (a === 'wick') yield { publish: "@wick ~n It's still a good field. ~p You could land on it.", seal: "@wick ~j It's so shiny! ~d ...I thought it'd feel better.", amend: '@wick ~q Is that it? It only comes up to my knees!' }[ch];
 }
-/** What happens when one of the other eight pages is done. The line in print comes first. Three of these are talks (Gullet, First, Sixth, each in its third answer); in the rest somebody does something, or nobody says anything. */
+/** What happens when one of the five pages is done that are still asked in the old form (the Gullet, the First and the Fourth have scenes of their own: sheet.ts, asked.ts, wall.ts). The line in print comes first. One of these is a talk (the Sixth, in its third answer); in the rest somebody does something, or nobody says anything. */
 export const REACT: Record<string, Record<Choice, string[]>> = {
-  gullet: {
-    publish: ['*~W You write: "Towpath: open. Rope for hire, by the day."', '*~n Anka reads it, and goes out with a pot of red paint. You hear her stop at one loop after the other.'],
-    seal: ['*~W You write: "Towpath: closed. Hauling team only."', '*~n Anka folds the sheet until it is as small as a stamp, and pushes it under the short leg of the table.'],
-    amend: ['*~W You write: "Twenty-six posts. Put a hand in."', '@veck ~n And then the names, front to back, as they walked. ~w Noh Bai. Tuya Banh. Goh Ama. Shen Ro...', '*~n He goes on. When he gets near the end of the rope, Anka goes out to see to the kettle.'],
-  },
-  first: {
-    publish: ['*~W You write: "Grain first. People after."', '*~n Kip reads it out from the top of the gate, very loudly. Nine barges begin to move at once. On the bank forty people sit down.'],
-    seal: ['*~W You leave the line about the gate empty.', '*~n Kip looks at it for a while. Then she looks at you, and picks up her crank, because somebody is shouting.'],
-    amend: ['*~W You write: "From supper to midnight: people."', '@kip ~O At NIGHT, with lamps, on all the gates?', '*~n She has gone. You can hear her run up from gate to gate, and bang on every one of them.'],
-  },
-  fourth: {
-    publish: ['*~W You write: "Granaries: five."', '*~n Sela dries her hands, takes the old map off the wall, and wraps a loaf in it for you.'],
-    seal: ['*~W You write: "Granaries: eight."', '*~n It says so on the old map as well. Sela has turned round to the oven.'],
-    amend: ['*~W You write: "Bread today: two thousand and forty."', '*~n Sela is already outside with a piece of chalk. When you leave, people are standing in front of the Warm Wall, and reading it.'],
-  },
   sixth: {
     publish: ['*~W You write: "The Hour Bell. Rung by hand, by Gant."', '*~n Under the window somebody reads it out. Then they call his name. He looks at the window, and does not go to it.'],
     seal: ['*~W You write: "The Hour Bell. It rings by itself."', '*~n He nods. It is ten to. He takes the bucket, and goes up.'],
-    amend: ['*~W You write: "Silent from midnight to six."', '@gant ~q And if someone has to know what time it is?', '*~n Kip has come up behind you, to see.', '@kip ~w Then it is night.'],
+    amend: ['*~W You write: "Silent from midnight to six."', '@gant ~q And if someone has to know what time it is?', '*~n Kip has come up behind you, to see.', '@kip ~w Then it\'s night.'],
   },
   ninth: {
     publish: ['*~W You write: "White water, into Softwater, by this gutter."', '*~n The Stamper stops. You had not noticed how loud it was. Up in the loft somebody is just saying, "and then he cried".'],

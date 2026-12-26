@@ -29,9 +29,10 @@ Progress saves in the browser by itself. A save made in the single file does not
 | Climb | Run into a wall. X lets go |
 | Spyglass | F to raise it, E or click to mark a line |
 | Talk, use | E |
-| Companion's travel move | Q or right click |
+| What a companion lends you | Q or right click, and Shift |
 | Strike | R or click |
-| Ask your companion | C |
+| Ask your companion | C, a tap |
+| Change who walks with you | C, held |
 | Whistle for Button, climb on or off | G |
 | Dodge, let go, dive | X |
 | Lantern | T |
@@ -40,6 +41,15 @@ Progress saves in the browser by itself. A save made in the single file does not
 | Tuning sliders, for testing | \` (the key above Tab) |
 
 Keys can be changed in Settings. A game controller works too.
+
+| With | Tap C | Q | Shift |
+|---|---|---|---|
+| Dao Mei | A road of stone to where you look: over a gap, up to a roof | A pillar under your feet | Runs up any hill |
+| Tavik | Holds the sea open, and you walk on its bed | Thrown forward on ice | Freezes water under you, slides downhill |
+| Hanzei | A fire anywhere: sit at it, or glide over it with your hands off the keys and rise | Two bursts up in the air | A start like a shot, and a fast glide |
+| Wick | A kite that finds what there is to find, and puts it on your map | A long hook | Runs for longer |
+
+Each of them has three places where they want to stop. After the third they can do more.
 
 ## Checks
 

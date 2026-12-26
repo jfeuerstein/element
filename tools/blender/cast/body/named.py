@@ -3,23 +3,6 @@ from folk import *
 from town import bib, bow, crossed, few, only, relabel, stocky
 import town
 F_ = PI / 2
-def tape(name, path, surf, w, th, col, n=80, lift=.0010, calm=8, paint=None, line=True, wide=6):
-    """A band sewn on that keeps one clean edge. It is laid on what is really there (the folded cloth, not the pattern it was cut by), as high all across as the highest point under it near by, so nothing of the cloth comes through and no edge waves."""
-    c = curve(path, n)
-    for _ in range(3):
-        q, nn = zip(*[surf.near(p)[:2] for p in c]); q, nn = np.array(q), np.array(nn); c = q.copy()
-        for _ in range(3): c[1:-1] = (c[:-2] + c[1:-1] * 2 + c[2:]) / 4
-    q = c
-    for _ in range(calm * 2): nn[1:-1] = (nn[:-2] + nn[1:-1] * 2 + nn[2:]) / 4
-    nn /= np.linalg.norm(nn, axis=1, keepdims=True); X = np.cross(nn, np.gradient(q, axis=0)); X /= np.linalg.norm(X, axis=1, keepdims=True); us = np.linspace(-1, 1, wide + 1); H = np.zeros((n, wide + 1))
-    for i in range(n):
-        for j, u in enumerate(us): h = surf.ray(q[i] + X[i] * u * w + nn[i] * .030, -nn[i], .060); H[i, j] = .030 - h if h is not None else -.004
-    H = np.maximum(H, (H.max(1, keepdims=True) * 2 + H) / 3); H = np.max([np.roll(H, k, 0) if 0 else np.concatenate([H[:1]] * max(k, 0) + [H[max(-k, 0):n - max(k, 0)]] + [H[-1:]] * max(-k, 0)) for k in (-2, -1, 0, 1, 2)], 0)
-    for _ in range(calm): H[1:-1] = (H[:-2] + H[1:-1] * 2 + H[2:]) / 4
-    us = np.concatenate([[-1 - .0016 / w, -1], us[1:-1], [1, 1 + .0016 / w]]); H = np.concatenate([H[:, :1], H, H[:, -1:]], 1) ; T_ = np.full(len(us), th); T_[[0, -1]] = 0; T_[[1, -2]] = th * .80; G = q[:, None] + X[:, None] * us[None, :, None] * w + nn[:, None] * (H + T_ + lift)[:, :, None]; m = len(us)
-    P, F = grid(G, False); F = F if (normals(P, F) * np.repeat(nn, m, 0)).sum() > 0 else F[:, ::-1]; cf = np.tile(np.arange(m - 1), n - 1); rf = np.repeat(np.arange(n - 1), m - 1); C = np.full(len(F), PAL[col]); C = paint(rf, cf, C) if paint else C
-    if line: C[(cf == 0) | (cf == m - 2)] = PAL['line']
-    return add(name, P, F, C, surf.weights(P), N=calm_normals(P, F, 2, .5), L=np.full(len(P), .8))
 def wrapped(sf, w, col='tn', low=((1.62, .262), (1.80, .354), (2.10, .435)), end=2.02, only_=False, share=.42):
     """A wrapped front: one bound band from under the crossing, up, along the edge of the neck itself and down over the other side; the shirt between and the inside of the neck. The coat is thinned here, before anything is sewn on it. only_: no band, just the neck: another one will run there. Returns the coat and the line of its neck."""
     m = lambda h: np.interp(h, [.300, .354, .441, .500], [0, .020, .052, .064]); q = PARTS['coat']; f = q['F']; c = q['P'][np.where(f >= 0, f, f[:, :1])].mean(1); h = c[:, 2] - HY; q['C'] = np.where((h > .300) & (np.abs(c[:, 0]) < m(h)) & (c[:, 1] < .0), PAL['under'], q['C'])

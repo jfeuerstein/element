@@ -1,7 +1,8 @@
 import { clamp, fbm, lerp, noise2, ridged, segDist, smooth, spline, TAU } from '../core/math';
 import { cut, drift, KNOLLS } from './knolls';
 import { type Course, cutRiver } from './river';
-import { Tiles } from './tiles';
+import { type Hear, Tiles } from './tiles';
+import { Waters } from './waters';
 import type { Ground, Tint } from './contract';
 import { CELL, FLATS, FOLD, HALF, HARP, LAKES, N, RAMPS, RIVERS, ROADS, SITES, TERN } from './layout';
 
@@ -203,10 +204,18 @@ export class Terrain implements Ground {
   tiles: Tiles | null = null;
   get beyond(): Tiles { return this.tiles ?? this.open(new Tiles(this)); }
   /** From here on the window of `tiles` answers for the height everywhere. Until then `height` is the plain look-up it always was, without so much as a question whether there is more. */
-  open(tiles: Tiles): Tiles { this.tiles = tiles; this.plain.height = Terrain.prototype.height; this.height = (x, z) => tiles.height(x, z); return tiles; }
+  open(tiles: Tiles): Tiles { this.tiles = tiles; for (const f of this.ears) tiles.hear(f); this.plain.height = Terrain.prototype.height; this.height = (x, z) => tiles.height(x, z); return tiles; }
+  private ears: Hear[] = [];
+  /** Tells `f` of every tile that comes or goes, now and once there are any. */
+  hear(f: Hear) { if (this.tiles) this.tiles.hear(f); else this.ears.push(f); }
   private outside(x: number, z: number) { return x < -HALF || x > HALF || z < -HALF || z > HALF; }
 
   height(x: number, z: number): number { return this.bed(this.h, x, z); }
+  /** How much higher the wide land lies here than in the delta: 0 everywhere in the delta, to the last digit, then more and more over 240 m. Out of nine heights 130 m apart, so a gorge or a tower does not shake it. What counts height from the sea (how high a glider may go, how strong the wind is up there) counts from this. */
+  lift(x: number, z: number): number {
+    const d = Math.max(Math.abs(x), Math.abs(z)) - HALF; if (d <= 0 || !this.tiles) return 0; let s = 0, n = 0; for (let i = -130; i <= 130; i += 130) for (let j = -130; j <= 130; j += 130) if (this.ready(x + i, z + j)) { s += this.height(x + i, z + j); n++; }
+    return n ? smooth(0, 240, d) * Math.max(0, s / n - 35) : 0;
+  }
   /** One of the delta's arrays at a place. Outside the delta it gives what the tiles have of the same kind. */
   sample(a: Float32Array, x: number, z: number): number {
     if (this.tiles && this.outside(x, z)) for (const k of PAINT) if (a === this[k]) return this.tiles.tint(k, x, z); return this.bed(a, x, z);
@@ -222,9 +231,11 @@ export class Terrain implements Ground {
     const dx = (this.height(x - e, z) - this.height(x + e, z)) / (2 * e), dz = (this.height(x, z - e) - this.height(x, z + e)) / (2 * e), l = 1 / Math.hypot(dx, 1, dz);
     return [dx * l, l, dz * l];
   }
-  /** Fresh water level (lakes and the upper river), or -99. The sea is handled by the tide. */
+  /** The basins and locks of a region, whose water rises and falls. */ waters = new Waters();
+  /** Fresh water level (lakes, rivers, basins as they stand now), or -99. The sea is handled by the tide. */
   fresh(x: number, z: number): number {
     for (const L of LAKES) if (Math.hypot(x - L.x, z - L.z) < L.r + 16) return L.level;
+    if (this.waters.any) { const y = this.waters.at(x, z); if (y > -90) return y; }
     if (this.tiles && this.outside(x, z)) return this.tiles.fresh(x, z); const i = Math.round((x + HALF) / CELL), j = Math.round((z + HALF) / CELL);
     return i < 0 || j < 0 || i >= N || j >= N ? -99 : this.riverLevel[idx(i, j)];
   }

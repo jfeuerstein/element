@@ -5,3 +5,4 @@ shots
 tools/blender/*/work
 __pycache__
 tools/blender/cast/work
+tools/blender/props/*/work

@@ -14,11 +14,8 @@ export const beats: Beat[] = [
     yield '*~n "Payable in water, from the Twelfth."'; yield '~n There are four million of these, and people marry on them, and pay the midwife with them, and I know of a man who asked to be buried with his.';
     const j = yield ['But everybody knows that it is dry.', 'So it is a lie.'];
     yield j === 0 ? '~n They do, and on the day after New Year they all come and ask me how full it is, and I say, "As always", and they thank me.' : '~s I have never told a lie. ~y I have rounded.';
-    if (c.ally === 'hanzei') { yield '@hanzei ~n In every report there is one word that everything else stands on. ~q Which was yours?'; yield '~n I am not able to discuss a word.'; }
+    if (c.ally === 'hanzei') { yield '@hanzei ~q Which word did they change for you?'; yield '~n I am not able to discuss a word.'; }
     yield '~n Everybody knows it, and nobody has it in print, and if it were in print in the morning, there would be a queue by noon, and by evening there would be no bread.'; yield '~n I would be obliged if you did not go up.'; c.f.st_asked = 1; c.hear('twelfth', 'b'); } },
-  { id: 'imrae_page', who: 'imrae', when: c => said(c, 'imrae_first'), *say(c) {
-    c.hear('fourth', 'b'); c.learn('s_aunts'); yield '~n The granaries with the hats, which people call the Aunts, are on every map in three provinces, and so all three send us their winter grain, and it has to sleep somewhere.';
-    const i = yield ['Where does it sleep?', 'Then print the right number.']; yield i === 0 ? '~n Under beds, mostly, and I have nine sacks under my own, so that I lie rather higher than I used to.' : '~n Then three provinces will wish to come and count what is theirs, on the same day and in person, and I would have to find them all somewhere to sit.'; } },
   { id: 'imrae_up', who: 'imrae', when: c => said(c, 'eda_meadow') && said(c, 'imrae_first') && !c.f.st_table, *say() {
     yield '~n You went up, although I asked you not to, and I suppose that my asking is how you knew that there was something to see. ~q Is she well?';
     const i = yield ['She has a meadow.', 'It is four minutes on the stairs.']; yield i === 0 ? '~n I can see the hay from my window, and she cuts it on the same day every year, and on that day I am not in the office.' : '~n I know, because I have measured it, from here as far as the seventh step.'; } },
@@ -29,11 +26,11 @@ export const beats: Beat[] = [
   { id: 'imrae_word', who: 'imrae', when: c => !!c.f.st_block && said(c, 'imrae_first') && !c.f.st_table, *say(c) {
     yield '*~n You show him the rubbing. He puts on his glasses, and reads his own name, and takes them off again.'; yield '~n I wrote it that same night, and I signed it, and I sat beside it until it got light, and then I went and borrowed a plane, and made it one word.';
     const i = yield ['Why?', 'Sign it again.']; yield i === 0 ? '~n Because all night I had seen the queue, as clearly as I see you, and the last person in it was my mother, who was ninety, and who does not like to stand.' : '~n I try that on the first of every month, at this table, with this pen, and by now I have signed a great many other things.';
-    if (c.ally === 'hanzei') yield '@hanzei ~D You signed, at least. ~n I never did.'; } },
+    if (c.ally === 'hanzei') yield '@hanzei ~n With a plane. ~d I would have had a new block cut.'; } },
 
   // ── Gant
   { id: 'gant_first', who: 'gant', when: () => true, *say(c) {
-    c.learn('s_bell'); if (c.f.st_table) { yield '*~n He stands under the Hour Bell, and he turns round before you have said anything.'; yield '~n You. From the table. ~w I can hear quite well, you know.'; return; }
+    c.learn('s_bell');
     yield '*~n A man kneels on the stair, and oils a hinge. It is as long as his arm. There is no gate on it.'; yield '*~n He turns one ear first, and then the rest of him.'; yield '~q What?'; const i = yield ['What is that hinge for?', 'I am drawing a map.'];
     yield '~s No. It rings by itself. ~n That is what we say.'; const j = yield ['Who is "we"?', 'Do you ring it yourself?'];
     if (i === 0) yield '*~n He screws the lid on the can. Then he takes it off again, and looks in, and screws it on.'; else yield '~n A map? Good. ~s Do not put me on it.'; const k = yield ['When do you sleep?', 'Can you hear me now?'];
@@ -43,7 +40,7 @@ export const beats: Beat[] = [
     c.hear('sixth', 'a'); if (done(c) === 'seal') { yield '~n By itself. Really. ~n Eleven years I did it, with a bucket. ~w You could put that down somewhere.'; const i = yield ['And now?', 'What did you do with the bucket?']; yield '~n Or you put down the water. It is there now.'; yield i === 0 ? '~n Now I wake up, and stand next to it.' : '~n It is up there. I still carry it.'; return; }
     yield '~n The water does it. There is a pipe. It fills, it tips, it rings. ~q Can you not read? ~s It says so on the plate.'; const p = said(c, 'pipe'), i = yield [p ? 'There are birds in the pipe.' : c.f.st_table ? 'Do your hands hurt?' : 'You have holes in your gloves.', 'Since when do you do it by hand?'];
     yield '~n On the plate, yes. Very good letters.'; const j = yield ['Is it heavy?', 'Does anybody help you?'];
-    yield i === 0 ? (p ? '~w Wrens. ~n One has to go round them.' : '~n That is from the rope. It runs.') : '~n Since that night. ~q What day is it? ~n Then eleven years.';
+    yield i === 0 ? (p ? '~w Wrens. ~n One has to go round them.' : '~n The gloves? That is from the rope. It runs through them.') : '~n Since that night. ~q What day is it? ~n Then eleven years.';
     yield '~n The water came down from the top. One day it was six, and nothing rang. People stood in the street with one shoe on.'; yield '~n So I went up with a bucket. I thought, only this once. ~y And then it was seven.';
     yield '*~n The bucket hangs on a piece of old hauling rope, and there is still a loop in it. He puts his arm through the loop, and leans.'; yield j === 0 ? '~n Like a child of six. A wet one. ~q Do you want to try?' : '~n No. ~q Can you carry?'; } },
   { id: 'gant_milk', who: 'gant', when: c => said(c, 'gant_page'), *say(c) { c.hear('ninth', 'b'); c.learn('s_milk'); yield `~n It is white. The water in the bucket. It comes down ${W.milk}, from the paper people, and it sticks. ~s The bell goes "tock" now.`; const i = yield ['Have you told them?', 'What did it do before?']; yield '~q White, I said. ~n In the bucket.'; yield i === 0 ? '~D No. I do not go there. ~q Do you go there?' : '~n "Dong." ~q Could you tell them? The one who prints?'; } },
@@ -52,7 +49,7 @@ export const beats: Beat[] = [
   /** The bad day. It is there on the first day only: if the page says that the basin is dry, and, in another way, if it says how much is in it. */
   { id: 'queue', who: 'you', at: [803, -1790], label: 'Look at the queue', when: c => done(c) === 'publish' && c.is('first_day'), *say() {
     yield '*~n It begins at his table, and goes down the Long Stair as far as the Third. All the chairs are out, and nobody sits.'; yield '*~n A man lays down nine years. Im Rae reads him the small line, and says that there is no water, and that he has known it.';
-    yield '*~D "And my house?" says the man. He goes on standing there. Behind him nobody pushes.'; yield '*~n By noon the first window is broken. By evening there is no bread. Sela stands in the door, and holds up her hands. They are empty.'; } },
+    yield '*~D "And my house?" says the man. He goes on standing there. Behind him nobody pushes.'; /* That is the last line. What the day does after it (a broken window, Sela in the door with empty hands) is seen, and not told. */ } },
   { id: 'queue2', who: 'you', at: [803, -1790], label: 'Look at the queue', when: c => done(c) === 'amend' && c.is('first_day'), *say() {
     yield '*~n It is a loud queue. Everybody wants to know whose tenth that was.'; yield '*~n A woman lays down forty notes. That is what the doctor costs, she says, she has it exactly. "Thirty-six," says Im Rae. She counts them three times.';
     yield '*~D "Four," she says. Not to him. To you.'; yield '*~n He takes four notes out of his own collar. She looks at them, and leaves them there, and goes.'; } },
@@ -65,12 +62,12 @@ export const beats: Beat[] = [
 
 export const idle: Record<string, Idle> = {
   imrae: c => {
-    const d = done(c), p = c.page('fourth'), page = p ? [by(c, 'fourth', '~n The three provinces came on the same day and in person, as I had said they would, and I ran out of chairs, and it was rather pleasant.', '~n We have had to put up three roofs with nothing under them, so that it should not be a lie, and I signed for the wood this morning.', '~n There is now a number on that wall that is true in the morning and eaten by night, and I find that I go home that way.')!] : [];
-    if (d === 'publish') return ['~n I walked down through all of it on the day it was printed, and I had not known that there were so many doors, and nobody threw anything, and I would have preferred it.', '~n I count loaves now, for the person who bakes, and in the evening there are none left, and there are still people, and then I close the book.', ...page];
-    if (d === 'seal') return ['~n It holds, and nobody is hungry, and that is what I wanted, and I tell myself so on the stairs.', ...page];
-    if (d === 'amend') return ['~n The figure goes up and it goes down and I print it, and people whom I have never met shout at me in the street about it, and I sleep.', ...page];
-    if (c.f.st_table) return ['~n The order took me four sheets this morning, because the first three were very polite.', '~n I went down past the seventh step today, and the eighth is much the same.', ...page];
-    return ['~n Do sit, and please do not think that the chair means anything, because people look at a chair in a certain way.', '~n The person who bakes sends me a bun every day, and has done so for years, and I have never found out what I did.', ...page];
+    const d = done(c);
+    if (d === 'publish') return ['~n I walked down through all of it on the day it was printed, and I had not known that there were so many doors, and nobody threw anything, and I would have preferred it.', '~n I count loaves now, for the person who bakes, and in the evening there are none left, and there are still people, and then I close the book.'];
+    if (d === 'seal') return ['~n It holds, and nobody is hungry, and that is what I wanted, and I tell myself so on the stairs.'];
+    if (d === 'amend') return ['~n The figure goes up and it goes down and I print it, and people whom I have never met shout at me in the street about it, and I sleep.'];
+    if (c.f.st_table) return ['~n The order took me four sheets this morning, because the first three were very polite.', '~n I went down past the seventh step today, and the eighth is much the same.'];
+    return ['~n Do sit, and please do not think that the chair means anything, because people look at a chair in a certain way.', '~n The person who bakes sends me a bun every day, and has done so for years, and I have never found out what I did.'];
   },
   gant: c => {
     const d = done(c), s = c.page('sixth'), n = c.page('ninth'), pages = [...(s ? [by(c, 'sixth', '~n They bring me soup. They carry the bucket. Then they talk about how heavy it is. ~S And it is five past! Five past!', '~n By itself. It says so on your page. ~s Ten to, yes. I am going.', '~w I slept. ~n From twelve until six. I woke up at one, and at two, and at three. ~q Did anybody ask for me?')!] : []), ...(n ? [by(c, 'ninth', '~p It goes "dong" again. Listen. ~n No. Now you have to wait an hour.', '~n Clear water, it says. ~s Listen. Tock.', '~n They have dug the pool out. The water stands there, until it is clear. ~n Yes, please. Tea.')!] : [])];

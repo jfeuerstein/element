@@ -2,7 +2,7 @@
 // so a figure can be judged from many sides and in many poses while it is being made. Used by sheet.mjs and measure.mjs.
 import * as THREE from 'three';
 import { CAME, CREW, CROWD, NPCS, PLAYER } from '../../../../src/data/cast'; import { dressAs, OUTFITS } from '../../../../src/data/outfits'; import type { Look } from '../../../../src/models/people';
-import { cutOn, dressIn, FOLK, ladenAs } from '../../../regions';
+import { cutOn, dressIn, FOLK, ladenAs } from '../../../folk';
 import { animate, person, Pose, Rig } from '../../../../src/models/people';
 import { FAR, thinNow } from '../../../../src/models/far';
 import { mixPaint, U } from '../../../../src/render/ink';

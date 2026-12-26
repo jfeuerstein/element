@@ -33,13 +33,14 @@ The delta and the city are one people. The delta was settled from here: its hous
 | Delta edge | 96, −650 | 58 | 9 |
 | | 100, −770 | 59 | 9 |
 | | 120, −900 | 61 | 8 |
-| Swaybacked Bridge | 240, −1050 | 66 | 8 |
+| Swaybacked Bridge | 165, −962 | 63 | 8 |
 | Long Breath | 350, −1200 | 71 | 10 |
 | Foot pool | 424, −1360 | 74 | 22 |
 | Twelve basins | section 2 | 82 to 176 | |
 | Intake | 925, −2540 | 181 | 12 |
 | | 850, −2650 | 190 | 8 |
-| Next region | 620, −3100 | 236 | 6 |
+| Next region: the road's side | 620, −3100 | 236 | 6 |
+| Next region: the water, in its slot (`WATER` in `folds.mjs`) | 736, −2870; 664, −2990; 562, −3096 | 197; 202; 211 | cut 38 wide, up to 27 deep |
 
 **The Race** carries the river past the city; the basins only sip from it. A chain of falls, 6 wide, with grilles across. Points: intake; (1109, −2379) 170; (1039, −2226) 158; (951, −2064) 141; (856, −1793) 118; (718, −1622) 101; (609, −1371) 80; foot pool.
 
@@ -48,16 +49,16 @@ The delta and the city are one people. The delta was settled from here: its hous
 | Way | Points (x, z, height) | Slope |
 |---|---|---|
 | Delta road, west rim of the gorge | (60, −640) 62; (70, −800) 76; (120, −960) 94; (210, −1090) 108; **the Bench** (300, −1180) 118 | 1 in 11 |
-| Bench to city | (250, −1270) 107; (330, −1300) 98; (290, −1380) 88; First's gate (355, −1400) 84 | 1 in 9 |
+| Bench to city | (250, −1270) 107; (330, −1300) 98; (290, −1380) 88; forecourt of the First (335, −1393) 85.1, a few steps above its wall | 1 in 9 |
 | Towpath, west bank, 2.5 above the water, 2.2 wide | along the river, 820 long | rises 16 |
 | Kilnback road | Fourth's west gate (445, −1770) 108; (100, −1750) 112; (−260, −1640) 120; (−430, −1560) 128; on west to (−1000, −1700) | 1 in 40 |
 | Halfmountain road | Sixth's east gate (843, −1801) 125; bridge over the Race; (1200, −1750) 138; (1545, −1500) 148; trail on to (2000, −1000) | 1 in 32 |
-| Sledge way, 6 wide | (1545, −1470) 148; (1250, −1400) 128; (900, −1330) 104; (600, −1320) 84; slip at the foot pool (480, −1345) 76 | 1 in 15, always down |
+| Sledge way, 6 wide | (1545, −1470) 148; (1250, −1400) 128; (900, −1330) 104; (600, −1320) 83.8, the yard on the right bank of the First; from there a slip goes down into the basin | 1 in 15, always down |
 | Pass road | Twelfth's rim (751, −2440) 178; (745, −2560) 186; (720, −2850) 215; (620, −3100) 242 | 1 in 11 |
 
 The atlas runs the pass road through the Twelfth at (820, −2500): move that point to (745, −2560).
 
-- **Gorge:** 60 across at the rim, 18 at the water; 17 deep at the delta end, 45 under the Bench. Walls in blocks, a ledge every 12 to 18 m. **Bridge deck** at 100; from its east end a trail follows the rim to the sledge way at (600, −1320).
+- **Gorge:** 60 across at the rim, 18 at the water; 17 deep at the delta end, 45 under the Bench. Walls in blocks, a ledge every 12 to 18 m. **Bridge deck** from 96 (road) to 91.5, hanging 4.6 lower in the middle; from its east end a trail follows the rim to the sledge way at (600, −1320).
 - **City sides:** west of the terraces the ground falls 1 in 12 to about 110; east of the Race it climbs to 180 to 200.
 - **Sheets:** `6,4` Gullet, Kilnback, First to Fifth; `7,4` Sixth, Halfmountain; `7,3` Seventh to Twelfth, pass; `6,3` pass. The city sits on a corner of sheets, so **it loads by basin, not by sheet**.
 - **Seams:** the delta edge keeps its 160 m blend; the river meets it at 58.0. The pass meets the next region at 242.
@@ -124,7 +125,9 @@ Basins 1135 m, twelve lock walls of 8 m, lifts 102 m. A lock wall stands at the 
 
 ### One basin, cut across
 
-From the middle outwards, both sides: water; quay wall; **quay street 4.5 wide, 1.8 above Standing** (7 at a loading quay); houses 9 deep; alley 2.4; second terrace 5.2 higher; alley; third terrace. Stairs between terraces are 2.4 wide, one every 40 m or less. Squares: First 24×18, Fourth 20×16, Sixth 26×26. **The Long Stair**, 3.2 wide, runs up the left quays and takes each lock wall by its wet stair. Bottom to top at a run: about four minutes.
+From the middle outwards, both sides: water; quay wall; **quay street 4.5 wide, 1.8 above Standing** (7 at a loading quay); houses 9 deep; alley 2.4; second terrace 5.2 higher; alley; third terrace. Stairs between terraces are 2.4 wide, one every 40 m or less. Squares: First 24×18, Fourth 32×15, Sixth 26×26. **The Long Stair**, 3.2 wide, runs up the left quays and takes each lock wall by its wet stair. Bottom to top at a run: about four minutes.
+
+**The two banks are not alike** (`tiersOf`, `topOf` in `places/plan.ts`; built). From the Sixth up the left bank climbs in five terraces, 25 m above its quay and 92 m deep; the right one has two, then gardens and the hill. The first two basins do the same at 19 m. That is what gives the city a shape from the Bench: high on the left with the Hour Bell on it, green on the right. The ground behind a bank must lie at `topOf(n, side)`.
 
 - *Whole houses:* 456, by basin 70, 24, 30, 64, 30, 84, 20, 26, 32, 20, 36, 20. About 900 more behind them as far forms.
 - *What repeats:* sixteen house stamps (five heights, 5.2 to 15.6, × three fronts, plus a corner).
@@ -133,8 +136,8 @@ From the middle outwards, both sides: water; quay wall; **quay street 4.5 wide, 
 
 **What stands where in the four A basins** (points in sections 5 and 6):
 
-- **First.** Left: the Thumb, Kip's lock office, the soup square under the Ladle, the Underquay below. Right: Yes and No, barge sheds, Ilo's barge. Bottom right: the stone slip.
-- **Fourth.** Left: the Warm Wall with eleven ovens, the bakehouse behind it, the Polite Gap, west gate. Right: the Aunts on a loading quay. Under the lower wall: six mills.
+- **First.** Its lower wall stands in the mouth of the gorge: the lock, Kip's house beside it, two falls; whoever comes up the river sees the gate first. Stairs go up beside it, the road comes in over a forecourt further left. Left: the Thumb, the soup square under the Ladle, the Underquay below, dry only at fish. Right: Yes and No, barge sheds, Ilo's barge. Bottom right: the yard and the stone slip.
+- **Fourth** (built, `src/regions/stair/places`). Left: the Warm Wall with eleven ovens along a square of 32×15, the bakehouse behind it, the Polite Gap, west gate. Right: the Aunts on a loading quay, 13 to 18 m from its edge. Under the lower wall: six mills. The chamber to the Fifth lies at the right end of the upper wall, x 48 to 68 of the basin. The second terrace begins 18.3 m from the water on the left (26 at the Gap). It has no culverts. In the Warm Wall a bench runs along the sun side and a hatch as wide as a hand opens beside it (`HATCH`); behind the ovens lies the yard with the ash buckets (`YARD`). Both wall tops are streets: five shelters each, now on one side and now on the other (`SHELTERS`), so nobody sees one from end to end.
 - **Sixth.** Left: the Hour Bell. Right: the Twelve Handles, note office, guild hall, east gate. Middle: the Lily, float bridges to both quays.
 - **Twelfth.** Grass wall to wall. One mown path from the gate past the Sink to the Last Door on the left. Eleven ricks on the right. Empty houses on the rim, shutters painted every year. Pass road upper left.
 
@@ -225,7 +228,7 @@ Plans: `stair-gullet.svg`, `stair-kilnback.svg`, `stair-halfmountain.svg`.
 
 A gorge, a rope, and a gap on the rope your size.
 
-- **Plan:** towpath on the west bank, road on the rim above, bridge in the middle, a wide ledge with a hut at the top end, the Bench 45 m above it.
+- **Plan:** towpath on the west bank, road on the rim above. At the lower end the gorge bends, and there the rope hangs in one long curve, with the First Post at its tail. Stairs come down from the road to it; half way they reach out over the river, and from there one sees the whole row. The bridge hangs just above the bend. Hut and opening two thirds up, the Bench 45 m above them; stairs up to the gate of the First at the top end. Barges can lie at 174, 474 and 760 m (measured up the river).
 - **Walk:** the towpath, on brackets where the rock comes down. **Climb:** three lines from path to road with ledges at 14 and 28 m. **Glide:** from the Bench to the First Post in one breath, 480 m; morning wind upstream gives lift. **Swim:** down only.
 - **Set piece, "The place on the rope"** (12 min): you take the empty loop and haul a grain barge to the foot pool. Step on the knock; miss, and the others take your weight. Half way the barge swings onto a rock, and the team holds while you free it with whatever hand you have. You cannot fail, only be slow. Sixteen people, one rope. Some loops hang empty; nobody explains them.
 
@@ -278,7 +281,7 @@ Half a mountain. The other half is downriver, and people live in it.
 | washing pole | 3.4×1.3×0.2 | 60 | 200 | out over the quay from any gallery |
 | Warm Wall, three pieces | 4×5.2×2.9 | 2,800 | 24 | clay ovens as tall as a room |
 | chimney | 1×1.6×1 | 350 | 300 | a limed stack under its own small roof |
-| Hour Bell house | 9×46×9 | 9,000 | 1 | bell hangs mouth up, fills, tips and rings |
+| Hour Bell house | 13×63×13 | 9,000 | 1 | bell hangs mouth up, fills, tips and rings |
 | granary | 11×29×11 | 4,600 | 5 | three bellied bins with an eave round each waist, a wide straw hat |
 | mill wheel | 6×6×1.6 | 1,900 | 6 | paddles are bread shovels |
 | pontoon | 3×1.2×8 | 950 | 24 | floats on sealed jars |
@@ -304,7 +307,7 @@ Half a mountain. The other half is downriver, and people live in it.
 | derrick | 5×14×5 | 3,600 | 4 | mast is a tree with its roots left on |
 | stone sledge | 2×1×4.5 | 900 | 6 | runners shod with bone |
 | scaffold bay | 4×3×2 | 700 | 30 | poles tied, no nails |
-| haul post | 0.7×2.4×0.7 | 500 | 26 | grooves in a spiral; names in the grooves |
+| haul post | 0.7×2.4×0.7 | 500 | 26 | grooves in a spiral; names on the back, where the rope does not run |
 | towpath bracket | 4×2×2 | 500 | 60 | rope groove along the edge |
 | bridge span | 6×1.4×1.6 | 700 | 10 | planks from old boats, no two alike |
 | hut extras | 4×3×3 | 900 | 4 | chimney leans out over the gorge |
@@ -342,12 +345,12 @@ Eda, Im Rae, Kip and Anka get their own bodies. The other ten wear an outfit plu
 | Eda | 798, −2371 | own | to be asked properly, once | slow, exact, plain. She alone has the dry last word | "It is a very good meadow. I would swap it." |
 | Im Rae | 800, −1795 | own | nobody hungry on his watch | one long, whole, courteous sentence, and then he stops. No names | "There are four million of these, and people marry on them, and pay the midwife with them." |
 | Gant | 577, −1992 | `s_oil` + flaps, gloves | one whole night's sleep | short; answers the question before this one, also one that nobody heard | "Between a quarter past and ten to." |
-| Kip | 327, −1420 | own | to be first through every gate | one breath, commas, no full stop until the end | "Up is fish hand bird, and down is bird hand fish, and do not put your foot there!" |
+| Kip | on the wall beside the lock, `first.kip` in `places/spots.ts` | own | to be first through every gate | one breath, commas, no full stop until the end | "Up is fish hand bird, and down is bird hand fish, and do not put your foot there!" |
 | Sela | 461, −1730 | `s_mill` + loaf cap | to be told off, at last | talks to three at once: you, the dough, and Min behind you. Asks how you slept and does not wait | "Is your tea hot? In with it, in, in!" |
 | Ilo | 571, −1407 | `s_rope` + tray | the last ten of 400 notes: his barge | complains, at length, and takes nothing back | "And my own cousin! He waved!" |
 | Nesu | 743, −2155 | `s_vat` + floor apron | to print one true thing | explains steps, first this, then that, and hides in them; when they run out she is silent, and when somebody knocks she goes out at the back | "First you lay the paper on. Then you take a soft pencil, flat. Then you do not press." |
 | Miryel | 780, −2315 | `s_vat` + cape, boards | not to be decided | waits before every half sentence. One talk only | "...I plant it. ...Then I untie it." |
-| Anka | 84, −757; the Long Breath 331, −1198 after the haul | own | a reason, not an apology | gives orders and asks short questions, and ends on one or the other | "The barge is millet. Say it." |
+| Anka | 84, −757; the Long Breath 331, −1198 after the haul | own | a reason, not an apology | gives orders and asks short questions, and ends on one or the other | "The barge is barley. Say it." |
 | Veck | 329, −1194 | `s_rope` + coils | a full rope once more | counts, loses count, starts again; stops in the middle. Finishes once, before the pull | "Fifty, fifty-one, yes? What is it? Now you have made me lose it. One." |
 | Kori | −452, −1577 | `s_mill` + wrap, tongs | someone to take a night | asks, says "Wait", and guesses the answer before you can give it. Forgets to look at the fire | "And at home, when you open your door at night, what does it smell of? Wait. Soup." |
 | Tull | −422, −1550 | `s_desk` + hat | the kiln to be old | shouts, says one thing quietly, shouts something on top of it | "She was eight. Children can count. Not that high!" |
@@ -400,7 +403,7 @@ Five people each believe it was their fault, and that they alone know. **Eda** o
 
 Nobody here is bad.
 
-**How the player finds out** (nobody says it in one speech, and each thing is said once). On the rope: fifty-four loops, sixteen people, names at the bottom of the grooves. At the top: Eda says what she did, and in one plain line that the rest runs out into the gorge; who was there she leaves to your ears. On the doorpost: seven bundles, and three. At the Sink one stands still and hears the gorge, a long way down: by day the knock and sixteen people breathing in, at night a voice that counts. On the block: a signature. At the table, and nowhere before it: that a child was sent, and how many. (She counts one too many. Eda had cut a line for the child as well.)
+**How the player finds out** (nobody says it in one speech, and each thing is said once). On the rope: fifty-four loops, sixteen people, names on the back of the posts, where the rope does not touch them. At the top: Eda says what she did, and in one plain line that the rest runs out into the gorge; who was there she leaves to your ears. On the doorpost: seven bundles, and three. At the Sink one stands still and hears the gorge, a long way down: by day the knock and sixteen people breathing in, at night a voice that counts. On the block: a signature. At the table, and nowhere before it: that a child was sent, and how many. (She counts one too many. Eda had cut a line for the child as well.)
 
 ### The great question
 
@@ -429,21 +432,86 @@ Sum 75. With nine pages of 20, four proofs of 12, one teacher of 10 and 24 of ro
 
 **The Long Pull.** The sixty-ton stone comes down the sledge way, is set on a raft of pontoons, and enters the First at dusk. One rope runs up the Long Stair. If Anka knows, the whole city takes hold, every empty loop is filled, and nobody sings until Veck does, on the grass. If she does not, seventeen people pull and the city watches. **Water lifts it, people move it, you work the water.** Each basin is a beat of 90 seconds: across, into the chamber, up. A raft this heavy crosses a sill only at bird. The First is plain. The Sixth empties into the Fifth, so you must think a basin ahead. At the Fifth the raft jams and you free it. In the others the keepers stand ready, and nod. At the Eleventh the gardens all go to one side, and at bird the raft floats level with the sill of the Twelfth. The last fifty metres are grass, and Anka's team pulls alone. A mistake costs time, never the run. Saved at every lock wall.
 
-### Nine pages
+### Nine pages, nine ways of being asked
 
-In italics the two voices, a / b. Every answer changes the place at once, and the first thing one sees is the line in print. Then something happens (Kip runs from gate to gate and bangs on every one, the Stamper stops and a sentence can be heard, a bench is turned round); only three of the 24 answers are talked about. Titles are the place names; the old map says Haulage Section, Basin 1, 4, 6, 9, 11 and 12, Kiln, Stone Reserve.
+Order E1. In the delta every page has two voices, three answers and a clue, and by the fourth page a reader knew the machine. Here every page has a form of its own, and the form of the delta comes once, on the last page, as something one knows from home. Whoever is hurt is met again, and is not witty about it. No answer is the clever one. Titles are the place names; the old map says Haulage Section, Basin 1, 4, 6, 9, 11 and 12, Kiln, Stone Reserve.
 
-| Page and question | Publish | Seal | Amend (needs the clue) | Clue, x, z |
+| Page | Form | What one does | What it costs, and whom | When one meets them again | The way it goes wrong |
+|---|---|---|---|---|---|
+| **gullet** | **You read it out.** The page exists: a sheet from the city with three lines and a place for a thumb. Anka cannot read. No drawing | Read three lines aloud. The third says that for the loss "by cloudburst" nothing is owed. Read it as it stands, leave it out, or say something better | *As it stands:* she signs, because sixteen people eat, and does not look at you. *Left out:* she signs away her claim, laughing. *Something better* ("The city is sorry."): she learns it by heart | When Anka is told the truth: she asks for the third line again. At the table Im Rae hears the sentence that he never wrote | Veck cannot read either, but he counts: "There are three lines. You read two." |
+| **first** | **Decided with the hands.** Nobody asks you anything | Stand at the gate with the windle for one day while Kip is away. Three are waiting: Ilo with onions, a woman who has brought her own chair, forty wet sheets. Whoever you let through first goes through first. In the evening Kip has written it down, and hangs it up as the order for every day | *Onions last:* he throws them in the river. *Chair last:* her sister's shutter is closed. *Whatever goes first, everybody wants to be that:* ONIONS stands on boats with goats in them, or a row of chairs with people on them who are quite well, or everything drips | At the gate, and at the Third | A boat without a lamp after dark. "Nobody, five." Ask who they are, and somebody small says a name, "Pem". Leave it shut, and in the morning there are the tracks of a cart, and at Halfmountain the clerk has the names (`st_boat`, `st_pem`). Open, and there are five more in the loft of the Ninth |
+| **fourth** | **Everybody agrees.** One answer, and all of them are pleased with it | Everybody says eight granaries, and one can count five. Tan Ilo says what hangs on it before anybody writes: forty sacks a roof for the winter; since the war the provinces have sent half, on trust, because nobody has counted the roofs; fewer than eight, and they take back what they sent for the rest. "Five" stands among the answers from the start. Nobody sends the player to count, but one can walk along the hats, and stand in the gap where three black rings lie in the ground (`hats`, `rings`): whoever has stood there can also write "Five. Three burned." Until the third morning the page can be taken down; then it is copied. Im Rae says so in passing | *Eight:* 320 sacks for five roofs. What has no roof sprouts, so behind the wall they bake day and night; they are paid by the tray, and it is over in half the time. Whoever asks there says so while the page can still be taken down. *Five:* 200, less 120 for the other three in two winters. Eighty sacks, barley, half as many trays, twice the time; and Sela has to say why there are three fewer, before she is ready to. *Five, three burned:* the same sacks, and it says in print what nobody says aloud; she reads it before you can tell her, and from then on people blow out their lamps before they come in | Every time one passes the wall. The wet sacks lie on the quay of the Fourth | Whoever does not go there at night finds out after the third morning, and what is copied is copied |
+| **sixth** | **You may leave it white.** No voice for or against: Gant and Im Rae both change the subject | A sheet with "The Hour Bell is rung by:". Write something, or walk away. Walking away is an answer: all the pages hang on the wall by the Twelve Handles, and there is a white square | *White:* people stand in front of it, then they guess, then they go up to look. Gant is found asleep on the stair by strangers. *"By Gant":* help and pity. *"By itself":* he goes on alone, and one night it does not ring, and a boat stays in the lock | At the table: his hands. On the wall, whenever one passes | White is not the same as saying nothing |
+| **ninth** | **It is printed already, and too right.** You get a brush, and white for two lines | Nesu has made the page of her own basin, four lines, all true: the white water, who sleeps in the loft, how many notes there are, and that she goes out at the back when somebody knocks | Each line that goes protects one person and hides another's trouble. *Water stays:* the mill stands still, and forty people stand at its gate. *Water goes:* at the baths they think that it is them. *Loft stays:* a new lock. *Loft goes:* "nobody sleeps up there", so nobody comes when a ladder breaks | At the mill, the baths, the loft, and at her back door | On the shelf stands the block of your own page of the Magpie Shore. "That came with the post. I print what comes." |
+| **eleventh** | **Somebody pays you, and says for what.** And it is the one page on which the truth hurts nobody | The guild puts sixty notes on the mat for the word "land". The gardeners put down seventeen, and pears, for the word "water". The mat goes down by a finger while you hold the pencil. "It moves." has been paid for by nobody, and is what all of them needed | *It moves:* all four sit down. The young man from the guild lies on his stomach with a notebook and waits until it lies still. *Land:* the three have to sell the pear tree. *Water:* the young man cannot go home | The three with the pear: on an empty mat, and for the seventy-seven notes they can have the tree back. Or the notes go to Teel, for the wall, or are given back on the spot. The clerk walks in the rope: "I am not heavy enough. But they have let me stay." | Miryel wants to know what the one up there sees, every morning. Eda has never seen it move, in forty years, and they have always waited until she had gone in, so as not to disturb her. Whoever carries that from one to the other has done something that is on no page |
+| **kilnback** | **You were wrong, you find it out yourself, and you can take the page down** | Tull says that the fire is two hundred years old, Kori says eleven. You print one or the other. Tull says once, clearly, that it was out, and that he lit it again from the little stove. Later a bit of charcoal sits in the cup that she ran with as a child. What that means nobody says | *Eleven:* the sign is down, Tull sits beside it and does not shout, and Kori sleeps, for the first time. *Two hundred:* she lies awake for it. *Both, on one page, and the night in a cup:* Tull sells cups, whoever buys one stays for a night and looks after the fire, and one hears her snore through two walls | Kori, whichever it is. Show her the inside of the cup, and she never takes her eyes off the fire again, until the page says something else | The cup is the clue for the last page as well, and lies on the way there, so that everybody finds it |
+| **halfmountain** | **You walk the line.** It lies where you walked | Lo Wen gives you a red cord and pegs. Thirty people have work until Friday. The good stone is under Ondai's house. Peg round it, or round the back, where the herbs are. She does not speak; show her the cord, and she walks along and knocks, and one can hear which stone is sound. The one at the back is, if it lies in a wall as it lay in the hill: she draws an arrow on it. Then the clerk asks what the stone is like, and that is the page | *Round her house:* the stone is good, and she comes out with the mallet and the pot. *Round the back, and "good":* everybody eats, and in the Fifth a new kitchen stands on three beams. *Round the back, with an arrow on every stone:* it holds, and they cut three blocks a day and not five, and are paid by the block | Ondai on somebody's new doorstep in the Fifth, with her hand on it. The mason who turns every stone until its arrow points up. Sela's jar: the herbs were from there | Say "it goes tock", and he has no column for it, and enters it as good |
+| **twelfth** | **As at home.** Two voices, three answers, a clue; one knows this | As written: Eda, Im Rae, Anka, the stone, sunrise | As written, and one more: whoever sits behind the wall (section 2). "If it is dry, I owe nothing. And what does the one with the order book have then?" | As written | The clue makes it harder: a tenth less for everybody is a tenth less of what somebody owes, and of what somebody has saved |
+
+A clue stands in two pages (fourth: the other hour; twelfth), and in neither is it the way out. One thread runs through all of them: the man with the list has a copy of a page of yours in his coat. What comes of a page is spread over the days after it, and half of it is only seen in passing: no label, no key, one thing a day (`passing` in `sheet.ts`).
+
+**Hands before talk.** The First, the Sixth (ring one hour with the bucket), the Ninth and Halfmountain are done by turning, carrying, climbing, painting, pegging, listening and coming back. No player hears more than 250 words in any of them; a test counts. Years are counted at the Warm Wall and on no other page.
+
+All nine are written: **gullet** (`src/regions/stair/story/sheet.ts`), **fourth** with the first chapter (`wall.ts`), and the other seven (`asked.ts`; of the twelfth only what is new). They are not switched on: `index.ts` still has the old form, because the page code knows only three answers. Two walks through all nine can be read with `READ=suri` or `READ=harrit node tests/stairpages.test.mjs`.
+
+Four strangers have read the two first pages, on 25 December. The first two found that nothing hung on the player's number (now Ilo's order book does). The next two would both play on, for Suri, Anka, the lamp in the granary and the fourteen, and both wanted to climb up and count: so now one can. What eight means for whoever sits behind the wall is said once, plainly, before any sum ("Done in half the time. And no sleep until then."); Teel's question about the door says whom it is about; "(Say nothing.)" is left only where silence is a deed; Hanzei confesses once.
+
+Readers five and six read all nine, on 25 December. Both would play on, both can name everybody with something they want, and "Ask the bench. It is their bread." was what both wanted to say. What was mended after them: the hill was a test ("I saw the trap at the second step") and is now walked once, and there is a line that spares her and feeds the thirty; every true answer hurt somebody, so the garden has one that does not; both could name two of the five at the table, so now each of the five puts something from that night into your hand first (`five.ts`; how the table is played: stair-story.md, section 5a); the sprouting grain is seen before the question is asked (a sack with grass on it, a tray with white tails); the day on which the money ends has a door behind which there is no bread, and Ilo on his barge; and Hanzei can be asked who could end that law. Nobody has read it since then. The next strangers are to play it.
+
+**When it is switched on, these go** (about 2,900 words): the talks `anka_page`, `veck_page`, `kip_page`, `ilo_first`, `sela_page`, `imrae_page`, `gant_milk`, `kip_bell`, `kip_bell2`, `nesu_page`, `lowen_page`, `kori_hill`; `REACT` for all pages but the twelfth; and in `idle` every line that hangs on how one of the eight pages was answered (`by(c, 'first', …)` and so on), because each page now has scenes of its own for that. What other talks ask of them (`said(c, 'kip_page')` and the like) moves to the scene that takes their place. Three things in them must not get lost: Nesu's straps in the drawer and the pool full of bricks (`nesu_page`), the flower on the Hat (`lowen_page`), Kori measuring the hill with her thumb (`kori_hill`). They fit into the talks that stay. The region then has about 20,000 spoken words (22,900 today, less these 2,900; the table takes about 500 more with it when it is played), and 2,900 that are called in the streets. Agreed were 18,000. One player hears between 4,000 and 8,000 of it; of the new scenes alone about 3,700, and never more than 4,900. One who asks everybody until nothing new comes may come to 11,000, where 9,000 was agreed. That is cut when the pages are switched on and it can be measured on one walk, not before.
+
+Agreed: Min speaks once, on the day of the five granaries, and never again anywhere. The word that Dao was shown in the gorge comes back once, in one line at the Sink, when she can read (`dao_reads`; it takes the place of her line in `twelfth`).
+
+### The first chapter: the wall asks whether it is sunny
+
+**What one sees.** The Warm Wall in the Fourth: ovens behind it, a bench in front of it, and the whole district leans there. In the wall is a hatch for bread. Once a day, at noon, a voice behind it asks: "Is it sunny?" The bench answers, all together, without looking up: "It is sunny." They like it, and they argue about it ("It is raining." "It is raining, and it is sunny."). A hand comes out with a bun in it. A player of the delta knows that hand.
+
+**In which hands she is.** Teel, Office of Years, on Hourwater; on his door it still says "Flour". He is a heavy man with a brass tube in his belt for looking into sacks, and says what a thing weighs and costs as other people say hello. Every noon he eats at that wall, standing, and he has never answered the question: "They do not know who is asking. I do." Whoever ran away from the army is on a list, and whoever buys the list may fetch them and keep them until they have worked it off: that is still the law. Two winters ago a man sold such a list. Two others wanted it for the salt pits. Teel paid first, with the bread money, and that winter there was no wheat in the bread. Suri costs two hundred and fifty notes, at five a month: four years and two months. Nine have gone home. "They were the cheap ones."
+
+**His question has an answer, and he has never dared to try it.** There is one more list, fourteen names. "If I let the ones behind the wall go, what do I buy these with?" The player can say: "Ask the bench. It is their bread." Suri has said by then that they must not be told. If he asks them (`asks`), they put up their hands, and the fourteen go home. A woman whose girl was ill in that winter gets up and does not come back. For those whose bread they eat nobody puts up a hand: "They've nearly finished, haven't they?" And from then on the bench is kind to the wall, and the wall has nothing left to ask.
+
+**Why nobody walks out.** The door is never locked. Whoever goes leaves their years to the others. Take her with you, and she comes: she sits on the bench at night, leans back, asks whether it is sunny from the other side, and works out what it costs each of the others. She goes as far as the boat, puts one foot in, and turns round by herself: "And who tells Brenn?" Teel does not write it down before the third morning. How many they are is said once, by Suri. Teel never says it.
+
+**If the player never put her in danger** (or never finished the Magpie page): the same hatch, the same hour, another voice. "Is she still lying on her side?" The bench thinks it is the moon, or a cow. It is Harrit, third boiler of the same ship, who ran first and believes that all the others are dead. Then Teel asks the player whether the ship has a second door. One for one, that is allowed: he says first that he would fetch Suri, that she would sit there until she has paid, and that Harrit would go home tonight. The player is told plainly who is missing on his list. For the first player the pull is guilt, for the second it is a temptation. Say yes, and it happens (`stair:sold`), and Suri asks who knew about the door.
+
+**What it has to do with the great question.** The city promises water that is not there and years that are not its own, on the same paper from the same mill.
+
+| Last page | What becomes of whoever sits there |
+|---|---|
+| Dry | The notes are worth nothing, and so is every debt written in them, Teel's own to the bread money, too. That is why he can lose a list now, and could not two years ago. Teel reads it out himself and takes down the board. The door stands open, the ovens are out (that is why there is no bread that evening), and she sits on the bench in the sun and is hungry like everybody. The man with the lists is first in the queue, brings back the notes, and wants his names |
+| Full | The notes have never been so good, and so is what she owes. Teel has bought the fourteen that same morning, and they will sit there, too ("You could have asked the bench." "Yes. They were all up there, dancing."); if he has asked the bench, there are two new lists, and he has to ask again |
+| The level | A tenth less for everybody, and a tenth less of her years. It was enough for fourteen, now it is enough for thirteen |
+
+Nobody is given back, and nobody goes home that day.
+
+### What the page code needs for this
+
+For whoever builds it; nobody has to read `asked.ts` to find it out. Switched on, a scene of these files is called like every other beat.
+
+1. **An answer is any word** of the page's own. `Page` gets `form` and `ways` in place of `publish`, `seal`, `amend`; for the delta nothing changes.
+2. **A page is settled from inside a talk:** `c.act('stair:settle:<page>:<word>')`. The code stores the word; the talk itself has stored the day (`st_d_<page>`). A page can be settled again: the fourth until it is copied, the kiln once more at the very end.
+3. **One new screen, a sheet of paper.** In a talk: `yield { sheet: title, lines: [...] }`. It stays until the talk ends or the next sheet comes. `____` in a line is where the pencil goes; an empty line is an empty line. With `paint: 2` the player has a brush for two lines, and gets back the numbers of those that are gone.
+4. **A scene in passing** has `pass: true` and no label: when the player comes within about eight metres of the spot its lines stand under the picture, as an overheard line does, and one walks on. One a day; that is taken care of.
+5. **Questions to the world** (`ASK` in `wall.ts` and `asked.ts`) only ever ask what is so now, never how long ago it was.
+6. **A wall for the finished pages** beside the Twelve Handles, on which each hangs as it was settled: with white paint on it, with an empty line, with a cord drawn on it.
+7. Bearings stay, because they give the land its colour. They open the question only on the twelfth.
+8. Money is not needed: seventy-seven notes in the bag are two flags.
+
+**Page by page**
+
+| Page | What the hands touch | What the world has to do or answer | What is saved, besides the word and the day | What is seen of it afterwards, and where |
 |---|---|---|---|---|
-| **gullet** What does the page say about the towpath? *Anka / Veck* | *Open.* Traders come; the rope is hired by the day | *Closed.* The team keeps its work, and stays poor | *Print the posts.* People stop and put a hand in; carts wait | names in the haul posts; touch five |
-| **first** Whose turn does it print? *Kip / Ilo* | *Grain first.* Bread is cheap; people queue | *No order.* Whoever shouts | *Grain by day, people by night.* Lamps on the gates | Kip's lock log: night lines empty; 327, −1420 |
-| **fourth** How many granaries? *Sela / Im Rae* | *Five.* Three provinces want their grain back | *Eight, as before.* Three hats are built on nothing | *Print the loaves.* A daily number hangs on the Warm Wall | at fish: grain fused to glass; 502, −1778 |
-| **sixth** Who rings the Hour Bell? *Gant / Kip* | *Gant, by hand.* Pity, and helpers he does not want | *Water, as always.* He goes on alone | *Print his hours.* Silent from midnight to six; he sleeps | at fish: the bell's pipe, full of nests; 589, −1997 |
-| **ninth** Where does the white water go? *Nesu / Gant* | *Draw the outfall.* The mill stops for a year | *Draw clear water.* The baths go on itching | *Draw the settling pool.* It is dug again; paper costs more | an old pool full of bricks; 745, −2127 |
-| **eleventh** Water or land? *Miryel / Eda, who sees the gardens from her wall* | *Land.* A seat in the guild, and a tax | *Water.* No tax, no seat | *Both, by season.* Two clerks, one table | at fish: mooring rings under the mats; 925, −2221 |
-| **kilnback** How old is the fire? *Kori / Tull* | *Eleven years.* The sign comes down; Tull sits outside | *Two hundred.* Guests come; Kori never sleeps | *Print who keeps it.* A list, a night each. She sleeps | the gauge tile, fired that night; chamber 13, −552, −1653 |
-| **halfmountain** Where does the cutting line go? *Lo Wen / Kori, who sees the hill from the last chimney* | *The next cut.* Work for ten years; the Hat goes | *Draw it whole.* They cut, unmentioned | *As it stands, stone for stone.* Each block gets its house | ledger: "one round stone, paid, not collected"; 1570, −1480 |
-| **twelfth** Does the page say so? *Eda / Im Rae* | above | above | above | the three pieces of step 5 |
+| **gullet** read, left, sorry | nothing; the sheet with three lines is on the screen while one reads aloud | `hauled`: the barge is up. Sixteen people in the hut, who stop talking | `st_word`: Dao has been told what the word on the plate means | Her thumb on the sheet from then on. The brass plate at the head of the stairs. The sheet again, when she knows |
+| **first** onions, chair, sheets | the windle on the peg, three times down and up; at night once more, or not | `stair:gate_day` begins the day: Kip gone, three waiting (Ilo's barge, a woman on a chair, two men with a tub of wet sheets). `gate_day`, `gate_shut` (all up, evening, Kip back), `gate_dark` (a boat without a lamp lies at the gate until midnight, five in it, one under a blanket) | by the gate: `st_g1`, `st_g2`, `st_g3`, who went up first, second, last (1 onions, 2 chair, 3 sheets); `st_boat`, 1 let up, 2 still there when it got light. In talk: `st_pem` the name was asked, `st_wrote` what stands in the log (1 "Nobody", 2 the truth) | Day 1: two cart tracks in the mud, if the boat was left. From day 2: ONIONS on every boat and goats on one, or a row of chairs, or everything drips. From day 4, at the Third: her chair in front of a shut shutter, or two chairs. The cart at Halfmountain, the blanket in the loft of the Ninth |
+| **fourth** eight, five, burned | the pencil at noon; the pins, on one of the next two mornings; the hatch, the door to the yard | `noon` (you sit on the bench), `yard` (night, behind the ovens), `hats` (walked past all five), `rings` (standing on one of three black rings), `after` (noon on the day after the last page). The page hangs beside the hatch and can be read. `stair:sold` | `st_counted`, `st_rings`, `st_order` (Ilo has said what hangs on the number), `st_out`, `st_door` (1 told Teel nothing, 2 told him), `st_ask` (the day on which he promises to ask the bench), `st_purse` 2 and `st_notes` | Before: a sack with grass growing out of it, in Sela's door. Day 3: somebody copies it, on the bench. Day 7, eight: sacks on the quay as far as the bridge, green ones among them, the hatch shut at noon, all ovens lit at night. Day 7, five: two ovens lit. Burned: people blow out their lamps before they go in |
+| **sixth** gant, self, white | the bucket: let down, fill, pull up, carry up the stair, tip; three times | `stair:ring_one` puts the loop over your shoulder, Gant sits down and sleeps. `rung`: the bell has rung four by you | `st_gantno`: he has said no | Day 1, white: seven people in front of the wall of pages. Day 3, Gant's name: six people at the bucket, talking. Itself: a boat in the lock, a string on his foot. White: a coat on him that is not his |
+| **ninth** the letters of the lines that are gone (w, l, n, k), or all | a brush, over up to two of four printed lines | the page as a print, with white on it; from the back one can still read it. The number of people in the loft is 19, or 24 if the boat was let up | `st_paint`, the lines as bits | Day 2: the loft, with a new lock, or a broken ladder. Day 3: a knock at the back door. Day 4: the mill stands still, forty aprons in front of it; or, at the baths, a man with a red neck |
+| **eleventh** land, water, moves | the notes, taken or left lying; the mat, which goes down by a finger while the pencil is out | a mat that gives when one stands on it, and moves as slowly as can be. Miryel's garden and Eda's wall can see each other. `stair:pear_back`: the tree is theirs again | `st_sixty`, `st_pears` (1 taken, 2 not); `st_never`, she knows it from you; `st_purse` (1 the tree bought back, 2 to Teel, 3 given back) | Moves, day 3: the young man on his stomach, with a notebook. Day 5: a letter; Eda on a chair on her wall. Land, day 4: the pear tree tied to the Thumb, with a stranger under it; day 5: three people on an empty mat; two days after the notes: the tree going up through the locks. Water, day 3: they throw you a pear; day 5: the young man in the rope |
+| **kilnback** eleven, old, once, cup | the pencil; two shovels with fire, sixty steps up; the cup, to look into; the pins | `carried`. The page hangs beside the Mouth, warm. Whoever has the cup is given the look into it on the way up to the last page | `st_cup`; `st_fire` (1 she has seen the inside, 2 she has not) | Day 4, eleven: the sign down, Tull beside it, Kori asleep on the logs. Old: nine guests with a hand on the wall. Cup, next day: cups for sale, four guests in front of the fire, a snore through two walls |
+| **halfmountain** house, good, arrow | the cord and up to eight pegs, set wherever one stands; a knock on the stone, anywhere: it rings, or it goes tock; Ondai, who walks along when she has seen the cord | `stair:cord` gives them. `stair:ondai_along`: she comes along, stops in front of her door (`ring_door`) and among the herbs (`ring_back`), and knocks. `line`: the cord goes from one edge of the cut to the other, and holds enough for a winter; `line_house`: her house is inside. `stair:unpeg` takes it all up again | the pegs (`st_pegs`, eight points): from the fifth day on the hill ends there. If the ground cannot be cut along any line, two ready shapes, house and back, and the nearer one is taken. `st_bed`, one knows how the stone has to lie; `st_tock` | Day 2: Sela's jar is empty. Day 5: the hill ends at the cord. Day 6, at the Fifth: a kitchen on three beams, or a mason with stones that have arrows on them and one upside down, or Ondai on a new doorstep |
+| **twelfth** as at home | the pull, the stone | as written in stair-story.md; `after` | as at home | The next day at noon: a queue and an empty wall, Min in front of a shut door, Ilo in the middle of the basin; or one man on the bench |
+
+**Places that do not exist yet:** a hatch in the Warm Wall; a yard behind it with a step, and a board beside the salt; the wall of pages; a log on a post at the First; the loft with a ladder; an edge of the hill that can move; a doorstep, a kitchen and a mason's yard in the Fifth. **People:** Teel, Harrit, Suri (the first time that one sees all of her), the man with the hat and his wife, one who copies, Brenn (only coughs), the woman with the chair, two men with a tub, a boat with five people and the small one, the young man from the guild, the three with the pear, a girl under the loft, thirty on the step (six are enough), the mason and a boy with chalk on his nose.
 
 ### Twenty-seven landmarks
 
@@ -451,8 +519,8 @@ Range: how near you must be to take a bearing.
 
 | Page | Name | Old map | x, z | Range | Note |
 |---|---|---|---|---|---|
-| gullet | The First Post | Haul Post 1 | 85, −742 | 70 | A hand thinner than it was. Hands did it. |
-| | The Swaybacked Bridge | Rope Bridge | 240, −1050 | 95 | It has never fallen. Somebody asks it every morning. |
+| gullet | The First Post | Haul Post 1 | 95, −844 | 70 | A hand thinner than it was. Hands did it. |
+| | The Swaybacked Bridge | Rope Bridge | 165, −962 | 95 | It has never fallen. Somebody asks it every morning. |
 | | The Long Breath | Halting Place 4 | 331, −1198 | 80 | A hut with a crooked chimney. Everybody sits here. |
 | first | The Thumb | Mooring 1 | 329, −1426 | 80 | Captains are rude about it, and tie up to it. |
 | | Yes and No | Lift, public | 580, −1414 | 90 | Two tubs on one beam. People have watched it all their lives. |
@@ -627,6 +695,23 @@ Each has a stone with one line by Orsa Pike, who surveyed this sheet a hundred y
 | Picture: Bench, small, black and white | a stranger counts ten steps, and says the top one is different | falls wider, fewer houses near them |
 | Picture: quay at noon beside the delta harbour | nobody can say which is newer | mend the stamps before any other basin |
 | 200 random turns of the water | nobody stuck, wet or in the air | fixed boats only |
+
+**Measured on 25 December, in the region itself** (`tools/stair/enter.mjs`, `walk.mjs`, `keys.mjs`; Gullet, First and Breadwater dressed):
+
+| Test | Result |
+|---|---|
+| Bench, noon | 2.18 M triangles, 222 calls |
+| Gullet at 17 h, six views | 0.80 to 2.29 M, 139 to 248 |
+| First: from the air / from the foot pool, noon and 19 h | 2.66 M, 322 and 2.74 M, 348 / 2.60 M, 318 and 2.70 M, 343 |
+| First: soup square / sheds / the Second's quay | 1.26 M, 232 / 1.36 M, 256 / 2.45 M, 360 |
+| Breadwater: quay noon / quay dusk / square noon | 1.64 M, 330 / 1.91 M, 372 / 2.00 M, 378 to 388, by who walks past |
+| Memory, ten visits in and out | 870.3 to 871.5 MB: about 0.1 MB more each time, the same number of geometries and textures. Of 0.6 MB in four visits 0.1 was found (sheets of ground and grass), nothing of it made by the places |
+| Water, 200 random turns | 0 stuck, wet or in the air; longest way out 45 s |
+| Load step, middle of five visits on a busy machine | **not kept:** 54 of 3450 steps take over 4 ms, 51 of them while the people of Breadwater are made (`sk.build`), the longest 34 (at its best 13.5). The First 1.5, the Gullet 0.6 |
+| On foot, with keys | the road, the landing, the towpath, both stairs, the hut, the opening, three moorings, the First on both banks, the Long Stair |
+| Frame on the Mac | not tried |
+
+**The gate at the Fifth, decided.** It holds hands and feet: a cornice over wet smooth stone, no hold on the gate (`keys.mjs`, 'the Fifth holds'). Whoever gets over it with a pillar, ice, fire or wind, or glides in, may look at the plain basins behind it and finds the way out by the wall. That is meant so; no rule in `player.ts`.
 
 **What would change the plan.** If a frame still takes over 15 ms, lock walls get closed gatehouses; only the Bench and the Twelfth keep the long view. If a body cannot be packed under 130 KB, only Eda and Anka keep their own and one outfit goes.
 

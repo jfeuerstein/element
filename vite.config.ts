@@ -1,2 +1,3 @@
 import { defineConfig } from 'vite';
-export default defineConfig({ base: './', build: { target: 'es2022', chunkSizeWarningLimit: 4000, modulePreload: false }, server: { host: '127.0.0.1', port: 5199 } });
+import { regions } from './tools/pack.mjs';
+export default defineConfig({ base: './', plugins: [regions()], worker: { format: 'iife', plugins: () => [regions({ worker: true })] }, build: { target: 'es2022', chunkSizeWarningLimit: 4000, modulePreload: false }, server: { host: '127.0.0.1', port: 5199 } });

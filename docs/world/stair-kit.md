@@ -50,6 +50,7 @@ Two leaves meet at an angle a: the opening between the hinges is 19 × cos a. At
 |---|---|---|
 | `quayrim` | 4 × .35 × 1 | y = 0 is the paving, z = 0 the face of the wall below; it hangs .14 over the water |
 | `flags` | 4 × 4 | y = 0 is its top; turn every second one by half a turn |
+| `setts` | 4 × 4 | the same in stones of half the size, uneven: quays, squares, wall tops, wherever people walk every day |
 | `auntsrim` | 8 × 5.3 × 1.7 | y = 0 is the paving; fenders go down to −4.2. For loading quays |
 | `pontoon` | 3 × 1.2 × 8 | y = 0 is the water, deck at .45 |
 | `barge` | 4 × 3.6 × 18.5 | y = 0 is the water, bow towards +z |
@@ -95,6 +96,8 @@ None of these four stops or carries anybody: the place gives a bridge its floor 
 | `warmA`, `warmB` | 4 × 5.2 × 2.9 | one bay of the Warm Wall: a clay oven as tall as a room, bread stuck to its inside; the second has its lid on. 4 m apart, back against something: the back is plain |
 | `warmend` | 1.3 × 5.6 × 2.5 | a pier at each end of the wall |
 | `mill` | 6 × 6 × 1.6 | turns about z, origin on the axle |
+| `terrstair` | one lift of 5.2 m | the stair from terrace to terrace, one 5.2 m lift with its landing. The place gives it its steps with `k.col` |
+| `weirbay` | one bay, 8 m of wall | one bay of the weir in a lock wall, between two piers: the falls run through it |
 
 Moving parts turn about their origin: gate leaves about y, `culvertlid` about x, `mill` about z.
 
@@ -132,7 +135,13 @@ The limits are those of section 4 in `stair-country.md`; it was brought up to da
 
 Limits: near 9,000, middle 900, far 100; the corner house has two fronts and gets a tenth more. **A house of three floors costs about 6,000 near, one of five 9,000: keep the tall ones for the ends of a view.**
 
-**The pack:** 101 parts, 43,530 triangles, 160,688 bytes, 3.7 for each triangle.
+**Stones in rows.** Walls, paving, rims, parapets and side eaves are not poured into the meshes of a place: `tile` (`places/tiles.ts`) writes down where each stands, and `Tiling` draws every copy from one. Breadwater has 2,560 of them in 14 lists. Poured, the place weighed 229 MB on the graphics card; now 81, city and houses included, and it is built in a third of the time.
+
+**Fires.** An open oven has a hearth one can look into: vault, stone floor, loaves behind and beside the embers. The flames are not in the model: `fires` (`places/fires.ts`) draws every fire of a place in one call; the foot of a flame lies at x 0, y 0.99, z 0.66 of `warmA`, times the scale of the part. They carry the mark of an effect (.018), so they keep their strong colour by day and by night and no pen runs round them.
+
+**Where calls can still be saved** (at night the street needs up to 390; the limit of the game is 400). (1) Lantern strings: the lanterns are parts, so each square of each kit has them in its near mesh, its glowing mesh and its shadow; all lanterns of a place in one list like `Tiling`, with the cord as thin boxes in the same geometry, would be two calls, glass and wood. (2) Lit panes: `Town` draws walls and panes of each stamp apart, up to 48 calls more than walls alone; a mark in the vertex colours (alpha 0 = a pane) and one material for both would halve that. (2) saves more than (1).
+
+**The pack:** 104 parts, 46,195 triangles, 173,604 bytes, 3.8 for each triangle.
 
 ## Where it differs from the specification
 
