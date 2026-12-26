@@ -23,7 +23,8 @@ export class Input {
     const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } this.lx = x; this.ly = y; this.now = n; for (const a of n) if (!this.prev.has(a)) this.edges.add(a); this.lookX = (this.mdx * 0.0023 + this.rx * dt * 3) * this.sens; this.lookY = (this.mdy * 0.0021 + this.ry * dt * 2.1) * this.sens * (this.invert ? -1 : 1); this.mdx = this.mdy = 0; this.wheelNow = this.wheel; this.wheel = 0;
   }
   lookX = 0; lookY = 0; wheelNow = 0;
-  down(a: Action) { return this.now.has(a); } hit(a: Action) { return this.now.has(a) && !this.prev.has(a); }
+  /** What does nothing where one is just now: nobody throws fire in a kitchen. */ mute: ReadonlySet<string> = new Set();
+  down(a: Action) { return this.now.has(a) && !this.mute.has(a); } hit(a: Action) { return this.now.has(a) && !this.prev.has(a) && !this.mute.has(a); }
   /** Presses since the last drawn frame, for code that runs once per frame rather than once per step. */
   edges = new Set<Action>(); tapped(a: Action) { return this.edges.has(a); }
   /** Forget everything held, e.g. when a menu opens. */
