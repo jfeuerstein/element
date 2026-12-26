@@ -4,7 +4,7 @@
 import { createHash } from 'node:crypto'; import { existsSync, readdirSync, readFileSync } from 'node:fs'; import { dirname, join, relative, resolve, sep } from 'node:path'; import { fileURLToPath } from 'node:url'; import { build } from 'vite';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), DIR = join(ROOT, 'src/regions'), PAGE = 'virtual:regions', WORKER = PAGE + '/worker';
 /** What a region's script finds in the worker, where nothing is drawn: numbers and builders. The rest of the game is missing there, so nothing of it may be used while the script starts, or in `build`. */
-export const IN_WORKER = ['three', 'core/math', 'data/lexicon', 'models/geo', 'models/kit', 'models/parts', 'models/places', 'models/rooftop', 'render/copies', 'world/layout', 'world/solids', 'world/tile', 'world/tiles'];
+export const IN_WORKER = ['three', 'core/math', 'data/lexicon', 'game/bucket', 'models/geo', 'models/kit', 'models/parts', 'models/places', 'models/rooftop', 'render/copies', 'world/layout', 'world/solids', 'world/tile', 'world/tiles'];
 export const regionIds = (every = true) => readdirSync(DIR).filter(d => d !== 'delta' && existsSync(join(DIR, d, 'head.ts')) && existsSync(join(DIR, d, 'index.ts')) && (every || !!process.env[d.toUpperCase()] || !/\bonly: true\b/.test(readFileSync(join(DIR, d, 'head.ts'), 'utf8'))));
 
 /** Makes the script of one region: its text, and which names it takes from which file of the game. `minify` for the owner. */

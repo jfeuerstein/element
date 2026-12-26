@@ -19,7 +19,7 @@ await p.evaluate(async ([kind, ally, hour, n]) => {
 }, [kind, ally, hour, n]);
 }
 /** A new game, set down in the Sixth with everything there: `spot` a place out of play/where.ts, or x,z,y,yaw; `flags` what has happened. For tools/bucket. */
-export async function atSixth(p, spot, flags = {}, ally = '', hour = 10, need = ['belfry']) {
+export async function atSixth(p, spot, flags = {}, ally = '', hour = 15.3, need = ['belfry']) {
 await p.waitForFunction(() => window.__g && window.__boot, null, { timeout: 180000 });
 return p.evaluate(async ([spot, flags, ally, hour, need]) => {
   const g = __g, w = g.w, R = w.regions, I = g.inp; window.__hold = true; window.__fixed = true; I.onLockLost = () => {}; window.__draw = w.render.bind(w); w.render = () => {}; [...document.querySelectorAll('.title .menu button')].find(q => /New/.test(q.textContent)).click(); g.s.flags.begun = 1; const talk = () => { g.skip = true; if (g.state === 'talk' && g.ui.done) g.ui.choosing ? g.ui.choice(0) : (g.ui.advance = true); }; for (let i = 0; i < 900 && g.state !== 'play'; i++) { talk(); g.frame(1 / 30); } g.skip = false;
