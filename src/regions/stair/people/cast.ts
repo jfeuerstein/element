@@ -146,7 +146,7 @@ export const WALKS: Record<string, Bearing> = {
   /** small exact steps, and nothing above the hem moves */
   'stair.imrae': { tip: 0.0, lead: 0.02, breast: 0, drop: 0, track: 0.025, toe: 0.06, chin: 0.05, arms: { keep: [PLATE, { ...other(PLATE), at: [0.26, -0.5, 0.4] }] } },
   /** she glides: the same height all the way, small steps under a hem that hides them, and the hands stay where they are */
-  'stair.nesu': { tip: 0.02, lead: 0.02, breast: 0, drop: 0, track: 0.02, toe: 0.04, chin: 0, arms: { sway: 0.2, keep: [INKY, { ...other(INKY), at: [-0.44, -0.56, 0.32] }] } },
+  'stair.nesu': { tip: 0.02, lead: 0.02, breast: 0, drop: 0, track: 0.02, toe: 0.04, chin: 0, step: 0.55, arms: { sway: 0.2, keep: [INKY, { ...other(INKY), at: [-0.44, -0.56, 0.32] }] } },
   /** softly, on felt, one shoulder first */
   'stair.hask': { tip: 0.05, lead: 0.01, breast: 0.02, drop: -0.05, track: 0.07, toe: 0.14, chin: 0.04, arms: { wide: 0.12, bend: 0.2, fist: 0.4, sway: 0.7, keep: [THUMB, null] } },
   /** short steps under a load that must not turn; one hand goes on counting */
