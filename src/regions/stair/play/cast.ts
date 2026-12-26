@@ -23,6 +23,6 @@ let made: Spawn[] | null = null;
 /** They are dressed when the region comes into the page. In the worker, where the script runs as well, there are no clothes. */
 export function spawns(): Spawn[] {
   if (made) return made; const looks = LOOKS(), sheet = ([x, z]: Spot) => `${6 + Math.round(x / 1280)},${5 + Math.round(z / 1280)}`, at = STAND as Record<string, Spot>;
-  return (made = ['sela', ...Object.keys(looks)].map(id => { const q = [...CAST, ...STRANGERS].find(p => p.id === id), spot = at[id] ?? STAND.step, mine = PEOPLE.find(p => p.id === idOf(id)), n = [...id].reduce((a, q) => (a * 31 + q.charCodeAt(0)) % 997, 7), who: Who = { id: idOf(id), name: q?.name ?? '', role: q?.role ?? '', at: [spot[0], spot[1], spot[2], spot[3]], look: mine?.look ?? { ...looks[id], id: idOf(id), seed: n }, pose: 'idle', pitch: mine?.pitch ?? PITCH[id] ?? 1 };
+  return (made = ['sela', ...Object.keys(looks)].map(id => { const q = [...CAST, ...STRANGERS].find(p => p.id === id), spot = at[id] ?? STAND.step, mine = PEOPLE.find(p => p.id === 'stair.' + id), n = [...id].reduce((a, q) => (a * 31 + q.charCodeAt(0)) % 997, 7), who: Who = { id: idOf(id), name: q?.name ?? '', role: q?.role ?? '', at: [spot[0], spot[1], spot[2], spot[3]], look: mine?.look ?? { ...looks[id], id: idOf(id), seed: n }, pose: 'idle', pitch: mine?.pitch ?? PITCH[id] ?? 1 };
     return { id: who.id, kind: 'person' as const, sheet: sheet(spot), at: [spot[0], spot[1], spot[2], spot[3]] as [number, number, number, number], who }; }));
 }
