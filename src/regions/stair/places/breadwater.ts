@@ -100,10 +100,14 @@ function lower(use: Use) {
 const L0 = LOCK.x0;
 /** The gate at the Fifth, one on each quay, and both shut until the Hour Bell rings again: two leaves as high as a floor, a beam across them, a small roof. Over it one sees the cloths of the dyers. */
 export const SHUT = { z: -69.3, a: 70.4, b: 85.8, h: 4.4 };
+/** The gate on the left, to which the Long Stair leads: two wings that turn on its posts, and a beam before them. Whoever tells the story says how far it is open (`Running.five`). */
+export const FIVE = { x: -(SHUT.a + SHUT.b) / 2, half: (SHUT.b - SHUT.a) / 2 - 1.2 };
+function wing(k: Kit, e: -1 | 1) { const g = k.g, n = 9, d = FIVE.half / n, h = SHUT.h; for (let i = 0; i < n; i++) g.box(d - 0.05, h - 0.25 - (i % 3) * 0.05, 0.16, [0x5f4a3a, 0x6b5442, 0x574436][(i * 2 + (e > 0 ? 1 : 0)) % 3], e * (i + 0.5) * d, 0.1, 0); for (const v of [0.7, 2.1, 3.5]) g.box(FIVE.half - 0.1, 0.26, 0.12, 0x4a382c, (e * FIVE.half) / 2, v, 0.14); g.box(0.3, 0.7, 0.34, 0x4a4644, e * (FIVE.half - 1.1), 1.5, 0.28); }
+const beam = (k: Kit) => k.g.box(3.4, 0.34, 0.3, 0x8a6a49, 0, -0.17, 0);
 function shut(k: Kit, s: -1 | 1) {
   const g = k.g, y = B.up, { z, a, b, h } = SHUT, m = (a + b) / 2, w = b - a; for (const x of [a + 0.6, b - 0.6]) { k.solid(1.2, h + 0.9, 1.2, 0xa9a493, s * x, y, z, { surf: 'stone', climb: false }); g.box(1.5, 0.3, 1.5, 0xb9b4a2, s * x, y + h + 0.9, z); }
-  for (const e of [-1, 1]) for (let i = 0; i < 9; i++) g.box((w - 2.6) / 18 - 0.05, h - 0.25 - (i % 3) * 0.05, 0.16, [0x5f4a3a, 0x6b5442, 0x574436][(i * 2 + (e > 0 ? 1 : 0)) % 3], s * (m + e * ((i + 0.5) * (w - 2.6)) / 18), y + 0.1, z); for (const v of [0.7, 2.1, 3.5]) g.box(w - 2.5, 0.26, 0.12, 0x4a382c, s * m, y + v, z + 0.14); g.box(3.4, 0.34, 0.3, 0x8a6a49, s * m, y + 1.7, z + 0.34); for (const e of [-1, 1]) g.box(0.3, 0.7, 0.34, 0x4a4644, s * m + e * 1.1, y + 1.5, z + 0.28);
-  g.box(w + 0.8, 0.4, 0.5, WOOD5, s * m, y + h + 0.3, z); for (const f of [-1, 1]) g.quad([s * m - (w / 2 + 0.9) * f, y + h + 0.9, z + 1.3 * f], [s * m + (w / 2 + 0.9) * f, y + h + 0.9, z + 1.3 * f], [s * m + (w / 2 + 0.9) * f, y + h + 1.9, z], [s * m - (w / 2 + 0.9) * f, y + h + 1.9, z], 0x4b4744); k.col(w, h + 1.7, 0.4, s * m, y, z, { surf: 'wood', climb: false });
+  if (s > 0) { for (const e of [-1, 1] as const) { g.push(s * m - e * FIVE.half, y, z, 0); wing(k, e); g.pop(); } g.push(s * m, y + 1.87, z + 0.34); beam(k); g.pop(); }
+  g.box(w + 0.8, 0.4, 0.5, WOOD5, s * m, y + h + 0.3, z); for (const f of [-1, 1]) g.quad([s * m - (w / 2 + 0.9) * f, y + h + 0.9, z + 1.3 * f], [s * m + (w / 2 + 0.9) * f, y + h + 0.9, z + 1.3 * f], [s * m + (w / 2 + 0.9) * f, y + h + 1.9, z], [s * m - (w / 2 + 0.9) * f, y + h + 1.9, z], 0x4b4744); if (s > 0) k.col(w, h + 1.7, 0.4, s * m, y, z, { surf: 'wood', climb: false }); else k.col(w, 1.6, 0.6, s * m, y + h + 0.1, z, { surf: 'wood', climb: false });
 }
 const WOOD5 = 0x65503f;
 function upper(use: Use) {
@@ -176,7 +180,7 @@ export function next(use: Use, n: number) {
 export interface Leaf { m: Mover; n: number; gate: 'low' | 'high'; s: number; x: number; y: number; z: number }
 export interface Afloat { m: Mover; kind: 'barge' | 'pontoon' | 'tub'; x: number; z: number; ry: number; /** how deep it goes */ draught: number }
 /** Everything in the place that moves, and the barge that goes through the lock. */
-export interface Running { leaves: Leaf[]; wheels: { m: Mover; x: number; a: number; v: number }[]; boats: Afloat[]; /** everything small that lies at anchor */ fleet: Mover; /** what the crane of the Aunts lifts, and the rope it hangs from */ load: Mover; rope: Mover; ferry: Ferry; all: Mover[] }
+export interface Running { leaves: Leaf[]; wheels: { m: Mover; x: number; a: number; v: number }[]; boats: Afloat[]; /** everything small that lies at anchor */ fleet: Mover; /** what the crane of the Aunts lifts, and the rope it hangs from */ load: Mover; rope: Mover; ferry: Ferry; /** the gate to the Fifth: `open` is what somebody wants, 0 or 1, `now` where it stands; first the beam is lifted, then the wings turn */ five: { wings: Mover[]; beam: Mover; open: number; now: number }; all: Mover[] }
 /** Boats that lie at the quays: where in the frame of the basin. */
 export const BOATS: [kind: Afloat['kind'], x: number, z: number, ry: number][] = [['barge', 105.4, -36, PI], ['barge', 104.9, 8, PI + 0.03], ['barge', -106.2, 24, 0.02], ['pontoon', -107.6, -4, 0], ['pontoon', 100, 25, 0], ['pontoon', -8, 14, 0.5], ['pontoon', 26, -22, 2.1], ['tub', -98, 14, 0.7], ['tub', -90, -20, 2.2], ['tub', 60, -30, 4], ['tub', 84, 20, 1], ['tub', -40, 30, 5.2]];
 /** The four gates in the two locks of Breadwater: which chamber, where its lower gate stands, and how deep both reach. */
@@ -190,12 +194,12 @@ function moving(kit: Get, P: Notes) {
   const make = (id: string, f: (k: Kit) => void) => { const k = kit(id); k.loose = true; k.at(0, 0, 0, 0); k.asOne(() => f(k)); return k; }, hull = (kind: Afloat['kind']) => (k: Kit) => { k.part(kind, 0, 0, 0, 0, 1, kind === 'tub' ? [] : TINT); if (kind === 'barge') { k.col(3.9, 1.65, 15.4, 0, -0.9, -0.6, { dyn: true, surf: 'wood' }); k.col(2.6, 1.9, 4, 0, 0.75, -5.4, { dyn: true, surf: 'wood' }); } if (kind === 'pontoon') k.col(3, 1.0, 8, 0, -0.55, 0, { dyn: true, surf: 'wood' }); };
   for (const [n] of GATES) hangGates(kit, n);
   for (const x of MILLS) make('mill ' + x, k => k.part('mill', 0, 0, 0, 0, 1)); BOATS.forEach(([kind], i) => make(`${kind} ${i}`, hull(kind)));
-  const f = make('at anchor', fleet); for (const [x, y, z, r] of f.lamps) { const [a, b] = F4.out(x, z); P.lamps.push([a, B.water + y, b, r]); } f.lamps = []; make('the load', k => { for (const [z, a] of [[-0.2, 0.2], [0.22, 0.5]]) k.part('sackL', 0, -0.66, z, a, 1, [0xd8c8a0]); for (const s of [-0.32, 0.32]) k.g.beam([s, -0.5, 0], [0, 0, 0], 0.03, 0xb39a6c); }); make('the rope', k => k.g.box(0.035, 1, 0.035, 0xb39a6c, 0, -1, 0)); make('the ferry', hull('barge'));
+  const f = make('at anchor', fleet); for (const [x, y, z, r] of f.lamps) { const [a, b] = F4.out(x, z); P.lamps.push([a, B.water + y, b, r]); } f.lamps = []; make('the load', k => { for (const [z, a] of [[-0.2, 0.2], [0.22, 0.5]]) k.part('sackL', 0, -0.66, z, a, 1, [0xd8c8a0]); for (const s of [-0.32, 0.32]) k.g.beam([s, -0.5, 0], [0, 0, 0], 0.03, 0xb39a6c); }); for (const e of [-1, 1] as const) make('wing ' + e, k => { wing(k, e); k.col(FIVE.half, SHUT.h, 0.3, (e * FIVE.half) / 2, 0, 0, { dyn: true, surf: 'wood', climb: false }); }); make('the beam', beam); make('the rope', k => k.g.box(0.035, 1, 0.035, 0xb39a6c, 0, -1, 0)); make('the ferry', hull('barge'));
 }
 /** The same things as whoever moves them has them: `mover` gives one by the name of its kit. */
 export function running(mover: (id: string) => Mover): Running {
   const all: Mover[] = [], get = (id: string) => { const m = mover(id); all.push(m); return m; }, leaves = GATES.flatMap(g => leavesOf(get, g));
-  return { leaves, wheels: MILLS.map(x => ({ m: get('mill ' + x), x, a: x, v: 0 })), boats: BOATS.map(([kind, x, z, ry], i) => ({ m: get(`${kind} ${i}`), x, z, ry, draught: { barge: 0.9, pontoon: 0.6, tub: 0.3 }[kind], kind })), fleet: get('at anchor'), load: get('the load'), rope: get('the rope'), ferry: new Ferry(get('the ferry')), all };
+  return { leaves, wheels: MILLS.map(x => ({ m: get('mill ' + x), x, a: x, v: 0 })), boats: BOATS.map(([kind, x, z, ry], i) => ({ m: get(`${kind} ${i}`), x, z, ry, draught: { barge: 0.9, pontoon: 0.6, tub: 0.3 }[kind], kind })), fleet: get('at anchor'), load: get('the load'), rope: get('the rope'), ferry: new Ferry(get('the ferry')), five: { wings: [get('wing -1'), get('wing 1')], beam: get('the beam'), open: 0, now: 0 }, all };
 }
 /** One step of everything that moves: gates, wheels, boats go where water and time want them. `level`: how high the water stands at a place in true metres. `free`: nobody is in the way of the barge there (frame of the basin). */
 export function settle(R: Running, w: Locks, t: number, dt: number, level: (x: number, z: number) => number, free: (x: number, z: number) => boolean = () => true) {
@@ -204,6 +208,7 @@ export function settle(R: Running, w: Locks, t: number, dt: number, level: (x: n
   { const [x, z] = F4.out(0, 0); R.fleet.to(x, Math.max(y, B.bed + 0.6) + 0.02 * Math.sin(t * 0.6), z, F4.ry); }
   { const [x, z] = F4.out(CRANE.x, CRANE.z), h = CRANE.low + (CRANE.high - CRANE.low) * crane(t)[0]; R.load.to(x, h, z, F4.ry + 0.12 * Math.sin(t * 0.9)); R.rope.tall = CRANE.top - h; R.rope.to(x, CRANE.top - 0.001 * (h % 1), z, F4.ry); }
   for (const b of R.boats) { const [x, z] = F4.out(b.x, b.z), big = b.kind === 'tub' ? 2 : 1; b.m.to(x, Math.max(y, B.bed + b.draught) + 0.03 * Math.sin(t * 0.7 + b.z), z, F4.ry + b.ry + (b.kind === 'tub' ? 0.25 * Math.sin(t * 0.11 + b.x) : 0), 0, 0.012 * big * Math.sin(t * 0.9 + b.x)); }
+  { const q = R.five, e = (v: number) => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); }; q.now += Math.min(dt / 3.4, Math.max(-dt / 3.4, q.open - q.now)); const up = e(q.now / 0.2), side = e((q.now - 0.15) / 0.3), a = 1.52 * e((q.now - 0.45) / 0.55); q.wings.forEach((m, i) => { const s = i ? 1 : -1, [x, z] = F4.out(FIVE.x - s * FIVE.half, SHUT.z); m.to(x, B.up, z, F4.ry + s * a); }); const [x, z] = F4.out(FIVE.x - side * (FIVE.half + 0.3), SHUT.z + 0.34 + side * 0.75); q.beam.to(x, B.up + 1.87 + 0.5 * up - 2.2 * side, z, F4.ry); }
   R.ferry.step(w, dt, (x, z) => Math.max(level(x, z), B.bed + 0.9) + 0.03 * Math.sin(t * 0.7), free, 0.01 * Math.sin(t * 0.9));
 }
 

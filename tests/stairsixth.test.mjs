@@ -1,7 +1,7 @@
 // The Sixth: one gets from bank to bank at every level of its water, on to the board, up to the bell and into every corner of the stone with the handles; and the pieces of the board float.
 import test, { after } from 'node:test'; import assert from 'node:assert/strict';
 import { ssr } from '../tools/stair/ssr.mjs';
-const { load, close } = await ssr(); after(async () => { await close(); setTimeout(() => process.exit(process.exitCode ?? 0), 50); });
+const { load, close } = await ssr(); after(() => close());
 const { Physics } = await load('/src/world/physics.ts'), { Kit } = await load('/src/models/kit.ts'), { Mover } = await load('/src/world/movers.ts'), S = await load('/src/regions/stair/places/sixth.ts'), P = await load('/src/regions/stair/places/plan.ts'), { SIX, LILY, FLOATS, PIER, WADE } = P;
 await (await load('/src/regions/stair/parts.ts')).loadStair();
 const T = { height: () => -200, sample: () => -200, fresh: () => -99, normal: () => [0, 1, 0], path: null }, ph = new Physics(T), kits = new Map(), kit = n => { if (!kits.has(n)) kits.set(n, new Kit(T, ph, n)); return kits.get(n); }, notes = (() => { const g = S.sixth(kit); for (;;) { const r = g.next(); if (r.done) return r.value; } })();
@@ -13,7 +13,7 @@ for (const [mark, y] of [['fish', 119], ['hand', 123], ['bird', 124.6]]) test(`$
   life.swell = 0; for (let i = 0; i < 400; i++) life.step({ level: () => y }, 1 / 120); const D = y + LILY.deck, up = y => Math.max(0, Math.min(1, (y - 119) / (SIX.hump[2] - 119)));
   // down the wide steps as far as the floats lie, and on to them
   const down = Math.min(WADE.n * WADE.tread - 0.4, Math.max(0.2, ((SIX.quay - D) / WADE.rise) * WADE.tread)); assert.equal(typeof walk([[-W - 2, -26], [-W - 0.1, -26], [-W + down, -26], [-W + down, -29.4], L0[4]], SIX.quay), 'number', 'left: ' + walk([[-W - 2, -26], [-W - 0.1, -26], [-W + down, -26], [-W + down, -29.4], L0[4]], SIX.quay));
-  const over = walk([...L0].reverse().slice(1).concat([[cx - 8, cz - 2.5], [cx - 5.8, cz - 5], [cx, cz - 7.6], [cx + 6, cz - 4.8], [cx + 7.6, cz + 2.4], R0[0], R0[1], ...R0.slice(2)]), D); assert.equal(typeof over, 'number', over);
+  const over = walk([...L0].reverse().slice(1).concat([[cx - 6.9, cz - 2.6], [cx - 4.8, cz - 4.4], [cx, cz - 6.3], [cx + 4.7, cz - 4.4], [cx + 6.6, cz + 2.6], R0[0], R0[1], ...R0.slice(2)]), D); assert.equal(typeof over, 'number', over);
   const s = 11 + 16 * 0.6 * (1 - up(D)), st = walk([stage(s, 0), stage(s, 2.6), stage(11.2, 2.6), stage(9.6, 3), stage(9.6, 12), [-23.2, -1.4], [-26.4, -1.9], [-37, -15.4]], D); assert.equal(st, SIX.quay, 'stone: ' + st);
   const z = PIER.z0 + (PIER.z1 - PIER.z0) * (1 - Math.min(1, (D - 119) / (SIX.quay - 119))), right = walk([[136.1, 15], [136.1, Math.max(PIER.z0 + 0.2, Math.min(PIER.z1 - 0.2, z))], [PIER.x, Math.max(PIER.z0 + 0.2, Math.min(PIER.z1 - 0.2, z))], [PIER.x, PIER.z0 + 0.15], [W + 2, PIER.z0 + 0.15]], D); assert.equal(right, SIX.quay, 'right: ' + right);
 });
