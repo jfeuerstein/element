@@ -1,6 +1,7 @@
 // Outfits of the great city (made by tools/blender/cast/stair/outfits.py) and the cloth they are cut from. They are not in the list of src/data/outfits.ts: nobody in the delta is dressed from here.
 import type { Look } from '../../../models/people';
 import type { Outfit } from '../../../data/outfits';
+import { STANCES } from './cast';
 /** One dyeing: the coat, the strong colour of its bands and lining, sash, trousers, apron, neck cloth, shoes. */
 export interface Dye { coat: number; trim: number; sash: number; pants: number; over: number; shawl: number; boot: number; under?: number }
 const base = { seed: 5, build: 'plain', coat: 0xd6a85f, trim: 0x7a3a34, under: 0xf0e4c8, pants: 0x5d5148, sash: 0x5a4632, edge: 'all' } as const;
@@ -9,13 +10,13 @@ export const OUTFITS: Outfit[] = [
   { id: 's_mill', look: { ...base }, is: { length: 'knee', cut: 'robe', sleeve: 'tight', legs: 'loose', foot: 'slipper', neck: 'cross' }, ways: [{ on: [1] }, { on: [1, 2] }, { on: [2] }, { on: [3], bag: true }, { on: [1, 3], bag: true }, { on: [] }] },  /** `s_rope`: whoever pulls. 1 the coil of rope. */
   { id: 's_rope', look: { ...base }, is: { length: 'short', cut: 'robe', sleeve: 'short', legs: 'loose', foot: 'slipper', neck: 'cross' }, ways: [{ on: [1] }, { on: [] }] },
   /** `s_desk`: whoever writes. */
-  { id: 's_desk', look: { ...base }, is: { length: 'long', cut: 'robe', sleeve: 'tight', legs: 'loose', foot: 'slipper', neck: 'high' }, ways: [{ on: [] }] },
+  { id: 's_desk', look: { ...base }, is: { length: 'long', cut: 'robe', sleeve: 'tight', legs: 'loose', foot: 'slipper', neck: 'cross' }, ways: [{ on: [] }] },
   /** `s_vat`: whoever stands at a vat. */
   { id: 's_vat', look: { ...base }, is: { length: 'short', cut: 'robe', sleeve: 'short', legs: 'loose', foot: 'slipper', neck: 'cross' }, ways: [{ on: [] }] },
   /** `s_oil`: whoever stands in the spray. */
   { id: 's_oil', look: { ...base }, is: { length: 'knee', cut: 'robe', sleeve: 'short', legs: 'loose', foot: 'boot', neck: 'cross' }, ways: [{ on: [] }] },
   /** `s_small`: children. */
-  { id: 's_small', kid: true, look: { ...base }, is: { length: 'knee', cut: 'robe', sleeve: 'tight', legs: 'loose', foot: 'slipper', neck: 'cross' }, ways: [{ on: [] }] },
+  { id: 's_small', kid: true, look: { ...base }, is: { length: 'long', cut: 'robe', sleeve: 'tight', legs: 'loose', foot: 'slipper', neck: 'cross' }, ways: [{ on: [] }] },
 ];
 export const DYES: Record<string, Dye[]> = {
   s_mill: [
@@ -32,6 +33,6 @@ export const DYES: Record<string, Dye[]> = {
 };
 /** Somebody in one of the ways to wear an outfit, in one of its dyes. */
 export function wear(l: Look, id: string, way = 0, dye = 0): Look {
-  const o = OUTFITS.find(o => o.id === id)!, w = o.ways[way % o.ways.length], D = DYES[id], { over, shawl, ...c } = D[dye % D.length];
-  return { ...l, ...o.is, under: 0xeee4cd, wrap: 0xa89c84, ...c, fore: 'bare', edge: 'all', scarf: 0, fur: 0, gear: 'none', dress: { id, on: w.on, over, shawl, layer: 0xeee4cd } };
+  const o = OUTFITS.find(o => o.id === id)!, w = o.ways[way % o.ways.length], D = DYES[id], { over, shawl, ...c } = D[dye % D.length], n = (l.seed ?? 0) % 3, as = n < 2 && !l.as && !(`${l.id}` in STANCES) && l.gear !== 'cane' && (id !== 's_rope' || w.on.includes(1)) ? `trade.${id.slice(2)}${n ? '-' : ''}` : l.as; // two of three stand as their trade does, the third as they please
+  return { ...l, ...o.is, as, under: 0xeee4cd, wrap: 0xa89c84, ...c, fore: 'bare', edge: 'all', scarf: 0, fur: 0, gear: 'none', dress: { id, on: w.on, over, shawl, layer: 0xeee4cd } };
 }
