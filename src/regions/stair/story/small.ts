@@ -1,6 +1,6 @@
 import type { Beat, SC, Say } from './base';
 /** The third chapter, "It was not raining": words of Smallfry (Tenth). Lines as in the other files of this folder: `*` told, `~x` a face, `@` whoever came along. The Tenth shortens; told lines never do.
- *  Flags: `st_open10` the gate may be knocked at (tools, and later the end of the third chapter); `st_ten_in` they have let you in; `st_fish` in which tub the fish are, 0 to 10; `st_ten_fish` all of them are in the eleventh; `st_ten_lid` the lid is off; `st_ten` what you said, 1 all, 2 one is hay, 3 nothing; `st_d_ten` on which day; `st_d_now` when somebody last walked beside you. */
+ *  Flags: `st_open10` the gate may be knocked at (tools, and later the end of the third chapter); `st_ten_in` they have let you in; `st_fish` in which tub the fish are, 0 to 10; `st_ten_fish` all of them are in the eleventh; `st_ten_lid` the lid is off; `st_ten_put` everybody has had his hands in the bowl; `st_ten` what you said, 1 all, 2 one is hay, 3 nothing; `st_d_ten` on which day; `st_d_now` when somebody last walked beside you. */
 export const SMALL = {
   keeper: { name: 'The keeper of the tubs', role: 'Wet sleeves', pitch: 0.92 }, lid: { name: 'The child on the lid', pitch: 1.4 },
   use: { listen: 'Listen', wait: 'Sit here until the evening', talk: 'Talk to the keeper of the tubs', lift: 'Hold up the board', lid: 'Look at the lid', hands: 'Hold out both hands', bowl: 'Put your hands into the water', ask: 'Talk to the keeper of the tubs' },
