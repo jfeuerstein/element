@@ -43,7 +43,7 @@ export const LM: Landmark[] = [
   { id: 's_hat', page: 'halfmountain', x: 1850, z: -1640, y: 1, name: 'The Hat', crown: 'Summit', r: 120, note: 'What is left of the top. They mean to take it last.' },
   { id: 's_sink', page: 'twelfth', x: 914, z: -2387, y: 1, high: 165.6, name: 'The Sink', crown: 'Basin 12, centre', r: 80, note: 'The path goes round it.' },
   { id: 's_door', page: 'twelfth', x: 787, z: -2365, y: 3, high: 178.4, name: 'The Last Door', crown: 'Gatehouse', r: 80, note: 'It opens before you have knocked.' },
-  { id: 's_ricks', page: 'twelfth', x: 1007, z: -2404, y: 3, high: 167.4, name: 'Eleven Ricks', crown: 'Basin 12, water', r: 90, note: 'One for every summer. Ask her who they are for.' },
+  { id: 's_ricks', page: 'twelfth', x: 986, z: -2398, y: 3, high: 167.4, name: 'Eleven Ricks', crown: 'Basin 12, water', r: 90, note: 'One for every summer. Ask her who they are for.' },
 ];
 
 /** The last pages of the book, when the whole atlas is bound. `ch` as in the delta. */
