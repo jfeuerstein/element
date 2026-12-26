@@ -8,7 +8,7 @@ import { step, facing, G0 } from './bellway';
 /** Where everything of the first chapter happens. This is the only place where that is written down: the talks do not know it, and whoever moves a post, a hut or a bench moves it here with it, because each spot is counted from the numbers the places are built from.
  * x, z, which way one looks, and the true height one stands at. */
 export type Spot = [x: number, z: number, yaw: number, y: number];
-const PI = Math.PI, H = PI / 2, F1 = FRAMES[0], F3 = FRAMES[2], F6 = FRAMES[5], /** the landing of the bell house */ BELFRY = basin(6).level + QUAY + 26.2, Q1 = basin(1).level + QUAY, Q3 = basin(3).level + QUAY;
+const PI = Math.PI, H = PI / 2, F1 = FRAMES[0], F3 = FRAMES[2], F6 = FRAMES[5], F10 = FRAMES[9], Y10 = basin(10).level + QUAY, /** the landing of the bell house */ BELFRY = basin(6).level + QUAY + 26.2, Q1 = basin(1).level + QUAY, Q3 = basin(3).level + QUAY;
 /** In a basin: x to the right as one looks up the river, z down it. `yaw` 0 looks down the river, a quarter turn looks to the right. */
 const at = (f: Frame, x: number, z: number, y: number, yaw = 0): Spot => { const [X, Z] = f.out(x, z); return [X, Z, yaw + f.ry, y]; };
 /** In the bell house, counted from the middle of the bell and from the landing (bellway.ts). */
@@ -59,3 +59,5 @@ export const PASS: Record<string, Spot> = { /** half way along the wall of the S
 export const HATS: Spot[] = AUNTS.map(([, z]) => at(F4, B.W + 5, z, B.quay)), RINGS: Spot[] = GAP.z.map(z => at(F4, left - GAP.d, z, B.quay));
 /** The places where one hears something before anybody speaks to one: how far up the river, or a spot. */
 export const HEAR = { gorge_in: 62, gorge_near: 150, bench: [300, -1180, 0, 118] as Spot };
+/** In Smallfry: on the street before its gate, and in the yard. */
+Object.assign(PASS, { ten_all: at(F10, -61.8, 34, Y10), ten_aunts: at(F10, -62, 17, Y10), ten_hay: at(F10, -62, 17, Y10), ten_now: at(F10, -62, 4, Y10) });

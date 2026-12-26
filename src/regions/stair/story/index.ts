@@ -13,6 +13,7 @@ import * as sheet from './sheet';
 import { way } from './sheet';
 import * as wall from './wall';
 import * as asked from './asked';
+import * as small from './small';
 import { PAGES } from './pages';
 /** Everything of the Stair Country that is said, put together: who answers, in which order, and what there is to look at. */
 export * from './base';
@@ -23,7 +24,7 @@ export { PROPS } from './things';
 import { REACT } from './turn';
 
 /** The turn goes first, so that nobody chats while something waits, and then the pages that have scenes of their own: the Gullet, the First, the Fourth, the Sixth. The scenes of the other four wait in asked.ts until their people come; until then those pages are asked in the old form (`VOICE`). */
-export const BEATS: Beat[] = [...turn.beats, ...[...sheet.scenes, ...wall.scenes, ...asked.scenes.filter(b => /^(kip_away|gate_|order_after|chair_again|ilo_soft|beam_|gant_|sixth_|wall_white)/.test(b.id))] as unknown as Beat[], ...[gullet, five, low, hour, high, top, out, things].flatMap(m => m.beats)];
+export const BEATS: Beat[] = [...turn.beats, ...[...sheet.scenes, ...wall.scenes, ...asked.scenes.filter(b => /^(kip_away|gate_|order_after|chair_again|ilo_soft|beam_|gant_|sixth_|wall_white)/.test(b.id))] as unknown as Beat[], ...[gullet, five, low, hour, high, top, out, things, small].flatMap(m => m.beats)];
 export const IDLE: Record<string, Idle> = { ...gullet.idle, ...low.idle, ...hour.idle, ...high.idle, ...top.idle, ...out.idle };
 /** A page can be finished with either voice, as in the delta. But what happens then happens at the first one's place, so you take it there. */
 const THERE: Record<string, string> = { 'gant:ninth': '*~n You take it up to the print shop.', 'eda:eleventh': '*~n You take it down to the gardens.', 'kori:halfmountain': '*~n You take it over to the quarry.' };
@@ -59,7 +60,7 @@ export const TALK: Record<string, Talk> = Object.fromEntries([...CAST.map(p => [
 /** Things to look at now: the game shows the label near `at` and plays `look(beat)` with `talk('you', …)`. */
 export const sights = (c: SC): Beat[] => BEATS.filter(b => b.who === 'you' && !b.pass && (fresh(c, b) || b.again === 'always') && b.when(c));
 /** What is only seen in passing, and can be now. */
-export const passed = (c: SC): Beat[] => BEATS.filter(b => b.pass && fresh(c, b) && b.when(c));
+export const passed = (c: SC): Beat[] => BEATS.filter(b => b.pass && (fresh(c, b) || b.again === 'always') && b.when(c));
 /** Every question that any scene may ask the world. */
 export const ASKS: Record<string, string> = { ...WORLD, ...wall.ASK, ...asked.ASK };
 export const look = (b: Beat): Talk => lifted(c => play(c, b));

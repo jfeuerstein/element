@@ -42,6 +42,7 @@ export class UI {
   /** While the hands are at work the key they need stands where a title would: as long as this is on, titles wait. */ hush(b: boolean) { if (b === this.held) return; this.held = b; this.still(b || this.speaking); }
   private still(b: boolean) { clearTimeout(this.plT); if (b) { this.pl.style.opacity = '0'; if (this.plAt && performance.now() - this.plAt > READ) this.wait = null; } else if (this.wait) this.plT = window.setTimeout(() => { if (this.wait && !this.speaking && !this.held) this.place(...this.wait); }, 500); }
   letterbox(b: boolean) { this.bars.classList.toggle('on', b); this.root.classList.toggle('boxed', b); this.hud.classList.toggle('off', b); if (b) this.hint(''); }
+  /** The hands are at work, but one goes about: the companions' corner is put away, and what the key does stands beside whoever would do it (`at`, in shares of the picture) and not in the middle. */ work(on: boolean, at?: { x: number; y: number } | null) { this.cr.style.visibility = on ? 'hidden' : ''; const s = this.pr.style; s.left = at ? `${(at.x * 100).toFixed(1)}%` : ''; s.bottom = at ? `${(at.y * 100).toFixed(1)}%` : ''; s.transform = at ? 'none' : ''; }
   say(t: string) { this.cine.style.opacity = t ? '1' : '0'; this.root.classList.toggle('told', !!t); if (t) this.cine.textContent = t; }
   // ── conversation
   advance = false; private full = ''; private shown = 0; private sel = 0; private opts: string[] = []; private pick: ((i: number) => void) | null = null; done = true; blip = 0;

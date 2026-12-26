@@ -50,7 +50,7 @@ const pupil = (i: number): Person['look'] => { const t = i / 39, fem2 = (i * 7) 
 export const PUPILS: Person[] = wearing([
   ...Array.from({ length: 40 }, (_, i) => { const d = 0.9 + i * 0.385; return P('tf.k' + i, SITTING.includes(i) ? 'low' : 'stand', X10(d), lane(d), STEPS.z - STEPS.wide / 2 + STEPS.lane / 2 + 0.05 * Math.sin(i * 2.3), 0.35 + 0.25 * Math.sin(i * 1.7), pupil(i), { hours: [16.5, 23.5] }); }),
   P('tf.sixty', 'stand', X10(0.9 + 40.4 * 0.385), lane(0.9 + 40.4 * 0.385), STEPS.z - STEPS.wide / 2 + STEPS.lane / 2, 0.3, robe(0x7a6a4c, 0xe6c88a, { ...old, stout: 1.1 }), { hours: [16.5, 23.5] }),
-  P('tf.wet', 'low', X10(2.0), Y10 - 0.03, STEPS.z + 1.5, 2.6, vat(0x3f6f8c, 0xf0dca8, { ...fem }), { hours: [6, 23.5] }),
+  P('tf.wet', 'low', X10(2.0), Y10 - 0.03, STEPS.z + 1.5, 2.6, vat(0x3f6f8c, 0xf0dca8, { stout: 1.06 }), { hours: [6, 23.5] }),
   /* the one who sits on the lid, so that nobody lifts it */ P('tf.lid', 'sit', tubAt(11)[0] + 0.3, LIDTOP - 0.33, tubAt(11)[2], PI / 2 + 0.15, { ...face({ ...kid, fem: 1 }), scale: 0.92 }, { hours: [16.5, 23.5] }),
 ]);
 export const TENTH: Crew = { task: 36, people: PUPILS, walkers: [], walks: [], frame: 10 };
