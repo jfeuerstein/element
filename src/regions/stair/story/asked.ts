@@ -62,6 +62,10 @@ export const scenes: Scene[] = [
     yield '*~n He is hanging the finished pages on the wall by the Twelve Handles. One is not finished.'; yield { sheet: 'Hourwater, the Sixth', lines: ['The Hour Bell is rung by:  ____'] };
     yield '~n It says on the plate that it rings by itself, and I have always thought that people sleep well with that. ~w It is a fine morning, by the way.';
     const i = yield ['Gant.', 'It rings by itself.', pencil]; yield i === 0 ? '*~W You write: "Gant."' : i === 1 ? '*~W You write: "Itself."' : '*~n You put the pencil away. He waits for a little. Then he hangs it up as it is.'; settle(c, 'sixth', ['gant', 'self', 'white'][i as number]); } },
+  /** He has asked you, and he asks once. With his card or without it, the stair is the same. */
+  { id: 'sixth_pass', who: 'imrae', when: c => !!way(c, 'sixth') && !!c.f.st_asked && !c.f.st_table && !said(c, 'eda_meadow') && !done(c), *say(c) { /* TODO-WORDS */
+    yield '~n From this wall one can see how far it still goes, and by day nobody will stop you, and I have asked you once, and I do not ask twice.'; const i = yield ['I am going up.', '...'];
+    if (i === 0) { c.f.st_leave = 1; yield '*~n He writes three words on a card, and dries them, and gives it to you.'; yield '~n Then you have it from me in writing, and nobody has to pretend that he has not seen you.'; } else yield '*~n You say nothing. He nods, as if that had been an answer.'; } },
   passing({ id: 'wall_white', who: 'you', when: c => way(c, 'sixth') === 'white' && later(c, 'sixth', 1), *say() { yield '*~n Seven people stand in front of the white line. "It has been forgotten," says one. "Left out," says another. "One could just go up and look," says a boy.'; } }),
   { id: 'gant_after', who: 'gant', now: true, when: c => later(c, 'sixth', 3) && !done(c), *say(c) {
     const w = way(c, 'sixth');
