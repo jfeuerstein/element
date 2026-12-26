@@ -1,3 +1,4 @@
+import { SHUT } from '../../data/lexicon';
 import type { RegionHead } from '../../world/contract';
 import type { End } from '../../world/ends';
 
@@ -12,5 +13,5 @@ export const ENDS: End[] = [
   [798.3, -1653.8, 40], [765, -1594], [716, -1500], [682, -1400], [684, -1290], [610, -1258], [480, -1236], [415, -1140], [310, -1000], [206, -870], [186, -770], [176, -626], [654, -626], // over the Race, the slip, and along the far rim of the gorge
 ];
 const GATE5 = { wide: 15, label: 'Read the beam', text: ['Two leaves, as high as a floor, and a beam across them. Somebody has chalked on it: "Nobody goes up until the Hour Bell rings again. The Watch."', 'Behind it wet cloth slaps in the wind.'] };
-/** The two gates of the Fifth, and the roads that go on: to Kilnback, at the west gate of Breadwater (behind it lies a ditch: the ground there is not made yet), and the sledge way to the quarry. */
-export const STOPS: RegionHead['stops'] = [{ at: [447.4, -1768.7, -2.08, 107.8], wide: 3 }, { at: [652, -1321, 1.61], wide: 6.4 }, { at: [541.9, -1795.5, 0, 114.8], ...GATE5 }, { at: [678.3, -1719.9, 0, 114.8], ...GATE5 }];
+/** The two gates of the Fifth, and the roads that go on: to Kilnback, at the west gate of Breadwater, whose leaves are shut (behind them lies a ditch: the ground there is not made yet; the board hangs on them), and the sledge way to the quarry. */
+export const STOPS: RegionHead['stops'] = [{ at: [447.4, -1768.7, -2.08, 107.8], wide: 3, text: SHUT.text }, { at: [652, -1321, 1.61], wide: 6.4 }, { at: [541.9, -1795.5, 0, 114.8], ...GATE5 }, { at: [678.3, -1719.9, 0, 114.8], ...GATE5 }];
