@@ -67,8 +67,8 @@ export class Folk {
       else if (p.does === 'heave' && this.crew.heave) this.pose(p.id, WORK.heave, clamp(this.crew.heave() + 0.03 * Math.sin(t * 1.3)));
       else if (p.does in WORK || p.does === 'lie') this.pose(p.id, WORK[p.does === 'lie' ? 'doze' : p.does as keyof typeof WORK], clamp(0.5 + 1.6 * Math.sin(t * (p.does === 'lie' ? 1.1 : 0.6) + b.k * 2.3)));
       if (p.does === 'lie') { this.lay(b, lie++, L!); const h = r.look.age === 'child' ? 0.6 : 0.86; this.show(r, b.x - Math.sin(yaw) * h, b.y + 0.12, b.z - Math.cos(yaw) * h, yaw + Math.PI, { mode: 'idle', speed: 0 }, b, dc, t, dt); r.root.rotation.set(-Math.PI / 2, yaw + Math.PI, 0); continue; }
-      if (dc >= DARK) { const y = b.y - (SINK[p.does] ?? 0), q = yaw; darks.push(() => small(p.look, b.x, y, b.z, q, p.look.age === 'child' ? 0.68 : 1, 0, 0, false)); }
-      this.show(r, b.x, b.y, b.z, yaw, { mode, speed: b.speed, look: b.look || undefined }, b, dc, t, dt);
+      if (dc >= DARK && !p.dim) { const y = b.y - (SINK[p.does] ?? 0), q = yaw; darks.push(() => small(p.look, b.x, y, b.z, q, p.look.age === 'child' ? 0.68 : 1, 0, 0, false)); }
+      this.show(r, b.x, b.y, b.z, yaw, { mode, speed: b.speed, look: b.look || undefined }, b, dc, t, dt); if (p.dim) r.mesh.castShadow = false;
     }
     if (this.cover) { this.cover.count = lie; this.cover.visible = lie > 0; if (lie) { this.cover.instanceMatrix.needsUpdate = true; this.cover.instanceColor!.needsUpdate = true; } }
     for (let i = 0; i < this.walkers.length; i++) {
