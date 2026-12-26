@@ -14,7 +14,7 @@ export interface DoorAt { id: string; x: number; y: number; z: number; ry: numbe
 export const DOORS: DoorAt[] = [];
 /** The opening the parts were modelled for. */
 export const LEAF = { w: 1.2, h: 1.95 };
-const DARK = 0x5c483b, OLD = 0x5f4938, PLASTER = 0xcdbf9f, FLOOR = [0x94795b, 0x8b7053, 0x9c8163, 0x866b50, 0x90765a];
+const DARK = 0x5c483b, OLD = 0x5f4938, PLASTER = 0xdcc7a0, FLOOR = [0xa98a63, 0x9f805a, 0xb3936b, 0x997a56, 0xa58660], /* boards that were a boat's once, and still have its paint */ BOARDS = [0x6d8279, 0x758a80, 0x657a72, 0x7b8f83];
 
 /** The ground floor of a house with a real opening in its front, and behind it the first step of a room: boards, a warm wall, a shelf, the glow of a fire. One sees it only while the leaves are open. `y` is the floor. */
 export function opened(k: Kit, w: number, d: number, h: number, wall: number, y: number, dw: number, dh: number, id: string) {
@@ -40,7 +40,7 @@ function shell(k: Kit, r: Room, win: ['n' | 's' | 'e' | 'w', number, number][]) 
   k.col(w + 1.4, 1, d + 1.4, 0, -1, 0, { surf: 'wood', climb: false }); k.col(w + 1.4, 1, d + 1.4, 0, h, 0, { climb: false });
   const wall = (L: number, ry: number, z: number, side: string) => {
     g.push(0, 0, 0, ry); const holes = win.filter(q => q[0] === side).map(([, at, ww]) => [at, ww, 1.12, 1.15]); if (side === 'n') holes.push([0, 1.2, 0, 1.95]); // stretches of wall between the openings, then what is over and under each
-    let at = -L / 2; const put = (a: number, b: number, y0: number, y1: number) => { if (b - a < 0.02 || y1 - y0 < 0.02) return; if (y0 < 0.86) { const m = Math.max(1, Math.round((b - a) / 0.3)); for (let i = 0; i < m; i++) g.box((b - a) / m - 0.012, Math.min(0.86, y1) - y0, 0.1, [0x7d624a, 0x86694f, 0x745a44, 0x8c7056][(i * 5 + Math.round(a * 3) + 40) % 4], a + (i + 0.5) * (b - a) / m, y0, -z - 0.05); } if (y1 > 0.86) g.box(b - a, y1 - Math.max(y0, 0.86), 0.1, PLASTER, (a + b) / 2, Math.max(y0, 0.86), -z - 0.06); };
+    let at = -L / 2; const put = (a: number, b: number, y0: number, y1: number) => { if (b - a < 0.02 || y1 - y0 < 0.02) return; if (y0 < 0.86) { g.box(b - a, Math.min(0.86, y1) - y0, 0.02, 0x3f4a46, (a + b) / 2, y0, -z - 0.11); const m = Math.max(1, Math.round((b - a) / 0.3)); for (let i = 0; i < m; i++) g.box((b - a) / m - 0.012, Math.min(0.86, y1) - y0, 0.1, BOARDS[(i * 5 + Math.round(a * 3) + 40) % 4], a + (i + 0.5) * (b - a) / m, y0, -z - 0.05); } if (y1 > 0.86) g.box(b - a, y1 - Math.max(y0, 0.86), 0.1, PLASTER, (a + b) / 2, Math.max(y0, 0.86), -z - 0.06); };
     for (const [c, ww, y0, hh] of holes.sort((a, b) => a[0] - b[0])) { put(at, c - ww / 2, 0, h); put(c - ww / 2, c + ww / 2, 0, y0); put(c - ww / 2, c + ww / 2, y0 + hh, h); at = c + ww / 2; } put(at, L / 2, 0, h);
     if (side !== 'n') g.box(L, 0.09, 0.07, DARK, 0, 0.84, -z + 0.03); else for (const s of [-1, 1]) g.box((L - 1.5) / 2, 0.09, 0.07, DARK, s * (L + 1.5) / 4, 0.84, -z + 0.03); g.box(L, 0.2, 0.14, DARK, 0, h - 0.5, -z + 0.05);
     const m = Math.round(L / 2.1); for (let i = 0; i <= m; i++) { const x = -L / 2 + i * L / m; if (holes.some(q => Math.abs(x - q[0]) < q[1] / 2 + 0.14)) continue; g.box(0.2, h, 0.2, i % m ? DARK : OLD, x, 0, -z + 0.04); }
@@ -57,8 +57,8 @@ function shell(k: Kit, r: Room, win: ['n' | 's' | 'e' | 'w', number, number][]) 
 }
 
 /** Glazes: the bowl, and where it has run. No two neighbours alike. */
-const GLAZE: [number, number][] = [[0xb8b09a, 0x7f8c84], [0x7d8f7c, 0x4f6a62], [0xa8623e, 0x5b3a2c], [0x4e6276, 0x8fa3ac], [0xd2c39a, 0xa06a3a], [0x6a5a52, 0xb79a6a], [0x92a7a4, 0xd8cfb4], [0x8a4a38, 0xc9a25e], [0x5d6b4c, 0xb8b487]];
-export const bowl = (k: Kit, i: number, x: number, y: number, z: number, over = false) => { const [a, b] = GLAZE[(i * 5 + (i >> 3)) % 9]; over ? k.part(['bowlA', 'bowlB', 'bowlC'][(i * 7) % 3], x, y + 0.08, z, i, 1, [a, b], Math.PI) : k.part(['bowlA', 'bowlB', 'bowlC'][(i * 7) % 3], x, y, z, i, 1, [a, b]); };
+const GLAZE: [number, number][] = [[0xc2b48e, 0x4f7f86], [0x5f927c, 0x2f5a54], [0xc06a3a, 0x5b3226], [0x3f6388, 0x9fbcc4], [0xdcc58a, 0xb0602e], [0x54464a, 0xcf9d50], [0x7fb0ae, 0xe2d6b2], [0x9a4030, 0xe0ad58], [0x66793f, 0xc9c27c]];
+export const bowl = (k: Kit, i: number, x: number, y: number, z: number, over = false, s = 1.5) => { const [a, b] = GLAZE[(i * 5 + (i >> 3)) % 9]; over ? k.part(['bowlA', 'bowlB', 'bowlC'][(i * 7) % 3], x, y + 0.08 * s, z, i, s, [a, b], Math.PI) : k.part(['bowlA', 'bowlB', 'bowlC'][(i * 7) % 3], x, y, z, i, s, [a, b]); };
 
 /** The house of the forty bowls (Saltlantern Harbour): a hearth, a long table, a place to sleep, and on the back wall a bowl for everybody who drinks here. */
 export function* bowls(k: Kit): Generator<void, Room> {
@@ -68,7 +68,7 @@ export function* bowls(k: Kit): Generator<void, Room> {
   const bx = -0.75, by = 0.78; k.part('rack', bx, by, -Z + 0.02); k.col(3.1, 2.1, 0.36, bx, by, -Z + 0.18, { climb: false });
   { let i = 0; for (let b = 0; b < 5; b++) { const n = b === 4 ? 7 : b === 0 ? 9 : 8, y = by + b * 0.4 + 0.035; for (let j = 0; j < n; j++, i++) { const x = bx - 1.33 + (j + 0.5 + (b % 2 ? 0.08 : -0.04)) * 2.66 / n + (Math.abs(((j + 0.5) / n) - 0.5) < 0.06 ? 0.05 : 0); g.box(0.075, 0.055, 0.004, 0xe6dcc0, x, y - 0.035, -Z + 0.32); for (let q = 0; q < 2 + (i % 2); q++) g.box(0.03 + 0.01 * ((i + q) % 3), 0.007, 0.006, 0x4a3a30, x, y - 0.024 + q * 0.013, -Z + 0.32); if (i !== 13) bowl(k, i, x, y, -Z + 0.17); else r.spots.gap = [x, y, -Z + 0.17, 0]; } if (b % 2) yield; } } r.spots.bowls = [bx, 0, -Z + 0.95, Math.PI];
   // the hearth
-  const hx = -1.75, hz = -0.35; k.part('hearth', hx, 0.03, hz); k.part('hook', hx, 0.62, hz, 0.4, [1, 1.1, 1]); k.col(1.75, 0.16, 1.3, hx, 0, hz, { climb: false }); r.fires.push({ x: hx, y: 0.1, z: hz, s: 0.5 }); r.spots.pot = [hx, 0.72, hz, 0.4]; k.lamps.push([0, 0, 0, 0]);
+  const hx = -1.75, hz = -0.35; k.part('hearth', hx, 0.03, hz); k.part('hook', hx, 0.62, hz, 0.4, [1, 1.1, 1]); k.col(1.75, 0.16, 1.3, hx, 0, hz, { climb: false }); r.fires.push({ x: hx, y: 0.1, z: hz, s: 0.62 }); r.spots.pot = [hx, 0.72, hz, 0.4]; k.lamps.push([0, 0, 0, 0]);
   for (const [x, z, c] of [[hx + 0.25, hz + 1.08, 0xb59a62], [hx - 0.55, hz + 1.12, 0x9c7a56], [hx - 1.32, hz + 0.05, 0xb59a62]] as V3[]) k.part('cushion', x, 0, z, x * 3, 1, [c]); r.spots.cat = [hx - 1.32, 0.085, hz + 0.05, 1.2]; r.spots.hearth = [hx + 0.25, 0, hz + 1.12, Math.PI]; yield;
   // the long table under the east window, three cups on it, one of them waiting
   const tx = 2.75, tz = 0.75; for (const q of [-0.92, 0.92]) k.part('mat', tx, 0, tz + q * 0.98, Math.PI / 2 * 0, 1, [q > 0 ? 0x4d6864 : 0x7a4636]); k.part('lowtable', tx, 0.02, tz, Math.PI / 2); k.col(0.86, 0.4, 2.1, tx, 0, tz, { climb: false }); for (const [x, z, c] of [[tx - 0.85, tz - 0.55, 0x9c7a56], [tx - 0.87, tz + 0.5, 0xb59a62], [tx + 0.86, tz - 0.5, 0xb59a62], [tx + 0.86, tz + 0.6, 0x86684a]] as V3[]) k.part('cushion', x, 0, z, x + z, 1, [c]);

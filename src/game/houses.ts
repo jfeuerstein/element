@@ -44,7 +44,7 @@ export class Homes {
     const g = new THREE.BufferGeometry(), A: number[] = [], C: number[] = []; for (const p of room.panes) { const cs = Math.cos(p.ry), sn = Math.sin(p.ry), at = (x: number, y: number) => A.push(p.at[0] + x * cs, p.at[1] + y, p.at[2] - x * sn), m = 4; for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { const u = (i + a) / m, v = (j + b) / m, e = 0.80 + 0.2 * Math.min(1, 5 * Math.min(u, 1 - u, v, 1 - v) + 0.2) * (0.86 + 0.14 * v); at((u - 0.5) * p.w, v * p.h); C.push(e, e, e); } }
     { const z = room.d / 2 + 0.55; for (const [x, y] of [[1.3, 0], [-1.3, 0], [-1.3, 2.2], [1.3, 0], [-1.3, 2.2], [1.3, 2.2]]) { A.push(x, y, z); C.push(1, 1, 1); } } // the street behind the open door
     g.setAttribute('position', new THREE.Float32BufferAttribute(A, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); q.pane = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }); S.add(new THREE.Mesh(g, q.pane));
-    const f = new THREE.BufferGeometry(); f.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(room.panes.length * 6 * 18), 3)); q.sun = new THREE.Mesh(f, new THREE.MeshBasicMaterial({ fog: false })); q.sun.frustumCulled = false; S.add(q.sun);
+    const f = new THREE.BufferGeometry(); f.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(room.panes.length * 6 * 21), 3)); f.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(room.panes.length * 6 * 21).fill(1), 3)); q.sun = new THREE.Mesh(f, GLOW()); q.sun.frustumCulled = false; q.sun.renderOrder = 3; S.add(q.sun);
     for (const s of room.fires) { const [x, z] = this.at(q.d, s.x, s.z); const m = fires([{ x, y: Y + s.y, z, s: s.s }], { x: X, z: Z }); m.position.set(0, 0, 0); m.rotation.y = 0; const hold = new THREE.Group(); hold.position.set(0, -Y, 0); hold.rotation.y = 0; hold.add(m); m.name = 'hearth'; const free = new THREE.Group(); free.rotation.y = -q.d.ry; free.add(hold); S.add(free); q.lamps.push({ live: true, k: 1, x, y: Y + 0.9, z, r: 0.5, d: 11 }); } { const [x, z] = this.at(q.d, P.lamp[0] - 0.25, P.lamp[2]); q.lamps.push({ live: true, k: 0, x, y: Y + 1.25, z, r: 0.35, d: 9 }); } yield;
     { const [x, z] = this.at(q.d, P.host[0], P.host[2]), J = w.actors.join('homes/' + q.d.id, [{ id: H.host.id, kind: 'person', sheet: '6,5', at: [x, z, P.host[3] + q.d.ry, Y], who: { ...H.host, look: { id: H.host.id, ...H.host.look }, at: [x, z, P.host[3] + q.d.ry, Y] } }]); for (const _ of J) yield; }
     q.room = room; q.kit = k; w.bring(q.name, k, mesh); w.sc.add(S); w.lamps.push(...q.lamps);
@@ -64,7 +64,7 @@ export class Homes {
     g.run((function* (): Co {
       me.eye = { yaw: d.ry, pitch: -0.16 }; const s0 = me.at(d, 0, 0.78, false); yield* me.walk(s0, 2.4, d.ry + Math.PI); yield* me.open(o.leaves, d, false, 0, d.y); o.col.y0 = -900; o.col.y1 = -899; me.finish(q); yield* me.walk(me.at(d, 0, -0.35, false), 2.5);
       yield* me.dark(() => { me.hold = null; grab.w = 0; me.arrive(q); const [x, z] = me.at(d, 0, q.room!.d / 2 - 0.42); p.place(x, deepOf(q.i) + 0.02, z, d.ry + Math.PI); g.yaw = d.ry + 0.42; g.pitch = -0.2; g.camSnap = 0; me.eye = null; q.leaves.a = 1; me.swing(q.leaves, 0, 0.62); o.leaves.a = o.leaves.to = 0; o.leaves.t = 1; o.col.y0 = d.y; o.col.y1 = d.y + d.h; });
-      yield* me.walk(me.at(d, 0, q.room!.d / 2 - 1.75), 2.3); g.au.play('latch'); g.ui.fade.style.transition = ''; g.state = 'play'; g.inp.flush(); g.save(true);
+      yield* me.walk(me.at(d, 0, q.room!.d / 2 - 1.75), 2.3); g.au.play('latch'); g.ui.fade.style.transition = ''; g.state = 'play'; g.inp.flush(); g.save(true); if (g.s.flags.open && !g.s.flags.button_waits) { g.s.flags.button_waits = 1; g.ui.hint(LINES.button, 5); }
     })());
   }
   leave() {
@@ -92,7 +92,7 @@ export class Homes {
   }
   private room(q: Live, dt: number) {
     const g = this.g, w = g.w, f = g.s.flags, B = q.bits, t = w.time, night = U.uNight.value as number, low = (U.uLow.value as number) * (1 - night), lit = f['lamp_' + q.d.id] !== 0 && (f['lamp_' + q.d.id] === 1 || w.hour > 17.5 || w.hour < 6.5); this.turn(q.leaves, dt);
-    const c = q.pane!.color; c.setRGB(0.97, 0.90, 0.74).lerp(TMP.setRGB(1.0, 0.62, 0.34), low * 0.85).lerp(TMP.setRGB(0.10, 0.14, 0.25), smooth(0.05, 0.8, night)); B.shade.visible = lit; q.lamps[q.lamps.length - 1].k = damp(q.lamps[q.lamps.length - 1].k, lit ? 0.75 : 0, 6, dt); q.lamps[0].k = 0.62 + 0.3 * Math.max(night, low) + 0.05 * Math.sin(t * 9) + 0.04 * Math.sin(t * 13.7);
+    const c = q.pane!.color; c.setRGB(0.97, 0.90, 0.74).lerp(TMP.setRGB(1.0, 0.62, 0.34), low * 0.85).lerp(TMP.setRGB(0.10, 0.14, 0.25), smooth(0.05, 0.8, night)); B.shade.visible = lit; q.lamps[q.lamps.length - 1].k = damp(q.lamps[q.lamps.length - 1].k, lit ? 1.25 : 0, 6, dt); q.lamps[0].k = 0.62 + 0.75 * Math.max(night, low) + 0.05 * Math.sin(t * 9) + 0.04 * Math.sin(t * 13.7);
     if ((this.sunT -= dt) < 0) { this.sunT = 0.5; this.light(q, 1 - smooth(0.0, 0.5, night), low); }
     q.lid = damp(q.lid, this.lidOpen ? 1 : 0, 7, dt); B.lid.rotation.set(0, Math.PI, 0); B.lid.rotateX(-q.lid * 1.25); if (this.lidOpen && g.state === 'play') this.lidOpen = false;
     q.purr = Math.max(0, q.purr - dt); const up = smooth(0, 0.6, q.purr), br = 1 + 0.018 * Math.sin(t * (q.purr ? 3.4 : 1.7)); B.cat.scale.set(1, br, 1); B.head.rotation.set(0.35 - 0.42 * up, 0.5 - 0.3 * up, 0.2 - 0.14 * up + (q.purr ? 0.03 * Math.sin(t * 2.1) : 0)); B.head.position.y = 0.09 + 0.045 * up;
@@ -102,10 +102,11 @@ export class Homes {
   }
   /** Where the sun comes through a window it lies on the floor, cut into panes by the bars; low light reaches far in, but never up the other wall. */
   private light(q: Live, day: number, low: number) {
-    const m = q.sun!, A = m.geometry.attributes.position as THREE.BufferAttribute, d = U.uSunDir.value as THREE.Vector3, c = Math.cos(q.d.ry), s = Math.sin(q.d.ry), lx = d.x * c - d.z * s, lz = d.x * s + d.z * c, ly = Math.max(d.y, 0.05), R = q.room!; let n = 0;
-    for (const p of R.panes) { const nx = -Math.sin(p.ry), nz = -Math.cos(p.ry) /* out of the window */, f = lx * nx + lz * nz; if (f < 0.12 || day < 0.1) continue; const k = 1 / Math.max(ly, f * 0.62) /* metres along for each metre down */, cs = Math.cos(p.ry), sn = Math.sin(p.ry), at = (u: number, v: number) => { const y = p.at[1] + v * p.h, x = clamp(p.at[0] + (u - 0.5) * p.w * cs - lx * k * y, -R.w / 2 + 0.05, R.w / 2 - 0.05), z = clamp(p.at[2] - (u - 0.5) * p.w * sn - lz * k * y, -R.d / 2 + 0.05, R.d / 2 - 0.05); A.setXYZ(n++, x, 0.012, z); };
-      for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { const u0 = (i + 0.06) / 3, u1 = (i + 0.94) / 3, v0 = (j + 0.05) / 2, v1 = (j + 0.95) / 2; for (const [u, v] of [[u0, v0], [u1, v0], [u1, v1], [u0, v0], [u1, v1], [u0, v1]]) at(u, v); } }
-    m.geometry.setDrawRange(0, n); A.needsUpdate = true; m.visible = n > 0; (m.material as THREE.MeshBasicMaterial).color.setRGB(0.80, 0.64, 0.42).lerp(TMP.setRGB(0.86, 0.44, 0.20), low); (m.material as THREE.MeshBasicMaterial).side = THREE.DoubleSide;
+    const m = q.sun!, A = m.geometry.attributes.position as THREE.BufferAttribute, C = m.geometry.attributes.color as THREE.BufferAttribute, d = U.uSunDir.value as THREE.Vector3, c = Math.cos(q.d.ry), s = Math.sin(q.d.ry), lx = d.x * c - d.z * s, lz = d.x * s + d.z * c, ly = Math.max(d.y, 0.05), R = q.room!; let n = 0;
+    for (const p of R.panes) { const nx = -Math.sin(p.ry), nz = -Math.cos(p.ry) /* out of the window */, f = lx * nx + lz * nz; if (f < 0.12 || day < 0.1) continue; const k = 1 / Math.max(ly, f * 0.62) /* metres along for each metre down */, cs = Math.cos(p.ry), sn = Math.sin(p.ry), at = (u: number, v: number) => { const y = p.at[1] + v * p.h, x = clamp(p.at[0] + (u - 0.5) * p.w * cs - lx * k * y, -R.w / 2 + 0.05, R.w / 2 - 0.05), z = clamp(p.at[2] - (u - 0.5) * p.w * sn - lz * k * y, -R.d / 2 + 0.05, R.d / 2 - 0.05); C.setX(n, 1); C.setY(n, 1); C.setZ(n, 1); A.setXYZ(n++, x, 0.012, z); };
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { const u0 = (i + 0.06) / 3, u1 = (i + 0.94) / 3, v0 = (j + 0.05) / 2, v1 = (j + 0.95) / 2; for (const [u, v] of [[u0, v0], [u1, v0], [u1, v1], [u0, v0], [u1, v1], [u0, v1]]) at(u, v); }
+      for (let i = 0; i < 3; i++) { /* and hangs in the air on the way there */ const u = (i + 0.5) / 3, n0 = n; for (const [v, on] of [[0, 1], [1, 1], [1, 0], [0, 1], [1, 0], [0, 0]]) { at(u, v); const e = on ? 0.16 : 0.10; C.setXYZ(n - 1, e, e, e); if (on) A.setXYZ(n - 1, p.at[0] + (u - 0.5) * p.w * cs, p.at[1] + v * p.h, p.at[2] - (u - 0.5) * p.w * sn); } if (n === n0) break; } }
+    m.geometry.setDrawRange(0, n); A.needsUpdate = C.needsUpdate = true; m.visible = n > 0; (m.material as THREE.MeshBasicMaterial).color.setRGB(2.1, 1.7, 1.05).lerp(TMP.setRGB(2.5, 1.15, 0.45), low);
   }
   private lidOpen = false; private spill = 0;
   /** Soup is carried at a walk. */
@@ -139,4 +140,6 @@ export class Homes {
     });
   }
 }
+/** Light laid over what is there: it brightens the boards and leaves their lines alone, and it never touches the alpha that tells the pen what a pixel is. */
+const GLOW = () => new THREE.MeshBasicMaterial({ fog: false, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexColors: true, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
 const NONE: ReadonlySet<string> = new Set(), CALM: ReadonlySet<string> = new Set(['strike', 'rise', 'ally', 'mount']), CALM_AIR: ReadonlySet<string> = new Set([...CALM, 'jump']), TMP = new THREE.Color();
