@@ -34,6 +34,7 @@ export const FIGURE = { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.Al
 /** Uniforms shared by every material in the world. */
 /** The hour of the day, 0 to 24, for whoever goes by it: the sky sets it. */
 export const DAY = { hour: 12, /** how many days have gone by: a game that is loaded may say it, and midnight adds one */ day: 1 };
+/** What the save says is what everything that goes by the day of the week sees: day 1 is a Monday. Whoever sleeps past midnight wakes up on the next day too. */ export const calendar = (day: number, hour: number) => { DAY.day = day; DAY.hour = hour; };
 export const U = {
   /** where the middle of the drawing lies (core/origin.ts). What is a `Spot` here holds a place: `.at` for code, true metres */ ...ORIGIN_U,
   uTime: { value: 0 }, uSurvey: { value: surveyTex }, uNoise: { value: noiseTexture() }, uColorAll: { value: 0 },
