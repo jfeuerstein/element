@@ -3,7 +3,7 @@ import type { Kit } from '../../../models/kit';
 import type { Mover } from '../../../world/movers';
 import { DAY } from '../../../render/ink';
 import { STALLS } from './dress';
-import { type Crew, BREADWATER, face, fem, mill, old, type Person, wearing } from './folk';
+import { behind, type Crew, BREADWATER, face, fem, mill, old, type Person, wearing } from './folk';
 import { B, F4, HATCH } from './plan';
 
 const PI = Math.PI, H = PI / 2, Q = B.quay, L = (m: number) => -B.W - m, LATE: [number, number] = [0.4, 4.8], P = (id: string, does: Person['does'], x: number, y: number, z: number, yaw: number, look: Person['look'], o: Partial<Person> = {}): Person => ({ id: 'bw.n' + id, does, x, y, z, yaw, look, hours: LATE, ...o });
@@ -29,5 +29,5 @@ const down = (h: number) => h >= 21.1 || h < 5.1;
 export class Shut {
   private on: boolean | null = null; private hour = -1; private at = STALLS.map(([x, z, y]) => { const [a, b] = F4.out(x, z); return [a, y + 1, b] as const; });
   constructor(private m: Mover) {}
-  look(E: { sees(x: number, y: number, z: number, r: number): number }) { const n = down(DAY.hour), jump = this.hour < 0 || Math.abs(DAY.hour - this.hour) > 0.3; this.hour = DAY.hour; if (n === this.on || !(jump || this.at.every(([x, y, z]) => E.sees(x, y, z, 2) <= 0))) return; this.on = n; const [x, z] = F4.out(0, 0); this.m.to(x, n ? 0 : -90, z, F4.ry); if (this.m.mesh) this.m.mesh.visible = n; }
+  look(E: { sees(x: number, y: number, z: number, r: number): number }) { const n = down(behind(DAY.hour)), jump = this.hour < 0 || Math.abs(DAY.hour - this.hour) > 0.3; this.hour = DAY.hour; if (n === this.on || !(jump || this.at.every(([x, y, z]) => E.sees(x, y, z, 2) <= 0))) return; this.on = n; const [x, z] = F4.out(0, 0); this.m.to(x, n ? 0 : -90, z, F4.ry); if (this.m.mesh) this.m.mesh.visible = n; }
 }

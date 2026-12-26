@@ -69,7 +69,7 @@ export const WALKS: Walk[] = [
 ];
 /** The crane on the loading quay, which two people work: how high the load hangs, 0 to 1, and how far they are through a pull. */
 export const CRANE = { x: B.W - 3.2, z: -31, top: Q + 6.2, low: B.water + 1.3, high: Q + 2.9 };
-export function crane(t: number): [height: number, pull: number] { const h = DAY.hour, on = Math.min(1, Math.max(0, Math.min((h - 5.9) * 6, (19.4 - h) * 6))), [a, b] = lifting(t); /* at night nobody pulls, and the hook is down */ return [a * on, b * on]; }
+export function crane(t: number): [height: number, pull: number] { const h = behind(DAY.hour), on = Math.min(1, Math.max(0, Math.min((h - 5.9) * 6, (19.4 - h) * 6))), [a, b] = lifting(t); /* at night nobody pulls, and the hook is down */ return [a * on, b * on]; }
 function lifting(t: number): [number, number] { const c = (t % 18) / 18, w = Math.cos(c * 2 * PI * 14); return c < 0.5 ? [Math.min(1, Math.max(0, c / 0.5 - 0.012 * Math.sin(c * 2 * PI * 14))), 0.5 - 0.5 * w] : c < 0.62 ? [1, 0.9] : c < 0.9 ? [1 - (c - 0.62) / 0.28, 0.35] : [0, 0.1]; }
 /** Drawings of work: two for each, and the work goes from one to the other. Terms as in src/models/stance.ts. */
 const F = (x: number, z: number, yaw: number, heel = 0, knee = 0) => ({ at: [x, z] as [number, number], yaw, heel, knee }), other = (h: Hand): Hand => ({ ...h, at: [-h.at[0], h.at[1], h.at[2]], el: [-h.el[0], h.el[1], h.el[2]], f: h.f && [-h.f[0], h.f[1], h.f[2]], p: h.p && [-h.p[0], h.p[1], h.p[2]] });
@@ -86,9 +86,10 @@ export const WORK: Record<'knead' | 'haul' | /** both hands on a pole that stand
   lean: [{ h: 0.965, by: [0.04, -0.2], hip: [-0.1, 0.34, -0.1], chest: [0.08, 0.34, 0.06], head: [0.1, -0.42, 0], l: F(0.09, -0.12, 0.3), r: F(-0.14, -0.02, -0.4, 0, -0.1), arm: 24, turn: 1, L: SILL, R: other({ ...SILL, at: [-0.36, -0.5, 0.5] }) }, { h: 0.965, by: [0.04, -0.2], hip: [-0.1, 0.34, -0.1], chest: [0.1, 0.32, 0.06], head: [-0.25, -0.38, 0.05], l: F(0.09, -0.12, 0.3), r: F(-0.14, -0.02, -0.4, 0, -0.1), arm: 24, turn: 1, L: SILL, R: other({ ...SILL, at: [-0.36, -0.5, 0.5] }) }],
 };
 /** Is it between these two hours? Over midnight too. */
-/** How fast everybody goes who walks about: 1. While the Hour Bell sounds, 0, and for some steps afterwards more than 1. */ export const PACE = { now: 1 };
+/** How fast everybody goes who walks about: 1. While the Hour Bell sounds, 0, and for some steps afterwards more than 1. */ export const PACE = { now: 1, /** how many hours everybody is behind, on the day after a bell that struck too late: here one gets up by it */ late: 0 };
+/** The hour by which the city goes. */ export const behind = (h: number) => (h - PACE.late + 24) % 24;
 export const within = (h: number, [a, b]: [number, number]) => (a < b ? h >= a && h < b : h >= a || h < b);
 const OTHER = new Map<Person, Person>();
 /** What somebody does at this hour; null: they are not to be seen. */
-export function doing(p: Person, h: number): Person | null { if (!p.hours || within(h, p.hours)) return p; if (!p.else) return null; let q = OTHER.get(p); if (!q) OTHER.set(p, (q = { ...p, ...p.else })); return q; }
+export function doing(p: Person, h: number): Person | null { if (!p.hours || within(behind(h), p.hours)) return p; if (!p.else) return null; let q = OTHER.get(p); if (!q) OTHER.set(p, (q = { ...p, ...p.else })); return q; }
 export const BREADWATER: Crew = { people: PEOPLE, walkers: WALKERS, walks: WALKS, frame: 4 };
