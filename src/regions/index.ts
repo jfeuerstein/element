@@ -82,7 +82,14 @@ export const known = (q = typeof location === 'undefined' ? '' : location.search
 export const fetched: Get = async id => { const e = typeof document === 'undefined' ? null : document.getElementById('r-' + id); if (e) return e.textContent ?? ''; const f = files[id], a = new AbortController(), t = setTimeout(() => a.abort(), 20000); try { const r = await fetch(new URL(f.url, document.baseURI), { signal: a.signal }); if (!r.ok) throw new Error(`${f.url}: ${r.status}`); return await r.text(); } finally { clearTimeout(t); } };
 const MADE = new Map<string, (e: unknown) => Region>();
 /** Runs it as a script with an address of its own, which the browser reads beside the game (docs/ENGINE.md: 3 ms at the most for 1.9 MB, 16 ms as part of the page). */
-export const scripted: Run = (id, text) => new Promise((done, no) => { (globalThis as { atlas?: unknown }).atlas ??= { region: (n: string, make: (e: unknown) => Region) => { MADE.set(n, make); } }; const s = document.createElement('script'), url = URL.createObjectURL(new Blob([text], { type: 'text/javascript' })), end = () => { URL.revokeObjectURL(url); s.remove(); }; s.onload = () => { end(); const m = MADE.get(id); MADE.delete(id); m ? done(m) : no(new Error('the script of ' + id + ' cannot be read')); }; s.onerror = () => { end(); no(new Error('the script of ' + id + ' cannot be run')); }; s.src = url; document.head.append(s); });
+export const scripted: Run = async (id, text) => {
+  (globalThis as { atlas?: unknown }).atlas ??= { region: (n: string, make: (e: unknown) => Region) => { MADE.set(n, make); } };
+  const own = URL.createObjectURL(new Blob([text], { type: 'text/javascript' })), at = file(id), tried = (src: string) => new Promise<boolean>(done => { const s = document.createElement('script'), end = (ok: boolean) => { s.remove(); done(ok); }; s.onload = () => end(true); s.onerror = () => end(false); s.src = src; document.head.append(s); });
+  /* a page with strict rules may refuse an address made in the page: then the file itself, and last as part of the page */ try { if (!(await tried(own)) && !(at && (await tried(at)))) { const s = document.createElement('script'); s.textContent = text; document.head.append(s); s.remove(); if (!MADE.has(id)) throw new Error('the script of ' + id + ' cannot be run'); } } finally { URL.revokeObjectURL(own); }
+  const m = MADE.get(id); MADE.delete(id); if (!m) throw new Error('the script of ' + id + ' cannot be read'); return m;
+};
+/** Where a region's script lies as a file: nowhere, where everything is one file. */
+const file = (id: string) => (typeof document === 'undefined' || !document.baseURI || document.getElementById('r-' + id) || !files[id] ? undefined : new URL(files[id].url, document.baseURI).href);
 
 /**
  * The door: brings regions in and lets them go, by how far away the eye is. A region is fetched long before anybody can see its border; then its ground is laid (`Stream`), then its places are raised one by one, solids before what is seen, and people come last. Whatever that costs the page goes through the clock of the ground (`Stream.clock`).
@@ -144,7 +151,7 @@ export class Regions {
         const R = make(engine); if (R.id !== id) throw new Error(`the script of ${id} brings ${R.id}`); h.region = R; yield; for (const [n, p] of Object.entries(R.packs ?? {})) yield* addingPack(n, p); Object.assign(ROOFS, R.roofs); Object.assign(TALK, R.talk); GUESTS.push(...R.people.flatMap(p => p.who ?? [])); MORE.pages.push(...R.pages); MORE.lm.push(...R.landmarks ?? []); yield; h.shared = R.open?.(); if (R.side) me.story?.join(id, R.side); yield;
         h.stands = R.places.map(p => new Stand(me.w, h, p, me)); h.crowds = me.crowds(h); yield;
       } catch (e) { me.break(h, e); return; }
-      me.w.stream!.bring(h.region!, text, h.head.sheets.map(s => s.id)).then(() => { if (h.state === 'opening') { h.state = 'here'; h.wait = undefined; me.shut(h, false); me.log.push(id + ' is open'); } }, e => me.break(h, e));
+      me.w.stream!.bring(h.region!, text, h.head.sheets.map(s => s.id), file(h.head.id)).then(() => { if (h.state === 'opening') { h.state = 'here'; h.wait = undefined; me.shut(h, false); me.log.push(id + ' is open'); } }, e => me.break(h, e));
     })(), 1, 'open'); }).catch(e => this.break(h, e));
   }
   private crowds(h: Held): Crowd[] { const M = new Map<string, Crowd>(); for (const p of h.region!.people) { const [x, z] = p.at, a = tileAt(x), b = tileAt(z), s = h.stands.filter(s => s.p.build && !s.p.later && !s.p.instead && Math.hypot(x - s.p.at[0], z - s.p.at[1]) < s.p.r).sort((q, r) => q.p.r - r.p.r)[0] ?? null, owner = `${h.head.id}/${s?.id ?? ''}/${sheetOf(a, b)}/${within(a)},${within(b)}`; let c = M.get(owner); if (!c) M.set(owner, (c = { owner, tile: [a, b], stand: s, people: [], here: false })); c.people.push(p); } return [...M.values()]; }
