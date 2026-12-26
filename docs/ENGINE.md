@@ -306,6 +306,23 @@ So neither the door nor eleven more regions cost anything that can be told from 
 10. `node tools/world/walk.mjs` walks from the harbour to the rim of the Twelfth and back without a browser, `node tools/world/play.mjs <url>` the same with keys in the game.
 11. Before it is handed over: `tools/world/readers.mjs` finds whoever reads a place past the drawing's middle; `weigh.mjs` counts triangles and calls.
 
+### What is going on when somebody walks out of the delta
+
+`later: true` in a head: the region is not fetched, and its road is barred with a board, until `Regions.may` says yes (`flags.open`: the first finished page). `news` in the head is how one hears of it: five quiet seconds later the road is shown once (`roads` in `game.ts`, `road` in `chapters.ts`), in an old save as well. `ends` and `stops` say where the drawn land stops inside the sheets (`src/world/ends.ts`): mist for every way of moving, and a bar or something to read on every road and gate that would go on.
+
+| What is going on | At the border |
+|---|---|
+| A memory or a chapter of the delta (`g.chapter`: the bridge, the ring flight, the last evening) | He does not get out: mist, as before there was a road (`kept`). Regions neither come nor go (`busy`) |
+| A bout (`g.fight`) | The same; it ends by itself anyway when he is 20 m from the other |
+| A talk, a cut, a decision, something looked at (`talk`, `cine`, `menu`) | Nobody moves; regions wait |
+| The spy glass | Regions wait while it is held up; he stands |
+| A tale (stone, bell, the lamp) | It has no clock that runs out. Farther than 330 m from all its places it is quiet, its things stay where they are, its flags are in the save, and the next beat of it brings it back. What hangs on an hour (low water, the lamps at night) comes again each day |
+| A proof (Liar's Hill): a torch, something in both hands | Only his hands know of it. The torch burns down, what he carries falls when he falls, swims, climbs or rides; the stones stand where he left them |
+| The companion | Comes along. A helping hand that is running (the parted sea, the road of stone, a narrow way) ends by its own time wherever he is |
+| The mule | Comes along, may be left there and called from anywhere |
+| What the main story wants next | Not said abroad (`away`), nothing of it counts down; it is there again at the border. The ends of the story begin only in the delta |
+| The region's own chapter (`side`) | Its flags are in the save. What was on the way (a rope, a boat) is put back to the last rest when the region goes |
+
 ### Package 6b, as built: water with levels, a whole city, high land
 
 | What | Where | How it works |

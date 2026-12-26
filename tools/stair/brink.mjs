@@ -1,6 +1,6 @@
 // What one sees where the drawn land ends (src/world/ends.ts), in the game itself: node tools/stair/brink.mjs <url> <folder> [names]
 import { writeFileSync } from 'node:fs'; import { open } from '../browser.mjs';
-const [url, dir, names = ''] = process.argv.slice(2), { b, p, errs } = await open(url, 960, 540);
+const [url, dir, names = ''] = process.argv.slice(2), { b, p, errs } = await open(url, 960, 540, 1, names === 'road');
 /** from, which way he goes (degrees, 0 is north, 90 east), seconds, hour, how he moves; `turn`: at the end he looks back */
 const TRY = { land: [[176, -1105], 285, 6, 11], landfar: [[176, -1105], 285, 1.5, 11], gate: [[541, -1793, 114.9], 29, 2, 11], glide: [[560, -1700, 150], 20, 9, 11, 'glide'], west: [[430, -1778], 245, 4, 11], dusk: [[176, -1105], 285, 6, 18.6], night: [[176, -1105], 285, 6, 23], back: [[176, -1105], 285, 6, 11, 'back'], delta: [[-200, -590], 0, 7, 11] };
 if (names === 'road') { /* the first page is finished: what one is shown; before that: what stands on the road */
