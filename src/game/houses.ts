@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { clamp, damp, lerp, smooth, wrapAngle } from '../core/math';
 import { HOMES, LINES, SLIPS } from '../data/houses';
+import { VOICES } from '../data/cast';
 import { TALK } from '../data/story';
 import { U } from '../render/ink';
 import { fires } from '../render/smoke';
@@ -24,7 +25,7 @@ interface Out { d: DoorAt; leaves: Leaves; col: Col; lamp: Lamp }
 export class Homes {
   /** the room one is in */ in: Live | null = null; private live = new Map<string, Live>(); private outs: Out[] = []; private dt = 0; private run = 0; private sunT = 0; private was = '';
   constructor(private g: Game) {
-    const w = g.w; for (const [id, h] of Object.entries(HOMES)) TALK[h.host.id] = c => { c.f.hour = w.hour; return h.talk(c); };
+    const w = g.w; for (const [id, h] of Object.entries(HOMES)) VOICES[h.host.id] = { name: h.host.name, pitch: h.host.pitch }, TALK[h.host.id] = c => { c.f.hour = w.hour; return h.talk(c); };
     for (const d of DOORS) if (planned(d.id)) { const leaves = this.pair(); leaves.root.position.set(d.x, d.y, d.z); leaves.root.rotation.y = d.ry; leaves.root.scale.set(d.w / LEAF.w, d.h / LEAF.h, 1); w.sc.add(leaves.root); const lamp: Lamp = { live: true, k: 0, x: d.x + Math.sin(d.ry) * 0.5, y: d.y + 1.2, z: d.z + Math.cos(d.ry) * 0.5, r: 0.3, d: 7 }; w.lamps.push(lamp); this.outs.push({ d, leaves, lamp, col: w.ph.add({ x: d.x, z: d.z, y0: d.y, y1: d.y + d.h, hw: d.w / 2, hd: 0.08, s: Math.sin(d.ry), c: Math.cos(d.ry), climb: false, dyn: true, group: 'homes' }) }); }
   }
   private pair(): Leaves { const { t, ph } = this.g.w, root = new THREE.Group(), l = thing(t, ph, 'leafL'), r = thing(t, ph, 'leafR'); l.position.set(-LEAF.w / 2, 0, 0.02); r.position.set(LEAF.w / 2, 0, 0.02); root.add(l, r); return { root, l, r, a: 0, to: 0, sec: 0.5, from: 0, t: 1 }; }
@@ -42,7 +43,7 @@ export class Homes {
     put('dunmar', thing(t, ph, '', [], b => bowl(b, 13, 0, 0, 0)), P.tray); put('mine', thing(t, ph, '', [], b => { bowl(b, 4, 0, 0, 0); b.g.box(0.075, 0.055, 0.004, 0xf6efd8, 0, -0.035, 0.15); }), [P.gap[0] + 1.62, 0.815, P.gap[2], 0.4]); yield;
     // paper with the day behind it, and what comes through it onto the floor
     const g = new THREE.BufferGeometry(), A: number[] = [], C: number[] = []; for (const p of room.panes) { const cs = Math.cos(p.ry), sn = Math.sin(p.ry), at = (x: number, y: number) => A.push(p.at[0] + x * cs, p.at[1] + y, p.at[2] - x * sn), m = 4; for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { const u = (i + a) / m, v = (j + b) / m, e = 0.80 + 0.2 * Math.min(1, 5 * Math.min(u, 1 - u, v, 1 - v) + 0.2) * (0.86 + 0.14 * v); at((u - 0.5) * p.w, v * p.h); C.push(e, e, e); } }
-    { const z = room.d / 2 + 0.55; for (const [x, y] of [[1.3, 0], [-1.3, 0], [-1.3, 2.2], [1.3, 0], [-1.3, 2.2], [1.3, 2.2]]) { A.push(x, y, z); C.push(1, 1, 1); } } // the street behind the open door
+    { const z = room.d / 2 + 0.55; for (const [y0, y1, r, g, b] of [[0, 0.62, 0.60, 0.56, 0.50], [0.62, 1.15, 0.78, 0.76, 0.76], [1.15, 2.2, 1, 1, 1]]) for (const [x, y] of [[1.3, y0], [-1.3, y0], [-1.3, y1], [1.3, y0], [-1.3, y1], [1.3, y1]]) { A.push(x, y, z); C.push(r, g, b); } } // the street behind the open door
     g.setAttribute('position', new THREE.Float32BufferAttribute(A, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); q.pane = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }); S.add(new THREE.Mesh(g, q.pane));
     const f = new THREE.BufferGeometry(); f.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(room.panes.length * 6 * 21), 3)); f.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(room.panes.length * 6 * 21).fill(1), 3)); q.sun = new THREE.Mesh(f, GLOW()); q.sun.frustumCulled = false; q.sun.renderOrder = 3; S.add(q.sun);
     for (const s of room.fires) { const [x, z] = this.at(q.d, s.x, s.z); const m = fires([{ x, y: Y + s.y, z, s: s.s }], { x: X, z: Z }); m.position.set(0, 0, 0); m.rotation.y = 0; const hold = new THREE.Group(); hold.position.set(0, -Y, 0); hold.rotation.y = 0; hold.add(m); m.name = 'hearth'; const free = new THREE.Group(); free.rotation.y = -q.d.ry; free.add(hold); S.add(free); q.lamps.push({ live: true, k: 1, x, y: Y + 0.9, z, r: 0.5, d: 11 }); } { const [x, z] = this.at(q.d, P.lamp[0] - 0.25, P.lamp[2]); q.lamps.push({ live: true, k: 0, x, y: Y + 1.25, z, r: 0.35, d: 9 }); } yield;
@@ -63,8 +64,8 @@ export class Homes {
     const g = this.g, p = g.pl, d = o.d, q = this.want(d), me = this; g.state = 'cine'; g.dismount(); g.w.fx.clear();
     g.run((function* (): Co {
       me.eye = { yaw: d.ry, pitch: -0.16 }; const s0 = me.at(d, 0, 0.78, false); yield* me.walk(s0, 2.4, d.ry + Math.PI); yield* me.open(o.leaves, d, false, 0, d.y); o.col.y0 = -900; o.col.y1 = -899; me.finish(q); yield* me.walk(me.at(d, 0, -0.35, false), 2.5);
-      yield* me.dark(() => { me.hold = null; grab.w = 0; me.arrive(q); const [x, z] = me.at(d, 0, q.room!.d / 2 - 0.42); p.place(x, deepOf(q.i) + 0.02, z, d.ry + Math.PI); g.yaw = d.ry + 0.42; g.pitch = -0.2; g.camSnap = 0; me.eye = null; q.leaves.a = 1; me.swing(q.leaves, 0, 0.62); o.leaves.a = o.leaves.to = 0; o.leaves.t = 1; o.col.y0 = d.y; o.col.y1 = d.y + d.h; });
-      yield* me.walk(me.at(d, 0, q.room!.d / 2 - 1.75), 2.3); g.au.play('latch'); g.ui.fade.style.transition = ''; g.state = 'play'; g.inp.flush(); g.save(true); if (g.s.flags.open && !g.s.flags.button_waits) { g.s.flags.button_waits = 1; g.ui.hint(LINES.button, 5); }
+      yield* me.dark(() => { me.hold = null; grab.w = 0; me.arrive(q); const [x, z] = me.at(d, 0, q.room!.d / 2 - 0.85); p.place(x, deepOf(q.i) + 0.02, z, d.ry + Math.PI); /* the eye comes round from beside him: behind him is the wall */ g.yaw = d.ry + 1.05; g.pitch = -0.16; g.camSnap = 0; me.eye = { yaw: d.ry + 0.42, pitch: -0.2 }; q.leaves.a = 1; me.swing(q.leaves, 0, 0.62); o.leaves.a = o.leaves.to = 0; o.leaves.t = 1; o.col.y0 = d.y; o.col.y1 = d.y + d.h; });
+      yield* me.walk(me.at(d, 0, q.room!.d / 2 - 2.05), 2.2); me.eye = null; g.au.play('latch'); g.ui.fade.style.transition = ''; g.state = 'play'; g.inp.flush(); g.save(true); if (g.s.flags.open && !g.s.flags.button_waits) { g.s.flags.button_waits = 1; g.ui.hint(LINES.button, 5); }
     })());
   }
   leave() {
@@ -77,8 +78,8 @@ export class Homes {
   }
   private eye: { yaw: number; pitch: number } | null = null;
   /** Inside: nothing of the open country is drawn any more, and whoever is along stands where he is in nobody's way. */
-  private arrive(q: Live) { const g = this.g, w = g.w; this.in = q; q.used = w.time; w.ph.indoor = true; w.inside = q.name; q.stage.visible = true; this.sunT = 0; const a = g.s.ally ? w.actors.by.get(g.s.ally) : null, s = q.room!.spots.ally; if (a) { const [x, z] = this.at(q.d, s[0], s[2]); w.actors.place(a, x, deepOf(q.i), z, s[3] + q.d.ry); a.hide = false; a.tx = x; a.tz = z; a.run = 0; } }
-  private part() { const g = this.g, q = this.in!; q.stage.visible = false; this.in = null; g.w.inside = ''; g.w.ph.indoor = false; if (g.s.ally) { const a = g.w.actors.by.get(g.s.ally); if (a) a.hide = true; } }
+  private arrive(q: Live) { const g = this.g, w = g.w; this.in = q; q.used = w.time; w.ph.indoor = true; w.inside = q.name; q.stage.visible = true; this.sunT = 0; w.relight(); const a = g.s.ally ? w.actors.by.get(g.s.ally) : null, s = q.room!.spots.ally; if (a) { const [x, z] = this.at(q.d, s[0], s[2]); w.actors.place(a, x, deepOf(q.i), z, s[3] + q.d.ry); a.hide = false; a.tx = x; a.tz = z; a.run = 0; } }
+  private part() { const g = this.g, q = this.in!; q.stage.visible = false; this.in = null; g.w.inside = ''; g.w.ph.indoor = false; g.w.relight(); if (g.s.ally) { const a = g.w.actors.by.get(g.s.ally); if (a) a.hide = true; } }
 
   // ── each frame, after the world has moved and before anybody is drawn
   tick(dt: number) {
@@ -91,8 +92,8 @@ export class Homes {
     g.inp.mute = this.in && g.state === 'play' ? (g.pl.mode === 'air' ? CALM_AIR : CALM) : NONE; if (this.in) this.room(this.in, dt); this.carry(dt);
   }
   private room(q: Live, dt: number) {
-    const g = this.g, w = g.w, f = g.s.flags, B = q.bits, t = w.time, night = U.uNight.value as number, low = (U.uLow.value as number) * (1 - night), lit = f['lamp_' + q.d.id] !== 0 && (f['lamp_' + q.d.id] === 1 || w.hour > 17.5 || w.hour < 6.5); this.turn(q.leaves, dt);
-    const c = q.pane!.color; c.setRGB(0.97, 0.90, 0.74).lerp(TMP.setRGB(1.0, 0.62, 0.34), low * 0.85).lerp(TMP.setRGB(0.10, 0.14, 0.25), smooth(0.05, 0.8, night)); B.shade.visible = lit; q.lamps[q.lamps.length - 1].k = damp(q.lamps[q.lamps.length - 1].k, lit ? 1.25 : 0, 6, dt); q.lamps[0].k = 0.62 + 0.75 * Math.max(night, low) + 0.05 * Math.sin(t * 9) + 0.04 * Math.sin(t * 13.7);
+    const g = this.g, w = g.w, f = g.s.flags, B = q.bits, t = w.time, night = U.uNight.value as number, h = w.hour, /* the gold of the evening, and half as much of it in the morning */ low = smooth(16.6, 18.3, h) * (1 - smooth(19.3, 20.2, h)) + 0.5 * smooth(5.4, 6, h) * (1 - smooth(7, 8.4, h)), lit = f['lamp_' + q.d.id] !== 0 && (f['lamp_' + q.d.id] === 1 || w.hour > 17.5 || w.hour < 6.5); this.turn(q.leaves, dt);
+    const c = q.pane!.color; c.setRGB(0.97, 0.90, 0.74).lerp(TMP.setRGB(1.6, 0.62, 0.13), low).lerp(TMP.setRGB(0.10, 0.14, 0.25), smooth(0.05, 0.8, night)); B.shade.visible = lit; q.lamps[q.lamps.length - 1].k = damp(q.lamps[q.lamps.length - 1].k, lit ? 1.25 : 0, 6, dt); q.lamps[0].k = 0.62 + 0.75 * Math.max(night, low) + 0.05 * Math.sin(t * 9) + 0.04 * Math.sin(t * 13.7);
     if ((this.sunT -= dt) < 0) { this.sunT = 0.5; this.light(q, 1 - smooth(0.0, 0.5, night), low); }
     q.lid = damp(q.lid, this.lidOpen ? 1 : 0, 7, dt); B.lid.rotation.set(0, Math.PI, 0); B.lid.rotateX(-q.lid * 1.25); if (this.lidOpen && g.state === 'play') this.lidOpen = false;
     q.purr = Math.max(0, q.purr - dt); const up = smooth(0, 0.6, q.purr), br = 1 + 0.018 * Math.sin(t * (q.purr ? 3.4 : 1.7)); B.cat.scale.set(1, br, 1); B.head.rotation.set(0.35 - 0.42 * up, 0.5 - 0.3 * up, 0.2 - 0.14 * up + (q.purr ? 0.03 * Math.sin(t * 2.1) : 0)); B.head.position.y = 0.09 + 0.045 * up;

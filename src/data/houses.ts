@@ -2,7 +2,7 @@
 import type { Look } from '../models/people';
 import type { C, Talk } from './story';
 
-export interface Home { /** over the door, when one stands before it */ label: string; host: { id: string; name: string; role: string; look: Look; pose?: 'idle' | 'talk' | 'lean' | 'sweep' }; talk: Talk }
+export interface Home { /** over the door, when one stands before it */ label: string; host: { id: string; name: string; role: string; /** the voice: 1 is in the middle */ pitch: number; look: Look; pose?: 'idle' | 'talk' | 'lean' | 'sweep' }; talk: Talk }
 /** What the player has done in a house, in `Save.flags`: bowl 1 carrying it, 2 brought, 3 thanked; `h_bowls_*` are what has been said. */
 const n = (c: C, k: string) => Number(c.f[k] ?? 0);
 const late = (h: number) => h > 20.5 || h < 5.5;
@@ -10,7 +10,7 @@ const late = (h: number) => h > 20.5 || h < 5.5;
 /** Saltlantern Harbour, one street back from the quay: whoever works at the water eats here. */
 const BOWLS: Home = {
   label: 'Go in',
-  host: { id: 'home.tamsu', name: 'Tamsu', role: 'Keeps the pot and the forty bowls.', look: { skin: 0xb87a50, hair: 0x9a9086, fem: 1, age: 'elder', hairStyle: 'bun', coat: 0x7a4636, trim: 0xe0cc92, sleeve: 'short', length: 'long', eye: 0x3a2a22, stout: 1.12, seed: 311 }, pose: 'idle' },
+  host: { id: 'home.tamsu', name: 'Tamsu', role: 'Keeps the pot and the forty bowls.', pitch: 0.92, look: { skin: 0xb87a50, hair: 0x9a9086, fem: 1, age: 'elder', hairStyle: 'bun', coat: 0x7a4636, trim: 0xe0cc92, sleeve: 'short', length: 'long', eye: 0x3a2a22, stout: 1.12, seed: 311 }, pose: 'idle' },
   *talk(c) {
     const h = n(c, 'hour'), b = n(c, 'home_bowl');
     if (!c.f.h_bowls) {
