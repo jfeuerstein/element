@@ -145,7 +145,7 @@ export function side(g: Game, T: Tales): Side {
     /* on the edge over the river, until he goes down to his hinge */ if (said('gant_rung') && (h() > 15 || h() < 5.6)) put(SEAT.belfry, 2.2, 'Stay until it gets light', () => rest(SEAT.belfry, 6.2, { r: 9 }));
     if (f().st_beam && num('st_boardday') !== day()) put([POLE.x, POLE.z, 0, g.pl.p.y], 2.2, 'Take the pole', () => T.scene(playing), 1);
     if (f().st_beam && light() && dyers() && !(f().st_blues && num('st_blueday') === day())) put([EDGE.x, EDGE.z, 0, EDGE.y], 1.9, 'Lower a cloth into the pool', () => T.scene(blueing), 1);
-    if (ends()) put(LOOKOUT, 2.4, /* TODO-WORDS */ 'Look up the river', looking);
+    if (ends()) put(LOOKOUT, 2.4, 'Look up the river', looking);
     // the gate of the First
     if (first()) { if (f().st_windle && !IS.gate1()) put(GATE.peg, 2.4, 'Put the windle on the peg', () => T.scene(function* () { if (yield* opening(null)) f().w_stair_gate1 = 1; fresh(); }), 1);
     if (holding()) for (const n of [1, 2, 3]) { const [at, id, label] = LOADS[n - 1]; if (!up(n) && said(id)) put(at, 2.4, label, () => letUp(n), 2); }
