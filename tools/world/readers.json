@@ -82,6 +82,12 @@
     "matrix": [1, "the shoulder a strap hangs from: comes back through trueAt()"],
     "copies": [1, "the loops: built round a place of their own under the barge, and the mesh hangs there"]
   },
+  "src/regions/stair/play/downriver.ts": {
+    "copies": [2, "shutters and small figures: counted from a place of their own beside them, and the mesh hangs there"]
+  },
+  "src/regions/stair/play/ring.ts": {
+    "matrix": [2, "a joint of one body, taken straight back into that body: only where it is on him"]
+  },
   "src/regions/stair/play/rods.ts": {
     "copies": [1, "rope and sticks: built round a round place near by, and the mesh hangs there"]
   },
