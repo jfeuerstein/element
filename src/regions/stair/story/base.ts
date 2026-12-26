@@ -146,6 +146,7 @@ export const HOARSE = '*~n He shouts at you, with his whole face. What comes out
 /** Is this a moment for a remark about the delta? Not between the voice in the hole and the table. */
 export const light = (c: SC) => !said(c, 'sink') || !!c.f.st_table;
 /** One of three lines, by how a page was answered. */
-/* the page of the Sixth is answered with a pencil now (asked.ts): his name is what `publish` was, "itself" and a white line leave things as they are */ export const by = (c: SC, page: string, publish: string, seal: string, amend: string) => ({ publish, seal, amend, gant: publish, self: seal, white: seal })[c.page(page) as string as 'publish' | 'seal' | 'amend'];
+/** The page of the Ninth is answered with a brush now: what counts is whether the line about the white water is still there. */ export const ninth = (c: SC) => { const p = c.page('ninth') as string | undefined; return !p || p === 'publish' || p === 'seal' || p === 'amend' ? p : p !== 'all' && p.includes('w') ? 'seal' : 'publish'; };
+/* the page of the Sixth is answered with a pencil now (asked.ts): his name is what `publish` was, "itself" and a white line leave things as they are */ export const by = (c: SC, page: string, publish: string, seal: string, amend: string) => ({ publish, seal, amend, gant: publish, self: seal, white: seal })[(page === 'ninth' ? ninth(c) : c.page(page)) as string as 'publish' | 'seal' | 'amend'];
 /** Ask as many of these as you like, each once. The last answer closes the talk about it. */
 export function* asks(rows: [string, string[]][], last: string): Say { const left = [...rows]; while (left.length) { const i = yield [...left.map(r => r[0]), last]; if (i >= left.length) return; for (const l of left.splice(i, 1)[0][1]) yield l; } }

@@ -72,7 +72,7 @@ export const scenes: Scene[] = [
     if (w === 'self') { yield '~n I slept. From five until seven. It did not ring six.'; yield '~n There was a boat at the lock, with the midwife in it. They waited for the bell. It rings by itself, it says.'; const i = yield ['Is the child well?', 'That was me.']; yield i === 0 ? '~n The child is.' : '~q What? ~n No. I was asleep. ~n There is a string on my foot now, and the bucket is on the other end.'; } } },
 
   // ── The Ninth. It is printed already, and it is true. `paint`: how many lines there is paint for; what comes back are the lines that are gone
-  { id: 'ninth_sheet', who: 'nesu', when: c => said(c, 'nesu_first') && !way(c, 'ninth'), *say(c) {
+  { id: 'ninth_sheet', who: 'nesu', when: c => Number(c.f.st_hung ?? 0) >= 2 && !way(c, 'ninth'), *say(c) { c.learn('s_stamper');
     yield '~n First I wrote down what there is. Then I printed it. ~D Then I read it.'; yield '~n If they read the first line, the mill stands still. If they read the second, somebody comes with a key.'; yield '*~n She gives you a brush, and a pot of white. It is enough for two lines.';
     const p = (yield { sheet: 'Paperwater, the Ninth', lines: LINES(c), paint: 2 }) as number[]; c.f.st_paint = p.reduce((s, n) => s + (1 << n), 0); settle(c, 'ninth', p.length ? [...p].sort().map(n => 'wlnk'[n]).join('') : 'all');
     yield p.length ? '~n Then it dries. ~n From the back one can still read it. Nobody looks from the back.' : '~n Then it goes out as it is.';

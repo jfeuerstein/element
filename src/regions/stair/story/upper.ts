@@ -1,4 +1,5 @@
-import type { SC, Say } from './base';
+import { said as heard, type Beat, type SC, type Say } from './base';
+import { ago } from './sheet';
 /** The third chapter, "It was not raining": words of the Haggle (Seventh). Lines as in the other files of this folder: `*` told, `~x` a face, `@` whoever came along. In the Haggle everybody shortens; told lines never do.
  *  Flags: `st_let` she has let go of the cord, and you have the coin; `st_coin` who has it, 1 the hats to 9 the change, 10 back with her; `st_floor` 1 nailed, 2 spent; `st_d_floor` on which day. */
 export interface Seller { /** who speaks, over the line */ name: string; pitch: number; /** what one hears across the water, as long as they have not been paid */ calls: string; /** when the basket has come down with them */ takes: string[]; /** when one steps aboard */ aboard: string[] }
@@ -30,6 +31,51 @@ export const ROOF = {
   use: 'Take hold behind him', before: ['*~n A tall man in felt takes the rope, and leans. He does not look up. He leans, and breathes, and leans.', '*~n You know this. You know when he is going to breathe.'],
   /** only for whoever has stood there for a long time */ help: (key: string) => `Hold ${key} when he leans. Let go when he breathes.`,
   waits: '*~n He waits for you. He has done that before.', up: '*~n Up it goes. Eighty people breathe out.',
+} as const;
+/** Arriving there: shoes, a towel, and the tub that is always free. In a save: `st_felt` the day on which one got the shoes; `st_eyes` the last day on which eighty people opened one eye; `st_hask` what became of him, 1 he comes down with you, 2 the one who counts knows it, 3 you have seen nobody, since `st_d_hask`; `st_dry` he has said it. */
+export const SOFT = {
+  felt: ['*~n Somebody gives you shoes of felt. Everybody here wears them. So does the cat.', '*~n And a towel. On it is embroidered, small: "The one with the coin."'],
+  tub: { use: 'Lie down', line: '*~n The water is as warm as you are. After a while you cannot tell where you end.' }, eyes: '*~n Eighty people open one eye.', /** over his lines, and never another name: the one on his towel is "Nobody" */ role: 'Nurse', talk: 'Talk to the nurse',
+  /** when one has seen nobody: by turns */ nobody: ['~h Your thumb. ~n Under it.', '*~n He nods to you as one nods to nobody.'],
+} as const;
+/** The roof is up, and his hands are free for the first time. */
+export function* haskWho(_c: SC): Say {
+  yield '~h ~q Who taught you that?'; let i = yield ['In the Gullet.', 'A man who counts.'];
+  if (i === 0) yield '~h ~d They still go in fours. ~n Good.'; else { yield '~h ~q How far does he get?'; yield '*~n To the end, you say. Every time. He nods, for a while.'; }
+  yield '*~n On his left shoulder the shirt is worn thin, in a stripe as wide as a hand. There is no strap on it.'; yield '~h Seventeen. ~n Is somebody in it?'; i = yield ['I was.', 'They say that you went home.'];
+  if (i === 0) { yield '*~n He looks at your shoulder.'; yield '~h It pulls to the left. ~w You have to put your thumb under it.'; } else yield "~h To my mother. ~n She lives on the Third. ~D She thinks that I'm on the rope.";
+}
+/** Later in that hour, over the towels. What one says at the end stays said. */
+export function* haskDry(c: SC): Say {
+  yield "~h It wasn't the rule yet, that you let go. ~n The rule was, you hold on."; yield '~h It came out of the rock. ~t I was wet from below. ~D From above I was dry.'; c.f.st_dry = 1; yield '~h I let go. ~d And then I heard them. They were all still holding on.';
+  yield '*~n He lays one towel on another, edge on edge.'; yield "~h I thought, if somebody asks me, I'll say it. ~n It's become quite short.";
+  const i = yield ['Come down with me.', 'May I tell them that you are alive?', 'I have seen nobody.']; c.f.st_hask = (i as number) + 1; c.f.st_d_hask = c.day;
+  if (i === 0) { yield "~h ~O Now? ~n At four I've got the roof."; yield '*~n He does the roof at four. Then he stands at the door, in felt shoes, and has nothing in his hands.'; }
+  else if (i === 1) yield "~h Tell the one who counts. ~n He won't say anything. ~w He'll have to begin again.";
+  else { yield "~h That's what it says on mine."; yield '*~n He turns his towel round. "Nobody." There is a loop on it, to hang it up by.'; }
+}
+const him = (c: SC, way: number, days: number) => c.f.st_hask === way && ago(c, 'hask') >= days;
+/** What is different on the days after it, down in the gorge too. And what An Nesu has to do before one gets the block: two wet sheets (play/sheets.ts), then the page of the Ninth (asked.ts), then the wood. `st_hung` how many of the sheets hang, `st_eyed` where something has dripped, along the line below. */
+export const beats: Beat[] = [
+  { id: 'anka_seventeen', who: 'anka', when: c => him(c, 1, 1), *say() { yield '~n He stood there. I said, seventeen is free. ~s I said, and what do you do if you fall?'; yield '~n He said, I know that one.'; } },
+  { id: 'veck_seventeen', who: 'veck', when: c => him(c, 1, 1), *say() { yield "~n Seventeen walks. ~t So that's one less that, no, one more that... ~w Wait. I'll begin again. ~n One."; } },
+  { id: 'veck_thirtyseven', who: 'veck', when: c => him(c, 2, 2), *say() { yield '*~n He gets to the end. His fingers stop when he does.'; yield '~n Thirty-seven. ~w It comes out. It never came out.'; } },
+  { id: 'baths_two', who: 'you', pass: true, when: c => him(c, 1, 1), *say() { yield '*~n Two nurses hang on the rope. The roof goes up as high as a man, and stays there. Everybody has wet hair.'; } },
+  { id: 'baths_veck', who: 'you', pass: true, when: c => him(c, 2, 2), *say() { yield '*~n In the big bath sits Veck, in his coat, up to the chest. Beside him sits the nurse. Neither of them says anything. The coat floats.'; } },
+  { id: 'hut_towel', who: 'you', pass: true, when: c => him(c, 3, 2), *say() { yield '*~n On the nail by the door hangs a towel that does not belong to anybody here. It is warm.'; } },
+  { id: 'nesu_hang', who: 'nesu', again: 'always', when: c => heard(c, 'nesu_first') && Number(c.f.st_hung ?? 0) < 2, *say(c) { if (!heard(c, 'nesu_hang')) yield '~n First you take it by the corners. Then you walk as if it was soup. ~s Then you lay it over the line from the middle, and you do not pull.'; c.hear('ninth', 'a'); c.act('stair:hang'); } },
+  { id: 'nesu_block', who: 'nesu', again: 'always', when: c => !!c.page('ninth') && !c.f.st_block, *say(c) { if (!heard(c, 'nesu_block')) yield* block(c); c.act('stair:block'); } },
+];
+/** Two sheets for the free lines in Monday. */
+export const HANG = {
+  use: 'Take a wet sheet', drop: ['*~n One drop. Below it hangs somebody\'s week, and now it has an eye.', '~n That one I keep. ~w I have a drawer full of eyes.'], hung: '*~n It hangs. You notice that you have not breathed.',
+  both: ['~n First it gets stiff. Then it gets a number. ~w Then people are nice to it.', '*~n She opens a drawer for the pegs. In it lies a wide strap, worn through on the left side. It is not the only one. She shuts the drawer.'],
+} as const;
+/** He comes in to sign, and it is his own hand on the paper. He sees both, and nobody says so. */
+export const SIGNS = ['*~n He takes off his hat to you. Then he sees what you are holding.', '*~n It strikes a quarter. He has not moved.', '~n I only came to sign for the notes, if I may, it does not take long.', '*~n He signs. It is the same hand.', '~n The stair gets slippery towards evening, so do hold on to the rail.', '*~n He goes, and shuts the door so that it makes no noise.'] as const;
+/** The end of the chapter: at six on the upper wall of the Ninth. */
+export const SIX = {
+  title: 'It was not rain', before: '*~n From up here one can see all the way down. It strikes six, and everybody stands still, for one breath.', lamp: '*~n In the Sixth a lamp is lit in the office. Then it goes out again.', bag: '*~n The sheet in your bag weighs nothing. You feel for it, all the same.', /* TODO-WORDS */ sit: 'Sit here until it strikes six', /* TODO-WORDS */ look: 'Look down the river',
 } as const;
 /** Paperwater (Ninth): the block for the people in the gorge. First she lays it out; then one rubs (play/block.ts), and she says what stands in `RUB` when it has come to that; then `rubbed`. `st_see` what one draws; `st_block` one has the sheet. */
 export const RUB = {

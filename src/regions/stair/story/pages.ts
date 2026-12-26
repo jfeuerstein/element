@@ -1,6 +1,6 @@
 import type { Landmark, Page } from '../../../data/landmarks';
 import type { Choice } from '../../../game/state';
-import { W, told, type SC } from './base';
+import { W, ninth, told, type SC } from './base';
 /** The nine pages, their landmarks, and how the book speaks of them at the end. Coordinates are true metres, from docs/world/stair-country.md. */
 
 export const PAGES: Page[] = [
@@ -47,7 +47,7 @@ export const LM: Landmark[] = [
 ];
 
 /** The last pages of the book, when the whole atlas is bound. `ch` as in the delta. */
-export const EPILOGUE = (c: SC): [string, string][] => { const g = (p: string, a: string, b: string, d: string): [string, string] => [p, ({ publish: a, seal: b, amend: d } as Record<string, string>)[c.page(p) as Choice] ?? 'This page is still white. Somebody will ask about it, one day, and somebody will know.']; return [
+export const EPILOGUE = (c: SC): [string, string][] => { const g = (p: string, a: string, b: string, d: string): [string, string] => [p, ({ publish: a, seal: b, amend: d } as Record<string, string>)[(p === 'ninth' ? ninth(c) : c.page(p)) as Choice] ?? 'This page is still white. Somebody will ask about it, one day, and somebody will know.']; return [
   g('gullet', 'The path is open. Seven loops are painted red, then nine, then all the rest. The traders bring their own rope now.', 'Closed to traffic. Early in the day there is a knock, and then the sound of sixteen people breathing in.', 'Carts stop at the posts. The mules have learned to do it by themselves.'),
   g('first', 'Bread is cheap in the city. The bench at the first lock has been made longer twice.', 'Whoever shouts goes first. The choir of the First has won a prize.', 'After supper there are lamps on the gates. People go up and down without wanting anything.'),
   g('fourth', 'Five granaries. In autumn three provinces send people to count, and the people stay for supper.', 'Eight hats stand in a row. Three of them are full of swallows.', 'Every morning a boy climbs a ladder and paints a number on a warm wall. People touch it for luck.'),
