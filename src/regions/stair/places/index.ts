@@ -8,6 +8,7 @@ import { far, flight, gone, TONE } from './city';
 import type { Plant } from './dress';
 import { first, second, Wetfoot } from './first';
 import { Shut, shut, TWO } from './night';
+import { sign } from '../rooms/fronts';
 import { load, SECOND, THIRD, treads, Wardrobe } from './climb';
 import { type Folk, people } from './folkshow';
 import { gullet, tail } from './gullet';
@@ -72,7 +73,7 @@ const b2: Place = {
 };
 const b3: Place = {
   id: 'b3', at: FRAMES[2].out(0, 0), r: 130,
-  *build(kit): Generator<void, Built> { const kits: string[] = [], get = names(kit, kits), notes = yield* third(get), k = using(get, 'stair.3.walls', FRAMES[2])('stair.3.walls'); load(k); treads(k, 3); k.at(0, 0, 0, 0); yield; /* the stair up from the Second lies on this wall: it goes with it, or there is none while one stands before it */ flight(get('city.3'), 3); yield; return { notes, kits }; },
+  *build(kit): Generator<void, Built> { const kits: string[] = [], get = names(kit, kits), notes = yield* third(get), k = using(get, 'stair.3.walls', FRAMES[2])('stair.3.walls'); load(k); treads(k, 3); sign(k); k.at(0, 0, 0, 0); yield; /* the stair up from the Second lies on this wall: it goes with it, or there is none while one stands before it */ flight(get('city.3'), 3); yield; return { notes, kits }; },
   *live(here): Generator<void, Life | void> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes); let t = 0; const C = yield* people(here, THIRD, () => 0, () => t); return { step(dt, me) { t += dt; C.step(dt, me); }, look(eye, sun) { P?.look(eye, sun); C.look(eye, sun); } }; },
 };
 const b4: Place = {

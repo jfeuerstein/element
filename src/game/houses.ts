@@ -2,19 +2,20 @@
 // A room is built when somebody comes near its door, a little of it in each frame, and the last three are kept. It lies far under its own house, so nothing of the open country has to be put away.
 import * as THREE from 'three';
 import { clamp, damp, lerp, smooth, wrapAngle } from '../core/math';
-import { HOMES, LINES, TALKED } from '../data/houses';
+import { type Home, HOMES, LINES, TALKED } from '../data/houses';
 import { VOICES, type Who } from '../data/cast';
 import { TALK } from '../data/story';
 import { trueAt } from '../core/origin';
 import { U } from '../render/ink';
 import { fires } from '../render/smoke';
 import type { Col } from '../world/physics';
-import { deepOf, type DoorAt, DOORS, LEAF, planned, type Room, roomOf, thing, type V3 } from '../models/rooms';
+import { deepOf, type DoorAt, DOORS, LEAF, plan, planned, type Room, roomOf, thing, type V3 } from '../models/rooms';
 import { SEATS } from './seats';
 import type { Kit } from '../models/kit';
 import { growing } from '../models/people';
 import type { Co, Game } from './game';
 import { sit, type View } from './pass';
+import type { Act } from './act';
 import { abroad, ACTS, soup } from './acts';
 import { Lodgers } from './lodgers';
 import { Doors, leaves, type Leaves, swing, turn, WIDE } from './doors';
@@ -26,9 +27,11 @@ const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), KEPT 
 export type Use = { x: number; y: number; z: number; r: number; label: string; fn: () => void; pri?: number };
 type Lamp = { live: boolean; k: number; x: number; y: number; z: number; r: number; d?: number };
 /** The same two leaves, seen from inside. */
-interface Pair { root: THREE.Group; l: THREE.Object3D; r: THREE.Object3D; L: Leaves }
+interface Pair { root: THREE.Group; l: THREE.Object3D; r: THREE.Object3D; L: Leaves; slides: boolean }
 export interface Live { d: DoorAt; i: number; job: Generator<void, void> | null; room?: Room; kit?: Kit; name: string; stage: THREE.Group; pair: Pair; used: number; bits: Record<string, THREE.Object3D>; lamps: Lamp[]; pane?: THREE.MeshBasicMaterial; sun?: THREE.Mesh; /** what a room remembers while it stands */ n: Record<string, number> }
-interface Out { d: DoorAt; L: Leaves; col: Col }
+interface Out { d: DoorAt; L: Leaves; col: Col; /** of a region: its leaves are drawn here, and they slide */ pair?: Pair; /** it stands before a wall that has no hole in it */ flat?: boolean }
+/** A house that a region brings along (`Homes.invite`): its sill and which way it looks, how wide and high the opening is, and what the lists of the delta (HOMES, ACTS, SEATS, PLANS) say of one of theirs. */
+export interface House { id: string; at: [x: number, y: number, z: number, ry: number]; w: number; h: number; flat?: boolean; /** the wood of its leaves */ tint?: number[]; plan: (k: Kit) => Generator<void, Room>; /** parts with many faces */ heavy?: string[]; home: Home; act: Act; seats?: Record<string, [V3, V3, number]> }
 
 export class Homes {
   /** he is the one who does something: no pencil in his hand, and the picture is of him */ busy = false;
@@ -36,16 +39,29 @@ export class Homes {
   /** the front doors, and who answers at them */ doors: Doors; /** who is in a house for an hour or two */ lodgers = new Lodgers(this); says(id: string) { return this.lodgers.says(id); }
   /** the room one is in */ in: Live | null = null; private live = new Map<string, Live>(); private outs: Out[] = []; private dt = 0; private run = 0; private sunT = 0;
   constructor(readonly g: Game) {
-    const w = g.w; for (const h of Object.values(HOMES)) if (h.host && h.talk) { const T = h.talk; VOICES[h.host.id] = { name: h.host.name, pitch: h.host.pitch }; TALK[h.host.id] = c => { c.f.hour = w.hour; c.f.sea_in = w.tide > WET ? 1 : 0; return T(c); }; }
+    const w = g.w; for (const h of Object.values(HOMES)) this.voice(h);
     this.doors = new Doors(g); for (const d of DOORS) if (planned(d.id)) { this.outs.push({ d, L: this.doors.by.get(d.id)!.L, col: w.ph.add({ x: d.x, z: d.z, y0: d.y, y1: d.y + d.h, hw: d.w / 2, hd: 0.08, s: Math.sin(d.ry), c: Math.cos(d.ry), climb: false, dyn: true, group: 'homes' }) }); }
   }
-  private pair(): Pair { const { t, ph } = this.g.w, root = new THREE.Group(), l = thing(t, ph, 'leafL'), r = thing(t, ph, 'leafR'); l.position.set(-LEAF.w / 2, 0, 0.02); r.position.set(LEAF.w / 2, 0, 0.02); root.add(l, r); return { root, l, r, L: leaves() }; }
+  private voice(h: Home) { const w = this.g.w; if (h.host && h.talk) { const T = h.talk; VOICES[h.host.id] = { name: h.host.name, pitch: h.host.pitch }; TALK[h.host.id] = c => { c.f.hour = w.hour; c.f.sea_in = w.tide > WET ? 1 : 0; return T(c); }; } }
+  /** A region has come, and some of its houses can be entered. What is given back takes them away again. */
+  invite(H: House[]): () => void {
+    const w = this.g.w, mine = H.map((h): Out => {
+      const [x, y, z, ry] = h.at, d: DoorAt = { id: h.id, x, y, z, ry, w: h.w, h: h.h, room: true, seed: 0, place: h.id, panes: [], ridge: [x, y, z], shed: false }, pair = this.pair(h.tint, true); HOMES[h.id] = h.home; ACTS[h.id] = h.act; if (h.seats) SEATS[h.id] = h.seats; plan(h.id, h.plan, h.heavy); this.voice(h.home);
+      pair.root.position.set(x, y, z); pair.root.rotation.y = ry; pair.root.scale.set(h.w / LEAF.w, h.h / LEAF.h, 1); pair.root.name = 'door ' + h.id; w.sc.add(pair.root); return { d, L: pair.L, pair, flat: h.flat, col: w.ph.add({ x, z, y0: y, y1: y + h.h, hw: h.w / 2, hd: 0.08, s: Math.sin(ry), c: Math.cos(ry), climb: false, dyn: true, group: 'homes' }) };
+    });
+    this.outs.push(...mine);
+    return () => { for (const o of mine) { const id = o.d.id, q = this.live.get(id), who = HOMES[id]?.host?.id; if (q) { if (this.in === q) this.part(); this.drop(q); } this.outs.splice(this.outs.indexOf(o), 1); w.ph.remove(o.col); w.sc.remove(o.pair!.root); o.pair!.root.traverse(m => (m as THREE.Mesh).geometry?.dispose()); if (who) { delete VOICES[who]; delete TALK[who]; } delete HOMES[id]; delete ACTS[id]; delete SEATS[id]; plan(id); } };
+  }
+  private pair(tint?: number[], slides = false): Pair { const { t, ph } = this.g.w, root = new THREE.Group(), l = thing(t, ph, 'leafL', tint), r = thing(t, ph, 'leafR', tint); l.position.set(-LEAF.w / 2, 0, 0.02); r.position.set(LEAF.w / 2, 0, 0.02); root.add(l, r); return { root, l, r, L: leaves(), slides }; }
+  /** Two leaves as far open as they are: turned into the house, or pushed apart, each before or into the wall beside it. */
+  private set(P: Pair) { if (P.slides) { const s = P.L.a * LEAF.w * 0.46; P.l.position.x = -LEAF.w / 2 - s; P.r.position.x = LEAF.w / 2 + s; } else { P.l.rotation.y = P.L.a * WIDE; P.r.rotation.y = -P.L.a * WIDE * 0.94; } }
   /** From the frame of a room or a house into the world. */
   at(d: DoorAt, x: number, z: number, room = true): [number, number] { const c = Math.cos(d.ry), s = Math.sin(d.ry), q = room ? -2.5 : 0; return [d.x + x * c + (z + q) * s, d.z - x * s + (z + q) * c]; }
 
   // ── building, a little in each frame
   /** the room he is on his way into: never the one that makes room for another */ private next: Live | null = null;
-  private want(d: DoorAt) { let q = this.live.get(d.id); if (!q) { const i = DOORS.indexOf(d); q = { d, i, job: null, name: 'room/' + d.id, stage: new THREE.Group(), pair: this.pair(), used: 0, bits: {}, lamps: [], n: {} }; q.job = this.build(q); this.live.set(d.id, q); if (this.live.size > KEPT) { const old = [...this.live.values()].filter(o => o !== q && o !== this.in && o !== this.next).sort((a, b) => a.used - b.used)[0]; if (old) this.drop(old); } } q.used = this.g.w.time; return q; }
+  /** How deep it lies goes by its number (`deepOf`); one of a region has none. */ private no(d: DoorAt) { return Math.max(0, DOORS.indexOf(d)); }
+  private want(d: DoorAt) { let q = this.live.get(d.id); if (!q) { const i = this.no(d), o = this.outs.find(o => o.d === d)?.pair; q = { d, i, job: null, name: 'room/' + d.id, stage: new THREE.Group(), pair: this.pair(undefined, !!o), used: 0, bits: {}, lamps: [], n: {} }; q.job = this.build(q); this.live.set(d.id, q); if (this.live.size > KEPT) { const old = [...this.live.values()].filter(o => o !== q && o !== this.in && o !== this.next).sort((a, b) => a.used - b.used)[0]; if (old) this.drop(old); } } q.used = this.g.w.time; return q; }
   private *build(q: Live): Generator<void, void> {
     const w = this.g.w, { t, ph } = w, room = yield* roomOf(q.d, q.i, t, ph), k = room.kit, it = k.cutting(); let c = it.next(); while (!c.done) { yield; c = it.next(); } yield; const mesh = k.take(c.value); yield;
     const S = q.stage, Y = deepOf(q.i), [X, Z] = this.at(q.d, 0, 0), H = HOMES[q.d.id], P = room.spots, put = (n: string, o: THREE.Object3D, s: [number, number, number, number]) => { o.position.set(s[0], s[1], s[2]); o.rotation.y = s[3]; S.add(o); q.bits[n] = o; }, lit = ACTS[q.d.id].lamp; S.position.set(X, Y, Z); S.rotation.y = q.d.ry; S.visible = false;
@@ -56,7 +72,7 @@ export class Homes {
     g.setAttribute('position', new THREE.Float32BufferAttribute(A, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); q.pane = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }); S.add(new THREE.Mesh(g, q.pane));
     const f = new THREE.BufferGeometry(); f.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(room.panes.length * 6 * 21), 3)); f.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(room.panes.length * 6 * 21).fill(1), 3)); q.sun = new THREE.Mesh(f, GLOW()); q.sun.frustumCulled = false; q.sun.renderOrder = 3; S.add(q.sun);
     for (const s of room.fires) { const [x, z] = this.at(q.d, s.x, s.z); const m = fires([{ x, y: Y + s.y, z, s: s.s }], { x: X, z: Z }); m.position.set(0, 0, 0); m.rotation.y = 0; const hold = new THREE.Group(); hold.position.set(0, -Y, 0); hold.rotation.y = 0; hold.add(m); m.name = 'hearth'; const free = new THREE.Group(); free.rotation.y = -q.d.ry; free.add(hold); S.add(free); q.lamps.push({ live: true, k: 1, x, y: Y + 0.9, z, r: 0.5, d: 11 }); } { const [x, z] = this.at(q.d, P.lamp[0] - 0.25 * Math.sign(P.lamp[0]), P.lamp[2]); q.lamps.push({ live: true, k: 0, x, y: Y + 1.25, z, r: 0.35, d: lit?.far ?? 9 }); } yield;
-    if (H.host) { const [x, z] = this.at(q.d, P.host[0], P.host[2]), J = w.actors.join('homes/' + q.d.id, [{ id: H.host.id, kind: 'person', sheet: '6,5', at: [x, z, P.host[3] + q.d.ry, Y], who: { ...H.host, look: { id: H.host.id, ...H.host.look }, at: [x, z, P.host[3] + q.d.ry, Y] } }]); for (const _ of J) yield; /* they are at home before one comes in, not half a second after */ const a = w.actors.by.get(H.host.id); if (a && !a.rig && !a.rest) { const r = yield* growing(a.who.look); if (!a.rig) a.rest = r; } }
+    if (H.host) { const [x, z] = this.at(q.d, P.host[0], P.host[2]), J = w.actors.join('homes/' + q.d.id, [{ id: H.host.id, kind: 'person', sheet: '6,5', at: [x, z, P.host[3] + q.d.ry, Y + P.host[1]], who: { ...H.host, look: { id: H.host.id, ...H.host.look }, at: [x, z, P.host[3] + q.d.ry, Y + P.host[1]] } }]); for (const _ of J) yield; /* they are at home before one comes in, not half a second after */ const a = w.actors.by.get(H.host.id); if (a && !a.rig && !a.rest) { const r = yield* growing(a.who.look); if (!a.rig) a.rest = r; } }
     q.kit = k; w.bring(q.name, k, mesh); w.sc.add(S); w.lamps.push(...q.lamps);
   }
   private drop(q: Live) { const w = this.g.w; this.live.delete(q.d.id); q.job = null; w.sc.remove(q.stage); w.actors.leave('homes/' + q.d.id); for (const l of q.lamps) { const i = w.lamps.indexOf(l); if (i >= 0) w.lamps.splice(i, 1); } q.stage.traverse(o => { (o as THREE.Mesh).geometry?.dispose(); }); q.pane?.dispose(); if (q.kit) { for (const c of q.kit.cols) w.ph.remove(c); w.unbring(q.name, q.kit); } }
@@ -65,8 +81,8 @@ export class Homes {
   // ── through the door
   *walk(to: [number, number], v: number, face?: number, y = this.in ? deepOf(this.in.i) : this.g.pl.p.y, by: [number, number][] = []): Co { yield stroll(this.g, [...by, to], y, v, face, () => this.dt, v => { this.run = v; }); }
   /** The left hand flat on the wood, and with it as far as the arm goes: from the street on the left leaf, which gives way; from inside on the one that comes towards him. */
-  private *open(L: Leaves, d: DoorAt, room: boolean, z: number, y: number): Co {
-    const e = room ? 1 : -1, W = room ? LEAF.w : d.w, h = room ? 1 : d.h / LEAF.h; let t = 0, u = -1; this.hold = () => { t += this.dt; const a = L.a * WIDE * (room ? 0.94 : 1), r = 0.44 * W / LEAF.w, x = e * (W / 2 - r * Math.cos(a)) + (room ? 1 : 1) * Math.sin(a) * 0.036, q = z + (room ? 0 : 0.02) - r * Math.sin(a) - e * Math.cos(a) * 0.036, [X, Z] = this.at(d, x, q, room); this.doors.touch(smooth(0, 1, clamp(t / 0.17)) * (u < 0 ? 1 : 1 - smooth(0, 1, clamp((t - u - 0.16) / 0.2))), X, y + 1.06 * h, Z, t <= this.dt * 1.5); };
+  private *open(L: Leaves, d: DoorAt, room: boolean, z: number, y: number, slides = false): Co {
+    const e = room ? 1 : -1, W = room ? LEAF.w : d.w, h = room ? 1 : d.h / LEAF.h; let t = 0, u = -1; this.hold = () => { t += this.dt; const a = slides ? 0 : L.a * WIDE * (room ? 0.94 : 1), r = 0.44 * W / LEAF.w, x = e * (W / 2 - r * Math.cos(a) + (slides ? Math.min(L.a, 0.5) * W * 0.46 : 0)) + (room ? 1 : 1) * Math.sin(a) * 0.036, q = z + (room ? 0 : 0.02) - r * Math.sin(a) - e * Math.cos(a) * 0.036, [X, Z] = this.at(d, x, q, room); this.doors.touch(smooth(0, 1, clamp(t / 0.17)) * (u < 0 ? 1 : 1 - smooth(0, 1, clamp((t - u - 0.16) / 0.2))), X, y + 1.06 * h, Z, t <= this.dt * 1.5); };
     yield () => t > 0.4; this.g.au.play('door'); swing(L, 1, 0.55); u = t; yield () => t - u > 0.27;
   }
   private hold: (() => void) | null = null;
@@ -74,15 +90,15 @@ export class Homes {
   enter(o: Out) {
     const g = this.g, p = g.pl, d = o.d, q = this.want(d), me = this; this.next = q; g.state = 'cine'; g.dismount(); g.w.fx.clear(); this.known(d);
     g.run((function* (): Co {
-      me.eye = { yaw: d.ry, pitch: -0.16 }; const s0 = me.at(d, 0.04, 0.5, false); yield* me.walk(s0, 2.4, d.ry + Math.PI, d.y, front(me.doors.from(d, p.p.x, p.p.z), [0.04, 0.5]).slice(0, -1).map(q => me.at(d, q[0], q[1], false))); yield* me.open(o.L, d, false, 0, d.y); o.col.y0 = -900; o.col.y1 = -899; me.finish(q); yield* me.walk(me.at(d, 0, -0.35, false), 2.5, undefined, d.y);
-      yield* me.dark(() => { me.hold = null; grab.w = 0; me.arrive(q); const [x, z] = me.at(d, 0, q.room!.d / 2 - 0.85); p.place(x, deepOf(q.i) + 0.02, z, d.ry + Math.PI); /* the eye comes round from beside him: behind him is the wall */ const s = me.side(q); g.yaw = d.ry + s * TU.inFrom; g.pitch = -0.16; g.camSnap = 0; me.eye = { yaw: d.ry + s * TU.inTo, pitch: -0.2 }; q.pair.L.a = 1; swing(q.pair.L, 0, 0.62); o.L.a = o.L.to = 0; o.L.t = 1; o.col.y0 = d.y; o.col.y1 = d.y + d.h; });
+      me.eye = { yaw: d.ry, pitch: -0.16 }; const s0 = me.at(d, 0.04, 0.5, false); yield* me.walk(s0, 2.4, d.ry + Math.PI, d.y, front(me.doors.from(d, p.p.x, p.p.z), [0.04, 0.5]).slice(0, -1).map(q => me.at(d, q[0], q[1], false))); yield* me.open(o.L, d, false, 0, d.y, !!o.pair); o.col.y0 = -900; o.col.y1 = -899; me.finish(q); yield* me.walk(me.at(d, 0, o.flat ? 0.3 : -0.35, false), 2.5, undefined, d.y);
+      yield* me.dark(() => { me.hold = null; grab.w = 0; me.arrive(q); const [x, z] = me.at(d, 0, q.room!.d / 2 - 0.85); p.place(x, deepOf(q.i) + 0.02, z, d.ry + Math.PI); /* the eye comes round from beside him: behind him is the wall */ const s = me.side(q); g.yaw = d.ry + s * TU.inFrom; g.pitch = -0.16; g.camSnap = 0; me.eye = { yaw: d.ry + s * TU.inTo, pitch: -0.2 }; q.pair.L.a = 1; swing(q.pair.L, 0, 0.62); o.L.a = o.L.to = 0; o.L.t = 1; if (o.pair) me.set(o.pair); o.col.y0 = d.y; o.col.y1 = d.y + d.h; });
       yield* me.walk(me.at(d, 0, q.room!.d / 2 - 2.05), 2.2); me.eye = null; g.au.play('latch'); g.ui.fade.style.transition = ''; g.state = 'play'; g.inp.flush(); g.save(true); if (g.s.flags.open && !g.s.flags.button_waits) { g.s.flags.button_waits = 1; g.ui.hint(LINES.button, 5); }
     })());
   }
   leave() {
     const g = this.g, p = g.pl, q = this.in!, d = q.d, me = this, o = this.outs.find(o => o.d === d)!, Z = q.room!.d / 2; g.state = 'cine'; g.seated = false;
     g.run((function* (): Co {
-      me.eye = { yaw: d.ry + Math.PI, pitch: -0.14 }; yield* me.walk(me.at(d, -0.04, Z - 0.47), 2.4, d.ry); yield* me.open(q.pair.L, d, true, Z + 0.03, deepOf(q.i)); yield* me.walk(me.at(d, 0, Z - 0.36), 2.4);
+      me.eye = { yaw: d.ry + Math.PI, pitch: -0.14 }; yield* me.walk(me.at(d, -0.04, Z - 0.47), 2.4, d.ry); yield* me.open(q.pair.L, d, true, Z + 0.03, deepOf(q.i), q.pair.slides); yield* me.walk(me.at(d, 0, Z - 0.36), 2.4);
       yield* me.dark(() => { me.hold = null; grab.w = 0; me.part(); o.L.a = 1; swing(o.L, 0, 0.7); q.pair.L.a = q.pair.L.to = 0; q.pair.L.t = 1; const [x, z] = me.at(d, 0, 0.42, false); p.place(x, g.w.ph.ground(x, z, d.y + 0.5, 0.6).y + 0.02, z, d.ry); g.yaw = d.ry + Math.PI; g.pitch = -0.12; g.camSnap = 0; me.eye = null; });
       yield* me.walk(me.at(d, 0, 1.7, false), 2.5, undefined, d.y); g.au.play('latch'); g.ui.fade.style.transition = ''; g.state = 'play'; g.inp.flush(); g.save(true);
     })());
@@ -100,9 +116,10 @@ export class Homes {
   tick(dt: number) {
     const g = this.g, w = g.w, p = g.pl.p; this.dt = dt; this.doors.tick(dt); if (g.state === 'title') { if (this.in) this.part(); this.lodgers.clear(); if (this.said.size) this.hush(); /* what stood in a room belongs to the atlas that is being put away */ for (const q of [...this.live.values()]) this.drop(q); return; }
     if (this.in && !w.ph.indoor) this.part(); // somebody was carried off: to a fire, into a chapter, home
-    if (!this.in && w.ph.indoor) for (const o of this.outs) { const [x, z] = this.at(o.d, 0, 0), y = deepOf(DOORS.indexOf(o.d)); if (Math.hypot(x - p.x, z - p.z) < 7 && Math.abs(p.y - y) < 5) { const q = this.want(o.d); this.finish(q); this.arrive(q); g.pl.place(p.x, y + 0.02, p.z, g.pl.yaw); } }
+    if (!this.in && w.ph.indoor) for (const o of this.outs) { const [x, z] = this.at(o.d, 0, 0), y = deepOf(this.no(o.d)); if (Math.hypot(x - p.x, z - p.z) < 7 && Math.abs(p.y - y) < 5) { const q = this.want(o.d); this.finish(q); this.arrive(q); g.pl.place(p.x, y + 0.02, p.z, g.pl.yaw); } }
     let near: Out | null = null, nd = NEAR; for (const o of this.outs) { const D = Math.hypot(o.d.x - p.x, o.d.z - p.z); if (!this.in && D < nd) { nd = D; near = o; } }
     if (near) this.want(near.d); if (g.state === 'play' || g.state === 'talk') for (const q of this.live.values()) if (q.job) { const t = performance.now(); while (q.job && performance.now() - t < 2) if (q.job.next().done) q.job = null; break; }
+    for (const o of this.outs) if (o.pair) { if (turn(o.L, dt)) this.set(o.pair); o.pair.root.visible = !w.ph.indoor && Math.hypot(o.d.x - p.x, o.d.z - p.z) < 90; }
     if (this.run) { g.pl.speed = this.run; } this.hold?.(); this.doors.late(); if (this.eye) { g.yaw += wrapAngle(this.eye.yaw - g.yaw) * Math.min(1, dt * 4); g.pitch = damp(g.pitch, this.eye.pitch, 4, dt); }
     { // all there from 0.85 m, not there at all under 0.7: it is a switch, the dots are only the tenth of a second between. In a talk or a sitting view nobody stands between the eye and the one who speaks
       const c = trueAt(TMPV.copy(w.cam.position)), set = !!g.cutCam || g.state === 'talk'; let n = 0; if (this.in) { if (Math.hypot(c.x - p.x, c.y - p.y - 1.45, c.z - p.z) < (this.gone > 0.5 ? 0.85 : 0.7)) n = 1; const a = w.actors.by.get(g.talkId ?? ''), l = a && !a.hide ? { x: a.x, y: a.y + 1.3, z: a.z } : g.cutCam ? trueAt(TMPW.copy(g.cutCam.l)) : null; if (set && l && !this.busy) { const dx = l.x - c.x, dz = l.z - c.z, L = dx * dx + dz * dz || 1, k = ((p.x - c.x) * dx + (p.z - c.z) * dz) / L; if (k > 0 && k < 0.94 && Math.hypot(c.x + dx * k - p.x, c.z + dz * k - p.z) < 0.42 && c.y + (l.y - c.y) * k < p.y + 1.85) n = 1; } }
@@ -121,7 +138,7 @@ export class Homes {
   /** Hours since the story began. */
   get now() { return this.g.s.day * 24 + this.g.w.hour; }
   private room(q: Live, dt: number) {
-    const g = this.g, w = g.w, f = g.s.flags, B = q.bits, t = w.time, night = U.uNight.value as number, h = w.hour, /* the gold of the evening, and half as much of it in the morning */ low = smooth(16.6, 18.3, h) * (1 - smooth(19.3, 20.2, h)) + 0.5 * smooth(5.4, 6, h) * (1 - smooth(7, 8.4, h)), lit = f['lamp_' + q.d.id] !== 0 && (f['lamp_' + q.d.id] === 1 || w.hour > 17.5 || w.hour < 6.5); turn(q.pair.L, dt); q.pair.l.rotation.y = q.pair.L.a * WIDE; q.pair.r.rotation.y = -q.pair.L.a * WIDE * 0.94;
+    const g = this.g, w = g.w, f = g.s.flags, B = q.bits, t = w.time, night = U.uNight.value as number, h = w.hour, /* the gold of the evening, and half as much of it in the morning */ low = smooth(16.6, 18.3, h) * (1 - smooth(19.3, 20.2, h)) + 0.5 * smooth(5.4, 6, h) * (1 - smooth(7, 8.4, h)), lit = f['lamp_' + q.d.id] !== 0 && (f['lamp_' + q.d.id] === 1 || w.hour > 17.5 || w.hour < 6.5); turn(q.pair.L, dt); this.set(q.pair);
     const c = q.pane!.color; c.setRGB(0.97, 0.90, 0.74).lerp(TMP.setRGB(1.6, 0.62, 0.13), low).lerp(TMP.setRGB(0.10, 0.14, 0.25), smooth(0.05, 0.8, night)); B.shade.visible = lit; q.lamps[q.lamps.length - 1].k = damp(q.lamps[q.lamps.length - 1].k, lit ? 1.25 : 0, 6, dt); if (q.room!.fires.length) q.lamps[0].k = 0.62 + 0.75 * Math.max(night, low) + 0.05 * Math.sin(t * 9) + 0.04 * Math.sin(t * 13.7);
     { const o = HOMES[q.d.id].host, a = o && w.actors.by.get(o.id); if (a) a.hide = !this.home(q.d.id) && g.talkId !== o!.id; }
     if ((this.sunT -= dt) < 0) { this.sunT = 0.5; this.light(q, 1 - smooth(0.0, 0.5, night), low); }
@@ -172,7 +189,7 @@ export class Homes {
   }
 }
 /** Light laid over what is there: it brightens the boards and leaves their lines alone, and it never touches the alpha that tells the pen what a pixel is. */
-const GLOW = () => new THREE.MeshBasicMaterial({ fog: false, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexColors: true, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
+export const GLOW = () => new THREE.MeshBasicMaterial({ fog: false, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexColors: true, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
 /** From this height of the sea on there is water under the houses on legs. */
 export const WET = -0.15;
 const NONE: ReadonlySet<string> = new Set(), CALM: ReadonlySet<string> = new Set(['strike', 'rise', 'ally', 'mount']), CALM_AIR: ReadonlySet<string> = new Set([...CALM, 'jump']), TMP = new THREE.Color(), TMPV = new THREE.Vector3(), TMPW = new THREE.Vector3();
