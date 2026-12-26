@@ -30,7 +30,7 @@ export const team = {
   tick(g: Game, dt: number, part: number | null, day: boolean) {
     if (this.busy > 0) { this.busy -= Math.max(dt, 1e-3); if (this.busy <= 0) { if (g.state !== 'play') { this.busy = 0.3; return; } /* whoever played it was sent somewhere else in the middle */ this.hung = this.course = null; g.rope = g.cutCam = null; g.ui.letterbox(false); g.ui.say(''); this.crew?.hide(); const a = g.s.ally && g.w.actors.by.get(g.s.ally); if (a) a.hide = false; } return; }
     const p = g.pl.p, s = part === null ? 0 : PARTS[part].from + AHEAD, q = path(s), d = Math.hypot(p.x - q.x, p.z - q.z); if (part === null || d > 260) { if (this.crew && this.crew.mode !== 'away') { this.crew.hide(); if (part === null || part === 0) barge.line(true); } return; }
-    const c = this.get(g); if (c.left > 0) { c.pump(); return; } barge.line(part === 0); c.rest(dt, PARTS[part].from, p, day, part > 0);
+    const c = this.get(g); if (c.left > 0) c.pump(); /* whoever is ready is there at once, while you are still far off: so nobody has to be handed to the drawing all in one picture */ barge.line(part === 0); c.rest(dt, PARTS[part].from, p, day, part > 0);
   },
   uses(U: Offer[]) { if (this.hung) { const q = path(PUSH, 0.6); U.push({ x: q.x, y: q.y, z: q.z, r: 3.2, label: 'Push the barge off the rock', fn: () => this.hung?.push(), pri: 3 }); } },
   reset(g: Game) { this.busy = 0; this.hung = null; g.rope = null; this.crew?.drop(); this.crew = null; },
@@ -52,7 +52,7 @@ export function* haul(g: Game, o: Haul): Act<number> {
   team.course = c;
   try {
     // the loop goes over the shoulder in the dark
-    g.fade(1, DARK); g.ui.letterbox(true); yield 0.55; yield () => { team.busy = 0.6; for (let i = 0; i < 3; i++) if (!crew.pump()) return true; return false; };
+    g.fade(1, DARK); g.ui.letterbox(true); yield 0.55; yield () => { team.busy = 0.6; return !crew.pump(8); /* it is dark */ };
     g.seated = false; barge.line(false); g.rope = crew.me; crew.feet.set(my()); for (const q of crew.people) q.feet.set(h.at(q.loop) + 0.55); time(); show(1 / 60); eye(); yield 0.2; g.fade(0, DARK); last = w.time;
     for (;;) {
       yield () => {

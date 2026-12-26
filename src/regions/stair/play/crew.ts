@@ -3,18 +3,18 @@ import { clamp, damp, lerp, wrapAngle } from '../../../core/math';
 import { drawn, trueAt } from '../../../core/origin';
 import { giveHeads } from '../../../data/crowd';
 import type { Who } from '../../../data/cast';
-import { giveDress } from '../../../data/outfits';
+import { dressing } from '../../../data/outfits';
 import type { Game } from '../../../game/game';
 import type { Walker } from '../../../game/haul';
 import { Geo } from '../../../models/geo';
-import { animate, growing, type Look, type Pose, type Rig } from '../../../models/people';
+import { animate, growing, type Look, type Pose, type Rig, unmake } from '../../../models/people';
 import type { Pull } from '../../../models/pull';
 import { inkMat } from '../../../render/ink';
 import { barge, beside, path, river } from '../places/gullet';
 import { AHEAD, CREW, MINE, WALKS } from './course';
 /** The sixteen at the rope, the rope itself with its thirty-seven empty loops, Rin who knocks, and the feet of everybody, you included. `Course` says how they lean; here they are bodies on a path. They stand in for themselves until the hauling clothes are there (order M1e: `s_rope`): whoever makes them puts them into `LOOKS`. */
 const linen = [0xe6dcc4, 0xd8d6c8, 0xe9d8b4, 0xd6c9b0, 0xc9c4b4, 0xe2d2bc], skin = [0xc98d62, 0xb87a50, 0xe0b088, 0x8a5a3c, 0xd8a47a, 0xa8704a, 0xcf9668], hair = [0x2a1d1c, 0x5a3220, 0x3a2418, 0x9a9288, 0x7a3a24];
-const LOOKS = (): Look[] => { const fem = [1, 3, 6, 9, 12, 14], old = [4, 9, 15], young = [5, 13]; const all = WALKS.map((loop, i) => ({ id: 'rope.' + loop, name: '', role: '', at: [i * 4, 0], look: { seed: loop * 37 + 5, build: 'plain', skin: skin[(i * 3) % 7], hair: hair[(i * 2) % 5], coat: linen[(i * 5) % 6], trim: 0x6e5138, pants: 0x5a5048, scale: i === 0 ? 1.07 : 0.97 + ((i * 13) % 7) * 0.012, stout: i % 3 === 0 ? 1.12 : 1, ...(fem.includes(i) ? { fem: 1, hairStyle: 'bun' } : {}), ...(old.includes(i) ? { age: 'elder' } : young.includes(i) ? { age: 'teen', scale: 0.94 } : {}), ...(i % 5 === 2 ? { hat: 'band', hatCol: 0xefe6d2 } : {}) } as Look })) as unknown as Who[]; giveHeads(all); giveDress(all); return all.map(w => ({ ...w.look, id: w.id })); };
+const LOOKS = function* (): Generator<void, Look[]> { const fem = [1, 3, 6, 9, 12, 14], old = [4, 9, 15], young = [5, 13]; const all = WALKS.map((loop, i) => ({ id: 'rope.' + loop, name: '', role: '', at: [i * 4, 0], look: { seed: loop * 37 + 5, build: 'plain', skin: skin[(i * 3) % 7], hair: hair[(i * 2) % 5], coat: linen[(i * 5) % 6], trim: 0x6e5138, pants: 0x5a5048, scale: i === 0 ? 1.07 : 0.97 + ((i * 13) % 7) * 0.012, stout: i % 3 === 0 ? 1.12 : 1, ...(fem.includes(i) ? { fem: 1, hairStyle: 'bun' } : {}), ...(old.includes(i) ? { age: 'elder' } : young.includes(i) ? { age: 'teen', scale: 0.94 } : {}), ...(i % 5 === 2 ? { hat: 'band', hatCol: 0xefe6d2 } : {}) } as Look })) as unknown as Who[]; giveHeads(all); yield* dressing(all); return all.map(w => ({ ...w.look, id: w.id })); };
 const RIN: Look = { id: 'rope.rin', seed: 77, build: 'small', age: 'child', fem: 1, scale: 0.92, face: 1, skin: 0xb98a5a, hair: 0x2a1d1c, hairStyle: 'braid', coat: 0x7c8f6a, trim: 0xe0cc92, pants: 0x5a5048, length: 'short' } as Look;
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), A = V(), C = V(), X = V(), Y = V(), Z = V(), M = new THREE.Matrix4(), HEMP = new THREE.Color(0xb89a68), HIDE = new THREE.Color(0x6e5138), IRON = new THREE.Color(0x5c5a58);
@@ -39,9 +39,11 @@ export class Crew {
     const q = new Geo(), P: [number, number, number][] = [], n = 14; for (let a = 0; a <= n; a++) { const t = a / n; P.push([0, -0.74 * (0.5 - 0.5 * Math.cos(t * Math.PI * 2)), Math.sin(t * Math.PI * 2) * (0.05 + 0.09 * Math.sin(t * Math.PI))]); } for (let a = 0; a < n; a++) { const u = Math.sin(((a + 0.5) / n) * Math.PI) ** 3; q.beam(P[a], P[a + 1], 0.07 + 0.12 * u, 0x9a8262, 0.026 + 0.016 * u); }
     this.loops = new THREE.InstancedMesh(q.build(), inkMat({ paint: 0, vertexColors: true, side: THREE.DoubleSide, key: 'loop' }), CREW.loops); for (const m of [this.rods, this.loops]) { m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.userData.region = true; this.group.add(m); } this.group.visible = false; g.w.sc.add(this.group);
   }
-  /** Puts them together, a few milliseconds a step. */
-  pump() { if (!this.jobs.length && this.left > 0 && !this.begun) { this.begun = true; const L = LOOKS(), make = (o: One, l: Look) => (function* (c: Crew): Generator<void, void> { const r = yield* growing(l); r.root.rotation.order = 'YXZ'; r.root.visible = false; c.group.add(r.root); o.rig = r; c.left--; })(this); this.people.forEach((o, i) => this.jobs.push(make(o, L[i]))); this.jobs.push(make(this.rin, RIN)); } if (this.jobs.length && this.jobs[0].next().done) this.jobs.shift(); return this.left; }
-  private begun = false;
+  /** Puts them together, `ms` milliseconds a picture, the nearest of them first. */
+  pump(ms = 2.5) { const t0 = performance.now(); do this.put(); while (this.left > 0 && performance.now() - t0 < ms); return this.left; }
+  private put() { if (!this.jobs.length && this.left > 0 && !this.begun) { this.begun = true; let L: Look[] = []; const make = (o: One, l: () => Look) => (function* (c: Crew): Generator<void, void> { const r = yield* growing(l()); r.root.rotation.order = 'YXZ'; r.root.visible = false; r.mesh.userData.fine = 0.72; r.hull.userData.fine = 0.42; c.group.add(r.root); o.rig = r; c.left--; })(this); this.jobs.push((function* () { L = yield* LOOKS(); })()); this.people.map((o, i) => ({ o, i, d: Math.abs(o.loop - MINE) })).sort((a, b) => a.d - b.d).forEach(({ o, i }) => this.jobs.push(make(o, () => L[i]))); this.jobs.push(make(this.rin, () => RIN)); } if (this.jobs.length && this.jobs[0].next().done) this.jobs.shift(); }
+  private begun = false; /** the four nearest to the eye: only they throw a shadow of their own */ private near: One[] = [];
+  private nearest() { const c = this.g.w.cam.position, d = (o: One) => { const q = o.rig?.root.position; return q && o.rig!.root.visible ? Math.hypot(q.x - c.x, q.y - c.y, q.z - c.z) : 1e9; }; this.near = [...this.people, this.rin].filter(o => d(o) < 12).sort((a, b) => d(a) - d(b)).slice(0, 4); }
   private rod(a: THREE.Vector3, b: THREE.Vector3, w: number, c: THREE.Color, h = w, flat?: THREE.Vector3) {
     if (this.n >= 330) return; Y.subVectors(b, a); const L = Y.length(); if (L < 1e-3) return; Y.divideScalar(L); X.copy(flat ?? (Math.abs(Y.y) > 0.9 ? X.set(1, 0, 0) : X.set(0, 1, 0))).cross(Y).normalize(); Z.crossVectors(X, Y); M.makeBasis(X.multiplyScalar(w), Y.multiplyScalar(L + w * 0.3), Z.multiplyScalar(h)); M.setPosition((a.x + b.x) / 2 - this.base.x, (a.y + b.y) / 2 - this.base.y, (a.z + b.z) / 2 - this.base.z); this.rods.setMatrixAt(this.n, M); this.rods.instanceColor!.setXYZ(this.n, c.r, c.g, c.b); this.n++;
   }
@@ -49,7 +51,7 @@ export class Crew {
   private sees(x: number, y: number, z: number) { const c = this.g.w.cam; A.set(x, y, z); drawn(A); A.applyMatrix4(c.matrixWorldInverse); const d = -A.z, t = Math.tan((c.fov * Math.PI) / 360); return d > -1 && Math.abs(A.y) < d * t + 1.6 && Math.abs(A.x) < d * t * c.aspect + 1.6; }
   private body(o: One, dt: number, t: number, pose: Pose, yaw: number, still = false) {
     const r = o.rig, q = path(o.s, o.off), cam = this.g.w.cam.position, d = Math.hypot(q.x - cam.x, q.y - cam.y, q.z - cam.z); if (!r) return d; const R = r.root; R.visible = d < 190 && d > 0.7 && this.sees(q.x, q.y + 0.9, q.z); if (!R.visible) return d;
-    R.position.set(q.x, q.y + 0.02, q.z); R.rotation.y = q.ry + yaw; r.hull.visible = d < 16; r.mesh.castShadow = d < 12; if ((o.shT -= dt) < 0) { o.shT = 0.5; o.shade = this.g.w.actors.lit(q.x, q.y + 1.3, q.z); } r.u.uShade.value = damp(r.u.uShade.value, o.shade, 5, dt);
+    R.position.set(q.x, q.y + 0.02, q.z); R.rotation.y = q.ry + yaw; r.hull.visible = d < 14; r.mesh.castShadow = this.near.includes(o); if ((o.shT -= dt) < 0) { o.shT = 0.5; o.shade = this.g.w.actors.lit(q.x, q.y + 1.3, q.z); } r.u.uShade.value = damp(r.u.uShade.value, o.shade, 5, dt);
     if (d < 45 || !still || Math.floor(t * 12 + o.loop) % 3 === 0) animate(r, pose, t, dt); return d;
   }
   /** Where the band lies on somebody, in true metres: over the shoulder by the rock, across the breast, to the hip on the water's side. */
@@ -74,7 +76,7 @@ export class Crew {
   /** The stick, and for Rin the piece of rail she knocks on. */
   private stick(r: Rig, rail: boolean) { const at = (h: THREE.Object3D, v: THREE.Vector3) => { h.updateWorldMatrix(true, false); return trueAt(v.setFromMatrixPosition(h.matrixWorld)); }, h = at(r.hL, A), yaw = r.root.rotation.y, f = V(Math.sin(yaw), 0, Math.cos(yaw)), e = V().copy(h).addScaledVector(f, 0.42); e.y += 0.16; this.rod(V().copy(h).addScaledVector(f, -0.12), e, 0.03, HEMP); if (rail) { const q = at(r.hR, C), b = V().copy(q); q.y += 0.05; b.y -= 0.34; b.addScaledVector(f, 0.06); this.rod(q, b, 0.07, IRON, 0.03); } }
   private hang(i: number, p: THREE.Vector3, yaw: number, tip: number, tall: number) { const m = M.makeRotationFromEuler(E.set(tip, yaw, 0, 'YXZ')); m.scale(S.set(1, tall, 1)); m.setPosition(p.x - this.base.x, p.y - this.base.y, p.z - this.base.z); this.loops.setMatrixAt(i, m); }
-  private begin(s: number) { const q = river(s); this.base.set(Math.round(q.x), Math.round(q.y), Math.round(q.z)); this.rods.position.copy(this.base); this.loops.position.copy(this.base); this.n = 0; }
+  private begin(s: number) { const q = river(s); this.base.set(Math.round(q.x), Math.round(q.y), Math.round(q.z)); this.nearest(); this.rods.position.copy(this.base); this.loops.position.copy(this.base); this.n = 0; }
   private end() { this.rods.count = this.n; this.rods.instanceMatrix.needsUpdate = this.rods.instanceColor!.needsUpdate = this.loops.instanceMatrix.needsUpdate = true; }
   /** From the last loop to the bow. It hangs into the water when nobody pulls. */
   private tow(from: THREE.Vector3, b: number, o: { off: number; yaw: number } | undefined, taut: number) { const yaw = o?.yaw ?? 0, w = beside(b, o?.off ?? 0.4, 1.5), h = w.ry + yaw, to = V(w.x + Math.sin(h) * 7.4, w.y, w.z + Math.cos(h) * 7.4), a = from.clone(), c = V(); for (let i = 1; i <= 18; i++) { const u = i / 18; c.lerpVectors(from, to, u); c.y -= (2.4 - 1.9 * taut) * 4 * u * (1 - u) * 0.7; const low = river(b + (1 - u) * 34).y - 0.1; c.y = Math.max(c.y, low); this.rod(a, c, 0.055, HEMP); a.copy(c); } }
@@ -87,6 +89,6 @@ export class Crew {
     for (let n = 1; n <= CREW.loops; n++) { on(n, c); c.y += 0.02; const w = path(loop(n)); this.hang(n - 1, c, w.ry - Math.PI / 2 + 0.5 * Math.sin(n * 7.3), Math.PI / 2 - 0.06, 1); } this.loops.count = CREW.loops; this.end();
   }
   hide() { this.mode = 'away'; this.group.visible = false; }
-  drop() { this.g.w.sc.remove(this.group); for (const m of [this.rods, this.loops]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); m.dispose(); } }
+  drop() { this.jobs.length = 0; for (const o of [...this.people, this.rin]) if (o.rig) { unmake(o.rig); o.rig = null; } this.g.w.sc.remove(this.group); for (const m of [this.rods, this.loops]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); m.dispose(); } }
 }
 const E = new THREE.Euler(), S = V();

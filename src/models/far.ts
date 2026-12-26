@@ -20,14 +20,14 @@ const wanted = (g: THREE.BufferGeometry, c: Cut, r: THREE.WebGLRenderer) => { if
 export function thinNow() { due = Infinity; while (line.length) { job ??= thin(line[0]); while (!job.next().done); job = null; line.shift(); } }
 const show = (g: THREE.BufferGeometry, c: Cut, k: number) => (k ? g.setDrawRange(c.at[k - 1], c.n[k - 1]) : g.setDrawRange(0, c.full));
 const pick = (r: THREE.WebGLRenderer, m: THREE.Object3D, cam: THREE.Camera, g: THREE.BufferGeometry, c: Cut, now: number) => {
-  const e = m.matrixWorld.elements, v = cam.matrixWorld.elements, s = cam.projectionMatrix.elements[5] / Math.max(0.1, Math.hypot(e[12] - v[12], e[13] + 1 - v[13], e[14] - v[14])), b = (k: number) => 1 + (now >= k ? FAR.back : -FAR.back);
+  const e = m.matrixWorld.elements, v = cam.matrixWorld.elements, s = (m.userData.fine ?? 1 /* below 1: one of many, who may be thinner sooner than somebody who stands alone */) * cam.projectionMatrix.elements[5] / Math.max(0.1, Math.hypot(e[12] - v[12], e[13] + 1 - v[13], e[14] - v[14])), b = (k: number) => 1 + (now >= k ? FAR.back : -FAR.back);
   let k = FAR.pin >= 0 ? FAR.pin : s > FAR.near * b(1) ? 0 : s > FAR.mid * b(2) ? 1 : 2; if (k && !wanted(g, c, r)) k = 0; return k; };
 /** Nobody outside the picture is drawn: `high` and `wide` are a ball round everything the figure may do. */
 export function within(high: number, wide: number, ...ms: THREE.SkinnedMesh[]) { for (const m of ms) { m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, high, 0), wide); m.frustumCulled = true; } }
 /** The figure and its line choose by themselves how finely they are drawn; the shadow is always drawn from the shortest list: one step of the shadow map is wider than two fingers. */
 export function byDistance(...ms: THREE.Mesh[]) {
-  let now = 0; for (const m of ms) { const g = m.geometry, c = cutOf(g); if (!c) continue;
-    m.onBeforeRender = (r, _s, cam) => { const k = pick(r as THREE.WebGLRenderer, m, cam, g, c, now); if (m === ms[ms.length - 1]) now = k; show(g, c, k); };
+  let now = 0; for (const m of ms) { let own = 0; const g = m.geometry, c = cutOf(g); if (!c) continue;
+    m.onBeforeRender = (r, _s, cam) => { const k = own = pick(r as THREE.WebGLRenderer, m, cam, g, c, own); if (m === ms[ms.length - 1]) now = k; show(g, c, k); };
     m.onBeforeShadow = r => show(g, c, wanted(g, c, r as THREE.WebGLRenderer) ? 2 : 0); m.onAfterShadow = () => show(g, c, now); }
 }
 /** `thin` in steps: it stops after every few milliseconds of work and is taken up again in the next picture. */
