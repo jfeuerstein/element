@@ -1,6 +1,6 @@
 // The two doors in the street that lead into a room: a wooden porch before the wall of the soup square, and the door of the house with the long roof on the left quay of the Third. The leaves themselves slide, and are drawn by the houses (game/houses.ts); behind them is a painted hand's breadth of room, which one sees for half a second.
 import type { Kit } from '../../../models/kit';
-import { basin, FRAMES, GUILD, QUAY, SIX } from '../places/plan';
+import { basin, FRAMES, GUILD, MILK, QUAY, SIX } from '../places/plan';
 type At = [number, number, number, number];
 const H = Math.PI / 2, POST = 0x5f4334, RAIL = 0x6e4f3c, q1 = basin(1).level + QUAY, q3 = basin(3).level + QUAY, put = (n: number, x: number, y: number, z: number, yaw: number): At => { const f = FRAMES[n - 1], [X, Z] = f.out(x, z); return [X, y, Z, yaw + f.ry]; };
 /** The front of the wall behind the soup square, and where along it the porch stands. */
@@ -12,6 +12,9 @@ export const PANSHOP = { at: put(3, LONG[0] + FRONT, q3 + 0.09, LONG[1] - SIDE, 
 /** The office of the notes, on the right quay of the Sixth: the front is that of the guild (places/sixth.ts), its door stands a hand's breadth before it. */
 const GUILDS = FRAMES[5].b.wide / 2 + 4.6;
 export const OFFICE = { at: put(6, GUILDS - 0.3, SIX.quay + 0.32, GUILD.office[0], -H), w: 1.3, h: 2.05, tint: [0x4f6a66, 0x3f5653] };
+/** Where Nesu works, in Milk Street: her door stands a hand's breadth before the front (places/ninth.ts). */
+export const PRINTS = { at: put(9, -FRAMES[8].b.wide / 2 - MILK.hill + 0.09, basin(9).level + QUAY + 0.02, MILK.doors[0], H), w: 1.2, h: 2.05, tint: [0x35608c, 0x2f5478] };
+export const inside = (k: Kit, x: number, y: number, z: number) => { k.lit.push(x, y, z, H); glow(k, PRINTS.w, PRINTS.h, 0, [0xb08a5a, 0xe6bd7a, 0x5f4a38]); k.lit.pop(); };
 /** What one sees behind the leaves while they stand open. `z`: how far behind them, `x`: half its width. */
 function glow(k: Kit, w: number, h: number, z: number, c: [number, number, number]) { const L = k.lit; L.box(w, h, 0.02, c[0], 0, 0, z); L.box(w, h * 0.24, 0.022, c[2], 0, 0, z); L.box(w * 0.42, h * 0.8, 0.024, c[1], -w * 0.1, h * 0.06, z); for (const s of [-1, 1]) L.box(0.07, h, 0.026, c[2], s * w * 0.42, 0, z); L.box(w * 0.7, 0.05, 0.03, c[2], 0, h * 0.66, z); for (let i = 0; i < 4; i++) L.box(0.11, 0.12, 0.03, [0xd9a860, 0xb5653a][i % 2], -w * 0.26 + i * w * 0.17, h * 0.69, z); }
 /** Round the door of the office: two posts, a lintel, and the painted hand's breadth with the drawers in it. Frame of the Sixth. */

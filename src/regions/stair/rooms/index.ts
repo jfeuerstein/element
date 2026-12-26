@@ -3,12 +3,14 @@ import type { House } from '../../../game/houses';
 import { KETTLE, PANS } from '../story/rooms';
 import { kettle, kettleActs } from './kettle';
 import { pans, pansActs } from './pans';
-import { KITCHEN, OFFICE, PANSHOP } from './fronts';
+import { KITCHEN, OFFICE, PANSHOP, PRINTS } from './fronts';
 import { office, officeActs } from './office';
-import { HOSTS, WEIGHER, WEIGHS } from './hosts';
+import { HOSTS, PRINTER, PRINTS_AT, WEIGHER, WEIGHS } from './hosts';
+import { print, printActs } from './print';
 
 export const HOUSES: House[] = [
   { id: 'stair.kettle', at: KITCHEN.at, w: KITCHEN.w, h: KITCHEN.h, flat: true, tint: KITCHEN.tint, plan: kettle, act: kettleActs, seats: { seat: [[2.65, 1.2, 2.54], [1.31, 0.38, 0.99], 40], table: [[-2.71, 2, -3.67], [-2.08, 0.42, -2.5], 40] }, home: { label: 'Go in', host: { id: 'stair.nolla', name: 'Nolla', role: 'Cooks for whoever waits.', pitch: 0.94, look: HOSTS[0].look, pose: 'idle', hours: [5, 22.6] }, talk: KETTLE } },
   { id: 'stair.pans', at: PANSHOP.at, w: PANSHOP.w, h: PANSHOP.h, flat: true, tint: PANSHOP.tint, plan: pans, act: pansActs, seats: { seat: [[-0.06, 1.6, 1.1], [1.67, 0.35, 3], 40], bed: [[-1.01, 2, -2.21], [-0.37, 0.9, 0.27], 40] }, home: { label: 'Go in', host: { id: 'stair.osk', name: 'Osk', role: 'Makes kettles, from the inside.', pitch: 1.12, look: HOSTS[1].look, pose: 'idle', hours: [6.5, 21.4] }, talk: PANS } },
   { id: 'stair.office', at: OFFICE.at, w: OFFICE.w, h: OFFICE.h, flat: true, tint: OFFICE.tint, plan: office, act: officeActs, home: { label: 'Go in', host: WEIGHER, talk: WEIGHS } },
+  { id: 'stair.print', at: PRINTS.at, w: PRINTS.w, h: PRINTS.h, flat: true, tint: PRINTS.tint, plan: print, act: printActs, home: { label: 'Go in', host: { id: 'stair.nesu.in', name: 'Nesu', role: 'Prints.', pitch: 1.06, look: PRINTER.look, pose: 'idle', hours: [6, 22] }, talk: PRINTS_AT } },
 ];
