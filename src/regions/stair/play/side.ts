@@ -183,7 +183,7 @@ export function side(g: Game, T: Tales): Side {
     tick(dt) {
       if (aside && g.state !== 'talk') { beside(aside); aside = null; } strides(); doze(); riding(dt); paper.tick(dt); team.tick(g, dt, IS.hauled() ? (low ? 0 : null) : part(), light());
       if (begin && g.state === 'play') { const b = begin; begin = null; b(); }
-      boat(dt); washing.tick(dt); rinsing.tick(dt); haggling.tick(dt); haggling.after(); if (g.state === 'play') pass(dt);
+      boat(dt); washing.tick(dt); rinsing.tick(dt); haggling.tick(dt); if (g.state === 'play') pass(dt);
       if ((peopleT -= dt) > 0) return; peopleT = 0.3; wide(); board(); hangs(); things(); /* through a door it is dark for a moment, and whoever has to be on the other side of it gets there */ const room = g.pl.p.y < -100, door = room !== inside; inside = room; if (out && g.state === 'play' && (door || !bench())) out = false; if (g.state === 'play' || g.state === 'menu') people(!now.size || door); if (g.state !== 'play') return;
       HATS.forEach((q, i) => { if (near(q, 9)) f().w_stair_hats = num('w_stair_hats') | (1 << i); });
       passes(); asks(); dawning(0.3); hurry(); if (!f().st_wall6 && ends() && !begin && near(LOOKOUT, 8, 3)) looking();

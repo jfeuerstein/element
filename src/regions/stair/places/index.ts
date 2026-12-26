@@ -126,7 +126,7 @@ export interface SeventhLife extends Life { notes: Notes; run: Haggle; folk: Fol
 const b7: Place = {
   id: 'b7', at: FRAMES[6].out(0, 0), r: 100, near: 170,
   *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* seventh(names(kit, kits)), kits }; },
-  *live(here): Generator<void, SeventhLife> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Haggle(here, o => here.show(o)), far = new Faint(R.things, 80, 420), bits = new Faint(R.little, 45, 100); R.step(water, 0); yield; const C = yield* people(here, { ...SEVENTH, ride: ([i, x, z, yaw]) => [...aboard(i, R.now[i], x, z), facing(i, R.now[i], yaw)] }, () => water.level(7), () => R.t); return { notes: D.notes, run: R, folk: C.folk, step(dt, me) { R.step(water, dt); C.step(dt, me); }, look(eye, sun) { P?.look(eye, sun); C.look(eye, sun); R.look(); far.look(eye); bits.look(eye); }, close() { R.close(); } }; },
+  *live(here): Generator<void, SeventhLife> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Haggle(here, o => here.show(o)), far = new Faint(R.things, 80, 420), bits = new Faint(R.little, 45, 100); R.step(water, 0); yield; const C = yield* people(here, { ...SEVENTH, ride: ([i, x, z, yaw]) => [...aboard(i, R.now[i], x, z), facing(i, R.now[i], yaw)] }, () => water.level(7), () => R.t); return { notes: D.notes, run: R, folk: C.folk, step(dt, me) { R.step(water, dt); C.step(dt, me); }, look(eye, sun) { P?.look(eye, sun); C.look(eye, sun); R.look(eye); far.look(eye); bits.look(eye); }, close() { R.close(); } }; },
 };
 export interface EighthLife extends Life { notes: Notes; run: Softwater; folk: Folk }
 const b8: Place = {
