@@ -75,8 +75,8 @@ export function leaf(k: Kit, warm: boolean, seat = false, fork = false) {
   /* a bench for two, looking at the board, and on the leaf towards the bell two forks for the pole */ if (seat) { g.box(0.44, 0.08, 1.8, 0xa58560, 7.7, D + 0.4, 1.95); for (const z of [1.3, 2.6]) g.box(0.36, 0.4, 0.12, OILED, 7.7, D, z); } if (fork) for (const z of [-0.95, -2.75]) { g.box(0.1, 0.5, 0.1, OILED, 7.6, D, z); for (const s of [-1, 1]) g.beam([7.6, D + 0.48, z], [7.6 + s * 0.13, D + 0.68, z], 0.06, OILED); }
   if (warm) { g.box(0.14, 1.5, 0.14, WOOD, 8.95, D, 0); k.lantern(8.95, D + 1.72, 0, 0.26, WARM); }
 }
-/** What one pushes the pieces with: 3.4 long, a hook and a ball of cloth at its end. It lies along z, its middle at 0. */
-export function pole(k: Kit) { const g = k.g; g.cyl(0.035, 0.035, 0.01, 6, PLANK[2]); g.beam([0, 0, -1.7], [0, 0, 1.62], 0.06, 0xb08f68); g.blob(0.1, 0xe6dcc2, 0, 0, 1.7, 1, 0, 1); g.beam([0, 0, 1.45], [0, 0.17, 1.6], 0.04, 0x4a4644); }
+/** What one pushes the pieces with: 4 long, a hook and a ball of cloth at its end. It lies along z, its middle at 0. */
+export function pole(k: Kit) { const g = k.g; g.cyl(0.035, 0.035, 0.01, 6, PLANK[2]); g.beam([0, 0, -2], [0, 0, 1.92], 0.06, 0xb08f68); g.blob(0.1, 0xe6dcc2, 0, 0, 2, 1, 0, 1); g.beam([0, 0, 1.75], [0, 0.17, 1.9], 0.04, 0x4a4644); }
 /** The planks of the board: between two squares there is one, a hand over the water, as wide as a foot is long. */
 export function lines(k: Kit) {
   const g = k.g, p = LILY.pitch, y = LILY.line, w = LILY.plank, run = (i: number) => { let e = -1; for (const c of [i, i + 1]) for (let j = 0; j < 4; j++) if (square(c, j)) e = Math.max(e, j); return e; };

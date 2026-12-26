@@ -9,7 +9,7 @@ import { ASKS, BEATS, look, NOTES, overheard, passed, says, sights, type Beat, t
 import { direct } from '../../../models/face';
 import type { Sheet } from '../story/sheet';
 import { CALLED } from '../story/wall';
-import { water, type FirstLife, type FourthLife } from '../places';
+import { water, type FirstLife, type FourthLife, type SixthLife } from '../places';
 import { barge, MOOR, path } from '../places/gullet';
 import { B, F4, YARD } from '../places/plan';
 import { idOf, spawns } from './cast';
@@ -19,6 +19,8 @@ import { type Craft, lock, seen as view } from './lock';
 import { Aboard } from './aboard';
 import { Paper } from './paper';
 import { ring } from './ring';
+import { lily, POLE } from './lily';
+import { Board } from './board';
 import { morning } from './morning';
 import { ENDS, ENDS6, STOPS, STOPS6 } from '../ends';
 import { reading, type Say } from './voice';
@@ -106,6 +108,10 @@ export function side(g: Game, T: Tales): Side {
 
   /** One hour is yours. Whoever puts the bucket down keeps what is in the lip, and may come back. */ const ringing = function* (): Co { /* at another time of the day one sits up there with him until it is a quarter to */ if (h() < 15.2 || h() > 16.2) yield* sit(g, { to: 15.7, at: seat(SEAT.belfry, 9), stay: true, also: () => { people(true); things(); } }); let late = h() > 16.2; const r = yield* ring(g, { done: num('st_buckets'), clear: !!way('ninth'), keep: n => { f().st_buckets = n; }, dark: () => { if (late) { late = false; g.s.day++; } people(true); things(); } }); if (r) { f().st_rung = day(); f().st_late = r.late; f().st_buckets = 0; now.delete('gant'); people(true); begin = () => g.talk(idOf('gant')); } fresh(); };
 
+  /** The board on the Lily: once in an afternoon, three moves. It lies in the save as it was left (`st_board`), with the moves of a game that was broken off (`st_moves`, on `st_moveday`). */ const lilyRun = () => (w.regions.place('stair', 'b6')?.life as SixthLife | undefined)?.run; let laid: unknown = null;
+  const board = () => { const R = lilyRun(); if (R === laid) return; laid = R ?? null; if (R && f().st_board) Board.read(R.pieces, f().st_board); };
+  const playing = function* (): Co { const d = day(); if (num('st_moveday') !== d) f().st_moves = 0; const all = yield* lily(g, { run: lilyRun, word: f().st_board, moves: num('st_moves'), keep: (word, n) => { f().st_board = word; f().st_moves = n; f().st_moveday = day(); }, dark: () => { people(true); things(); } }); if (all) f().st_boardday = day(); fresh(); };
+
   /** The Watch waits for the Hour Bell, and it rings again on a morning after the wall has got its page: in the city one is there, in the delta one only hears of it afterwards. */ let dawns = false, calm = 0; const dawning = (dt: number) => {
     if (f().st_beam || !way('fourth') || h() < 5.9) return; const d = day() - num('st_d_fourth'), far = g.pl.p.z > -640; if (!((d >= 1 && h() < 11) || (d >= 2 && h() < 19))) return; if (far) { f().st_beam = day(); f().st_beamfar = 1; fresh(); return; }
     if (g.pl.p.y < -100 || g.pl.mode !== 'ground' || g.fight || begin || under.length || team.busy > 0) { calm = 0; return; } if ((calm += dt) < 1.5) return; calm = 0; dawns = true; T.scene(() => morning(g, { gate: () => (w.regions.place('stair', 'b4')?.life as FourthLife | undefined)?.run.five, done: () => { f().st_beam = day(); dawns = false; wide(); fresh(); } }));
@@ -127,6 +133,7 @@ export function side(g: Game, T: Tales): Side {
     if (low && light()) put(LOW, 2.6, 'Another barge. Take your loop, and the stick', () => T.scene(hauling), 1);
     if (said('gant_try') && !IS.rung()) put(bell(1.0, 0, 0), 2, /* TODO-WORDS */ 'Take the rope', () => T.scene(ringing), 2);
     /* on the edge over the river, until he goes down to his hinge */ if (said('gant_rung') && (h() > 15 || h() < 5.6)) put(SEAT.belfry, 2.2, 'Sit here until it gets light', () => rest(SEAT.belfry, 6.2, { r: 9 }));
+    if (f().st_beam && num('st_boardday') !== day()) put([POLE.x, POLE.z, 0, g.pl.p.y], 2.2, /* TODO-WORDS */ 'Take the pole', () => T.scene(playing), 1);
     // the gate of the First
     if (first()) { if (f().st_windle && !IS.gate1()) put(GATE.peg, 2.4, 'Put the windle on the peg', () => T.scene(function* () { if (yield* opening(null)) f().w_stair_gate1 = 1; fresh(); }), 1);
     if (holding()) for (const n of [1, 2, 3]) { const [at, id, label] = LOADS[n - 1]; if (!up(n) && said(id)) put(at, 2.4, label, () => letUp(n), 2); }
@@ -157,12 +164,12 @@ export function side(g: Game, T: Tales): Side {
       if (aside && g.state !== 'talk') { beside(aside); aside = null; } strides(); riding(dt); paper.tick(dt); team.tick(g, dt, IS.hauled() ? (low ? 0 : null) : part(), light());
       if (begin && g.state === 'play') { const b = begin; begin = null; b(); }
       boat(dt); if (g.state === 'play') pass(dt);
-      if ((peopleT -= dt) > 0) return; peopleT = 0.3; wide(); things(); /* through a door it is dark for a moment, and whoever has to be on the other side of it gets there */ const room = g.pl.p.y < -100, door = room !== inside; inside = room; if (out && g.state === 'play' && (door || !bench())) out = false; if (g.state === 'play' || g.state === 'menu') people(!now.size || door); if (g.state !== 'play') return;
+      if ((peopleT -= dt) > 0) return; peopleT = 0.3; wide(); board(); things(); /* through a door it is dark for a moment, and whoever has to be on the other side of it gets there */ const room = g.pl.p.y < -100, door = room !== inside; inside = room; if (out && g.state === 'play' && (door || !bench())) out = false; if (g.state === 'play' || g.state === 'menu') people(!now.size || door); if (g.state !== 'play') return;
       HATS.forEach((q, i) => { if (near(q, 9)) f().w_stair_hats = num('w_stair_hats') | (1 << i); });
       passes(); asks(); dawning(0.3);
       if (said('gate_boat') && !f().st_boat && !theDay()) f().st_boat = 2;
       if (!said('anka_size') && !IS.hauled()) { if (near(STAND.anka, 170, 60)) once('gorge_in'); if (f().w_stair_e_gorge_in && near(STAND.anka, 75, 40)) once('gorge_near'); } if (near(HEAR.bench, 14, 6)) once('bench');
     },
-    reset() { if (aside) aside.hide = false; aside = null; aboard?.drop(); aboard = null; team.reset(g); paper.away(); under = []; now.clear(); stride = -1; out = false; begin = null; dark = null; if (guest) A.leave(GUEST); guest = false; lay(null); moored = below = null; peopleT = 0; fresh(); wide(); }, peek: () => ({ now: [...now].map(([k, q]) => [k, !!q]), list: sights(ctx()).map(b => b.id), hour: h(), day: day() }),
+    reset() { if (aside) aside.hide = false; aside = null; aboard?.drop(); aboard = null; team.reset(g); paper.away(); under = []; now.clear(); stride = -1; out = false; begin = null; dark = null; if (guest) A.leave(GUEST); guest = false; lay(null); moored = below = null; laid = null; peopleT = 0; fresh(); wide(); }, peek: () => ({ now: [...now].map(([k, q]) => [k, !!q]), list: sights(ctx()).map(b => b.id), hour: h(), day: day() }),
   }, { rope: team });
 }
