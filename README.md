@@ -58,6 +58,7 @@ Each of them has three places where they want to stop. After the third they can 
 | `npm test` | Movement is deterministic, and the story data holds together |
 | `node tools/reach.mjs 0/1` | Lists every person, clue and pin that can be walked to |
 | `node tools/bot.mjs 5 wick` | Plays the whole story to the end with key presses |
+| `node tools/keys.mjs` | Presses every key once, on foot, in the air and riding, and asks that the game goes on |
 | `node tools/abuse.mjs 0/1` | Plays out of order, half way and twice, looking for dead ends |
 | `npm run shots` | Renders the review pictures into `shots/` |
 
