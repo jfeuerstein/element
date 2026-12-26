@@ -28,7 +28,7 @@ export class Bucket {
   /** steps on the way up, and how fast */ s = 0; vs = 0; tilt = 0; /** what is in the lip, in buckets, and how far the bell leans with it */ dish = 0; bell = 0; bellV = 0; pour = 0; strokes = 0; /** minutes past the hour */ late = 0; spilt = 0; push = 0;
   events: { what: string; v: number }[] = []; private was = false; private last = -9; private got = 0; private far = 0; private drip = 0; private r = 7; private loose = 0; /** a hand has let go of the rope: the one that shows it, at the beginning */ open = 0; /** the first bucket went wrong, and the next ones run slower; nobody says so */ gentle = false; private slapped = false;
   /** `quiet`: for whoever wants no beat of any kind. Holding the key does everything, and nothing is spilled. `done`: buckets that are in the dish already. */
-  constructor(public quiet = false, done = 0) { this.round = done; this.dish = done * 0.95; this.t = (done * PAR) / 3.4; }
+  constructor(public quiet = false, done = 0) { this.round = Math.min(2, done); this.dish = done * 0.95; this.t = (done * PAR) / 3.4; /* all three are in it: whoever was called away while it struck */ if (done > 2) this.phase = 'hang'; }
   private say(what: string, v = 1) { this.events.push({ what, v }); }
   private go(p: Phase) { this.phase = p; this.pt = 0; }
   private rnd() { return ((this.r = (this.r * 16807) % 2147483647) / 2147483647) * 2 - 1; }
