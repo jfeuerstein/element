@@ -27,7 +27,7 @@ const BOWLS: Home = {
       yield '*~n At the end of the lowest board stands a bowl that was not there before.'; yield '~w That makes forty-one. ~n Now you have to come back, you see. That is how it works.'; return;
     }
     if (!b) {
-      const s = n(c, 'said_bowls') % 2; yield s ? '~h Still nobody has been in for that bowl.' : '~h One is missing tonight. Third board, there, where the gap is. That is Dunmar. ~n He mends boats down on the dock, and he does not stop when he should.';
+      const s = n(c, 'said_bowls') % 2; yield s ? '~h Still nobody has been in for that bowl.' : '~h One is missing tonight. Third board, there, where the gap is. That is Tobben. ~n He mends boats down on the dock, and he does not stop when he should.';
       const i = yield ['I could take him his soup.', 'He will come when he is hungry.']; if (i === 0) { c.f.home_bowl = 1; yield '~p Would you? ~n Here. It is full. ~r So walk. Running is how it gets onto your shoes.'; } else { c.f.said_bowls = s + 1; yield '~y He will not. ~n He will come when it is dark, and say he was not hungry.'; } return;
     }
     const p = c.page('harbour'), k = (c.f.said_bowls = n(c, 'said_bowls') + 1) % 4;
@@ -42,7 +42,7 @@ const BOWLS: Home = {
 /** On the slips, board by board from below. */
 export const SLIPS: [string, string[]][] = [
   ['The lowest board', ['*~n Nine slips. "Pell, who brings her own tea." "Yun. Do not fill it, she never sits down." "The tall one." "The other tall one."', '*~n The last says "Whoever is new". That bowl is the most worn of all.']],
-  ['The boards in the middle', ['*~n "Dunmar." "Dunmar\'s brother, who says he is not." "Rike and Ossa, one bowl, they insist."', '*~n One says only "Tuesday". Somebody has been drawing small fish on the slips. They get better from left to right.']],
+  ['The boards in the middle', ['*~n "Tobben." "Tobben\'s brother, who says he is not." "Rike and Ossa, one bowl, they insist."', '*~n One says only "Tuesday". Somebody has been drawing small fish on the slips. They get better from left to right.']],
   ['The top board', ['*~n Seven bowls, upside down. The slips are older, and the ink has gone brown.', '*~d "Oske. Back before the ice." "Mirre." "Mirre\'s boy." "Old Sund." "Teo, no onions." "Ilka." The last slip has been held so often that nobody can read it now.', '*~n There is no dust on them.']],
 ];
 export const LINES = {
@@ -51,8 +51,8 @@ export const LINES = {
   cat: ['*~w She does not open her eyes. After a while something in her starts to hum, like a cart a long way off.', '*~n One ear is short of its tip. She lets you look at it. She does not let you touch it.', '*~w She has moved half a hand towards the fire. That is thanks, or it is about the fire.'],
   bed: '*~n The bed is warm from the wall. Somebody has mended the quilt in seven places, each time with a different thread.',
   button: 'Button looks at the door, then at himself, and waits outside.',
-  given: ['*~n Dunmar looks at the bowl, then at the way you have come.', '~n All the way from Tamsu\'s? ~p It is still hot.', '~w I was going to stop. ~r I have been going to stop since noon.'],
-  spilt: ['*~n Dunmar looks at the bowl, then at your shoes.', '~r There is a swallow left in it. ~w It is the right swallow, though. ~n The fish is always at the bottom.', '~n Walk, next time. It is what I tell the apprentices, and they fall in the water.'],
+  given: ['*~n Tobben looks at the bowl, then at the way you have come.', '~n All the way from Tamsu\'s? ~p It is still hot.', '~w I was going to stop. ~r I have been going to stop since noon.'],
+  spilt: ['*~n Tobben looks at the bowl, then at your shoes.', '~r There is a swallow left in it. ~w It is the right swallow, though. ~n The fish is always at the bottom.', '~n Walk, next time. It is what I tell the apprentices, and they fall in the water.'],
   tells: ['~h You are the map people. ~n Then put this on it. ~y At low water, past the bell and then as far again, and then as far again, something brass stands in the mud. Somebody hammered it in very straight.', '~n I tied a boat to it once. ~r I have never tied up better.'],
   after: ['She sent me soup. By map. I did not know you could do that.', 'I stop at noon now. She threatened to send you again.'],
 };
