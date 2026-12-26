@@ -27,12 +27,19 @@ const mixHex = (o: THREE.Color, a: number, b: number, t: number) => o.copy(A.set
 
 /** A bank of cloud: how long it lasts in seconds, how fast it goes at most, in turns a second, and which it is at first. SHADE: how much of the breeze their shadows on the ground go with. */
 const LIFE = [540, 620, 700, 800], PACE = [0.00018, 0.00021, 0.00024, 0.00015], FIRST = [0.09, 0.12, 0.14, 0.1], SHADE = 0.75;
+/** Half the width of what the fine shadow covers, in metres. */ const NEAR = 20;
 export class Sky {
+  /** The same sun once more, without light of its own: its shadow is drawn five times as fine, for what lies right before the eye (`getShadow` in ink.ts goes from one to the other). */ close = new THREE.DirectionalLight(0x000000, 0); private dir = new THREE.Vector3(0, 1, 0); private turn = 0; private far = new THREE.Vector3(1e9, 0, 0); private farDir = new THREE.Vector3();
+  /** The middle of a shadow, moved to the next dot of its picture, in true metres: a new middle of the drawing (core/origin.ts) does not make it swim. */
+  private pin(l: THREE.DirectionalLight, f: THREE.Vector3, wide: number) { const tx = wide / l.shadow.mapSize.x, L = new THREE.Matrix4().lookAt(this.dir, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)), inv = L.clone().transpose(), q = f.clone(); q.x -= HOME.x; q.z -= HOME.z; q.applyMatrix4(inv); q.x = Math.round(q.x / tx) * tx; q.y = Math.round(q.y / tx) * tx; q.applyMatrix4(L); q.x += HOME.x; q.z += HOME.z; l.target.position.copy(q); l.position.copy(q).addScaledVector(this.dir, 260); }
+  /** Right before a picture is taken: the fine shadow lies from just behind the eye to thirty paces before it. */
+  before(cam: THREE.Camera) { const d = cam.getWorldDirection(new THREE.Vector3()), c = cam.position, h = Math.hypot(d.x, d.z) || 1, k = Math.min(1, h * 1.4) * (NEAR - 6); this.close.visible = this.sun.visible; this.pin(this.close, new THREE.Vector3(c.x + (d.x / h) * k, c.y - 1.5 + Math.min(0, d.y) * 6, c.z + (d.z / h) * k), NEAR * 2); }
   sun = new THREE.DirectionalLight(0xffffff, 3); hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1); dome: THREE.Mesh;
   mat: THREE.ShaderMaterial;
   constructor(scene: THREE.Scene) {
     const s = this.sun; s.castShadow = true; s.shadow.mapSize.set(4096, 4096); s.shadow.bias = -0.00008; s.shadow.normalBias = 0.05;
-    const c = s.shadow.camera; c.left = c.bottom = -95; c.right = c.top = 95; c.near = 10; c.far = 520;
+    const c = s.shadow.camera; c.left = c.bottom = -95; c.right = c.top = 95; c.near = 10; c.far = 520; s.shadow.autoUpdate = false;
+    { const n = this.close; n.castShadow = true; n.shadow.mapSize.set(4096, 4096); n.shadow.bias = -0.00004; n.shadow.normalBias = 0.03; const q = n.shadow.camera; q.left = q.bottom = -NEAR; q.right = q.top = NEAR; q.near = 10; q.far = 520; }
     this.mat = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, uniforms: { ...U, uForce: { value: 0 }, uMoon: { value: new THREE.Vector3() }, uSkyInk: { value: 1 }, uCloud: { value: 0.5 }, uBank: { value: this.banks } },
       vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.); gl_Position = p.xyww; }',
@@ -74,7 +81,7 @@ export class Sky {
       }`,
     });
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), this.mat); this.dome.frustumCulled = false; this.dome.renderOrder = -10;
-    scene.add(s, s.target, this.hemi, this.dome);
+    scene.add(s, s.target, this.close, this.close.target /* after the sun: the shader knows them by their number */, this.hemi, this.dome);
   }
   /** hour 0-24; focus = shadow centre */
   private last = NaN;
@@ -99,8 +106,7 @@ export class Sky {
     dir.normalize(); U.uSunDir.value.copy(dir); U.uLow.value = isDay ? (1 - smooth(0.2, 0.42, dir.y)) * clamp(this.sun.intensity / 1.4) : 0; U.uGraze.value = U.uLow.value; (this.mat.uniforms.uMoon.value as THREE.Vector3).copy(isDay ? dir.clone().negate() : dir); this.mat.uniforms.uSkyInk.value = skyInk;
     // a bout has a light of its own (post.ts): orange patches on the palisade would be read as fire
     { const q = U.uFore.value * U.uLow.value; if (q > 0.001) { this.sun.color.lerp(A.setHex(0xd4a49e), q); this.sun.intensity = lerp(this.sun.intensity, 1.35, q); this.hemi.intensity = lerp(this.hemi.intensity, 1.65, q); U.uSunCol.value.copy(this.sun.color); U.uLow.value *= 1 - U.uFore.value; } }
-    // snap shadow to texels, in true metres: a new middle of the drawing (core/origin.ts) does not make it swim
-    const tx = 190 / 4096, f = focus.clone(), L = new THREE.Matrix4().lookAt(dir, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)), inv = L.clone().transpose(), q = (f.x -= HOME.x, f.z -= HOME.z, f).applyMatrix4(inv); q.x = Math.round(q.x / tx) * tx; q.y = Math.round(q.y / tx) * tx; q.applyMatrix4(L); q.x += HOME.x; q.z += HOME.z;
-    this.hemi.position.set(O.x, 1, O.z); /* three.js takes the way from the middle of the drawing to this light for `up` */ this.sun.target.position.copy(q); this.sun.position.copy(q).addScaledVector(dir, 260);
+    this.dir.copy(dir); /* what is further off gets its shadow anew in every second picture; at once after a leap */ if (++this.turn & 1 || focus.distanceToSquared(this.far) > 9 || dir.dot(this.farDir) < 0.99999) { this.far.copy(focus); this.farDir.copy(dir); this.pin(this.sun, focus, 190); this.sun.shadow.needsUpdate = true; }
+    this.hemi.position.set(O.x, 1, O.z); /* three.js takes the way from the middle of the drawing to this light for `up` */
   }
 }
