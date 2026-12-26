@@ -1,14 +1,14 @@
 // The Eighth, Softwater: the baths. On the left a round bath under a roof of felt that hangs from a mast by one rope; once an hour it is pulled up and lets the steam out and the light in. Felt lies under everything, so nobody hears a step. What moves is at the end: `Softwater`.
 import * as THREE from 'three';
 import type { Kit } from '../../../models/kit';
-import { INK_PARS, U } from '../../../render/ink';
+import { U } from '../../../render/ink';
 import type { Here } from '../../../world/contract';
 import type { Mover } from '../../../world/movers';
 import { type Get, type Notes, notes, using } from './breadwater';
 import { flight, rear, wallOf } from './city';
-import { DARK, PALE, ROPE, SILVER, WOOD } from './hourwater';
+import { DARK, ROPE, WOOD } from './hourwater';
 import { block, DRY, pave, PI, rim, wall } from './lay';
-import { backOf, BATH as V, BED, FRAMES, QUAY, THICK, X } from './plan';
+import { backOf, BATH as V, BED, FRAMES, QUAY, THICK } from './plan';
 import { levelOf } from './wet';
 type P3 = [number, number, number];
 const F = FRAMES[7], W = F.b.wide / 2, L = F.b.len / 2, LEVEL = F.b.level, Q = LEVEL + QUAY - 0.03, BEDS = LEVEL - BED, Z0 = -L - 1;
@@ -28,7 +28,7 @@ function bath(k: Kit) {
   /* milky, warm and pale green: one sees no hand under it */ { const m = 40; for (let i = 0; i < m; i++) { const a = (i / m) * 2 * PI, b = ((i + 1) / m) * 2 * PI, p = (t: number, q: number): P3 => [x + Math.sin(t) * q, V.water, z + Math.cos(t) * q]; g.quad(p(a, r), p(b, r), p(b, 5.6), p(a, 5.6), i % 4 === 1 ? 0xb4d8bc : 0xa9d0b4); g.quad(p(a, 5.6), p(b, 5.6), p(b, 0.02), p(a, 0.02), i % 5 === 2 ? 0xc2e0c6 : 0xb6d9be); } }
   around(V.posts, (a, i) => { const px = x + Math.sin(a) * V.ring, pz = z + Math.cos(a) * V.ring, h = V.eave + 0.5; g.lathe([[0.42, 0], [0.4, 0.3], [0.27, 0.36], [0.25, h - 0.3], [0.33, h]], 9, [0x97917f, 0xb0a994, 0x6e5642, 0x6e5642], px, y, pz); g.cyl(0.3, 0.3, 0.5, 9, FELT[i % 4], px, y + 1.1, pz); k.colCyl(0.3, h, px, y, pz, { surf: 'wood', climb: false }); /* hooks, and on them towels, each with somebody's name */ if (i % 2) for (const e of [-1, 1]) { const t = a + e * 0.035, tx = x + Math.sin(t) * (V.ring - 0.32), tz = z + Math.cos(t) * (V.ring - 0.32), c = [0xe9e2cd, 0x7fa8a0, 0xd9b66a, 0xc9826a, 0xe9e2cd, 0x8c9fc0][(i + (e > 0 ? 3 : 0)) % 6]; g.push(tx, y + 1.3, tz, a + PI); g.box(0.34, 0.86, 0.05, c); g.box(0.2, 0.24, 0.02, 0xf4eedc, 0, 0.22, 0.035); g.box(0.12, 0.03, 0.02, 0x3a3230, 0, 0.36, 0.045); g.box(0.12, 0.03, 0.02, 0x3a3230, 0, 0.29, 0.045); g.pop(); } });
   /* the ring beam on the posts, on which the hat sits when it is down */ around(V.posts, a => { const b = a + (2 * PI) / V.posts, p = (t: number): P3 => [x + Math.sin(t) * V.ring, y + V.eave + 0.55, z + Math.cos(t) * V.ring]; g.beam(p(a), p(b), 0.34, 0x5e4a3a, 0.4); });
-  /* solids: the floor over the water, the edge, the bottom, the step */ around(16, a => { const b = a + PI / 16, w = 2 * stone * Math.tan(PI / 16); void w; const m = (stone + r + 0.3) / 2, d = stone - r - 0.3; k.col(2 * stone * Math.tan(PI / 16) + 0.1, Q - BEDS + 2, d, x + Math.sin(b) * m, BEDS - 2, z + Math.cos(b) * m, { surf: 'cloth' as never }, b); k.col(2 * (r + 0.6) * Math.tan(PI / 16) + 0.05, lip, 0.6, x + Math.sin(b) * (r + 0.3), y, z + Math.cos(b) * (r + 0.3), { surf: 'stone' }, b); }); k.colCyl(r + 0.6, 1, x, deep - 1, z, { surf: 'stone' });
+  /* solids: the floor over the water, the edge, the bottom, the step */ around(16, a => { const b = a + PI / 16, w = 2 * stone * Math.tan(PI / 16); void w; const m = (stone + r + 0.3) / 2, d = stone - r - 0.3; k.col(2 * stone * Math.tan(PI / 16) + 0.1, Q - BEDS + 2, d, x + Math.sin(b) * m, BEDS - 2, z + Math.cos(b) * m, { surf: 'stone' }, b); k.col(2 * (r + 0.6) * Math.tan(PI / 16) + 0.05, lip, 0.6, x + Math.sin(b) * (r + 0.3), y, z + Math.cos(b) * (r + 0.3), { surf: 'stone' }, b); }); k.colCyl(r + 0.6, 1, x, deep - 1, z, { surf: 'stone' });
   /* wooden buckets, a pile of folded towels, two benches with felt on them */ for (const [a, q] of [[0.5, 0.2], [2.2, 0.6], [3.7, 0.1], [5.1, 0.5]]) { const px = x + Math.sin(a) * (r + 1.3 + q), pz = z + Math.cos(a) * (r + 1.3 + q); g.lathe([[0.2, 0], [0.25, 0.3], [0.22, 0.3], [0.2, 0.08]], 9, [0xb98f5e, 0xcaa06c, 0x8a6a44], px, y + 0.05, pz); g.beam([px - 0.22, y + 0.5, pz], [px + 0.22, y + 0.5, pz], 0.04, WOOD); for (const e of [-1, 1]) g.beam([px + e * 0.22, y + 0.28, pz], [px + e * 0.22, y + 0.52, pz], 0.04, WOOD); }
 }
 /** The mast behind the bath with its arm, the block, the pin on which the rope is made fast, and a drum round which it goes twice. */
@@ -40,9 +40,9 @@ function mast(k: Kit) {
 function hat(k: Kit) {
   const g = k.g, R = V.brim, H = V.high, n = 24, prof: [number, number][] = [[R, 0], [R * 0.985, 0.42], [R * 0.8, 1.35], [R * 0.56, 2.75], [R * 0.32, 4.35], [R * 0.12, H - 0.25], [0.3, H]], wave = (a: number, q: number) => (q < 2 ? 0.16 * Math.sin(a * 5 + 1) + 0.12 * Math.sin(a * 8) : 0.05 * Math.sin(a * 6));
   const P = (q: number, a: number, inn: number): P3 => { const [r, h] = prof[q], w = (r / R) * wave(a, q); return [Math.sin(a) * (r - inn), h + w - inn * (q ? 1.1 : -0.02), Math.cos(a) * (r - inn)]; };
-  for (let i = 0; i < n; i++) { const a = (i / n) * 2 * PI, b = ((i + 1) / n) * 2 * PI; for (let q = 0; q < 6; q++) { g.quad(P(q, a, 0), P(q, b, 0), P(q + 1, b, 0), P(q + 1, a, 0), FELT[(Math.floor(i / 3) + q) % 4]); g.quad(P(q, b, 0.2), P(q, a, 0.2), P(q + 1, a, 0.2), P(q + 1, b, 0.2), [0x6f6c63, 0x67645c, 0x757268][(Math.floor(i / 3) + q) % 3]); } g.quad(P(0, b, 0), P(0, a, 0), P(0, a, 0.2), P(0, b, 0.2), 0x55534c); }
+  for (let i = 0; i < n; i++) { const a = (i / n) * 2 * PI, b = ((i + 1) / n) * 2 * PI; for (let q = 0; q < 6; q++) { g.quad(P(q, a, 0), P(q, b, 0), P(q + 1, b, 0), P(q + 1, a, 0), FELT[(Math.floor(i / 3) + q) % 4]); g.quad(P(q, b, 0.2), P(q, a, 0.2), P(q + 1, a, 0.2), P(q + 1, b, 0.2), [0x7f8482, 0x777c7b, 0x888c88][(Math.floor(i / 3) + q) % 3]); } g.quad(P(0, b, 0), P(0, a, 0), P(0, a, 0.2), P(0, b, 0.2), 0x55534c); }
   for (let i = 0; i < 8; i++) { const a = (i / 8) * 2 * PI + 0.2; for (let q = 0; q < 5; q++) g.beam(P(q, a, 0.3), P(q + 1, a, 0.3), 0.17, 0x7a5c42); } for (const q of [1, 3]) for (let i = 0; i < n; i++) g.beam(P(q, (i / n) * 2 * PI, 0.26), P(q, ((i + 1) / n) * 2 * PI, 0.26), 0.11, 0x8a6c4c);
-  g.cyl(0.42, 0.3, 0.5, 10, 0x4a4644, 0, H - 0.3, 0); g.beam([0, H + 0.1, 0], [0, H + 0.75, 0], 0.12, 0x4a4644); /* tassels on the edge, by which it is pulled down again */ for (let i = 0; i < 12; i++) { const a = (i / 12) * 2 * PI, [px, , pz] = P(0, a, 0.1); g.beam([px, 0, pz], [px, -0.75, pz], 0.05, ROPE); g.blob(0.13, 0xb5402c, px, -0.82, pz, 1.4, 0, 0); }
+  g.cyl(0.42, 0.3, 0.5, 10, 0x4a4644, 0, H - 0.3, 0); g.box(0.9, 0.12, 0.9, 0x4a4644, 0, H - 0.5, 0); g.beam([0, H + 0.1, 0], [0, H + 0.75, 0], 0.12, 0x4a4644); /* tassels on the edge, by which it is pulled down again */ for (let i = 0; i < 12; i++) { const a = (i / 12) * 2 * PI, [px, , pz] = P(0, a, 0.1); g.beam([px, 0, pz], [px, -0.75, pz], 0.05, ROPE); g.blob(0.13, 0xb5402c, px, -0.82, pz, 1.4, 0, 0); }
   k.colCyl(R * 0.5, H * 0.7, 0, 1.5, 0, { dyn: true, surf: 'wood' });
 }
 /** The rope from the block to the hat: one metre of it, drawn as long as it is just now. */
@@ -59,10 +59,9 @@ const laid = (o: THREE.ShaderMaterialParameters) => new THREE.ShaderMaterial({ t
 const CLOUDS = 11, cloudV = `attribute vec4 aAt; varying vec2 vQ; varying vec4 vS; uniform float uTime, uThick, uUp;
 void main(){ float sd = aAt.w, t = uTime*(.018+.01*sd)+sd*7., life = fract(t), a = sd*6.283+uTime*.03*(sd > .5 ? 1. : -1.); vec3 c = aAt.xyz; c.xz += vec2(sin(a*2.), cos(a*3.))*1.1; c.y += life*(1.4+3.6*uUp); float r = (2.0+1.5*fract(sd*5.3))*(.75+.45*life);
   vec4 v = viewMatrix*modelMatrix*vec4(c, 1.); vQ = position.xy; vS = vec4(life, sd, uThick, clamp(-v.z/4.-.35, 0., 1.)); v.xy += position.xy*vec2(r*1.5, r*.8); v.z += .6; gl_Position = projectionMatrix*v; }`, cloudF = `varying vec2 vQ; varying vec4 vS; uniform sampler2D uNoise; uniform vec3 uSunCol, uSkyMid; uniform float uTime, uNight;
-void main(){ float n = texture2D(uNoise, vQ*.13+vS.y*3.1+vec2(uTime*.004, 0.)).r, d = length(vQ*vec2(1., 1.1)), e = 1.-d-(n-.42)*.85; float a = smoothstep(.02, .10, e)*.34+smoothstep(.30, .38, e)*.24; a *= vS.z*vS.w*sin(3.1416*clamp(vS.x*1.04, 0., 1.)); if(a < .01) discard; float lit = step(.05, vQ.y*.7+vQ.x*.3+(n-.5)*.6); vec3 c = mix(vec3(.70,.76,.74), vec3(.95,.95,.90), lit)*mix(1., .30, uNight); gl_FragColor = vec4(c, a); }`,
+void main(){ float n = texture2D(uNoise, vQ*.13+vS.y*3.1+vec2(uTime*.004, 0.)).r, d = length(vQ*vec2(1., 1.1)), e = 1.-d-(n-.42)*.85; float a = smoothstep(.02, .10, e)*.34+smoothstep(.30, .38, e)*.24; a *= vS.z*vS.w*sin(3.1416*clamp(vS.x*1.04, 0., 1.)); if(a < .01) discard; float lit = step(.05, vQ.y*.7+vQ.x*.3+(n-.5)*.6); vec3 c = mix(vec3(.50,.58,.59), vec3(.72,.78,.77), lit)*mix(1., .30, uNight); gl_FragColor = vec4(c, a); }`,
   /* where it is thick no pen shows through: a second pass writes the mark of an effect there, as `mark()` does */ cloudM = cloudF.replace('if(a < .01) discard;', 'if(a < .16) discard; gl_FragColor = vec4(0., 0., 0., .018); return;');
-const beamV = `attribute float aK; varying float vK; varying vec3 vP; void main(){ vK = aK; vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }`, beamF = `varying float vK; varying vec3 vP; uniform sampler2D uNoise; uniform float uTime, uLight; uniform vec3 uSunCol; void main(){ float n = texture2D(uNoise, vP.xz*.05+vec2(uTime*.006, vP.y*.06)).r; float a = uLight*(vK > 1.5 ? .34 : (.10+.20*smoothstep(.40, .62, n))*smoothstep(0., .45, vK)); gl_FragColor = vec4(vec3(1.0,.93,.70), a); }`;
-void INK_PARS;
+const beamV = `attribute float aK; varying float vK; varying vec3 vP; void main(){ vK = aK; vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }`, beamF = `varying float vK; varying vec3 vP; uniform sampler2D uNoise; uniform float uTime, uLight; uniform vec3 uSunCol; void main(){ float n = texture2D(uNoise, vP.xz*.05+vec2(uTime*.006, vP.y*.06)).r; float a = uLight*(vK > 1.5 ? .26 : (.13+.20*smoothstep(.40, .62, n))*smoothstep(0., .35, vK)); gl_FragColor = vec4(vec3(1.0,.86,.52), a); }`;
 /** What moves in the Eighth: the roof with its rope, and what is under it. `roof` 0: it sits on its posts, it is dim and white with steam; 1: it hangs five metres higher and leans, the steam goes out, and the sun stands in what is left. */
 export class Softwater {
   t = 0; roof = 0; /** how thick the steam is, 0 to 1. It follows the roof slowly */ steam = 1; hat: Mover; private rope: Mover; private own: { uTime: { value: number }; uThick: { value: number }; uUp: { value: number }; uLight: { value: number } } = { uTime: { value: 0 }, uThick: { value: 1 }, uUp: { value: 0 }, uLight: { value: 0 } }; private cloud?: THREE.Mesh; private shaft?: THREE.Mesh; private keep?: THREE.Object3D;
@@ -85,4 +84,4 @@ export class Softwater {
     m.geometry.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); m.geometry.setAttribute('aK', new THREE.Float32BufferAttribute(k, 1)); (m.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true;
   }
 }
-void PALE; void SILVER; void X;
+
