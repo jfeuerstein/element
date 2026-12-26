@@ -7,11 +7,12 @@ import type { Look } from '../../../models/people';
 import type { Stance } from '../../../models/stance';
 import type { Hand } from '../../../models/moves';
 import { wear } from '../people/outfits';
+import { DAY } from '../../../render/ink';
 import { B, basin, flightOf, QUAY, HATCH, WARM, X } from './plan';
 const PI = Math.PI, H = PI / 2, Q = B.quay, L = (m: number) => -B.W - m, R = (m: number) => B.W + m;
 /** What somebody does all day. `knead`, `haul`: a stance of two drawings that changes with the work. `walk`: along `way`, there and back, with a rest at both ends. */
 export type Doing = 'stand' | 'talk' | 'sit' | /** on the bare ground, one knee up */ 'low' | /** elbows on the knees, chin on a fist */ 'hunch' | /** arms folded, leaning back */ 'fold' | /** on their back under a blanket; the head lies to where `yaw` points */ 'lie' | /** a bowl on one hand */ 'eat' | 'sweep' | 'rake' | 'walk' | keyof typeof WORK;
-export interface Person { id: string; look: Look; x: number; y: number; z: number; /** which way they look, 0 is down the river */ yaw: number; does: Doing; /** points of a walk, and how fast */ way?: [number, number, number?][]; pace?: number; rest?: number; /** a row of `EX` in src/models/face.ts; 17 is content, with shut eyes */ mood?: number; /** stands or sits on something that goes up and down with the water: how far over it */ afloat?: number; /** the colour of the blanket of somebody who lies */ under?: number; /** from when to when they do this, over midnight too: at every other hour what `else` says, and nobody is there if it says nothing */ hours?: [number, number]; else?: Partial<Omit<Person, 'id' | 'look' | 'hours'>> }
+export interface Person { id: string; look: Look; x: number; y: number; z: number; /** which way they look, 0 is down the river */ yaw: number; does: Doing; /** points of a walk, and how fast */ way?: [number, number, number?][]; pace?: number; rest?: number; /** a row of `EX` in src/models/face.ts; 17 is content, with shut eyes */ mood?: number; /** stands or sits on something that goes up and down with the water: how far over it */ afloat?: number; /** the colour of the blanket of somebody who lies */ under?: number; /** walks with a sack on the back: there (1) or back (-1) */ sack?: 1 | -1; /** from when to when they do this, over midnight too: at every other hour what `else` says, and nobody is there if it says nothing */ hours?: [number, number]; else?: Partial<Omit<Person, 'id' | 'look' | 'hours'>> }
 /** Whoever `Folk` puts into one place: those with a task, those who only walk, and along what. */
 export interface Crew { people: Person[]; walkers: Who[]; walks: Walk[]; /** in whose frame the people are written */ frame: number }
 const skin = [0xc98d62, 0xb87a50, 0xe0b088, 0x8a5a3c, 0xd8a47a, 0xa8704a, 0xcf9668], hair = [0x2a1d1c, 0x5a3220, 0x3a2418, 0x1c1416, 0x7a3a24], coat = [0x7a5941, 0x44536b, 0x5b6e5e, 0x884f40, 0xa6803f, 0x407169, 0x664b5d, 0x707a5a, 0x4a6786, 0xa65c47];
@@ -54,6 +55,8 @@ export const plain = () => { for (const w of ALL) w.look = BARE.get(w.id)!; };
 const BARE = new Map<string, Look>(), ALL: { id: string; look: Look }[] = [];
 /** Everybody of a list in the clothes that the table has for them. */
 export function wearing<T extends { id: string; look: Look }>(l: T[]): T[] { for (const w of l) { ALL.push(w); BARE.set(w.id, w.look); if (LOOKS[w.id]) w.look = { ...w.look, ...LOOKS[w.id] }; } return l; }
+/** From when to when they are there. Whoever is not in here is there at every hour: the fire is never left alone. */
+const HOURS: Record<string, [number, number]> = { knead1: [1, 17], knead2: [1, 17], eat1: [6, 20.5], eat2: [6, 20.5], eat3: [7, 20], sun1: [7, 20], sun2: [7, 20], sun3: [7.5, 19], sun4: [8, 21], sun5: [7, 19.5], bread: [5.6, 20.4], greens: [5.8, 20], broom: [5, 21.5], sack1: [5, 20], sack2: [5, 20.5], run1: [7.5, 19.6], run2: [7.5, 19.5], look1: [7, 21], look2: [8, 22], haul1: [5.9, 19.5], haul2: [5.9, 19.5], grain: [6, 19.5], sack3: [6, 19], count: [6, 19.4], tea1: [7, 22], tea2: [7, 22], wall1: [8, 22], wall2: [8, 22.5], gate: [5, 23], wait: [6, 20.5], fish: [5.4, 20], raft: [8, 22] }; for (const p of PEOPLE) p.hours = HOURS[p.id.slice(3)];
 wearing(PEOPLE); wearing(WALKERS);
 /** Where people walk: a line of points in the frame of a basin, how high, and how many are on it. None of it crosses anything that stands there (tools/stair/walk.mjs goes along all of Breadwater's). */
 export interface Walk { frame: number; y: number; at: [number, number][]; many: number }
@@ -66,7 +69,8 @@ export const WALKS: Walk[] = [
 ];
 /** The crane on the loading quay, which two people work: how high the load hangs, 0 to 1, and how far they are through a pull. */
 export const CRANE = { x: B.W - 3.2, z: -31, top: Q + 6.2, low: B.water + 1.3, high: Q + 2.9 };
-export function crane(t: number): [height: number, pull: number] { const c = (t % 18) / 18, w = Math.cos(c * 2 * PI * 14); return c < 0.5 ? [Math.min(1, Math.max(0, c / 0.5 - 0.012 * Math.sin(c * 2 * PI * 14))), 0.5 - 0.5 * w] : c < 0.62 ? [1, 0.9] : c < 0.9 ? [1 - (c - 0.62) / 0.28, 0.35] : [0, 0.1]; }
+export function crane(t: number): [height: number, pull: number] { const h = DAY.hour, on = Math.min(1, Math.max(0, Math.min((h - 5.9) * 6, (19.4 - h) * 6))), [a, b] = lifting(t); /* at night nobody pulls, and the hook is down */ return [a * on, b * on]; }
+function lifting(t: number): [number, number] { const c = (t % 18) / 18, w = Math.cos(c * 2 * PI * 14); return c < 0.5 ? [Math.min(1, Math.max(0, c / 0.5 - 0.012 * Math.sin(c * 2 * PI * 14))), 0.5 - 0.5 * w] : c < 0.62 ? [1, 0.9] : c < 0.9 ? [1 - (c - 0.62) / 0.28, 0.35] : [0, 0.1]; }
 /** Drawings of work: two for each, and the work goes from one to the other. Terms as in src/models/stance.ts. */
 const F = (x: number, z: number, yaw: number, heel = 0, knee = 0) => ({ at: [x, z] as [number, number], yaw, heel, knee }), other = (h: Hand): Hand => ({ ...h, at: [-h.at[0], h.at[1], h.at[2]], el: [-h.el[0], h.el[1], h.el[2]], f: h.f && [-h.f[0], h.f[1], h.f[2]], p: h.p && [-h.p[0], h.p[1], h.p[2]] });
 const PRESS: Hand = { at: [-0.1, -0.62, 0.62], el: [1, -0.2, -0.5], fist: 0.45, f: [-0.15, -0.35, 1], p: [0, -1, -0.3] }, FOLD: Hand = { ...PRESS, at: [-0.12, -0.6, 0.42] }, PULL: Hand = { at: [-0.22, -0.18, 0.72], el: [0.7, -0.7, -0.3], fist: 1, f: [-0.4, 0.2, 0.9], p: [-0.8, -0.4, 0] }, SILL: Hand = { at: [-0.3, -0.52, 0.56], el: [1, -0.35, 0.1], fist: 0.3, f: [-1, 0, 0.35], p: [0, -1, 0] };
@@ -80,4 +84,9 @@ export const WORK: Record<'knead' | 'haul' | 'lean' | 'count' | 'offer' | 'queue
   haul: [{ h: 0.93, by: [0, 0.03], hip: [0.1, 0.1, 0], chest: [0.12, 0.16, 0], head: [0, -0.34, 0], l: F(0.13, 0.3, 0.2), r: F(-0.13, -0.26, -0.6), arm: 24, turn: 1, L: { ...PULL, at: [-0.3, 0.12, 0.82] }, R: other({ ...PULL, at: [-0.26, -0.1, 0.62] }) }, { h: 0.88, by: [0, -0.2], hip: [-0.1, -0.2, 0], chest: [-0.12, -0.1, 0], head: [0, -0.2, 0], l: F(0.13, 0.3, 0.2), r: F(-0.13, -0.26, -0.6), arm: 24, turn: 1, L: { ...PULL, at: [-0.3, -0.2, 0.6] }, R: other({ ...PULL, at: [-0.26, -0.44, 0.44] }) }],
   lean: [{ h: 0.965, by: [0.04, -0.2], hip: [-0.1, 0.34, -0.1], chest: [0.08, 0.34, 0.06], head: [0.1, -0.42, 0], l: F(0.09, -0.12, 0.3), r: F(-0.14, -0.02, -0.4, 0, -0.1), arm: 24, turn: 1, L: SILL, R: other({ ...SILL, at: [-0.36, -0.5, 0.5] }) }, { h: 0.965, by: [0.04, -0.2], hip: [-0.1, 0.34, -0.1], chest: [0.1, 0.32, 0.06], head: [-0.25, -0.38, 0.05], l: F(0.09, -0.12, 0.3), r: F(-0.14, -0.02, -0.4, 0, -0.1), arm: 24, turn: 1, L: SILL, R: other({ ...SILL, at: [-0.36, -0.5, 0.5] }) }],
 };
+/** Is it between these two hours? Over midnight too. */
+export const within = (h: number, [a, b]: [number, number]) => (a < b ? h >= a && h < b : h >= a || h < b);
+const OTHER = new Map<Person, Person>();
+/** What somebody does at this hour; null: they are not to be seen. */
+export function doing(p: Person, h: number): Person | null { if (!p.hours || within(h, p.hours)) return p; if (!p.else) return null; let q = OTHER.get(p); if (!q) OTHER.set(p, (q = { ...p, ...p.else })); return q; }
 export const BREADWATER: Crew = { people: PEOPLE, walkers: WALKERS, walks: WALKS, frame: 4 };

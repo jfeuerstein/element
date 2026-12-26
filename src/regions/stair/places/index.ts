@@ -7,7 +7,7 @@ import { build, type Leaf, running, settle, third, trees, type Get, type Notes, 
 import { far, gone, TONE } from './city';
 import type { Plant } from './dress';
 import { first, second, Wetfoot } from './first';
-import { BREADWATER } from './folk';
+import { Shut, shut, TWO } from './night';
 import { type Folk, people } from './folkshow';
 import { gullet, tail } from './gullet';
 import { basin, F4, type Frame, FRAMES } from './plan';
@@ -76,15 +76,15 @@ const b3: Place = {
 };
 const b4: Place = {
   id: 'b4', at: F4.out(0, 0), r: 170,
-  *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* build(names(kit, kits)), kits }; },
+  *build(kit): Generator<void, Built> { const kits: string[] = []; const get = names(kit, kits), notes = yield* build(get); shut(kit('under cloth')); yield; return { notes, kits }; },
   *live(here): Generator<void, FourthLife> {
     const D = here.data as Built, N = D.notes, P = yield* dressed(here, D.kits, N), R = running(id => here.mover(id)); yield; let t = 0;
     const watch = guard(here, F4, R.leaves, n => (n === 5 ? [58, -77.5, 13.6] : n === 4 ? [58, 50.5, 13.6] : null));
     const free = (u: number, v: number) => { const [x, z] = F4.out(u, v), y = water.level(4); return !here.within(x, z, F4.ry, 3.4, 3.4, y - 3, y + 9).some(r => r.swims); }, at = (x: number, z: number) => here.t.waters.at(x, z), step = (dt: number) => { t += dt; settle(R, water, t, dt, at, free); }; water.watch.add(watch); step(0); yield;
-    const C = yield* people(here, BREADWATER, () => water.level(4), () => t, Object.fromEntries(PEOPLE.map(w => [w.id, w.look])));
+    const cloth = new Shut(here.mover('under cloth')), C = yield* people(here, TWO, () => water.level(4), () => t, Object.fromEntries(PEOPLE.map(w => [w.id, w.look])));
     return {
       run: R, notes: N, folk: C.folk, peg: near(N), turn: (q, up) => turn(here, q, up),
-      step(dt, me) { C.step(dt, me); step(dt); }, look(eye, s) { P?.look(eye, s); C.look(eye, s); }, close() { water.watch.delete(watch); },
+      step(dt, me) { C.step(dt, me); step(dt); }, look(eye, s) { P?.look(eye, s); C.look(eye, s); cloth.look(eye); }, close() { water.watch.delete(watch); },
     };
   },
 };
