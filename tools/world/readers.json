@@ -171,7 +171,10 @@
     "copies": [1, "the drawers: counted from the middle of their own room, whose group carries the place"]
   },
   "src/regions/stair/places/seventh.ts": {
-    "copies": [1, "the poles with their baskets: counted from the middle of the Seventh, where the mesh itself stands"]
+    "copies": [2, "the poles with their baskets, and the boards from boat to boat: counted from the middle of the Seventh, where the mesh itself stands"]
+  },
+  "src/regions/stair/play/haggle.ts": {
+    "copies": [1, "the wave before a boat that is hauled: counted from the middle of that boat, where the mesh itself is set in every picture"]
   },
   "src/regions/stair/places/eighth.ts": {
     "copies": [1, "the three ropes: counted from the middle of the bath, where the mesh itself stands"],

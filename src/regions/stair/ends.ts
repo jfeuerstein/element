@@ -22,3 +22,8 @@ export const ENDS6: End[] = [...ENDS.slice(0, cut), [439.9, -1939.7, 40], [509.9
 /** The gate to the Seventh stands open by day, but there they have not agreed on the price yet. */
 const GATE7 = { wide: 4, label: 'Read the slip', text: ['A cord across the quay, and on it a slip of paper: "To the Seventh. Price by agreement." Under it stands a long column of figures. Each is crossed out, and each is a little lower than the one before.', 'From up there somebody calls a number. Down here somebody laughs.'] };
 export const STOPS6: RegionHead['stops'] = [...STOPS!.filter(q => !q.text || q.at[1] > -1770 && q.at[0] < 460), { at: [669.4, -1989.4, 2.62, 132.8], ...GATE7 }];
+
+/** Until the felt bridge is down: along the upper wall of the Seventh, so that the boats lie inside. */
+const from7 = ENDS6.findIndex(q => q[0] === 509.9), to7 = ENDS6.findIndex(q => q[0] === 889.2);
+export const ENDS7: End[] = [...ENDS6.slice(0, from7 + 1), [559.8, -2066, 40], [592.4, -2075.4], [649.3, -2074.8], [656.6, -2075.7, 1], [856.1, -1965.2], [880.5, -1951.6, 40], [880.7, -1927.1], [870.8, -1884.5], ...ENDS6.slice(to7)];
+export const STOPS7: RegionHead['stops'] = STOPS6!.filter(q => q.label !== GATE7.label);
