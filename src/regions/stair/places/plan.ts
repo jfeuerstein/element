@@ -1,0 +1,84 @@
+// The plan of Twelvelock as numbers: twelve basins, and how the Fourth, Breadwater, is laid out. Nothing here is drawn and nothing knows about a stage or an engine.
+// A basin has a frame of its own: x to the right as one looks up the river, z down the river, y the true height. `out` gives true metres, `into` the other way. Heights and widths: docs/world/stair-country.md, section 2.
+import { floors, STAMPS } from '../parts';
+
+export interface Basin { n: number; name: string; x: number; z: number; /** degrees east of north */ turn: number; len: number; wide: number; level: number; /** whole houses on its quays */ houses: number; works?: boolean }
+export const BASINS: Basin[] = ([[1, 'Wetfoot', 456, -1431, 22, 140, 220, 82, 70, 1], [2, 'Weighhouse', 492, -1533, 23, 60, 110, 89, 24], [3, 'Clatter', 526, -1603, 27, 80, 140, 98, 30], [4, 'Breadwater', 577, -1698, 29, 120, 220, 106, 64, 1], [5, 'Blueing', 628, -1790, 30, 75, 140, 113, 30, 1], [6, 'Hourwater', 686, -1890, 30, 140, 280, 123, 84, 1], [7, 'Haggle', 739, -1985, 29, 60, 120, 131, 20], [8, 'Softwater', 776, -2053, 28, 80, 150, 138, 26], [9, 'Paperwater', 817, -2132, 27, 80, 140, 147, 32], [10, 'Smallfry', 850, -2202, 24, 60, 120, 155, 20], [11, 'Greenlid', 884, -2283, 20, 100, 230, 164, 36, 1], [12, 'the Twelfth', 916, -2407, 8, 140, 300, 176, 20]] as const).map(([n, name, x, z, turn, len, wide, level, houses, w]) => ({ n, name, x, z, turn, len, wide, level, houses, works: !!w }));
+export const basin = (n: number) => BASINS[n - 1];
+/** Metres: the quay over the water at Standing, the bed under it, from terrace to terrace, how thick a lock wall is; a street, a house, an alley, the walk along a terrace. */
+export const QUAY = 1.8, BED = 4.6, RISE = 5.2, THICK = 8, STREET = 4.5, DEEP = 9, ALLEY = 2.4, WALK = 3.2;
+export interface Frame { b: Basin; ry: number; out(x: number, z: number): [number, number]; into(x: number, z: number): [number, number] }
+export function frame(n: number): Frame { const b = basin(n), a = (b.turn * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a); return { b, ry: -a, out: (x, z) => [b.x + x * c - z * s, b.z + x * s + z * c], into: (X, Z) => [(X - b.x) * c + (Z - b.z) * s, (Z - b.z) * c - (X - b.x) * s] }; }
+export const FRAMES = BASINS.map(b => frame(b.n)), F4 = FRAMES[3];
+
+/** A house in true metres. `by`: how many floors the neighbour on its right and on its left has, -1 where nobody stands. */
+export interface House { id: string; x: number; y: number; z: number; ry: number; lime: number; by: [number, number] }
+/** One row of houses along a bank. side: -1 the left, 1 the right bank; front: how far their fronts stand from the edge of the quay; at: where along the water each has its middle, and which one it is. */
+export interface Row { side: -1 | 1; front: number; y: number; at: [z: number, id: string][] }
+/** How deep a bank is behind the edge of its quay: three terraces and four or five rows of houses, on the right not over the Race. */
+export const backOf = (n: number, side: number) => (n > 5 && n < 12 ? (side < 0 ? Math.min(92, 218 - basin(n).wide / 2) : Math.min(62, 184 - basin(n).wide / 2)) : Math.min(80, (side > 0 && n < 5 ? 154.5 : 178) - basin(n).wide / 2));
+/** The terraces of a basin that is seen from afar, counted in lifts over the quay, from the water back. Left the city climbs, higher in every basin; right it stops after the second and gives way to gardens and the hill. So the two banks are never each other's mirror. */
+export const tiersOf = (n: number, side: number): number[] => (n > 5 && n < 12 ? (side < 0 ? [0, 1, 2.1, 3.4, 4.9] : [0, 1]) : n < 3 ? (side < 0 ? [0, 1, 2, 2.8, 3.6] : [0, 1, 2]) : [0, 1, 2]).filter((_, i) => tierAt(i) + 12 < backOf(n, side));
+/** How far from the edge of the quay the i-th terrace begins. */
+export const tierAt = (i: number) => (i ? STREET + DEEP + ALLEY + (i - 1) * (DEEP + ALLEY + WALK) : 0);
+/** How high the ground lies behind the last house. */
+export const topOf = (n: number, side: number) => basin(n).level + QUAY + RISE * tiersOf(n, side)[tiersOf(n, side).length - 1];
+/** The house of the Hour Bell, in the frame of the Sixth: what one sees first of the whole city, and knows again from everywhere. */
+export const BELL = { x: -151.6, z: -40.6, wide: 13, shaft: 40, top: 63 };
+/** Metres from the edge of the quay become x. */
+export const X = (side: -1 | 1, d: number, wide = 220) => side * (wide / 2 + d);
+
+// ── Breadwater ──────────────────────────────────────────────────────────────────────────────────
+export const B = { W: 110, L: 60, water: 106, bed: 101.4, quay: 107.8, two: 113, three: 118.2, /** the top of the wall above, which is the quay of the Fifth */ up: 114.8, low: 99.8 };
+/** The way out to the west: a street at the height of the quay that cuts through both terraces. */
+export const ROAD = { z0: -1.6, z1: 3.6, gate: -150 };
+/** Where each terrace begins, by stretches along the water: from the edge of the quay to its wall, and to where the next one stands. Left bank, then right. */
+export const EDGE: Record<'left' | 'right', { z0: number; z1: number; two: number; three: number; back: number }[]> = {
+  left: [{ z0: -60, z1: -10.6, two: 26, three: 40.6, back: 56 }, { z0: -10.6, z1: ROAD.z0, two: 18.3, three: 32.9, back: 48.5 }, { z0: ROAD.z1, z1: 60, two: 18.3, three: 32.9, back: 48.5 }],
+  right: [{ z0: -60, z1: -44, two: 15.9, three: 30.5, back: 45.5 }, { z0: -44, z1: 24.8, two: 26, three: 30.5, back: 45.5 }, { z0: 24.8, z1: 60, two: 15.9, three: 30.5, back: 45.5 }],
+};
+export const ROWS: Row[] = [
+  { side: -1, front: 4.5, y: B.quay, at: [[-4.8, 'B4'], [7, 'K3'], [47, 'A3'], [53, 'C4']] },
+  { side: -1, front: 29.2, y: B.two, at: [[-56.8, 'C2'], [-50.7, 'A2'], [-44.6, 'C3'], [-34.6, 'B3'], [-28.5, 'C1'], [-22.4, 'A3'], [-16.3, 'C4']] },
+  { side: -1, front: 21.5, y: B.two, at: [[-4.8, 'C3'], [6.8, 'B2'], [12.9, 'A3'], [18.9, 'C2'], [45.4, 'B4'], [51.4, 'C3'], [57, 'A2']] },
+  { side: -1, front: 43.8, y: B.three, at: [[-56.8, 'B2'], [-50.7, 'C3'], [-44.6, 'B1'], [-38.5, 'A2'], [-32.4, 'C4'], [-26.3, 'B3'], [-20.2, 'C2'], [-14.1, 'A1']] },
+  { side: -1, front: 36.1, y: B.three, at: [[-4.8, 'B2'], [6.8, 'C2'], [12.9, 'B3'], [18.9, 'A2'], [24.9, 'C3'], [30.9, 'B2'], [36.9, 'C1'], [45.4, 'C5'], [51.4, 'B1'], [57, 'C3']] },
+  { side: 1, front: 4.5, y: B.quay, at: [[-56.8, 'A3'], [-50.8, 'C2'], [28.2, 'K3'], [34.4, 'B3'], [43.4, 'C3'], [49.4, 'A4'], [55.6, 'B2']] },
+  { side: 1, front: 19.1, y: B.two, at: [[-56.8, 'C3'], [-50.8, 'B2'], [28.2, 'A2'], [34.4, 'C3'], [43.4, 'B4'], [49.4, 'C1'], [55.6, 'A3']] },
+  { side: 1, front: 33.7, y: B.three, at: [[-56.8, 'B1'], [-50.8, 'C4'], [-44.8, 'A2'], [-38.8, 'B3'], [-32.8, 'C2'], [-26.8, 'C3'], [-20.8, 'B2'], [-14.8, 'A3'], [-8.8, 'C1'], [2, 'B3'], [8, 'C2'], [14, 'A2'], [20, 'C4'], [28.2, 'B1'], [34.4, 'C3'], [43.4, 'A2'], [49.4, 'B3'], [55.6, 'C2']] },
+];
+/** The five Aunts: how far from the edge, where along the water, and how each has turned a little to hear what the next one says. */
+export const AUNTS: [d: number, z: number, turn: number][] = [[13.4, -37.6, 0.1], [18, -24.2, -0.05], [13.4, -10.8, -0.12], [18, 2.6, 0.08], [13.4, 15.8, -0.1]];
+/** Places the story asks for (docs/world, `The Flour Crack` and the bench): the hatch in the Warm Wall, as wide as a hand, the page that is pinned beside it, the saucer under it, the bench before it, the yard behind the ovens with its door to the terrace, and the step before the open door of the bakehouse. x is counted from the edge of the water on the left, like everything there. */
+export const HATCH = { d: 15.62, z: 19.72, y: 1.36, page: 20.3, saucer: 20.3, seat: 15.34 }, YARD = { d0: 22.5, d1: 29.5, z0: 21.5, z1: 27.3, gate: 23.9, step: [25.6, 26.75] as [number, number] };
+/** The Warm Wall: a pier, five ovens, the door of the bakehouse, six ovens, a pier. */
+export const WARM = { d: 18.3, piers: [11.4, 59.3], ovens: [14, 18, 22, 26, 30, 36.6, 40.6, 44.6, 48.6, 52.6, 56.6], door: 33.3 };
+/** The Polite Gap: where the three stood, and where their floors lie now, in the bed. */
+export const GAP = { z: [-51, -34.5, -18], d: 12.4, bed: -6.3, r: 5.4 };
+/** What stands across the river: the weir and the lock of a wall, as x along it. The six mills hang under the lower wall, each with its own spout. */
+export const WEIR = { up: { x0: -40, bays: 7 }, low: { x0: -14, bays: 6 } }, LOCK = { x0: 48.57, x1: 67.43, side: 2.5, len: 24 }, MILLS = [-66, -58.6, -51.2, -43.8, -36.4, -29], AXLE = { y: 101.2, z: 71.4 };
+/** Stairs from terrace to terrace, up and away from the water: bank, where along it, how far from the edge its foot lies, how far the landing reaches, the height of its foot. */
+export const STAIRS: [side: -1 | 1, z: number, foot: number, to: number, y: number][] = [
+  [-1, -9.1, 8, 18.3, B.quay], [-1, -57.6, 18.2, 26, B.quay], [-1, -39.6, 30.4, 40.6, B.two], [-1, 41, 22.8, 32.9, B.two],
+  [1, -46.2, 5.4, 15.9, B.quay], [1, 23.3, 18.2, 26, B.quay], [1, 38.9, 5.4, 15.9, B.quay], [1, 38.9, 20.4, 30.5, B.two], [1, -46.2, 20.4, 30.5, B.two]];
+
+const LIME = (x: number, z: number) => Math.floor(Math.abs(Math.sin(Math.round(x) * 12.9 + Math.round(z) * 78.2) * 43758.5)) % 5;
+/** Rows as houses in true metres, each with what stands beside it and a lime that is never its neighbour's. */
+export function housesOf(rows: Row[], f: Frame): House[] {
+  const all: House[] = []; for (const r of rows) { let last = -1; r.at.forEach(([z, id], i) => { const x = X(r.side, r.front + DEEP / 2, f.b.wide), n = (q?: [number, string]) => (q && Math.abs(q[0] - z) < 6.9 ? +q[1][1] : -1), a = n(r.at[i - 1]), b = n(r.at[i + 1]); let lime = LIME(x, z); if (lime === last) lime = (lime + 2) % 5; last = lime; const [wx, wz] = f.out(x, z); all.push({ id, x: wx, y: r.y, z: wz, ry: f.ry - (r.side * Math.PI) / 2, lime, by: r.side < 0 ? [a, b] : [b, a] }); }); }
+  return all;
+}
+/** The houses of any other basin: three terraces on each side and more roofs behind them, as the sheet counts them. Always the same ones. */
+export function rowsOf(n: number, deep = 5): Row[] {
+  const b = basin(n), L: Row[] = [], tall = STAMPS.filter(s => s[0] !== 'K' && s !== 'A5' && s !== 'C5' && s !== 'B5'); let i = n * 5; if (n === 12) return L;
+  for (const side of [-1, 1] as const) { const y = b.level + QUAY; let d = STREET; for (let t = 0; t < deep && d + DEEP < backOf(n, side) - 1; t++) { const at: [number, string][] = []; for (let z = -b.len / 2 + 3.4; z < b.len / 2 - 3; z += 6.1) { i++; if ((i * 7 + n) % 9 === 0) { z += 2.6; if (z > b.len / 2 - 3) break; } let id = tall[(i * 5 + t * 3) % tall.length]; if (at.length && at[at.length - 1][1] === id) id = tall[(i * 5 + t * 3 + 4) % tall.length]; at.push([z, id]); } const T = n === 3 || n === 5 ? null : tiersOf(n, side); if (T && t >= Math.min(T.length, 3)) break; /* behind them stand long halls (city.ts) */ const kept = n === 1 ? at.filter(([z]) => !open1(side, t, z)) : n === 6 && side < 0 ? at.filter(([z]) => Math.abs(z - BELL.z) > 11 || t > 1) : at; L.push({ side, front: d, y: y + RISE * (T ? T[t] : Math.min(t, 2)), at: kept }); d += DEEP + (t ? ALLEY + WALK : ALLEY + WALK); } }
+  return L;
+}
+/** The First, Wetfoot, in its own frame. Its lock stands where the gorge opens on the wall, so that whoever comes up the river sees a gate as high as a house with the falls beside it, and the keeper's house on the wall above. */
+export const LOCK1 = { x0: -28.5, x1: -9.6, side: 2.5, len: 24 }, WEIR1 = { x0: -5, bays: 2 };
+/** What is open on its banks. `cave`: the Underquay, vaults that are dry at fish. `square`: the soup square. `yard`: where the stone comes in from the hill. `stairs`: up to the first terrace, bank and place along the water. */
+export const ONE = { cave: [-10, 26], square: [-10, 27], yard: 48, thumb: [-116, 52], ladle: [-126.6, 10.8], yes: [124.2, -30.7], sheds: [-14, 14], stairs: [[-1, 33], [-1, -43], [1, -45], [1, 24]] as [-1 | 1, number][], road: [-103, -93], court: 85.2, kip: [-37.4, 72.6], ramp: 50 } as const;
+const open1 = (side: number, t: number, z: number) => (side > 0 && z > ONE.yard - 3.4) || (!t && ((side < 0 && (z > 39.6 || (z > ONE.square[0] - 3 && z < ONE.square[1] + 3))) || (side > 0 && z > -39 && z < ONE.sheds[1] + 3.4) || ONE.stairs.some(q => q[0] === side && Math.abs(q[1] - z) < 4.5)));
+/** A flight of the Long Stair: straight up from the street on the left quay of the basin below until it meets the lower wall of basin `n`, along which one goes over to the next quay. In the frame of the basin below: x, where its foot and its top lie, and the two heights. The same rule as in Breadwater. */
+export function flightOf(n: number) { const low = FRAMES[n - 2], own = FRAMES[n - 1], x = -low.b.wide / 2 - 2.2, at = (z: number) => own.into(...low.out(x, z))[1], p = at(0), z = (own.b.len / 2 + THICK - 0.6 - p) / (at(1) - p), y0 = low.b.level + QUAY, y1 = own.b.level + QUAY; return { x, y0, y1, z, foot: z + (y1 - y0) / 0.6 }; }
+export const tallest = (id: string) => 3.2 + 2.6 * floors(id).length + 4.1;

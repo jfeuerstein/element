@@ -48,15 +48,37 @@ def throat(surf, r, col, deep=(), lap=0.):
     for k, d in (((1.02, -.0016), (.95, .001)) if not lap else ((1.0, .0035), (.95, .0040))) + ((.84, .012), (.62, .034), *deep): q = p.copy(); q[:, :2] = c + (p[:, :2] - c) * k; q[:, 2] -= d; rows.append(q)
     if lap: q = np.array(neckline(surf, r * lap, a1=2 * PI * 43 / 44, n=43)); q[:, 2] -= .0055; rows.insert(0, q)
     P, F = grid(np.array(rows)); F = F if normals(P, F)[44:88, 2].mean() > 0 else F[:, ::-1]; return add('throat', P, F, col, surf.weights(P), S=np.ones(len(P)), L=np.zeros(len(P)))
+def tuck(coat, collar, dip=.010, top=.405, vee=9):
+    """A coat climbs the neck nearly as steeply as the collar that stands in it, and two such faces cut each other to rags. What lies behind the collar is drawn in out of its way, so the one line left is the foot of the collar; and round the neck the cloth takes the light as one calm form."""
+    q, c = PARTS[coat], PARTS[collar]['P']; P = q['P']; z0 = c[:, 1].mean(); ang = lambda p: np.arctan2(p[:, 1] - z0, p[:, 0]); rad = lambda p: np.hypot(p[:, 0], p[:, 1] - z0); ac, rc, hc = ang(c), rad(c), c[:, 2] - HY; hid = np.zeros(len(P), bool); near = np.where((P[:, 2] - HY > hc.min() - .012) & (rad(P) < rc.max() + .02))[0]; n = 0
+    for i in near:
+        d = np.abs(np.angle(np.exp(1j * (ac - ang(P[i:i + 1])[0])))) * .06; e = np.hypot(d, hc - (P[i, 2] - HY)); k = e < .009
+        if not k.any(): continue
+        r = rad(P[i:i + 1])[0]; R_ = rc[k].max(); g = r - R_; m = float(1 - sstep(.000, .008, g)) * float(sstep(hc.min() - .010, hc.min() + .002, P[i, 2] - HY))
+        if m > 0: k2 = max(min(r, R_) - dip * m, .044) / r; k2 = 1 - (1 - k2) * m; P[i, 0] *= k2; P[i, 1] = z0 + (P[i, 1] - z0) * k2; n += 1
+    N = smooth_field(q['N'], edges(q['F']), len(P), 14, .6); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9); w = sstep(top, top + .05, P[:, 2] - HY)[:, None]; N = q['N'] * (1 - w) + N * w; q['N'] = N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9); s_ = Surf(PARTS[collar]['P'], PARTS[collar]['F'])
+    for i in np.where((P[:, 2] - HY > hc.min() + .004) & (rad(P) < rc.max() + .01))[0]:      # only what the collar covers from outside, and a margin of it stays
+        v = (P[i] - [0, z0, 0]) * [1, 1, 0]; v /= max(np.linalg.norm(v), 1e-9); hid[i] = all(s_.ray(P[i], d / np.linalg.norm(d), .05) is not None for d in (v, v + [0, 0, .7], v - [0, 0, .5])) or (P[i, 2] - HY > hc.min() + .030 and rad(P[i:i + 1])[0] < np.interp(P[i, 2] - HY, np.sort(hc), rc[np.argsort(hc)]) - .004)
+    f = q['F']; hid = smooth_field((~hid).astype(float), edges(f), len(P), 3, .9) < .02; hid |= (P[:, 2] - HY > vee + .003) & (P[:, 1] < z0) & (np.abs(P[:, 0]) < .026) & (rad(P) < np.interp(P[:, 2] - HY, np.sort(hc), rc[np.argsort(hc)]) + .002); ok = np.array([any(not hid[i] for i in x if i >= 0) for x in f]); u = np.unique(f[ok][f[ok] >= 0]); r = np.full(len(P), -1); r[u] = np.arange(len(u)); q['C'] = q['C'][ok]; q['F'] = np.where(f[ok] >= 0, r[f[ok]], -1); m_ = len(P)
+    for k in list(q):
+        if k not in ('F', 'C') and q[k] is not None and len(q[k]) == m_: q[k] = np.asarray(q[k])[u]
+    # the foot of the collar takes the light as the coat it stands in does: where the two cross there is then nothing to see
+    g = PARTS[collar]; G_ = g.get('N'); G_ = normals(g['P'], g['F']) if G_ is None else np.array(G_, float); cp, cn = q['P'], q['N']; o_ = Surf(cp, q['F']); u_ = c - [0, z0, 0]; u_[:, 2] = 0; u_ /= np.maximum(np.linalg.norm(u_, axis=1, keepdims=True), 1e-9); lo = c[[o_.ray(p, v, .06) is not None and p[2] - HY < hc.min() + .055 for p, v in zip(c, u_)]]; hf = np.array([np.linalg.norm(lo - p, axis=1).min() for p in c]) if len(lo) else c[:, 2] * 0 + 9; w = 1 - sstep(.003, .020, hf); s_ = np.where(w > 0)[0]; hc2 = 0
+    for i in s_:
+        d = np.linalg.norm(cp - c[i], axis=1); k = np.argsort(d)[:24]; e = np.exp(-(d[k] / .010) ** 2) + 1e-9; m = (cn[k] * e[:, None]).sum(0); m /= max(np.linalg.norm(m), 1e-9)
+        if G_[i] @ m < -.1: continue
+        v = G_[i] * (1 - w[i]) + m * w[i]; G_[i] = v / max(np.linalg.norm(v), 1e-9); hc2 += 1
+    g['N'] = G_; print('collar: foot lit as the coat', hc2)
+    print('collar: tucked', n, 'faces left out', int((~ok).sum()))
 def armhole(name, surf, k, bare, col, w=.0055, th=.003):
     ax = AX[k]; n = hole_dir(k); return band(name + k, round_path(surf, JP['a' + k] + ax * bare - n * w * .8, n), surf, w, th, col, n=44)
 def lapel(name, surf, s, end, col, w=.0145, th=.0045, lift=0., neck=.499, start=-1.57):
     """A collar that comes round the back of the neck, over the shoulder beside it, and crosses to the belt at angle `end`."""
     m = lambda a: a if s > 0 else PI - a; e = end; return band(name, [B(np.cos(m(a)) * q, neck + h, np.sin(m(a)) * q * .95 - .012) for a, q, h in ((start, .070, .005), (-.7, .070, .005), (.1, .069, .004), (.66, .072, -.010))] + T(surf, (m(1.0), neck - .058), (m(PI / 2 - (PI / 2 - .98) * .42), neck - .145), (m(PI / 2 + (e - PI / 2) * .42), neck - .245), (m(e), .118)), surf, w, th, col, n=64, lift=lift, L=.7)
-def closing(surf, col, S=((1.39, .478), (1.18, .455), (.80, .425), (.52, .37), (.42, .29), (.43, .20), (.46, .115)), w=.0062, toggles=3, knob=None, name='closing'):
+def closing(surf, col, S=((1.39, .478), (1.18, .455), (.80, .425), (.52, .37), (.42, .29), (.43, .20), (.46, .115)), w=.0062, toggles=3, knob=None, name='closing', bar=(.013, .0030)):
     """How a jacket is done up: over the chest to one side and down, held by a few toggles."""
     p = T(surf, *S); band(name, p, surf, w, .0032, col, n=56, lift=.0024, smooth=12); c = curve(p, 60); out = []
-    for i in np.linspace(13, 48, toggles).astype(int): a, n, _, _ = surf.near(c[i]); t = c[i + 1] - c[i]; t /= np.linalg.norm(t); x = np.cross(n, t); q, f = rope([a + n * .0050 - x * .013, a + n * .0068, a + n * .0050 + x * .013], [.0030] * 6 + [.0044] * 4 + [.0030] * 6, n=16, m=7); out.append((q, f, PAL[knob or col]))
+    for i in np.linspace(13, 48, toggles).astype(int): a, n, _, _ = surf.near(c[i]); t = c[i + 1] - c[i]; t /= np.linalg.norm(t); x = np.cross(n, t); q, f = rope([a + n * .0050 - x * bar[0], a + n * .0068, a + n * .0050 + x * bar[0]], [bar[1]] * 6 + [bar[1] * 1.45] * 4 + [bar[1]] * 6, n=16, m=7); out.append((q, f, PAL[knob or col]))
     if out: P, F, C = join(*out); add(name + 'T', P, F, C, surf.weights(P), N=calm_normals(P, F, 1, .3), L=np.full(len(P), .6))
 def yoke(P): return .010 * np.exp(-((np.abs(P[:, 0]) - .066) / .034) ** 2) * sstep(.40, .47, P[:, 2] - HY)      # the muscle that runs from the neck to the shoulder
 def shoulders(r=.0415, s1=.13):

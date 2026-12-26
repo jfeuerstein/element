@@ -11,12 +11,13 @@ import { X } from './lexicon';
 /** Questions a tale may ask the world. The world answers yes or no; it does not know why it is asked. */
 export const WORLD = {
   // 1. stone
-  crane_stone: 'the ink stone on top of the Quarrelling Sisters is already in the pocket',
+  crane_stone: 'the ink stone at the foot of the Quarrelling Sisters is already in the pocket',
   all_stones: 'all twenty ink stones are in the pocket',
   pebble_up: 'the painted pebble lies on top of the Quarrelling Sisters',
   pebble_held: 'the painted pebble is in the pocket',
   yun_at_crane: 'Yun stands at the foot of the crane (every morning from 6.0 to 7.5)',
   rail_up: 'the rope rail hangs on the crane',
+  bos_laid: 'the way from the tea to the well has been laid out in Bos, with a chalk cross for each; how many is in the flag w_stone_tea',
   map_ready: 'three days have gone by since the pebble was last hidden or found',
   // 2. dock
   sarge_down: 'Sergeant Pao has stopped guarding the beacon and has told his story (flags pao_done or pao_won, and t_pao2)',
@@ -31,7 +32,7 @@ export const WORLD = {
   post_seen: 'the tide post was watched while its arm tipped, and the late bell was heard from there',
   mother: 'the big heron-seal lies across the only way down from the steeple, until the next ebb',
   bell_rung: 'somebody has rung Low Water Bell by hand at the wrong time, less than a day ago',
-  nine_days: 'nine days have gone by since the two lamps were agreed, or the pup has left the weight sooner',
+  ten_days: 'ten days have gone by since the two lamps were agreed, or the pup has left the weight sooner',
   tide_in: 'the sea is coming in, not going out',
   bell_right: 'the bell has rung on the true minute since the pup left',
   pup_down: 'the pup has come down behind whoever led it, and sits on the lowest ledge',
@@ -63,18 +64,19 @@ export const WORLD = {
   fawn_out: 'only the smallest of them is still out there',
   deer_ran: 'they were startled and have scattered over the ridge, until tomorrow at dusk',
   lamp_held: "Sanna's lamp is in the hand",
-  eleven_days: "eleven days have gone by since Sanna's lamp went up the tree or went out",
+  twelve_days: "twelve days have gone by since Sanna's lamp went up the tree or went out",
   // 8. harp
   sack_in: 'the sack is jammed in the north-west slot of the Windharp',
   sack_held: 'the sack of spoons is on the back',
   spoons_hung: 'the spoons hang on strings in the slot',
-  spoon_rain: 'a push of wind blew the sack out of the slot, and forty spoons came down the mountain',
+  spoon_rain: 'a push of wind blew the sack out of the slot, and fifty spoons came down the mountain',
   two_days: 'two days have gone by since Dobb was asked about the spoons',
 } as const;
 export type Q = keyof typeof WORLD;
 
 /** Things a talk may ask the world to do. Sent as `c.act('tale:' + name)`. */
 export const DEEDS = {
+  lay_bos: 'Bo lies down ten times or more between the tea and the well, and you make a cross where his head is; then he has something to say',
   bo_map: "Bo's map goes into the atlas, and from now on the pencil counts how many Bos have been walked since the well",
   take_pebble: 'the painted pebble goes into the pocket',
   hide_pebble: 'the pebble is hidden at the spot of the next map (`BO_MAPS`)',
@@ -87,9 +89,9 @@ export const DEEDS = {
   ring_bell: 'Low Water Bell rings now, at the wrong time; everybody on the mud hurries ashore',
   wait_turn: 'time goes by at the tide post, until just before the next low water',
   wait_ebb: 'time goes by on the steeple, until the tide begins to fall and the big heron-seal goes',
-  wait_lamps: 'time goes by under the pole until low water at night, and the two lamps are seen to meet',
-  stay_nine: 'nine nights go by at the pole, and the last of them is seen',
-  two_lamps: "for nine days Ommi's pole is lit at each true low water, and the lamp at the Stub answers",
+  wait_lamps: 'time goes by at the pole or on the step of the Stub, whichever is nearer, until low water at night; then the lamp there is in your hand',
+  stay_ten: 'ten nights go by there, and the last of them is seen',
+  two_lamps: "for ten days Ommi's pole is lit at each true low water, and the lamp at the Stub answers",
   tickets: 'Sool puts a rope, a sign and a bowl for coppers beside the hatch',
   take_roll: 'the muster roll goes into the bag, and the cask lies still',
   burn_roll: 'the roll burns under the soup pot',
@@ -105,13 +107,15 @@ export const DEEDS = {
   give_lamp: "Sanna's lamp is in the hand, lit",
   hang_lamp: "Sanna's lamp hangs on the top branch of Old Grandmother, and is seen from half the delta",
   take_sack: 'the sack is pulled out and is on the back; the slot is open',
-  hang_spoons: 'the forty spoons hang on strings in the slot; the tune has five notes and a jingle',
+  hang_spoons: 'the fifty spoons hang on strings in the slot; the tune has five notes and a jingle',
   dobb_sweeps: 'Dobb has a broom of his own, and uses it on Mondays',
 } as const;
 export type Deed = keyof typeof DEEDS;
 
 /** Things that happen while nobody is talking. Each can show one overheard line, in the way hints are shown today. */
 export const EVENTS = {
+  bo_odd: 'the row of chalk crosses across the square has been seen, with a small boy lying at the end of it',
+  chalk: 'the chalk is in your hand, and Bo is about to lie down: `{use}` in the text is the key',
   paced: 'the count of Bos on the pencil reaches 35 for the first time',
   watch_dusk: 'the night watch begins',
   watch_creak: 'the night watch, a quarter of an hour before high water',
@@ -120,6 +124,9 @@ export const EVENTS = {
   post_tips: 'the arm of the tide post tips over, seen from near by',
   pup_waits: 'the pup has been stared at for a while on its way down, and has not moved',
   lamps_meet: "Ommi's pole and the Stub are both lit, seen from either shore",
+  shutter: 'the shutter of the lamp is in your hand: `{use}` in the text is the key',
+  lamp_answers: 'the other lamp has answered for the first time',
+  odd_stroke: 'the bell gives one soft stroke when it is not low water, because the pup has turned over in its sleep; heard from the road',
   knocks: 'the eleven knocks, heard on board',
   pipe_closes: 'the pipe mouth is closed at low water',
   grass_lit: 'the old grass catches fire',
@@ -163,26 +170,36 @@ export const BO_MAPS: { north: string; of: [number, number]; ahead: number; righ
   { north: 'candle', of: [-182, 262], ahead: 48, right: -1, at: [-166, 281], give: ['~j North is the Long Candle! ~p Forty-eight straight on, and one left.', '~s The one is important.'], found: 'You go forty-eight and find nothing. You go one left. There it is.' },
   { north: 'yun', of: [-119.6, 306.6], ahead: 5, right: -23.5, at: [-150, 306], give: ['~s North is Yun. ~p She walks about. ~j That is the hard part!', '~t Also I grew. The Bos are bigger now. ~O All my old maps are wrong.'], found: 'The pebble lies on a window sill, on a folded paper. The paper says: "too eesy".' },
 ];
+/** How many it was this time. */ export const BOS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen'];
 const mapNo = (c: TC) => +(c.f.tale_map ?? 0) % BO_MAPS.length, given = (c: TC) => +(c.f.tale_given ?? 0) > +(c.f.tale_map ?? 0);
 
 const stone: Tale = {
   id: 'stone', title: 'The Twenty-First Stone', people: ['bo', 'pell', 'yun'],
-  places: { well: [-126.4, 322.4], kettle: [-138.4, 322.6], crane_foot: [-84.4, 366.8], crane_top: [-86, 366, 13.4], wrong_tree: [-170.8, 364.4] },
+  places: { well: [-126.4, 322.4], kettle: [-138.4, 322.6], tea: [-138.2, 320.3], crane_foot: [-84.4, 366.8], crane_top: [-87.3, 366.4, 15.4], wrong_tree: [-170.8, 364.4] },
   beats: [
-    { id: 'map', who: 'bo', when: c => !said(c, 'stone_found') && !c.is('pebble_held'), *say(c) {
+    { id: 'lay', who: 'bo', again: 'always', when: c => !c.is('bos_laid') && !c.f.t_stone_tall && !said(c, 'stone_map') && !said(c, 'stone_found') && !c.is('pebble_held'), *say(c) {
+      yield '~! Stay there! ~q Where is my head?'; const i = yield ['On the ground.', 'On your neck.'];
+      yield i === 0 ? '~J But WHERE? ~d When I get up, it is gone. ~t Every time.' : '~s That is no help. ~d When I get up, it is gone. ~t Every time.';
+      yield '~p I measure in Bos. ~s I only have one. ~j So I need somebody with chalk.'; const j = yield ['(Take the chalk.)', 'Ask somebody taller.'];
+      if (j === 1) { c.f.t_stone_tall = 1; yield '~s Taller people do not lie down. ~t I asked.'; return; }
+      deed(c, 'lay_bos'); yield "~p From the tea to the well. ~s I lie down, and you make a cross at my head. ~! Only when I'm FLAT.";
+    } },
+    { id: 'map', who: 'bo', when: c => !said(c, 'stone_found') && !c.is('pebble_held') && /* the chalk was taken, but the game was closed before the last cross: he asks for his head again first */ (c.is('bos_laid') || !said(c, 'stone_lay') || !!c.f.t_stone_tall), *say(c) {
+      const n = +(c.f.w_stone_tea ?? 10), laid = c.is('bos_laid');
+      if (laid) yield n < 11 ? '~J TEN! ~p It was ten yesterday as well. ~w You are good with my head.' : n < 13 ? `~q ${BOS[n]}? ~t It was ten yesterday. ~s Then the tea has moved.` : `~q ${BOS[Math.min(n, 16)]}? ~s It was ten yesterday. ~r I think you measured my knees.`;
       if (c.is('all_stones')) { yield '~q You have got twenty? ~F Already? ~d All of them?'; yield '*~n He looks at the ground, and then round the corner, and then at you.'; yield '~s There is one more. ~t I have a map.'; }
-      else yield '~t I have a map. It goes to an ink stone. A real one. ~q Do you want to see it?';
+      else yield laid ? "~t I've got a map like that. ~s It goes to an ink stone. A real one. ~q Do you want to see it?" : "~t I've got a map. It goes to an ink stone. A real one. ~q Do you want to see it?";
       const i = yield ['Show me.', 'Who drew it?', 'I have maps of my own.'];
       if (i === 1) yield '~p A famous mapmaker. ~t He was only seven and a half when he did it.';
       if (i === 2) yield '~t Yes, but yours are of places. ~j This one is of WHERE SOMETHING IS.';
-      yield '*~n It is drawn on the back of a harbour notice. A corner has been eaten.'; yield '*~n Thirty-five small Bos lie head to foot, straight down from the well. Then thirty-seven more, out to the left.';
-      yield '*~n The last one is standing up, and points at the sky. At the top of the paper is a pot, with steam.';
+      cue(c, 'paper'); yield '*~n It is drawn on the back of a harbour notice. A corner has been eaten.';
+      yield '*~n Thirty-five small Bos lie head to foot, down from the well. Then thirty-seven, to the left. The last one stands up.';
       if (c.page('harbour')) yield `~w The big map says ${town(c)}. ~p Mine has no words. ~t So nobody can spell it wrong.`;
       if (c.ally === 'dao') { yield '@dao ~O I can read that. ~W I can read all of it.'; yield '~s Of course you can. It is a MAP.'; }
       if (c.ally === 'hanzei') yield '@hanzei ~t One length. One north. No army. ~r It is better than my first four hundred.';
       deed(c, 'bo_map'); yield '~q Is it good?';
-      yield* asks([['How long is a Bo?', ['*~n He lies down on the stones to be measured. He is exactly one Bo long.', '~p With my arms up it is more. ~s But that is cheating.']], ['Which way is up?', ['~p North is up. ~s On every map. ~q Did they not tell you?']], ['Where is north?', ['~p North is where the tea is. ~t Everybody knows that.']]], 'It is very good.');
-      yield '~j I know! ~s Count properly.';
+      yield* asks([...(laid ? [] : [['How long is a Bo?', ['*~n He lies down on the stones to be measured. He is exactly one Bo long.', '~p With my arms up it is more. ~s But that is cheating.']] as [string, string[]]]), ['Which way is up?', ['~p North is up. ~s On every map. ~q Did they not tell you?']], ['Where is north?', ['~p North is where the tea is. ~t Everybody knows that.']]], 'It is very good.');
+      yield '~j I know! ~s Count properly. ~p Make a cross where you turn. ~t Or it is gone.';
     } },
     { id: 'lost', who: 'bo', again: 'turns', when: c => said(c, 'stone_map') && c.is('pebble_up') && !said(c, 'stone_pebble') && !c.is('crane_stone'), *say(c) {
       yield '~q Did you find it?'; const i = yield said(c, 'stone_fox') ? ['I found a fox-hen.', 'Where is north, on your map?', 'Not yet.'] : ['Where is north, on your map?', 'Not yet.'];
@@ -195,6 +212,7 @@ const stone: Tale = {
       if (said(c, 'stone_pebble')) { yield '~F You saw it. ~s And you left it there?'; yield '~t It is all right. ~d It was only for you, though.'; return; }
       yield '~r You took the big stone. ~q Did you look beside it? ~s You should always look beside it.';
     } },
+    { id: 'lies', who: 'pell', when: c => !!c.f.w_stone_odd && !c.is('bos_laid') && !said(c, 'stone_map') && end(c, 'stone') === 0 && !c.is('pebble_held'), *say() { yield '~t Bo has been lying down since breakfast. A little further on each time. ~w People walk round him.'; yield '~r He begins at my kettle. ~j I am very flattered.'; } },
     { id: 'north', who: 'pell', when: c => said(c, 'stone_map') && c.is('pebble_up'), *say(c) {
       yield "~p That is one of Bo's. I know the paper. I was saving it for the goat."; yield '~r He asked me where north was. I was pouring at the time. ~d I pointed with the kettle.';
       const i = yield ['You never told him?', 'And where is it really?'];
@@ -209,9 +227,9 @@ const stone: Tale = {
       if (once(c, 'stone_insp')) { yield '~n Dock inspection.'; const i = yield ['This is not the dock.', 'Every morning?']; yield i === 0 ? '~r It is next to the dock. I am thorough.' : '~r Every morning, just after six. I have never found anything wrong with it.'; yield '*~t She has not looked at you once. She is looking at the top of the crane.'; return; }
       yield '~n Still standing. ~r I will look again tomorrow.';
     } },
-    { id: 'pebble', who: 'you', at: [-86, 366, 13.4], label: 'Look at the pebble', again: 'always', when: c => c.is('pebble_up') && end(c, 'stone') === 0, *say(c) {
+    { id: 'pebble', who: 'you', at: [-87.3, 366.4, 15.4], label: 'Look at the pebble', again: 'always', when: c => c.is('pebble_up') && end(c, 'stone') === 0, *say(c) {
       if (once(c, 'stone_peb1')) {
-        yield c.is('crane_stone') ? '*~n It was here the last time, too. You took the ink stone and never looked beside it.' : '*~n Beside the ink stone lies a pebble. Somebody has put it there, exactly in the middle of nothing.';
+        yield c.is('crane_stone') ? '*~n You took the ink stone at the foot of this crane, and never looked up. Up here lies a pebble.' : '*~n A pebble lies on the boards. Somebody has put it there, exactly in the middle of nothing.';
         yield '*~O It has a number painted on it, very carefully, twice. The first time the paint ran. It says 21.';
         if (c.ally === 'wick') yield '@wick ~O He climbed this? ~J With no hook?'; if (c.ally === 'dao') yield '@dao ~s That is a long way up for somebody that long. ~t This wants a rail.';
         if (c.ally === 'hanzei') yield '@hanzei ~t Somebody was here before us. ~d Somebody always was. I never wrote that down.'; if (c.ally === 'tavik') yield '@tavik ~r Twenty-one of twenty. ~w That is how you count when you do not want to get to the end.';
@@ -222,7 +240,7 @@ const stone: Tale = {
       yield '~O You went UP.'; if (!said(c, 'stone_map')) { yield '~d But I have not given you the map yet. ~s I made a MAP.'; yield '*~w He gives it to you. You study it properly, for as long as it deserves. He watches your face.'; }
       yield '~p I carried it in my sock. ~t It was harder with the sock.';
       const i = yield ['You said you had found none.', 'There are only twenty.', 'You could have had the ink stone.'];
-      if (i === 0) yield '~t I said I HAVE none. ~p I found that one ages ago. ~w I left it for you. You are the map.'; if (i === 1) yield '~J There WERE only twenty!'; if (i === 2) yield '~s No. That one is yours. ~w You are the map. ~p Mine is the one next to it.';
+      if (i === 0) yield '~t I said I HAVE none. ~p I found that one ages ago. ~w I left it for you. You are the map.'; if (i === 1) yield '~J There WERE only twenty!'; if (i === 2) yield '~s No. That one is yours. ~w You are the map. ~p Mine is the one above it.';
       const j = yield ['Why twenty-one?', '(Wait.)']; if (j === 1) yield '*~n He looks at his feet, and puts one of them on top of the other.';
       yield c.f.fin ? '~d You did the last page. I heard them say it.' : '~d You do all the pages, and you get all the stones. ~y And then you are finished.'; yield '~D Everybody who gets finished here goes on a boat. ~t I counted. Nine. ~y You have GOT a boat.';
       yield '~s So now you cannot be finished. ~t There is always one too many.';
@@ -240,15 +258,15 @@ const stone: Tale = {
     } },
     { id: 'rail2', who: 'yun', when: c => c.is('rail_up'), *say() { yield '~s There is a rope rail on that crane. I did not order a railing.'; yield '~w Thank whoever did.'; } },
     { id: 'rail3', who: 'bo', when: c => c.is('rail_up'), *say() { yield '~s Somebody put a rope on my crane. I do not need it.'; yield '~w I hold it anyway. ~t So that it does not feel left out.'; } },
-    { id: 'gossip', who: 'pell', when: c => c.is('rail_up'), *say() { yield '~j Yun has bought forty paces of rope. With her own money! ~r For the dock, she says.'; yield '~t The dock is MADE of rope.'; } },
-    { id: 'kept', who: 'bo', again: 'turns', when: c => end(c, 'stone') === 1, *say(c) { yield ['~q Have you still got it? ~p Show me. ~w ...All right.', '~t I am thinking of a twenty-two. ~s It is not ready.', '~j Did you write down that there are twenty-one? ~w Good. Then it is true.'][c.day % 3]; } },
-    { id: 'next', who: 'bo', again: 'always', when: c => end(c, 'stone') === 2 && c.is('map_ready') && !c.is('pebble_held') && !given(c), *say(c) { const m = BO_MAPS[mapNo(c)]; c.f.tale_given = +(c.f.tale_map ?? 0) + 1; yield '~J It is READY.'; for (const l of m.give) yield l; deed(c, 'bo_map'); } },
+    { id: 'gossip', who: 'pell', when: c => c.is('rail_up'), *say() { yield '~j Yun has bought thirty paces of rope. With her own money! ~r For the dock, she says.'; yield '~t The dock is MADE of rope.'; } },
+    { id: 'kept', who: 'bo', again: 'turns', when: c => end(c, 'stone') === 1, *say(c) { yield ['~q Have you still got it? ~p Show me. ~w ...All right.', "~t I'm thinking of a twenty-two. ~s It is not ready.", '~j Did you write down that there are twenty-one? ~w Good. Then it is true.'][c.day % 3]; } },
+    { id: 'next', who: 'bo', again: 'always', when: c => end(c, 'stone') === 2 && c.is('map_ready') && !c.is('pebble_held') && !given(c), *say(c) { const m = BO_MAPS[mapNo(c)]; c.f.tale_given = +(c.f.tale_map ?? 0) + 1; yield '~J It is READY.'; for (const l of m.give) yield l; deed(c, 'bo_map'); cue(c, 'paper'); } },
     ...BO_MAPS.map((m, n): Beat => ({ id: 'hid' + n, who: 'you', at: m.at, label: 'Look closer', again: 'always', when: c => end(c, 'stone') === 2 && mapNo(c) === n && given(c) && !c.is('pebble_held'), *say(c) { yield `*~c ${m.found}`; deed(c, 'take_pebble'); } })),
     { id: 'back', who: 'bo', again: 'always', when: c => end(c, 'stone') === 2 && c.is('pebble_held'), *say(c) { yield ['~O You found it AGAIN.', '~! Who told you? ~t Nobody? ~j Then you are really good!', '~q Was it too easy? ~s Say it was not too easy.', '~s I will have to go further out. ~w Not further than supper.'][mapNo(c)]; c.f.tale_map = +(c.f.tale_map ?? 0) + 1; deed(c, 'hide_pebble'); yield '~p Three days. ~s Do not look.'; } },
-    { id: 'hid', who: 'bo', again: 'turns', when: c => end(c, 'stone') === 2 && !c.is('pebble_held'), *say(c) { yield c.is('map_ready') ? '~j Have you got it yet? ~s I am not telling you. ~t It is not in the well.' : '~s It is not ready. ~p It is going to be so hard.'; } },
+    { id: 'hid', who: 'bo', again: 'turns', when: c => end(c, 'stone') === 2 && !c.is('pebble_held'), *say(c) { yield c.is('map_ready') ? "~j Have you got it yet? ~s I'm not telling you. ~t It is not in the well." : '~s It is not ready. ~p It is going to be so hard.'; } },
   ],
-  calls: [{ on: 'paced', who: 'you', text: 'Thirty-five Bos. You have never measured anything so exactly.' }],
-  note: c => end(c, 'stone') === 1 ? 'Ink stones: 21 of 20.' : end(c, 'stone') === 2 ? (c.is('pebble_held') ? 'I have the pebble again. Bo wants it back, so that he can lose it.' : c.is('map_ready') ? 'Bo has a new map. His north moves.' : 'Bo is hiding the stone again. I am not to look.') : c.is('pebble_held') ? 'A pebble with 21 on it, from the top of the cranes. Somebody small should see that I have it.' : said(c, 'stone_map') ? "Bo's map: from the well, 35 Bos down and 37 to the left, then up. The top of his paper is not my north. It has a pot on it." : 'Bo, by the well, says that there are twenty ink stones and that he has found none.',
+  calls: [{ on: 'bo_odd', who: 'you', text: 'Chalk crosses on the ground, one after the other. Where they end, a small boy lies down flat.' }, { on: 'chalk', who: 'you', text: 'Press {use} when he lies flat. That is where his head is.' }, { on: 'paced', who: 'you', text: 'Thirty-five Bos. You have never measured anything so exactly.' }],
+  note: c => end(c, 'stone') === 1 ? 'Ink stones: 21 of 20.' : end(c, 'stone') === 2 ? (c.is('pebble_held') ? 'I have the pebble again. Bo wants it back, so that he can lose it.' : c.is('map_ready') ? 'Bo has a new map. His north moves.' : 'Bo is hiding the stone again. I am not to look.') : c.is('pebble_held') ? 'A pebble with 21 on it, from the top of the cranes. Somebody small should see that I have it.' : said(c, 'stone_map') ? "Bo's map: from the well, 35 Bos down and 37 to the left, then up. The top of his paper is not my north. It has a pot on it." : c.f.w_stone_odd ? 'Bo lies down on the square, gets up, and lies down again where his head was. Why?' : 'Bo, by the well, says that there are twenty ink stones and that he has found none.',
 };
 
 const dock: Tale = {
@@ -256,9 +274,9 @@ const dock: Tale = {
   places: { dock: [-79.6, 339.6], pontoon: [-64, 336], beacon: [-516.6, 295.4], pack: [-513.5, 298.5] },
   beats: [
     { id: 'ask', who: 'pao', when: c => c.is('sarge_down') && !c.is('watch') && end(c, 'dock') === 0, *say(c) {
-      yield '~s You have been to the harbour. ~t There is a corporal there. ~q Does he eat?';
-      const i = yield ['He guards the dock.', 'Go and see him.', 'He asks after you.'];
-      if (i === 0) yield '~! Naturally he guards it! ~w I told him to. ~d I said, until I come back.'; if (i === 1) yield '~s A sergeant does not visit. ~t I could inspect. ~s But I would have to be asked. By the garrison.'; if (i === 2) yield '~s He does not. ~d He would never dare. ~t ...What did he ask?';
+      const met = c.f.t_zhan === 2 /* story.ts: he has been down there, and gone back up again */; yield met ? '~s I have inspected the corporal. ~t One dock, fourteen planks. ~d He is thin. ~q Does he eat?' : '~s You have been to the harbour. ~t There is a corporal there. ~q Does he eat?';
+      const i = yield ['He guards the dock.', met ? 'Go and see him again.' : 'Go and see him.', 'He asks after you.'];
+      if (i === 0) yield '~! Naturally he guards it! ~w I told him to. ~d I said, until I come back.'; if (i === 1) yield met ? '~s One does not inspect twice in a month. ~d It would look like worry. ~t I would have to be asked. By the garrison.' : '~s A sergeant does not visit. ~t I could inspect. ~s But I would have to be asked. By the garrison.'; if (i === 2) yield '~s He does not. ~d He would never dare. ~t ...What did he ask?';
       yield '~! Take a message! ~s "Corporal. Report."'; yield '~t That is all of it. ~w Say it as if it were longer.';
     } },
     { id: 'boots', who: 'you', at: [-513.5, 298.5], label: "Look at the sergeant's pack", when: c => c.is('sarge_down') && end(c, 'dock') === 0 && !c.is('watch'), *say() { yield '*~n A blanket, a tin cup, and a pair of army boots. They are too small for him.'; yield '*~t Somebody has polished them this morning. There is not a scratch on the soles.'; } },
@@ -286,7 +304,7 @@ const dock: Tale = {
       yield '*~n You count the planks. Fourteen.'; if (once(c, 'dock_third')) yield '*~t The third one moves. A mooring ring is fixed to it, with one long screw and a great deal of hope.'; else yield '*~r Counting them again does not change it. You see why he does it, though.';
     } },
     { id: 'saucepan', who: 'bo', now: true, when: c => c.is('watch') && c.is('watch_left'), *say(c) {
-      yield '~! HALT! ~p It is only me.'; yield '~s You went away. ~j So now I am the garrison. I have got a saucepan.'; const i = yield ['What is it for?', 'You should be in bed.', 'Is everything still here?'];
+      yield '~! HALT! ~p It is only me.'; yield "~s You went away. ~j So now I'm the garrison. I've got a saucepan."; const i = yield ['What is it for?', 'You should be in bed.', 'Is everything still here?'];
       yield i === 0 ? '~t For the thief. ~p Or for soup. It depends who comes.' : i === 1 ? '~s The garrison does not go to bed. ~t Yun said so.' : c.is('dock_adrift') ? '~F Not ALL of it. ~s I shouted "halt". ~d It did not know the word.' : '~j I hit the planks, and they are all in! ~t One of them is a bit out.';
       yield '*~n A few steps behind him Yun is leaning on a barrel.'; yield '@yun ~r I am off duty. ~w I am only standing here.'; yield '~w You can have it back now. ~s You have to say thank you to the saucepan.';
     } },
@@ -310,7 +328,7 @@ const dock: Tale = {
       deed(c, 'mend_plank'); yield '~s I am going up again, every second evening. ~w He says that my tiles are a disgrace.';
     } },
     { id: 'thirty', who: 'pao', when: c => end(c, 'dock') > 0 && !c.is('zhan_away'), *say(c) {
-      yield '~s I have inspected the garrison. ~w It is too thin, and its buttons are a disgrace.'; yield '~d The order said forty men, up that road. ~D I took thirty-nine.';
+      yield '~s I have inspected the garrison. ~w It is too thin, and its buttons are a disgrace.'; yield '~d The order said thirty men, up that road. ~D I took twenty-nine.';
       const i = yield ['You hid his boots.', 'How many came down?']; if (i === 0) { yield '~w One pair I could hide. ~D I did not think of the others until we were on the road.'; } else { yield '*~D He turns a tile over, and turns it back.'; yield '~d It was the only good order I gave that year. ~w And I did not give it. I put it in a pack.'; }
       yield* passRoad(c); yield '~t He laughed, at the end of the evening. ~w He has a very stupid laugh. ~c I had forgotten.';
     } },
@@ -335,36 +353,36 @@ function* offerWatch(c: TC): Generator<Y, void, any> {
 
 const bell: Tale = {
   id: 'bell', title: 'Fifteen Minutes', people: ['noro', 'ommi'],
-  places: { stub: [154.5, 543.4], finger: [98, 300], post: [110, 318], steeple: [20, 404, 6.2], bell: [20, 404, 8], weight: [22.7, 405, 6], edge: [19.5, 403.5, 6.3], ledge: [18.4, 402.2, 1] },
+  places: { stub: [154.5, 543.4], step: [149.3, 544.3], finger: [98, 300], post: [110, 318], steeple: [20, 404, 6.2], bell: [20, 404, 8], weight: [22.7, 405, 6], edge: [19.5, 403.5, 6.3], ledge: [18.4, 402.2, 1] },
   beats: [
     { id: 'mind', who: 'noro', when: c => c.is('bell_late') && !said(c, 'bell_pup1'), *say(c) {
       yield '~t Low water, eleven twenty-four. Bell, eleven thirty-nine. I have put that down.'; yield '~y Fifteen minutes. Three ebbs running. ~D Forty years, and I think it is me.';
-      yield* asks([['Perhaps the bell is wrong.', ['~s The bell hangs from the water. ~d Water does not get old.']], ['Perhaps the sea is late.', ['~r I have considered it. ~t I have forty years of it in these books. It has not been late once.']], ['Why would it be you?', ['~d My father had this lamp before me. ~D He lost the minutes first. Then the days.', '~y Then he asked me who I was. He was very polite about it.']]], 'Show me the log.');
+      yield* asks([['Perhaps the bell is wrong.', ['~s The bell hangs from the water. ~d Water does not get old.', '~t It mutters in between, these days. Very softly. ~y I had put that down to me as well.']], ['Perhaps the sea is late.', ['~r I have considered it. ~t I have forty years of it in these books. It has not been late once.']], ['Why would it be you?', ['~d My father had this lamp before me. ~D He lost the minutes first. Then the days.', '~y Then he asked me who I was. He was very polite about it.']]], 'Show me the log.');
       yield '*~n Nine pages back, the bell is two minutes late. Then four. Then seven. The last three entries are all fifteen.'; yield '~s A log wants two witnesses. ~w I have one. It is me.';
       if (c.is('post_seen')) { const i = yield ['You have two. I stood at the tide post.', 'What do you need?']; if (i === 0) { c.f.t_bell_witness = 1; yield '*~w He writes it down. It takes him some time. He blots it twice.'; yield '~c Second witness. ~w Good. ~t Then it is something in the steeple. ~n Somebody would have to look.'; return; } }
-      yield "~n There is a tide post under Ommi's pole. It tips when the sea turns. ~s It has never heard of the bell."; yield '~t Stand by it at low water. Eleven twenty-four, morning or night. ~F Then count until you hear something.';
+      yield "~n There is a tide post under Ommi's pole. It tips when the sea turns. ~s It has never heard of the bell."; yield '~t Stand by it at low water. Eleven twenty-four, morning or night. ~F Then count until you hear something.'; yield '~n If it is not me, then it is something up in the steeple. ~t Somebody would have to look.';
     } },
     { id: 'mind2', who: 'noro', again: 'turns', when: c => c.is('bell_late') && said(c, 'bell_mind') && !c.is('post_seen'), *say(c) { yield ['~y Wind south. Bell late. ~d Or I am.', '~n Eleven twenty-four. By the post, under the pole. ~t I would go myself. I would like it to be somebody else.'][c.day % 2]; } },
     { id: 'post', who: 'you', at: [110, 318], label: 'Look at the tide post', again: 'always', when: c => end(c, 'bell') === 0, *say(c) {
-      if (c.is('post_seen')) { yield '*~n The arm went over at eleven twenty-four. The bell rang at eleven thirty-nine.'; if (once(c, 'bell_post1')) { yield '*~w You stood between them and counted. He is right. The bell is late.'; if (c.ally === 'tavik') yield '@tavik ~s A late bell is worse than no bell. ~d You believe it.'; if (c.ally === 'hanzei') yield '@hanzei ~t Fifteen minutes. ~w It is good to meet a mistake that nobody ordered.'; } return; }
+      if (c.is('post_seen')) { yield '*~n The arm went over at eleven twenty-four. The bell rang at eleven thirty-nine.'; if (once(c, 'bell_post1')) { yield '*~w You stood between them and counted. He is right. The bell is late.'; cue(c, 'spire'); yield '*~n Out on the flats stands the steeple. Whatever is the matter with the bell is up there.'; if (c.ally === 'tavik') yield '@tavik ~s A late bell is worse than no bell. ~d You believe it.'; if (c.ally === 'hanzei') yield '@hanzei ~t Fifteen minutes. ~w It is good to meet a mistake that nobody ordered.'; } return; }
       yield c.is('tide_in') ? '*~n A float in a cage, and a wooden arm. The arm points at the sea, so the water is coming in.' : '*~n A float in a cage, and a wooden arm. The arm points at the land, so the water is still going out.'; yield '*~t At low water it will tip over. Nobody has painted a number on it. It does not need one.'; const i = yield ['(Wait here until it tips.)', '(Come back later.)']; if (i === 0) deed(c, 'wait_turn');
     } },
     { id: 'ommi', who: 'ommi', when: c => c.is('bell_late') && !said(c, 'bell_ask') && (said(c, 'bell_mind') || said(c, 'bell_told') || c.is('post_seen')), *say(c) {
       yield '~r He thinks that it is his head. ~s It is not his head.'; yield* asks([['You knew?', ['~s I row past that bell. Three weeks ago I touched mud where there is no mud. ~n So I stopped listening to it.', '~w He lights his lamp at the turn. I go by him.']], ['And if he is wrong?', ['~r Then we are wrong together.']], ['Have you told him?', ['~S Me? ~r He would write it down. "Ommi says that I am right." ~y He would put it in a frame.']]], 'People walk by that bell.');
-      const p = c.page('flats'); yield p === 'publish' ? '~D Forty carts walk by that bell now. ~s Fifteen minutes is a cart and a half.' : p === 'amend' ? '~s They read the tables, and then they hear the bell. The two do not agree. ~d They believe the bell. It is louder.' : p === 'seal' ? '~s Only our own. ~d I know all their names. That does not make it better.' : '~s They do. ~d I go up and down and shout. I am too old to be a bell.';
-      if (said(c, 'bell_pup1')) { yield '~q And you have been up there. ~r Well?'; yield '*~n You show her with your hands.'; yield '~S A seal. ~r Fifteen minutes of seal.'; } else yield '~n It is something up in the steeple. ~r I do not climb. You look as if you climb.';
+      const p = c.page('flats'); yield p === 'publish' ? '~D Thirty carts walk by that bell now. ~s Fifteen minutes is a cart and a half.' : p === 'amend' ? '~s They read the tables, and then they hear the bell. The two do not agree. ~d They believe the bell. It is louder.' : p === 'seal' ? '~s Only our own. ~d I know all their names. That does not make it better.' : '~s They do. ~d I go up and down and shout. I am too old to be a bell.';
+      if (said(c, 'bell_pup1')) yield* seal(c); else yield '~n It is something up in the steeple. ~r I do not climb. You look as if you climb.';
     } },
-    { id: 'witness', who: 'noro', when: c => c.is('post_seen') && c.is('bell_late') && said(c, 'bell_mind') && !said(c, 'bell_pup1'), *say(c) {
-      yield '~q Well? ~F No. Wait. I will sit down first.'; const i = yield said(c, 'bell_ommi') ? ['You are right. The bell is late.', 'Ommi says that it is not your head.'] : ['You are right. The bell is late.', 'Fifteen minutes. I counted.'];
-      if (said(c, 'bell_ommi') && i === 1) { yield '~O Ommi said that? ~t That I was right? ~q At what time did she say it?'; yield '*~c He writes that down as well.'; }
-      else { yield '*~w He writes it down. It takes him some time. He blots it twice.'; yield '~c Second witness. ~w Good. ~d That is very good.'; }
-      yield '~s Then what is the matter with the bell? ~t It is only a weight on a chain. ~n Somebody would have to look.';
+    { id: 'seal', who: 'ommi', when: c => c.is('bell_late') && said(c, 'bell_ommi') && said(c, 'bell_pup1') && !said(c, 'bell_shown') && !said(c, 'bell_ask') && end(c, 'bell') === 0, *say(c) { yield* seal(c); } },
+    { id: 'still', who: 'ommi', again: 'turns', when: c => c.is('bell_late') && said(c, 'bell_shown') && !said(c, 'bell_offer') && !said(c, 'bell_ask') && end(c, 'bell') === 0, *say(c) { yield '~r It is still up there. ~s I went by this morning. It snores.'; yield* stay(c); } },
+    { id: 'offered', who: 'ommi', again: 'turns', when: c => c.is('bell_late') && said(c, 'bell_offer') && end(c, 'bell') === 0, *say() { yield '~q Has he said anything? ~r Not that I am waiting.'; } },
+    { id: 'witness', who: 'noro', when: c => second(c) && !said(c, 'bell_pup1'), *say(c) {
+      yield* counted(c); yield '~s Then what is the matter with the bell? ~t It is only a weight on a chain. ~n Somebody would have to look.';
     } },
     { id: 'pup', who: 'you', at: [22.7, 405, 6], label: 'Look at the bell weight', again: 'always', when: c => c.is('bell_late') && !c.is('mother') && !c.is('pup_down'), *say(c) {
       if (once(c, 'bell_pup1')) {
         yield '*~n The weight hangs on its chain, out over the water. On it, round as a loaf, a heron-seal pup is asleep.'; yield '*~c Its beak is tucked under its flipper. It is a good deal bigger than the weight.';
         if (c.ally === 'dao') yield '@dao ~w I have built on worse foundations.'; if (c.ally === 'tavik') yield '@tavik ~c My aunt had one in the boat shed. ~r It was never next to a thing. It was always on it.'; if (c.ally === 'hanzei') yield '@hanzei ~W A mistake with a beak. ~r I have only ever met the other kind.'; if (c.ally === 'wick') yield "@wick ~J Can we... ~y No. I know. ~d It's got a job.";
-      } else yield '*~n It is still asleep. It has turned round once.';
+      } else { cue(c, 'mumble'); yield '*~n It is still asleep. It turns round, once, and above you the bell says something very softly.'; }
       const i = yield ['(Hold out your hand.)', '(Ring the bell. That will wake it.)', '(Leave it alone.)'];
       if (i === 2) { yield '*~n You leave it alone. It is very good at being left alone.'; return; }
       if (i === 1) { cue(c, 'bell'); deed(c, 'ring_bell'); yield '*~! It is a very loud bell.'; cue(c, 'close'); yield '*~n The pup opens one eye. It has heard it before. It closes the eye.'; cue(c, 'shut'); cue(c, 'far'); yield '*~F Far off, along the edge of the mud, small figures begin to run.'; return; }
@@ -387,66 +405,99 @@ const bell: Tale = {
     { id: 'rung', who: 'ommi', again: 'always', when: c => c.is('bell_rung') && c.f.tale_rung !== c.day, *say(c) { c.f.tale_rung = c.day; if (once(c, 'bell_rang')) { yield '~S It is not a toy. It is barely a bell.'; yield '~s I had nine people on the mud. They ran. ~y One of them was carrying a stove.'; return; } yield '~s Again. ~y They still ran. ~D One day they will not. You see?'; } },
     { id: 'told', who: 'noro', when: c => c.is('bell_late') && said(c, 'bell_pup1'), *say(c) {
       if (!said(c, 'bell_mind')) yield '~t My bell is fifteen minutes late. I had begun to think that it was me.';
-      yield '~q You have been up there? ~F What is it?'; const i = yield ['A heron-seal is asleep on the weight.', 'It is not you.'];
+      if (second(c)) { yield* counted(c); yield '~s Then what is the matter with the bell? ~q You have been up there?'; } else yield '~q You have been up there? ~F What is it?'; const i = yield ['A heron-seal is asleep on the weight.', 'It is not you.'];
       if (i === 1) { yield '~D No? ~d ...Say what it is, all the same. I would like to have a word for it.'; yield '*~n You tell him about the heron-seal.'; }
       yield '~O A pup? ~q How big?'; yield '*~n You show him with your hands. He runs his finger down nine pages, from the two to the fifteen.'; yield '~W It has been eating well.';
-      yield* nine(c);
+      if (said(c, 'bell_offer')) yield* deal(c); else yield* nine(c);
     } },
-    { id: 'nine', who: 'noro', again: 'turns', when: c => c.is('bell_late') && said(c, 'bell_told') && end(c, 'bell') === 0 && !said(c, 'bell_ask'), *say(c) { yield '~t Fifteen and a half, this morning. ~w It has had breakfast.'; yield* nine(c); } },
+    { id: 'deal', who: 'noro', when: c => c.is('bell_late') && said(c, 'bell_told') && said(c, 'bell_offer') && end(c, 'bell') === 0, *say(c) { yield '~t Fifteen and a half, this morning. ~w It has had breakfast.'; yield* deal(c); } },
+    { id: 'nine', who: 'noro', again: 'turns', when: c => c.is('bell_late') && said(c, 'bell_told') && end(c, 'bell') === 0 && !said(c, 'bell_ask') && !said(c, 'bell_offer'), *say(c) { yield '~t Fifteen and three quarters. ~w It has had supper as well.'; yield* nine(c); } },
     { id: 'lamp', who: 'ommi', when: c => said(c, 'bell_ask') && c.is('bell_late') && end(c, 'bell') === 0, *say(c) {
       if (!said(c, 'bell_ommi')) { yield '~r He thinks that it is his head. ~s It is not his head. ~w I go by his lamp. I have for years.'; }
-      yield '*~n You ask her to light the Finger at every true low water, for nine days.'; yield '~q At night? ~S Every night? ~r For a seal.';
+      yield '*~n You ask her to light the Finger at every true low water, for ten days.'; yield '~q At night? ~S Every night? ~r For a seal.';
       const i = yield ['For the people on the mud.', 'He says that it is navigation.', 'For him.'];
       if (i === 0) yield '~s That is the right answer. ~r It is not the true one.'; if (i === 1) yield '~r Navigation. ~p Is that what he called it?'; if (i === 2) yield '~S Do not be clever. ~y I have a ferry to run.';
-      yield '~w ...What time does he want it?'; c.f.tale_bell = 2; deed(c, 'two_lamps'); yield '~n Eleven twenty-four. ~r I knew that.';
+      yield '~w ...What time does he want it?'; c.f.tale_bell = 2; deed(c, 'two_lamps'); yield '~n Eleven twenty-four. ~r I knew that.'; yield '~n That rope opens the shutter. ~s You do the first night. ~r I want to see whether he is awake.';
     } },
-    { id: 'night', who: 'you', at: [98, 300], label: 'Wait for the lamps', again: 'always', when: c => end(c, 'bell') === 2, *say(c) {
-      yield c.is('nine_days') ? '*~n The lamp hangs ready. The bell is right again, and nobody has taken the lamp down.' : said(c, 'bell_night') ? '*~n The lamp hangs ready. There is oil on the pulley, and a cushion on the lowest step.' : '*~n A second lamp hangs at the top of the pole. The pulley has been oiled.';
-      const long = said(c, 'bell_night') && !c.is('nine_days'), i = yield long ? ['(Wait for low water, tonight.)', '(Stay until the pup can swim.)', '(Another time.)'] : ['(Wait for low water, tonight.)', '(Another time.)']; if (i === 0) deed(c, 'wait_lamps'); if (long && i === 1) deed(c, 'stay_nine');
-    } },
+    { id: 'night', who: 'you', at: [98, 300], label: 'Wait for the lamps', again: 'always', when: c => end(c, 'bell') === 2, *say(c) { yield* nights(c, '*~n A second lamp hangs at the top of the pole. The pulley has been oiled.', '*~n The lamp hangs ready. There is oil on the pulley, and a cushion on the lowest step.'); } },
+    { id: 'night_s', who: 'you', at: [149.3, 544.3], label: 'Wait for the lamps', again: 'always', when: c => end(c, 'bell') === 2, *say(c) { yield* nights(c, '*~n A cord comes out beside the door, with a knot in it. The knot was tied for a small hand, once.', '*~n The cord hangs ready. There is a new knot in it, a little higher up.'); } },
     { id: 'red', who: 'noro', when: c => end(c, 'bell') === 1 && !c.is('bell_late'), *say(c) {
       if (!said(c, 'bell_told')) { yield c.is('bell_right') ? '~O Eleven twenty-four. And the bell, eleven twenty-four! ~q Was that you? ~t What was it?' : '~n Wet to the knee, and one white hair on the sleeve. ~q You have been up there? ~t What was it?'; yield '*~n You tell him about the heron-seal. He asks how big. You show him with your hands.'; }
       if (!c.is('bell_right')) yield "~t Then it will be eleven twenty-four, and the bell with it. ~w I shall not need to listen. ~c I shall listen.";
       yield '~c I have put down fifteen minutes that did not happen. ~w In red. ~t Red is people.'; yield '~p It was somebody.';
     } },
     { id: 'right', who: 'ommi', when: c => end(c, 'bell') === 1 && !c.is('bell_late'), *say(c) { yield c.is('bell_right') ? '~n Bell is right again.' : '~n A heron-seal went by my boat. Small one. ~s So that was your bell.'; yield '~r I still go by his lamp. ~s You do not have to mention it.'; } },
-    { id: 'dur_n', who: 'noro', again: 'turns', when: c => end(c, 'bell') === 2 && !c.is('nine_days'), *say(c) { yield ['~p Finger lit at eleven twenty-four. To the minute. ~t I answered. One does not have to answer. ~s It is navigation.', '~w She is eleven seconds early. ~c I have not put that down.', '~t I put the lamp up and down twice, last night. ~F I do not know why. It is not a signal.'][c.day % 3]; } },
-    { id: 'dur_o', who: 'ommi', again: 'turns', when: c => end(c, 'bell') === 2 && !c.is('nine_days'), *say(c) {
+    { id: 'sent_n', who: 'noro', when: c => end(c, 'bell') === 2 && NUM(c, 'p') !== '', *say(c) {
+      yield `~t ${NUM(c, 'p')} flashes from the pole, the first night. ~q What is ${NUM(c, 'p').toLowerCase()}? ~w She does two.`; const i = yield ['That was me.', 'Perhaps she was in a good mood.']; if (i === 0) yield '~c I have put down "visitor". ~w It is the first one in the book.'; else { yield '~D Is that how one tells? ~t Then I have a good many years to look through again.'; yield '*~w He goes back a few pages.'; }
+    } },
+    { id: 'sent_o', who: 'ommi', when: c => end(c, 'bell') === 2 && NUM(c, 's') !== '', *say(c) {
+      yield `~q ${NUM(c, 's')} flashes, the first night? ~r He does not do ${NUM(c, 's').toLowerCase()}.`; const i = yield ['That was me.', 'He was excited.']; yield i === 0 ? '~r I thought so. ~s It had an accent.' : '~S He was not. ~y ...Was he?';
+    } },
+    { id: 'dur_n', who: 'noro', again: 'turns', when: c => end(c, 'bell') === 2 && !c.is('ten_days'), *say(c) { yield ['~p Finger lit at eleven twenty-four. To the minute. ~t I answered. One does not have to answer. ~s It is navigation.', '~w She is four seconds early. ~c I have not put that down.', '~t I put the lamp up and down twice, last night. ~F I do not know why. It is not a signal.'][c.day % 3]; } },
+    { id: 'dur_o', who: 'ommi', again: 'turns', when: c => end(c, 'bell') === 2 && !c.is('ten_days'), *say(c) {
       if (once(c, 'bell_twice')) { yield '~r He answers, you know. With his lamp. ~s Last night he did it twice. ~q What is twice?'; const i = yield ['Good night, I think.', 'You could row over and ask him.']; yield i === 0 ? '~y ...Is it. ~w Then he will want it back.' : '~S And say what? ~r I have not been out there in six years. ~t I would need a passenger.'; return; }
       yield ['~n Nine carters crossed by my lamp last night. ~r Not one of them paid for it.', '~c Twice. ~s I do not want to talk about it.'][c.day % 2];
     } },
-    { id: 'red2', who: 'noro', when: c => end(c, 'bell') === 2 && c.is('nine_days'), *say() { yield '~n Bell, eleven twenty-four. It has swum. ~t So we do not need the lamps now.'; yield '~w She lit hers last night. ~p So I answered. One would not like to be rude.'; yield '~c I have put down nine nights in red. ~t I was not sure whose. ~w I put both.'; } },
-    { id: 'pays', who: 'ommi', when: c => end(c, 'bell') === 2 && c.is('nine_days'), *say() { yield '~r There is a heron-seal behind my boat. All day. It does not pay.'; yield '~s I told it, ferry is a copper. ~p It brought me a fish. ~c I gave it change.'; } },
+    { id: 'red2', who: 'noro', when: c => end(c, 'bell') === 2 && c.is('ten_days'), *say(c) { yield '~n Bell, eleven twenty-four. It has swum. ~t So we do not need the lamps now.'; yield '~w She lit hers last night. ~p So I answered. One would not like to be rude.'; yield '~c I have put down ten nights in red. ~t I was not sure whose. ~w I put both.'; if (!said(c, 'bell_pays')) yield '~n It went north with the ebb, by the way. ~r Towards her boat.'; } },
+    { id: 'pays', who: 'ommi', when: c => end(c, 'bell') === 2 && c.is('ten_days'), *say() { yield '~r There is a heron-seal behind my boat. All day. It does not pay.'; yield '~s I told it, ferry is a copper. ~p It brought me a fish. ~c I gave it change.'; } },
     { id: 'long_n', who: 'noro', again: 'turns', when: c => end(c, 'bell') > 0 && c.is('bell_right') && said(c, end(c, 'bell') === 1 ? 'bell_red' : 'bell_red2'), *say(c) { yield end(c, 'bell') === 2 ? ['~p Three times, last night. ~t There is no three. ~w I looked it up.', '~n Bell right. Lamp right. ~c I have started a second book. It is for the lamps.'][c.day % 2] : ['~n Bell right to the minute. ~w So am I. I have put that down.', '~t There were two of them on the step this morning. ~r The small one was the rude one.'][c.day % 2]; } },
   ],
-  calls: [{ on: 'post_tips', who: 'you', text: 'The arm tips over. The sea has turned. There is no bell.' }, { on: 'pup_waits', who: 'you', text: 'It sits quite still. It will not come while you look at it.' }, { on: 'lamps_meet', who: 'you', text: 'A light on the pole. A moment later, a light at the Stub. Then both, for as long as it takes.' }],
-  note: c => end(c, 'bell') === 1 ? 'Low Water Bell is right again. Fifteen minutes, entered in red.' : end(c, 'bell') === 2 ? (c.is('nine_days') ? 'The bell is right again. The lamps go on anyway. It is navigation.' : 'Nine nights: Ommi lights the Finger at true low water, Noro answers from the Stub. The pup sleeps on.') : said(c, 'bell_ask') ? 'Noro would leave the pup where it is, if somebody gave the true minute from the shore. Somebody is Ommi.' : said(c, 'bell_pup1') ? 'A heron-seal pup is asleep on the bell weight, up in the steeple. Noro ought to know that it is not him.' : c.is('post_seen') ? 'The bell is fifteen minutes behind the sea. Noro is not. Something is the matter up in the steeple.' : said(c, 'bell_mind') ? 'Be at the tide post under Ommi\'s pole at low water: 11:24, morning or night. Watch the arm, then listen.' : 'Low Water Bell rings when the sea turns. Or it used to.',
+  calls: [{ on: 'post_tips', who: 'you', text: 'The arm tips over. The sea has turned. There is no bell.' }, { on: 'pup_waits', who: 'you', text: 'It sits quite still. It will not come while you look at it.' }, { on: 'lamps_meet', who: 'you', text: 'A light on the pole. A moment later, a light at the Stub. Then both, for as long as it takes.' }, { on: 'shutter', who: 'you', text: 'Low water. Hold {use}, and the lamp shines for as long as you do.' }, { on: 'lamp_answers', who: 'you', text: 'The other shore says the same.' }, { on: 'odd_stroke', who: 'you', text: 'One soft stroke, out in the drowned steeple. It is not low water.' }],
+  note: c => end(c, 'bell') === 1 ? 'Low Water Bell is right again. Fifteen minutes, entered in red.' : end(c, 'bell') === 2 ? (c.is('ten_days') ? (said(c, 'bell_red2') || said(c, 'bell_pays') ? 'The bell is right again. The lamps go on anyway. It is navigation.' : 'The bell is right again, and the pup has swum. Noro has something to enter, and Ommi has something behind her boat.') : 'Ten nights: the pole is lit at true low water, and the Stub answers. The pup sleeps on. One can wait for the lamps at either.') : said(c, 'bell_offer') ? 'Ommi would light her pole at every true low water, until the pup can swim, if Noro answered from the Stub. Somebody has to ask him.' : said(c, 'bell_ask') ? 'Noro would leave the pup where it is, if somebody gave the true minute from the shore. Somebody is Ommi.' : said(c, 'bell_pup1') ? 'A heron-seal pup is asleep on the bell weight, up in the steeple. Ommi will want to know, over at her pole. Noro even more, at the Stub.' : c.is('post_seen') ? 'The bell is fifteen minutes behind the sea. Something is the matter up in the steeple. There are ledges, on the side of the land.' : said(c, 'bell_mind') ? 'Be at the tide post under Ommi\'s pole at low water: 11:24, morning or night. Watch the arm, then listen.' : c.f.w_bell_odd ? 'Low Water Bell says something, now and then, when it is not low water. It hangs in the drowned steeple, on the flats.' : 'Low Water Bell rings when the sea turns. Or it used to.',
 };
+/** You stood at the post, he has asked, and he has not heard it yet. */ const second = (c: TC) => c.is('post_seen') && c.is('bell_late') && said(c, 'bell_mind') && !said(c, 'bell_witness');
+function* counted(c: TC): Generator<Y, void, any> {
+  yield '~q Well? ~F No. Wait. I will sit down first.'; const i = yield said(c, 'bell_ommi') ? ['You are right. The bell is late.', 'Ommi says that it is not your head.'] : ['You are right. The bell is late.', 'Fifteen minutes. I counted.']; c.f.t_bell_witness = 1;
+  if (said(c, 'bell_ommi') && i === 1) { yield '~O Ommi said that? ~t That I was right? ~q At what time did she say it?'; yield '*~c He writes that down as well.'; } else { yield '*~w He writes it down. It takes him some time. He blots it twice.'; yield '~c Second witness. ~w Good. ~d That is very good.'; }
+}
+/** Ommi hears what it is, and says what she could do. */
+function* seal(c: TC): Generator<Y, void, any> { c.f.t_bell_shown = 1; yield '~q And you have been up there. ~r Well?'; yield '*~n You show her with your hands.'; yield '~S A seal. ~r Fifteen minutes of seal.'; if (!said(c, 'bell_ask')) yield* stay(c); }
+function* stay(c: TC): Generator<Y, void, any> {
+  yield '~s It cannot stay there. ~d A quarter of an hour is a long way, on mud.'; const i = yield ['I will bring it down.', 'Could it stay until it can swim?']; if (i === 0) { yield '~n Go first, and do not look round. ~r Nobody likes to be fetched.'; return; }
+  yield '~r Ten days, then. ~s And every night somebody has to show the true minute, with a light. High up.'; yield '*~n She looks at her pole. Then she looks at it for a while longer.'; const j = yield ['You have a pole.', 'Then I will bring it down.']; if (j !== 0) { yield '~n Go first. ~r Do not look round.'; return; }
+  c.f.t_bell_offer = 1; yield '~s One light is somebody with a lamp. ~n Two are a signal. ~r He would have to answer.'; yield '~s Ask him. ~r Say that it is navigation. ~p He likes that word.';
+}
+/** Noro hears what she could do, and hands you the cord. */
+function* deal(c: TC): Generator<Y, void, any> {
+  yield '*~n You tell him about the pole, and ten nights, and two lights.'; yield '~F Every night? ~O At eleven twenty-four? ~q She said that?'; const i = yield ['She says that it is navigation.', 'She wants an answer.']; yield i === 0 ? '~p It is. ~t That is exactly what it is.' : '~F From me? ~t I have a lamp. ~w I have quite a large one.';
+  c.f.tale_bell = 2; deed(c, 'two_lamps'); yield '~n There is a cord by the door. ~w You do the lamp, the first night. ~c I will do the writing.';
+}
+/** Two places to wait for the lamps, one on each shore. */
+function* nights(c: TC, first: string, then: string): Generator<Y, void, any> {
+  const been = said(c, 'bell_lamps'), over = c.is('ten_days'), long = been && !over; yield over ? '*~n The lamp hangs ready. The bell is right again, and nobody has taken the lamp down.' : been ? then : first;
+  const i = yield long ? ['(Wait for low water, tonight.)', '(Stay until the pup can swim.)', '(Another time.)'] : ['(Wait for low water, tonight.)', '(Another time.)']; if (i === 0) { c.f.t_bell_lamps = 1; deed(c, 'wait_lamps'); } if (long && i === 1) deed(c, 'stay_ten');
+}
+/** How many flashes you sent, the first night: `p` from the pole, `s` from the Stub. Two is what was agreed, and nobody says a word about it. */
+const NUM = (c: TC, from: 'p' | 's') => ['', '', '', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'][+(c.f['w_bell_sent_' + from] ?? 0)] ?? '';
 /** Fetch it down, or leave it until it can swim. */
 function* nine(c: TC): Generator<Y, void, any> {
   yield '~d It will have to come off. ~s People walk by that bell.'; const i = yield ['I will bring it down.', 'Could it stay until it can swim?']; if (i === 0) { yield '~n Gently. ~t They do not like to be looked at. ~w I understand that.'; return; }
-  yield '~t Nine days, at that age. ~F Nine days of wrong bell. ~s Somebody would have to show the true minute, with a light.';
+  yield '~t Ten days, at that age. ~F Ten days of wrong bell. ~s Somebody would have to show the true minute, with a light.';
   const j = yield ['Ommi has a pole.', 'Then I will bring it down.']; if (j !== 0) { yield '~n Gently. ~w Do not look at it.'; return; }
   yield '~r Ommi thinks that writing things down is an illness.'; c.f.t_bell_ask = 1; yield '~t ...Ask her. ~s Say that it is navigation.';
 }
 
+/** They have taken Suri (`taken` in story.ts, below nothing once it has been said). There are ten of the crew now, the ladder still has eleven rungs, and nobody on that ship makes a joke of it. */
+const ten = (c: TC) => Number(c.f.taken ?? 0) < 0;
 const knock: Tale = {
   id: 'knock', title: 'Something Knocking', people: ['jin', 'sool', 'ruyen'],
   places: { galley: [-417, 372], hatch: [-440, 400, 1.2], bilge: [-440, 400, -0.7], mouth: [-361.5, 388, -0.5], chart_table: [-45.2, 349.3] },
   beats: [
     { id: 'ask', who: 'jin', when: c => !c.is('bilge_dry') && !c.is('sea_shut_in') && !c.is('roll_held'), *say(c) {
       yield '~q Do you sleep well? ~w I am asking everybody.'; const i = yield ['Fairly well.', 'Not next to those boilers.', 'Do you?']; yield i === 0 ? '~w That is good. ~y I remember it.' : i === 1 ? '~t It is not the boilers. ~y I know the boilers.' : '~y No.';
-      yield '~r There is something under them. It knocks, at every high water. ~y Eleven knocks. ~d There are eleven of us.'; yield '~F I can count. That is the trouble.';
+      if (ten(c)) yield '~r There is something under them. It knocks, at every high water. ~y Eleven knocks. ~D There are ten of us now.'; else { yield '~r There is something under them. It knocks, at every high water. ~y Eleven knocks. ~d There are eleven of us.'; yield '~F I can count. That is the trouble.'; }
       yield '~d That is how they called the watch here. On the pipe, one knock a man.'; yield '~D My feet are on the floor before I am awake.';
-      const p = c.page('magpie'); if (p === 'publish') yield '~w Two men came and asked for me by name. ~r This one only knows the number.'; if (p === 'seal') yield '~w Nobody can find us now. ~y It can.'; if (p === 'amend') yield '~w We have two doors now. ~y It does not use either of them.';
+      const p = c.page('magpie'); if (p === 'publish') yield '~w Two men came and asked for me by name. ~r This one only knows the number.'; if (p === 'seal') yield '~w Nobody can find us now. ~y It can.'; if (p === 'amend' && !ten(c)) yield '~w We have two doors now. ~y It does not use either of them.';
       yield* asks([['Have you looked?', ['~w I said "hello". ~d It seemed polite. ~r It knocked eleven times.']], ['What is under the boilers?', ['~n The bilge. It fills and it empties. I pump it out, and it comes back. ~t The sea is seventy steps away.', '~r I tip the old noodles down there. It has never complained.']]], 'When is high water?');
-      yield '~n Half past five. In the morning, and again before supper. ~r The bowls hear it first.';
+      yield '~n Half past five. In the morning, and again before supper. ~r The bowls hear it first.'; if (ten(c)) yield '~d I count along. ~D At ten I stop. It does not.';
     } },
     { id: 'ask2', who: 'jin', again: 'turns', when: c => said(c, 'knock_ask') && !c.is('bilge_dry') && !c.is('sea_shut_in') && !c.is('roll_held'), *say(c) {
       if (c.is('heard_knocks') && once(c, 'knock_heard')) { yield '~q You heard it? ~t All eleven? ~w Good. ~y I mean, it is not good.'; yield '~w I thought that it might only be for me.'; return; }
+      if (ten(c) && c.day % 3 !== 2) { yield '~d I still put out eleven bowls. ~y Then I put one back.'; return; }
       yield ['~y I put salt in the soup twice. ~r They asked for more of it.', '~w I have told it that the war is over. ~r It is not the first to be told.', '~t The bilge was warm this morning. And it smelled of the creek. ~y I only noticed.'][c.day % 3];
     } },
-    { id: 'sool', who: 'sool', when: c => said(c, 'knock_ask') && !c.is('bilge_dry') && !c.is('sea_shut_in'), *say() {
+    { id: 'sool', who: 'sool', when: c => said(c, 'knock_ask') && !c.is('bilge_dry') && !c.is('sea_shut_in'), *say(c) {
+      if (ten(c)) { yield '~d He walks up and down at night, my dear. Very quietly, so that I will not hear. ~y That is what I hear.'; yield '~D It is not only the knocking. ~d But the knocking one could stop.'; return; }
       yield '~j A ghost? What ghost? ~s Who said a ghost? ~q Would people pay for a ghost?'; const i = yield ['Jin is not sleeping.', 'Probably.']; yield i === 0 ? '~d I know, my dear. ~y He walks up and down very quietly, so that I will not hear. That is what I hear.' : '~t How much? ~d ...No. No. ~s He has not slept for a month. I am a businesswoman, not a crab.';
       yield '~w Make it stop. ~r I will not ask what it was. I will only ask if it is for sale.';
     } },
@@ -464,13 +515,13 @@ const knock: Tale = {
       if (once(c, 'knock_all1')) { yield '~D It does not stop now. ~y All day. Eleven, and eleven, and eleven.'; yield '~w I put a bowl out for it. ~r I do not know why. It seemed to be staying.'; const i = yield ['I shut the pipe at the wrong time.', 'The sea is locked in down there.']; yield i === 0 ? '~w Ah. ~t Then it is not angry. ~r It is only stuck. ~y I know how that is.' : '~t Then somebody should let it out. ~w And shut the door when it has gone.'; return; }
       yield '~y Low water. ~w Open it, and let the sea go home. Then shut it. ~r I have learned a lot about it.';
     } },
-    { id: 'tickets', who: 'sool', when: c => c.is('sea_shut_in'), *say(c) { deed(c, 'tickets'); yield '~J THE HAUNTED HULL! Two coppers! ~! Hear the dead stoker knock!'; yield '~s Not you, my dear. You did this. ~w You go in free.'; const i = yield ['Jin is not dead.', 'That is not kind.']; yield i === 0 ? '~p He walks up and down outside, looking terrible. ~r I could not buy that.' : '~s It was unkind while he was the only one awake. ~d Now nobody sleeps. ~r One has to do something with the evenings.'; } },
+    { id: 'tickets', who: 'sool', when: c => c.is('sea_shut_in') && !ten(c), *say(c) { deed(c, 'tickets'); yield '~J THE HAUNTED HULL! Two coppers! ~! Hear the dead stoker knock!'; yield '~s Not you, my dear. You did this. ~w You go in free.'; const i = yield ['Jin is not dead.', 'That is not kind.']; yield i === 0 ? '~p He walks up and down outside, looking terrible. ~r I could not buy that.' : '~s It was unkind while he was the only one awake. ~d Now nobody sleeps. ~r One has to do something with the evenings.'; } },
     { id: 'cask', who: 'you', at: [-440, 400, -0.7], label: 'Look at the cask', again: 'always', when: c => c.is('bilge_dry') && !c.is('roll_held') && end(c, 'knock') === 0, *say(c) {
       if (once(c, 'knock_cas1')) { yield '*~n An iron ladder goes down the wall. It has eleven rungs. Every one of them has a dent in the same place.'; yield `*~n At the bottom lies a cask, sealed with ${X.imperial} pitch. Twice a day it has been floating up past them.`; yield '*~c Eleven rungs. It was never counting anybody.'; if (c.ally === 'dao') yield '@dao ~r A good ladder, that.'; }
       const i = yield* open(); if (!i) return; deed(c, 'take_roll');
       yield '*~n Inside is paper, as dry as on the day it was packed. The muster roll of the last morning.'; yield '*~n Two columns: called, and arrived. Everybody was called. Beside eleven of the names, the second column is empty.';
     } },
-    { id: 'quiet', who: 'jin', again: 'turns', when: c => c.is('bilge_dry') && !c.is('roll_held') && end(c, 'knock') === 0, *say(c) { yield '~q It did not knock today. ~y I was awake for it anyway.'; if (once(c, 'knock_qui1')) yield '~t It is dry down there. ~w I have not been to look. ~F I told the soup that I would, later.'; } },
+    { id: 'quiet', who: 'jin', again: 'turns', when: c => c.is('bilge_dry') && !c.is('roll_held') && end(c, 'knock') === 0, *say(c) { yield '~q It did not knock today. ~y I was awake for it anyway.'; if (!ten(c) && once(c, 'knock_qui1')) yield '~t It is dry down there. ~w I have not been to look. ~F I told the soup that I would, later.'; } },
     { id: 'roll', who: 'jin', when: c => c.is('roll_held') && !said(c, 'knock_send') && end(c, 'knock') === 0, *say(c) {
       if (!said(c, 'knock_ask')) yield '~w You have been under the boilers. ~F So it was you, this time?';
       yield '~q That was it? ~r A cask?'; yield '*~n He knocks on the table, once, with one finger. He takes the finger away.'; yield '~D That is the sound.'; yield '*~n You give him the roll. He finds his own name without looking for it.';
@@ -485,18 +536,18 @@ const knock: Tale = {
     { id: 'roll2', who: 'jin', again: 'always', when: c => c.is('roll_held') && said(c, 'knock_roll') && !said(c, 'knock_send') && end(c, 'knock') === 0, *say(c) { yield '~t It is on the shelf, next to the salt. ~r It has not knocked. ~q Well?'; yield* fate(c); } },
     { id: 'ruyen', who: 'ruyen', when: c => c.is('roll_held') && said(c, 'knock_send'), *say(c) {
       yield `~t A muster roll. ${X.imperial} paper. ~s And eleven lines open.`; yield '~r An office will forgive almost anything. It cannot forgive an empty column.'; yield '*~n He looks for his good pen. He writes slowly, one word, eleven times.';
-      const i = yield ['Is it true, what you wrote?', 'What did you write?']; yield i === 0 ? '~w "Arrived." ~r Have they not? I have had the noodles.' : '~w "Arrived." ~r It does not ask where.';
+      const i = yield ['Is it true, what you wrote?', 'What did you write?']; yield i === 0 ? (ten(c) ? '~w "Arrived." ~s Ten times it is true. ~D The eleventh time I am asking.' : '~w "Arrived." ~r Have they not? I have had the noodles.') : '~w "Arrived." ~r It does not ask where.';
       yield c.f.fin ? `~d I wrote for the ${X.imperial} once, and did not ask what it was for. ~c This time I know exactly.` : '~d I have done paperwork for those people before. ~w This is the way round that I prefer.'; if (c.ally === 'hanzei') yield '@hanzei ~s It wants a stamp. ~r I know what the stamp looks like. ~p Give me a potato.';
       c.f.tale_knock = 2; c.f.tale_knock_day = c.day; deed(c, 'give_roll'); yield '~n Tell your stoker that he is on time.';
     } },
     { id: 'send2', who: 'jin', again: 'turns', when: c => c.is('roll_held') && said(c, 'knock_send') && end(c, 'knock') === 0, *say() { yield '~t It is still in your bag? ~w There is no hurry. ~r It has been late before.'; } },
-    { id: 'arrived', who: 'jin', when: c => end(c, 'knock') === 2, *say(c) { yield '*~n You tell him what is written there now, eleven times.'; yield '~W "Arrived." ~w On paper I have only ever been late.'; yield '*~c He says it to the soup as well, to hear how it sounds.'; deed(c, 'jin_door'); } },
-    { id: 'burned', who: 'jin', when: c => end(c, 'knock') === 1, *say(c) { yield '~w I slept. ~r I woke up at half past five, and listened to it not knocking.'; yield '~c I read out the names while it burned. It seemed rude not to.'; yield '~r There is still a list, somewhere. ~w But now nobody can say what I was late for.'; deed(c, 'jin_door'); } },
-    { id: 'silence', who: 'sool', when: c => c.is('bilge_dry') && end(c, 'knock') > 0, *say(c) { yield '~J SILENCE! Two coppers! ~! Hear absolutely nothing!'; const i = yield ['People pay for that?', 'And Jin?']; yield i === 0 ? '~p Parents. ~r I had to put in a second bench.' : '~c I heard him last night. He was snoring. ~d I stood outside like an idiot. ~s Do not tell him.'; if (said(c, 'knock_tickets')) yield '~r I kept the rope from the haunting. It is a very good rope.'; } },
-    { id: 'noted', who: 'jin', again: 'turns', when: c => said(c, 'knock_arrived') || said(c, 'knock_burned'), *say(c) { if (end(c, 'knock') === 2 && c.day >= +c.f.tale_knock_day + 3 && once(c, 'knock_note3')) { yield '~w They wrote back. The office. ~r "Noted." ~c Eleven times.'; return; } yield [end(c, 'knock') === 1 ? '~t The soup was very good that night. ~w Nobody could say why.' : '~t Ruyen asked for the recipe. ~r I told him, first you do not go ashore.', '~w I leave the door open at night. ~t The light comes in, and the noise. ~c Not that noise.', '~r A small boy asked about my pipe. ~w He says that it is the only one he has not been in.', '~c Good morning. ~r I said it to her, too. She was in a good mood. For bones.'][c.day % 4]; } },
+    { id: 'arrived', who: 'jin', when: c => end(c, 'knock') === 2, *say(c) { yield '*~n You tell him what is written there now, eleven times.'; yield '~W "Arrived." ~w On paper I have only ever been late.'; yield ten(c) ? '*~d He puts his finger on one of the eleven, and leaves it there for a while.' : '*~c He says it to the soup as well, to hear how it sounds.'; deed(c, 'jin_door'); } },
+    { id: 'burned', who: 'jin', when: c => end(c, 'knock') === 1, *say(c) { yield '~w I slept. ~r I woke up at half past five, and listened to it not knocking.'; yield '~c I read out the names while it burned. It seemed rude not to.'; yield ten(c) ? '~d There is still a list, somewhere. She is on it. ~D But not from here.' : '~r There is still a list, somewhere. ~w But now nobody can say what I was late for.'; deed(c, 'jin_door'); } },
+    { id: 'silence', who: 'sool', when: c => c.is('bilge_dry') && end(c, 'knock') > 0, *say(c) { if (ten(c)) { yield '~w It is quiet, my dear. ~d I do not sell it.'; yield '~y He leaves the door open at night, and a lamp in it. ~d I bring the oil. We do not speak of it.'; return; } yield '~J SILENCE! Two coppers! ~! Hear absolutely nothing!'; const i = yield ['People pay for that?', 'And Jin?']; yield i === 0 ? '~p Parents. ~r I had to put in a second bench.' : '~c I heard him last night. He was snoring. ~d I stood outside like an idiot. ~s Do not tell him.'; if (said(c, 'knock_tickets')) yield '~r I kept the rope from the haunting. It is a very good rope.'; } },
+    { id: 'noted', who: 'jin', again: 'turns', when: c => said(c, 'knock_arrived') || said(c, 'knock_burned'), *say(c) { if (ten(c)) { yield '~w I leave the door open at night. ~t The light comes in, and the noise. ~d One would hear somebody come.'; return; } if (end(c, 'knock') === 2 && c.day >= +c.f.tale_knock_day + 3 && once(c, 'knock_note3')) { yield '~w They wrote back. The office. ~r "Noted." ~c Eleven times.'; return; } yield [end(c, 'knock') === 1 ? '~t The soup was very good that night. ~w Nobody could say why.' : '~t Ruyen asked for the recipe. ~r I told him, first you do not go ashore.', '~w I leave the door open at night. ~t The light comes in, and the noise. ~c Not that noise.', '~r A small boy asked about my pipe. ~w He says that it is the only one he has not been in.', '~c Good morning. ~r I said it to her, too. She was in a good mood. For bones.'][c.day % 4]; } },
   ],
   calls: [{ on: 'knocks', who: 'you', text: 'Knock. Knock. Then nine more. In the galley a pair of feet has hit the floor.' }, { on: 'pipe_closes', who: 'you', text: 'A lantern crab looks at the pipe, and then at you. Supper is over.' }],
-  note: c => end(c, 'knock') === 1 ? 'The last muster roll went into the soup fire. The soup was very good.' : end(c, 'knock') === 2 ? 'Eleven men have arrived. It is in writing.' : said(c, 'knock_send') && c.is('roll_held') ? "The ship's last muster roll, for Ruyen's good pen." : c.is('roll_held') ? 'The knocking was a cask. In it was the muster roll of the last morning. Jin should see it.' : c.is('bilge_dry') ? 'The bilge of the Iron Magpie is dry. Something is lying at the bottom of the ladder.' : c.is('sea_shut_in') ? 'I have locked the sea into the ship. It knocks all day. Open the pipe at low water, let it run out, and shut it then.' : said(c, 'knock_mou1') ? 'A pipe in the creek bank, bare at low water, eating noodles. It should be shut while the ship is empty.' : said(c, 'knock_ask') ? 'Something knocks under the boilers of the Iron Magpie at high water, half past five, both of them. Eleven times.' : 'The cook on the Iron Magpie looks tired.',
+  note: c => end(c, 'knock') === 1 ? 'The last muster roll went into the soup fire. The soup was very good.' : end(c, 'knock') === 2 ? 'Eleven of the crew have arrived. It is in writing.' : said(c, 'knock_send') && c.is('roll_held') ? "The ship's last muster roll, for Ruyen's good pen." : c.is('roll_held') ? 'The knocking was a cask. In it was the muster roll of the last morning. Jin should see it.' : c.is('bilge_dry') ? 'The bilge of the Iron Magpie is dry. Something is lying at the bottom of the ladder.' : c.is('sea_shut_in') ? 'I have locked the sea into the ship. It knocks all day. Open the pipe at low water, let it run out, and shut it then.' : said(c, 'knock_mou1') ? 'A pipe in the creek bank, bare at low water, eating noodles. It should be shut while the ship is empty.' : said(c, 'knock_ask') ? 'Something knocks under the boilers of the Iron Magpie at high water, half past five, both of them. Eleven times.' : 'The cook on the Iron Magpie looks tired.',
 };
 function* open(): Generator<Y, boolean, any> { yield '*~n The cask is light. Something slides about in it, and it is not water.'; const i = yield ['(Open it.)', '(Leave it.)']; return i === 0; }
 function* fate(c: TC): Generator<Y, void, any> {
@@ -600,7 +651,7 @@ const mule: Tale = {
     { id: 'tam2', who: 'tam', when: c => said(c, 'mule_fen'), *say() { yield "~J She's doing LINES! Miss Fen! ~O She's only on nineteen."; yield "~p I'm checking her spelling. ~t It's really good. ~d It's a bit annoying."; } },
     { id: 'drum', who: 'brakka', when: c => c.is('drum') && !c.is('road_open') && !c.is('road_whole'), *say(c) {
       yield '~q What was that? ~s Do it again. ~S No. Do NOT do it again.'; if (c.ally === 'dao') yield '@dao ~S Back. All of you. ~s That is hollow.'; yield '~D That is not a road. ~d That is a lid.';
-      const p = c.page('tollgate'); yield p === 'publish' ? '~D Forty sacks a day have gone over that. ~F And the children. They ride on the sacks.' : p === 'amend' ? '~D We come through here at dawn now. In the dark. On tiptoe. ~F Nobody would even have heard it.' : p === 'seal' ? '~D It is the only road left to the pass. ~F Nine carts went over it last night.' : '~D Nine carts went over that yesterday. ~F Nine.';
+      const p = c.page('tollgate'); yield p === 'publish' ? '~D Sixty sacks a day have gone over that. ~F And the children. They ride on the sacks.' : p === 'amend' ? '~D We come through here at dawn now. In the dark. On tiptoe. ~F Nobody would even have heard it.' : p === 'seal' ? '~D It is the only road left to the pass. ~F Nine carts went over it last night.' : '~D Nine carts went over that yesterday. ~F Nine.';
       yield '*~n The mule has stopped looking at the road. She is looking at Brakka.'; yield '~w Bring her back, will you. ~d She will come for you. ~y I do not think I have the right.';
       yield '~n And drop something on it. Something that nobody will miss.';
     } },
@@ -672,10 +723,10 @@ const lamp: Tale = {
       yield '~s Listen.'; yield '*~c One frog. Then a long silence, in which it seems to think it over. Then all of them.'; yield '~W Dreadful. ~w Do you hear the one on the left? He has a cough. ~c He is the best of them.';
       if (end(c, 'lamp') === 2) yield '~s And that up there is a star. ~r I am the warden. If I say star, it is a star.'; else yield '~s She sits with me now. ~w I do not say anything. She does not say anything. ~c We are getting very good at it.';
     } },
-    { id: 'star', who: 'sanna', when: c => end(c, 'lamp') === 2 && c.is('eleven_days'), *say() {
-      yield '~W My sister writes that there is a low star over the hills now. ~w He says good night to it.'; yield '~t A letter takes eleven days. I have counted. ~d It could be the lamp. It could be a star. It is close.'; const i = yield ['You could ask her which night it was.', 'What do you think?']; yield i === 0 ? '~w I could. ~c I have decided not to.' : '~c I think that he says good night. ~w I stopped reading there.';
+    { id: 'star', who: 'sanna', when: c => end(c, 'lamp') === 2 && c.is('twelve_days'), *say() {
+      yield '~W My sister writes that there is a low star over the hills now. ~w He says good night to it.'; yield '~t A letter takes twelve days. I have counted. ~d It could be the lamp. It could be a star. It is close.'; const i = yield ['You could ask her which night it was.', 'What do you think?']; yield i === 0 ? '~w I could. ~c I have decided not to.' : '~c I think that he says good night. ~w I stopped reading there.';
     } },
-    { id: 'up', who: 'sanna', again: 'turns', when: c => end(c, 'lamp') === 2 && !c.is('eleven_days'), *say(c) { yield ['~w I look at it as well, you know. ~r From underneath. It is not the side it was meant for.', '~t It wants oil every third night. Dru goes up. ~w He says that he goes to talk to the tree.'][c.day % 2]; } },
+    { id: 'up', who: 'sanna', again: 'turns', when: c => end(c, 'lamp') === 2 && !c.is('twelve_days'), *say(c) { yield ['~w I look at it as well, you know. ~r From underneath. It is not the side it was meant for.', '~t It wants oil every third night. Dru goes up. ~w He says that he goes to talk to the tree.'][c.day % 2]; } },
     { id: 'dark1', who: 'sanna', again: 'turns', when: c => end(c, 'lamp') === 1, *say(c) {
       if (once(c, 'lamp_cough')) { yield '~d There is a frog that coughs. Did he tell you? ~D The first night I could not bear it.'; yield '~w Now I wait for him. ~c When he has started, I can go to sleep.'; return; }
       yield ['~w I say good night out loud. ~r It carries just as far as the lamp did. It costs less oil.', '~d It is very dark. ~w One can see a great deal, after a while.'][c.day % 2];
@@ -684,7 +735,7 @@ const lamp: Tale = {
     { id: 'still2', who: 'spirit', again: 'turns', when: c => end(c, 'lamp') > 0 && !c.is('fawn_out') && !c.is('deer_out'), *say(c) { yield end(c, 'lamp') === 2 ? 'there is a light in the tree. it does not want anything. i like it.' : 'someone on the shore says good night. i was not sure if it was for me. i said it back.'; } },
   ],
   calls: [{ on: 'deer_follow', who: 'you', text: 'They come after the lamp like people leaving a party. Do not run.' }, { on: 'deer_bolt', who: 'dru', text: '...Oh.' }, { on: 'first_frog', who: 'dru', text: 'There. ...There!' }],
-  note: c => end(c, 'lamp') > 0 && (c.is('deer_out') || c.is('fawn_out')) ? 'There is no lamp on the shore now, but not all the deer have gone home. They will follow a light, slowly.' : end(c, 'lamp') === 2 ? (c.is('eleven_days') ? "Somebody eleven days away says good night to a star." : "Sanna's lamp hangs in the top of Old Grandmother.") : end(c, 'lamp') === 1 ? 'The shore is dark. The frogs have a great deal to say about it.' : c.is('lamp_held') ? "Sanna's lamp is for the top of Old Grandmother, where the hills have a gap to the east. The deer never look up." : c.is('deer_ran') ? 'I ran, and so did they. Dusk tomorrow, and slowly.' : said(c, 'lamp_knows') ? 'Sanna knows about the deer. She has not decided about the lamp.' : c.is('fawn_out') ? 'The smallest moth deer is still at the Low House. It will follow a lamp, slowly.' : said(c, 'lamp_frogs') || said(c, 'lamp_lamp') ? 'The moth deer have followed a lamp onto the lake, and the frogs are silent. A lamp could lead them back. Somebody should talk to Sanna.' : 'It is very quiet at Mirrormere at night.',
+  note: c => end(c, 'lamp') > 0 && (c.is('deer_out') || c.is('fawn_out')) ? 'There is no lamp on the shore now, but not all the deer have gone home. They will follow a light, slowly.' : end(c, 'lamp') === 2 ? (c.is('twelve_days') ? "Somebody twelve days away says good night to a star." : "Sanna's lamp hangs in the top of Old Grandmother.") : end(c, 'lamp') === 1 ? 'The shore is dark. The frogs have a great deal to say about it.' : c.is('lamp_held') ? "Sanna's lamp is for the top of Old Grandmother, where the hills have a gap to the east. The deer never look up." : c.is('deer_ran') ? 'I ran, and so did they. Dusk tomorrow, and slowly.' : said(c, 'lamp_knows') ? 'Sanna knows about the deer. She has not decided about the lamp.' : c.is('fawn_out') ? 'The smallest moth deer is still at the Low House. It will follow a lamp, slowly.' : said(c, 'lamp_frogs') || said(c, 'lamp_lamp') ? 'The moth deer have followed a lamp onto the lake, and the frogs are silent. A lamp could lead them back. Somebody should talk to Sanna.' : 'It is very quiet at Mirrormere at night.',
 };
 function* deer(c: TC): Generator<Y, void, any> { yield '*~n You tell her about the deer, and the frogs, and the one that will not go home.'; yield '~O I thought that they had come to keep me company.'; c.f.t_lamp_knows = 1; yield '~D One lights one small light. ~y One does not ask who else is out there in the dark.'; yield* where(c); }
 function* where(c: TC): Generator<Y, void, any> {
@@ -715,21 +766,21 @@ const harp: Tale = {
       yield i === 0 ? '~y She hums it, you know. Every evening, at the same place. ~D For a year. ~r She is a little flat.' : '~p Spoons! Yes! ~r Gave them to the wind. All of them. Very moving. ~F There was a sunset.'; yield '~t It is an old mountain. ~r Things stop. ~d You should not go poking about on the north-west side. ~F Or on any side.';
     } },
     { id: 'slot', who: 'you', at: [-408, -408, 137], label: 'Look into the slot', again: 'always', when: c => c.is('sack_in'), *say(c) {
-      if (once(c, 'harp_slo1')) { yield '*~n A sack is jammed in the stone. It is tied like something that nobody means to open again.'; yield '*~n The wind leans on it, and it rattles. You open it a little.'; yield '*~O Spoons. There are forty.'; if (c.ally === 'dao') yield '@dao ~q Spoons? ~s In a working wall?'; if (c.ally === 'hanzei') yield '@hanzei ~r It is a relief. A secret that is only spoons.'; if (c.ally === 'wick') yield "@wick ~t You could make a thing out of forty spoons. ~y I'm not going to. ~p I'm just thinking it."; if (c.ally === 'tavik') yield '@tavik ~L The fourth verse is SOUP.'; } else yield '*~n Forty spoons, in the way.';
-      const i = yield ['(Pull the sack out.)', '(Hang the spoons in the slot, on strings.)', '(Leave it.)']; if (i === 0) { c.f.tale_harp = 1; deed(c, 'take_sack'); yield '*~n It comes out like a tooth. The wind goes in after it.'; yield '*~W Four.'; } else if (i === 1) { c.f.tale_harp = 2; deed(c, 'hang_spoons'); yield '*~n It takes all the string you have. They turn, and touch, and turn.'; yield '*~W Four. And forty small remarks about it.'; } else yield '*~n You leave it. One, two, three. Rattle. Five.';
+      if (once(c, 'harp_slo1')) { yield '*~n A sack is jammed in the stone. It is tied like something that nobody means to open again.'; yield '*~n The wind leans on it, and it rattles. You open it a little.'; yield '*~O Spoons. There are fifty.'; if (c.ally === 'dao') yield '@dao ~q Spoons? ~s In a working wall?'; if (c.ally === 'hanzei') yield '@hanzei ~r It is a relief. A secret that is only spoons.'; if (c.ally === 'wick') yield "@wick ~t You could make a thing out of fifty spoons. ~y I'm not going to. ~p I'm just thinking it."; if (c.ally === 'tavik') yield '@tavik ~L The fourth verse is SOUP.'; } else yield '*~n Forty spoons, in the way.';
+      const i = yield ['(Pull the sack out.)', '(Hang the spoons in the slot, on strings.)', '(Leave it.)']; if (i === 0) { c.f.tale_harp = 1; deed(c, 'take_sack'); yield '*~n It comes out like a tooth. The wind goes in after it.'; yield '*~W Four.'; } else if (i === 1) { c.f.tale_harp = 2; deed(c, 'hang_spoons'); yield '*~n It takes all the string you have. They turn, and touch, and turn.'; yield '*~W Four. And fifty small remarks about it.'; } else yield '*~n You leave it. One, two, three. Rattle. Five.';
     } },
     { id: 'rain', who: 'somi', when: c => c.is('spoon_rain'), *say(c) { c.f.tale_harp = c.f.tale_harp || 1; yield '~O It rained. ~t It rained SPOONS.'; yield '~q Is that a thing, further up? ~F Should I have been told?'; yield '~J And then it played FOUR!'; } },
     { id: 'rain2', who: 'dobb', when: c => c.is('spoon_rain') && !said(c, 'harp_own'), *say() { yield '*~n He is picking up spoons. He is not calling out what they are.'; yield '~F Somebody must have lost these. ~r From a balloon, or so. ~d Thirty-eight. There should be... ~s I would imagine that there are more.'; } },
     { id: 'own', who: 'dobb', when: c => c.is('sack_held') || c.is('spoon_rain') || c.is('spoons_hung'), *say(c) {
       yield c.is('sack_held') ? '*~n He looks at the sack. He looks at the knot. He made that knot.' : c.is('spoons_hung') ? '*~n He has his head on one side. Far up, something is jingling.' : '*~n He holds up a spoon, and looks at himself in it, upside down.';
-      yield '~F I said that I let them go. ~d I put them where I would not have to hear them.'; yield '~y Nineteen years of spoons. These forty nobody wanted. ~d They rattle when you walk. Everybody hears that it is only you.';
+      yield '~F I said that I let them go. ~d I put them where I would not have to hear them.'; yield '~y Nineteen years of spoons. These fifty nobody wanted. ~d They rattle when you walk. Everybody hears that it is only you.';
       yield '~d So I came down from there without them, and I felt like a feather. ~y And at the bottom somebody was humming.'; yield '~D Every evening since. In the gap. I sit there and sell feathers, and I hear it.'; if (said(c, 'harp_knows')) { yield '~y And now she knows. ~F She has been here. With the broom.'; return; }
       const i = yield ['You have to tell her.', 'I will tell her.', 'Nobody has to know.']; if (i === 0) { c.f.tale_harp_who = 1; yield '~F Yes. ~y Yes. Tomorrow. ~r Tomorrow is short. The day after.'; } if (i === 1) { c.f.tale_harp_who = 2; yield '~F Would you? ~d No. ~y Would you?'; } if (i === 2) { c.f.tale_harp_who = 1; yield '~w No. ~D That is what I said, the first evening.'; }
     } },
     { id: 'back', who: 'somi', when: c => !c.is('sack_in') && !said(c, 'harp_dobbt'), *say(c) {
       if (!said(c, 'harp_note')) yield '~t It has a new note. No. It has the OLD note! ~d I hummed it for a year, so that it would keep.';
       yield c.is('spoons_hung') ? '~J It is BACK! ~t But it is also... ~q Is that cutlery?' : said(c, 'harp_rain') ? '~t It has played four ever since. Every time. ~J I counted!' : '~J It is BACK! Did you hear? ~W One, two, three, FOUR!'; if (c.is('spoons_hung')) yield '~t It is not correct. ~s It is not correct at all. ~J I love it.';
-      const p = c.page('windharp'); if (p === 'amend' && !c.is('spoons_hung')) yield '~t "Carry something down." ~w You did. ~r It does not usually clank.'; if (p === 'publish') yield '~p Forty people were on the stair. They all stopped. ~r One of them said, "Is it broken?"'; if (p === 'seal') yield '~w And nobody was here to hear it come back. ~J I was here!';
+      const p = c.page('windharp'); if (p === 'amend' && !c.is('spoons_hung')) yield '~t "Carry something down." ~w You did. ~r It does not usually clank.'; if (p === 'publish') yield '~p Thirty people were on the stair. They all stopped. ~r One of them said, "Is it broken?"'; if (p === 'seal') yield '~w And nobody was here to hear it come back. ~J I was here!';
       yield c.is('spoon_rain') ? '~q Whose are they? ~t Spoons do not grow up there.' : '~q What was it?'; const i = yield [c.is('spoon_rain') ? 'Dobb used to sell spoons.' : 'A sack of spoons.', 'You should ask Dobb.', 'It was not you.'];
       if (i === 2) { yield '~W It was not? ~D ...Not the broom?'; yield '*~w She holds the broom a little further away, and then a little closer.'; return; }
       yield i === 0 ? (c.is('spoon_rain') ? '~t Yes. He gave them to the... ~d Not to the wind.' : '~q Spoons? ~t Who would carry SPOONS up a...') : '~q Dobb? ~t Why would Dobb...'; yield* finds(c);
@@ -742,7 +793,7 @@ const harp: Tale = {
     { id: 'after_d', who: 'dobb', again: 'turns', when: c => said(c, 'harp_own') && !c.is('sack_in'), *say(c) { yield c.is('spoons_hung') ? ['~d That is them. ~W They sound all right, do they not? From down here.', '~t Nobody wanted them for nineteen years. ~w And now people sit down for them.'][c.day % 2] : ['~J Genuine Wind House spoons! ~w These ones actually are.', '~r I sold one, to a lady with soup. ~W She said, "What a nice spoon." ~d I had to stand behind the stall.'][c.day % 2]; } },
   ],
   calls: [{ on: 'slot_missed', who: 'you', text: 'The mountain breathes out. It seems to be willing to try that again.' }, { on: 'harp_whole', who: 'somi', text: 'One, two, three... FOUR!' }],
-  note: c => !c.is('sack_in') ? (said(c, 'harp_knows') ? 'The Windharp has all its notes. Dobb sweeps on Mondays.' : said(c, 'harp_own') || said(c, 'harp_back') ? 'The Windharp has its fourth note back. Somi does not know whose spoons they were.' : 'The Windharp has its fourth note back. Somi will want to hear that it was not her broom.') : said(c, 'harp_slo1') ? 'A sack of forty spoons is stuck in the north-west wall of the Windharp.' : said(c, 'harp_pine') ? 'The missing note is outside the north-west wall, below the Late Student. There is a ledge. There is no stair.' : said(c, 'harp_note') || said(c, 'harp_foot') || said(c, 'harp_step') ? 'The Windharp plays one, two, three, five. The hole is louder on one side. Listen from higher up.' : 'Somebody at the foot of the Windharp hums one note every evening.',
+  note: c => !c.is('sack_in') ? (said(c, 'harp_knows') ? 'The Windharp has all its notes. Dobb sweeps on Mondays.' : said(c, 'harp_own') || said(c, 'harp_back') ? 'The Windharp has its fourth note back. Somi does not know whose spoons they were.' : 'The Windharp has its fourth note back. Somi will want to hear that it was not her broom.') : said(c, 'harp_slo1') ? 'A sack of fifty spoons is stuck in the north-west wall of the Windharp.' : said(c, 'harp_pine') ? 'The missing note is outside the north-west wall, below the Late Student. There is a ledge. There is no stair.' : said(c, 'harp_note') || said(c, 'harp_foot') || said(c, 'harp_step') ? 'The Windharp plays one, two, three, five. The hole is louder on one side. Listen from higher up.' : 'Somebody at the foot of the Windharp hums one note every evening.',
 };
 /** What Dobb sells: baskets, once the page asks people to carry something down. */
 const ware = (c: TC) => c.page('windharp') === 'amend' ? 'Basket' : 'Feather';
@@ -750,7 +801,7 @@ function* finds(c: TC): Generator<Y, void, any> { c.f.t_harp_knows = 1; yield '*
 
 export const TALES: Tale[] = [stone, dock, bell, knock, grass, mule, lamp, harp];
 /** The tales whose world side is built (src/game/tales). Nobody says a word about the others. */
-export const BUILT: string[] = ['bell'];
+export const BUILT: string[] = ['bell', 'stone'];
 const built = () => TALES.filter(t => BUILT.includes(t.id));
 
 /** Which page a person speaks for in the main story. That always comes first. */
@@ -776,7 +827,7 @@ export function beatOf(c: TC, id: string): [Tale, Beat] | undefined {
   for (const [now, fresh] of [[true, true], [false, true], [false, false]]) for (const t of built()) for (const b of t.beats) if (b.who === id && (!now || b.now) && (fresh ? !heard(c, t, b) : heard(c, t, b) && (b.again === 'always' || (b.again === 'turns' && !mainNext))) && b.when(c)) return [t, b];
 }
 /** One beat, and the memory of it. */
-export function* play(c: TC, t: Tale, b: Beat): Generator<Y, void, any> { yield* b.say(c); c.f[`t_${t.id}_${b.id}`] = 1; }
+export function* play(c: TC, t: Tale, b: Beat): Generator<Y, void, any> { c.act('beat:' + t.id); yield* b.say(c); c.f[`t_${t.id}_${b.id}`] = 1; }
 /** A person of the main story, with their tales in front: `TALK[id]` becomes `told(id, TALK[id])`. */
 export function told(id: string, main: Talk): Talk {
   return function* (c0: C) {

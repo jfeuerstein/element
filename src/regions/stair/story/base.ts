@@ -87,7 +87,7 @@ export interface Beat {
   id: string; /** Who is talked to; 'you' for a thing that is looked at. */ who: string; at?: [x: number, z: number, y?: number]; label?: string;
   when(c: SC): boolean; say(c: SC): Say;
   /** Without this a beat is heard once. 'always': as long as `when` holds. 'turns': every other visit, so that the ordinary lines stay alive. */
-  again?: 'always' | 'turns'; /** Before anything else this person has to say, a page that is ready included. */ now?: true;
+  again?: 'always' | 'turns'; /** Before anything else this person has to say, a page that is ready included. */ now?: true; /** Found on the way: no label and no key. Whoever comes by reads its lines under the picture, and walks on. */ pass?: true;
 }
 /** What a person says when there is nothing new: one entry a visit, in turn. */
 export type Idle = (c: SC) => (string | string[])[];
@@ -122,6 +122,11 @@ export const done = (c: SC) => c.page('twelfth');
 export const told = (c: SC) => +(c.f.st_told ?? 0);
 /** The tile, the page out of the ledger and the rubbing are all in the bag. */
 export const pieces = (c: SC) => !!(c.f.st_tile && c.f.st_stone && c.f.st_block);
+/** What each of the five has kept from that night has been in your hand (five.ts). Nobody is asked to the table before that: whoever sits down there has to know all five, and which of them has what. */
+export const FIVE = ['lamp', 'plane', 'bolt', 'handle', 'belt'] as const;
+export const five = (c: SC) => FIVE.every(k => said(c, 'five_' + k));
+/** Tan Ilo, the first time that he says anything to you. */
+export const HOARSE = '*~n He shouts at you, with his whole face. What comes out is a whisper.';
 /** Is this a moment for a remark about the delta? Not between the voice in the hole and the table. */
 export const light = (c: SC) => !said(c, 'sink') || !!c.f.st_table;
 /** One of three lines, by how a page was answered. */

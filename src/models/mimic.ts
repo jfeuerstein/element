@@ -32,5 +32,5 @@ const c1 = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export function mimicOf(u: MimicU & FaceU, x: number[], fem = 0, kid = 0) {
   const fold = 1 - 0.35 * fem - 0.35 * kid * (1 - fem), ball = 1 + 0.25 * kid;
   const W = u.uMimW.value, open = c1(x[33] / 0.3, 0, 1.25), wide = (x[19] - x[17]) / 2, sneer = c1((x[29] - 0.9) / 1.0) * c1((x[21] - x[22]) * 90, 0.35, 1), puck = c1((0.80 - wide) / 0.26) * c1(open * 2.2);
-  for (const [i, l, b, c] of [[0, 0, 6, 20], [2, 3, 10, 18]] as const) { const inn = x[b] * 1000, outr = x[b + 1] * 1000, cy = x[c] * 1000, down = c1(-inn / 11, 0, 1.15), up = c1((inn * 0.6 + outr * 0.4) / 8.5, 0, 1.2), smile = c1((cy - 1.2) / 5.4, 0, 1.2), sq = c1((0.72 - x[l + 2]) / 0.95, 0, 1); W[i].set(down * fold, up, smile * ball, sq); W[i + 1].set(open * (1 - 0.55 * smile), c1(-cy / 3.0, 0, 1.1) * fold, puck * (1 - smile), sneer * fold); }
+  for (const [i, l, b, c] of [[0, 0, 6, 20], [2, 3, 10, 18]] as const) { const inn = x[b] * 1000, outr = x[b + 1] * 1000, cy = x[c] * 1000, down = c1(-inn / 11, 0, 1.15), up = c1((inn * 0.6 + outr * 0.4) / 8.5, 0, 1.2), smile = c1((cy - 1.2) / 5.4, 0, 1.2), sq = c1((0.72 - x[l + 2]) / 0.95, 0, 1); W[i].set(down * fold, up, smile * ball, sq); W[i + 1].set(open * (1 - 0.55 * smile), c1(-cy / 3.0, 0, 1.1) * fold, puck * 0.35 * (1 - smile), sneer * fold); }
 }

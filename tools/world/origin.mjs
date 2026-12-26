@@ -19,7 +19,7 @@ export const VIEWS = {
   smear: { n: 12, d: 2, a: "bout('tools');hit()" }, blows: { n: 12, d: 4, a: "bout('earth');hit()" }, burst: { n: 12, d: 4, a: "bout('water');hit()" }, theirs: { n: 12, d: 4, a: "bout('air');wind()" },
   cloth: { n: 12, d: 4, a: "at(-392,-386,2.4,16.5,1);side(2.4);key('KeyW');go(8);key('KeyW',false);key('KeyS')", z: "key('KeyS',false)" }, glide: { n: 12, d: 12, a: "glide()", z: "key('KeyW',false)" }, swim: { n: 12, d: 6, a: "at(-30,352,1.8,9);key('KeyW')", z: "key('KeyW',false)" },
   // what one looks at while the middle moves; `slow` goes on until the marks have gone over
-  walk: { n: 12, d: 6, a: "at(300,70,.8,13);key('KeyW')", z: "key('KeyW',false)" }, talks: { n: 12, d: 6, a: "talk('pell',9.5)" }, slow: { n: 12, d: 60, a: "at(300,70,.8,13);cam(300,14,62,330,9,100,55)" },
+  walk: { n: 12, d: 6, a: "at(300,70,.8,13);key('KeyW')", z: "key('KeyW',false)" }, talks: { n: 12, d: 6, a: "talk('pell',9.5)" }, slow: { n: 12, d: 60, a: "at(300,70,.8,13);cam(300,14,62,330,9,100,55)" }, grass: { n: 14, d: 60, a: "at(300,70,.8,13);key('KeyW')", z: "key('KeyW',false)" }, sand: { n: 14, d: 60, a: "at(252,278,2.356,13);key('KeyW')", z: "key('KeyW',false)" },
 };
 const STILL = 'day,dusk,night,rain,bout,talk,fall,harbour,summit,lake,trees,map';
 const first = () => { window.__hold = window.__fixed = true; const step = s => (s * 16807) % 2147483647; let s = 7, o = 11; window.__in = 0; Math.random = () => (__in ? (s = step(s)) : (o = step(o))) / 2147483647; /* one row of chance for the game, one for whatever runs on a clock of its own (the music) */ window.__seed = n => { s = n; }; let t = 1000; performance.now = () => (t += 1e-4); };

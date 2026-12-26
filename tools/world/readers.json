@@ -14,27 +14,29 @@
     "screen": [1, "looked at before it hangs in the scene: both ends are true"]
   },
   "src/game/game.ts": {
-    "matrix": [3, "package 7: trueAt round all three"],
-    "screen": [7, "package 7: toScreen for the pips and the goal, aim for the cameras"],
-    "uniform": [2, "package 7: uSee through .at"]
+    "matrix": [1, "only the height of a head is read"],
+    "square": [1, "the air outside the delta: asked of where the player stands, a true place"]
   },
   "src/game/player.ts": {
-    "square": [9, "the fence: the delta alone ends there, and tiles are counted from its corner"]
+    "square": [10, "the fence: the delta alone ends there, and tiles are counted from its corner; and whether he climbs outside it, asked of his own true place"]
   },
   "src/game/proofs/honest.ts": {
     "picture": [1, "chalk: laid on the letters' own piece"]
   },
   "src/game/survey.ts": {
-    "square": [17, "package 6: the survey picture covers the one square; the shader already asks WIN.survey"]
+    "square": [13, "package 6: the survey picture covers the one square; the shader already asks WIN.survey"]
   },
   "src/game/tales/bell.ts": {
-    "screen": [1, "not three.js: `Tales.lookAt(tale, beat)` writes down that something was looked at"]
+    "screen": [2, "not three.js: `Tales.lookAt(tale, beat)` writes down that something was looked at"]
   },
   "src/game/tales/lamp.ts": {
     "matrix": [1, "the lens and the lamp through their own two matrices; the distance is taken between two true places"]
   },
+  "src/game/world.ts": {
+    "square": [1, "is the eye outside the delta: the camera's own place under the root, a true one"]
+  },
   "src/models/beastmove.ts": {
-    "matrix": [4, "both ways through the same matrix; the foot kept between two frames (o.w) is a drawn place, package 7: add the step of the middle or let the feet be set anew"]
+    "matrix": [2, "both ways through the same matrix; the foot kept between two pictures (o.w) is a true place"]
   },
   "src/models/breath.ts": {
     "matrix": [6, "only differences between two limbs, or which hand is further forward"]
@@ -46,7 +48,7 @@
     "matrix": [4, "hand, stick and skirt of one body, all through its own matrices"]
   },
   "src/models/people.ts": {
-    "matrix": [15, "hand and staff of one body; package 7: p.take (what one reaches for) is a true place, drawn() before r.chest.worldToLocal"]
+    "matrix": [15, "hand and staff of one body; what one reaches for (p.take) is a true place and goes through drawn()"]
   },
   "src/models/skin.ts": {
     "hash": [1, "its own shape or its own numbers, no place"]
@@ -74,14 +76,14 @@
   },
   "src/render/flora.ts": {
     "matrix": [5, "read out of a list of true places before they are drawn, and the way to the sun"],
-    "square": [11, "where plants are dealt out, and the picture of their shade: the one square of the delta"],
+    "square": [12, "where plants are dealt out, and the picture of their shade: the one square of the delta; and whether the eye is outside it (Sight gives a true place)"],
     "picture": [4, "the bark: wo, one word before, is uOrg; the gust in the grass: counted from the eye (w-c) and from how far it has run (uBreeze.zw)"],
     "hash": [1, "vTree is counted within the group"],
     "copy": [1, "vTree is counted within the group"]
   },
   "src/render/ink.ts": {
     "square": [3, "as wide as the end of the land is, asked of rimAt"],
-    "pattern": [8, "differences to the lens, the hips or a light, and uNear; the worn plaster is laid by the .replace before customProgramCacheKey"],
+    "pattern": [7, "differences to the lens, the hips or a light, and uNear; the worn plaster is laid by the .replace before customProgramCacheKey"],
     "picture": [15, "the strokes get their way as o, the lamps their window one word before, the worn plaster and the washes on calm walls by the .replace before customProgramCacheKey (it moves wq)"],
     "hash": [5, "its own shape or its own numbers, no place"],
     "copy": [1, "wind: every plant sways by where it stands within its group"],
@@ -101,6 +103,10 @@
     "picture": [7, "laid on the sky"],
     "hash": [2, "its own shape or its own numbers, no place"]
   },
+  "src/render/smoke.ts": {
+    "picture": [2, "the place in the puff itself, no place in the world"],
+    "hash": [1, "the number of the puff and of its chimney"]
+  },
   "src/render/surface.ts": {
     "picture": [3, "laid on the mark itself"],
     "hash": [1, "its own shape or its own numbers, no place"]
@@ -111,10 +117,14 @@
   },
   "src/render/water.ts": {
     "square": [5, "as wide as the end of the land is, asked of rimAt"],
-    "picture": [3, "along the river, or a window one word before"],
+    "picture": [2, "along the river, or a window one word before"],
     "hash": [2, "its own shape or its own numbers, no place"]
   },
+  "src/render/weirs.ts": {
+    "picture": [1, "all of it runs along the fall, in its own metres"],
+    "hash": [1, "the number of a needle, no place"]
+  },
   "src/ui/map.ts": {
-    "square": [21, "package 6: the map of the one square"]
+    "square": [24, "package 6: the map of the one square, and one page cut out of it (`sheet`)"]
   }
 }

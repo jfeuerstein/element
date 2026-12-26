@@ -205,3 +205,13 @@
 ## Warm air, and the frame of a hit
 - The lift over a fire used to be the band of the air leap, stretched: pale blue, wider than the hero and as often as not right across him, while his flames were still out. A mark for gliders has to be seen, not to cover, so it is strokes, each thinned to nothing where it would cross a person on the screen. Drawing it behind people alone was not enough: it then grew out of their heads.
 - The bout camera steps back further for fire, water and wind (`boutWide` 1.5) and is there sooner, so the burst stays in the picture. The shapes and the timing of the blows are untouched.
+
+## What each companion is for
+- The first playtest said that some of the companions' abilities felt redundant or useless. Four of them made you a little faster or a little higher, and the best one won every time. Now each has a kind of ground of their own: Dao Mei steep ground and gaps, Tavik the sea and its bed, Hanzei the air, Wick what one cannot see. The table is in `README.md`, the words in `src/data/near.ts`, the work in `src/game/gifts.ts`.
+- **One can change who comes along anywhere** (hold C). An ability that means a walk back to a campfire is not used, however good it is. In a fight and in a chapter it stays as it is.
+- **Dao Mei's road is laid where one looks, once.** No placing by hand and no ghost of it first: she looks, and builds. Two stand at a time, so that one road can lead on from the end of another.
+- **The sea is opened round the hero, not along a line.** A trench has to be aimed; a round room goes along. It shrinks beside boats, is never opened in the middle of a tale that needs the water, and says when it wants to come back.
+- **Over warm air with the hands off the keys the glider goes round by itself** (`column` in `effects.ts`). Holding a circle of four metres by hand was a matter of luck, and the lift was wasted.
+- **A slide lays ice on the ground as a sheen.** The plates that carry somebody over water lifted the hero off the slope and filled the camera. Downhill the picture tips after the hero (`tip` in `game.ts`), or they run out of it at the bottom.
+- **Wick finds, he does not fetch.** His crosses are pencil on the map and go when the thing has been taken.
+- **Twelve places, three for each** (`NEAR`), where only the right companion has something to say. They are the reason to change companions when nothing is in the way, and the third one gives more of the same ability, not a new one.

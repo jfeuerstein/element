@@ -57,6 +57,37 @@ def _(p):
                 P = [(-u, v) for u, v in P][::-1] if s < 0 else P; plate(p, P, -.05, .05 + p.j(.015), pick(p, STONES), .03)
         p.pop()
     p.push(0, 0, -2.99, 0, math.pi); [front(p, b - a - .02, COURSE[k + 1] - COURSE[k] - .02, .05 + p.j(.012), pick(p, STONES), (a + b) / 2, COURSE[k] + .01, -.05, .03, sides='') for k in range(5) for a, b in (((-1.17, .2), (.2, 1.17)) if k % 2 else ((-1.17, -.3), (-.3, 1.17)))]; p.pop(); quad(p, (-1.17, 0, -2.98), (-1.17, 4.0, -2.98), (1.17, 4.0, -2.98), (1.17, 0, -2.98), T0(.62)); quad(p, (1.16, 0, 3), (1.16, 0, -3), (1.16, 4.05, -3), (1.16, .05, 3), T0(.55)); quad(p, (-1.16, 0, -3), (-1.16, 0, 3), (-1.16, .05, 3), (-1.16, 4.05, -3), T0(.55))
+@part('terrstair', seed=214, reach=.35, gutter=1, ao=.8)                     # 2.4 x 5.2 x 7.8: sixteen steps from one terrace to the next, up towards -z, z from 3.9 to -3.9. Dry, worn on the side where one goes up; the strings are broad enough to sit on
+def _(p):
+    n, H, D = 16, 5.2, 7.8; dy, dz, z0 = H / n, D / n, D / 2; k = D / H
+    for i in range(n):
+        y, z = (i + 1) * dy, z0 - (i + 1) * dz; m = (-.12, .16, .04)[i % 3] + p.j(.05)
+        for a, b, wear in ((-1.0, m, .035), (m, 1.0, .02)):
+            xm = (a + b) / 2; c = T0([1.0, 1.07, .94, 1.03][(i * 2 + (a > -1)) % 4]); a, b = a + .006, b - .006
+            p.add([(a, y - dy, z + dz), (b, y - dy, z + dz), (b, y - .05, z + dz + .03), (a, y - .05, z + dz + .03), (a, y, z + dz - .03), (xm, y - wear, z + dz - .03), (b, y, z + dz - .03), (a, y, z), (xm, y - wear * .5, z), (b, y, z)], [[0, 1, 2, 3], [3, 2, 6, 5, 4], [4, 5, 8, 7], [5, 6, 9, 8]], [c, T0(1.2), c, c], 25)
+    ys = COURSE + [4.6, H]
+    for s in (-1, 1):
+        for i in range(5):
+            z1, z2 = z0 - i * D / 5, z0 - (i + 1) * D / 5; y1, y2 = i * H / 5, (i + 1) * H / 5; g = .02; q = [(z1 - g, y1 + .10), (z1 - g, y1 + .44), (z2 + g, y2 + .44), (z2 + g, y2 + .10)]
+            V = [(s * x, yy, zz) for x in (1.2, .98) for zz, yy in q]; f = [[0, 3, 2, 1], [4, 5, 6, 7], [1, 2, 6, 5], [0, 1, 5, 4], [2, 3, 7, 6]]; p.add(V, f if s > 0 else [g_[::-1] for g_ in f], T0([1.08, .98, 1.12, 1.02, 1.06][i]), 25)
+        p.push(s * 1.17, 0, 0, 0, s * math.pi / 2)
+        for j in range(len(ys) - 1):
+            y0, y1 = ys[j], ys[j + 1]; e = -z0 + y0 * k; L = z0 - e; m = max(1, round(L / 1.6)); cut = [e] + [e + L * (q + p.j(.15)) / m for q in range(1, m)] + [z0]; top = lambda u: (u + z0) / k + .08
+            for q in range(m):
+                a, b, c, d = cut[q] + .012, cut[q + 1] - .012, y0 + .012, y1 - .012; ub = min(b, (d - .08) * k - z0); P = [(a, c), (b, c), (b, min(d, top(b)))] + ([(ub, d)] if a < ub < b - .02 else []) + ([(a, min(d, top(a)))] if top(a) > c + .02 else [])
+                P = [(-u, v) for u, v in P][::-1] if s < 0 else P; plate(p, P, -.05, .05 + p.j(.015), pick(p, STONES), .03)
+        p.pop()
+    quad(p, (-1.17, 0, -z0), (-1.17, H, -z0), (1.17, H, -z0), (1.17, 0, -z0), T0(.72)); quad(p, (1.16, 0, z0), (1.16, 0, -z0), (1.16, H + .05, -z0), (1.16, .05, z0), T0(.55)); quad(p, (-1.16, 0, -z0), (-1.16, 0, z0), (-1.16, .05, z0), (-1.16, H + .05, -z0), T0(.55))
+@part('weirbay', seed=215, reach=.45, gutter=1, ao=.8)                       # 8 x 2.7 x 8: one opening of a weir under the way over a lock wall. y = 0 is the sill, the paving on top lies at 2.3; z = 4 is the face down the river. The sill is worn round, the pier (half at each end) has a nose towards the water that comes
+def _(p):
+    n = 7; prof = [(-4.0, -.55), (-3.3, -.10), (-1.0, .0), (2.6, .0), (3.55, -.06), (3.95, -.30), (4.08, -.80)]; X = [-3.35, -2.0, -.7, .75, 2.1, 3.35]
+    for a, b in zip(X, X[1:]):
+        c = T0(p.j(.05) + .62); V = [(x, y + p.j(.012), z) for z, y in prof for x in (a + .01, b - .01)]; p.add(V, [[i * 2, i * 2 + 2, i * 2 + 3, i * 2 + 1] for i in range(len(prof) - 1)], [c] * (len(prof) - 1), 30)
+    for s in (-1, 1): # half a pier: beds of dressed stone, its nose to the water
+        for j, (y0, y1) in enumerate(((-.8, .0), (0, .72), (.72, 1.40), (1.40, 1.98))): P = [(3.36, 3.9), (3.36, -3.2), (3.62, -3.85), (4.0, -4.15), (4.0, 3.9)]; c = T0([.70, .82, 1.0, 1.06][j] + p.j(.03)); V = [(s * (x + (.02 if j % 2 else 0)), y, z) for y in (y0 + .01, y1 - .01) for x, z in P]; f = [[0, 5, 6, 1], [1, 6, 7, 2], [2, 7, 8, 3], [4, 9, 5, 0], [5, 9, 8, 7, 6]]; p.add(V, f if s < 0 else [g_[::-1] for g_ in f], c, 25)
+    for i, z in enumerate((-3.4, -1.75, -.1, 1.55, 3.2)): p.box(8.0, .22, .30, dim(TIM, .9 + .05 * (i % 3)), 0, 1.86, z, bev=.02)
+    for i in range(5): # slabs from pier to pier, their edge towards the river is seen from below
+        a = -4 + i * 1.6; p.box(1.585, .24, 8.0, T0([1.0, .93, 1.06, .97, 1.03][i]), a + .8, 2.06, 0, bev=.03)
 # ------------------------------------------------------------------ gates: x runs from the hinge (0) to the edge where the two leaves meet (9.5); the side that looks down the river is +z
 def ribs(p, x0, x1, y0, y1, z, face, rise, pitch, zones, seed=0):
     """Planks laid like fish ribs: from the backbone in the middle outward and down. zones: (up to this height, colours): wet below, dry above."""

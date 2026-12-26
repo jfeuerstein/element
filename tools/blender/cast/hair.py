@@ -67,7 +67,7 @@ class Do:
         if paint is not None: fc = [P[[i for i in f if i >= 0]].mean(0) for f in F]; c = np.array([paint(q, np.degrees(np.arctan2(q[0], q[2] - CZ))) for q in fc])
         Lw = np.full(len(P), L); Lw[:2 * nphi] = L * .8; s.add(P, F, c, G=G4, rad=.6, L=Lw); s.capn = len(s.parts) - 1; s.C0 = C0
     # ---- a lock that lies on the head and leaves it at its tip
-    def lock(s, pts, w, th=.010, base=.6, tip=0., belly=.40, tp=1.75, twist=0., c=HAIR, sway=0., n=12, m=7, seat=.55, rad=.45, fan=None, ridge=2.2, shade=None, to='parts', L=.85, skew=0., wave=0., free=False, blunt=.5):
+    def lock(s, pts, w, th=.010, base=.6, tip=0., belly=.40, tp=1.75, twist=0., c=HAIR, sway=0., n=12, m=7, seat=.55, rad=.45, fan=None, ridge=2.2, shade=None, to='parts', L=.85, skew=0., wave=0., free=False, blunt=.5, fine=0.):
         """w half width; th how thick it stands; base and tip its width at both ends (parts of w), belly where it is widest, tp how late it narrows; seat how far along it stays joined to the head; skew leans its ridge to one side."""
         s.num += 1; foot, off, real, fl = [], [], [], []
         for q in pts:
@@ -97,7 +97,7 @@ class Do:
             for j, u in enumerate(ub): q, d_ = base_at(u); lo = -min(H[i] * .55, wd * .5) * (1 - u * u); lo = lerp(lo, min(lo, -min(of[i], .05) - .001), sit); G[i, m + j] = q + d_ * lo
         P, F = grid(G); k = len(P); P = np.concatenate([P, [p[0] - T[0] * W[0] * .05, p[-1] + T[-1] * max(W[-1], .001) * blunt]]); FF = [list(x) for x in F] + [[j, k, (j + 1) % M] for j in range(M)] + [[(n - 1) * M + (j + 1) % M, k + 1, (n - 1) * M + j] for j in range(M)]; N = normals(P, np.array([x + [-1] * (4 - len(x)) for x in FF])); q = P[:k] - np.repeat(p, M, 0)
         if (N[:k] * q).sum() < 0: FF = [x[::-1] for x in FF]
-        tt = np.concatenate([np.repeat(T_, M), [0, 1]]); uu = np.concatenate([np.tile(np.concatenate([us, ub]), n), [0, 0]]); G4 = np.zeros((len(P), 4)); G4[:, 0] = tt; G4[:, 1] = s.num * 4 + uu * .98; cen = np.array([0, .100, -.012]); s.add(P, FF, c, G=G4, sway=sway * tt ** 1.4, rad=rad, to=to, L=L)
+        tt = np.concatenate([np.repeat(T_, M), [0, 1]]); uu = np.concatenate([np.tile(np.concatenate([us, ub]), n), [0, 0]]); G4 = np.zeros((len(P), 4)); G4[:, 0] = tt; G4[:, 1] = s.num * 4 + uu * .98; cen = np.array([0, .100, -.012]); s.add(P, FF, c, G=G4, sway=sway * tt ** 1.4, rad=rad, to=to, L=L * (1 - fine * sstep(.62, 1., tt)))          # fine: the outline thins out towards the point, or a sharp tip comes out blunt
         front = (to == 'parts') and any(q[2] > .035 and .060 + s.dy < q[1] < .152 and abs(q[0]) < .05 for q in p)
         if front if shade is None else shade: s.cast.append((p, S_, W))
         return p
@@ -159,6 +159,14 @@ class Do:
             if (normals(P, F) * (P - np.repeat(c0, m, 0))).sum() < 0: F = F[:, ::-1]
             tt = np.repeat(t, m); G4 = np.zeros((len(P), 4)); G4[:, 0] = .2 + .5 * ((tt * turns) % 1); G4[:, 1] = s.num * 4 + np.tile(np.cos(A), n) * .9; s.add(P, F, c, G=G4, sway=sway[0] + (sway[1] - sway[0]) * tt, rad=.25, cen=np.array([0, .05, -.05]))
         return p, k
+    def knots(s, pts, w, step, taper=.75, sway=(.1, 1.), c=HAIR, up=(0, 0, -1), th=.62):
+        """A plait as it is drawn: fat lobes that fall in turn from either side to the middle, each over the last. step: how far apart two of them lie."""
+        p = curve([np.array(q, float) for q in pts], 60); d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]); T = unit(np.gradient(p, axis=0)); S_ = unit(np.cross(T, np.array(up, float))); N_ = unit(np.cross(S_, T)); at = lambda a: [np.array([np.interp(a, d, q[:, k]) for k in range(3)]) for q in (p, S_, N_)]; num = int((d[-1] - step * .6) / step)
+        for k in range(num + 1):
+            a0 = k * step; sd = 1 if k % 2 else -1; f = lerp(1, taper, a0 / d[-1]); W = w * f * (.80 if k == 0 else 1); Q = []
+            for u, x, z in ((-.55, .50, -.02), (.10, .66, .10), (.80, .52, .16), (1.45, .16, .10), (1.95, -.18, -.04)): b, n1, n2 = at(min(d[-1], max(0, a0 + u * step))); Q.append(b + n1 * sd * x * W - n2 * z * W * th * -1)
+            t0, t1 = [clamp((a0 + u * step) / d[-1]) for u in (-.5, 1.9)]; s.tail(Q, W * .50, W * th * .92, prof=((0, .45), (.30, 1), (.62, .92), (1, .25)), n=11, m=10, sway0=lerp(*sway, t0), sway=lerp(*sway, t1), up=up, cen=np.array([0, .05, -.05]), rad=.35)
+        return p, None
     def band(s, c, ax, r, h, col=TIE, m=16, th=.45, sway=0., to='parts', sq=1.):
         """A tie: a short soft ring round `ax` at c."""
         ax = unit(np.array(ax, float)); x = unit(np.cross(ax, [0, 0, 1.]) if abs(ax[2]) < .9 else np.cross(ax, [1., 0, 0])); y = np.cross(ax, x); rows = [(-1, .72), (-.8, 1), (0, 1.12), (.8, 1), (1, .72)]; A = np.arange(m) / m * 2 * np.pi; G = np.array([[np.array(c) + ax * a * h + (x * np.cos(b) + y * np.sin(b) * sq) * r * q for b in A] for a, q in rows]); P, F = grid(G); F = F if (normals(P, F) * (P - np.array(c))).sum() > 0 else F[:, ::-1]; s.add(P, F, col, sway=np.full(len(P), sway), rad=0, to=to, K=0, cen=np.array(c), L=.7)
