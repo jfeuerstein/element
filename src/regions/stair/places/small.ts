@@ -1,0 +1,84 @@
+// What is small and moves in the Fifth and the Sixth, and what their people have in their hands: arms and ducks' feet in the colour of the day, poles in the vats, a sheet that is being wrung, the drops under the cloth, a very small dog that is on time.
+import * as THREE from 'three';
+import { clamp, dampAngle, smooth } from '../../../core/math';
+import { trueAt } from '../../../core/origin';
+import { Geo } from '../../../models/geo';
+import type { Rig } from '../../../models/people';
+import { J } from '../../../models/skin';
+import { DAY, inkMat } from '../../../render/ink';
+import type { Sight } from '../../../render/field';
+import type { Here } from '../../../world/contract';
+import { PACE } from './folk';
+import type { Folk } from './folkshow';
+import { FRAMES, FIVE_AT, QUAY, SIX } from './plan';
+import { DYED } from './trades';
+
+const H = Math.PI / 2, V = () => new THREE.Vector3(), F5 = FRAMES[4], F6 = FRAMES[5], W5 = F5.b.wide / 2, Q5 = F5.b.level + QUAY, W6 = F6.b.wide / 2;
+/** What the vats leave on whoever has worked at them: strong, because it is on people. Sunday first: then it is what is left of Saturday. */
+export const STAIN = [0x8d5f86, 0xb02f38, 0x2f62b0, 0xc9822a, 0x3f8a48, 0x22386f, 0x83407a] as const;
+/** 0 to 6: at five in the morning the vats are emptied, and an hour later everybody has it on their arms. */
+export const today = () => (((DAY.day - (DAY.hour < 6 ? 1 : 0)) % 7) + 7) % 7;
+const SKIN = new Map<THREE.BufferGeometry, Float32Array>(), C = new THREE.Color(), D = new THREE.Color();
+/** Hands and arms up to the elbow, wherever there is skin. It is darkest at the nails, and gets thin before it ends. */
+export function stain(r: Rig, colour: number) {
+  const g = r.mesh.geometry, c = g.getAttribute('color') as THREE.BufferAttribute | undefined, si = g.getAttribute('skinIndex') as THREE.BufferAttribute, sw = g.getAttribute('skinWeight') as THREE.BufferAttribute; if (!c || !si || !sw) return;
+  let was = SKIN.get(g); if (!was) SKIN.set(g, (was = Float32Array.from({ length: c.count * 3 }, (_, i) => c.getComponent((i / 3) | 0, i % 3)))); C.setHex(r.look.skin ?? 0xd9a27a); D.setHex(colour); const fore = new Set<number>([J.fL, J.fR]), hand = new Set<number>([J.hL, J.hR, J.gL, J.gR, J.kL, J.kR, J.uL, J.uR, J.pL, J.pR]);
+  for (let i = 0; i < c.count; i++) { let h = 0, f = 0; for (let k = 0; k < 4; k++) { const j = si.getComponent(i, k), w = sw.getComponent(i, k); if (hand.has(j)) h += w; else if (fore.has(j)) f += w; } if (h + f < 0.4) continue; const a = was[i * 3], b = was[i * 3 + 1], d = was[i * 3 + 2], m = Math.max(a, 1e-3) / Math.max(C.r, 1e-3); /* skin in light or shade, and no cloth */ if (Math.abs(b / m - C.g) + Math.abs(d / m - C.b) > 0.09 || m > 1.6 || m < 0.25) continue; const k = 0.86 * clamp(h + f * 0.92), v = 0.75 + 0.25 * m; c.setXYZ(i, a + (D.r * v - a) * k, b + (D.g * v - b) * k, d + (D.b * v - d) * k); }
+  c.needsUpdate = true;
+}
+const worn = (g: Geo, key: string) => { const m = inkMat({ vertexColors: true, paint: 0.2, key }); m.userData.region = true; return [g.build(), m] as const; };
+const many = (g: Geo, n: number, key: string, shade = false) => { const [q, m] = worn(g, key), i = new THREE.InstancedMesh(q, m, n); i.frustumCulled = false; i.castShadow = shade; i.receiveShadow = true; i.count = 0; return i; };
+/** From one point to the other, drawn along y. */
+const between = (() => { const u = V(), up = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), s = V(); return (M: THREE.Matrix4, a: THREE.Vector3, b: THREE.Vector3, w: number, mid: { x: number; z: number }) => { u.subVectors(b, a); const l = u.length(); q.setFromUnitVectors(up, u.divideScalar(l || 1)); return M.compose(s.set(a.x - mid.x, a.y, a.z - mid.z), q, u.set(w, l, w)); }; })();
+const fist = (r: Rig, left: boolean, o: THREE.Vector3) => { const h = left ? r.hL : r.hR; h.updateWorldMatrix(true, false); return trueAt(h.localToWorld(o.set(0, -0.07, 0.01))); };
+
+/** Ducks: three go along the edge in a row, two stand on their heads in the water. */
+function duck() { const b = new Geo(), f = new Geo(), W = 0xf2ead6, G = 0xb9ab90; b.push(0, 0.17, 0, 0, H); b.lathe([[0.012, -0.2], [0.05, -0.16], [0.095, -0.06], [0.1, 0.05], [0.07, 0.14], [0.03, 0.18], [0, 0.185]], 9, [G, W, W, W, W, W]); b.pop(); for (const s of [-1, 1]) { b.push(s * 0.085, 0.19, -0.03, 0, H); b.lathe([[0.004, -0.15], [0.034, -0.05], [0.036, 0.04], [0, 0.1]], 6, [0x8f8268, G, 0xcabd9f]); b.pop(); } b.beam([0, 0.2, 0.13], [0, 0.34, 0.19], 0.055, W); b.blob(0.056, W, 0, 0.37, 0.2, 0.95, 0.02, 1); b.box(0.045, 0.018, 0.08, 0xd9a040, 0, 0.35, 0.275); for (const s of [-1, 1]) b.blob(0.01, 0x2c2624, s * 0.045, 0.385, 0.225, 1, 0, 0);
+  f.beam([0, 0.11, 0], [0, 0.015, 0], 0.018, 0xffffff); f.quad([-0.045, 0.012, 0.085], [0.045, 0.012, 0.085], [0.014, 0.012, -0.012], [-0.014, 0.012, -0.012], 0xffffff); f.quad([-0.014, 0.01, -0.012], [0.014, 0.01, -0.012], [0.045, 0.01, 0.085], [-0.045, 0.01, 0.085], 0xffffff); return [b, f] as const; }
+const ROW = { x: W5 + 0.5, z0: -2.4, z1: 13.2 } as const, DIVE = [[-62.5, 5.2, 0.6], [-61.2, 6.4, 2.4]] as const;
+
+export class Blue {
+  group = new THREE.Group(); private day = -1; private poles: THREE.InstancedMesh; private sheet: THREE.Mesh; private ducks: THREE.InstancedMesh; private feet: THREE.InstancedMesh; private drops: THREE.InstancedMesh; private t = 0; private dt = 0; private fall: { x: number; y: number; z: number; v: number; to: number; t: number }[] = []; private s = 0; private dir = 1; private rest = 0; private M = new THREE.Matrix4(); private N = new THREE.Matrix4(); private a = V(); private b = V(); private e = new THREE.Euler(); private q = new THREE.Quaternion(); private one = V(); private next = 0;
+  /** How long the whole line is still shaking (rooms/works.ts). */ shaken = 0; private pour = 0;
+  constructor(here: Pick<Here, 'show' | 'mid'>, private folk: Folk, private level: () => number) {
+    const g = new Geo(); g.cyl(1, 1, 1, 6, 0xb08f68, 0, 0, 0); this.poles = many(g, 8, 'poles', true); const s = new Geo(), n = 9; for (let i = 0; i < n; i++) { const w = (k: number) => (k === 0 || k === n ? 0.5 : 0.85 + 0.25 * Math.sin(k * 2.2)); s.push(0, i / n, 0, i * 0.9); s.lathe([[w(i), 0], [w(i + 1), 1 / n]], 5, i % 2 ? 0x5b86b8 : 0xdfe6e2); s.pop(); } this.sheet = new THREE.Mesh(...worn(s, 'wrung')); this.sheet.frustumCulled = false; this.sheet.matrixAutoUpdate = false; this.sheet.castShadow = true;
+    const [body, foot] = duck(); this.ducks = many(body, ROW3 + DIVE.length, 'duck', true); this.feet = many(foot, (ROW3 + DIVE.length) * 2, 'duckfoot'); const d = new Geo(); d.blob(1, 0xffffff, 0, 0, 0, 1.7, 0, 0); this.drops = many(d, 90, 'drops'); this.group.position.set(here.mid.x, 0, here.mid.z); this.group.add(this.poles, this.sheet, this.ducks, this.feet, this.drops); here.show(this.group); this.mid = here.mid;
+  }
+  private mid: { x: number; z: number };
+  step(dt: number) { this.dt += dt; }
+  /** A drop, from the cloth down to `to`. */
+  private let(x: number, y: number, z: number, to: number) { if (this.fall.length < 80) this.fall.push({ x, y, z, v: 0, to, t: 0 }); }
+  look(eye: Sight) {
+    const dt = Math.min(this.dt, 0.1), t = (this.t += dt); this.dt = 0; const P = this.folk.people, by = (id: string) => P.find(b => b.p.id === id), near = Math.hypot(eye.x - this.mid.x, eye.z - this.mid.z) < 170; this.group.visible = near; if (!near) return;
+    { const d = today(); let all = true; for (const b of P) if (DYED.has(b.own.id)) { if (!b.rig) all = false; else if (this.day !== d || !SKIN.has(b.rig.mesh.geometry)) stain(b.rig, STAIN[d]); } if (all && this.day !== d) { this.day = d; D.setHex(STAIN[d]); for (let i = 0; i < this.feet.instanceMatrix.count; i++) this.feet.setColorAt(i, D); this.feet.instanceColor!.needsUpdate = true; } }
+    /* a pole goes through both fists, and its foot stands in the vat */ { let n = 0; for (const b of P) { if (b.p.does !== 'stir' || !b.rig?.root.visible) continue; const up = fist(b.rig, true, this.a), low = fist(b.rig, false, this.b), l = Math.max(0.12, up.distanceTo(low)); const top = up.clone().addScaledVector(up.clone().sub(low), 0.42 / l), foot = low.clone().addScaledVector(low.clone().sub(up), 0.95 / l); this.poles.setMatrixAt(n++, between(this.M, foot, top, 0.026, this.mid)); } this.poles.count = n; this.poles.instanceMatrix.needsUpdate = true; }
+    { const a = by('bl.wring1')?.rig, b = by('bl.wring2')?.rig, on = !!a?.root.visible && !!b?.root.visible; this.sheet.visible = on; if (on) { fist(a!, true, this.a).lerp(fist(a!, false, this.b), 0.5); const p = this.a.clone(), q = fist(b!, true, this.b).clone().lerp(fist(b!, false, this.a), 0.5), u = q.clone().sub(p).normalize(); p.addScaledVector(u, -0.16); q.addScaledVector(u, 0.16); between(this.sheet.matrix, p, q, 0.075, this.mid); this.sheet.matrixWorldNeedsUpdate = true; if (Math.random() < dt * 5) { const k = 0.3 + 0.4 * Math.random(); this.let(p.x + (q.x - p.x) * k, p.y - 0.08, p.z + (q.z - p.z) * k, Q5); } } }
+    // the ducks: whoever is in front goes, stands and looks; the others do it after him
+    { const all = ROW.z1 - ROW.z0 - 1; if (this.rest > 0) this.rest -= dt; else { this.s += this.dir * 0.42 * PACE.now * dt; if (this.s > all || this.s < 0) { this.s = clamp(this.s, 0, all); this.dir *= -1; this.rest = 5; } } const go = this.rest > 0 ? 0 : PACE.now ? 1 : 0; let f = 0; for (let i = 0; i < ROW3; i++) { const s = this.s + (this.dir > 0 ? (ROW3 - 1 - i) * 0.42 : i * 0.42), [x, z] = F5.out(ROW.x + 0.05 * Math.sin(s * 3 + i), ROW.z0 + s), ph = t * 11 + i * 2, yaw = F5.ry + (this.dir > 0 ? 0 : Math.PI) + (go ? 0 : 0.7 * Math.sin(t * 0.5 + i * 2)); this.q.setFromEuler(this.e.set(0, yaw, 0.1 * Math.sin(ph) * go)); this.ducks.setMatrixAt(i, this.M.compose(this.a.set(x - this.mid.x, Q5 + 0.012 * Math.abs(Math.sin(ph)) * go, z - this.mid.z), this.q, this.one.setScalar(1))); for (const e of [-1, 1]) { const w = Math.sin(ph + (e > 0 ? 0 : Math.PI)) * go; this.q.setFromEuler(this.e.set(0, yaw, 0)); this.feet.setMatrixAt(f++, this.M.compose(this.a.set(x - this.mid.x + Math.cos(yaw) * e * 0.05 + Math.sin(yaw) * w * 0.05, Q5 + 0.03 * Math.max(0, Math.cos(ph + (e > 0 ? 0 : Math.PI))) * go, z - this.mid.z - Math.sin(yaw) * e * 0.05 + Math.cos(yaw) * w * 0.05), this.q, this.one)); } }
+      DIVE.forEach(([x, z, yaw], i) => { const c = (t * 0.11 + i * 0.47) % 1, down = smooth(0.1, 0.16, c) * (1 - smooth(0.62, 0.7, c)), [X, Z] = F5.out(x + 0.3 * Math.sin(t * 0.09 + i), z + 0.3 * Math.cos(t * 0.07 + i)), y = this.level() - 0.1 + 0.01 * Math.sin(t * 2 + i); this.N.compose(this.a.set(X - this.mid.x, y + 0.02 * down, Z - this.mid.z), this.q.setFromEuler(this.e.set(1.45 * down, yaw + F5.ry + 0.4 * Math.sin(t * 0.1 + i * 2), 0, 'YXZ')), this.one.setScalar(1)); this.e.order = 'XYZ'; this.ducks.setMatrixAt(ROW3 + i, this.N); for (const e of [-1, 1]) { /* it paddles, up there in the air */ const w = Math.sin(t * 9 + (e > 0 ? 0 : Math.PI)); this.M.makeRotationX(w * 0.5 - 0.5 * down); this.M.setPosition(e * 0.05, 0.05 + 0.02 * down, -0.05); this.feet.setMatrixAt(f++, this.M.premultiply(this.N)); } }); this.ducks.count = ROW3 + DIVE.length; this.feet.count = f; this.ducks.instanceMatrix.needsUpdate = this.feet.instanceMatrix.needsUpdate = true; }
+    // under a line of cloth it drips, and he has a hat
+    { const b = by('bl.hat'), r = b?.rig; if (b && r?.root.visible) { const [, z] = F5.into(b.x, b.z), wet = LINES.some(l => Math.abs(l - z) < 1.7); if (wet && t > this.next) { this.next = t + 0.22 + 0.5 * Math.random(); const a = Math.random() * 6.3, k = 0.16 * Math.sqrt(Math.random()); this.let(b.x + Math.cos(a) * k, b.y + 5.4, b.z + Math.sin(a) * k, b.y + 1.78); } } }
+    if (this.shaken > 0) { this.shaken = Math.max(0, this.shaken - dt); this.pour += dt * 62 * Math.min(1, this.shaken); while (this.pour > 1) { this.pour--; const x = -W5 + 2 + Math.random() * 30, [X, Z] = F5.out(x, -12 + (Math.random() - 0.5) * 0.9); this.let(X, Q5 + 4.6 + Math.random() * 1.6, Z, this.level() + (Math.abs(x + W5 - 2) < 26 && Math.random() < 0.3 ? 0.55 : 0)); } }
+    { let n = 0; for (const f of this.fall) { if (f.t === 0) { f.v += 9.8 * dt; f.y -= f.v * dt; if (f.y <= f.to) { f.y = f.to; f.t = 0.001; } else { const l = 0.012 + Math.min(0.05, f.v * 0.006); this.drops.setMatrixAt(n++, this.M.compose(this.a.set(f.x - this.mid.x, f.y, f.z - this.mid.z), this.q.identity(), this.one.set(0.013, l, 0.013))); continue; } } /* and it goes to pieces */ f.t += dt; for (let i = 0; i < 3 && n < 90; i++) { const a = i * 2.1 + f.x * 7, d = f.t * 0.8; this.drops.setMatrixAt(n++, this.M.compose(this.a.set(f.x - this.mid.x + Math.cos(a) * d, f.y + 1.5 * f.t - 5 * f.t * f.t, f.z - this.mid.z + Math.sin(a) * d), this.q.identity(), this.one.setScalar(0.011))); } } this.fall = this.fall.filter(f => f.t < 0.3); D.setHex(STAIN[today()]).lerp(C.setHex(0xffffff), 0.35); (this.drops.material as THREE.MeshBasicMaterial).color?.copy(D); this.drops.count = Math.min(n, 90); this.drops.instanceMatrix.needsUpdate = true; }
+  }
+}
+const ROW3 = 3, LINES = [-23, -12];
+
+/** It lives in the house with the blue shutters, or in the one beside it. At every full quarter of an hour it sets out, and nobody has ever found out where to. */
+const RUN = { d: 1.75, z0: -22.4, z1: 54 } as const, FUR = 0xf0e3c8, SPOT = 0xa8653e;
+export class Dog {
+  group = new THREE.Group(); private body: THREE.Mesh; private legs: THREE.InstancedMesh; private s = 0; private dir = 1; private v = 0; private ph = 0; private was = -1; private dt = 0; private yaw = 0; private M = new THREE.Matrix4(); private N = new THREE.Matrix4(); private sits = 1; x = 0; z = 0;
+  constructor(here: Pick<Here, 'show' | 'mid'>) {
+    const b = new Geo(), l = new Geo(); b.push(0, 0.2, 0, 0, H); b.lathe([[0, -0.17], [0.055, -0.15], [0.075, -0.06], [0.078, 0.05], [0.066, 0.13], [0, 0.16]], 9, [SPOT, SPOT, FUR, FUR, FUR]); b.pop(); b.beam([0, 0.23, 0.12], [0, 0.33, 0.18], 0.075, FUR); b.blob(0.07, FUR, 0, 0.365, 0.2, 0.92, 0.02, 1); b.box(0.055, 0.045, 0.075, FUR, 0, 0.325, 0.275); b.blob(0.015, 0x2c2624, 0, 0.36, 0.315, 1, 0, 0); for (const s of [-1, 1]) { b.push(s * 0.05, 0.41, 0.17, 0, 0, -s * 0.35); b.lathe([[0.032, 0], [0.02, 0.05], [0, 0.085]], 5, SPOT); b.pop(); b.blob(0.012, 0x2c2624, s * 0.034, 0.38, 0.262, 1, 0, 0); } b.tube([[0, 0.25, -0.15], [0, 0.34, -0.2], [0, 0.39, -0.15], [0, 0.37, -0.1]], 0.024, 0.014, 5, SPOT);
+    /* round its neck a band with a very small bell */ b.push(0, 0.275, 0.148, 0, 0.55); b.cyl(0.052, 0.052, 0.022, 9, 0x8c3f36, 0, -0.01, 0); b.pop(); b.blob(0.017, 0xe2b45a, 0, 0.238, 0.195, 1, 0, 0); l.beam([0, 0, 0], [0, -0.15, 0], 0.032, FUR); l.box(0.036, 0.022, 0.05, FUR, 0, -0.165, 0.008); this.body = new THREE.Mesh(...worn(b, 'dog')); this.body.castShadow = true; this.body.matrixAutoUpdate = false; this.legs = many(l, 4, 'dogleg'); this.legs.count = 4; this.group.position.set(here.mid.x, 0, here.mid.z); this.mid = here.mid; this.group.add(this.body, this.legs); here.show(this.group); this.yaw = F6.ry;
+  }
+  private mid: { x: number; z: number };
+  step(dt: number) { this.dt += dt; }
+  look(eye: Sight) {
+    const dt = Math.min(this.dt, 0.1), q = Math.floor(DAY.hour * 4), L = RUN.z1 - RUN.z0; this.dt = 0; if (this.was < 0) this.was = q; const out = this.s > 0 && this.s < L; if (q !== this.was && !out) { this.was = q; this.s = clamp(this.s, 0.01, L - 0.01); }
+    this.v += ((this.s > 0 && this.s < L ? 1.9 * PACE.now : 0) - this.v) * Math.min(1, dt * 5); this.s = clamp(this.s + this.dir * this.v * dt * (this.s > 0 && this.s < L ? 1 : 0), 0, L); if (this.s === 0 && this.dir < 0) this.dir = 1; if (this.s === L && this.dir > 0) this.dir = -1; const go = clamp(this.v / 1.5) * (this.s > 0 && this.s < L ? 1 : 0); this.sits += ((go > 0.05 ? 0 : 1) - this.sits) * Math.min(1, dt * 4);
+    const [x, z] = F6.out(-W6 - RUN.d + 0.12 * Math.sin(this.s * 0.7), RUN.z0 + this.s); this.x = x; this.z = z; const dc = Math.hypot(eye.x - x, eye.z - z); this.group.visible = dc < 90; if (!this.group.visible) return; this.yaw = dampAngle(this.yaw, F6.ry + (this.s === 0 || this.s === L ? H : this.dir > 0 ? 0 : Math.PI), 7, dt); this.ph += this.v * dt * 9; const p = this.ph, sit = this.sits;
+    this.N.makeRotationFromEuler(new THREE.Euler(-0.5 * sit + 0.05 * Math.sin(p) * go, this.yaw, 0.04 * Math.sin(p * 0.5) * go, 'YXZ')); this.N.setPosition(x - this.mid.x, SIX.quay + 0.03 * Math.abs(Math.sin(p)) * go - 0.03 * sit, z - this.mid.z); this.body.matrix.copy(this.N); this.body.matrixWorldNeedsUpdate = true;
+    for (let i = 0; i < 4; i++) { const f = i < 2, s = i % 2 ? 1 : -1; this.M.makeRotationX(0.75 * Math.sin(p + (f ? 0 : Math.PI) + (s > 0 ? 0.5 : 0)) * go + (f ? 0.5 : 1.35) * sit); this.M.setPosition(s * 0.042, 0.175 - (f ? 0 : 0.03 * sit), f ? 0.09 : -0.1); this.legs.setMatrixAt(i, this.M.premultiply(this.N)); } this.legs.instanceMatrix.needsUpdate = true;
+  }
+}

@@ -7,8 +7,10 @@ import { chairs, nobody } from './play/props';
 import { hurdles } from './play/hurdles';
 import { belfry } from './play/belfry';
 import { side } from './play/side';
+import { gate } from './rooms/gate';
+import { works } from './rooms/works';
 import { LM, PAGES, TALK } from './story';
 
 /** The Stair Country, put together: each part comes from the folder of whoever builds it. `bare.ts` still knows the way on foot through it, for the tools. */
-const region: Region = { id: 'stair', places: [...PLACES, nobody, chairs, hurdles, belfry], packs: PACKS, roofs: STAIR_ROOFS, get people() { return spawns(); }, pages: PAGES, landmarks: LM, talk: TALK, side, proofs: [], fires: {}, keys: null, air: null, open, close };
+const region: Region = { id: 'stair', places: [...PLACES, nobody, chairs, hurdles, belfry], packs: PACKS, roofs: STAIR_ROOFS, get people() { return spawns(); }, pages: PAGES, landmarks: LM, talk: TALK, side: (g, T) => works(g, T, gate(g, T, side(g, T))), proofs: [], fires: {}, keys: null, air: null, open, close };
 export default region;

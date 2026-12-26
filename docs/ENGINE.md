@@ -279,7 +279,7 @@ Kept as it is and easy to trip over: `INKSTONES` are x, z, y and no `At`. `fire0
 | Coming in, going out | 1.2 to 1.7 s, 0.2 to 0.3 s |
 | Missing, broken, there again, no worker, `file://` | all pass. |
 
-**How large it may get** (decided 25 December): the one file may grow with the world, up to 45 MB. What may not grow is the start. So the delta and the engine stay under 14 MB of what is parsed at the start (13.0 now), and every other region lies in the file as text that nobody reads until it is called for. The builder for the worker costs 0.31 MB once, as soon as there is a region at all.
+**How large it may get** (decided 25 December): the one file may grow with the world, up to 45 MB. What may not grow is the start. So the delta and the engine stay under 14 MB of what is parsed at the start (13.0 now), and every other region lies in the file as text that nobody reads until it is called for. The builder for the worker costs 0.31 MB once, as soon as there is a region at all. The Stair Country, the largest region that is planned, may take up to 2.6 MB of that file (2,600 kB, decided 26 December); rooms in it are paid with shared parts first.
 
 **What the start costs**, in processor time until the first picture stands (a shared machine without a graphics card: the clock scatters by 12 s, processor time by half a second; five runs of the split builds, four of the files, in turn):
 

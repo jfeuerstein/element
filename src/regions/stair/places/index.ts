@@ -11,6 +11,8 @@ import { Shut, shut, TWO } from './night';
 import { sign } from '../rooms/fronts';
 import { load, SECOND, THIRD, treads, Wardrobe } from './climb';
 import { type Folk, people } from './folkshow';
+import { Blue, Dog } from './small';
+import { FIFTH, SIXTH } from './trades';
 import { gullet, tail } from './gullet';
 import { Blueing, fifth } from './fifth';
 import { Hourwater, sixth } from './sixth';
@@ -92,16 +94,16 @@ const b4: Place = {
     };
   },
 };
-export interface FifthLife extends Life { notes: Notes; run: Blueing }
+export interface FifthLife extends Life { notes: Notes; run: Blueing; folk: Folk; small: Blue }
 const b5: Place = {
   id: 'b5', at: FRAMES[4].out(0, 0), r: 90, near: 330, /* with the Fourth, or cloth would come up over its wall while one looks */
   *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* fifth(names(kit, kits)), kits }; },
-  *live(here): Generator<void, FifthLife> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Blueing(here), far = new Faint([...R.rollers, R.stage], 28, 150); R.step(water, 0); yield; return { notes: D.notes, run: R, step(dt) { R.step(water, dt); }, look(eye, sun) { P?.look(eye, sun); far.look(eye); }, close() { R.close(); } }; },
+  *live(here): Generator<void, FifthLife> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Blueing(here); let t = 0; const C = yield* people(here, FIFTH, () => water.level(5), () => t), B = new Blue(here, C.folk, () => water.level(5)), far = new Faint([...R.rollers, R.stage], 28, 150); R.step(water, 0); yield; return { notes: D.notes, run: R, folk: C.folk, small: B, step(dt, me) { t += dt; R.step(water, dt); C.step(dt, me); B.step(dt); }, look(eye, sun) { P?.look(eye, sun); C.look(eye, sun); B.look(eye); far.look(eye); }, close() { R.close(); } }; },
 };
-export interface SixthLife extends Life { notes: Notes; run: Hourwater; peg(x: number, y: number, z: number): Peg | null; turn(q: Pick<Peg, 'kind' | 'n'>, up: boolean): boolean }
+export interface SixthLife extends Life { notes: Notes; run: Hourwater; folk: Folk; dog: Dog; peg(x: number, y: number, z: number): Peg | null; turn(q: Pick<Peg, 'kind' | 'n'>, up: boolean): boolean }
 const b6: Place = {
   id: 'b6', at: FRAMES[5].out(0, 0), r: 190, near: 150,
   *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* sixth(names(kit, kits)), kits }; },
-  *live(here): Generator<void, SixthLife> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Hourwater(here), few = R.boats, far = new Faint(few.sails, 60, 330), wide = new Faint([few.still, ...R.floats], 70, 330, FRAMES[5]), [bx, bz] = FRAMES[5].out(BELL.x, BELL.z), house = here.kit('stair.6.in').mesh, dark = here.kit('stair.6.dark').mesh; let inside: boolean | null = null; R.step(water, 0); yield; return { notes: D.notes, run: R, peg: near(D.notes), turn: (q, up) => turn(here, q, up), step(dt, me) { R.step(water, dt, me); }, look(eye, sun) { P?.look(eye, sun); R.look(eye); far.look(eye); wide.look(eye); const n = Math.hypot(eye.x - bx, eye.z - bz) < 62; if (n !== inside) { inside = n; house.visible = n; dark.visible = !n; } } }; },
+  *live(here): Generator<void, SixthLife> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Hourwater(here), few = R.boats, far = new Faint(few.sails, 60, 330), wide = new Faint([few.still, ...R.floats], 70, 330, FRAMES[5]), [bx, bz] = FRAMES[5].out(BELL.x, BELL.z), house = here.kit('stair.6.in').mesh, dark = here.kit('stair.6.dark').mesh; let inside: boolean | null = null; R.step(water, 0); yield; let t = 0; const C = yield* people(here, SIXTH, () => water.level(6), () => t), dog = new Dog(here); yield; return { notes: D.notes, run: R, folk: C.folk, dog, peg: near(D.notes), turn: (q, up) => turn(here, q, up), step(dt, me) { t += dt; R.step(water, dt, me); C.step(dt, me); dog.step(dt); }, look(eye, sun) { P?.look(eye, sun); C.look(eye, sun); dog.look(eye); R.look(eye); far.look(eye); wide.look(eye); const n = Math.hypot(eye.x - bx, eye.z - bz) < 62; if (n !== inside) { inside = n; house.visible = n; dark.visible = !n; } } }; },
 };
 export const PLACES: Place[] = [city, b4, b3, b1, b2, b5, b6, gullet, afar('far4', [4, 5], 'b4'), afar('far3', [3], 'b3'), afar('far1', [1], 'b1'), afar('far2', [2], 'b2'), afar('far6', [6], 'b6'), afar('far7', [7]), afar('far8', [8, 9, 10]), afar('far11', [11, 12])];

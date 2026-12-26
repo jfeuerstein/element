@@ -22,7 +22,7 @@ test('one can stand on every plank of the board, and between them is water', () 
 });
 test('a piece that is sent goes to its square and stays there', () => { const q = life.pieces[0], [i, j] = [q.i, q.j]; assert.ok(!life.send(q, 3, 3)); assert.ok(!life.send(q, life.pieces[1].i, life.pieces[1].j)); assert.ok(life.send(q, i, j + 1)); for (let n = 0; n < 480; n++) life.step({ level: () => 123 }, 1 / 120); assert.ok(Math.hypot(q.x - i * LILY.pitch, q.z - (j + 1) * LILY.pitch) < 0.06, `${q.x} ${q.z}`); });
 test('up to the bell: over the roofs, along the landing, three flights, and beside the rim', () => {
-  const B = P.BELL, m = SIX.way, a = (x, z) => [B.x + x, B.z + z]; assert.equal(walk([[-201, B.z], [-158.8, B.z]], SIX.five + 0.4), SIX.landing, 'gangway'); assert.equal(walk([a(1.1, 4), a(m, 0), a(m, -m), a(-m, -m), a(-m, m), a(m, m)], SIX.landing), SIX.top);
+  const B = P.BELL, m = SIX.way, a = (x, z) => [B.x + x, B.z + z]; assert.equal(walk([[-201, B.z], [-158.8, B.z]], SIX.five + 0.4), SIX.landing, 'gangway'); assert.equal(walk([/* where one stands at the rope */ a(1.1, 0), a(m, 0), a(m, -m), a(-m, -m), a(-m, m), a(m, m)], SIX.landing), SIX.top);
 });
 test('the lantern stands at the four boards at the four quarters', async () => { const H = await load('/src/regions/stair/places/hourwater.ts'); for (let i = 1; i < 5; i++) assert.ok(Math.abs(H.lanternAt(i / 4) - H.markAt(i)) < 0.05); });
 test('whoever sails here meets nothing, at high and at low water, and stays away from the four that the stroke wakes', () => {

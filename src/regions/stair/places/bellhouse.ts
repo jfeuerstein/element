@@ -64,6 +64,7 @@ function bed(k: Kit) {
   g.blob(0.24, 0xf4efe2, x, L + 0.6, z + l * 0.37, 0.42, 0, 2); g.box(0.62, 0.1, 0.28, 0xf4efe2, x, L + 0.53, z + l * 0.37); for (const a of [-0.12, 0.12]) { g.box(0.11, 0.09, 0.27, 0x4b3a30, x + 0.1 + a, L, z - 0.55); g.box(0.1, 0.24, 0.11, 0x54423a, x + 0.1 + a, L + 0.07, z - 0.63); }
   // the shelf between the bed and the slot
   const sx = x + 0.1, sz = z + l / 2 + 0.42; for (const a of [-0.45, 0.45]) g.box(0.07, 1.25, 0.34, OILED, sx + a, L, sz); for (const y of [0.12, 0.62, 1.16]) g.box(0.97, 0.05, 0.36, PLANK[1], sx, L + y, sz); for (const [a, y, n, s] of [[-0.3, 0.17, 'jarC', 0.62], [0.05, 0.17, 'jarC', 0.56], [0.32, 0.17, 'tin', 1], [-0.28, 0.67, 'tin', 1], [0.02, 0.67, 'tin', 0.9]] as const) k.part(n, sx + a, L + y, sz, a * 7, s, n === 'tin' ? [] : [0x8a6440]); g.box(0.3, 0.07, 0.22, 0xc9b48a, sx + 0.28, L + 0.67, sz, 0.8); g.beam([sx - 0.34, L + 1.22, sz], [sx + 0.02, L + 1.22, sz + 0.03], 0.05, 0x6b6763); g.lathe([[0.09, 0], [0.1, 0.12], [0.02, 0.2], [0.018, 0.26]], 8, 0x77705f, sx + 0.25, L + 1.19, sz); g.beam([sx + 0.27, L + 1.32, sz], [sx + 0.45, L + 1.42, sz], 0.018, 0x77705f);
+  /* the light he leaves on for whoever comes up: it hangs where it shines on the bed and on the hands */ { const [a, b] = [D.leaf.x + D.leaf.w + 0.17, D.leaf.z]; g.beam([a, L + 2.2, b], [a + 0.1, L + 2.3, b + 0.62], 0.07, OILED); k.lantern(a + 0.1, L + 1.86, b + 0.56, 0.19, 0xffb45a, 0.4); }
   // the two posts of the leaf. In the right one, near the floor, sits a peg: it is worn, and it is why the leaf never closes
   const { x: hx, z: hz, w: lw, h: lh } = D.leaf; for (const [a, s] of [[hx - 0.14, 0.24], [hx + lw + 0.17, 0.2]] as const) g.box(s, lh + 0.4, 0.24, OILED, a, L, hz); g.box(lw + 0.6, 0.16, 0.2, OILED, hx + lw / 2, L + lh + 0.32, hz); g.box(lw, 0.05, 0.2, OILED, hx + lw / 2, L, hz); g.beam([hx + lw + 0.12, L + 0.24, hz + 0.02], [hx + lw - 0.1, L + 0.24, hz + 0.2], 0.06, 0xd0b487); /* on the post the other half of the hinge */ for (const y of [0.42, 1.42]) { g.cyl(0.055, 0.055, 0.2, 10, 0x55534f, hx - 0.01, L + y - 0.1, hz); g.box(0.24, 0.13, 0.27, 0x55534f, hx - 0.15, L + y - 0.065, hz); }
 }
@@ -92,14 +93,16 @@ export function solids(k: Kit) {
   for (const [x, z, a, b] of [[5.6, 3.2, 1.0, 3.6], [5.4, -5.1, 1.9, 1.3]] as const) k.col(a, 0.6, b, X + x, D.floor, Z + z, wood);
 }
 /** The planks of the landing, with the hole for the bucket (`a` to `b` across, `h` half its length) and the slot. */
-export function planks(k: Kit, a: number, b: number, h: number) { const c = (cage + 0.8) / 2, s = D.slot, L = TOP, put = (x0: number, x1: number, z0: number, z1: number) => k.g.box(x1 - x0, 0.6, z1 - z0, OILED, X + (x0 + x1) / 2, L, Z + (z0 + z1) / 2); put(-c, a, -c, s.z0); put(b, c, -c, s.z0); put(a, b, -c, -h); put(a, b, h, s.z0); put(-c, s.x0, s.z0, s.z1); put(s.x1, c, s.z0, s.z1); put(-c, c, s.z1, c); }
+const BOARD = 0.46;
+export function planks(k: Kit, a: number, b: number, h: number) { const c = (cage + 0.8) / 2, s = D.slot, L = TOP, put = (x0: number, x1: number, z0: number, z1: number) => { if (x1 - x0 < 0.01 || z1 - z0 < 0.01) return; k.g.box(x1 - x0, 0.53, z1 - z0, DARK, X + (x0 + x1) / 2, L, Z + (z0 + z1) / 2); /* boards that go all the way across; each stretch takes up where the last one ended */ for (let i = Math.floor((z0 + c) / BOARD); -c + i * BOARD < z1; i++) { const a = Math.max(z0, -c + i * BOARD + 0.012), b = Math.min(z1, -c + (i + 1) * BOARD - 0.012); if (b - a > 0.02) k.g.box(x1 - x0, 0.07, b - a, [OILED, 0x66523f, 0x574435, 0x6b5644][(i * 7) % 4], X + (x0 + x1) / 2, L + 0.53, Z + (a + b) / 2); } }; put(-c, a, -c, s.z0); put(b, c, -c, s.z0); put(a, b, -c, -h); put(a, b, h, s.z0); put(-c, s.x0, s.z0, s.z1); put(s.x1, c, s.z0, s.z1); put(-c, c, s.z1, c); }
 
+/** The leaf in the Sixth that stands just now, for whoever wants to push it (rooms/gate.ts). */ export const LEAF: { now: Leaf | null } = { now: null };
 /** The leaf as it hangs: a finger moves it, it makes no sound, and it falls to again by itself, because he has hung it so; but never quite. */
 export class Leaf {
   a: number = D.leaf.rest; v = 0; /** it has just touched the peg */ hit = false; private t = 0;
   constructor(private m: Mover, private out: (x: number, z: number) => readonly [number, number], private ry: number) { this.set(); }
   push(v = 1.55) { this.v = v; this.a = Math.max(this.a, D.leaf.rest + 0.01); }
   get still() { return this.v === 0 && this.a <= D.leaf.rest + 1e-6; }
-  step(dt: number) { this.hit = false; if (this.still) return; this.t += dt; for (let n = Math.ceil(dt / 0.01), i = 0; i < n; i++) { const d = dt / n; this.v += (-0.35 * Math.min(1, this.a * 1.6) - 0.55 * this.v) * d; this.a = Math.min(1.95, this.a + this.v * d); if (this.a <= D.leaf.rest) { this.a = D.leaf.rest; this.v = 0; this.hit = true; break; } } this.set(); }
+  step(dt: number) { if (this.still) return; this.t += dt; for (let n = Math.ceil(dt / 0.01), i = 0; i < n; i++) { const d = dt / n; this.v += (-0.35 * Math.min(1, this.a * 1.6) - 0.55 * this.v) * d; this.a = Math.min(1.95, this.a + this.v * d); if (this.a <= D.leaf.rest) { this.a = D.leaf.rest; this.v = 0; this.hit = true; break; } } this.set(); }
   /** It opens towards the bed: +z. */ private set() { const [x, z] = this.out(X + D.leaf.x, Z + D.leaf.z); this.m.to(x, SIX.landing, z, this.ry - this.a); }
 }
