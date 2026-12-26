@@ -144,7 +144,7 @@ export const scenes: Scene[] = [
 
   // ── Halfmountain. You walk the line, and it lies where you walked. `line_need` takes the place of `lowen_page`
   { id: 'line_need', who: 'lowen', when: c => said(c, 'lowen_first') && !way(c, 'halfmountain'), *say(c) {
-    yield '~n Stone left until Friday. After that, thirty people go home. ~n So: a new line.'; yield '~n It is always drawn by a stranger. ~F A stranger leaves again.'; yield '*~n He gives you a red cord, and pegs. "Where it lies the hill ends," he says.'; c.act('stair:cord'); } },
+    yield '~n Stone left until Friday. Then thirty people go home. ~n So: a new line.'; yield '~n Always drawn by a stranger. ~F A stranger leaves again.'; yield '*~n He gives you a red cord, and pegs. "Where it lies the hill ends," he says.'; c.act('stair:cord'); } },
   { id: 'thirty', who: 'you', label: 'The people on the lowest step', when: c => said(c, 'line_need') && !way(c, 'halfmountain'), *say(c) {
     yield '*~n They sit in a row, and eat out of one pot. "The good stone is under her house," says one. "It rings." "Her soup," says another.'; const i = yield ['Where would you draw it?', 'And at the back?'];
     if (i === 0) { yield '*~n "We have to eat here tomorrow," they say, all at once.'; return; } if (c.f.st_bed) { yield '*~n "She has told you," they say.'; return; } c.f.st_bed = 1; yield '*~n "Only herbs. The stone goes tock." "It holds, if it lies as it lay in the hill." "And who writes that on a stone?"'; } },

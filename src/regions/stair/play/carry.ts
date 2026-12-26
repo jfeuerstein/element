@@ -27,7 +27,7 @@ export class Tread {
   }
   fresh() { this.first = true; }
 }
-const HANG = (s: number, z = 0.12): Hand => ({ at: [s * 0.16, -0.93, z], el: [s * 0.8, -0.3, -0.6], fist: 0.45 });
+export const HANG = (s: number, z = 0.12): Hand => ({ at: [s * 0.16, -0.93, z], el: [s * 0.8, -0.3, -0.6], fist: 0.45 });
 
 /** Where he is on the stair: the middle under him, which way he goes, what is to his right, and how far he keeps to that side. The rail and the open are on his right, the bell and the bucket on his left; only past the man who sleeps there he changes over. */
 export function track(s: number) { const a = facing(s), r = lft(a).negate(), past = ease((s - 12.6) / 1.6) * (1 - ease((s - 17.4) / 1.6)), by = mix(s < 11 ? 0 : 0.3 * ease((s - 11) / 1.5), -0.34, past); return { c: way(s).addScaledVector(r, by), a, r, by, past }; }
