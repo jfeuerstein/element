@@ -1,6 +1,6 @@
 import { HUT, MOUTH, NAMED, path, POSTS } from '../places/gullet';
 import { AUNTS, B, basin, BELL, SIX, F4, FRAMES, GAP, HATCH, LOCK1, ONE, QUAY, YARD, type Frame } from '../places/plan';
-import { ROOM } from '../places/breadwater';
+import { FIVE, ROOM, SHUT } from '../places/breadwater';
 import { SIGHT } from '../places/climb';
 import { AHEAD, PARTS } from './course';
 import { step, facing, G0 } from './bellway';
@@ -50,6 +50,7 @@ export const LOOK: Record<string, Spot> = {
   gate_chair: at(F1, L1 - 0.8, 77.1, Q1), gate_sheets: at(F1, L1 - 3.6, 77.1, Q1), gate_boat: at(F1, L1 - 2.2, 76.8, Q1), gate_through: at(F1, L1 - 2.2, 70, Q1),
   /** a step behind your loop, at the first rest */ rest_one: tow(PARTS[1].from + AHEAD - 1.9, -0.7),
   noon: BENCH, shut: BENCH, asks: BENCH, eight: BENCH, down: PAGE, copied: PAGE, yard: GO, /** beside the step */ out: at(F4, left - YARD.step[0] + 1.3, YARD.step[1] + 0.2, B.two, -H), again: GO, nights: GO, harrit_no: GO, harrit_news: GO, harrit_home: GO, sold: GO, behind8: GO, behind5: GO, kind: GO, shared: GO,
+  /** where the Watch has laid down the beam (places/breadwater.ts, `five`) */ beam_read: at(F4, FIVE.x - FIVE.half - 0.3, SHUT.z + 1.9, B.up, PI),
   /** the right one of the two hinges, on the stair to the Seventh */ hinge: at(F6, -140.7, -57.2, 125.8), /** before his chair */ queue: at(F6, -23, 0.5, 124.8), queue2: at(F6, -23, 0.5, 124.8),
 };
 /** What is seen in passing, and from how near; and where the things stand that are seen. */

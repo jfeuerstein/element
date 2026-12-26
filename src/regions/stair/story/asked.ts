@@ -52,8 +52,10 @@ export const scenes: Scene[] = [
   { id: 'ilo_soft', who: 'ilo', now: true, when: c => !!way(c, 'first') && c.f.st_g3 === 1 && !at(c, 'gate_shut') && !done(c), *say() { yield "~d They were soft. I've thrown them in. ~n It took me until it was dark."; } },
 
   // ── The morning on which it rings again
+  /** The beam, after it has been carried away. */
+  { id: 'beam_read', who: 'you', label: 'Read the beam', again: 'always', when: c => !!c.f.st_beam, *say() { yield '*~n The beam lies beside the gate, with the writing to the front. "Nobody goes up until the Hour Bell rings again."'; yield '*~n Somebody has added: "and again, and again, and again."'; } },
   /** Whoever was in the delta that morning hears it at the rope, from the first person they speak to there. */
-  ...(['anka', 'veck'] as const).map((who): Scene => ({ id: 'beam_' + who, who, now: true, when: c => c.f.st_beamfar === 1 && !said(c, who === 'anka' ? 'beam_veck' : 'beam_anka') && !done(c), *say() { yield /* TODO-WORDS */ who === 'anka' ? '~n The bell rang. Not once. It would not stop. ~s They have taken the beam away, up at the Fifth.' : '~n Eight strokes in one go, this morning. I counted. It was not eight. ~s The beam at the Fifth is gone.'; } })),
+  ...(['anka', 'veck'] as const).map((who): Scene => ({ id: 'beam_' + who, who, now: true, when: c => c.f.st_beamfar === 1 && !said(c, who === 'anka' ? 'beam_veck' : 'beam_anka') && !done(c), *say() { yield who === 'anka' ? '~n The bell rang. Not once. It would not stop. ~s They have taken the beam away, up at the Fifth.' : "~n Eight, it rang, this morning, all in one go, I counted them. ~p And it wasn't eight. ~n They've carried the beam away, up at the Fifth."; } })),
 
   // ── The Sixth. You may leave it white. Nobody is for it, and nobody is against it
   { id: 'gant_try', who: 'gant', when: c => said(c, 'gant_page') && !at(c, 'gant_hinge') && !at(c, 'rung') && done(c) !== 'seal', *say(c) { yield '~q Can you carry? ~n Then carry.'; yield '*~n He puts the loop over your shoulder, sits down on the stair, and is asleep before the bucket is full.'; c.act('stair:ring_one'); } },
@@ -62,10 +64,6 @@ export const scenes: Scene[] = [
     yield '*~n He is hanging the finished pages on the wall by the Twelve Handles. One is not finished.'; yield { sheet: 'Hourwater, the Sixth', lines: ['The Hour Bell is rung by:  ____'] };
     yield '~n It says on the plate that it rings by itself, and I have always thought that people sleep well with that. ~w It is a fine morning, by the way.';
     const i = yield ['Gant.', 'It rings by itself.', pencil]; yield i === 0 ? '*~W You write: "Gant."' : i === 1 ? '*~W You write: "Itself."' : '*~n You put the pencil away. He waits for a little. Then he hangs it up as it is.'; settle(c, 'sixth', ['gant', 'self', 'white'][i as number]); } },
-  /** He has asked you, and he asks once. With his card or without it, the stair is the same. */
-  { id: 'sixth_pass', who: 'imrae', when: c => !!way(c, 'sixth') && !!c.f.st_asked && !c.f.st_table && !said(c, 'eda_meadow') && !done(c), *say(c) { /* TODO-WORDS */
-    yield '~n From this wall one can see how far it still goes, and by day nobody will stop you, and I have asked you once, and I do not ask twice.'; const i = yield ['I am going up.', '...'];
-    if (i === 0) { c.f.st_leave = 1; yield '*~n He writes three words on a card, and dries them, and gives it to you.'; yield '~n Then you have it from me in writing, and nobody has to pretend that he has not seen you.'; } else yield '*~n You say nothing. He nods, as if that had been an answer.'; } },
   passing({ id: 'wall_white', who: 'you', when: c => way(c, 'sixth') === 'white' && later(c, 'sixth', 1), *say() { yield '*~n Seven people stand in front of the white line. "It has been forgotten," says one. "Left out," says another. "One could just go up and look," says a boy.'; } }),
   { id: 'gant_after', who: 'gant', now: true, when: c => later(c, 'sixth', 3) && !done(c), *say(c) {
     const w = way(c, 'sixth');

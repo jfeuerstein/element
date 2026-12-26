@@ -141,10 +141,10 @@ export function side(g: Game, T: Tales): Side {
     // the rope, between two parts of the haul
     if (between()) { const l = loopAt(part()), /* as long as somebody there has something new to say one has to step up to the loop */ r = said(part() === 1 ? 'rest_one' : f().w_stair_left ? 'rest_left' : 'rest_two') ? 2.6 : 1.4; if (light()) put(l, r, 'Put your arm through the loop', () => T.scene(hauling), 2); else put(l, 2.6, 'Lie down in the hut until it gets light', () => rest(SEAT.hut, 6.3), 2); if (h() > 17.5 || h() < 5) put(SEAT.hut, 2.6, 'Sleep here until it gets light', () => rest(SEAT.hut, 6.3), 1); }
     if (low && light()) put(LOW, 2.6, 'Another barge. Take your loop, and the stick', () => T.scene(hauling), 1);
-    if (said('gant_try') && !IS.rung()) put(bell(1.0, 0, 0), 2, /* TODO-WORDS */ 'Take the rope', () => T.scene(ringing), 2);
-    /* on the edge over the river, until he goes down to his hinge */ if (said('gant_rung') && (h() > 15 || h() < 5.6)) put(SEAT.belfry, 2.2, 'Sit here until it gets light', () => rest(SEAT.belfry, 6.2, { r: 9 }));
-    if (f().st_beam && num('st_boardday') !== day()) put([POLE.x, POLE.z, 0, g.pl.p.y], 2.2, /* TODO-WORDS */ 'Take the pole', () => T.scene(playing), 1);
-    if (f().st_beam && light() && dyers() && !(f().st_blues && num('st_blueday') === day())) put([EDGE.x, EDGE.z, 0, EDGE.y], 1.9, /* TODO-WORDS */ 'Let a cloth into the water', () => T.scene(blueing), 1);
+    if (said('gant_try') && !IS.rung()) put(bell(1.0, 0, 0), 2, 'Take the rope', () => T.scene(ringing), 2);
+    /* on the edge over the river, until he goes down to his hinge */ if (said('gant_rung') && (h() > 15 || h() < 5.6)) put(SEAT.belfry, 2.2, 'Stay until it gets light', () => rest(SEAT.belfry, 6.2, { r: 9 }));
+    if (f().st_beam && num('st_boardday') !== day()) put([POLE.x, POLE.z, 0, g.pl.p.y], 2.2, 'Take the pole', () => T.scene(playing), 1);
+    if (f().st_beam && light() && dyers() && !(f().st_blues && num('st_blueday') === day())) put([EDGE.x, EDGE.z, 0, EDGE.y], 1.9, 'Lower a cloth into the pool', () => T.scene(blueing), 1);
     if (ends()) put(LOOKOUT, 2.4, /* TODO-WORDS */ 'Look up the river', looking);
     // the gate of the First
     if (first()) { if (f().st_windle && !IS.gate1()) put(GATE.peg, 2.4, 'Put the windle on the peg', () => T.scene(function* () { if (yield* opening(null)) f().w_stair_gate1 = 1; fresh(); }), 1);

@@ -13,7 +13,7 @@ import { bench, line, post, sacks } from './dress';
 import { desk } from '../rooms/fronts';
 import { bell, DARK, float, hour, hull, inFrame, lantern, lanternAt, leaf, lines, OILED, piece, PIECES, pole, shine, STONE, WOOD } from './hourwater';
 import { block, DRY, drain, lanes, OLD, parapet, pave, PI, rim, slope, wall } from './lay';
-import { backOf, BELL, FLOATS, FRAMES, GUILD, LILY, PIER, QUAY, SIX, square, squareAt, THICK, TURN, WADE, X } from './plan';
+import { backOf, basin, BELL, FLOATS, FRAMES, GUILD, LILY, PIER, QUAY, SIX, square, squareAt, THICK, TURN, WADE, X } from './plan';
 import { weirOf } from './wet';
 import type { Locks } from './water';
 
@@ -52,6 +52,9 @@ function dress(k: Kit, P: Notes) {
   waits(k); /* a net between two who mend it, with its corks */ { const x = -W - 2.15, z = 27.3; g.blob(0.62, 0x7d6a4e, x, Q + 0.06, z, 0.34, 0.24, 1); g.blob(0.42, 0x8a7657, x + 0.4, Q + 0.04, z - 0.55, 0.3, 0.24, 1); for (let i = 0; i < 9; i++) g.cyl(0.05, 0.05, 0.05, 6, i % 3 ? 0xe2c79a : 0xc2553f, x - 0.6 + 0.15 * i, Q + 0.13 + 0.09 * Math.sin(i * 1.9), z + 0.42 * Math.sin(i * 1.3)); }
   // the wall to the Fifth: two lanes for whoever hauls, and the parapet over the drop
   const w = weirOf(6), y = Q + 0.02; lanes(k, -W - 6, W + 6, [L + 2.6, L + 5.2], y + 0.02, () => false); parapet(k, 's', L + THICK, -W - 14, w.x0, Q, [[-W - 7, -W + 2]]); parapet(k, 's', L + THICK, w.x1, 64, Q); parapet(k, 's', L + THICK, 87, W + 14, Q); for (const [x, t] of [[-W + 10, 0], [-6, 0], [40, 0], [104, 0]]) post(k, x, L + 1.2, Q, t);
+  // the wall to the Seventh, whose left quay is as high as the wall: a cord from the houses to the water, and one slip of paper on it (ends.ts, `GATE7`)
+  { const y = basin(7).level + QUAY, z = -78.3, X = [-77.6, -72.2, -66.6, -61.4]; for (const x of X) { g.cyl(0.2, 0.24, 0.16, 8, 0x97917f, x, y, z); g.cyl(0.055, 0.07, 1.12, 6, WOOD, x, y + 0.1, z); g.blob(0.085, 0xb3483a, x, y + 1.24, z, 1, 0, 1); } for (let i = 1; i < X.length; i++) { const a = X[i - 1], b = X[i], P: [number, number, number][] = []; for (let j = 0; j <= 10; j++) { const t = j / 10; P.push([a + (b - a) * t, y + 1.06 - 0.17 * Math.sin(t * PI), z]); } g.tube(P, 0.022, 0.022, 5, 0xb3483a); }
+    const px = -64, py = y + 0.9; g.box(0.4, 0.6, 0.014, 0xf6eedb, px, py - 0.6, z + 0.03); for (let i = 0; i < 7; i++) { const w = [0.26, 0.24, 0.25, 0.2, 0.22, 0.17, 0.15][i], h = py - 0.12 - i * 0.066; g.box(w, 0.018, 0.008, 0x3a3330, px - 0.14 + w / 2, h, z + 0.042); if (i < 6) g.box(w + 0.05, 0.007, 0.008, 0xb3483a, px - 0.14 + w / 2, h + 0.006, z + 0.047); } k.col(16.4, 1.15, 0.12, -69.5, y, z, { surf: 'wood', climb: false }); }
 }
 /** Where one takes a number: a rack under a small roof with eighteen tiles of wood on it, over them the one whose turn it is. It is the third. Beside it a chair that somebody keeps for himself with his coat. */
 function waits(k: Kit) {

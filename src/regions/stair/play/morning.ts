@@ -28,7 +28,7 @@ export function* morning(g: Game, o: { gate: () => Running['five'] | undefined; 
     g.ui.letterbox(true); g.ui.hush(true); yield for_(1.9);
     g.fade(1, DARK); { /* one has heard of it now, and with that it gets its colour */ const c = at(FIVE.x, 0, SHUT.z); g.sv.reveal(c.x, c.z, 46); } yield for_(0.45);
     // before the gate of the Fifth
-    see(at(-74.2, 1.45, -63.6), at(-79.3, 1.42, -69.6), 50); const t0 = t; let q: Running['five'] | undefined; yield () => { last = w.time; q = o.gate(); return g.skip || (!!q && w.regions.ready(...F4.out(-78, -66), 6)) || (t += 1 / 60) - t0 > 7; }; t = t0;
+    see(at(-74.2, 1.45, -63.6), at(-79.3, 1.42, -69.6), 50); const e0 = w.time; let q: Running['five'] | undefined; yield () => { last = w.time; q = o.gate(); return g.skip || (!!q && w.regions.ready(...F4.out(-78, -66), 6)) || w.time - e0 > 7; };
     if (q && !g.skip) {
       const five = q, S0 = t; LOOKS().forEach((l, i) => { const p = at(FIVE.x + (i ? 1.1 : -1.1), 0, SHUT.z + 1), a = w.actors.extra('stair.watch' + i, l, p.x, p.y, p.z, PI + F4.ry); w.actors.ensure(a); a.sits = true; a.pose = 'haul'; const pull: Pull = { lean: 0, l: [0, 0], r: [0, 0], down: 0, way: 0, look: 0, t: i * 1.7 }; a.pull = pull; two.push(a); pulls.push(pull); }); w.sc.add(few.mesh);
       const crowd = (go: number, u: number) => { few.begin(at(-94, 0, -65)); [[-88.6, -64.6, 1.9], [-90.4, -65.8, 1.75], [-93.2, -64.4, 1.6], [-95, -65.6, 1.7], [-97.5, -64.9, 1.55]].forEach(([x, z, y], i) => few.put(at(x + go * (0.9 + 0.1 * i), 0, z), y + F4.ry, i + 2, go > 0 ? 0.9 : 0, u * 3.2 + i, 0.05)); few.end(); };

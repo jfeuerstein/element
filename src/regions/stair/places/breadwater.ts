@@ -111,7 +111,7 @@ export class Faint {
 /** The gate on the left, to which the Long Stair leads: two wings that turn on its posts, and a beam before them. Whoever tells the story says how far it is open (`Running.five`). */
 export const FIVE = { x: -(SHUT.a + SHUT.b) / 2, half: (SHUT.b - SHUT.a) / 2 - 1.2 };
 function wing(k: Kit, e: -1 | 1) { const g = k.g, n = 9, d = FIVE.half / n, h = SHUT.h; for (let i = 0; i < n; i++) g.box(d - 0.05, h - 0.25 - (i % 3) * 0.05, 0.16, [0x5f4a3a, 0x6b5442, 0x574436][(i * 2 + (e > 0 ? 1 : 0)) % 3], e * (i + 0.5) * d, 0.1, 0); for (const v of [0.7, 2.1, 3.5]) g.box(FIVE.half - 0.1, 0.26, 0.12, 0x4a382c, (e * FIVE.half) / 2, v, 0.14); g.box(0.3, 0.7, 0.34, 0x4a4644, e * (FIVE.half - 1.1), 1.5, 0.28); }
-const beam = (k: Kit) => k.g.box(3.4, 0.34, 0.3, 0x8a6a49, 0, -0.17, 0);
+/* what the Watch has chalked on it, and what somebody has added */ const beam = (k: Kit) => { k.g.box(3.4, 0.34, 0.3, 0x8a6a49, 0, -0.17, 0); for (const [x, y, w] of [[-1.35, 0.07, 0.36], [-0.92, 0.07, 0.62], [-0.22, 0.07, 0.5], [0.36, 0.07, 0.7], [-1.35, -0.03, 0.55], [-0.72, -0.03, 0.42]]) k.g.box(w, 0.045, 0.01, 0xe9e2d0, x + w / 2, y - 0.02, 0.152); for (let i = 0; i < 5; i++) k.g.box(0.2, 0.035, 0.01, 0xf3d9a4, 0.1 + i * 0.27, -0.09 - (i % 2) * 0.02, 0.152); };
 function shut(k: Kit, s: -1 | 1) {
   const g = k.g, y = B.up, { z, a, b, h } = SHUT, m = (a + b) / 2, w = b - a; for (const x of [a + 0.6, b - 0.6]) { k.solid(1.2, h + 0.9, 1.2, 0xa9a493, s * x, y, z, { surf: 'stone', climb: false }); g.box(1.5, 0.3, 1.5, 0xb9b4a2, s * x, y + h + 0.9, z); }
   if (s > 0) { for (const e of [-1, 1] as const) { g.push(s * m - e * FIVE.half, y, z, 0); wing(k, e); g.pop(); } g.push(s * m, y + 1.87, z + 0.34); beam(k); g.pop(); }
