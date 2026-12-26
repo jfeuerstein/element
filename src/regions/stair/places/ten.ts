@@ -20,7 +20,7 @@ export const chuteAt = (i: number) => { const [x, , z] = tubAt(i), [u, , v] = tu
 export const chuteLong = (i: number) => { const [x, , z] = tubAt(i), [u, , v] = tubAt(Math.max(0, i - 1)); return i ? Math.max(0.2, Math.hypot(u - x, v - z) - TUBS[i].r - TUBS[i - 1].r + 0.18) : 0; };
 /** The board of tub `i`, 1 to 10, hangs on a pole that lies in a fork beside the pipe: whoever presses down its other end on the right lane has the board up, and when he lets go it falls. Where the board is, the fork and the end of the pole, how high they are over the tread, and by how much the board goes up. */
 export const LIFT = 0.24;
-export const poleAt = (i: number) => { const [x, y, z] = tubAt(i), t = TUBS[i], c = chuteAt(i), a = z - (t.r + 0.01) * Math.sin(c), f = STEPS.z + 1.52 + (0.72 * i) / 11, tall = t.h > 0.7; return { x: x + (t.r + 0.01) * Math.cos(c), y, board: a, top: t.h + 0.1, fork: f, up: t.h + (tall ? 0.22 : 0.34), end: f + 1.25 }; };
+export const poleAt = (i: number) => { const [x, y, z] = tubAt(i), t = TUBS[i], c = chuteAt(i), a = z - (t.r + 0.01) * Math.sin(c), f = STEPS.z + 1.52 + (0.72 * i) / 11, tall = t.h > 0.7; return { x: x + (t.r + 0.01) * Math.cos(c), y, board: a, top: t.h + 0.1, fork: f, up: t.h + (tall ? 0.22 : 0.34), /* all of them reach equally far, or whoever walks along their ends catches on every one */ end: STEPS.z + 3.1 }; };
 /** Where one stands to press it down, looking across the tubs. */
 export const standAt = (i: number): [x: number, z: number] => { const p = poleAt(i); return [p.x, p.end + 0.4]; };
 /** Beside tub `i`, on the side the other line leaves free, `o` metres from its rim: the small lamps stand there, and on the left the pipe. */
