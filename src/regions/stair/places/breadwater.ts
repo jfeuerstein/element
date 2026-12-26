@@ -1,11 +1,13 @@
 // Breadwater, the Fourth of the twelve basins: walls, quays, terraces, stairs, the Warm Wall, the Polite Gap, the Aunts, the weirs, two locks and six mills. `build` is handed kits and gives back what an engine needs to know; it makes no mesh, and runs in the worker (index.ts).
 // Everything is written in the frame of the basin (plan.ts): x to the right bank, z down the river, y the true height.
+import type { BufferGeometry } from 'three';
 import type { At, Door } from '../../../world/contract';
 import type { Kit } from '../../../models/kit';
 import { AUNTS, AXLE, B, backOf, LOCK1, basin, BED, EDGE, F4, type Frame, FRAMES, GAP, LOCK, MILLS, QUAY, RISE, ROAD, ROWS, STAIRS, THICK, WALK, WARM, WEIR, X } from './plan';
 import { freeSide, houseCols } from '../parts';
 import { tiled } from './tiles';
 import { homesOf } from './town';
+import type { low } from './veil';
 import type { Chimney, Fire } from '../../../render/smoke';
 import { block, FACE, H, parapet, pave, PI, rim, slab, slope, stair, steps, TINT, wall, WET, wetstair, OLD, DRY, DAMP, drain } from './lay';
 import { Ferry } from './boats';
@@ -102,9 +104,9 @@ const L0 = LOCK.x0;
 export const SHUT = { z: -69.3, a: 70.4, b: 85.8, h: 4.4 };
 /** Small things that move are a call each, and one more for their shadow. From further off than `shade` they throw none, and from further than `gone` they are not drawn. */
 export class Faint {
-  private of: { m: Pick<Mover, 'x' | 'z' | 'mesh'>; near: number; dark: { castShadow: boolean }[] }[];
-  constructor(all: Pick<Mover, 'x' | 'z' | 'mesh'>[], private shade = 70, private gone = 230, /** for a fleet, which is as wide as its basin: near is whoever stands in this one */ private basin?: Frame) { this.of = all.map(m => { const dark: { castShadow: boolean }[] = []; m.mesh?.traverse(o => { if (o.castShadow) dark.push(o); }); return { m, near: 0, dark }; }); }
-  look(eye: { x: number; z: number }) { const f = this.basin, at = f?.into(eye.x, eye.z), out = f && at ? Math.max(Math.abs(at[0]) - f.b.wide / 2 - 20, Math.abs(at[1]) - f.b.len / 2 - 6) : 0; for (const q of this.of) { const d = f ? (out < 0 ? 0 : this.shade + out) : Math.hypot(eye.x - q.m.x, eye.z - q.m.z), n = d < this.shade ? 0 : d < this.gone ? 1 : 2; if (n === q.near) continue; q.near = n; if (q.m.mesh) q.m.mesh.visible = n < 2; for (const o of q.dark) o.castShadow = n < 1; } }
+  private of: { m: Pick<Mover, 'x' | 'z' | 'mesh'> & { y?: number }; r: number; top: number; near: number; dark: { castShadow: boolean }[] }[];
+  constructor(all: (Pick<Mover, 'x' | 'z' | 'mesh'> & { y?: number })[], private shade = 70, private gone = 230, /** for a fleet, which is as wide as its basin: near is whoever stands in this one */ private basin?: Frame, /** whether a thing is hidden behind a lock wall (veil.ts) */ private veil?: typeof low) { this.of = all.map(m => { const dark: { castShadow: boolean }[] = []; let r = 0, top = 0; m.mesh?.traverse(o => { if (o.castShadow) dark.push(o); const g = veil && (o as { geometry?: BufferGeometry }).geometry; if (!g) return; if (!g.boundingBox) g.computeBoundingBox(); const { min: a, max: b } = g.boundingBox!; top = Math.max(top, b.y); r = Math.max(r, Math.hypot(basin ? 0 : Math.max(-a.x, b.x), Math.max(-a.z, b.z))); }); return { m, r, top, near: 0, dark }; }); }
+  look(eye: { x: number; y?: number; z: number }) { const f = this.basin, at = f?.into(eye.x, eye.z), out = f && at ? Math.max(Math.abs(at[0]) - f.b.wide / 2 - 20, Math.abs(at[1]) - f.b.len / 2 - 6) : 0; for (const q of this.of) { const d = f ? (out < 0 ? 0 : this.shade + out) : Math.hypot(eye.x - q.m.x, eye.z - q.m.z), n = this.veil?.(eye, q.m.x, q.m.z, q.r, (q.m.y ?? 0) + q.top) ? 2 : d < this.shade ? 0 : d < this.gone ? 1 : 2; if (n === 2 && q.m.mesh) q.m.mesh.visible = false; if (n === q.near) continue; q.near = n; if (q.m.mesh) q.m.mesh.visible = n < 2; for (const o of q.dark) o.castShadow = n < 1; } }
 }
 /** The gate on the left, to which the Long Stair leads: two wings that turn on its posts, and a beam before them. Whoever tells the story says how far it is open (`Running.five`). */
 export const FIVE = { x: -(SHUT.a + SHUT.b) / 2, half: (SHUT.b - SHUT.a) / 2 - 1.2 };
