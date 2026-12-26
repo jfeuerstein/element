@@ -48,7 +48,7 @@ export function* lock(g: Game, L: FirstLife, o: Lock): Act<boolean> {
       yield () => { if (halt()) return false; const dt = time(); t += dt; me.t += dt; me.wave = damp(me.wave ?? 0, t > 0.3 && t < 2.6 ? 1 : 0, 7, dt); if (t > 1.3 && !rung) { rung = called = true; boat.come(); g.sv.reveal(b.x, b.z, 26); g.au.play('bell', b.x, b.y, b.z, 0.5); calls('gate_come'); w.fx.splash(b.x, low(), b.z, 0.8); } return t > 3.2; };
       me.wave = undefined; g.rope = null;
     }
-    for (let there = n === null || n === 'boat'; ; there = false) {
+    for (let there = n === null || n === 'boat' || !new_ /* whoever has done it once is at the pegs with the wave */; ; there = false) {
       if (!there) { // on foot along the wall to the pegs
         g.ui.letterbox(false); g.cutCam = null; g.camSnap = 0; g.state = 'play'; team.busy = 0.6; let on = false, gone = false; const q = v3(S); team.hung = { x: q.x, y: q.y, z: q.z, label: 'Put the windle on the peg', push: () => { on = true; g.state = 'cine'; } };
         yield () => { team.busy = 0.6; if (g.state === 'menu') return false; time(); if (boat) C().hand = 0; things(); const p = g.pl.p; gone = Math.hypot(p.x - q.x, p.z - q.z) > 75; return on || gone; };
