@@ -130,6 +130,7 @@ export class Homes {
   uses(L: Use[]) {
     const g = this.g, p = g.pl.p, f = g.s.flags;
     if (!this.in) {
+      if (g.chapter || g.fight) return; // a door would take the place of what is being told, and nobody would ever end it
       for (const o of this.outs) { const [x, z] = this.at(o.d, 0, 0.6, false); if (Math.hypot(x - p.x, z - p.z) < 2.2 && Math.abs(p.y - o.d.y) < 1.2) L.push({ x, y: o.d.y, z, r: 1.9, label: HOMES[o.d.id].label, fn: () => this.enter(o), pri: 1 }); }
       this.doors.use(L); soup(this, L); return;
     }
