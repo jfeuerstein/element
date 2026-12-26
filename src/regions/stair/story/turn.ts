@@ -93,13 +93,8 @@ function* twelfth(c: SC, ch: Choice): Say {
   const a = c.ally; if (a === 'dao') yield { publish: '@dao ~t Meadow. ~W M. E. A. ~n I can read most of that.', seal: '@dao ~n It holds. I looked.', amend: '@dao ~w Hands and thumbs. ~p I can read that.' }[ch]; if (a === 'tavik') yield { publish: '@tavik ~n A basin with no water in it, and it says so. ~q Is that allowed?', seal: '@tavik ~n I helped to lift it. ~D It was easy.', amend: '@tavik ~n I have never seen water go uphill because it was asked.' }[ch];
   if (a === 'hanzei') yield { publish: '@hanzei ~n One word. And it is the right one.', seal: '@hanzei ~D I know this silence.', amend: '@hanzei ~n A figure, with a date on it.' }[ch]; if (a === 'wick') yield { publish: "@wick ~n It's still a good field. ~p You could land on it.", seal: "@wick ~j It's so shiny! ~d ...I thought it'd feel better.", amend: '@wick ~q Is that it? It only comes up to my knees!' }[ch];
 }
-/** What happens when one of the five pages is done that are still asked in the old form (the Gullet, the First and the Fourth have scenes of their own: sheet.ts, asked.ts, wall.ts). The line in print comes first. One of these is a talk (the Sixth, in its third answer); in the rest somebody does something, or nobody says anything. */
+/** What happens when one of the four pages is done that are still asked in the old form (the Gullet, the First, the Fourth and the Sixth have scenes of their own: sheet.ts, asked.ts, wall.ts). The line in print comes first. Then somebody does something, or nobody says anything. */
 export const REACT: Record<string, Record<Choice, string[]>> = {
-  sixth: {
-    publish: ['*~W You write: "The Hour Bell. Rung by hand, by Gant."', '*~n Under the window somebody reads it out. Then they call his name. He looks at the window, and does not go to it.'],
-    seal: ['*~W You write: "The Hour Bell. It rings by itself."', '*~n He nods. It is ten to. He takes the bucket, and goes up.'],
-    amend: ['*~W You write: "Silent from midnight to six."', '@gant ~q And if someone has to know what time it is?', '*~n Kip has come up behind you, to see.', '@kip ~w Then it\'s night.'],
-  },
   ninth: {
     publish: ['*~W You write: "White water, into Softwater, by this gutter."', '*~n The Stamper stops. You had not noticed how loud it was. Up in the loft somebody is just saying, "and then he cried".'],
     seal: ['*~W You write: "Water: clear."', '*~n Nesu mixes the white for it herself. It takes the whole pot. She washes the brush in the gutter.'],
