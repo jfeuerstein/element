@@ -1,5 +1,5 @@
 // The Stair Country in the game itself: what bringing it in costs, what is left after it has gone, what a view costs, and pictures.
-//   node tools/stair/enter.mjs <url> [--times 3] [--shot <dir>] [--see bench,quay:19] [--by] [--w 640 --h 360]
+//   node tools/stair/enter.mjs <url> [--times 3] [--shot <dir>] [--see bench,quay:19] [--by] [--views json] [--w 640 --h 360]
 // Load steps are timed one by one; the same step comes again in every round, and its least time counts, so a busy machine and the browser clearing up its memory do not. It says nothing about frames per second: the drawing here is done in software.
 import { writeFileSync } from 'node:fs'; import { open } from '../browser.mjs';
 const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf('--' + k); return i < 0 ? d : A[i + 1]; }, N = +opt('times', 0), dir = opt('shot');
@@ -14,6 +14,7 @@ export const VIEWS = {
   first: [1, [-112, 85.5, 60], [-60, 88, -60], 55], gullet: [true, [240, 74, -1052], [350, 76, -1200], 60], greenlid: [11, [-117, 167.5, 40], [0, 175, -60], 55],
 };
 if (process.argv[1].endsWith('enter.mjs')) {
+  /* views of the day, for whoever builds something: --views '{"mine":[1,[x,y,z],[x,y,z],60]}' */ Object.assign(VIEWS, JSON.parse(opt('views', '{}')));
   const { b, p, errs } = await open(A[0] + '?stair', +opt('w', 640), +opt('h', 360)); await p.waitForFunction(() => window.__boot && window.__g, null, { timeout: 240000 });
   await p.evaluate(async () => {
     const g = window.__g, w = g.w, R = w.regions, C = w.ground.stream.clock, add = C.add.bind(C), T = (window.__T = {}); window.__hold = 1; const thin = (await import(performance.getEntriesByType('resource').map(e => e.name).find(n => /models\/far\.ts/.test(n)) ?? '/src/models/far.ts').catch(() => null))?.thinNow /* the very copy of it that the page uses: a dev server gives a file another address once it has been touched, and a second copy knows of nobody */, F = (await import('/src/regions/stair/places/plan.ts').catch(() => null))?.FRAMES, V = (await import('/src/regions/stair/places/gullet.ts').catch(() => null))?.beside;

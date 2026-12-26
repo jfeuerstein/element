@@ -7,8 +7,9 @@ import { flight, known1, rear, wallOf } from './city';
 import { bench, type Dress, table } from './dress';
 import { block, DRY, parapet, pave, PI, rim, stair, steps, wall, wetstair, H } from './lay';
 import { backOf, BED, FRAMES, LOCK1, ONE, QUAY, RISE, WEIR1, X } from './plan';
+import { hut, PIPE } from './keeper';
 import type { Locks } from './water';
-import { house, roadgate, sheds, soup, vaults } from './wetfoot';
+import { roadgate, sheds, soup, vaults } from './wetfoot';
 
 const F = FRAMES[0], W = F.b.level, q = W + QUAY, bed = W - BED, L = LOCK1, GREY = 0x9a9583, WOOD = 0x65503f, sides = [-1, 1] as const;
 /** The three who wait on the page of the First: where they lie below the gate, how they go in, and where they tie up afterwards. Frame of the basin; the bow of a barge is at -z of its model. */
@@ -19,14 +20,14 @@ export function* first(kit: Get): Generator<void, Notes> {
   const P = notes(), use = using(kit, 'stair.1.walls', F), spot = (id: string, x: number, y: number, z: number, yaw = 0) => { const [X0, Z0] = F.out(x, z); P.spots[id] = [X0, y, Z0, yaw + F.ry]; }, k = use('stair.1.wall');
   // the wall in the mouth of the gorge
   dam(k, 78, q, X(-1, 46), X(1, 44), WEIR1, { water: 74, bed: 68, wide: 68, quay: 77 }, { water: W, bed, wide: 220 }, [-60, -14, 40], { from: -112, to: 112, gaps: [[ONE.road[0], ONE.road[1]], [-31.5, L.x0 - 0.4], [ONE.ramp - 1.6, ONE.ramp + 1.6]] }, L); yield;
-  court(k); beside(k); known1(k); keeper(k); yield;
+  court(k); beside(k); known1(k, true); keeper(k); yield;
   left(use('stair.1.left')); yield; right(use('stair.1.right')); yield;
   { const b = use('stair.1.bed'), a = L.x0 - L.side, c = L.x1 + L.side; block(b, -110, a, -72, 70, bed - 12, bed); block(b, c, 110, -72, 70, bed - 12, bed); block(b, a, c, -72, 45, bed - 12, bed); for (const [x0, x1, z1] of [[-110, a, 70], [c, 110, 70], [a, c, 45]]) b.g.box(x1 - x0, 0.4, z1 + 72, 0x5d5f52, (x0 + x1) / 2, bed - 0.4, (z1 - 72) / 2); }
   const plant = (kind: string, x: number, y: number, z: number, s: number) => { const [a, b] = F.out(x, z); P.plants.push([kind, a, y - 0.1, b, s]); }; rear(use('stair.1.back'), 1, plant, 3); yield;
-  const on = (id: string): Dress => ({ k: use(id), plant: (kind, x, y, z, s = 1) => plant(kind, x, y + 0.1, z, s), smoke: () => {} }); house(use('stair.1.wall')); roadgate(on('stair.1.wall')); yield; soup(on('stair.1.left')); yield; vaults(use('stair.1.left')); yield; sheds(on('stair.1.right')); yield;
+  const on = (id: string): Dress => ({ k: use(id), plant: (kind, x, y, z, s = 1) => plant(kind, x, y + 0.1, z, s), smoke: () => {} }); hut(use('stair.1.wall')); roadgate(on('stair.1.wall')); yield; soup(on('stair.1.left')); yield; vaults(use('stair.1.left')); yield; sheds(on('stair.1.right')); yield;
   solids(use('stair.1.houses'), 1); yield; hung(use, 1); yield; hangGates(kit, 1); things(kit); trees(use('stair.1.trees'), P.plants);
   const peg = (kind: Peg['kind'], x: number, z: number, y = q) => { const [a, b] = F.out(x, z); P.pegs.push({ kind, n: 1, at: [a, b, 0, y] }); }; peg('lock', L.x0 - 1.4, 70.4); peg('basin', L.x1 + L.side + 0.9, 75.2); peg('bell', -111, 20);
-  { const [x, z] = F.out(-123, 9), [a, b] = F.out(ONE.kip[0] - 1.5, ONE.kip[1] - 0.6); P.fires.push({ x, y: q + 0.1, z, s: 0.7 }); P.smoke.push({ x: a, y: q + 5.3, z: b }); }
+  { const [x, z] = F.out(-123, 9), [a, b] = F.out(PIPE[0], PIPE[2]); P.fires.push({ x, y: q + 0.1, z, s: 0.7 }); P.smoke.push({ x: a, y: PIPE[1], z: b }); }
   spot('road', -98, ONE.court, 84, PI); spot('court', -98, ONE.court, 74, H); spot('gate', L.x0 - 3, q, 72.6, H); spot('kip', L.x0 - 4.4, q, 71.8, H); spot('log', L.x0 - 5.2, q, 75.6, -H); spot('wall', -70, q, 74, H); spot('low', -29.4, 76, 93, PI); spot('thumb', -113.2, q, 52, -H); spot('soup', -117, q, 14, -H); spot('vaults', -108.6, 78.2, 8, -H); spot('yes', 121.4, q, -30.7, H); spot('sheds', 113, q, 0, H); spot('ilo', 112.6, q, -20.8, -H); spot('slip', 114, q, 58, 0); spot('hill', ONE.ramp, 88.9, 88, PI); spot('stairs', -112.2, q, -46, PI);
   return P;
 }
