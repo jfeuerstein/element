@@ -8,33 +8,13 @@ import { BARE } from '../models/places';
 import { bowl, deepOf, thing } from '../models/rooms';
 import { U } from '../render/ink';
 import { type Homes, type Live, type Use, WET } from './houses';
+import { type Act, clock, flag, move, next, pages, part, rest, tell, until } from './act';
+import { abroad2, MORE, street } from './acts2';
 import type { Co } from './game';
 import { sit } from './pass';
 import { turns } from './rules';
 
-type Spot = [number, number, number, number];
-type Set_ = (name: string, o: THREE.Object3D, at: Spot) => void;
-type Reach = (spot: string, r: number, label: string, fn: () => void, pri?: number) => void;
-export interface Act {
-  /** the lamp, if it is not one of paper on a stand, and how far it shines */ lamp?: { make?: (h: Homes) => THREE.Object3D; far?: number };
-  /** what moves by itself, a little in each step */ make(h: Homes, q: Live, put: Set_): Generator<void>;
-  tick(h: Homes, q: Live, dt: number, night: number, low: number): void;
-  uses(h: Homes, q: Live, reach: Reach): void;
-}
 const V = new THREE.Vector3(), W = new THREE.Vector3(), C = new THREE.Color();
-const tell = (h: Homes, ...l: string[]) => h.g.talk('you', function* () { yield* l; });
-/** One after the other, and then again from the front. */
-const next = (h: Homes, k: string, l: string[]) => { const f = h.g.s.flags, i = Number(f['i_' + k] ?? 0); f['i_' + k] = i + 1; tell(h, l[i % l.length]); };
-/** A list to read from, as often as one likes. */
-const pages = (h: Homes, L: [string, string[]][]) => h.g.talk('you', function* () { for (;;) { const i = (yield [...L.map(s => s[0]), 'Step back.']) as number; if (i >= L.length) return; yield* L[i][1]; } });
-const flag = (h: Homes, k: string) => Number(h.g.s.flags[k] ?? 0);
-const part = (h: Homes, n: string, tint: number[] = [], more?: Parameters<typeof thing>[4]) => thing(h.g.w.t, h.g.w.ph, n, tint, more);
-const move = (o: THREE.Object3D, s: Spot) => { o.position.set(s[0], s[1], s[2]); o.rotation.y = s[3]; };
-const clock = (h: number) => { const m = Math.round((((h % 24) + 24) % 24) * 60); return `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')}`; };
-const until = (h: number) => { const m = Math.max(1, Math.round(h * 60)), a = Math.floor(m / 60), b = m % 60; return a ? `${a} hour${a > 1 ? 's' : ''}${b > 7 ? ` and ${b} minutes` : ''}` : `${b} minutes`; };
-void clock;
-/** Sitting down by something warm. */
-const rest = (h: Homes, q: Live, spot: string, l: string[]) => { const g = h.g; h.sitAt(q, spot); g.talk('you', function* () { g.seated = true; yield* l; }, () => { g.pl.stamina = g.pl.maxStamina; g.seated = true; }); };
 /** Hours until the sea stands lowest and highest: it turns at 5:24 and every six hours after that, high first. */
 const seaIn = (hour: number) => { const a = turns(hour), high = Math.round((a - 5.4) / 6) % 2 === 0; return { low: (high ? a + 6 : a) - hour, high: (high ? a : a + 6) - hour, rising: high }; };
 
@@ -59,12 +39,13 @@ const bowls: Act = {
 /** Soup is carried at a walk, to the man on the dock. */
 let spill = 0, mast: THREE.Object3D | null = null;
 export function soup(h: Homes, L: Use[]) {
-  const g = h.g, f = g.s.flags, p = g.pl.p, d = f.home_bowl === 1 ? g.w.actors.by.get('h4') : null; if (!d || d.hide || Math.hypot(d.x - p.x, d.z - p.z) > 3) return;
+  street(h, L); const g = h.g, f = g.s.flags, p = g.pl.p, d = f.home_bowl === 1 ? g.w.actors.by.get('h4') : null; if (!d || d.hide || Math.hypot(d.x - p.x, d.z - p.z) > 3) return;
   L.push({ x: d.x, y: d.y, z: d.z, r: 2.8, label: 'Give Tobben his soup', pri: 3, fn: () => { const T = spill >= 2.5 ? LINES.spilt : LINES.given; f.home_bowl = 2; g.talk('h4', function* () { yield* T; yield* LINES.tells; }, () => { g.au.play('found'); g.save(); }); } });
 }
 /** What was begun in a house goes on out of doors. */
 export function abroad(h: Homes, dt: number) {
   const g = h.g, w = g.w; if (g.s.flags.home_bowl !== 1) spill = 0; else if (g.pl.speed > 5.2 || g.pl.mode === 'air' || g.pl.mode === 'swim') { const was = spill; spill += dt; if (was < 2.5 && spill >= 2.5) g.ui.hint('Some of the soup is on your shoes now.', 4); }
+  abroad2(h, dt);
   // the fourth boat has its sail again, rolled up on its boom
   const on = flag(h, 'home_sail') >= 3 && !h.in && Math.hypot(BARE.x - g.pl.p.x, BARE.z - g.pl.p.z) < 240; if (on && !mast) { mast = part(h, '', [], k => { k.g.cyl(0.06, 0.04, 4, 7, 0x5c483b, 0, 0.5, -0.4); k.g.push(0, 1.35, -0.42, 0, Math.PI / 2); k.g.lathe([[0.03, 0], [0.13, 0.12], [0.15, 0.9], [0.12, 1.9], [0.03, 2.05]], 10, 0xb0603f); for (const y of [0.3, 0.8, 1.3, 1.75]) k.g.lathe([[0.14, y - 0.015], [0.165, y], [0.14, y + 0.015]], 10, 0xe2d8bc); k.g.pop(); }); mast.rotation.y = BARE.ry; w.sc.add(mast); }
   if (mast) { mast.visible = on; mast.position.set(BARE.x, w.tide - 0.24, BARE.z); }
@@ -180,4 +161,4 @@ const border: Act = {
     put('bed', 1.1, 'Lie down on the left', () => h.wait(q, 'bed', 'Not now.', T.bed[0])); put('bed1', 1.1, 'Lie down on the right', () => h.wait(q, 'bed1', 'Not now.', T.bed1[0])); put('bill', 1.2, 'Read the bill', () => tell(h, ...T.bill));
   },
 };
-export const ACTS: Record<string, Act> = { bowls, tide, sail, hatch, border };
+export const ACTS: Record<string, Act> = { bowls, tide, sail, hatch, border, ...MORE };

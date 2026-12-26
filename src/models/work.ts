@@ -6,11 +6,11 @@ import type { V3 } from './sdf';
 import { between, type Draw, type Hand } from './moves';
 
 /** Hands with something in them: what working people hold, and how they work with it. A tool with a handle runs from its foot (y = 0) up. */
-export type Tool = 'book' | 'broom' | 'hoe' | 'rake' | 'pot';
+export type Tool = 'book' | 'broom' | 'hoe' | 'rake' | 'pot' | 'peel';
 /** Who does which work. Everybody else who sweeps has a broom. */
 export const TOOL: Record<string, Tool> = { rilla: 'rake', t1: 'hoe', f1: 'rake', daro: 'pot' };
 const mesh = (g: Geo) => { const q = g.build(), m = new THREE.Mesh(q, MATS.held); m.castShadow = true; m.add(new THREE.Mesh(ownLine(q), HELD_LINE)); m.renderOrder = m.children[0].renderOrder = 1; return m; };
-const LEN: Record<string, number> = { broom: 1.42, hoe: 1.74, rake: 1.74 };
+const LEN: Record<string, number> = { broom: 1.42, hoe: 1.74, rake: 1.74, peel: 1.72 };
 export function toolMesh(k: Tool): THREE.Object3D[] {
   const g = new Geo(); if (k === 'book') { /* a surveyor's notebook, open on the palm, and a brush */ g.box(0.27, 0.011, 0.185, 0x6d3526, 0, -0.011, 0); g.box(0.122, 0.014, 0.165, 0xefe3c4, -0.064, 0, 0, 0.98); g.box(0.122, 0.014, 0.165, 0xf4ead0, 0.064, 0, 0, 0.98); for (let i = 0; i < 4; i++) g.box(0.07 - (i % 2) * 0.02, 0.0012, 0.007, 0x5b4a4c, -0.066, 0.0142, -0.05 + i * 0.03); g.box(0.075, 0.0012, 0.055, 0xb9764a, 0.062, 0.0142, 0.015); const b = new Geo(); b.tube([[0, 0.012, 0], [0, 0.12, 0], [0, 0.2, 0]], 0.0065, 0.005, 6, 0xb98a4e); b.cyl(0.0085, 0.0055, 0.03, 6, 0x2b2226, 0, 0, 0); return [mesh(g), mesh(b)]; }
   if (k === 'pot') { g.lathe([[0.035, 0], [0.075, 0.012], [0.105, 0.06], [0.112, 0.1], [0.1, 0.135], [0.106, 0.15], [0.094, 0.15], [0.088, 0.12], [0.05, 0.03]], 14, [0xa5603f, 0xa5603f, 0xb46c48, 0xb46c48, 0x7c4430, 0x7c4430, 0x5e3426, 0x5e3426]); return [mesh(g)]; }
@@ -18,6 +18,7 @@ export function toolMesh(k: Tool): THREE.Object3D[] {
   if (k === 'broom') { g.cyl(0.028, 0.02, 0.1, 8, 0x6d3526, 0, 0.2, 0); g.cyl(0.088, 0.03, 0.22, 9, 0xc79a4c, 0, 0, 0, true, [0.72, 1]); g.cyl(0.036, 0.034, 0.018, 9, 0x4d3a36, 0, 0.19, 0); }
   if (k === 'hoe') { g.beam([0, 0.13, -0.01], [0, 0.0, 0.17], 0.13, 0x7d7a80, 0.014); g.cyl(0.022, 0.018, 0.07, 7, 0x4d4448, 0, 0.1, 0); }
   if (k === 'rake') { g.box(0.46, 0.03, 0.035, 0x7a5531, 0, 0.075, 0); for (let i = -4; i <= 4; i++) g.cyl(0.006, 0.009, 0.085, 5, 0x5d4028, i * 0.052, 0, 0); }
+  if (k === 'peel') { g.box(0.3, 0.36, 0.014, 0xb08a5c, 0, 0.02, 0); g.box(0.2, 0.1, 0.014, 0xb08a5c, 0, 0.36, 0, 0.5); }
   return [mesh(g)];
 }
 const S = Math.sin, C = Math.cos, W2 = Math.PI * 2, ease = (x: number) => { x = clamp(x); return x * x * (3 - 2 * x); };
@@ -33,7 +34,10 @@ const HOE = [chop(0.95, [-0.03, -0.1], [-0.2, -0.05, 0], [-0.3, 0.04, 0], [-0.1,
 function hoe(t: number): Draw { const u = (t * 0.5) % 1; return u < 0.3 ? between(HOE[2], HOE[0], ease(u / 0.26)) : u < 0.4 ? between(HOE[0], HOE[1], ((u - 0.3) / 0.1) ** 2) : u < 0.5 ? HOE[1] : between(HOE[1], HOE[2], ease((u - 0.5) / 0.35)); }
 const TAKE = { ...HOE[1], foot: 0.1 };
 function rake(t: number): Draw { const u = (t * 0.45) % 1; return u < 0.55 ? between(HOE[1], HOE[2], ease(u / 0.5)) : between(HOE[2], u < 0.95 ? TAKE : between(TAKE, HOE[1], (u - 0.95) / 0.05), ease((u - 0.55) / 0.4)); }
-export const labour = (k: Tool, t: number): Draw => (k === 'hoe' ? hoe(t) : k === 'rake' ? rake(t) : broom(t));
+/** A loaf goes in on a long board: forward with both arms and half the body, a jerk so that it slides off, and back; then a look at how it is doing. */
+export const pushes = (t: number) => { const u = (t * 0.17) % 1; return u < 0.2 ? ease(u / 0.2) : u < 0.3 ? 1 - 0.12 * S(Math.PI * (u - 0.2) / 0.1) : u < 0.44 ? 1 - ease((u - 0.3) / 0.14) : 0; };
+function peel(t: number): Draw { const s = pushes(t), z = 0.36 * s; return { h: 0.93 - 0.03 * s, by: [0, 0.1 * s], hip: [-0.24, 0.05 + 0.16 * s, 0], chest: [-0.34, 0.08 + 0.3 * s, 0], head: [0.3, 0.14 - 0.1 * s + 0.02 * S(t * 0.7), 0], ...grip([0.08, 1.0, 1.52 + z], [0.12, 0.05, -1], 1.08, 1.4, [0.9, -0.3, -0.7], [-0.9, -0.5, -0.2]), l: { at: [0.16, 0.3], yaw: 0.2 }, r: { at: [-0.17, -0.22], yaw: -0.7, heel: 0.2 * s }, sk: 0.08 }; }
+export const labour = (k: Tool, t: number): Draw => (k === 'peel' ? peel(t) : k === 'hoe' ? hoe(t) : k === 'rake' ? rake(t) : broom(t));
 
 /** Reading and writing on one's feet: whoever it is keeps the line that is theirs, the book lies on the left palm. Now and then the brush stops and the eyes go up to check. */
 export function writing(d: Draw, t: number, k: number, front: number): Draw { const c = (t % 9.5) / 9.5, off = ease((c - 0.72) / 0.05) * (1 - ease((c - 0.93) / 0.05)), q = 1.06 * k, z = front + 0.2, w = S(t * 9) * 0.012 * (1 - off), x = ((t * 0.35) % 1) * 0.07 * (1 - off);

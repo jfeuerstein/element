@@ -223,7 +223,7 @@ def _(p):
         p.tube(H, R, 9, [0xa88a5c, 0x8f7349][s > 0], ang=60)
 @part('pbell', seed=605, reach=.05, gutter=1)                                    # a small bell that people used to wake the lake with; it hangs from y = 0, its mouth is at -.20. T0 the wool round its clapper
 def _(p):
-    p.tube([[0, 0, 0], [.002, -.05, 0], [0, -.098, 0]], .0045, 4, 0xa09070, cap=False); p.lathe([(.0, -.090), (.016, -.094), (.034, -.108), (.040, -.135), (.044, -.168), (.058, -.190), (.053, -.190), (.036, -.165), (0, -.13)], 10, [0xb8924e, 0xc7a25c, 0xb8924e, 0xa98545, 0xcaa662, 0x8a6a38, 0x5f4a2a, 0x4a3a24], ang=50); p.blob(.026, T0(1.), 0, -.192, 0, 1.0, lump=.10); p.tube([[.024, -.186, 0], [.03, -.21, .012], [.02, -.245, .02]], .004, 4, T0(.8))
+    p.tube([[0, 0, 0], [.002, -.05, 0], [0, -.098, 0]], .0045, 4, 0xa09070, cap=False); p.lathe([(0, -.13), (.036, -.165), (.053, -.190), (.058, -.190), (.044, -.168), (.040, -.135), (.034, -.108), (.016, -.094), (0, -.090)], 10, [0x4a3a24, 0x5f4a2a, 0x8a6a38, 0xcaa662, 0xa98545, 0xb8924e, 0xc7a25c, 0xb8924e], ang=50); p.blob(.026, T0(1.), 0, -.192, 0, 1.0, lump=.10); p.tube([[.024, -.186, 0], [.03, -.21, .012], [.02, -.245, .02]], .004, 4, T0(.8))
 @part('loafA', seed=606, reach=.06, ground=True)                                 # flat and wide, pressed with ten fingers. T0 how brown it is
 def _(p):
     p.lathe([(0, 0), (.16, 0), (.185, .018), (.175, .042), (.12, .046), (0, .042)], 18, T0(1.), ang=60, wob=.05)
