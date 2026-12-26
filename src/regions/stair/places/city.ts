@@ -2,7 +2,7 @@
 import { hutFar } from './keeper';
 import type { Kit } from '../../../models/kit';
 import { wallTop } from '../parts';
-import { backOf, basin, BED, BELL, flightOf, FRAMES, LOCK, LOCK1, ONE, QUAY, RISE, THICK, tierAt, tiersOf, X, type Frame } from './plan';
+import { backOf, basin, BED, BELL, flightOf, FRAMES, lineAt, LOCK, LOCK1, ONE, QUAY, RISE, THICK, tierAt, tiersOf, X, type Frame } from './plan';
 import { hour } from './hourwater';
 import { SAILS } from './nine';
 import { homesOf } from './town';
@@ -39,7 +39,8 @@ function dam(k: Kit, f: Frame) {
 }
 /** Quays and terraces of one basin, and what one knows it by. */
 /** What is left out of the second terrace of the Sixth for the house of the bell: as far as the middle of its walls. */ const NOTCH = { x: BELL.x - BELL.wide / 2 + 0.2, z0: BELL.z - BELL.wide / 2 + 0.2, z1: BELL.z + BELL.wide / 2 - 0.2 };
-function banks(k: Kit, f: Frame, plant: Grow, from = 0) {
+function banks(k: Kit, f: Frame, grow: Grow, from = 0) {
+  const plant: Grow = (kind, x, y, z, s) => { if (y + 5.6 * s < lineAt(f.b.n, Math.sign(x), x, z, 3.4 * s)) grow(kind, x, y, z, s); };
   const b = f.b, L = b.len / 2, w = b.wide, q = b.level + QUAY, bed = b.level - BED, dry = b.n === 12, z0 = -L - 1, z1 = L + THICK, back = (s: number) => backOf(b.n, s);
   for (const s of [-1, 1] as const) { const x = (d: number) => X(s, d, w), B = back(s), F = (d: number, y0: number, y1: number, wet?: number, e = z1) => face(k, s < 0 ? [x(d), e] : [x(d), z0], s < 0 ? [x(d), z0] : [x(d), e], y0, y1, wet), ends = (d0: number, d1: number, y0: number, y1: number, e = z1) => { const [a, c] = s < 0 ? [x(d1), x(d0)] : [x(d0), x(d1)]; const C = b.n > 6 && s < 0 ? [0x86876a, 0x808265, 0x8b8b6e] : STONE; face(k, [a, e], [c, e], y0, y1, undefined, C); if (C !== STONE && y1 > b.level + QUAY + 1) ivy(k, [a, e + 0.14], [c, e + 0.14], y1 + 0.5, (y1 - y0) * 0.55, b.n * 3 + y0, HUSH); face(k, [c, z0], [a, z0], y0, y1); }, lay = (d0: number, d1: number, y: number, c: number, to = z1) => { const [a, e] = s < 0 ? [x(d1), x(d0)] : [x(d0), x(d1)]; flat(k, a, e, z0, to, y, c); };
     const T = tiersOf(b.n, s), steps: [number, number, number][] = dry ? [[0, B, q]] : T.map((h, i) => [tierAt(i), i < T.length - 1 ? tierAt(i + 1) : B, q + RISE * h]); let under = dry ? 165 : bed; steps.forEach(([d0, d1, y], i) => { /* the terraces end where the lower wall begins: along that one walks from bank to bank */ const e = i ? (b.n === 1 && s > 0 ? ONE.yard : L) : z1; if (i < from) { under = y; return; } const cut = b.n === 6 && s < 0 && i === 1; if (cut) { /* the house of the bell stands half in this terrace, and it is hollow */ for (const [a, c] of [[z0, NOTCH.z0], [NOTCH.z1, e]]) { face(k, [x(d0), c], [x(d0), a], under, y); flat(k, NOTCH.x, x(d0), a, c, y, 0xaaa594); k.g.box(0.4, 0.85, c - a, STONE[i], x(d0) + s * 0.25, y, (a + c) / 2); } flat(k, x(d1), NOTCH.x, z0, e, y, 0xaaa594); } else { F(d0, i ? under : dry ? 164.5 : bed, y, i ? undefined : b.level + 0.8, e); lay(d0, i ? d1 : B, y, i ? 0xaaa594 : TOP, e); if (i) k.g.box(0.4, 0.85, e - z0, STONE[i], x(d0) + s * 0.25, y, (z0 + e) / 2); } under = y; const [a, c] = s < 0 ? [x(B), x(d0)] : [x(d0), x(B)]; if (cut) { solid(k, a, NOTCH.x, z0, e, steps[i - 1][2], y); solid(k, NOTCH.x, c, z0, NOTCH.z0, steps[i - 1][2], y); solid(k, NOTCH.x, c, NOTCH.z1, e, steps[i - 1][2], y); } else solid(k, a, c, z0, e, i ? steps[i - 1][2] : bed - 6, y); ends(d0, B, i ? steps[i - 1][2] : bed - 6, y, e); }); face(k, s < 0 ? [x(B), z0] : [x(B), z1], s < 0 ? [x(B), z1] : [x(B), z0], bed - 6, under);
