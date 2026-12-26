@@ -44,6 +44,8 @@ export interface FourthLife extends Life { run: Running; notes: Notes; /** the s
 export function turn(here: Here, { kind, n }: Pick<Peg, 'kind' | 'n'>, up: boolean) { const did = kind === 'bell' ? (water.bell(n), true) : kind === 'lock' ? water.lift(n, up) : water.peg(n, up); if (did && kind !== 'lock') here.keep('water', water.kept); return did; }
 const MID = { x: 0, z: -1280 }, /** from where on the city can be seen at all */ SIGHT = 1300;
 
+/** Whether one looks down on the Fourth from the upper city. From the Bench it and the Third are the picture, and are there from six hundred metres off; from up here they lie behind and below everything else, a million triangles for two rows of roofs, so the plain model does as it does for every other basin. */
+const ABOVE = { now: false };
 type City = { streets: Street[]; far: Distant; plants: Plant[]; smoke: { x: number; y: number; z: number }[] };
 const city: Place = {
   id: 'city', at: [636, -1918], r: 640, near: SIGHT, later: true,
@@ -53,7 +55,7 @@ const city: Place = {
   *live(here): Generator<void, Life> {
     const D = here.data as City, N = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; water.put(here.kept('water')); here.level(levelOf(0), FOOT); const tell = () => { for (const n of N) here.level(levelOf(n), water.level(n)); here.level(HATCHED, HOLE.dry ? -99 : water.level(5)); for (const c of water.chambers) if (c.n < 12) here.level(chamberOf(c.n), c.y); }; tell(); for (const p of sheets()) here.pool(p); for (const w of weirs()) here.weir(w); for (const s of D.smoke) here.smoke(s.x, s.y, s.z); yield;
     for (const q of many(D.streets, D.far)) { here.many(q); yield; } const P = yield* Plants.make(D.plants, here.mid); here.show(P.group); yield;
-    return { step(dt) { water.step(dt); tell(); }, look(eye, sun) { P.look(eye, sun); } };
+    return { step(dt) { water.step(dt); tell(); }, look(eye, sun) { ABOVE.now = F4.into(eye.x, eye.z)[1] < -180; P.look(eye, sun); } };
   },
 };
 
@@ -97,12 +99,12 @@ const b2: Place = {
   *live(here): Generator<void, Life | void> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes); let t = 0, d = 0; const C = yield* people(here, SECOND, () => 0, () => t), W = new Wardrobe(here.mover('the wardrobe'), C.folk); return { step(dt, me) { t += dt; d += dt; C.step(dt, me); }, look(eye, sun) { P?.look(eye, sun); C.look(eye, sun); W.look(d); d = 0; } }; },
 };
 const b3: Place = {
-  id: 'b3', at: FRAMES[2].out(0, 0), r: 130, near: 425,
+  id: 'b3', at: FRAMES[2].out(0, 0), r: 130, get near() { return ABOVE.now ? 250 : 425; },
   *build(kit): Generator<void, Built> { const kits: string[] = [], get = names(kit, kits), notes = yield* third(get), k = using(get, 'stair.3.walls', FRAMES[2])('stair.3.walls'); load(k); treads(k, 3); sign(k); k.at(0, 0, 0, 0); yield; /* the stair up from the Second lies on this wall: it goes with it, or there is none while one stands before it */ flight(get('city.3'), 3); yield; return { notes, kits }; },
   *live(here): Generator<void, Life | void> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes); let t = 0; const C = yield* people(here, THIRD, () => 0, () => t), [x, z] = b3.at, dark = new Faint(D.kits.map(k => ({ x, z, mesh: here.kit(k).mesh })), 180, 1e9), veil = yield* Veil.over(here, D.kits); return { step(dt, me) { t += dt; C.step(dt, me); }, look(eye, sun) { P?.look(eye, sun); C.look(eye, sun); dark.look(eye); veil.look(eye); } }; },
 };
 const b4: Place = {
-  id: 'b4', at: F4.out(0, 0), r: 170, /* from the Bench it is there; down in the gorge, where rock stands before it, it would be a million triangles for nothing */ near: 425,
+  id: 'b4', at: F4.out(0, 0), r: 170, /* from the Bench it is there; down in the gorge, where rock stands before it, it would be a million triangles for nothing */ get near() { return ABOVE.now ? 250 : 425; },
   *build(kit): Generator<void, Built> { const kits: string[] = []; const get = names(kit, kits), notes = yield* build(get); shut(kit('under cloth')); yield; return { notes, kits }; },
   *live(here): Generator<void, FourthLife> {
     const D = here.data as Built, N = D.notes, P = yield* dressed(here, D.kits, N), R = running(id => here.mover(id)); yield; let t = 0;
