@@ -44,7 +44,7 @@ function dress(k: Kit, P: Notes) {
   for (const z of [-54, 19, 37, 63]) { g.cyl(0.26, 0.32, 0.9, 8, 0x8d887a, -W - 0.7, Q, z); k.colCyl(0.3, 0.9, -W - 0.7, Q, z, { surf: 'stone' }); }
   // right: a post every ten metres, each with its number of white strokes; benches and sacks lie in line
   for (let i = 0; i < 14; i++) { const z = -65 + i * 10; if (z > PIER.z0 - 2 && z < PIER.z1 + 1) continue; g.box(0.42, 1.05, 0.42, 0x4f4a42, W + 0.75, Q, z); g.box(0.46, 0.14, 0.46, 0xf6eedb, W + 0.75, Q + 0.86, z); for (let q = 0; q <= i % 4; q++) g.box(0.03, 0.34, 0.05, 0xf6eedb, W + 0.53, Q + 0.4, z - 0.12 + q * 0.08); k.col(0.42, 1.05, 0.42, W + 0.75, Q, z, { surf: 'stone' }); if (i % 2) post(k, W + 1.1, z + 5, Q, -H); }
-  for (const z of [-60, -50, 24, 34, 44, 54]) bench(k, W + 3.7, z, Q, -H); for (const z of [-40, -36.6]) sacks(k, W + 3.2, z, Q, H, 3, 3); for (const z of [-55, -45, 29, 49]) { plant('pine', W + 3.3, z, Q, 0.62); g.box(1.3, 0.55, 1.3, 0xa9a493, W + 3.3, Q, z); }
+  for (const z of [-60, -50, 24, 34, 44, 54]) bench(k, W + 3.7, z, Q, -H); for (const z of [-40, -36.6]) sacks(k, W + 3.7, z, Q, H, 3, 3); for (const z of [-55, -45, 29, 49]) { plant('pine', W + 3.3, z, Q, 0.62); g.box(1.3, 0.55, 1.3, 0xa9a493, W + 3.3, Q, z); }
   // the wall to the Fifth: two lanes for whoever hauls, and the parapet over the drop
   const w = weirOf(6), y = Q + 0.02; lanes(k, -W - 6, W + 6, [L + 2.6, L + 5.2], y + 0.02, () => false); parapet(k, 's', L + THICK, -W - 14, w.x0, Q, [[-W - 7, -W + 2]]); parapet(k, 's', L + THICK, w.x1, 64, Q); parapet(k, 's', L + THICK, 87, W + 14, Q); for (const [x, t] of [[-W + 10, 0], [-6, 0], [40, 0], [104, 0]]) post(k, x, L + 1.2, Q, t);
 }

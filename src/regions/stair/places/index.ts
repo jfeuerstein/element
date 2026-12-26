@@ -3,7 +3,7 @@
 import type { Here, Life, Place } from '../../../world/contract';
 import { PEOPLE } from '../people';
 import { calm, wallTop } from '../parts';
-import { build, type Leaf, running, settle, third, trees, using, type Get, type Notes, type Peg, type Running } from './breadwater';
+import { Faint, build, type Leaf, running, settle, third, trees, using, type Get, type Notes, type Peg, type Running } from './breadwater';
 import { far, flight, gone, TONE } from './city';
 import type { Plant } from './dress';
 import { first, second, Wetfoot } from './first';
@@ -85,10 +85,10 @@ const b4: Place = {
     const D = here.data as Built, N = D.notes, P = yield* dressed(here, D.kits, N), R = running(id => here.mover(id)); yield; let t = 0;
     const watch = guard(here, F4, R.leaves, n => (n === 5 ? [58, -77.5, 13.6] : n === 4 ? [58, 50.5, 13.6] : null));
     const free = (u: number, v: number) => { const [x, z] = F4.out(u, v), y = water.level(4); return !here.within(x, z, F4.ry, 3.4, 3.4, y - 3, y + 9).some(r => r.swims); }, at = (x: number, z: number) => here.t.waters.at(x, z), step = (dt: number) => { t += dt; settle(R, water, t, dt, at, free); }; water.watch.add(watch); step(0); yield;
-    const cloth = new Shut(here.mover('under cloth')), C = yield* people(here, TWO, () => water.level(4), () => t, Object.fromEntries(PEOPLE.map(w => [w.id, w.look])));
+    const far = new Faint([...R.boats.map(b => b.m), ...R.wheels.map(w => w.m), ...R.five.wings, R.five.beam]), cloth = new Shut(here.mover('under cloth')), C = yield* people(here, TWO, () => water.level(4), () => t, Object.fromEntries(PEOPLE.map(w => [w.id, w.look])));
     return {
       run: R, notes: N, folk: C.folk, peg: near(N), turn: (q, up) => turn(here, q, up),
-      step(dt, me) { C.step(dt, me); step(dt); }, look(eye, s) { P?.look(eye, s); C.look(eye, s); cloth.look(eye); }, close() { water.watch.delete(watch); },
+      step(dt, me) { C.step(dt, me); step(dt); }, look(eye, s) { P?.look(eye, s); C.look(eye, s); cloth.look(eye); far.look(eye); }, close() { water.watch.delete(watch); },
     };
   },
 };
@@ -96,7 +96,7 @@ export interface FifthLife extends Life { notes: Notes; run: Blueing }
 const b5: Place = {
   id: 'b5', at: FRAMES[4].out(0, 0), r: 90, near: 330, /* with the Fourth, or cloth would come up over its wall while one looks */
   *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* fifth(names(kit, kits)), kits }; },
-  *live(here): Generator<void, FifthLife> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Blueing(here); R.step(water, 0); yield; return { notes: D.notes, run: R, step(dt) { R.step(water, dt); }, look(eye, sun) { P?.look(eye, sun); }, close() { R.close(); } }; },
+  *live(here): Generator<void, FifthLife> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Blueing(here), far = new Faint([...R.rollers, R.stage], 45, 150); R.step(water, 0); yield; return { notes: D.notes, run: R, step(dt) { R.step(water, dt); }, look(eye, sun) { P?.look(eye, sun); far.look(eye); }, close() { R.close(); } }; },
 };
 export interface SixthLife extends Life { notes: Notes; run: Hourwater; peg(x: number, y: number, z: number): Peg | null; turn(q: Pick<Peg, 'kind' | 'n'>, up: boolean): boolean }
 const b6: Place = {
