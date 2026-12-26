@@ -94,7 +94,7 @@ export const AT_DOORS: Record<number, Knock[]> = {
     v('Somebody, worried', 1.0, ["~q Is it still white out there? The sheet, on the line? | ~d Don't tell me. I'll come and look tomorrow.", '~q Is there a bird anywhere near it?']),
     v('A tired voice', 0.85, ['~n Come at low water. Then the river rinses for us. | ~n At high water we sit about, and call it drying.', '~n Low water, I said.'], ["~h At night they're all grey. | ~w I like it. Nobody asks me which grey."]),
     v('A girl', 1.3, ["~n I can't come out. I've been dyed. It was an accident. | ~q Do I go with the door?", "~n Then I'll wait until they paint it."]),
-    v('A deep voice', 0.8, ["~n We had a red here once that you could hear. | ~n No. I can't explain it. You had to stand in front of it.", '~d It has gone brown. ~n It only hums now.']),
+    v('A deep voice', 0.8, ["~n We had a red here once that you could hear. | ~n No. I can't explain it. You had to stand in front of it.", "~n They all went brown. ~w It's the light."]),
     v('Somebody stirring', 0.95, ["~n I stir from the first bell to the last. | ~n Not faster. If I stir faster it goes lilac.", "~d Now I've been talking. ~n Lilac."]),
     no('*~n No answer. A thin yellow trickle runs out under the door, over the step, and into the gutter. A sparrow has bathed in it.', '*~n Now there are two yellow sparrows.'),
     v('A mother', 1.1, ["~q Which one is yours? | ~n I have seven in here, and they're all green. | ~w Take one along. In the evening we count.", '~n There are eight now. ~q Is one of them yours?']),
