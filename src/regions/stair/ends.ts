@@ -28,6 +28,9 @@ const from7 = ENDS6.findIndex(q => q[0] === 509.9), to7 = ENDS6.findIndex(q => q
 export const ENDS7: End[] = [...ENDS6.slice(0, from7 + 1), [559.8, -2066, 40], [592.4, -2075.4], [649.3, -2074.8], [656.6, -2075.7, 1], [856.1, -1965.2], [880.5, -1951.6, 40], [880.7, -1927.1], [870.8, -1884.5], ...ENDS6.slice(to7)];
 export const STOPS7: RegionHead['stops'] = STOPS6!.filter(q => q.label !== GATE7.label);
 
+/** Once it is down one goes on through the Eighth and the Ninth, and the line lies on the upper wall of the Ninth. The gate there is shut: behind it lie the children's. */
+export const ENDS9: End[] = [...ENDS6.slice(0, from7 + 1), [559.8, -2066, 40], [597.7, -2116.1], [626.9, -2170.8], [645.8, -2196.8], [666.6, -2237.8], [728.8, -2229.7], [732.6, -2223.4, 1], [765.4, -2208.8, 0], [783.7, -2200.6, 1], [893.3, -2151.8, 0], [911.6, -2143.7, 1], [940.8, -2130.7], [966.4, -2119.3, 40], [963.3, -2084.4], [940.6, -2039.8], [928.7, -2005.8], [900.5, -1952.8], [880.7, -1927.1], [870.8, -1884.5], ...ENDS6.slice(to7)];
+export const STOPS9: RegionHead['stops'] = [...STOPS7!, { at: [782, -2201, 2.72, 156.8], wide: 8, label: 'Read the gate', text: ['On the gate, in chalk, in a child\'s hand: "Closed. We\'re practising."'] }];
 /** When the gate of the Tenth may be knocked at: along the wall over the Tenth, so that the bowl at the top of its stair lies inside, and once one has been asked there along the wall over the Eleventh (play/side.ts). */
 const at7 = ENDS7.findIndex(q => q[0] === 656.6), on7 = ENDS7.findIndex(q => q[0] === 880.5), left: End[] = [[693.2, -2142.3, 40], [703.6, -2151.6], [737.1, -2217.6], [746.4, -2215.3]], right: End[] = [[929.2, -2133.9], [931.4, -2114.1], [896.9, -2046.4], [894.4, -2030.8]];
 export const ENDS10: End[] = [...ENDS7.slice(0, at7), ...left, [774.5, -2278.3, 1], [957.2, -2197, 40], ...right, ...ENDS7.slice(on7)];

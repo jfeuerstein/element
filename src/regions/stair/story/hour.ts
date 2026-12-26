@@ -23,7 +23,7 @@ export const beats: Beat[] = [
     yield '*~n You say: one round stone, paid, not collected.'; const i = yield ['Why did you never send for it?', 'What did it cost you?'];
     yield i === 0 ? '~n Because one does not order a lid for something that is full, and so the day on which I send for it is the day on which I have said it.' : '~n It cost my house, which I now rent from a very fair man, who lets me keep the grain under the bed.'; } },
   /** He signed once, and he took it back himself. */
-  { id: 'imrae_word', who: 'imrae', when: c => !!c.f.st_block && said(c, 'imrae_first') && !c.f.st_table, *say(c) {
+  { id: 'imrae_word', who: 'imrae', when: c => !!c.f.st_block && (c.f.st_signs ? c.day > Number(c.f.st_signs) : !c.f.st_see) /* not before the day after he has seen it in your hands (upper.ts) */ && said(c, 'imrae_first') && !c.f.st_table, *say(c) {
     yield '*~n You show him the rubbing. He puts on his glasses, and reads his own name, and takes them off again.'; yield '~n I wrote it that same night, and I signed it, and I sat beside it until it got light, and then I went and borrowed a plane, and made it one word.';
     const i = yield ['Why?', 'Sign it again.']; yield i === 0 ? '~n Because all night I had seen the queue, as clearly as I see you, and the last person in it was my mother, who was ninety, and who does not like to stand.' : '~n I try that on the first of every month, at this table, with this pen, and by now I have signed a great many other things.';
     if (c.ally === 'hanzei') yield '@hanzei ~n With a plane. ~d I would have had a new block cut.'; } },

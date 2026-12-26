@@ -44,9 +44,10 @@ export type Q = keyof typeof WORLD;
 
 /** Things a talk may ask the world to do. Sent as `c.act('stair:' + name)`. */
 export const DEEDS = {
+  hang: 'two wet sheets are carried through the loft that is called Monday (play/sheets.ts); then `st_hung` is 2',
+  block: 'the block lies on her table, and a sheet on it (play/block.ts), and then he comes to sign (play/signs.ts); then `st_block` and `st_signs` are set',
   give_loop: 'the loop of the one who only left is over your shoulder: the set piece on the towpath begins',
   lend_windle: 'the windle is in the bag; every square peg in the city can be turned from now on',
-  take_rubbing: 'the pencil rubbing of the block goes into the atlas',
   take_tile: 'the half-glazed tile is out of the wall of chamber 13 and in the bag; a gap with light in it stays',
   take_receipt: 'the page of the ledger is in the bag, cut out along a ruler',
   teach_steps: 'the stonehand has shown you Three Steps',
@@ -146,6 +147,7 @@ export const HOARSE = '*~n He shouts at you, with his whole face. What comes out
 /** Is this a moment for a remark about the delta? Not between the voice in the hole and the table. */
 export const light = (c: SC) => !said(c, 'sink') || !!c.f.st_table;
 /** One of three lines, by how a page was answered. */
-/* the page of the Sixth is answered with a pencil now (asked.ts): his name is what `publish` was, "itself" and a white line leave things as they are */ export const by = (c: SC, page: string, publish: string, seal: string, amend: string) => ({ publish, seal, amend, gant: publish, self: seal, white: seal })[c.page(page) as string as 'publish' | 'seal' | 'amend'];
+/** The page of the Ninth is answered with a brush now: what counts is whether the line about the white water is still there. */ export const ninth = (c: SC) => { const p = c.page('ninth') as string | undefined; return !p || p === 'publish' || p === 'seal' || p === 'amend' ? p : p !== 'all' && p.includes('w') ? 'seal' : 'publish'; };
+/* the page of the Sixth is answered with a pencil now (asked.ts): his name is what `publish` was, "itself" and a white line leave things as they are */ export const by = (c: SC, page: string, publish: string, seal: string, amend: string) => ({ publish, seal, amend, gant: publish, self: seal, white: seal })[(page === 'ninth' ? ninth(c) : c.page(page)) as string as 'publish' | 'seal' | 'amend'];
 /** Ask as many of these as you like, each once. The last answer closes the talk about it. */
 export function* asks(rows: [string, string[]][], last: string): Say { const left = [...rows]; while (left.length) { const i = yield [...left.map(r => r[0]), last]; if (i >= left.length) return; for (const l of left.splice(i, 1)[0][1]) yield l; } }

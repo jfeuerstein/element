@@ -6,7 +6,7 @@ const NEW = [...H.scenes, ...A.scenes, ...Q.scenes], ALL = [...NEW, ...T.BEATS],
 const src = ['sheet.ts', 'wall.ts', 'asked.ts'].map(f => readFileSync('src/regions/stair/story/' + f, 'utf8')).join('\n');
 
 class Life {
-  constructor(o = {}) { this.f = { begun: 1, open: 1, ...o.f }; this.pages = { ...o.pages }; this.w = {}; this.ally = o.ally ?? ''; this.day = 1; this.log = []; this.acts = []; }
+  constructor(o = {}) { this.f = { begun: 1, open: 1, st_hung: 2 /* the two wet sheets hang: done with hands and feet (play/sheets.ts) */, ...o.f }; this.pages = { ...o.pages }; this.w = {}; this.ally = o.ally ?? ''; this.day = 1; this.log = []; this.acts = []; }
   c() { const s = this; return { f: s.f, fixed: () => true, prog: () => 3, page: p => s.pages[p], get pages() { return Object.keys(s.pages).length; }, clue: id => { s.f['c_' + id] = 1; }, has: id => !!s.f['c_' + id], learn() {}, hear: (p, k) => { s.f[`h_${p}_${k}`] = 1; }, heard: () => 2, ready: () => false, give() {}, keys: 0, act: a => { s.acts.push(a); const m = a.match(/^stair:settle:(\w+):(\w+)$/); if (m) s.pages[m[1]] = m[2]; if (a === 'stair:sold') s.f.taken = s.day + 1; if (a === 'stair:unpeg') s.w.line = s.w.line_house = false; }, get night() { return !!s.w.yard; }, is: q => { assert.ok(q in WORLD, q); return !!s.w[q]; }, ally: s.ally, get day() { return s.day; } }; }
   open() { const c = this.c(); return NEW.filter(b => (!this.f['t_st_' + b.id] || b.again) && b.when(c)); }
   /** `pick` gets the answers and returns the number of one. */
