@@ -14,7 +14,7 @@ import { type Folk, people } from './folkshow';
 import { gullet, tail } from './gullet';
 import { Blueing, fifth } from './fifth';
 import { Hourwater, sixth } from './sixth';
-import { basin, F4, type Frame, FRAMES } from './plan';
+import { BELL, basin, F4, type Frame, FRAMES } from './plan';
 import { Plants } from './plants';
 import { homes, many, streets, type Street } from './town';
 import { bob, FIRST } from './waiting';
@@ -102,6 +102,6 @@ export interface SixthLife extends Life { notes: Notes; run: Hourwater; peg(x: n
 const b6: Place = {
   id: 'b6', at: FRAMES[5].out(0, 0), r: 190, near: 150,
   *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* sixth(names(kit, kits)), kits }; },
-  *live(here): Generator<void, SixthLife> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Hourwater(here), few = R.boats, far = new Faint(few.sails, 60, 330), wide = new Faint([few.still, ...R.floats], 70, 330, FRAMES[5]); R.step(water, 0); yield; return { notes: D.notes, run: R, peg: near(D.notes), turn: (q, up) => turn(here, q, up), step(dt, me) { R.step(water, dt, me); }, look(eye, sun) { P?.look(eye, sun); R.look(eye); far.look(eye); wide.look(eye); } }; },
+  *live(here): Generator<void, SixthLife> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Hourwater(here), few = R.boats, far = new Faint(few.sails, 60, 330), wide = new Faint([few.still, ...R.floats], 70, 330, FRAMES[5]), [bx, bz] = FRAMES[5].out(BELL.x, BELL.z), house = here.kit('stair.6.in').mesh, dark = here.kit('stair.6.dark').mesh; let inside: boolean | null = null; R.step(water, 0); yield; return { notes: D.notes, run: R, peg: near(D.notes), turn: (q, up) => turn(here, q, up), step(dt, me) { R.step(water, dt, me); }, look(eye, sun) { P?.look(eye, sun); R.look(eye); far.look(eye); wide.look(eye); const n = Math.hypot(eye.x - bx, eye.z - bz) < 62; if (n !== inside) { inside = n; house.visible = n; dark.visible = !n; } } }; },
 };
 export const PLACES: Place[] = [city, b4, b3, b1, b2, b5, b6, gullet, afar('far4', [4, 5], 'b4'), afar('far3', [3], 'b3'), afar('far1', [1], 'b1'), afar('far2', [2], 'b2'), afar('far6', [6], 'b6'), afar('far7', [7]), afar('far8', [8, 9, 10]), afar('far11', [11, 12])];

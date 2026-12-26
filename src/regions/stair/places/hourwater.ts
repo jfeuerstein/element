@@ -2,7 +2,8 @@
 import type { Kit } from '../../../models/kit';
 import { slope } from './lay';
 import { BELL, FLOATS, LILY, SIX, square } from './plan';
-import { hollow } from './well';
+import { planks, walls } from './bellhouse';
+import { base, HATCH6 } from './well';
 type P3 = [number, number, number];
 export const PALE = 0xefe6cf, WOOD = 0x54453a, DARK = 0x43352d, OILED = 0x5e4a3a, ROOF = 0x4b4744, BRONZE = 0xf79a1e, PLANK = [0x9a7a54, 0x86694a, 0xa58560], SILVER = [0xb7a88c, 0xa99a7f, 0xc2b498, 0xb0a084], STONE = 0xb9b4a2, WARM = 0xffb45a, GREEN = 0x62a48e, LANTERN = 0xf0401c, ROPE = 0xb39a6c;
 /** What gives light has a stack of its own: both go into the same frame. */
@@ -37,7 +38,7 @@ export const markAt = (i: number) => SIX.bell.rim + 1.7 * i + 0.5, lanternAt = (
 /** `near`: what a bucket needs is left out: the shaft is a real one then (well.ts), and wheel, rope, bucket, channel and water are set down by whoever plays with them (play/belfry.ts). */
 export function tower(k: Kit, near = false) {
   const g = k.g, { x: X, z: Z, wide: W, neck, cage } = BELL, S = SIX, q = S.quay, H = S.landing - 0.6 - q, h = cage / 2, at = (x: number, y: number, z: number): P3 => [X + x, y, Z + z];
-  if (near) hollow(k); else { g.box(W + 5, 7, W + 5, 0xa39e8e, X, q - 0.2 - 6.4, Z, 0.97); g.box(W, H, W, PALE, X, q, Z, neck / W); for (const t of [0.34, 0.68]) { const v = W + (neck - W) * t + 0.5; g.box(v, 0.9, v, OILED, X, q + H * t, Z); } for (const t of [0.2, 0.5, 0.82]) for (const [a, b] of [[1, 0], [0, 1]]) { const v = W + (neck - W) * t + 0.14; g.box(a ? v : 1.2, 2.4, a ? 1.2 : v, DARK, X, q + H * t, Z); } }
+  if (near) { base(k); walls(k); planks(k, HATCH6.x - HATCH6.half, HATCH6.x + HATCH6.half, HATCH6.half); } else { g.box(W + 5, 7, W + 5, 0xa39e8e, X, q - 0.2 - 6.4, Z, 0.97); g.box(W, H, W, PALE, X, q, Z, neck / W); for (const t of [0.34, 0.68]) { const v = W + (neck - W) * t + 0.5; g.box(v, 0.9, v, OILED, X, q + H * t, Z); } for (const t of [0.2, 0.5, 0.82]) for (const [a, b] of [[1, 0], [0, 1]]) { const v = W + (neck - W) * t + 0.14; g.box(a ? v : 1.2, 2.4, a ? 1.2 : v, DARK, X, q + H * t, Z); } }
   g.box(0.7, 5.2, 5.6, 0x26241f, -139.8, S.bed, Z); // the arch in the wall of the quay, by which the water comes into the well
   if (!near) g.box(cage + 0.8, 0.6, cage + 0.8, OILED, X, S.landing - 0.6, Z); for (const s of [-1, 1]) for (const t of [-1, 0, 1]) { g.beam(at(s * neck * 0.48, S.landing - 5.4, t * 4.4), at(s * h, S.landing - 0.6, t * 6.4), 0.5, OILED); g.beam(at(t * 4.4, S.landing - 5.4, s * neck * 0.48), at(t * 6.4, S.landing - 0.6, s * h), 0.5, OILED); }
   for (const a of [-1, 1]) for (const b of [-1, 1]) { g.box(0.8, S.eave - S.landing + 1.4, 0.8, OILED, X + a * h, S.landing, Z + b * h); /* four white boards on every post, one for each quarter, pointing inwards to the lantern: a scale one can read from all four sides, and at night */ for (let i = 1; i < 5; i++) { const l = i === 4 ? 3.2 : 1.9, d = i === 4 ? 0.46 : 0.3; k.lit.box(0.1, d, l, 0xfff4dc, X + a * (h + 0.44), markAt(i) - d / 2, Z + b * (h + 0.45 - l / 2)); k.lit.box(l, d, 0.1, 0xfff4dc, X + a * (h + 0.45 - l / 2), markAt(i) - d / 2, Z + b * (h + 0.44)); g.box(0.06, d + 0.16, l + 0.1, DARK, X + a * (h + 0.37), markAt(i) - d / 2 - 0.08, Z + b * (h + 0.43 - l / 2)); g.box(l + 0.1, d + 0.16, 0.06, DARK, X + a * (h + 0.43 - l / 2), markAt(i) - d / 2 - 0.08, Z + b * (h + 0.37)); } }
@@ -57,7 +58,7 @@ export function tower(k: Kit, near = false) {
   k.lit.box(1.3, 1.9, 0.2, WARM, X, S.landing - 8, Z + neck * 0.53); k.lit.box(0.2, 1.9, 1.3, WARM, X + neck * 0.53, S.landing - 8, Z); for (let i = -3; i < 4; i++) k.lit.blob(0.3, WARM, X + h, S.landing - 1.1 - 0.12 * (3 - Math.abs(i)), Z + i * 2.4, 1.2, 0, 1); k.lit.blob(0.36, WARM, X - m, 157.4, Z - m, 1.2, 0, 1); k.lit.blob(0.36, WARM, X - m, 160.4, Z + m, 1.2, 0, 1);
   // over the roofs to the fifth terrace, which lies as high as the landing
   g.box(42, 0.4, 2.4, OILED, -179, 150.3, Z); for (const o of [-1.2, 1.2]) { g.box(42, 0.1, 0.1, OILED, -179, 151.7, Z + o); for (let x = -199; x < -158; x += 4) g.box(0.1, 1, 0.1, OILED, x, 150.7, Z + o); } for (const [x, y] of [[-166, 130], [-178, 135.7], [-190, 142.5]]) for (const o of [-1, 1]) g.beam([x, y, Z + o * 2], [x, 150.3, Z + o * 1.1], 0.4, OILED); k.col(40.5, 0.4, 2.4, -180, 150.3, Z, { surf: 'wood' });
-  k.col(W, H, W, X, q, Z, { surf: 'stone', climb: false }); k.col(W + 5, 0.4, W + 5, X, q, Z, { surf: 'stone' }); k.col(cage, 0.6, cage, X, S.landing - 0.6, Z, { surf: 'wood' });
+  /* near by it is a house, and one goes in (bellhouse.ts) */ if (!near) { k.col(W, H, W, X, q, Z, { surf: 'stone', climb: false }); k.col(W + 5, 0.4, W + 5, X, q, Z, { surf: 'stone' }); k.col(cage, 0.6, cage, X, S.landing - 0.6, Z, { surf: 'wood' }); }
 }
 
 // ── the Lily and what swims round it ───────────────────────────────────────────────────────────
