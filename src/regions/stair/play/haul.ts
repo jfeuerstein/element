@@ -16,7 +16,8 @@ type Offer = { x: number; y: number; z: number; r: number; label: string; fn: ()
 const V = (q: { x: number; y: number; z: number }, up = 0) => new THREE.Vector3(q.x, q.y + up, q.z), DARK = '#1d1820', STEP = 1 / 120;
 const look = (s: number, off: number, up: number, s2: number, off2: number, up2: number, f: number): View => ({ p: V(beside(s, off, up)), l: V(beside(s2, off2, up2)), f }), walk = (s: number, off: number, up: number, s2: number, off2: number, up2: number, f: number): View => ({ p: V(path(s, off), up), l: V(path(s2, off2), up2), f });
 /** From where each moment is seen. `s` is where you are. */
-const EYES: Record<Course['look'], (s: number, b: number) => View> = {
+const EYES: Record<Course['look'] | 'near', (s: number, b: number) => View> = {
+  /** where the falls are: nearer, so that one sees when the shoulders in front go down */ near: s => walk(s - 2.7, 1.75, 1.75, s + 4.6, -0.05, 1.05, 42),
   back: s => walk(s - 4.7, 3.1, 2.3, s + 4.4, -0.1, 0.95, 47), face: s => walk(s + 7.1, 1.7, 1.25, s + 3.4, -0.12, 1.12, 34), bend: s => look(s + 13, 4, 10, s - 9, -3, 2.6, 44), fall: s => walk(s - 3.1, 2.3, 0.8, s + 1.2, -0.1, 0.55, 50), rock: (_, b) => look(b + 21, -1, 6.4, b + 4, -2.6, 0.8, 42),
 };
 /** Where one climbs down to push the barge off, and how it lies across the stream there. */
@@ -27,7 +28,7 @@ export const team = {
   get(g: Game) { return (this.crew ??= new Crew(g)); },
   /** `part`: which part comes next, or null when there is nobody at the rope. */
   tick(g: Game, dt: number, part: number | null, day: boolean) {
-    if (this.busy > 0) { this.busy -= Math.max(dt, 1e-3); if (this.busy <= 0) { /* whoever played it was sent home in the middle */ this.hung = null; g.rope = null; this.crew?.hide(); } return; }
+    if (this.busy > 0) { this.busy -= Math.max(dt, 1e-3); if (this.busy <= 0) { if (g.state !== 'play') { this.busy = 0.1; return; } /* whoever played it was sent somewhere else in the middle */ this.hung = this.course = null; g.rope = g.cutCam = null; g.ui.letterbox(false); g.ui.say(''); this.crew?.hide(); const a = g.s.ally && g.w.actors.by.get(g.s.ally); if (a) a.hide = false; } return; }
     const p = g.pl.p, s = part === null ? 0 : PARTS[part].from + AHEAD, q = path(s), d = Math.hypot(p.x - q.x, p.z - q.z); if (part === null || d > 260) { if (this.crew && this.crew.mode !== 'away') { this.crew.hide(); if (part === null || part === 0) barge.line(true); } return; }
     const c = this.get(g); if (c.left > 0) { c.pump(); return; } barge.line(part === 0); c.rest(dt, PARTS[part].from, p, day, part > 0);
   },
@@ -38,21 +39,21 @@ export const team = {
 export const loopAt = (part: number): [number, number, number, number] => { const q = path(PARTS[part].from + AHEAD, 0.2); return [q.x, q.z, q.ry, q.y]; };
 
 export function* haul(g: Game, o: Haul): Act<number> {
-  const I = g.inp, w = g.w, crew = team.get(g), c = new Course(o.part ?? 0, o.again), h = c.h, ally = g.s.ally ? w.actors.by.get(g.s.ally) : undefined, wood = (x: number, y: number, z: number) => w.ph.ground(x, z, y + 0.4, 0.8).col?.surf === 'wood';
+  const I = g.inp, w = g.w, crew = team.get(g), c = new Course(o.part ?? 0, o.again), h = c.h, /** whoever walks along just now */ mate = () => (g.s.ally ? w.actors.by.get(g.s.ally) : undefined), wood = (x: number, y: number, z: number) => w.ph.ground(x, z, y + 0.4, 0.8).col?.surf === 'wood';
   let last = w.time, acc = 0, paused = false, bump = 0, down = 0, fallen = 0, knock = 0, view: Course['look'] | '' = '', said = 0, idle = 0, told = 0, breath = false, roar = 0, off = 0.4, yaw = 0, wet = 0, slow = 1; const ear = new THREE.Vector3();
-  /* the menus stay open to whoever is in the middle of it */ const halt = () => { if (g.state === 'menu') { last = w.time; return true; } if (paused && g.state === 'play') { paused = false; g.state = 'cine'; g.ui.letterbox(true); } if (g.state === 'cine' && (I.tapped('pause') || I.tapped('map') || I.tapped('journal'))) { paused = true; g.state = 'play'; if (I.tapped('pause')) g.pause(); else if (I.tapped('map')) g.openMap(); else g.openJournal(); return true; } return false; };
+  /* the menus stay open to whoever is in the middle of it */ const halt = () => { team.busy = 0.6; if (g.state === 'menu') { last = w.time; return true; } if (paused && g.state === 'play') { paused = false; g.state = 'cine'; g.ui.letterbox(true); } const k = !I.locked && had ? 'pause' : (['pause', 'map', 'journal'] as const).find(a => I.down(a)), hit = k && !key0; key0 = !!k; had = I.locked; if (g.state === 'cine' && hit) { paused = true; g.state = 'play'; if (k === 'pause') g.pause(); else if (k === 'map') g.openMap(); else g.openJournal(); return true; } return false; }; let key0 = false, had = false /* the browser takes the first Escape for itself, to let go of the mouse */;
   const time = () => { const dt = Math.min(0.1, Math.max(0, w.time - last)); last = w.time; team.busy = 0.6; if (said > 0 && (said -= dt) <= 0) g.ui.say(''); return dt; }, say = (e: Event, sec = 5) => { o.say(e); said = sec; }, help = (t: string) => { g.ui.say(t); said = 6; };
-  const my = () => h.here + 0.55, side = () => -0.08 + 0.46 * h.me.side, mine = new THREE.Vector3(); let stay = 0;
+  const my = () => h.here + 0.55, side = () => -0.08 + 0.46 * h.me.side, mine = new THREE.Vector3(); let stay = 0, close = 0;
   const set = () => { const s = h.fall?.let ? stay : my(), q = path(s, side()); mine.set(q.x, q.y, q.z); g.pl.place(q.x, q.y + 0.02, q.z, q.ry); return s; };
   const show = (dt: number, on = true) => { const s = on ? set() : my(); crew.show(dt, { x: h.x, b: h.b, v: h.v, pull: h.pull, folk: h.folk, stuck: h.stuck, down, bump, you: { on, lean: h.me.lean, steps: h.me.steps, side: h.me.side, s, pull: h.pull }, knock: h.lead || h.stuck ? -1 : knock, bargeAt: { off, yaw } }, n => (h.out === n ? 0.7 : 0)); knock = 0; };
-  const eye = (k = 6) => { const e = EYES[c.look](h.fall?.let ? stay : my(), h.b); g.cutCam = { ...e, k: view === c.look ? k : 1e3 }; view = c.look; };
+  const eye = (k = 6) => { const near = c.look === 'back' && h.path.loud(h.here) > 0.4, e = EYES[near ? 'near' : c.look](h.fall?.let ? stay : my(), h.b); close = near ? 2 : Math.max(0, close - 1 / 90); g.cutCam = { ...e, k: view !== c.look ? 1e3 : close > 0 ? 2.2 : k }; view = c.look; };
   const steps = (dt: number) => { for (const q of [...crew.people, null]) { const f = q ? q.feet : crew.feet; if (!f.down) continue; const p = q ? V(path(q.s, q.off)) : mine; if (p.distanceTo(mine) < 26) g.au.play(wood(p.x, p.y, p.z) ? 'step:wood' : 'step:stone', p.x, p.y, p.z, q ? 0.62 : 0.8); } const loud = h.path.loud(h.here); if (loud > 0 && (roar -= dt) < 0) { roar = 0.8; g.au.play('falls', undefined, undefined, undefined, loud); } };
   const heard = () => { ear.copy(mine); for (const e of h.events) { const [x, y, z] = [mine.x, mine.y, mine.z]; if (e.what === 'knock' && e.v > 0) { knock = 1; const q = path(crew.rin.s, -1); g.au.play('knock', q.x, q.y + 1, q.z, e.v); breath = true; } else if (e.what === 'in' && e.v > 0.5) g.au.play('strain', x, y, z, 0.5 * e.v); else if (e.what === 'late' || e.what === 'early' || e.what === 'held') { bump = 0.5 * e.v; g.au.play('cloth', x, y, z, 0.6); } else if (e.what === 'slip') { bump = 1; g.au.play('step:sand', x, y, z, 1.2); w.fx.splash(x, y + 0.05, z, 0.35); } else if (e.what === 'fall') { bump = 1; stay = my(); g.au.play('land', x, y, z, 0.9); g.au.play('strain', x, y, z, 1.6); } else if (e.what === 'let' || e.what === 'caught') { stay = my(); if (e.what === 'caught') say('rope_miss'); } } h.events.length = 0; };
   team.course = c;
   try {
     // the loop goes over the shoulder in the dark
     g.fade(1, DARK); g.ui.letterbox(true); yield 0.55; yield () => { team.busy = 0.6; for (let i = 0; i < 3; i++) if (!crew.pump()) return true; return false; };
-    g.seated = false; if (ally) ally.hide = true; barge.line(false); g.rope = crew.me; crew.feet.set(my()); for (const q of crew.people) q.feet.set(h.at(q.loop) + 0.55); time(); show(1 / 60); eye(); yield 0.2; g.fade(0, DARK); last = w.time;
+    g.seated = false; barge.line(false); g.rope = crew.me; crew.feet.set(my()); for (const q of crew.people) q.feet.set(h.at(q.loop) + 0.55); time(); show(1 / 60); eye(); yield 0.2; g.fade(0, DARK); last = w.time;
     for (;;) {
       yield () => {
         if (halt()) return false; const dt = time(), key = I.label('fwd'), lean = I.down('fwd') || I.vy > 0.4;
@@ -62,23 +63,23 @@ export function* haul(g: Game, o: Haul): Act<number> {
         // down, and up again
         bump = damp(bump, 0, 5, dt); if (h.fall) { fallen += dt; if (!h.fall.let && fallen > 0.5 && said <= 0) help(`Let go of ${key}.`); down = damp(down, fallen > (h.fall.let ? 1.9 : 9) ? 0 : 1, 6, dt); if (h.fall.let) { if (fallen > 2.2) stay = damp(stay, my(), 2.4, dt); if (fallen > 3.6) { fallen = 0; c.up(); } } } else down = damp(down, 0, 5, dt);
         if (breath && h.t - h.beat.at > h.beat.len * 0.5) { breath = false; g.au.play('heave', mine.x, mine.y, mine.z, 0.4 + 0.8 * h.one); }
-        const e = c.says.shift(); if (e) say(e); show(dt); steps(dt); eye(); return h.done || h.stuck;
+        const e = c.says.shift(), a = mate(); if (a) a.hide = true; if (e) say(e); show(dt); steps(dt); eye(); return h.done || h.stuck;
       };
       if (!h.stuck) break; const went = yield* rock(); if (!went) return 2;
     }
     g.ui.say(''); if (!o.again && c.part < UP - 1) { yield* g.cut(() => { team.busy = 0; g.rope = null; g.cutCam = null; g.camSnap = 0; g.ui.letterbox(false); const q = path(my() + 0.4, -0.2); g.pl.place(q.x, q.y + 0.05, q.z, q.ry); g.yaw = q.ry + Math.PI; g.pitch = -0.08; }, DARK); return c.part + 1; }
     yield* glide(); return UP;
-  } finally { g.rope = null; team.hung = team.course = null; team.busy = 0; crew.hide(); if (ally) ally.hide = false; g.ui.say(''); }
+  } finally { g.rope = null; team.hung = team.course = null; team.busy = 0; crew.hide(); const a = mate(); if (a) a.hide = false; g.ui.say(''); }
 
   /** The barge lies across the stream and on a rock. The others hold it; somebody has to go back along the rope, past all of them, and that is whoever is in the last loop but the dead. True when it is free. */
   function* rock(): Act<boolean> {
     let t = 0, pushed = false, gone = false, here = false; g.au.play('strain', mine.x, mine.y, mine.z, 2);
     yield () => { if (halt()) return false; const dt = time(); t += dt; const u = clamp(t / 1.5), k = u * u * (3 - 2 * u); off = lerp(0.4, ASKEW.off, k); yaw = lerp(0, ASKEW.yaw, k); if (u >= 1 && !here) { here = true; const q = beside(CATCH.s, CATCH.off(CATCH.s), 0.2); w.fx.splash(q.x, q.y, q.z, 1.6); g.au.play('land', undefined, undefined, undefined, 1); g.au.play('strain', undefined, undefined, undefined, 2); } const e = c.says.shift(); if (e) say(e, 6); h.step(dt, { lean: false, rock: false, river: false }); show(dt); eye(); return t > 5; };
     yield* g.cut(() => { g.rope = null; g.cutCam = null; g.camSnap = 0; g.ui.letterbox(false); const q = path(my(), 0.1); g.pl.place(q.x, q.y + 0.05, q.z, q.ry + Math.PI); g.yaw = q.ry; g.pitch = -0.1; show(1 / 60, false); }, DARK); g.state = 'play'; g.ui.hint('Follow the rope back to the barge.', 7); team.hung = { push: () => { pushed = true; } }; const at = path(PUSH, 0.6), s0 = path(my()); let came = false;
-    yield () => { const dt = time(); if (g.state === 'menu') return false; h.step(dt, { lean: false, rock: false, river: false }); h.events.length = 0; show(dt, false); const p = g.pl.p, d = Math.hypot(p.x - at.x, p.z - at.z), e = Math.hypot(p.x - s0.x, p.z - s0.z); if (ally && !came && d < 24) { came = true; const q = path(PUSH - 2.2, -0.4); ally.hide = false; w.actors.place(ally, q.x, q.y, q.z, q.ry); } gone = d > 130 && e > 60; return pushed || gone; };
+    yield () => { const dt = time(); if (g.state === 'menu') return false; h.step(dt, { lean: false, rock: false, river: false }); h.events.length = 0; show(dt, false); const p = g.pl.p, d = Math.hypot(p.x - at.x, p.z - at.z), e = Math.hypot(p.x - s0.x, p.z - s0.z); const a = mate(); if (a && !came) { a.hide = d >= 24; if (d < 24) { came = true; const q = path(PUSH - 2.2, -0.4); w.actors.place(a, q.x, q.y, q.z, q.ry); } } gone = d > 130 && e > 60; return pushed || gone; };
     team.hung = null; if (gone) { team.busy = 0; g.ui.hint('They have tied the barge up again. It waits at the second mooring.', 7); g.rope = null; return false; }
     // each in their own way; whoever is alone has a shoulder, and the knock from far up the path
-    g.state = 'cine'; g.ui.letterbox(true); const s1 = PUSH, q1 = beside(s1 - 0.1, CATCH.off(s1) + 0.12, CATCH.top), need = ally ? 1 : 3, bow = V(beside(s1, CATCH.off(s1) + 1.3, 0)); let done = 0, tt = 0, beat = 0, was = false, press = -9, free = 0, cast = false; const push = { ...crew.me, l: [-0.35, 0] as [number, number], r: [-0.62, 0] as [number, number], left: false, down: 0, lean: 0.3, way: 0 };
+    g.state = 'cine'; g.ui.letterbox(true); const ally = mate(), s1 = PUSH, q1 = beside(s1 - 0.1, CATCH.off(s1) + 0.12, CATCH.top), need = ally ? 1 : 3, bow = V(beside(s1, CATCH.off(s1) + 1.3, 0)); let done = 0, tt = 0, beat = 0, was = false, press = -9, free = 0, cast = false; const push = { ...crew.me, l: [-0.35, 0] as [number, number], r: [-0.62, 0] as [number, number], left: false, down: 0, lean: 0.3, way: 0 };
     g.pl.place(q1.x, q1.y + 0.02, q1.z, q1.ry - Math.PI / 2); g.rope = push; help(`Lean on it with ${I.label('fwd')}.`);
     yield () => {
       if (halt()) return false; const dt = time(), lean = I.down('fwd') || I.vy > 0.4; tt += dt; beat += dt; if (beat > 1.7) { beat = 0; g.au.play('knock', undefined, undefined, undefined, 0.35); if (!was) idle += 1; } if (lean && !was) press = tt; if (!lean && was && tt - press > 0.3 && !free) { done++; g.au.play('strain', undefined, undefined, undefined, 1.4); w.fx.splash(bow.x, bow.y, bow.z, 0.7); } was = lean; push.lean = damp(push.lean, lean ? 1 : 0.3, 9, dt); push.t += dt; if (idle > 4) { idle = 0; done++; }
