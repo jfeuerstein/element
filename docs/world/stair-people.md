@@ -37,10 +37,10 @@ Packed text, in KB. Triangles: near, middle, far (the two shorter lists are made
 | Rin, head / body | 35.6 / 73.8 | 150 together | about 36,000 near |
 | Kip, head / body | 43.5 / 71.8 | 150 together | 39,753 near |
 | Min, head / body / jar | 33.6 / 70.1 / 2.7 | 150 together | 34,836 near, jar 1,200 |
-| Gant, head / body | 37.9 / 74.5 | 150 together | 34,854 near |
-| Im Rae, head / body with the plate | 41.3 / 63.1 | 150 together | 38,579 near |
+| Gant, head / body | 37.8 / 74.5 | 150 together | 35,384 near |
+| Im Rae, head / body with the plate | 41.2 / 63.0 | 150 together | 38,579 near |
 | Suri, Teel, Harrit, Ilo: head only | 39.8, 34.5, 34.9, 35.8 | 42 each | 14,962, 12,558, 13,006, 14,066 near |
-| All six outfits in `wear_m.ts` | 259 | 270 | |
+| All six outfits in `wear_m.ts` | 265.5 | 270 | |
 
 For comparison, Brakka has 78,597 near and 4,322 far.
 
