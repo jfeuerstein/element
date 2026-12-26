@@ -130,8 +130,8 @@ export const AT_DOORS: Record<number, Knock[]> = {
   // the Haggle has no quays, and so no doors one can get at: these five are for sale, on the deck of a boat
   7: [
     v('Somebody behind it', 1.05, ["~n This one's sold. | ~w It isn't mine. I'm only practising coming home.", '~n And shut it behind you. ~w Yes. Like that.']),
-    v('The man with the doors', 0.9, ["~n That's a front door. You knock, and then you wipe your feet. | ~d They all knock. Nobody wipes.", '~w Better.']),
-    v('The man with the doors', 0.9, ["~n Nobody knocks at a back door. | ~n You just come in, and say that it's only you.", "~w It's only you."]),
+    v('The woman with the doors', 1.05, ["~n That's a front door. You knock, and then you wipe your feet. | ~d They all knock. Nobody wipes.", '~w Better.']),
+    v('The woman with the doors', 1.05, ["~n Nobody knocks at a back door. | ~n You just come in, and say that it's only you.", "~w It's only you."]),
     v('A deep voice', 0.75, ["~s The rent is due. | ~d I beg your pardon. ~n It's the door. You stand behind it, and out it comes.", '~s On the first of the month! ~d There. Again.']),
     v('A child', 1.45, ["~h Don't say that I'm in here. | ~w I've been winning since breakfast.", '~q Are they still looking?'], ['~h I think they went home. | ~n Then I have won.']),
   ],
