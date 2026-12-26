@@ -3,6 +3,7 @@ import type { Here } from '../../../world/contract';
 import type { Kit } from '../../../models/kit';
 import type { Mover } from '../../../world/movers';
 import { across, dam, GATE1, type Get, hangGates, hung, type Leaf, leavesOf, next, notes, type Notes, type Peg, shore, solids, swing, trees, using } from './breadwater';
+import { lookout, treads, wardrobe } from './climb';
 import { flight, known1, rear, wallOf } from './city';
 import { bench, type Dress, table } from './dress';
 import { block, DRY, parapet, pave, PI, rim, stair, steps, wall, wetstair, H } from './lay';
@@ -107,4 +108,4 @@ export class Wetfoot {
 }
 
 /** The Second, Weighhouse: quays, two terraces, houses, a lock and the falls. */
-export function* second(kit: Get): Generator<void, Notes> { const P = notes(), use = using(kit, 'stair.2.walls', FRAMES[1]); next(use, 2); yield; solids(use('stair.2.houses'), 2); yield; hung(use, 2); yield; const k = kit('city.2'); wallOf(k, 2); flight(k, 2); return P; }
+export function* second(kit: Get): Generator<void, Notes> { const P = notes(), use = using(kit, 'stair.2.walls', FRAMES[1]); next(use, 2); yield; solids(use('stair.2.houses'), 2); yield; hung(use, 2); yield; const k = kit('city.2'); wallOf(k, 2); flight(k, 2); yield; treads(use('stair.2.walls'), 2); lookout(use('stair.2.walls')); wardrobe(kit('the wardrobe')); return P; }

@@ -5,6 +5,8 @@ import { HOARSE, W, asks, by, deed, done, five, light, once, pieces, said, type 
  * Sela talks to three at once: to you, to the dough, and to Min, who is somewhere behind you. She asks how you slept and does not wait for the answer. She never says "I" about the fire, until the table. */
 
 export const beats: Beat[] = [
+  /** The only words on the Long Stair. */
+  { id: 'gorge_again', who: 'you', pass: true, when: () => true, *say() { yield '*~n From here the gorge is as wide as your thumb. It was longer on foot.'; } },
   // ── Kip
   { id: 'kip_first', who: 'kip', when: () => true, *say(c) {
     c.learn('s_thumb');
