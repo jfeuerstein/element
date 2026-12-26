@@ -11,6 +11,7 @@ import { fires } from '../render/smoke';
 import type { Col } from '../world/physics';
 import { deepOf, type DoorAt, DOORS, LEAF, planned, type Room, roomOf, thing } from '../models/rooms';
 import type { Kit } from '../models/kit';
+import { growing } from '../models/people';
 import type { Co, Game } from './game';
 import { sit, type View } from './pass';
 import { abroad, ACTS, soup } from './acts';
@@ -49,7 +50,7 @@ export class Homes {
     g.setAttribute('position', new THREE.Float32BufferAttribute(A, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); q.pane = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }); S.add(new THREE.Mesh(g, q.pane));
     const f = new THREE.BufferGeometry(); f.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(room.panes.length * 6 * 21), 3)); f.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(room.panes.length * 6 * 21).fill(1), 3)); q.sun = new THREE.Mesh(f, GLOW()); q.sun.frustumCulled = false; q.sun.renderOrder = 3; S.add(q.sun);
     for (const s of room.fires) { const [x, z] = this.at(q.d, s.x, s.z); const m = fires([{ x, y: Y + s.y, z, s: s.s }], { x: X, z: Z }); m.position.set(0, 0, 0); m.rotation.y = 0; const hold = new THREE.Group(); hold.position.set(0, -Y, 0); hold.rotation.y = 0; hold.add(m); m.name = 'hearth'; const free = new THREE.Group(); free.rotation.y = -q.d.ry; free.add(hold); S.add(free); q.lamps.push({ live: true, k: 1, x, y: Y + 0.9, z, r: 0.5, d: 11 }); } { const [x, z] = this.at(q.d, P.lamp[0] - 0.25 * Math.sign(P.lamp[0]), P.lamp[2]); q.lamps.push({ live: true, k: 0, x, y: Y + 1.25, z, r: 0.35, d: lit?.far ?? 9 }); } yield;
-    if (H.host) { const [x, z] = this.at(q.d, P.host[0], P.host[2]), J = w.actors.join('homes/' + q.d.id, [{ id: H.host.id, kind: 'person', sheet: '6,5', at: [x, z, P.host[3] + q.d.ry, Y], who: { ...H.host, look: { id: H.host.id, ...H.host.look }, at: [x, z, P.host[3] + q.d.ry, Y] } }]); for (const _ of J) yield; }
+    if (H.host) { const [x, z] = this.at(q.d, P.host[0], P.host[2]), J = w.actors.join('homes/' + q.d.id, [{ id: H.host.id, kind: 'person', sheet: '6,5', at: [x, z, P.host[3] + q.d.ry, Y], who: { ...H.host, look: { id: H.host.id, ...H.host.look }, at: [x, z, P.host[3] + q.d.ry, Y] } }]); for (const _ of J) yield; /* they are at home before one comes in, not half a second after */ const a = w.actors.by.get(H.host.id); if (a && !a.rig && !a.rest) { const r = yield* growing(a.who.look); if (!a.rig) a.rest = r; } }
     q.kit = k; w.bring(q.name, k, mesh); w.sc.add(S); w.lamps.push(...q.lamps);
   }
   private drop(q: Live) { const w = this.g.w; this.live.delete(q.d.id); q.job = null; w.sc.remove(q.stage); w.actors.leave('homes/' + q.d.id); for (const l of q.lamps) { const i = w.lamps.indexOf(l); if (i >= 0) w.lamps.splice(i, 1); } q.stage.traverse(o => { (o as THREE.Mesh).geometry?.dispose(); }); q.pane?.dispose(); if (q.kit) { for (const c of q.kit.cols) w.ph.remove(c); w.unbring(q.name, q.kit); } }
@@ -82,7 +83,7 @@ export class Homes {
   }
   private eye: { yaw: number; pitch: number } | null = null;
   /** Inside: nothing of the open country is drawn any more, and whoever is along stands where he is in nobody's way. */
-  private arrive(q: Live) { const g = this.g, w = g.w; this.in = q; q.used = w.time; w.ph.indoor = true; w.inside = q.name; q.stage.visible = true; this.sunT = 0; w.relight(); const a = g.s.ally ? w.actors.by.get(g.s.ally) : null, s = q.room!.spots.ally; if (a) { const [x, z] = this.at(q.d, s[0], s[2]); w.actors.place(a, x, deepOf(q.i), z, s[3] + q.d.ry); a.hide = false; a.tx = x; a.tz = z; a.run = 0; } }
+  private arrive(q: Live) { const g = this.g, w = g.w; this.in = q; q.used = w.time; w.ph.indoor = true; w.inside = q.name; q.stage.visible = true; this.sunT = 0; w.relight(); const h = HOMES[q.d.id].host, home = h && w.actors.by.get(h.id); if (home) w.actors.ensure(home); const a = g.s.ally ? w.actors.by.get(g.s.ally) : null, s = q.room!.spots.ally; if (a) { const [x, z] = this.at(q.d, s[0], s[2]); w.actors.place(a, x, deepOf(q.i), z, s[3] + q.d.ry); a.hide = false; a.tx = x; a.tz = z; a.run = 0; } }
   private part() { const g = this.g, q = this.in!; q.stage.visible = false; this.in = null; g.w.inside = ''; g.w.ph.indoor = false; g.w.relight(); if (g.s.ally) { const a = g.w.actors.by.get(g.s.ally); if (a) a.hide = true; } }
 
   // ── each frame, after the world has moved and before anybody is drawn
