@@ -35,7 +35,7 @@ export function hung(use: Use, n: number, name = (s: number) => 'stair.' + n + (
 
 /** Breadwater, and the near end of the Fifth over its upper wall. */
 export function* build(kit: Get): Generator<void, Notes> {
-  const P = notes(), use = using(kit, 'stair.4.walls'), spot = (id: string, x: number, y: number, z: number, yaw = 0) => { const [X0, Z0] = F4.out(x, z); P.spots[id] = [X0, y, Z0, yaw + F4.ry]; };
+  const P = notes(), by = using(kit, 'stair.4.walls'), /* the bed and the two end walls are little to draw, and seen whole or not at all: one piece each and not eight */ use: Use = (id, f) => { const k = by(id, f); if (id === 'stair.4.bed' || id === 'stair.4.low' || id === 'stair.4.up') k.g.unit = '0,0'; return k; }, spot = (id: string, x: number, y: number, z: number, yaw = 0) => { const [X0, Z0] = F4.out(x, z); P.spots[id] = [X0, y, Z0, yaw + F4.ry]; };
   P.marks.hats = AUNTS.map(([, z]) => { const [a, b] = F4.out(B.W + 5, z); return [a, B.quay, b, 8]; }); P.marks.rings = GAP.z.map(z => { const [a, b] = F4.out(-B.W - GAP.d, z); return [a, B.quay, b, 7]; });
   banks(use); yield; lower(use); yield; upper(use); gap(use('stair.4.left')); warm(use('stair.4.left'), P); yield; aunts(use('stair.4.right')); road(use('stair.4.left')); yield; use('stair.5').asOne(() => next(use, 5)); solids(use('stair.5.houses'), 5); yield; solids(use('stair.4.houses'), 4); yield; moving(kit, P); room(use('stair.4.room'), P); yield;
   const [dx, dz] = F4.out(-124.4, WARM.door), [ix, iz] = F4.out(-131, WARM.door + 1.5); P.doors.push({ label: 'Go into the bakehouse', at: [dx, dz, F4.ry - H, B.quay], to: [ix, iz, F4.ry - H, ROOM] });
@@ -100,6 +100,12 @@ function lower(use: Use) {
 const L0 = LOCK.x0;
 /** The gate at the Fifth, one on each quay, and both shut until the Hour Bell rings again: two leaves as high as a floor, a beam across them, a small roof. Over it one sees the cloths of the dyers. */
 export const SHUT = { z: -69.3, a: 70.4, b: 85.8, h: 4.4 };
+/** Small things that move are a call each, and one more for their shadow. From further off than `shade` they throw none, and from further than `gone` they are not drawn. */
+export class Faint {
+  private of: { m: Mover; near: number; dark: { castShadow: boolean }[] }[];
+  constructor(all: Mover[], private shade = 70, private gone = 230) { this.of = all.map(m => { const dark: { castShadow: boolean }[] = []; m.mesh?.traverse(o => { if (o.castShadow) dark.push(o); }); return { m, near: 0, dark }; }); }
+  look(eye: { x: number; z: number }) { for (const q of this.of) { const d = Math.hypot(eye.x - q.m.x, eye.z - q.m.z), n = d < this.shade ? 0 : d < this.gone ? 1 : 2; if (n === q.near) continue; q.near = n; if (q.m.mesh) q.m.mesh.visible = n < 2; for (const o of q.dark) o.castShadow = n < 1; } }
+}
 /** The gate on the left, to which the Long Stair leads: two wings that turn on its posts, and a beam before them. Whoever tells the story says how far it is open (`Running.five`). */
 export const FIVE = { x: -(SHUT.a + SHUT.b) / 2, half: (SHUT.b - SHUT.a) / 2 - 1.2 };
 function wing(k: Kit, e: -1 | 1) { const g = k.g, n = 9, d = FIVE.half / n, h = SHUT.h; for (let i = 0; i < n; i++) g.box(d - 0.05, h - 0.25 - (i % 3) * 0.05, 0.16, [0x5f4a3a, 0x6b5442, 0x574436][(i * 2 + (e > 0 ? 1 : 0)) % 3], e * (i + 0.5) * d, 0.1, 0); for (const v of [0.7, 2.1, 3.5]) g.box(FIVE.half - 0.1, 0.26, 0.12, 0x4a382c, (e * FIVE.half) / 2, v, 0.14); g.box(0.3, 0.7, 0.34, 0x4a4644, e * (FIVE.half - 1.1), 1.5, 0.28); }
