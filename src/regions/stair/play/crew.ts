@@ -9,14 +9,14 @@ import { Geo } from '../../../models/geo';
 import { animate, growing, type Look, type Pose, type Rig, unmake } from '../../../models/people';
 import type { Pull } from '../../../models/pull';
 import { inkMat } from '../../../render/ink';
-import { wear } from '../people';
+import { PEOPLE, wear } from '../people';
 import { barge, beside, path, river } from '../places/gullet';
 import { Rods } from './rods';
 import { AHEAD, CREW, MINE, WALKS } from './course';
 /** The sixteen at the rope, the rope itself with its thirty-seven empty loops, Rin who knocks, and the feet of everybody, you included. `Course` says how they lean; here they are bodies on a path. They wear `s_rope` (people/outfits.ts): the strap over the shoulder by the rock belongs to the clothes, only the hero's is a rope of its own. */
 const linen = [0xe6dcc4, 0xd8d6c8, 0xe9d8b4, 0xd6c9b0, 0xc9c4b4, 0xe2d2bc], skin = [0xc98d62, 0xb87a50, 0xe0b088, 0x8a5a3c, 0xd8a47a, 0xa8704a, 0xcf9668], hair = [0x2a1d1c, 0x5a3220, 0x3a2418, 0x9a9288, 0x7a3a24];
 const LOOKS = function* (): Generator<void, Look[]> { const fem = [1, 3, 5 /* loop 14, in front of yours: the words know her */, 9, 12, 14], old = [4, 9, 15], young = [6, 13]; const all = WALKS.map((loop, i) => ({ id: 'rope.' + loop, name: '', role: '', at: [i * 4, 0], look: { seed: loop * 37 + 5, build: 'plain', skin: skin[(i * 3) % 7], hair: hair[(i * 2) % 5], coat: linen[(i * 5) % 6], trim: 0x6e5138, pants: 0x5a5048, scale: i === 0 ? 1.07 : 0.97 + ((i * 13) % 7) * 0.012, stout: i % 3 === 0 ? 1.12 : 1, ...(fem.includes(i) ? { fem: 1, hairStyle: 'bun' } : {}), ...(old.includes(i) ? { age: 'elder' } : young.includes(i) ? { age: 'teen', scale: 0.94 } : {}), ...(i % 5 === 2 ? { hat: 'band', hatCol: 0xefe6d2 } : {}) } as Look })) as unknown as Who[]; giveHeads(all); yield; return all.map((w, i) => wear({ ...w.look, hat: 'none', id: w.id } as Look, 's_rope', i % 2 ? 2 : 3, (i * 3 + (i >> 2)) % 4)); };
-const RIN: Look = { id: 'rope.rin', seed: 77, build: 'small', age: 'child', fem: 1, scale: 0.92, face: 1, skin: 0xb98a5a, hair: 0x2a1d1c, hairStyle: 'braid', coat: 0x7c8f6a, trim: 0xe0cc92, pants: 0x5a5048, length: 'short' } as Look;
+const RIN: Look = PEOPLE.find(p => p.id === 'stair.rin')!.look;
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), A = V(), C = V(), X = V(), Y = V(), Z = V(), M = new THREE.Matrix4(), HEMP = new THREE.Color(0xb89a68), HIDE = new THREE.Color(0x6e5138), IRON = new THREE.Color(0x5c5a58);
 /** Two feet that stay where they are put down, in metres along the path. */
