@@ -1,7 +1,7 @@
 // Who is about in the Seventh, the Eighth and the Ninth. In the frames of the basins (plan.ts), heights true; whoever stands on a boat is written where that boat lies apart.
 import { type Crew, faces, fem, kid, mill as baker, old, type Person, wearing } from './folk';
 import { aboard, DECK, facing, NINE, SELLER } from './nine';
-import { BATH, FRAMES, MILK, QUAY } from './plan';
+import { BATH, FRAMES, MILK, NURSE, QUAY } from './plan';
 
 const face = faces(500), mill = (way: number, dye: number, o: Person['look'] = {}) => baker(way, dye, o, face);
 const PI = Math.PI, F7 = FRAMES[6], P = (id: string, does: Person['does'], x: number, y: number, z: number, yaw: number, look: Person['look'], o: Partial<Person> = {}): Person => ({ id, does, x, y, z, yaw, look, hours: [6, 20.5], ...o });
@@ -24,7 +24,7 @@ const bathes = (n: number, a: number, r: number, does: Person['does'], o: Person
 export const SOFTLY: Person[] = wearing([
   bathes(0, 0.3, 7.25, 'sit', { ...fem }), bathes(1, 0.62, 7.25, 'sit', { ...old }), bathes(2, 1.5, 7.25, 'sit', { stout: 1.2 }), bathes(3, 2.25, 7.25, 'sit', { ...fem, ...old }), bathes(4, 2.55, 7.25, 'sit', { ...fem }), bathes(5, 3.5, 7.25, 'sit', {}), bathes(6, 4.3, 7.25, 'sit', { ...old, stout: 1.1 }), bathes(7, 5.1, 7.25, 'sit', { ...fem }), bathes(8, 5.4, 7.25, 'sit', { ...fem, stout: 1.15 }), bathes(9, 1.05, 4.6, 'sit', { ...fem }, 0, 1.9), bathes(10, 1.4, 3.2, 'sit', {}, 0, -1.4), bathes(12, 0.02, 5.6, 'sit', { ...fem, ...old }, 0, 2.2), bathes(13, -0.24, 5.0, 'sit', { stout: 1.1 }, 0, -1.2), bathes(14, 3.85, 5.2, 'sit', { ...fem }, 0, 0.8), bathes(15, 2.9, 4.4, 'sit', { ...old }, 0, -0.9),
   // whoever is still dry: at the rope, with towels, on the felt
-  P('sw.rope', 'haul', V.mast[0] - 0.5, Q8, V.mast[1] + 1.25, PI, robe(0x5f8f8a, 0xe9e2cd, { ...fem, stout: 1.1 }, 's_oil')), P('sw.towel', 'fold', V.x + 9.4, Q8, V.z - 5.6, -PI / 2 - 0.5, robe(0xb9826a, 0xe9e2cd, { ...fem }, 's_vat')), P('sw.waits', 'queue', V.x - 5.6, Q8, V.z + 9.4, 2.6, shirt(11, { ...old })),
+  /* two who will be somebody: the big one in grey at the rope (`NURSE`), and whoever folds */ P('sw.rope', 'haul', NURSE.him[0], Q8, NURSE.him[1], 0, robe(0x8b8f8c, 0xb4b1a6, { stout: 1.3, build: 'barrel', scale: 1.1 }, 's_vat')), P('sw.towel', 'fold', NURSE.folds[0], Q8, NURSE.folds[1], -PI / 2, robe(0xb9826a, 0xe9e2cd, { ...fem }, 's_vat')), P('sw.waits', 'queue', V.x - 5.6, Q8, V.z + 9.4, 2.6, shirt(11, { ...old })),
 ]);
 export const EIGHTH: Crew = { people: SOFTLY, walkers: [], walks: [], frame: 8 };
 
