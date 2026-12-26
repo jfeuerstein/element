@@ -35,6 +35,8 @@ type Way5 = [number, number, number, number, number]; const SWING: Way5[][] = [
   [[0.28, -0.34, 0.09, 0.85, 0.012], [0.52, -0.02, 0.07, 0.35, 0.02], [0.78, 0.29, 0.05, -0.14, 0.008]],
   [[0.24, -0.45, 0.22, 1.24, 0.05], [0.47, -0.08, 0.22, 0.85, 0.07], [0.74, 0.32, 0.19, 0.14, 0.05]],
   [[0.24, -0.51, 0.33, 1.45, 0.065], [0.46, -0.05, 0.34, 0.98, 0.1], [0.72, 0.42, 0.29, 0.22, 0.07]]];
+/** Where in the swing a foot that is lifted high is highest. */
+const LIFT = [0.75, 1, 0.5];
 const tiers = (v: number): [number, number] => [by(v, [0, 0, 0.05, 0.45, 1, 1], PACE) /* a jog already bends its arms */, clamp((v - 6.4) / 3.2)];
 /** How much of a run is in it goes by the speed for this length of leg, but less than in proportion: at the pace of a grown-up's jog a child jogs too, it does not sprint. */
 const SIZE = 0.2;
@@ -49,7 +51,7 @@ function carry(g: Feet, r: Body, v: number, dt: number) {
 }
 
 /** One frame of going along. True when a foot came down or left the ground: that is always drawn. */
-export function tread(r: Body, g: Feet, v: number, dt: number, fresh: number, track = 0.07, toe = 0, late = 0.03): boolean {
+export function tread(r: Body, g: Feet, v: number, dt: number, fresh: number, track = 0.07, toe = 0, late = 0.03, lift = 0): boolean {
   const k = r.hy / 0.874, sc = r.root.scale.x, vf = v / sc, pts = r.dim.pts!, A = clamp((v - g.v) / Math.max(dt, 0.004) / 40, -1, 1); let ev = fresh >= 0; if (ev) g.ph = fresh; const off = ev && v < 1.2; if (ev && !g.on) { g.since = 9; g.px = r.root.position.x; g.pz = r.root.position.z; g.py = r.root.rotation.y; g.s[0].on = g.s[1].on = false; g.v = v; g.push = 0; g.brake = 0; g.bank = 0; } g.on = true;
   const cad = cadence(vf, k), duty = (g.duty = down(vf, k, r.sL.position.length() + r.tL.position.length(), k * sc)), dy = carry(g, r, v, dt); g.ph = cyc(g.ph + (fresh >= 0 ? 0 : cad * dt)); g.push = Math.max(g.push * Math.exp(-dt * 7), A > 0.25 ? A : 0); g.brake = Math.max(g.brake * Math.exp(-dt * 9), A < -0.35 ? Math.min(-A, g.brake + dt * 16) : 0); g.bank += (clamp(dy / Math.max(dt, 0.004) / 7, -1, 1) * clamp(v / 4) - g.bank) * (1 - Math.exp(-dt * 16)); if (off) g.push = 0.9; /* the first drawing of a start already leans into it */ g.v = v; g.top = Math.max(v, g.top - dt * 9);
   const ahead = by(vf / k, SHARE, PACE) * vf * duty / cad + g.brake * 0.08, p0 = by(vf / k, HEEL) - g.brake * 0.3, p1 = by(vf / k, TOE), fl = by(vf / k, FLAT), [run, fast] = tiers(v / (k * sc) ** SIZE);
@@ -58,7 +60,7 @@ export function tread(r: Body, g: Feet, v: number, dt: number, fresh: number, tr
     if (f.on && (ph >= duty && ph < 0.97 || f.z < -0.68 * k || Math.abs(f.yaw - s * 0.1) > 1.1 || Math.abs(f.x) > 0.5 * k)) { f.on = false; f.off = Math.min(ph, duty); f.fx = f.ax; f.fz = f.az; f.fy = f.y; f.fp = f.p; f.fa = f.yaw; ev = true; }
     else if (!f.on && ph < duty && (ph < f.off || f.off >= duty || fresh >= 0)) { { f.on = true; f.x = s * T; f.z = ahead - (vf * ph) / cad; f.yaw = s * (lerp(0.13, 0.05, run) + toe * (1 - run * 0.6)); f.off = 9; ev = true; } }
     if (f.on) { const q = clamp(ph / duty), hs = 0.16; f.p = q < hs ? p0 * (1 - ease(q / hs)) : q < fl ? 0 : p1 * ((q - fl) / (1 - fl)) ** 1.5; f.y = 0; f.ax = f.x + S(f.yaw) * roll(g, pts, f.p); f.az = f.z + C(f.yaw) * roll(g, pts, f.p); }
-    else { const o = Math.min(f.off === 9 ? duty : f.off, duty), u = clamp((see - o) / (1 - o)), a = SWING[0], b = SWING[1], c = SWING[2], M = a.map((q, j) => q.map((x, n) => { const y = lerp(lerp(x, b[j][n], run), c[j][n], fast); return n === 1 || n === 2 ? y * k * (vf < 1.2 * k ? clamp(vf / k / 1.2, 0.35, 1) : 1) : n === 4 ? s * (T + y * k) : y; })), e = roll(g, pts, p0), w = (f.u = u, g.to = ahead + e, g.p0 = p0, through([[0, f.fz, f.fy, f.fp, f.fx], ...M, [1, ahead + e, 0, p0, s * T]], u)); f.az = w[1]; f.y = Math.max(0, w[2]); f.p = clamp(w[3], -0.5, 1.7); f.ax = w[4]; f.yaw = lerp(f.fa, s * (lerp(0.13, 0.05, run) + toe * (1 - run * 0.6)), clamp(u * 2)); }
+    else { const o = Math.min(f.off === 9 ? duty : f.off, duty), u = clamp((see - o) / (1 - o)), a = SWING[0], b = SWING[1], c = SWING[2], M = a.map((q, j) => q.map((x, n) => { const y = lerp(lerp(x, b[j][n], run), c[j][n], fast); return n === 1 || n === 2 ? y * k * (vf < 1.2 * k ? clamp(vf / k / 1.2, 0.35, 1) : 1) + (n === 2 ? lift * LIFT[j] * k * (1 - run) : 0) : n === 4 ? s * (T + y * k) : y; })), e = roll(g, pts, p0), w = (f.u = u, g.to = ahead + e, g.p0 = p0, through([[0, f.fz, f.fy, f.fp, f.fx], ...M, [1, ahead + e, 0, p0, s * T]], u)); f.az = w[1]; f.y = Math.max(0, w[2]); f.p = clamp(w[3], -0.5, 1.7); f.ax = w[4]; f.yaw = lerp(f.fa, s * (lerp(0.13, 0.05, run) + toe * (1 - run * 0.6)), clamp(u * 2)); }
   }); return ev;
 }
 
@@ -77,8 +79,8 @@ export interface Carriage { /** how far the arms go */ amp: number; /** bent bac
 export const plainly: Carriage = { amp: 1, stoop: 0, track: 0.07, roll: 1, held: 0, chest: 0, cane: false, odd: 0, own: none };
 
 /** How this person walks: read off age, bearing, clothes, and what the hands do when they stand. */
-export function carriage(l: { id?: string; age?: string; air?: string; seed?: number; length?: string; stout?: number; gear?: string; build?: string; fem?: number }, stand: number): Carriage {
-  const own = BEARING[l.id ?? ''], sd = l.seed ?? 0, q = (n: number) => (sd * n) % 1, old = l.age === 'elder', kid = l.age === 'child', big = Math.max(0, (l.stout ?? 1) - 1); if (!l.seed) return plainly; /* the hero's own is in the tables */
+export function carriage(l: { id?: string; as?: string; age?: string; air?: string; seed?: number; length?: string; stout?: number; gear?: string; build?: string; fem?: number }, stand: number): Carriage {
+  const own = BEARING[l.as ?? l.id ?? ''], sd = l.seed ?? 0, q = (n: number) => (sd * n) % 1, old = l.age === 'elder', kid = l.age === 'child', big = Math.max(0, (l.stout ?? 1) - 1); if (!l.seed) return plainly; /* the hero's own is in the tables */
   return { amp: old ? 0.55 : kid ? 1.3 : lerp(0.7, 1.1, q(0.37)), stoop: (old ? 0.17 : 0) + (l.gear === 'cane' ? 0.1 : 0) + (l.air === 'tired' ? 0.14 : l.air === 'shy' ? 0.06 : 0), own: own ?? (kid ? child : none), track: own ? own.track : (l.length === 'long' ? 0.045 : 0.07) + big * 0.2 + (l.air === 'proud' ? 0.02 : 0) + (kid ? 0.01 : 0), roll: (l.air === 'stiff' ? 0.3 : l.air === 'proud' ? 1.5 : kid ? 1.4 : lerp(0.8, 1.3, q(0.61))) + big, held: l.gear === 'cane' ? 0 : stand === 3 ? 1 : stand === 8 || stand === 25 ? 2 : 0, chest: l.air === 'proud' ? -0.09 : l.air === 'stiff' ? -0.05 : 0, cane: l.gear === 'cane', odd: (q(0.83) - 0.5) * 0.5 };
 }
 

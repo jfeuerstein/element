@@ -7,7 +7,7 @@ SHARE = int(os.environ.get('SHARE', 8))                                      # j
 WORK = os.environ.get('TOWN_WORK') or os.path.join(HERE, '..', 'work'); OUT = os.environ.get('BODY_OUT') or os.path.join(HERE, '..', '..', '..', '..', 'src', 'models', 'bodies'); NAME = os.environ.get('TOWN_NAME', 'town')      # a region keeps its outfits with itself (../stair)
 SHARED = ('hands', 'arms', 'trousers', 'shinwrap', 'boots')
 def same(a, b): return a['P'].shape == b['P'].shape and len(a['F']) == len(b['F']) and np.abs(a['P'] - b['P']).max() < 1e-4 and list(a['C']) == list(b['C'])
-TUCK = dict(o_tunic=(-.13, -.19), o_robe=(-.13, -.19), o_skirt=(-.27, -.34), o_smock=(-.27, -.34), o_apron=(-.045, -.09), o_child=(-.10, -.15))      # heights over the hips; outfits that share their trousers share a row
+TUCK = dict(o_tunic=(-.13, -.19), o_robe=(-.13, -.19), o_skirt=(-.27, -.34), o_smock=(-.27, -.34), o_apron=(-.045, -.09), o_child=(-.10, -.15), s_rope=(-.08, -.13))      # heights over the hips; outfits that share their trousers share a row
 def tuck(o, by=.014, hip=.016):
     """Trousers are cut on their own, as full under a skirt as below it. Where a skirt always covers them they are drawn in, or a hip or a raised thigh comes through it."""
     q = o['parts']['trousers'] = dict(o['parts']['trousers']); P, N = q['P'], np.asarray(q['N'], float); a, b = TUCK.get(o['id'], (-.27, -.34)); h = P[:, 1] - o['dim']['cut'][0]; k = np.clip((h - b) / (a - b), 0, 1); out = np.clip((N[:, 0] * np.sign(P[:, 0]) * np.clip(np.abs(P[:, 0]) / .08, 0, 1) + np.abs(N[:, 2])) * 1.3, 0, 1); q['P'] = P - N * ((by + hip * np.clip((h + .16) / .08, 0, 1) * np.clip((np.abs(P[:, 0]) - .07) / .05, 0, 1)) * k * k * (3 - 2 * k) * out)[:, None]
