@@ -32,9 +32,12 @@ Packed text, in KB. Triangles: near, middle, far (the two shorter lists are made
 | Sela, head with the bread cloth | 37.2 | 42 + 14 | |
 | Sela in `s_mill` | | | 34,324 / 7,174 / 2,366 |
 | Sela, body of her own / tray | 94.2 / 5.8 | 110 / 14 | |
-| Anka, head / body | 34.1 / 76.2 | 150 together | 37,884 near |
+| Anka, head / body | 41.6 / 76.5 | 150 together | 39,828 near |
 | Veck, head / body with the rope | 26.2 / 65.3 | 150 together | 30,865 near |
-| Rin, head / body | 35.6 / 72.5 | 150 together | 36,118 near |
+| Rin, head / body | 35.6 / 73.8 | 150 together | about 36,000 near |
+| Kip, head / body | 43.5 / 71.8 | 150 together | 39,753 near |
+| Min, head / body / jar | 33.6 / 70.1 / 2.7 | 150 together | 34,836 near, jar 1,200 |
+| Suri, Teel, Harrit, Ilo: head only | 39.8, 34.5, 34.9, 35.8 | 42 each | 14,962, 12,558, 13,006, 14,066 near |
 | All six outfits in `wear_m.ts` | 265.5 | 270 | |
 
 For comparison, Brakka has 78,597 near and 4,322 far.
@@ -58,9 +61,13 @@ The six outfits share hands, forearms, trousers and shoes: `town_pack.py` keeps 
 
 After any change to outfit rows run `node tools/stair/looks.mjs`, or `tests/stair.test.mjs` fails.
 
-## Still to come
+## The other six
 
-Kip (own body), Teel, Suri, Harrit, Min (own body), Tan Ilo. Shapes and faces of all nine were drawn first, side by side, so that nobody resembles anybody.
+- **Kip**, 14, own body. On one leg only while she waits, one hand on the crank across her back. The chipped tooth is `chip` in her `own` row: a notch in the upper row of teeth, seen only when she grins. For everybody else it is 0 and changes nothing.
+- **Min**, about 8, own body in a baker's apron down to the shins. Laden (`stair.min` carries `jar`) both arms go round the jar.
+- **Suri**, about 30, **Teel**, **Harrit** and **Tan Ilo** wear an outfit in colours of their own under a head of their own: `clad(id, on, look, …)` in `people/cast.ts`.
+- Suri and Harrit each have a way to sit (`SITS`). It is made for the step behind the ovens: feet on the yard, seat 0.42 m up.
+- Ilo's tray is a round winnowing tray of plaited split bamboo with a bound rim (`winnow`). The teacher is the real tool, which is worn like this in many countries.
 
 ## Compared with known characters
 
@@ -68,17 +75,20 @@ From memory, not from pictures. **Eda**: Impa, Gran-Gran, Hama, Aunt Wu, Yubaba 
 
 **Anka**: Lin Beifong, Zarya, Guile, Dola. Alike is only the grey or the flat brush, never both, and none has felt, crossed straps and bare calves. **Veck**: Bibendum, Master Roshi, Mole Man. Rolls round a body could be read as Bibendum's tyres, so the turns are uneven, have a lay, and one has slipped. **Rin**: the small Rin of InuYasha wears orange and yellow, so ours does not; her hair is cut along a board and she has a rope end round it.
 
-## Still weak
+The six, again from memory. **Kip**: Pippi, Mei, Toph, Kiki; one plait at the side with a cork float in it, green eyes, a crank. **Suri**: Tiana, Katara; short, soot on the cheek, band and loaf of hair. **Teel**: Mario and Luigi, Geppetto, Iroh; a flat felt cap, a grey moustache, no belly, no red. **Harrit**: Gilligan, Shaggy; long, folded arms, stubble, a patched cap without a brim. **Min**: Rock Lee, Russell; a fringe cut with a bread knife, flour on the cheek. **Tan Ilo**: Raiden and Kung Lao have a hat; his is a tray that he holds with a hand, and he has no beard, no weapon and no lightning.
 
+## Still weak
 
 - Eda is a question mark from the side. From the front she reads as a T, because of the pole.
 - Eda: small flakes at the lower edge of the teal flap in some talking poses; the pad's edge is a little ragged seen from above.
 - `s_mill`: when somebody sits, the apron stands out stiffly at both sides of the knees.
 - Three rounds were not enough: Eda's head and body took five each, Sela's head six builds.
-- Anka: from in front the face is a little young for 52. The split lip is two short strokes that stay still while she speaks.
+- Anka: the split lip is two short strokes that stay still while she speaks.
 - Veck cannot sit: his rope is stiff. At a table he needs a body without it.
 - Veck: with long steps a thigh comes close to the lowest turns. He is to shuffle (0.8 m/s or less).
-- Rin: seen from the side while she sits on the ground, the skirt opens on her trousers.
+- Ilo: the edge of the plum shoulder cloth is torn where the arm is lifted. Kip: her cuff is a little ragged at the raised arm.
+- Harrit: with a neutral face the corners of the mouth still go up a little.
+- Suri and Harrit sit with the hem of the coat behind the step as one stiff piece.
 - `s_desk`: a small step at the back of the waist when somebody sits. `s_oil` is told from in front mainly by the boots.
 
 ## Rules learned
@@ -97,3 +107,6 @@ From memory, not from pictures. **Eda**: Impa, Gran-Gran, Hama, Aunt Wu, Yubaba 
 - Children are measured against each other on one floor line. A scale says nothing: at 0.94 Rin was smaller than a boy of seven.
 - `own` can also lower the head (`sink`) and the shoulders (`slope`), shut the eyes to arcs in a laugh (`arc`) and whiten the brows (`flour`); `lift` in a walk is how high a foot comes up.
 - The script of a region also starts in a worker. Nothing at its top level may call into `src/models`.
+- `cutter(h)` lays short hair tuft by tuft, `fold(h, pts, w, dark)` draws one line of an older face on both sides, `stubble(h, top, low)` is the shade of a beard with a clean edge, `felt(h, rows, tilt)` a soft cap.
+- A mouth is drawn twice: `drawMouth` in `face.ts` for the quiet ones, `drawLips` in `lips.ts` for the wide ones. What is to show in a grin belongs in the second.
+- `bell(…, lap=)`: how far the back piece of a skirt reaches under the front one. At .62 Rin's stays shut when she sits.
