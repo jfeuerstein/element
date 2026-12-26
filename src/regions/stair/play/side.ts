@@ -16,6 +16,7 @@ import { idOf, spawns } from './cast';
 import { haul, loopAt, team, UP } from './haul';
 import { AHEAD, PARTS } from './course';
 import { type Craft, lock, seen as view } from './lock';
+import { Aboard } from './aboard';
 import { Paper } from './paper';
 import { reading, type Say } from './voice';
 import { lay, stand } from './props';
@@ -72,6 +73,7 @@ export function side(g: Game, T: Tales): Side {
   /** There are five hats and three rings, and one looks from wherever one stands. */ const nearest = (l: Spot[]) => l.reduce((a, q) => (Math.hypot(q[0] - g.pl.p.x, q[1] - g.pl.p.z) < Math.hypot(a[0] - g.pl.p.x, a[1] - g.pl.p.z) ? q : a));
   const spot = (b: Beat): [number, number, number?] | undefined => { const q = b.id === 'hats' ? nearest(HATS) : b.id === 'rings' ? nearest(RINGS) : LOOK[b.id]; return q ? [q[0], q[1], q[3]] : b.at; };
   /** Looks at one thing: a talk with nobody. */ const watch = (b: Beat, then?: () => void) => { if (b.id === 'noon' || b.id === 'shut' || b.id === 'asks') f().w_stair_noon = day(); T.watch('stair', b.id, spot(b), look(b), () => { fresh(); then?.(); }); };
+  /** They wait there by day until they have been let up. */ let aboard: Aboard | null = null; const riding = (dt: number) => { const L = first(); if (L) aboard ??= new Aboard(g); aboard?.tick(dt, L, b => !up(b + 1) && (h() > 5.8 && h() < 21 || team.busy > 0)); };
   let aside: Actor | null = null;
   /** Down among the others, beside your loop: seen from low down, over your shoulder, so that the back in front is there as well. */ const MY = PARTS[1].from + AHEAD, low3 = (s: number, off: number, up: number) => { const q = path(s, off); return new THREE.Vector3(q.x, q.y + up, q.z); }, sitDown = (b: Beat) => { const q = path(MY - 0.1, -0.85); g.pl.place(q.x, q.y + 0.02, q.z, q.ry - 0.9); g.seated = true; /* whoever walks along would stand in front of the picture */ aside = (g.s.ally && A.by.get(g.s.ally)) || null; if (aside) aside.hide = true; T.watch('stair', b.id, undefined, look(b), () => { g.camSnap = 0; g.yaw = q.ry + Math.PI; g.pitch = -0.08; fresh(); }); };
   /** A scene that begins by itself, because one is already sitting there. */ const begins = (...ids: string[]) => { const b = sights(ctx()).find(q => ids.includes(q.id)); if (b) watch(b); };
@@ -125,12 +127,12 @@ export function side(g: Game, T: Tales): Side {
   /* the tools look at the rope through this (tools/haul/film.mjs) */ return Object.assign<Side, { rope: unknown }>({
     is: {}, act: {}, asks: q => (q in ASKS ? IS[q]?.() ?? false : undefined), told, uses,
     give(c) { const was = c.page; c.page = p => (PAGE.has(p) ? (answer(g.s, 'stair', p).way || undefined) as ReturnType<typeof was> : was(p)); },
-    shot: b => (b === 'gate_chair' ? view(EYE.chair, 34) : b === 'gate_sheets' ? view(EYE.sheets, 34) : b === 'gate_boat' ? view(EYE.boat, 40) : b === 'rest_one' ? { p: low3(MY - 2.3, 0.1, 1.05), l: low3(MY + 2.4, -0.7, 0.75), f: 42 } : null),
+    shot: b => (b === 'gate_chair' ? view(EYE.chair, 34) : b === 'gate_sheets' ? view(EYE.sheets, 34) : b === 'gate_boat' ? view(EYE.boat, 40) : b === 'rest_one' ? { p: low3(MY - 1.75, 0.35, 1.05) /* before the one who stands behind you */, l: low3(MY + 2.4, -0.7, 0.75), f: 46 } : null),
     shows(what, read) { const s = what as Sheet; if (!s.sheet) return false; paper.show(s); read(); return true; },
     notes: () => { const c = ctx(), any = (...ids: string[]) => ids.some(said), K: Record<string, () => boolean> = { wall: () => !!f().w_stair_e_bench || any('noon', 'sela_first'), rope: () => !!f().w_stair_e_gorge_in || any('anka_size'), water: () => any('kip_first'), top: () => any('eda_first', 'sink'), tile: () => any('q_tile', 'tile'), stone: () => any('q_stone', 'ledger'), block: () => any('q_word', 'lowen_first'), night: () => Object.keys(f()).some(k => k.startsWith('t_st_five_')), table: () => any('sela_buns', 'table'), pull: () => !!f().st_table }; return NOTES.filter(n => K[n.id]?.()).map(n => ({ title: n.title, text: n.line(c), done: n.id === 'wall' && any('asks') })); },
     mum: id => id === 'suri' || id === 'harrit' || (id === 'teel' && !says(ctx(), 'teel')) || (id === 'stair.sela' && out) || (id === 'stair.ilo' && ((holding() && said('gate_onions')) || (guest && !BEATS.some(b => b.who === 'ilo' && b.now && !said(b.id) && b.when(ctx()))))),
     tick(dt) {
-      if (aside && g.state !== 'talk') { beside(aside); aside = null; } paper.tick(dt); team.tick(g, dt, IS.hauled() ? (low ? 0 : null) : part(), light());
+      if (aside && g.state !== 'talk') { beside(aside); aside = null; } riding(dt); paper.tick(dt); team.tick(g, dt, IS.hauled() ? (low ? 0 : null) : part(), light());
       if (begin && g.state === 'play') { const b = begin; begin = null; b(); }
       boat(dt); if (g.state === 'play') pass(dt);
       if ((peopleT -= dt) > 0) return; peopleT = 0.3; things(); /* through a door it is dark for a moment, and whoever has to be on the other side of it gets there */ const room = g.pl.p.y < -100, door = room !== inside; inside = room; if (out && g.state === 'play' && (door || !bench())) out = false; if (g.state === 'play' || g.state === 'menu') people(!now.size || door); if (g.state !== 'play') return;
@@ -139,6 +141,6 @@ export function side(g: Game, T: Tales): Side {
       if (said('gate_boat') && !f().st_boat && !theDay()) f().st_boat = 2;
       if (!said('anka_size') && !IS.hauled()) { if (near(STAND.anka, 170, 60)) once('gorge_in'); if (f().w_stair_e_gorge_in && near(STAND.anka, 75, 40)) once('gorge_near'); } if (near(HEAR.bench, 14, 6)) once('bench');
     },
-    reset() { if (aside) aside.hide = false; aside = null; team.reset(g); paper.away(); under = []; now.clear(); out = false; begin = null; dark = null; if (guest) A.leave(GUEST); guest = false; lay(null); moored = below = null; peopleT = 0; fresh(); }, peek: () => ({ now: [...now].map(([k, q]) => [k, !!q]), list: sights(ctx()).map(b => b.id), hour: h(), day: day() }),
+    reset() { if (aside) aside.hide = false; aside = null; aboard?.drop(); aboard = null; team.reset(g); paper.away(); under = []; now.clear(); out = false; begin = null; dark = null; if (guest) A.leave(GUEST); guest = false; lay(null); moored = below = null; peopleT = 0; fresh(); }, peek: () => ({ now: [...now].map(([k, q]) => [k, !!q]), list: sights(ctx()).map(b => b.id), hour: h(), day: day() }),
   }, { rope: team });
 }

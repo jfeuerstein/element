@@ -87,6 +87,7 @@ export class Wetfoot {
   get state() { return this.boats.map(b => (b.i < 1 ? 0 : b.i < 3 ? 1 : 2)); }
   /** One of them lies in the chamber, and waits for the water. */
   inside(i: number) { return this.boats[i].i === 2; }
+  /** The boat itself, for whoever stands on it. */ deck(i: number) { return this.boats[i].m; }
   /** Who has been through, and who lies below: all of them on a morning, none in the evening. */
   put(up: readonly boolean[]) { this.next = -1; this.boats.forEach((b, i) => { [b.x, b.z, b.ry] = up[i] ? CRAFT[i].to : CRAFT[i].wait; b.i = up[i] ? 9 : 0; b.v = 0; }); }
   morning() { this.put([false, false, false]); } evening() { this.put([true, true, true]); }
