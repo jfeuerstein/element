@@ -2,6 +2,7 @@
 import type { Kit } from '../../../models/kit';
 import type { Here } from '../../../world/contract';
 import type { Mover } from '../../../world/movers';
+import { Boats, boats } from './afloat';
 import { DAY } from '../../../render/ink';
 import { hung, type Get, type Notes, notes, solids, using } from './breadwater';
 import { flight, rear, wallOf } from './city';
@@ -58,7 +59,7 @@ export function* sixth(kit: Get): Generator<void, Notes> {
   const P = notes(), use = using(kit, 'stair.6.walls', F), back = kit('city.6'); rear(back, 6, (kind, x, y, z, s) => { const [a, b] = F.out(x, z); P.plants.push([kind, a, y - 0.1, b, s]); }, 1); yield; wallOf(back, 6); flight(back, 6); yield;
   const m = use('stair.6.marks'); m.asOne(() => hour(m, true)); yield; /* one piece for the whole of it: in squares it was thirty things to draw */ const k = use('stair.6'); k.asOne(() => { quay(k, -1); quay(k, 1); wade(k); pier(k); }); yield; k.asOne(() => { guild(k); dress(k, P); dolphins(k); }); yield; solids(use('stair.6.houses'), 6); yield; for (const n of ['stair.6']) use(n).asOne(() => hung(use, 6)); yield; const t = use('stair.6.walls'); treads(t, 6); treads(t, 7); t.at(F.b.x, F.b.z, F.ry, 0); yield;
   { const bed = use('stair.6'); block(bed, -W, W, Z0, L + 1, BEDS - 8, BEDS); bed.asOne(() => bed.g.box(2 * W, 0.3, L + 1 - Z0, 0x5d5f52, 0, BEDS - 0.3, (Z0 + L + 1) / 2)); }
-  moving(kit); yield; const peg = (kind: 'basin' | 'bell', x: number, z: number, yy: number) => { const [a, b] = F.out(x, z); P.pegs.push({ kind, n: 6, at: [a, b, 0, yy] }); }; k.at(F.b.x, F.b.z, F.ry, 0); k.asOne(() => { k.part('sluice', 47, Q, L + 6, 0); k.part('gauge', -W + 0.3, SIX.water, 16, H); }); peg('basin', 47, L + 5, Q); peg('bell', -W - 0.8, 16, Q); return P;
+  moving(kit); yield; boats(kit); yield; const peg = (kind: 'basin' | 'bell', x: number, z: number, yy: number) => { const [a, b] = F.out(x, z); P.pegs.push({ kind, n: 6, at: [a, b, 0, yy] }); }; k.at(F.b.x, F.b.z, F.ry, 0); k.asOne(() => { k.part('sluice', 47, Q, L + 6, 0); k.part('gauge', -W + 0.3, SIX.water, 16, H); }); peg('basin', 47, L + 5, Q); peg('bell', -W - 0.8, 16, Q); return P;
 }
 
 /** One piece on the board: the square it belongs to, where it is now (counted from the middle of the board, in its frame), and how fast it goes. */
@@ -66,15 +67,15 @@ export interface Floating { m: Mover; kind: 'gate' | 'boat'; i: number; j: numbe
 /** Everything of the Sixth that moves. `t` runs in the sim. */
 export class Hourwater {
   pieces: Floating[]; t = 0; /** from 0 to 1: how full the bell is. Null: the clock says it */ full: number | null = null; /** how far the bell leans to the river, 0 to 1 */ lean = 0; /** a swell that goes over the Lily: how high, and where it comes from (radians in the frame of the basin) */ swell = 0; from = 0;
-  /** the pole: it lies in its fork as long as `held` is false; whoever takes it sets it down himself (`to`) */ pole: Mover; held = false; private bell: Mover; private light: Mover; private lantern: Mover; private board: Mover; private afar: Mover; private floats: Mover[]; private leaves: Mover[]; private ball = -1;
-  constructor(here: Here) { const g = (id: string) => here.mover(id), p = LILY.pitch; this.pole = g(ids.pole); this.bell = g(ids.bell); this.light = g(ids.shine); this.lantern = g(ids.lantern); this.board = g(ids.board); this.afar = g(ids.afar); this.floats = [g(ids.left), g(ids.right)]; this.leaves = Array.from({ length: 8 }, (_, i) => g(ids.leaf(i))); this.pieces = PIECES.map(([kind, i, j, ry], n) => ({ m: g(ids.piece(n)), kind, i, j, x: i * p, z: j * p, vx: 0, vz: 0, ry })); }
+  /** the pole: it lies in its fork as long as `held` is false; whoever takes it sets it down himself (`to`) */ pole: Mover; held = false; private bell: Mover; private light: Mover; private lantern: Mover; private board: Mover; private afar: Mover; floats: Mover[]; private leaves: Mover[]; private ball = -1; /** what else floats here (afloat.ts) */ boats: Boats;
+  constructor(here: Pick<Here, 'mover'> & Partial<Pick<Here, 'show'>>) { this.boats = new Boats(here, here.show?.bind(here)); const g = (id: string) => here.mover(id), p = LILY.pitch; this.pole = g(ids.pole); this.bell = g(ids.bell); this.light = g(ids.shine); this.lantern = g(ids.lantern); this.board = g(ids.board); this.afar = g(ids.afar); this.floats = [g(ids.left), g(ids.right)]; this.leaves = Array.from({ length: 8 }, (_, i) => g(ids.leaf(i))); this.pieces = PIECES.map(([kind, i, j, ry], n) => ({ m: g(ids.piece(n)), kind, i, j, x: i * p, z: j * p, vx: 0, vz: 0, ry })); }
   at(i: number, j: number) { return this.pieces.find(q => q.i === i && q.j === j); }
   /** Sends a piece to another square. It rides over the planks between, and settles there. False: there is no such square, or somebody is on it. */
   send(q: Floating, i: number, j: number) { if (!square(i, j) || this.at(i, j)) return false; q.i = i; q.j = j; return true; }
   /** The middle of a square, for whoever stands on the board or draws a mark there. */
   spot(i: number, j: number) { return F.out(...squareAt(i, j)); }
-  step(w: Locks, dt: number) {
-    const t = (this.t += dt), y = w.level(6), [X0, Z0] = F.out(0, 0), [cx, cz] = SIX.lily, [LX, LZ] = F.out(cx, cz), bob = (a: number) => 0.022 * Math.sin(t * 0.8 + a) + this.swell * 0.16 * Math.sin(t * 1.9 - 1.6 * Math.cos(a - this.from));
+  step(w: Pick<Locks, 'level'>, dt: number, who?: { x: number; y: number; z: number }) {
+    this.boats.step(w.level(6), dt, who); const t = (this.t += dt), y = w.level(6), [X0, Z0] = F.out(0, 0), [cx, cz] = SIX.lily, [LX, LZ] = F.out(cx, cz), bob = (a: number) => 0.022 * Math.sin(t * 0.8 + a) + this.swell * 0.16 * Math.sin(t * 1.9 - 1.6 * Math.cos(a - this.from));
     this.floats.forEach((m, i) => m.to(X0, y + 0.012 * Math.sin(t * 0.6 + i * 2), Z0, F.ry)); this.board.to(LX, y + 0.4 * bob(0), LZ, F.ry + LILY.turn); this.afar.to(LX, y, LZ, F.ry);
     /* the leaves breathe: one goes out while its neighbours come in, so every joint opens and shuts */ this.leaves.forEach((m, i) => { const a = ((i + 0.5) * PI) / 4, o = 0.09 + 0.09 * Math.sin(t * 0.8 + (i % 2) * PI + i * 0.35), [x, z] = F.out(cx + Math.cos(a) * o, cz + Math.sin(a) * o); m.to(x, y + bob(a), z, F.ry - a, 0, 0.011 * Math.sin(t * 0.8 + a * 2) + this.swell * 0.03 * Math.cos(t * 1.9 - a)); });
     if (!this.held) { const a = 4.5 * PI / 4, l = this.leaves[4], r = 7.6, u = -1.85; this.pole.to(l.x + r * Math.cos(-l.ry) - u * Math.sin(-l.ry), l.y + LILY.deck + 0.63, l.z + r * Math.sin(-l.ry) + u * Math.cos(-l.ry), F.ry - a); }
@@ -83,5 +84,5 @@ export class Hourwater {
   }
   private close: boolean | null = null; private dark: { castShadow: boolean }[] = [];
   /** The light on the bell goes with the day. And from the quays, a hundred metres off, nobody sees a leaf breathe: from there the Lily is one thing to draw instead of nine, and the pieces on it throw no shadow. */
-  look(eye: { x: number; z: number }) { const show = (m: Mover, on: boolean) => { if (m.mesh && m.mesh.visible !== on) m.mesh.visible = on; }; show(this.light, DAY.hour > 5.6 && DAY.hour < 19.6); const [x, z] = F.out(...SIX.lily), near = Math.hypot(eye.x - x, eye.z - z) < 56; if (near === this.close) return; this.close = near; for (const m of [this.board, ...this.leaves]) show(m, near); show(this.pole, near); show(this.afar, !near); if (!this.dark.length) for (const q of this.pieces) q.m.mesh?.traverse(o => { if (o.castShadow) this.dark.push(o); }); for (const o of this.dark) o.castShadow = near; }
+  look(eye: { x: number; z: number }) { this.boats.look(eye); const show = (m: Mover, on: boolean) => { if (m.mesh && m.mesh.visible !== on) m.mesh.visible = on; }; show(this.light, DAY.hour > 5.6 && DAY.hour < 19.6); const [x, z] = F.out(...SIX.lily), near = Math.hypot(eye.x - x, eye.z - z) < 56; if (near === this.close) return; this.close = near; for (const m of [this.board, ...this.leaves]) show(m, near); show(this.pole, near); show(this.afar, !near); if (!this.dark.length) for (const q of this.pieces) q.m.mesh?.traverse(o => { if (o.castShadow) this.dark.push(o); }); for (const o of this.dark) o.castShadow = near; this.afar.mesh?.traverse(o => { o.castShadow = false; }); }
 }

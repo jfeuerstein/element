@@ -85,10 +85,10 @@ const b4: Place = {
     const D = here.data as Built, N = D.notes, P = yield* dressed(here, D.kits, N), R = running(id => here.mover(id)); yield; let t = 0;
     const watch = guard(here, F4, R.leaves, n => (n === 5 ? [58, -77.5, 13.6] : n === 4 ? [58, 50.5, 13.6] : null));
     const free = (u: number, v: number) => { const [x, z] = F4.out(u, v), y = water.level(4); return !here.within(x, z, F4.ry, 3.4, 3.4, y - 3, y + 9).some(r => r.swims); }, at = (x: number, z: number) => here.t.waters.at(x, z), step = (dt: number) => { t += dt; settle(R, water, t, dt, at, free); }; water.watch.add(watch); step(0); yield;
-    const far = new Faint([...R.boats.map(b => b.m), ...R.wheels.map(w => w.m), ...R.five.wings, R.five.beam]), cloth = new Shut(here.mover('under cloth')), C = yield* people(here, TWO, () => water.level(4), () => t, Object.fromEntries(PEOPLE.map(w => [w.id, w.look])));
+    const far = new Faint([...R.boats.map(b => b.m), ...R.wheels.map(w => w.m), ...R.five.wings, R.five.beam, ...R.leaves.map(l => l.m)]), fleet = new Faint([R.fleet], 70, 330, F4), cloth = new Shut(here.mover('under cloth')), C = yield* people(here, TWO, () => water.level(4), () => t, Object.fromEntries(PEOPLE.map(w => [w.id, w.look])));
     return {
       run: R, notes: N, folk: C.folk, peg: near(N), turn: (q, up) => turn(here, q, up),
-      step(dt, me) { C.step(dt, me); step(dt); }, look(eye, s) { P?.look(eye, s); C.look(eye, s); cloth.look(eye); far.look(eye); }, close() { water.watch.delete(watch); },
+      step(dt, me) { C.step(dt, me); step(dt); }, look(eye, s) { P?.look(eye, s); C.look(eye, s); cloth.look(eye); far.look(eye); fleet.look(eye); }, close() { water.watch.delete(watch); },
     };
   },
 };
@@ -102,6 +102,6 @@ export interface SixthLife extends Life { notes: Notes; run: Hourwater; peg(x: n
 const b6: Place = {
   id: 'b6', at: FRAMES[5].out(0, 0), r: 190, near: 150,
   *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* sixth(names(kit, kits)), kits }; },
-  *live(here): Generator<void, SixthLife> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Hourwater(here); R.step(water, 0); yield; return { notes: D.notes, run: R, peg: near(D.notes), turn: (q, up) => turn(here, q, up), step(dt) { R.step(water, dt); }, look(eye, sun) { P?.look(eye, sun); R.look(eye); } }; },
+  *live(here): Generator<void, SixthLife> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Hourwater(here), few = R.boats, far = new Faint(few.sails, 60, 330), wide = new Faint([few.still, ...R.floats], 70, 330, FRAMES[5]); R.step(water, 0); yield; return { notes: D.notes, run: R, peg: near(D.notes), turn: (q, up) => turn(here, q, up), step(dt, me) { R.step(water, dt, me); }, look(eye, sun) { P?.look(eye, sun); R.look(eye); far.look(eye); wide.look(eye); } }; },
 };
 export const PLACES: Place[] = [city, b4, b3, b1, b2, b5, b6, gullet, afar('far4', [4, 5], 'b4'), afar('far3', [3], 'b3'), afar('far1', [1], 'b1'), afar('far2', [2], 'b2'), afar('far6', [6], 'b6'), afar('far7', [7]), afar('far8', [8, 9, 10]), afar('far11', [11, 12])];
