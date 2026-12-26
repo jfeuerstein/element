@@ -17,7 +17,7 @@ const F = FRAMES[5], W = F.b.wide / 2, L = F.b.len / 2, Q = SIX.quay, BEDS = SIX
 /** The quay of one bank: the wall over the water, its rim, the paving, and the ground the houses stand on. */
 function quay(k: Kit, s: -1 | 1) {
   const x = X(s, 0, 2 * W), face = s < 0 ? 'e' : 'w', back = backOf(6, s), [a, b] = s < 0 ? [x - back, x] : [x, x + back], runs: [number, number][] = s < 0 ? [[Z0, WADE.z0], [WADE.z1, Z1]] : [[Z0, Z1]]; block(k, a, b, Z0, Z1 + THICK, BEDS - 8, Q); for (const [z0, z1] of runs) { wall(k, face, x, z0, z1, BEDS, Q, SIX.water, { rung: s < 0 ? [34, 58] : [-52, 40] }); rim(k, face, x, z0, z1, Q); }
-  const [p, q] = s < 0 ? [x - 4.6, x - 0.9] : [x + 0.9, x + 4.6]; pave(k, p, q, Z0, Z1, Q, s < 0 ? OLD : DRY, 'setts'); k.g.box(11.3, 0.3, Z1 - Z0, s < 0 ? 0x94907f : 0x9d9886, x + s * 10.25, Q - 0.31, (Z0 + Z1) / 2); drain(k, x + s * 4.3, Z0 + 2, Z1 - 1, Q, x, z => s < 0 && Math.abs(z - BELL.z) < 11);
+  const [p, q] = s < 0 ? [x - 4.6, x - 0.9] : [x + 0.9, x + 4.6]; pave(k, p, q, Z0, Z1, Q, s < 0 ? OLD : DRY, 'setts'); for (const [z0, z1] of s < 0 ? [[Z0, BELL.z - 9], [BELL.z + 9, Z1]] /* there the foot of the tower stands, and in it is the well */ : [[Z0, Z1]]) k.g.box(11.3, 0.3, z1 - z0, s < 0 ? 0x94907f : 0x9d9886, x + s * 10.25, Q - 0.31, (z0 + z1) / 2); drain(k, x + s * 4.3, Z0 + 2, Z1 - 1, Q, x, z => s < 0 && Math.abs(z - BELL.z) < 11);
 }
 /** The wide steps of the left bank, down to the bed. Three ways have been walked into them, deeper in the middle. */
 function wade(k: Kit) {

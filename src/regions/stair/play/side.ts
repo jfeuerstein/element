@@ -9,7 +9,7 @@ import { ASKS, BEATS, look, NOTES, overheard, passed, says, sights, type Beat, t
 import { direct } from '../../../models/face';
 import type { Sheet } from '../story/sheet';
 import { CALLED } from '../story/wall';
-import { water, type FirstLife } from '../places';
+import { water, type FirstLife, type FourthLife } from '../places';
 import { barge, MOOR, path } from '../places/gullet';
 import { B, F4, YARD } from '../places/plan';
 import { idOf, spawns } from './cast';
