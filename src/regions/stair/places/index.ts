@@ -63,7 +63,7 @@ const b1: Place = {
   *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* first(names(kit, kits)), kits }; },
   *live(here): Generator<void, FirstLife> {
     const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Wetfoot(here), own = guard(here, FRAMES[0], R.leaves, n => (n === 1 ? [-19.05, 60.5, 13.6] : null)), watch = { busy: (n: number, what: string) => own.busy(n, what) || (n === 1 && (what === 'low' || what === 'high') && R.at(what)), inside: (n: number) => own.inside(n) || (n === 1 && R.held) }, at = (x: number, z: number) => Math.max(here.t.waters.at(x, z), tail(x, z)); water.watch.add(watch); R.step(water, 0, at); yield; const C = yield* people(here, FIRST, () => bob(water.level(1), R.t), () => R.t);
-    return { notes: D.notes, run: R, folk: C.folk, peg: near(D.notes), turn: (q, up) => turn(here, q, up), step(dt, me) { R.step(water, dt, at); C.step(dt, me); }, look(eye, sun) { P?.look(eye, sun); C.look(eye, sun); }, close() { water.watch.delete(watch); } };
+    return { notes: D.notes, run: R, folk: C.folk, peg: near(D.notes), turn: (q, up) => turn(here, q, up), step(dt, me) { R.step(water, dt, at); C.step(dt, me); }, look(eye, sun) { P?.look(eye, sun); C.look(eye, sun); R.look(eye); }, close() { water.watch.delete(watch); } };
   },
 };
 const b2: Place = {
