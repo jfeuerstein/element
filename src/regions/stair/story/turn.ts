@@ -93,13 +93,8 @@ function* twelfth(c: SC, ch: Choice): Say {
   const a = c.ally; if (a === 'dao') yield { publish: '@dao ~t Meadow. ~W M. E. A. ~n I can read most of that.', seal: '@dao ~n It holds. I looked.', amend: '@dao ~w Hands and thumbs. ~p I can read that.' }[ch]; if (a === 'tavik') yield { publish: '@tavik ~n A basin with no water in it, and it says so. ~q Is that allowed?', seal: '@tavik ~n I helped to lift it. ~D It was easy.', amend: '@tavik ~n I have never seen water go uphill because it was asked.' }[ch];
   if (a === 'hanzei') yield { publish: '@hanzei ~n One word. And it is the right one.', seal: '@hanzei ~D I know this silence.', amend: '@hanzei ~n A figure, with a date on it.' }[ch]; if (a === 'wick') yield { publish: "@wick ~n It's still a good field. ~p You could land on it.", seal: "@wick ~j It's so shiny! ~d ...I thought it'd feel better.", amend: '@wick ~q Is that it? It only comes up to my knees!' }[ch];
 }
-/** What happens when one of the four pages is done that are still asked in the old form (the Gullet, the First, the Fourth and the Sixth have scenes of their own: sheet.ts, asked.ts, wall.ts). The line in print comes first. Then somebody does something, or nobody says anything. */
+/** What happens when one of the pages is done that are still asked in the old form (the Gullet, the First, the Fourth, the Sixth and the Ninth have scenes of their own: sheet.ts, asked.ts, wall.ts). The line in print comes first. Then somebody does something, or nobody says anything. */
 export const REACT: Record<string, Record<Choice, string[]>> = {
-  ninth: {
-    publish: ['*~W You write: "White water, into Softwater, by this gutter."', '*~n The Stamper stops. You had not noticed how loud it was. Up in the loft somebody is just saying, "and then he cried".'],
-    seal: ['*~W You write: "Water: clear."', '*~n Nesu mixes the white for it herself. It takes the whole pot. She washes the brush in the gutter.'],
-    amend: ['*~W You write: "Settling pool."', '*~n Nesu goes out behind the mill, takes hold of the bench, and turns it round. After the second try you help.'],
-  },
   eleventh: {
     publish: ['*~W You write: "Gardens. Land."', '*~n Miryel fetches a peg, walks to the edge of her land, and puts it in. It goes straight through.'],
     seal: ['*~W You write: "Gardens. Water."', '*~n Miryel reads it. Then she moves over, so that there is room on it for you.'],

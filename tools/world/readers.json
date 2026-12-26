@@ -167,6 +167,9 @@
   "src/regions/stair/places/small.ts": {
     "copies": [8, "poles, ducks, drops and the legs of the dog: counted from the middle of their basin, whose group carries the place"]
   },
+  "src/regions/stair/play/signs.ts": {
+    "matrix": [2, "from his head into the frame of the room: both are drawn places, and only the way between them counts"]
+  },
   "src/regions/stair/rooms/office.ts": {
     "copies": [1, "the drawers: counted from the middle of their own room, whose group carries the place"]
   },
@@ -181,7 +184,7 @@
   },
   "src/regions/stair/places/eighth.ts": {
     "copies": [1, "the three ropes: counted from the middle of the bath, where the mesh itself stands"],
-    "picture": [3, "the steam and the water in it: counted from the middle of the bath, where their meshes stand"],
+    "picture": [6, "the steam, the light and the water in it: counted from the middle of the bath, where their meshes stand"],
     "hash": [1, "the number of the cloud, no place"]
   },
   "src/regions/stair/places/ninth.ts": {

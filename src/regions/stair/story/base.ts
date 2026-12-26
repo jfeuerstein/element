@@ -44,9 +44,10 @@ export type Q = keyof typeof WORLD;
 
 /** Things a talk may ask the world to do. Sent as `c.act('stair:' + name)`. */
 export const DEEDS = {
+  hang: 'two wet sheets are carried through the loft that is called Monday (play/sheets.ts); then `st_hung` is 2',
+  block: 'the block lies on her table, and a sheet on it (play/block.ts), and then he comes to sign (play/signs.ts); then `st_block` and `st_signs` are set',
   give_loop: 'the loop of the one who only left is over your shoulder: the set piece on the towpath begins',
   lend_windle: 'the windle is in the bag; every square peg in the city can be turned from now on',
-  take_rubbing: 'the pencil rubbing of the block goes into the atlas',
   take_tile: 'the half-glazed tile is out of the wall of chamber 13 and in the bag; a gap with light in it stays',
   take_receipt: 'the page of the ledger is in the bag, cut out along a ruler',
   teach_steps: 'the stonehand has shown you Three Steps',

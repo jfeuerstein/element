@@ -72,12 +72,12 @@ export const scenes: Scene[] = [
     if (w === 'self') { yield '~n I slept. From five until seven. It did not ring six.'; yield '~n There was a boat at the lock, with the midwife in it. They waited for the bell. It rings by itself, it says.'; const i = yield ['Is the child well?', 'That was me.']; yield i === 0 ? '~n The child is.' : '~q What? ~n No. I was asleep. ~n There is a string on my foot now, and the bucket is on the other end.'; } } },
 
   // ── The Ninth. It is printed already, and it is true. `paint`: how many lines there is paint for; what comes back are the lines that are gone
-  { id: 'ninth_sheet', who: 'nesu', when: c => Number(c.f.st_hung ?? 0) >= 2 && !way(c, 'ninth'), *say(c) { c.learn('s_stamper');
+  { id: 'ninth_sheet', who: 'nesu', when: c => Number(c.f.st_hung ?? 0) >= 2 && !way(c, 'ninth'), *say(c) {
     yield '~n First I wrote down what there is. Then I printed it. ~D Then I read it.'; yield '~n If they read the first line, the mill stands still. If they read the second, somebody comes with a key.'; yield '*~n She gives you a brush, and a pot of white. It is enough for two lines.';
     const p = (yield { sheet: 'Paperwater, the Ninth', lines: LINES(c), paint: 2 }) as number[]; c.f.st_paint = p.reduce((s, n) => s + (1 << n), 0); settle(c, 'ninth', p.length ? [...p].sort().map(n => 'wlnk'[n]).join('') : 'all');
     yield p.length ? '~n Then it dries. ~n From the back one can still read it. Nobody looks from the back.' : '~n Then it goes out as it is.';
     if (hers(c)) { yield '*~D On her shelf stands a printing block that you know. The beach, the ship, two doors.'; yield '~n That came with the post. I print what comes.'; } } },
-  passing({ id: 'mill_after', who: 'you', when: c => later(c, 'ninth', 4) && !gone(c, 0), *say() { yield '*~n The Stamper stands still. Forty people stand in front of the gate in their aprons. They have come at the usual time.'; } }),
+  passing({ id: 'mill_after', who: 'you', when: c => later(c, 'ninth', 4) && !gone(c, 0), *say(c) { c.learn('s_stamper'); yield '*~n The Stamper stands still. Forty people stand in front of the gate in their aprons. They have come at the usual time.'; } }),
   passing({ id: 'baths_after', who: 'you', when: c => later(c, 'ninth', 4) && gone(c, 0), *say() { yield '*~n A man with a red neck reads your page of the Ninth. "There is nothing in here about the water," he says. "So it must be us."'; } }),
   { id: 'loft_after', who: 'you', label: 'Look up at the loft', when: c => later(c, 'ninth', 2), *say(c) {
     if (gone(c, 1) && c.f.st_wrote === 2) yield `*~n They are all sitting under the loft. There is a new lock on the door. "It was in the lock log," says a girl. "Four men, and ${small(c)}."`;
