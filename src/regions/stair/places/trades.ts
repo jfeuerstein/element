@@ -22,17 +22,12 @@ export const BLUE: Person[] = wearing([
   // he goes over the water under the cloth, a dry sheet on his back; and comes back under the cloth
   P('bl.hat', 'walk', -W5, Q5, -12, H, mill(3, 0, { hat: 'cone', hatCol: 0xe2c078, stout: 1.06 }), { way: [[-W5 - 2.2, -11.4], [-W5 - 0.4, -11.9, Q5], ...FIVE_AT.rafts.map(([x, z]) => [x, z] as [number, number]), [W5 + 0.4, -28.9, Q5], [W5 + 2.2, -28.9, Q5]], pace: 1.0, rest: 7, afloat: DECK, hours: [6.5, 19.5] }),
   // whoever is done for today, or was done forty years ago
-  P('bl.rest', 'sit', -W5 - 3.32, Q5, 24.1, H, vat(0x6a7f4a, 0xf0dca8, { ...fem }), { mood: 17 }), P('bl.old1', 'sit', W5 + 3.32, Q5, 9.6, -H, face({ ...old, hat: 'cone', hatCol: 0xc9a868 })), P('bl.old2', 'sit', W5 + 3.32, Q5, 8.5, -H, face({ ...old, ...fem, hair: 0xb9b2ac })),
+  P('bl.rest', 'sit', -W5 - 3.32, Q5, 24.1, H, vat(0x6a7f4a, 0xf0dca8, { ...fem }), { mood: 17 }), P('bl.old1', 'sit', W5 + 3.32, Q5, 9.6, -H, face({ ...old, hat: 'cone', hatCol: 0xc9a868 })), P('bl.old2', 'sit', W5 + 3.32, Q5, 8.5, -H, face({ ...old, ...fem })),
   P('bl.run1', 'walk', W5 + 3, Q5, 0, 0, face(kid), { way: [[W5 + 3.3, -1.5], [W5 + 3.0, 5.4], [W5 + 2.3, 7.4], [W5 + 2.3, 11], [W5 + 3.1, 13.2], [W5 + 3.3, 16.4]], pace: 2.9, rest: 3 }),
 ]);
 /** The day on which the red hangs over the water (play/rinse.ts): whoever passes stands still for a moment. Two on the terrace, one at the edge of the quay, and two who only came by. */
 export const RED_AT = { x: -55.3, y: Q5 + 8.05, z: 21, tall: 5, wide: 1.6 } as const, /** where she stands who comes every day */ BY_RED = { x: -57.3, y: Q5, z: 29.75 } as const, /** and where she sits otherwise */ HER_BENCH = { x: W5 + 3.32, y: Q5, z: 8.5, yaw: -H } as const;
-export const HERS: Person['look'] = BLUE.find(p => p.id === 'bl.old2')!.look;
-const up: Person['up'] = [RED_AT.x, RED_AT.y - 2.2, RED_AT.z];
-export const LOOKERS: Person[] = [
-  P('bl.up1', 'stand', -53.1, Q5, 30.1, PI, vat(0x4c7a5a, 0xe8cf90, { stout: 1.1 }), { up }), P('bl.up2', 'stand', -59.2, Q5, 30.3, PI, face({ ...kid, fem: 1 }), { up }), P('bl.up3', 'stand', -W5 - 1.3, Q5, 21.4, H, vat(0xc9853a, 0x3f5f86, { ...fem }), { up }),
-  P('bl.up4', 'walk', -W5 - 3, Q5, -14, 0, mill(1, 2, { stout: 1.06 }), { way: [[-W5 - 3.1, -15.5], [-W5 - 2.9, 3], [-W5 - 1.5, 18.6]], pace: 1.15, rest: 9, up }), P('bl.up5', 'walk', -W5 - 3, Q5, 2, 0, face({ ...fem }), { way: [[-W5 - 4.6, 30], [-W5 - 3.4, 27], [-W5 - 1.4, 24.2]], pace: 1.0, rest: 11, up }),
-];
+/** Her hair is white. It is put on last: who of the crowd wears what is counted out over all of them, and one other colour would dress half the Sixth anew. */ export const HERS: Person['look'] = (p => (p.look = { ...p.look, hair: 0xb9b2ac }))(BLUE.find(p => p.id === 'bl.old2')!);
 export const FIFTH: Crew = { people: BLUE, walkers: [], walks: [], frame: 5 };
 /** Everybody whose arms have the colour of the day. */
 export const DYED = new Set(BLUE.filter(p => p.id !== 'bl.hat').map(p => p.id));
@@ -50,3 +45,9 @@ export const HOURED: Person[] = wearing([
   P('hw.wall1', 'lean', 20.5, Q6, 77.05, 0, face({ ...fem }), { hours: [7, 22] }), P('hw.wall2', 'lean', 21.8, Q6, 77.05, 0.2, mill(0, 3), { hours: [7, 22] }),
 ].map(p => (p.id.startsWith('hw.turn') || p.id.startsWith('hw.wall') ? p : { ...p, hours: WORKS })));
 export const SIXTH: Crew = { people: HOURED, walkers: [], walks: [], frame: 6 };
+/** Whoever stands still under the red on its first day. They come last in this file: every face draws the next number, and nobody else is to look different for their sake. */
+const up: Person['up'] = [RED_AT.x, RED_AT.y - 2.2, RED_AT.z];
+export const LOOKERS: Person[] = [
+  P('bl.up1', 'stand', -53.1, Q5, 30.1, PI, vat(0x4c7a5a, 0xe8cf90, { stout: 1.1 }), { up }), P('bl.up2', 'stand', -59.2, Q5, 30.3, PI, face({ ...kid, fem: 1 }), { up }), P('bl.up3', 'stand', -W5 - 1.3, Q5, 21.4, H, vat(0xc9853a, 0x3f5f86, { ...fem }), { up }),
+  P('bl.up4', 'walk', -W5 - 3, Q5, -14, 0, mill(1, 2, { stout: 1.06 }), { way: [[-W5 - 3.1, -15.5], [-W5 - 2.9, 3], [-W5 - 1.5, 18.6]], pace: 1.15, rest: 9, up }), P('bl.up5', 'walk', -W5 - 3, Q5, 2, 0, face({ ...fem }), { way: [[-W5 - 4.6, 30], [-W5 - 3.4, 27], [-W5 - 1.4, 24.2]], pace: 1.0, rest: 11, up }),
+];
