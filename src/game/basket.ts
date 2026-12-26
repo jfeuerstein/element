@@ -2,7 +2,7 @@
  *
  *  Two keys turn the pole, one lets it down. The pole is heavy and starts slowly; the basket hangs on a cord and comes after it, swings through, and calms down. Nothing is ever lost and nothing can be failed: beside a deck it dips into the water and comes up again with the coin in it. */
 export interface Turn { left: boolean; right: boolean; /** let it down */ down: boolean }
-export const POLE = { /** from the post to the end of the pole */ out: 11.5, /** from the post to the hands */ in: 1.0, /** from the pole down to the rim of the basket */ cord: 0.75, deep: 0.42, /** the post, over the floor */ post: 1.15 };
+export const POLE = { /** from the post to the end of the pole */ out: 12, /** from the post to the hands */ in: 1.0, /** from the pole down to the rim of the basket */ cord: 0.75, deep: 0.42, /** the post, over the floor */ post: 1.15 };
 /** Radians a second and a second: how hard one pushes, how the weight brakes while one pushes and when one stops. The cord: how fast the basket swings, how soon it calms down, how much of the turning it feels. */
 export const FEEL = { push: 0.86, run: 1.5, stop: 2.7, cord: 2.9, calm: 1.0, lag: 0.55 };
 /** What happens when, in seconds: the basket runs out along the pole, the end comes up, it goes down, it lies in the water. */
