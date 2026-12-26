@@ -118,6 +118,8 @@ const PLANS: Record<string, (k: Kit) => Generator<void, Room>> = { bowls, tide, 
 /** Which door leads into which room: the place, and the how manieth house of it. */
 const ROOMS: Record<string, string> = { harbour2: 'bowls', harbour19: 'tide', harbour1: 'sail', flats0: 'hatch', tollgate0: 'border', terns6: 'root', mirror0: 'bells', fold13: 'oven', fold4: 'ship', windharp0: 'goose', harbour30: 'strings', harbour16: 'letters', harbour4: 'shadows', flats7: 'nests' };
 export const planned = (id: string) => id in PLANS;
+/** A region has rooms of its own (`Homes.invite`): how one is built, and which of its parts have many faces. Without `f` it is gone again. */
+export function plan(id: string, f?: (k: Kit) => Generator<void, Room>, heavy: string[] = []) { if (f) { PLANS[id] = f; OWN[id] = heavy; } else { delete PLANS[id]; delete OWN[id]; } }
 /** The parts of `tools/blender/props/homes`: asked for before the first house is built. */
 export const furnish = () => addPack('homes', HOME as Pack);
 /** Builds the room of a door in small steps. */

@@ -6,7 +6,7 @@ import type { V3 } from './sdf';
 import { between, type Draw, type Hand } from './moves';
 
 /** Hands with something in them: what working people hold, and how they work with it. A tool with a handle runs from its foot (y = 0) up. */
-export type Tool = 'book' | 'broom' | 'hoe' | 'rake' | 'pot' | 'peel';
+export type Tool = 'book' | 'broom' | 'hoe' | 'rake' | 'pot' | 'peel' | 'sack';
 /** Who does which work. Everybody else who sweeps has a broom. */
 export const TOOL: Record<string, Tool> = { rilla: 'rake', t1: 'hoe', f1: 'rake', daro: 'pot' };
 const mesh = (g: Geo) => { const q = g.build(), m = new THREE.Mesh(q, MATS.held); m.castShadow = true; m.add(new THREE.Mesh(ownLine(q), HELD_LINE)); m.renderOrder = m.children[0].renderOrder = 1; return m; };
@@ -14,6 +14,7 @@ const LEN: Record<string, number> = { broom: 1.42, hoe: 1.74, rake: 1.74, peel: 
 export function toolMesh(k: Tool): THREE.Object3D[] {
   const g = new Geo(); if (k === 'book') { /* a surveyor's notebook, open on the palm, and a brush */ g.box(0.27, 0.011, 0.185, 0x6d3526, 0, -0.011, 0); g.box(0.122, 0.014, 0.165, 0xefe3c4, -0.064, 0, 0, 0.98); g.box(0.122, 0.014, 0.165, 0xf4ead0, 0.064, 0, 0, 0.98); for (let i = 0; i < 4; i++) g.box(0.07 - (i % 2) * 0.02, 0.0012, 0.007, 0x5b4a4c, -0.066, 0.0142, -0.05 + i * 0.03); g.box(0.075, 0.0012, 0.055, 0xb9764a, 0.062, 0.0142, 0.015); const b = new Geo(); b.tube([[0, 0.012, 0], [0, 0.12, 0], [0, 0.2, 0]], 0.0065, 0.005, 6, 0xb98a4e); b.cyl(0.0085, 0.0055, 0.03, 6, 0x2b2226, 0, 0, 0); return [mesh(g), mesh(b)]; }
   if (k === 'pot') { g.lathe([[0.035, 0], [0.075, 0.012], [0.105, 0.06], [0.112, 0.1], [0.1, 0.135], [0.106, 0.15], [0.094, 0.15], [0.088, 0.12], [0.05, 0.03]], 14, [0xa5603f, 0xa5603f, 0xb46c48, 0xb46c48, 0x7c4430, 0x7c4430, 0x5e3426, 0x5e3426]); return [mesh(g)]; }
+  if (k === 'sack') { /* across the shoulders of whoever carries it, tied at one end */ g.push(0, 0.12, -0.3, 0.12, 0.2, 0.1); g.blob(0.3, 0xd8c8a0, 0, 0.1, 0, 0.78, 0.09, 1); g.blob(0.24, 0xcdb98c, 0.2, 0.1, 0.01, 0.8, 0.09, 1); g.blob(0.08, 0xb39a6c, 0.44, 0.13, 0.02, 0.9, 0.05, 1); g.pop(); return [mesh(g)]; }
   g.tube([[0, 0.12, 0], [0.006, 0.6, 0], [-0.004, 1.0, 0], [0.004, LEN[k], 0]], 0.0135, 0.012, 7, 0x8a6238);
   if (k === 'broom') { g.cyl(0.028, 0.02, 0.1, 8, 0x6d3526, 0, 0.2, 0); g.cyl(0.088, 0.03, 0.22, 9, 0xc79a4c, 0, 0, 0, true, [0.72, 1]); g.cyl(0.036, 0.034, 0.018, 9, 0x4d3a36, 0, 0.19, 0); }
   if (k === 'hoe') { g.beam([0, 0.13, -0.01], [0, 0.0, 0.17], 0.13, 0x7d7a80, 0.014); g.cyl(0.022, 0.018, 0.07, 7, 0x4d4448, 0, 0.1, 0); }

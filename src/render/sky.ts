@@ -3,7 +3,7 @@ import { colourKeys } from './keys';
 import { clamp, lerp, smooth } from '../core/math';
 import { HOME, O } from '../core/origin';
 import { breezeAt } from '../game/rules'; import { RING } from '../world/layout';
-import { INK_PARS, U } from './ink';
+import { DAY, INK_PARS, U } from './ink';
 
 interface Key { h: number; sun: number; si: number; hs: number; hg: number; hi: number; top: number; mid: number; low: number; fog: number; night: number }
 const K: Key[] = [
@@ -86,7 +86,7 @@ export class Sky {
     this.banks.forEach((b, i) => { const g = (this.age[i] += s / LIFE[i]); if (g >= 1 || Number.isNaN(b.x)) { if (g >= 1) b.w = (b.w + 0.618 * Math.ceil(g)) % 1; const a = (this.age[i] = g % 1), k = PACE[i] * LIFE[i] * (a - 0.5); b.x = x * k; b.y = z * k; } else { b.x += x * PACE[i] * s; b.y += z * PACE[i] * s; } b.z = smooth(0, 0.16, this.age[i]) * (1 - smooth(0.84, 1, this.age[i])); });
   }
   set(hour: number, focus: THREE.Vector3, skyInk: number, dt = 0) {
-    this.blow(dt + (Number.isNaN(this.last) ? 0 : ((hour - this.last + 24) % 24) * 32)); this.last = hour; // the clouds move on with the day too
+    DAY.hour = hour; this.blow(dt + (Number.isNaN(this.last) ? 0 : ((hour - this.last + 24) % 24) * 32)); this.last = hour; // the clouds move on with the day too
     let i = 0; while (i < K.length - 2 && K[i + 1].h <= hour) i++;
     const a = K[i], b = K[i + 1], t = (hour - a.h) / (b.h - a.h);
     mixHex(this.sun.color, a.sun, b.sun, t); this.sun.intensity = lerp(a.si, b.si, t); mixHex(this.hemi.color, a.hs, b.hs, t); mixHex(this.hemi.groundColor, a.hg, b.hg, t); this.hemi.intensity = lerp(a.hi, b.hi, t);

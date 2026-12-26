@@ -48,7 +48,7 @@ export class Doors {
   private near: Door[] = []; private pickT = 0; private lamp: Lamp = { live: true, k: 0, x: 0, y: 0, z: 0, r: 0.3, d: 7 }; private folk: Out[] = []; private wait = 6; private slow = 0; private dt = 0; private pass = 0; private hour = -1; private last = new THREE.Vector3();
   constructor(private g: Game) {
     const w = g.w, { t, ph } = w, inst = (o: THREE.Object3D, n: number) => { const L: THREE.InstancedMesh[] = []; o.traverse(q => { const m = q as THREE.Mesh; if (m.isMesh) { const i = new THREE.InstancedMesh(m.geometry, m.material, n); i.count = 0; i.frustumCulled = false; i.receiveShadow = true; this.group.add(i); L.push(i); } }); return L; };
-    this.list = DOORS.map((d, i) => { const r = hash(d.seed * 3.1 + i), two = hash(d.seed * 1.7 + i * 5); return { d, L: leaves(), i, bed: d.room ? 23.8 : 21.2 + r * 2.1, up: 5.3 + two * 1.3, awake: 0, times: 0, at: 0, flap: !d.room && !d.shed && two > 0.62 }; }); for (const D of this.list) this.by.set(D.d.id, D);
+    this.list = DOORS.map((d, i) => this.made(d, i)); for (const D of this.list) this.by.set(D.d.id, D);
     // one leaf, set down twice for each door: turned half round it is its own other half
     this.boards = inst(thing(t, ph, 'leafL'), DRAWN * 2); this.group.name = 'doors'; w.sc.add(this.group); w.lamps.push(this.lamp);
     this.plain = inst(thing(t, ph, '', [], k => { k.g.box(1, 1, 0.03, 0x6b4636, 0, 0, -0.025); for (const x of [-0.24, 0.24]) k.win.box(0.36, 0.42, 0.034, 0xffffff, x, 0.49, -0.025); }), this.list.length);
@@ -59,6 +59,10 @@ export class Doors {
     PEOPLE.forEach((p, i) => { const a = w.actors.extra('door.' + i, { id: 'door.' + i, ...p.look }, DOORS[0]?.x ?? 0, (DOORS[0]?.y ?? 0) - 40, DOORS[0]?.z ?? 0); a.hide = true; a.who = { ...a.who, bark: p.bark }; this.folk.push({ a, door: null, t: 0, does: 'idle', to: [0, 0], step: 'in' }); });
     for (const [id, k] of Object.entries(KNOCKS)) if (k.who) VOICES['door.' + id] = { name: k.who, pitch: k.pitch };
   }
+  private made(d: DoorAt, i: number): Door { const r = hash(d.seed * 3.1 + i), two = hash(d.seed * 1.7 + i * 5); return { d, L: leaves(), i, bed: d.room ? 23.8 : 21.2 + r * 2.1, up: 5.3 + two * 1.3, awake: 0, times: 0, at: 0, flap: !d.room && !d.shed && two > 0.62 }; }
+  private guests: Door[] = [];
+  /** The doors of a region, for as long as it is there: they are drawn with its houses and do not open (`how` is a voice, the window upstairs, or nobody), but one can knock at them. What is given back takes them away again. */
+  invite(list: DoorAt[], words: Record<string, Knock>): () => void { const mine = list.map((d, i) => this.made(d, i)); this.guests.push(...mine); for (const [id, k] of Object.entries(words)) { KNOCKS[id] = k; if (k.who) VOICES['door.' + id] = { name: k.who, pitch: k.pitch }; } return () => { this.guests = this.guests.filter(D => !mine.includes(D)); for (const id in words) { delete KNOCKS[id]; delete VOICES['door.' + id]; } }; }
   private panes: { D: Door; x: number; y: number; z: number; w: number; h: number; door: boolean }[] = [];
   asleep(D: Door) { const h = this.g.w.hour; return D.awake <= 0 && (h > D.bed || h < D.up); }
   /** From the frame of a house (its door in the middle, +z out into the street) into the world. */
@@ -71,7 +75,7 @@ export class Doors {
   tick(dt: number) {
     const g = this.g, w = g.w, p = g.pl.p; this.dt = dt; if (g.state !== 'cine') g.pl.ghost = false; if (this.seen && g.state !== 'talk') { if (g.cutCam === this.seen) { g.cutCam = null; g.camSnap = 0.8; } this.seen = null; } this.group.visible = !w.ph.indoor && Math.hypot(p.x, p.z) < 1100; for (const r of this.reek) r.m.visible = !w.ph.indoor && Math.hypot(r.x - p.x, r.z - p.z) < 260 && ((w.hour > 5.8 && w.hour < 8.3) || (w.hour > 11.2 && w.hour < 12.9) || (w.hour > 16.8 && w.hour < 20.4)); if (w.ph.indoor || g.state === 'menu') { this.lamp.k = 0; return; }
     const eye = trueAt(this.last.copy(w.cam.position)); if ((this.pickT -= dt) < 0) { this.pickT = 0.45; this.pick(eye.x, eye.z); }
-    let lit: Door | null = null, moved = false; this.near.forEach((D, i) => { if (turn(D.L, dt)) { this.set(D, i); moved = true; } if (D.L.a > (lit?.L.a ?? 0.02)) lit = D; if (D.awake > 0) D.awake -= dt; }); if (moved) for (const b of this.boards) b.instanceMatrix.needsUpdate = true;
+    let lit: Door | null = null, moved = false; this.near.forEach((D, i) => { if (turn(D.L, dt)) { this.set(D, i); moved = true; } if (D.L.a > (lit?.L.a ?? 0.02)) lit = D; if (D.awake > 0) D.awake -= dt; }); for (const D of this.guests) if (D.awake > 0) D.awake -= dt; if (moved) for (const b of this.boards) b.instanceMatrix.needsUpdate = true;
     { const o = lit as Door | null, l = this.lamp; if (o) { const [x, z] = this.at(o.d, 0, 0.5); l.x = x; l.y = o.d.y + 1.2; l.z = z; } l.k = o ? 0.75 * Math.min(1, o.L.a * 2) : 0; }
     // the windows: once in a while, and a little of the way in each frame while a light goes on or out
     let on = false; for (let i = 0; i < this.panes.length; i++) { const D = this.panes[i].D, to = this.asleep(D) && !(this.panes[i].door && D.L.a > 0.01) ? 0 : 1, v = this.who.getY(i); if (Math.abs(v - to) > 0.01) { this.who.setY(i, clamp(v + Math.sign(to - v) * dt * 5)); on = true; } } if (on) this.who.needsUpdate = true;
@@ -104,7 +108,7 @@ export class Doors {
   // ── knocking
   /** The door one stands before, if it is one to knock at. */
   use(L: { x: number; y: number; z: number; r: number; label: string; fn: () => void; pri?: number }[]) {
-    const p = this.g.pl.p; for (const D of this.near) { if (D.at > 30) break; const d = D.d; if (d.room || this.folk.some(f => f.door === D && f.step !== 'stay')) continue; const [x, z] = this.at(d, 0, 0.6); if (Math.hypot(x - p.x, z - p.z) > 1.9 || p.y - d.y > 0.9 || d.y - p.y > 1.4) continue; L.push({ x, y: p.y, z, r: 1.8, label: d.shed ? 'Try the low door' : D.times ? 'Knock again' : 'Knock', fn: () => this.knock(D) }); }
+    const p = this.g.pl.p; for (const D of [...this.near, ...this.guests]) { const d = D.d; if (d.room || this.folk.some(f => f.door === D && f.step !== 'stay')) continue; const [x, z] = this.at(d, 0, 0.6); if (Math.hypot(x - p.x, z - p.z) > 1.9 || p.y - d.y > 0.9 || d.y - p.y > 1.4) continue; L.push({ x, y: p.y, z, r: 1.8, label: d.shed ? 'Try the low door' : D.times ? 'Knock again' : 'Knock', fn: () => this.knock(D), pri: this.guests.includes(D) ? -2 : 0 }); }
   }
   private walk(d: DoorAt, to: [number, number], v: number, face: number) { const p = this.g.pl.p; return stroll(this.g, front(this.from(d, p.x, p.z), to).map(q => this.at(d, q[0], q[1])), d.y, v, face, () => this.dt, v => { this.slow = v; }); }
   /** Out of the world into the frame of a house, the other way round from `at`. */

@@ -1,0 +1,82 @@
+// What one hears when one knocks at the doors of the city that one cannot go through: basin by basin, one door, one household, in the order in which they stand along the quays. `|` parts what is said one after the other; `*` is what one sees or hears. (In the Third they shout; the number between two and four never in capitals, see PANS_T in rooms.ts.)
+import type { Knock } from '../../../data/knocks';
+
+const v = (who: string, pitch: number, day: string[], night?: string[]): Knock => ({ how: 'voice', who, pitch, day, night }), u = (pitch: number, day: string[], night?: string[]): Knock => ({ how: 'up', who: 'Out of the upper window', pitch, day, night }), no = (...day: string[]): Knock => ({ how: 'none', who: '', pitch: 1, day });
+
+export const AT_DOORS: Record<number, Knock[]> = {
+  // everybody arrives here, then everybody waits
+  1: [
+    v('Somebody who is packing', 1.05, ["~n We're leaving tomorrow. | ~n We've been leaving tomorrow since spring.", '~n Tomorrow. ~w Come and say goodbye. Everybody does, every day.'], ["~h We're asleep on the bundles. It saves time."]),
+    u(0.85, ['~s Full. | ~n The stairs are full as well. ~w There\'s a step free from half past nine.', '~n From half past nine. The one with the bend in it.']),
+    v('A landlady', 1.1, ["~n Are you number four? | ~d Number four went up this morning. ~w I've washed his cup. I don't know whom to give it to.", '~n I have put it back on the shelf. ~w With the others.']),
+    v('Several people at once', 0.95, ["~n No, WE'RE waiting here. | ~q What for? | ~n ...Does anybody know?", '~n Somebody says it was for a boat.']),
+    v('A child', 1.45, ["~n I'm the one who has to stay awake, in case they call us. | ~q Did they call us?", "~n Then I'll stay a little longer."], ["~h They haven't called us yet. | ~w But I'm still here."]),
+    no('*~n On a slip of paper: "Gone up. Whoever needs the room, the key is in the boot." There are eleven boots.', '*~n It is in the ninth. The room is taken.'),
+    v('A man, very politely', 0.9, ['~n After you. | ~n No, you knocked. I only live here.', '~n I insist.']),
+    u(1.15, ["~n Can you see from down there whether the line is moving? | ~d From up here it doesn't look like it.", '~w Now it moved. | ~n No. Somebody sat down.']),
+    v('An old voice', 0.8, ['~n I came in the year of the high water. | ~n I was only going to ask the way.', '~n I know it now. ~w I could tell you, if you like.']),
+    no('*~n A bundle leans against the door, packed and tied. A snail sits on the string. It has been there for a while.', '*~n The snail has arrived at the knot.'),
+    v('Somebody learning something by heart', 1.0, ['~n "Honoured clerk." | ~d "Honoured clerk, my name is..." | ~s Now I\'ve lost it.', '~n "Honoured clerk." ~w Yes. That bit I have.'], ['~h "Honoured clerk." ~n It goes better in the dark.']),
+    v('Two voices', 1.05, ["~n It's for you. | ~s It's never for me. | ~n It could be for you.", '~n It was for you.']),
+    no('*~n No answer. On the sill lies a cat, on a slip of paper with a number. It is before you.', '*~n It is still before you.'),
+    v('A tailor, with pins in his mouth', 0.95, ['~n I let coats out. | ~w They arrive thin and leave thick. That\'s mostly the soup.', "~n Stand still. | ~n Oh, you're outside."]),
+    u(0.9, ['~n The boatman? He lives opposite. | ~n He lives opposite wherever you ask.', '~n Yes. Opposite.']),
+    v('A sleepy voice', 0.85, ['~n I work at night, so that I can wait by day.', "~n Or the other way round. | ~d Now you've got me thinking."], ["~s I'm at work. | ~n I'm only at home because it's near."]),
+  ],
+  // they weigh everything, and nobody breathes
+  2: [
+    v('A whisper', 1.05, ["~h Not so hard. | ~n You've put me out by a quarter.", '~h Softer. ~w Yes. That was nothing at all.']),
+    v('Somebody', 0.95, ['*~n Nobody answers. After quite a while somebody breathes out.', '~n Now you can speak.']),
+    u(0.9, ["~s Step off the second stone. It's the end of my balance. | ~n Thank you. Now the butter is right again.", '~s The second stone.']),
+    v('A woman with an exact voice', 1.1, ['~n You knocked with two fingers and a half. | ~w The half was the best one.', '~n Two. ~d What a pity.']),
+    no('*~n On the door: "Back in one hour and four minutes." Somebody has crossed out the four and written five.', '*~n Under it is new: "Six."'),
+    v('A man', 0.9, ["~n I'm weighing a feather. | ~d I was weighing a feather.", "~s It's under the cupboard."]),
+    v('A child', 1.4, ["~n I weigh as much as the cat and two books. | ~n Without the cat it doesn't work out.", '~n Now the cat has eaten. ~d We have to start again.']),
+    v('Somebody cutting a cake', 1.0, ["~n Nine pieces, and all the same. | ~d There are ten of us. | ~w That's why it takes so long.", '~n I have eaten one. Now it comes out right.']),
+    u(1.1, ['~n The house leans by a thumb. | ~n After dinner we put Grandfather on the other side.', "~n He's asleep. ~w It's quite straight."]),
+    no('*~n On the step lies a loaf, and beside it a small slice, so that it comes out right.', '*~n The slice is gone. Somebody has put down a plum.'),
+    v('A dry voice', 0.85, ["~n If it's about the pound: it's the same as yesterday. | ~s We looked.", '~n Still.'], ["~n At night it's a little less. | ~n Nobody has ever been able to prove it."]),
+    v('An old woman', 1.05, ['~n My husband was exact. | ~w Every morning I put a grain of salt into his left shoe. He never got to the bottom of it.', '~w The right one was for Sundays.']),
+    v('Somebody, slowly', 0.9, ['~n Say it again. But lighter.', '~w Good.']),
+    v('A man with a cold', 0.85, ["~d I'm not allowed to work. | ~n I sneezed. Since then half the street owes the other half pepper.", '~h Please go. ~n I can feel another one.']),
+    no('*~n No answer. In the window a cat sits on a pair of scales. On the other side lies a fish. They are both thinking about it.', '*~n The cat has gone up a little. So there is less fish.'),
+    u(1.0, ["~q Is it windy down there? | ~s Then I'm not selling anything today.", '~n I felt that. ~s Still windy.']),
+    v('Two voices', 1.0, ['~n You first. | ~n No, you. | ~n We came out the same. We have never got over it.', '~n Nobody first.']),
+    v('Somebody with a pencil', 1.15, ['~n I write down who knocks. | ~q How tall are you? ~n No, leave it. I can hear it.', '~n Twice. ~w That makes a table.']),
+  ],
+  // they shout
+  3: [
+    v('From inside', 0.95, ["~n WHO? | ~n NO, HE'S NEXT DOOR!", "~n NEXT DOOR SAYS THAT HE'S HERE!"], ['~n What is it? | ~n At night we talk like everybody else. It feels rude.']),
+    v('From inside', 1.1, ["~w COME IN! | ~n IT'S STUCK! IT HAS BEEN STUCK SINCE MAY!", '~n WE GO OUT AT THE BACK!']),
+    u(1.0, ["~n YOU NEEDN'T KNOCK! | ~n NOBODY HAS EVER HEARD THAT!", '~! WHAT?']),
+    v('From inside', 0.85, ['~n I FELT THAT! IN THE FLOOR! | ~w YOU HAVE A GOOD HAND!', '~w AND ONCE MORE!']),
+    no('*~n On the door, in letters as long as an arm: "BELL BROKEN. STAMP."', '*~n You stamp. Four houses further on somebody calls "COMING!"'),
+    v('From inside', 1.05, ['~n WHAT? | ~q WHAT? | ~n ALL RIGHT!', '~n ALL RIGHT, I SAID!']),
+    v('A child', 1.4, ['~n MOTHER SAYS SHE SAYS NO! | ~q WHAT DID YOU ASK?', '~n NOW SHE SAYS YES! | WHAT DID YOU ASK?']),
+    v('From inside', 0.9, ['~q IS IT NOON? | ~d THEN WHO IS HITTING THAT?', "~n IT'S YOU!"], ['~h I hear every step at night. ~n | Yours were quite good.']),
+    u(1.15, ["~n A BIT MORE TO THE LEFT! | ~n IT'S NOTHING! I ONLY WANTED TO KNOW WHETHER YOU'D HEAR ME!", '~w AND BACK!']),
+    v('Somebody, quite softly', 1.0, ["~h I have visitors from the Eighth. | ~n They asked whether it's always like this. | ~n I said: what?", '~h They have gone to lie down.']),
+    v('From inside', 0.95, ["~n A SPOON! IT'S ONLY A SPOON! | ~w BUT LISTEN!", '*~n Something rings for so long that you have time to think of dinner.']),
+    v('From inside', 1.05, ["~n I'M SAVING MY VOICE! | ~n FOR SUNDAY!", '~n FOR SUNDAY, I SAID!']),
+    v('Two voices', 1.0, ['~n HE MEANS THE DOOR! | ~s I KNOW WHAT HE MEANS!', '~q WHAT DOES HE MEAN?']),
+    no('*~n No answer. On the step a cat sleeps beside an anvil. She has not moved an ear since she was born.', '*~n One ear. No. It was the wind.'),
+    v('From inside', 0.9, ['~n LEAVE IT OPEN! | ~n OR SHUT! WHICHEVER IT IS!', '~w THANK YOU!']),
+    u(1.1, ["~w IS THAT THE POST? | ~d THEN SHE'LL WRITE TOMORROW!", "~n TOMORROW! SHE HAS A LOT TO TELL! | ~d IT'S QUIET WHERE SHE IS!"]),
+    v('From inside', 0.85, ['~n ONE MOMENT! | *~n A crash, and a long roll, round and round, slower and slower. Then nothing.', '~n ONE MORE MOMENT!']),
+    v('An old voice', 0.8, ["~n I'M NOT DEAF! | ~n I'VE JUST HEARD IT ALL!", "~w SAY SOMETHING NEW! ~n | NO. I'VE HEARD THAT."]),
+  ],
+  // Breadwater
+  4: [
+    v('Somebody with flour on his voice', 0.95, ["~n It's in the oven. | ~s Don't ask again. It can hear you.", '~h Shh.'], ["~n At this hour? ~w Then you're one of us."]),
+    u(1.05, ["~n If you can smell it up here, it's done. | ~w That's my whole trade. I live above it.", '~n Not yet. | ...Now.']),
+    v('A woman', 1.1, ["~n We have supper at noon. | ~n In the evening we're asleep, like decent people.", '~w Good night.'], ["~n You're early. ~w Wipe your feet, and then you're late."]),
+    no('*~n On the door: "Bread is at the front. Back here we only argue about it."', '*~n You listen. It is about the salt.'),
+    v('An old man', 0.8, ["~n I baked for fifty years. | ~d Now I wake at two and don't know where to put my hands. | ~w I have knitted eleven loaves.", "~n The twelfth isn't rising."], ["~w I'm up. ~n I'm always up. | It's only that nothing comes of it."]),
+    v('A child', 1.45, ["~n I'm allowed to lick the spoon. | ~n Not that one.", "~h It was that one."]),
+    v('A man, chewing', 0.9, ["~n Somebody has to eat the burnt ones. | ~w It's an office. My father had it as well.", '~n A good year.']),
+    v('Two voices', 1.05, ["~s Salt first! | ~s Water first! | ~n ...There's somebody at the door. Ask them.", '~n They knocked first. That counts for water.']),
+    u(0.95, ["~n Flour. | ~d I opened a window, and now I can't find the window.", '~w There you are.']),
+    no('*~n Flour on the step, and in it the prints of a very small dog, going in. None come out.', '*~n Something behind the door is trying hard not to bark.'),
+    v('A hoarse voice', 0.9, ["~n Pull. It's swollen. | ~n So am I. It's the yeast.", '~n Harder. ~w No. Leave it. It will go down by evening.']),
+  ],
+};

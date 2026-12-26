@@ -1,4 +1,5 @@
 // The basins one looks at but does not live in, as plain models at their true places and heights: quays, walls, terraces, a weir and a lock each, and what tells them apart. Their houses are in the lists of town.ts. Solid enough to be walked on, about a thousand triangles each.
+import { hutFar } from './keeper';
 import type { Kit } from '../../../models/kit';
 import { wallTop } from '../parts';
 import { backOf, basin, BED, BELL, flightOf, FRAMES, LOCK, LOCK1, ONE, QUAY, RISE, THICK, tierAt, tiersOf, X, type Frame } from './plan';
@@ -53,11 +54,11 @@ function meadow(k: Kit, f: Frame) {
   const path: [number, number][] = [[58, L - 2], [30, 30], [-10, 8], [-70, -10], [-128, -18]]; for (let i = 1; i < path.length; i++) { const [a, b] = [path[i - 1], path[i]]; g.beam([a[0], y + 0.75, a[1]], [b[0], y + 0.75, b[1]], 2.2, 0xc4b27a, 0.2); }
   for (const [x, z, a, h] of [[-138, -20, 0, 4.6], [-150 + 316, -40, 1, 5], [170, 10, 1, 4.4], [-172, 30, 0, 5], [-166, -52, 0, 4.4]] as const) { const b = a || x < -150 ? f.b.level + QUAY : y + 0.3; g.box(8, h, 7, 0xcfc7b2, x, b, z); g.quad([x - 4.8, b + h - 0.3, z + 4.2], [x + 4.8, b + h - 0.3, z + 4.2], [x + 4.2, b + h + 2.4, z], [x - 4.2, b + h + 2.4, z], 0x6b7a4a); g.quad([x + 4.8, b + h - 0.3, z - 4.2], [x - 4.8, b + h - 0.3, z - 4.2], [x - 4.2, b + h + 2.4, z], [x + 4.2, b + h + 2.4, z], 0x5f6f45); for (const u of [-2.4, 0, 2.4]) g.box(1, 1.5, 0.1, 0x3f6f78, x + u, b + 1.4, z + 3.5); solid(k, x - 4, x + 4, z - 3.5, z + 3.5, b, b + h); }
 }
-/** What one knows the First by, near and far: the mooring stone that years of rope have bent, the copper ladle over the soup square, the keeper's house on the wall over the gate, the mast of the lift. */
-export function known1(k: Kit) {
+/** What one knows the First by, near and far: the mooring stone that years of rope have bent, the copper ladle over the soup square, the keeper's house on the wall over the gate (`near`: it is built finely, keeper.ts), the mast of the lift. */
+export function known1(k: Kit, near = false) {
   const g = k.g, q = basin(1).level + QUAY; { const [x, z] = ONE.thumb; g.tube([[x, q - 0.4, z], [x + 0.1, q + 2.6, z], [x - 0.1, q + 5, z + 0.3], [x - 0.9, q + 7.4, z + 0.8], [x - 1.9, q + 8.9, z + 1.3]], 1.35, 0.95, 9, 0x9d9789); g.blob(1.02, 0x9d9789, x - 2, q + 8.9, z + 1.35, 0.9, 0.05, 1); for (const h of [1.1, 1.5, 1.9]) g.cyl(1.5, 1.5, 0.26, 12, 0xb39a6c, x + 0.05, q + h, z); k.colCyl(1.4, 7, x, q, z, { surf: 'stone' }); }
   { const [x, z] = ONE.ladle, y = q + RISE; g.box(0.6, 7.2, 0.6, WOOD, x, y - 0.2, z); g.beam([x - 1.4, y + 4.4, z], [x + 7, y + 6.4, z], 0.34, 0xb5703c, 0.34); g.beam([x, y + 7, z], [x + 4.6, y + 5.9, z], 0.09, 0xb39a6c); g.lathe([[1.75, 1.5], [1.6, 0.6], [0.9, 0.08], [0, 0]], 12, 0xc27a40, x + 7.6, y + 4.9, z); g.cyl(1.5, 1.5, 0.05, 12, 0x6a3f26, x + 7.6, y + 6.25, z); k.col(0.6, 7, 0.6, x, y, z, { surf: 'wood' }); }
-  { const [x, z] = ONE.kip, y = q; k.solid(5.2, 2.9, 4.2, 0xcfc7b2, x, y, z, { surf: 'wood' }); g.box(5.4, 0.4, 4.4, 0x6b5f52, x, y - 0.02, z); for (const s of [-1, 1]) { g.quad([x - 3.2 * s, y + 2.7, z + 2.7 * s], [x + 3.2 * s, y + 2.7, z + 2.7 * s], [x + 3.2 * s, y + 4.5, z], [x - 3.2 * s, y + 4.5, z], ROOF[0]); g.tri([x + 2.6 * s, y + 2.9, z + 2.1 * s], [x + 2.6 * s, y + 2.9, z - 2.1 * s], [x + 2.6 * s, y + 4.35, z], 0xcfc7b2); } g.box(0.08, 2, 1, 0x5a4636, x + 2.62, y, z + 0.6); g.box(0.1, 0.9, 1, 0x3f6f78, x + 2.62, y + 1.15, z - 1.1); g.box(1.6, 0.9, 0.1, 0x3f6f78, x, y + 1.2, z + 2.12); g.box(0.6, 1.5, 0.6, 0x97907f, x - 1.5, y + 3.7, z - 0.6); }
+  if (!near) hutFar(k);
   { const [x, z] = ONE.yes; g.box(0.8, 13.4, 0.8, WOOD, x + 2.6, q, z); g.beam([x + 2.6, q + 9, z], [x, q + 11.6, z], 0.3, WOOD); g.beam([x + 2.6, q + 12.6, z], [x - 0.6, q + 12.2, z], 0.42, WOOD); k.col(0.8, 13, 0.8, x + 2.6, q, z, { surf: 'wood' }); }
 }
 /** What stands out of the roofs of the other basins, so that a stranger can name them: the bell house of the Sixth, the baths' steam towers, the drying lofts of the paper makers, the mats of Greenlid. Docs: section 3, landmarks; here only as they look from another basin. */

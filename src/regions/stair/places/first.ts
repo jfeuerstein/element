@@ -3,12 +3,16 @@ import type { Here } from '../../../world/contract';
 import type { Kit } from '../../../models/kit';
 import type { Mover } from '../../../world/movers';
 import { across, dam, GATE1, type Get, hangGates, hung, type Leaf, leavesOf, next, notes, type Notes, type Peg, shore, solids, swing, trees, using } from './breadwater';
+import { lookout, treads, wardrobe } from './climb';
 import { flight, known1, rear, wallOf } from './city';
 import { bench, type Dress, table } from './dress';
 import { block, DRY, parapet, pave, PI, rim, stair, steps, wall, wetstair, H } from './lay';
 import { backOf, BED, FRAMES, LOCK1, ONE, QUAY, RISE, WEIR1, X } from './plan';
+import { hut, PIPE } from './keeper';
 import type { Locks } from './water';
-import { house, roadgate, sheds, soup, vaults } from './wetfoot';
+import { line as row, lie, luggage, sale } from './waiting';
+import { roadgate, sheds, soup, vaults } from './wetfoot';
+import { porch } from '../rooms/fronts';
 
 const F = FRAMES[0], W = F.b.level, q = W + QUAY, bed = W - BED, L = LOCK1, GREY = 0x9a9583, WOOD = 0x65503f, sides = [-1, 1] as const;
 /** The three who wait on the page of the First: where they lie below the gate, how they go in, and where they tie up afterwards. Frame of the basin; the bow of a barge is at -z of its model. */
@@ -19,14 +23,14 @@ export function* first(kit: Get): Generator<void, Notes> {
   const P = notes(), use = using(kit, 'stair.1.walls', F), spot = (id: string, x: number, y: number, z: number, yaw = 0) => { const [X0, Z0] = F.out(x, z); P.spots[id] = [X0, y, Z0, yaw + F.ry]; }, k = use('stair.1.wall');
   // the wall in the mouth of the gorge
   dam(k, 78, q, X(-1, 46), X(1, 44), WEIR1, { water: 74, bed: 68, wide: 68, quay: 77 }, { water: W, bed, wide: 220 }, [-60, -14, 40], { from: -112, to: 112, gaps: [[ONE.road[0], ONE.road[1]], [-31.5, L.x0 - 0.4], [ONE.ramp - 1.6, ONE.ramp + 1.6]] }, L); yield;
-  court(k); beside(k); known1(k); keeper(k); yield;
+  court(k); beside(k); known1(k, true); keeper(k); yield;
   left(use('stair.1.left')); yield; right(use('stair.1.right')); yield;
   { const b = use('stair.1.bed'), a = L.x0 - L.side, c = L.x1 + L.side; block(b, -110, a, -72, 70, bed - 12, bed); block(b, c, 110, -72, 70, bed - 12, bed); block(b, a, c, -72, 45, bed - 12, bed); for (const [x0, x1, z1] of [[-110, a, 70], [c, 110, 70], [a, c, 45]]) b.g.box(x1 - x0, 0.4, z1 + 72, 0x5d5f52, (x0 + x1) / 2, bed - 0.4, (z1 - 72) / 2); }
   const plant = (kind: string, x: number, y: number, z: number, s: number) => { const [a, b] = F.out(x, z); P.plants.push([kind, a, y - 0.1, b, s]); }; rear(use('stair.1.back'), 1, plant, 3); yield;
-  const on = (id: string): Dress => ({ k: use(id), plant: (kind, x, y, z, s = 1) => plant(kind, x, y + 0.1, z, s), smoke: () => {} }); house(use('stair.1.wall')); roadgate(on('stair.1.wall')); yield; soup(on('stair.1.left')); yield; vaults(use('stair.1.left')); yield; sheds(on('stair.1.right')); yield;
+  const on = (id: string): Dress => ({ k: use(id), plant: (kind, x, y, z, s = 1) => plant(kind, x, y + 0.1, z, s), smoke: () => {} }); hut(use('stair.1.wall')); roadgate(on('stair.1.wall')); yield; soup(on('stair.1.left')); luggage(use('stair.1.left')); porch(use('stair.1.left')); sale(use('stair.1.wall')); yield; vaults(use('stair.1.left')); yield; sheds(on('stair.1.right')); yield;
   solids(use('stair.1.houses'), 1); yield; hung(use, 1); yield; hangGates(kit, 1); things(kit); trees(use('stair.1.trees'), P.plants);
   const peg = (kind: Peg['kind'], x: number, z: number, y = q) => { const [a, b] = F.out(x, z); P.pegs.push({ kind, n: 1, at: [a, b, 0, y] }); }; peg('lock', L.x0 - 1.4, 70.4); peg('basin', L.x1 + L.side + 0.9, 75.2); peg('bell', -111, 20);
-  { const [x, z] = F.out(-123, 9), [a, b] = F.out(ONE.kip[0] - 1.5, ONE.kip[1] - 0.6); P.fires.push({ x, y: q + 0.1, z, s: 0.7 }); P.smoke.push({ x: a, y: q + 5.3, z: b }); }
+  { const [x, z] = F.out(-123, 9), [a, b] = F.out(PIPE[0], PIPE[2]); P.fires.push({ x, y: q + 0.1, z, s: 0.7 }); P.smoke.push({ x: a, y: PIPE[1], z: b }); }
   spot('road', -98, ONE.court, 84, PI); spot('court', -98, ONE.court, 74, H); spot('gate', L.x0 - 3, q, 72.6, H); spot('kip', L.x0 - 4.4, q, 71.8, H); spot('log', L.x0 - 5.2, q, 75.6, -H); spot('wall', -70, q, 74, H); spot('low', -29.4, 76, 93, PI); spot('thumb', -113.2, q, 52, -H); spot('soup', -117, q, 14, -H); spot('vaults', -108.6, 78.2, 8, -H); spot('yes', 121.4, q, -30.7, H); spot('sheds', 113, q, 0, H); spot('ilo', 112.6, q, -20.8, -H); spot('slip', 114, q, 58, 0); spot('hill', ONE.ramp, 88.9, 88, PI); spot('stairs', -112.2, q, -46, PI);
   return P;
 }
@@ -69,7 +73,7 @@ function right(k: Kit) {
 /** What moves: the three who wait, and the two tubs of the lift with their ropes. */
 function things(kit: Get) {
   const make = (id: string, f: (k: Kit) => void) => { const k = kit(id); k.loose = true; k.at(0, 0, 0, 0); f(k); };
-  CRAFT.forEach(({ id, kind }) => make(id, k => { k.part(kind, 0, 0, 0, 0, 1, kind === 'barge' ? [0x7a5a3c, 0xb58a2c, 0x5b4a3c] : [0x8a7355]); if (kind === 'barge') { k.col(3.9, 1.65, 15.4, 0, -0.9, -0.6, { dyn: true, surf: 'wood' }); for (let i = 0; i < 9; i++) k.g.blob(0.62, [0xc98a4a, 0xd9a860, 0xb8763a][i % 3], ((i % 3) - 1) * 1.05, 0.9 + (i % 2) * 0.12, -2.4 + Math.floor(i / 3) * 1.7, 0.8, 0.1, 1); } else k.col(3, 1, 8, 0, -0.55, 0, { dyn: true, surf: 'wood' }); if (id === 'chair') { k.g.box(0.5, 0.06, 0.5, 0x8a3f30, 0, 0.95, 0.6); k.g.box(0.5, 0.6, 0.06, 0x8a3f30, 0, 1, 0.85); for (const a of [-0.2, 0.2]) for (const b of [0.4, 0.8]) k.g.box(0.06, 0.5, 0.06, WOOD, a, 0.45, b); } if (id === 'sheets') { k.g.lathe([[1.1, 1], [1, 0], [0, 0]], 12, 0x8a6a49, 0, 0.45, 0.2); k.g.blob(0.95, 0xe9e2d2, 0, 1.35, 0.2, 0.5, 0.14, 1); } }));
+  row(kit('the row')); CRAFT.forEach(({ id, kind }) => make(id, k => { k.part(kind, 0, 0, 0, 0, 1, kind === 'barge' ? [0x7a5a3c, 0xb58a2c, 0x5b4a3c] : [0x8a7355]); if (kind === 'barge') { k.col(3.9, 1.65, 15.4, 0, -0.9, -0.6, { dyn: true, surf: 'wood' }); for (let i = 0; i < 9; i++) k.g.blob(0.62, [0xc98a4a, 0xd9a860, 0xb8763a][i % 3], ((i % 3) - 1) * 1.05, 0.9 + (i % 2) * 0.12, -2.4 + Math.floor(i / 3) * 1.7, 0.8, 0.1, 1); } else k.col(3, 1, 8, 0, -0.55, 0, { dyn: true, surf: 'wood' }); if (id === 'chair') { k.g.box(0.5, 0.06, 0.5, 0x8a3f30, 0, 0.95, 0.6); k.g.box(0.5, 0.6, 0.06, 0x8a3f30, 0, 1, 0.85); for (const a of [-0.2, 0.2]) for (const b of [0.4, 0.8]) k.g.box(0.06, 0.5, 0.06, WOOD, a, 0.45, b); } if (id === 'sheets') { k.g.lathe([[1.1, 1], [1, 0], [0, 0]], 12, 0x8a6a49, 0, 0.45, 0.2); k.g.blob(0.95, 0xe9e2d2, 0, 1.35, 0.2, 0.5, 0.14, 1); } }));
   for (const s of sides) { make(tub(s), k => { k.g.box(2.2, 0.16, 2.2, 0x8a6a49, 0, -0.16, 0); for (const z of [-1.05, 1.05]) k.g.box(2.2, 0.7, 0.1, s < 0 ? 0xb0523a : 0x3a6478, 0, 0, z); k.col(2.2, 0.3, 2.2, 0, -0.3, 0, { dyn: true, surf: 'wood' }); for (const z of [-1.05, 1.05]) k.g.beam([0, 0.6, z], [0, 2.6, 0], 0.05, 0xb39a6c); }); make(line(s), k => k.g.box(0.06, 1, 0.06, 0xb39a6c, 0, -1, 0)); }
 }
 
@@ -77,8 +81,8 @@ function things(kit: Get) {
 const GO = 7, REST = 6, lift = (t: number) => { const c = t % (2 * (GO + REST)), e = (v: number) => v * v * (3 - 2 * v); return c < REST ? 0 : c < REST + GO ? e((c - REST) / GO) : c < 2 * REST + GO ? 1 : 1 - e((c - 2 * REST - GO) / GO); };
 /** Everything of the First that moves. The three below go through the lock when `call` has named them: in when the lower gate stands open, out when the upper one does; the pegs are for the player. */
 export class Wetfoot {
-  leaves: Leaf[]; private boats: { m: Mover; x: number; z: number; ry: number; i: number; v: number }[]; private tubs: [Mover, Mover][]; t = 0; /** who may go in next: 0 onions, 1 chair, 2 sheets, -1 nobody */ next = -1;
-  constructor(here: Here) { const get = (id: string) => here.mover(id); this.leaves = leavesOf(get, GATE1); this.boats = CRAFT.map(c => ({ m: get(c.id), x: c.wait[0], z: c.wait[1], ry: c.wait[2], i: 0, v: 0 })); this.tubs = sides.map(s => [get(tub(s)), get(line(s))]); }
+  leaves: Leaf[]; private row: Mover; private boats: { m: Mover; x: number; z: number; ry: number; i: number; v: number }[]; private tubs: [Mover, Mover][]; t = 0; /** who may go in next: 0 onions, 1 chair, 2 sheets, -1 nobody */ next = -1;
+  constructor(here: Here) { const get = (id: string) => here.mover(id); this.leaves = leavesOf(get, GATE1); this.row = get('the row'); this.boats = CRAFT.map(c => ({ m: get(c.id), x: c.wait[0], z: c.wait[1], ry: c.wait[2], i: 0, v: 0 })); this.tubs = sides.map(s => [get(tub(s)), get(line(s))]); }
   /** its rope is being taken in up on the wall: it comes faster */ tow = 0; /** how one of them lies in the chamber while the water is worked: off the middle, metres, and how it leans */ sway: { i: number; x: number; roll: number } | null = null;
   call(i: number) { this.next = i; }
   /** Where one of them is, in the frame of the First. */
@@ -94,7 +98,7 @@ export class Wetfoot {
   /** One of them lies where that gate goes, or anywhere in the chamber. */
   at(gate: 'low' | 'high') { const z = gate === 'low' ? 75.5 : 45.5; return this.boats.some(b => Math.abs(b.x - MID) < 9 && Math.abs(b.z - z) < 8.4); } get held() { return this.boats.some(b => b.i === 2 && b.z > 46); }
   step(w: Locks, dt: number, level: (x: number, z: number) => number) {
-    this.t += dt; const c = w.chamber(1), v = lift(this.t); swing(this.leaves, w, F);
+    this.t += dt; const c = w.chamber(1), v = lift(this.t); swing(this.leaves, w, F); lie(this.row, w.level(1), this.t);
     this.boats.forEach((b, i) => {
       const [tx, tz, tr] = CRAFT[i].to, way: [number, number, number][] = [[MID, 90, 0], [MID, 61, 0], [MID, 34, 0], [tx * 0.8, tz + (tx < 0 ? 22 : 26), tx < 0 ? 0.9 : -0.9], [tx, tz, tr > 3 ? -PI : tr]], may = b.i === 0 ? this.next === i && c.low > 0.98 : b.i === 1 ? c.low > 0.98 || b.z < 66 : b.i === 2 ? c.high > 0.98 || b.z < 50 : b.i < 5, p = way[Math.min(b.i, 4)], dx = p[0] - b.x, dz = p[1] - b.z, d = Math.hypot(dx, dz);
       if (b.i < 5) { b.v += Math.max(-dt * 1.2, Math.min(dt * (0.5 + this.tow), (may ? Math.min(2.4 + 3.2 * (b.i < 2 ? this.tow : 0), (b.i ? 0.3 : 1.6) + d * 0.4) : 0) - b.v)); const s = Math.min(d, b.v * dt); if (d > 1e-4) { b.x += (dx / d) * s; b.z += (dz / d) * s; } b.ry += Math.max(-0.25 * dt, Math.min(0.25 * dt, ((p[2] - b.ry) * b.v) / Math.max(1.5, d))); if (may && d < (b.i ? 0.3 : 3)) { b.i++; if (b.i === 2 && this.next === i) this.next = -1; } }
@@ -105,4 +109,4 @@ export class Wetfoot {
 }
 
 /** The Second, Weighhouse: quays, two terraces, houses, a lock and the falls. */
-export function* second(kit: Get): Generator<void, Notes> { const P = notes(), use = using(kit, 'stair.2.walls', FRAMES[1]); next(use, 2); yield; solids(use('stair.2.houses'), 2); yield; hung(use, 2); yield; const k = kit('city.2'); wallOf(k, 2); flight(k, 2); return P; }
+export function* second(kit: Get): Generator<void, Notes> { const P = notes(), use = using(kit, 'stair.2.walls', FRAMES[1]); next(use, 2); yield; solids(use('stair.2.houses'), 2); yield; hung(use, 2); yield; const k = kit('city.2'); wallOf(k, 2); flight(k, 2); yield; treads(use('stair.2.walls'), 2); lookout(use('stair.2.walls')); wardrobe(kit('the wardrobe')); return P; }

@@ -32,6 +32,8 @@ export const surveyTex = new THREE.DataTexture(surveyData, SURVEY_N, SURVEY_N, T
 /** Every person leaves a mark in the stencil (body, hair, face, outline, what is in the hand); they are drawn after the world, so what is marked is what one sees of them. `NOT_FIGURE`: an effect that is never laid over them. */
 export const FIGURE = { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp } as const, NOT_FIGURE = { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc } as const;
 /** Uniforms shared by every material in the world. */
+/** The hour of the day, 0 to 24, for whoever goes by it: the sky sets it. */
+export const DAY = { hour: 12 };
 export const U = {
   /** where the middle of the drawing lies (core/origin.ts). What is a `Spot` here holds a place: `.at` for code, true metres */ ...ORIGIN_U,
   uTime: { value: 0 }, uSurvey: { value: surveyTex }, uNoise: { value: noiseTexture() }, uColorAll: { value: 0 },

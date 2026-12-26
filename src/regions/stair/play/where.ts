@@ -1,6 +1,7 @@
 import { HUT, MOUTH, NAMED, path, POSTS } from '../places/gullet';
 import { AUNTS, B, basin, F4, FRAMES, GAP, HATCH, LOCK1, ONE, QUAY, YARD, type Frame } from '../places/plan';
 import { ROOM } from '../places/breadwater';
+import { SIGHT } from '../places/climb';
 import { AHEAD, PARTS } from './course';
 
 /** Where everything of the first chapter happens. This is the only place where that is written down: the talks do not know it, and whoever moves a post, a hut or a bench moves it here with it, because each spot is counted from the numbers the places are built from.
@@ -45,7 +46,7 @@ export const LOOK: Record<string, Spot> = {
   noon: BENCH, shut: BENCH, asks: BENCH, eight: BENCH, down: PAGE, copied: PAGE, yard: GO, /** beside the step */ out: at(F4, left - YARD.step[0] + 1.3, YARD.step[1] + 0.2, B.two, -H), again: GO, nights: GO, harrit_no: GO, harrit_news: GO, harrit_home: GO, sold: GO, behind8: GO, behind5: GO, kind: GO, shared: GO,
 };
 /** What is seen in passing, and from how near; and where the things stand that are seen. */
-export const PASS: Record<string, Spot> = { order_after: at(F1, L1 - 14, 74, Q1), chair_again: at(F3, -F3.b.wide / 2 - 2.5, 8, Q3) }, STANDS = { row: at(F1, L1 - 15.6, 71.2, Q1), third: at(F3, -F3.b.wide / 2 - 3.5, 8, Q3, H) };
+export const PASS: Record<string, Spot> = { /** half way along the wall of the Second, over the First */ gorge_again: at(FRAMES[1], SIGHT[0], SIGHT[1], basin(2).level + QUAY), order_after: at(F1, L1 - 14, 74, Q1), chair_again: at(F3, -F3.b.wide / 2 - 2.5, 8, Q3) }, STANDS = { row: at(F1, L1 - 15.6, 71.2, Q1), third: at(F3, -F3.b.wide / 2 - 3.5, 8, Q3, H) };
 /** The five granaries as one walks past them, and the three black rings. */
 export const HATS: Spot[] = AUNTS.map(([, z]) => at(F4, B.W + 5, z, B.quay)), RINGS: Spot[] = GAP.z.map(z => at(F4, left - GAP.d, z, B.quay));
 /** The places where one hears something before anybody speaks to one: how far up the river, or a spot. */

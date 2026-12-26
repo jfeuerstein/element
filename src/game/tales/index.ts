@@ -34,7 +34,7 @@ export interface Side {
   /** Something in the middle of a talk that is neither a line nor a choice: a sheet of paper. Whoever takes it (true) says when it has been read, and what the talk hears of it. */ shows?(what: object, read: (answer?: unknown) => void): boolean;
   /** Whether this person has nothing to say just now: then there is no key beside them. */ mum?(id: string): boolean;
   /** What the notebook has of it: only what has been noticed. */ notes?(): { title: string; text: string; done: boolean }[];
-  /** Another save was opened: everything back to where its flags say. */ reset(): void;
+  /** Another save was opened: everything back to where its flags say. */ reset(): void; /** Its region goes. */ close?(): void;
 }
 const MAKE: Record<string, (g: Game, t: Tales) => Side> = { bell, stone };
 
@@ -59,7 +59,7 @@ export class Tales {
   /** A region is asked first, for its own questions are in its own list. A name that is in no list at all is a slip of the pen: the game itself cannot make one (the compiler knows the names), a tool that asks from outside can, and `false` would hide it. */ is(q: Q): boolean { for (const s of this.side.values()) { const f = s.is[q]; if (f) return f(); const a = s.asks?.(q); if (a !== undefined) return a; } if (!(q in WORLD)) nameless(`no such fact in WORLD: ${q}`); return false; }
   /** A region has come, or goes (regions/index.ts). What it did not finish it finds again in the flags of the save. */
   join(id: string, make: (g: Game, t: Tales) => Side) { const s = make(this.g, this); this.side.set(id, s); s.reset(); this.listT = 0; }
-  leave(id: string) { this.side.get(id)?.reset(); this.side.delete(id); }
+  leave(id: string) { const s = this.side.get(id); s?.reset(); s?.close?.(); this.side.delete(id); }
   mum(id: string) { for (const s of this.side.values()) if (s.mum?.(id)) return true; return false; }
   /** Hands on what a talk shows. False: nobody here knows it. */ shows(what: object, read: (answer?: unknown) => void) { for (const s of this.side.values()) if (s.shows?.(what, read)) return true; return false; }
   act(a: string) { const i = a.indexOf(':'), own = this.side.get(a.slice(0, i)); if (own?.told) { own.told(a.slice(i + 1)); return; } const d = a.slice(5) as Deed; if (a.startsWith('beat:')) { this.live = { id: d as string, at: this.g.s.secs, main: this.story }; this.onT = 0; return; } if (a.startsWith('cue:')) { const n = a.slice(4), u = this.g.ui; if (u.read === 0 && !u.done) this.due.push({ n, at: u.saying }); else this.show(n); return; } if (!(d in DEEDS)) { nameless(`no such deed in DEEDS: ${a}`); return; } for (const s of this.side.values()) { const f = s.act[d]; if (f) { f(); return; } } }

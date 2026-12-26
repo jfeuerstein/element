@@ -20,6 +20,8 @@ import { Aboard } from './aboard';
 import { Paper } from './paper';
 import { reading, type Say } from './voice';
 import { lay, stand } from './props';
+import { HOUSES } from '../rooms';
+import { quayDoors } from './doors';
 import { AFTER, AHEAD_OF, EYE, GATE, HATS, HEAR, LANE, LOOK, PASS, RINGS, SEAT, STAND, type Spot, inLock, LOCK } from './where';
 /** The first chapter of the city as it is played: from the first step into the gorge to the wall in the Fourth. The words are in `story`, the places in `where.ts`; here is what the talks ask, what they do, and who stands where at which hour.
  * What has to be remembered lies in the flags of the save under `w_stair_…` (what the hands did) and `st_…` (what the talks know). Nothing is written half way: a haul that was left between two rests has only come as far as the last of them (`w_stair_haul`). */
@@ -126,8 +128,10 @@ export function side(g: Game, T: Tales): Side {
     if (deed === 'sold') f().taken = day();
   };
 
+  /* the kitchen of the First and the kettle maker's of the Third (rooms/) */ const shut = g.homes?.invite(HOUSES);
+  /* and all the others, at which one can knock */ const Q = quayDoors(HOUSES.map(h => [h.at[0], h.at[2]])), quiet = g.homes?.doors.invite(Q.list, Q.words);
   /* the tools look at the rope through this (tools/haul/film.mjs) */ return Object.assign<Side, { rope: unknown }>({
-    is: {}, act: {}, asks: q => (q in ASKS ? IS[q]?.() ?? false : undefined), told, uses,
+    close: () => { shut?.(); quiet?.(); }, is: {}, act: {}, asks: q => (q in ASKS ? IS[q]?.() ?? false : undefined), told, uses,
     give(c) { const was = c.page; c.page = p => (PAGE.has(p) ? (answer(g.s, 'stair', p).way || undefined) as ReturnType<typeof was> : was(p)); },
     shot: b => (b === 'gate_chair' ? view(EYE.chair, 34) : b === 'gate_sheets' ? view(EYE.sheets, 34) : b === 'gate_boat' ? view(EYE.boat, 40) : b === 'rest_one' ? { p: low3(MY - 1.75, 0.35, 1.05) /* before the one who stands behind you */, l: low3(MY + 2.4, -0.7, 0.75), f: 46 } : null),
     shows(what, read) { const s = what as Sheet; if (!s.sheet) return false; paper.show(s); read(); return true; },
