@@ -36,13 +36,15 @@ export function* lock(g: Game, L: FirstLife, o: Lock): Act<boolean> {
     rods.end();
   };
   const undo = () => { if (team.undo !== undo) return; team.undo = team.lock = null; delete C().hand; boat?.tow(0); boat?.sway(0, 0); L.run.sway = null; rods.drop(); g.rope = null; }; team.undo?.(); team.undo = undo; team.lock = { work, chamber: C, boat };
+  /** Whoever walks along has a place of their own, beside the post, and looks on. A gate waits for everybody who stands over it, and at the pegs nobody would know what it waits for. */
+  const mate = () => { const a = g.s.ally ? w.actors.by.get(g.s.ally) : undefined, q = at(LOCK.edge - 3.3, 69.4, LOCK.top); if (a) { a.hide = false; a.run = 0; w.actors.place(a, q.x, q.y, q.z, S[2] - Math.PI / 2); } };
   /** From behind the shoulder down into the chamber, the lower the lower the water stands. */
   const eye = (dt: number, first = false) => { const k = clamp((C().y - low()) / Math.max(1, water.level(1) - low())), e = { p: at(LOCK.edge - 0.75, 77.3, LOCK.top + 2.75), l: at(LOCK.edge + (n === null ? 1.4 /* Kip stands by */ : 3.4), 63, lerp(LOCK.top - 5, LOCK.top - 1.6, k)), f: 56 }; void dt; g.cutCam = { ...e, k: first ? 1e3 : 2.5 }; };
   try {
     g.seated = false; w.sc.add(rods.mesh); C().hand = 0;
     if (boat && n !== 'boat') { // whoever is waved to, comes
       const p = v3(GATE.wave), [bx, bz] = boat.spot(), b = at(bx, bz, low() + 1), d = Math.atan2(b.x - p.x, b.z - p.z), r = new THREE.Vector3(Math.cos(d), 0, -Math.sin(d)), f = new THREE.Vector3(Math.sin(d), 0, Math.cos(d)); let t = 0, rung = false;
-      yield* g.cut(() => { g.ui.letterbox(true); if (o.open) { L.turn({ kind: 'lock', n: 1 }, false); o.on(() => C().low > 0.98); } else { L.turn({ kind: 'lock', n: 1 }, true); delete C().hand; o.on(() => C().high > 0.98); C().hand = 0; } g.pl.place(p.x, p.y, p.z, d); me.crank = undefined; me.wave = 0; g.rope = me; g.cutCam = { p: p.clone().addScaledVector(f, -2.7).addScaledVector(r, -0.95).setY(p.y + 2.1), l: b.clone().lerp(p, 0.12), f: 44, k: 1e3 }; last = w.time; }, DARK);
+      yield* g.cut(() => { g.ui.letterbox(true); g.pl.place(p.x, p.y, p.z, d); mate(); if (o.open) { L.turn({ kind: 'lock', n: 1 }, false); o.on(() => C().low > 0.98); } else { L.turn({ kind: 'lock', n: 1 }, true); delete C().hand; o.on(() => C().high > 0.98); C().hand = 0; } me.crank = undefined; me.wave = 0; g.rope = me; g.cutCam = { p: p.clone().addScaledVector(f, -2.7).addScaledVector(r, -0.95).setY(p.y + 2.1), l: b.clone().lerp(p, 0.12), f: 44, k: 1e3 }; last = w.time; }, DARK);
       yield () => { if (halt()) return false; const dt = time(); t += dt; me.t += dt; me.wave = damp(me.wave ?? 0, t > 0.3 && t < 2.6 ? 1 : 0, 7, dt); if (t > 1.3 && !rung) { rung = called = true; boat.come(); g.sv.reveal(b.x, b.z, 26); g.au.play('bell', b.x, b.y, b.z, 0.5); calls('gate_come'); w.fx.splash(b.x, low(), b.z, 0.8); } return t > 3.2; };
       me.wave = undefined; g.rope = null;
     }
@@ -52,7 +54,7 @@ export function* lock(g: Game, L: FirstLife, o: Lock): Act<boolean> {
         yield () => { team.busy = 0.6; if (g.state === 'menu') return false; time(); if (boat) C().hand = 0; things(); const p = g.pl.p; gone = Math.hypot(p.x - q.x, p.z - q.z) > 75; return on || gone; };
         team.hung = null; if (gone) { L.run.put(L.run.state.map(s => s === 2)); return false; }
       }
-      yield* g.cut(() => { g.state = 'cine'; g.ui.letterbox(true); if (n === null) { L.turn({ kind: 'lock', n: 1 }, false); delete C().hand; o.on(() => C().low > 0.98); C().hand = 0; } if (n === 'boat' && !told.size) { L.turn({ kind: 'lock', n: 1 }, true); delete C().hand; o.on(() => C().high > 0.98); C().hand = 0; } g.pl.place(S[0], S[3] + 0.02, S[1], S[2]); me.crank = { at: 1, turn: 0, on: 0 }; me.tug = 0; g.rope = me; eye(0, true); things(); last = w.time; }, DARK);
+      yield* g.cut(() => { g.state = 'cine'; g.ui.letterbox(true); g.pl.place(S[0], S[3] + 0.02, S[1], S[2]); mate(); if (n === null) { L.turn({ kind: 'lock', n: 1 }, false); delete C().hand; o.on(() => C().low > 0.98); C().hand = 0; } if (n === 'boat' && !told.size) { L.turn({ kind: 'lock', n: 1 }, true); delete C().hand; o.on(() => C().high > 0.98); C().hand = 0; } me.crank = { at: 1, turn: 0, on: 0 }; me.tug = 0; g.rope = me; eye(0, true); things(); last = w.time; }, DARK);
       let away = false, lost = 0; stood = 0;
       yield () => {
         if (halt()) return false; const dt = time(), c = C(), stick = I.vx, k = { up: I.down('left') || stick < -0.4, down: I.down('right') || stick > 0.4, rope: I.down('back') || I.vy < -0.4 }, any = k.up || k.down || k.rope, aboard = !!boat && called && boat.inside(); lay ||= aboard; stood += dt; idle = any ? 0 : idle + dt; if (idle > 8) { idle = 0; told.delete('pegs'); told.delete('rope'); }
