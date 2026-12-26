@@ -5,10 +5,11 @@ import type { Physics } from '../world/physics';
 import type { Terrain } from '../world/terrain';
 import { Kit } from './kit';
 import { KNOCKS } from '../data/knocks';
-import { addPack, type Pack } from './parts';
+import { addPack, type Pack, ready } from './parts';
 import * as HOME from './home.data';
 import { border, hatch, sail, tide } from './plans';
 import { bells, goose, oven, root, ship } from './plans2';
+import { letters, nests, shadows, strings } from './plans3';
 export type V3 = [number, number, number];
 
 /** A window at the front of a house: the middle of its sill in the world, and how large the paper is. */
@@ -52,26 +53,26 @@ function niche(k: Kit, w: number, d: number, h: number, wall: number, y: number,
 }
 
 /** Where things are in a room, in its own frame; the behaviour asks for them by name. */
-export interface Room { kit: Kit; w: number; d: number; h: number; spots: Record<string, [x: number, y: number, z: number, yaw: number]>; /** paper that the day shines through: a pane, and the patch of light it lays on the floor */ panes: { at: V3; w: number; h: number; ry: number }[]; fires: { x: number; y: number; z: number; s: number }[]; /** from where one sees somebody wait here: eye and what it looks at, first and last */ view?: [V3, V3, V3, V3] }
+export interface Room { kit: Kit; w: number; d: number; h: number; spots: Record<string, [x: number, y: number, z: number, yaw: number]>; /** paper that the day shines through: a pane, and the patch of light it lays on the floor */ panes: { at: V3; w: number; h: number; ry: number; open?: boolean }[]; fires: { x: number; y: number; z: number; s: number }[]; /** from where one sees somebody wait here: eye and what it looks at, first and last */ view?: [V3, V3, V3, V3] }
 /** What is this house's own about its walls and its floor. `hole`: an opening in the floor, middle and size. */
 export interface Shell { wall?: number; boards?: number[]; /** the panels to the right of the middle, if they are of another colour */ right?: number[]; floor?: number[]; hole?: [x: number, z: number, w: number, d: number] }
 export const deepOf = (i: number) => -150 - 9 * (i % 3);
 
 /** Walls, floor, beams and paper windows. `win`: which wall (n is the one with the door), how far along, how wide. */
-export function* shell(k: Kit, r: Room, win: ['n' | 's' | 'e' | 'w', number, number][], o: Shell = {}) {
+export function* shell(k: Kit, r: Room, win: ['n' | 's' | 'e' | 'w', number, number, (/** it stands open: no bars, and sky behind it */ 1)?][], o: Shell = {}) {
   const PLASTER_ = o.wall ?? PLASTER, BOARDS_ = o.boards ?? BOARDS, FLOOR_ = o.floor ?? FLOOR, H = o.hole, g = k.g, { w, d, h } = r, X = w / 2, Z = d / 2, n = Math.round(w / 0.36);
   for (let i = 0; i < n; i++) { const x = -X + (i + 0.5) * w / n, cut = ((i * 7) % 5) / 5 * d * 0.5 + d * 0.22; for (const [a, b, q] of [[-Z, -Z + cut, 0], [-Z + cut, Z, 2]]) for (const [u, v] of H && Math.abs(x - H[0]) < H[2] / 2 + w / n * 0.4 ? [[a, Math.min(b, H[1] - H[3] / 2)], [Math.max(a, H[1] + H[3] / 2), b]] : [[a, b]]) if (v - u > 0.03) g.box(w / n - 0.014, 0.06, v - u - 0.012, FLOOR_[(i * 3 + q) % 5], x, -0.06, (u + v) / 2); } yield;
   for (const [cw, cd, x, z] of H ? [[X + H[0] - H[2] / 2, d, (-X + H[0] - H[2] / 2) / 2, 0], [X - H[0] - H[2] / 2, d, (X + H[0] + H[2] / 2) / 2, 0], [H[2], Z + H[1] - H[3] / 2, H[0], (-Z + H[1] - H[3] / 2) / 2], [H[2], Z - H[1] - H[3] / 2, H[0], (Z + H[1] + H[3] / 2) / 2]] : [[w, d, 0, 0]]) { g.box(cw, 0.1, cd, 0x3a2c22, x, -0.2, z); k.col(cw + (H ? 0 : 1.4), 1, cd + (H ? 0 : 1.4), x, -1, z, { surf: 'wood', climb: false }); }
   k.col(w + 1.4, 1, d + 1.4, 0, h, 0, { climb: false });
   const wall = (L: number, ry: number, z: number, side: string) => {
-    g.push(0, 0, 0, ry); const holes = win.filter(q => q[0] === side).map(([, at, ww]) => [at, ww, 1.12, 1.15]); if (side === 'n') holes.push([0, 1.2, 0, 1.95]); // stretches of wall between the openings, then what is over and under each
+    g.push(0, 0, 0, ry); const holes = win.filter(q => q[0] === side).map(([, at, ww, free]) => [at, ww, 1.12, 1.15, free ?? 0]); if (side === 'n') holes.push([0, 1.2, 0, 1.95, 0]); // stretches of wall between the openings, then what is over and under each
     let at = -L / 2; const put = (a: number, b: number, y0: number, y1: number) => { if (b - a < 0.02 || y1 - y0 < 0.02) return; if (y0 < 0.86) { g.box(b - a, Math.min(0.86, y1) - y0, 0.02, 0x3f4a46, (a + b) / 2, y0, -z - 0.11); const m = Math.max(1, Math.round((b - a) / 0.3)); for (let i = 0; i < m; i++) g.box((b - a) / m - 0.012, Math.min(0.86, y1) - y0, 0.1, (o.right && (side === 'e' || (side !== 'w' && (a + (i + 0.5) * (b - a) / m) * (side === 's' ? 1 : -1) > 0)) ? o.right : BOARDS_)[(i * 5 + Math.round(a * 3) + 40) % BOARDS_.length], a + (i + 0.5) * (b - a) / m, y0, -z - 0.05); } if (y1 > 0.86) g.box(b - a, y1 - Math.max(y0, 0.86), 0.1, PLASTER_, (a + b) / 2, Math.max(y0, 0.86), -z - 0.06); };
     for (const [c, ww, y0, hh] of holes.sort((a, b) => a[0] - b[0])) { put(at, c - ww / 2, 0, h); put(c - ww / 2, c + ww / 2, 0, y0); put(c - ww / 2, c + ww / 2, y0 + hh, h); at = c + ww / 2; } put(at, L / 2, 0, h);
     if (side !== 'n') g.box(L, 0.09, 0.07, DARK, 0, 0.84, -z + 0.03); else for (const s of [-1, 1]) g.box((L - 1.5) / 2, 0.09, 0.07, DARK, s * (L + 1.5) / 4, 0.84, -z + 0.03); g.box(L, 0.2, 0.14, DARK, 0, h - 0.5, -z + 0.05);
     const m = Math.round(L / 2.1); for (let i = 0; i <= m; i++) { const x = -L / 2 + i * L / m; if (holes.some(q => Math.abs(x - q[0]) < q[1] / 2 + 0.14)) continue; g.box(0.2, h, 0.2, i % m ? DARK : OLD, x, 0, -z + 0.04); }
-    for (const [c, ww, y0, hh] of holes) if (y0 > 0) { // the frame, and bars that stand dark against the paper
-      g.box(ww + 0.26, 0.1, 0.2, OLD, c, y0 - 0.08, -z + 0.03); g.box(ww + 0.2, 0.1, 0.16, OLD, c, y0 + hh - 0.02, -z + 0.02); for (const s of [-1, 1]) g.box(0.1, hh, 0.16, OLD, c + s * (ww / 2 + 0.03), y0, -z + 0.02); const u = Math.round(ww / 0.26); for (let i = 1; i < u; i++) g.box(i * 2 === u ? 0.05 : 0.026, hh, 0.04, 0x6a4c38, c - ww / 2 + i * ww / u, y0, -z - 0.02); for (const q of [0.3, 0.62, 0.94]) g.box(ww, 0.026, 0.04, 0x6a4c38, c, y0 + q, -z - 0.02);
-      const v = new THREE.Vector3(c, y0, -z - 0.05).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry); r.panes.push({ at: [v.x, v.y, v.z], w: ww, h: hh, ry }); }
+    for (const [c, ww, y0, hh, free] of holes) if (y0 > 0) { // the frame, and bars that stand dark against the paper
+      g.box(ww + 0.26, 0.1, 0.2, OLD, c, y0 - 0.08, -z + 0.03); g.box(ww + 0.2, 0.1, 0.16, OLD, c, y0 + hh - 0.02, -z + 0.02); for (const s of [-1, 1]) g.box(0.1, hh, 0.16, OLD, c + s * (ww / 2 + 0.03), y0, -z + 0.02); const u = free ? 0 : Math.round(ww / 0.26); for (let i = 1; i < u; i++) g.box(i * 2 === u ? 0.05 : 0.026, hh, 0.04, 0x6a4c38, c - ww / 2 + i * ww / u, y0, -z - 0.02); for (const q of free ? [] : [0.3, 0.62, 0.94]) g.box(ww, 0.026, 0.04, 0x6a4c38, c, y0 + q, -z - 0.02);
+      const v = new THREE.Vector3(c, y0, -z - 0.05).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry); r.panes.push({ at: [v.x, v.y, v.z], w: ww, h: hh, ry, open: !!free }); }
     g.pop();
   };
   // each wall is built with its inside looking along +z, and then turned
@@ -113,14 +114,17 @@ export function* bowls(k: Kit): Generator<void, Room> {
   return r;
 }
 
-const PLANS: Record<string, (k: Kit) => Generator<void, Room>> = { bowls, tide, sail, hatch, border, root, bells, oven, ship, goose };
+const PLANS: Record<string, (k: Kit) => Generator<void, Room>> = { bowls, tide, sail, hatch, border, root, bells, oven, ship, goose, strings, letters, shadows, nests };
 /** Which door leads into which room: the place, and the how manieth house of it. */
-const ROOMS: Record<string, string> = { harbour2: 'bowls', harbour19: 'tide', harbour1: 'sail', flats0: 'hatch', tollgate0: 'border', terns6: 'root', mirror0: 'bells', fold13: 'oven', fold4: 'ship', windharp0: 'goose' };
+const ROOMS: Record<string, string> = { harbour2: 'bowls', harbour19: 'tide', harbour1: 'sail', flats0: 'hatch', tollgate0: 'border', terns6: 'root', mirror0: 'bells', fold13: 'oven', fold4: 'ship', windharp0: 'goose', harbour30: 'strings', harbour16: 'letters', harbour4: 'shadows', flats7: 'nests' };
 export const planned = (id: string) => id in PLANS;
 /** The parts of `tools/blender/props/homes`: asked for before the first house is built. */
 export const furnish = () => addPack('homes', HOME as Pack);
 /** Builds the room of a door in small steps. */
+/** Parts with many faces: made ready bit by bit before the room is begun. The first are in most rooms, the others in one. */
+const HEAVY = ['rack', 'hearth', 'mat', 'standlamp', 'platform', 'quilt', 'chest', 'pot', 'towels'], OWN: Record<string, string[]> = { root: ['root'], ship: ['hearship'], oven: ['oven', 'loafA', 'loafB', 'loafC'], goose: ['goose', 'goosehead'] };
 export function* roomOf(d: DoorAt, i: number, t: Terrain, ph: Physics): Generator<void, Room> {
+  yield* ready([...HEAVY, ...(OWN[d.id] ?? [])]);
   const k = new Kit(t, ph, 'room/' + d.id), back = new THREE.Vector3(0, 0, -2.5).applyAxisAngle(new THREE.Vector3(0, 1, 0), d.ry); k.at(d.x + back.x, d.z + back.z, d.ry, deepOf(i)); k.g.unit = '0'; return yield* PLANS[d.id](k);
 }
 /** One thing out of the pack that moves by itself: a group of its own, counted from its own zero. */

@@ -101,8 +101,9 @@ const oven: Act = {
 
 // ───────── the ship
 const ship: Act = {
-  *make() {},
-  tick(h, q, dt) { const n = q.n, w = h.g.w, f = q.room!.spots.funnel; if ((n.puff = (n.puff ?? 0) - dt) < 0) { n.puff = 0.34; const p = spot(h, q, f[0], f[1], f[2]); w.fx.puff(p.x, p.y, p.z, 1, 0xd8d2c6, { v: 0.05, up: 0.34, s: 0.055, g: -0.1, life: 1.5 }); } },
+  /* the smoke of the funnel: three small heads, one after the other, that go up, swell and are gone (the dust of the world lies on the ground) */
+  *make(h, q, put) { for (let i = 0; i < 3; i++) put('s' + i, part(h, '', [], k => { k.g.unit = '0'; for (const [x, y, z, r] of [[0, 0, 0, 0.1], [0.085, 0.045, 0.02, 0.075], [-0.075, 0.055, -0.01, 0.07], [0.01, 0.105, 0.03, 0.07]]) k.g.blob(r, [0xefe8da, 0xe6dece, 0xf4eee2][i], x, y, z, 0.9); }), q.room!.spots.funnel); },
+  tick(h, q) { const f = q.room!.spots.funnel, w = h.g.w; for (let i = 0; i < 3; i++) { const t = (w.time * 0.32 + i / 3) % 1, o = q.bits['s' + i], s = smooth(0, 0.35, t) * (1 - smooth(0.62, 1, t)) * (0.75 + 0.75 * t); o.visible = s > 0.02; o.scale.setScalar(Math.max(0.02, s)); o.position.set(f[0] + 0.05 * Math.sin(t * 5 + i * 2) + 0.1 * t, f[1] - 0.02 + 0.85 * t, f[2] + 0.04 * Math.sin(t * 4 + i)); o.rotation.y = i * 2 + t; } },
   uses(h, q, put) {
     const g = h.g, f = g.s.flags, T = ROOM2.ship, cap = h.lodgers.who('deck'); put('list', 1.2, 'Read the list by the door', () => tell(h, ...T.list)); put('letters', 0.9, 'Open the letterbox', () => tell(h, ...T.letters)); put('wheel', 1.0, 'Turn the wheel', () => { g.au.play('door'); next(h, 'wheel', T.wheel); }); put('fish', 1.2, 'Look at the fish on the wall', () => tell(h, ...T.wall));
     put('knock', 0.9, 'Knock on her side', () => { g.au.play('knock'); if (cap) g.talk('w3', function* () { yield* T.knock; }); else tell(h, ...T.hollow); });

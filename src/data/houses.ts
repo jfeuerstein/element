@@ -1,11 +1,12 @@
 // The houses of the delta that one can go into: who lives there, what is said and what there is to read. Dry and short, like story.ts. What the things do is in src/game/houses.ts.
 import type { Look } from '../models/people';
 import { BARKS, BELLS_, GOOSE, OVEN, ROOT, SHIP } from './houses2';
+import { BARKS3, LETTERS, NESTS, SHADOWS, STRINGS } from './houses3';
 import type { C, Talk } from './story';
 import type { Who } from './cast';
 
 /** Somebody from the street who is in here at times. */
-export interface Guest { id: string; /** where, in the room */ spot: string; /** when; without it at any hour */ hours?: [number, number][]; /** was at the door, and comes in behind one */ comes?: boolean; /** walks in through the door, if one has just seen them outside */ walks?: boolean; /** is not in the street meanwhile: only for those one can but listen to */ mask?: boolean; pose?: Who['pose'] | 'low' | 'work'; /** for those who have no name outside: over the head, and over the words */ label?: string; name?: string; pitch?: number; talk: Talk }
+export interface Guest { id: string; /** only as long as this is so, by what has been done */ when?: (f: Record<string, number | string>) => boolean; /** where, in the room */ spot: string; /** when; without it at any hour */ hours?: [number, number][]; /** was at the door, and comes in behind one */ comes?: boolean; /** walks in through the door, if one has just seen them outside */ walks?: boolean; /** is not in the street meanwhile: only for those one can but listen to */ mask?: boolean; pose?: Who['pose'] | 'low' | 'work'; /** for those who have no name outside: over the head, and over the words */ label?: string; name?: string; pitch?: number; talk: Talk }
 export interface Home { guests?: Guest[];  /** over the door, when one stands before it */ label: string; host?: { id: string; name: string; role: string; /** the voice: 1 is in the middle */ pitch: number; look: Look; pose?: 'idle' | 'talk' | 'lean' | 'sweep' | 'sit'; /** at home from then to then; without it always */ hours?: [number, number] }; talk?: Talk }
 /** What the player has done in a house, in `Save.flags`: bowl 1 carrying it, 2 brought, 3 thanked; `h_bowls_*` are what has been said. */
 const n = (c: C, k: string) => Number(c.f[k] ?? 0);
@@ -152,7 +153,7 @@ const HATCH: Home = {
 };
 /** The Tollgate road. Nobody is in, ever; one reads it off the things. */
 const BORDER: Home = { label: 'Go in' };
-export const HOMES: Record<string, Home> = { bowls: BOWLS, tide: TIDE, sail: SAIL, hatch: HATCH, border: BORDER, root: ROOT, bells: BELLS_, oven: OVEN, ship: SHIP, goose: GOOSE };
+export const HOMES: Record<string, Home> = { bowls: BOWLS, tide: TIDE, sail: SAIL, hatch: HATCH, border: BORDER, root: ROOT, bells: BELLS_, oven: OVEN, ship: SHIP, goose: GOOSE, strings: STRINGS, letters: LETTERS, shadows: SHADOWS, nests: NESTS };
 
 /** What the things in the four rooms say. */
 export const ROOM = {
@@ -196,8 +197,9 @@ export const ROOM = {
   },
 };
 /** What people in the street say later. Who, and from when on: the flag, and how far it has to be; the salt needs its time. */
+/** What people have for the street about what was done in a house. Of several for one person the first that is so counts. */
 export const TALKED: { who: string; flag: string; from: number; hours?: string; lines: string[] | ((f: Record<string, number | string>) => string[]) }[] = [
-  ...BARKS,
+  ...BARKS3, ...BARKS,
   { who: 'h4', flag: 'home_bowl', from: 2, lines: LINES.after },
   { who: 'h3', flag: 'home_tide', from: 2, lines: ['Old Orrit knew that Rike had come in under oars before I did. And I count twice.', 'There was a lamp in Orrit\'s window last night. He does not need one. He said it was for somebody.'] },
   { who: 'h2', flag: 'home_sail', from: 3, lines: ['You held the cloth for Hesk? And you did not pull? My husband pulled. He is a good man, but he pulled.', 'Rike has her sail back. She says that it hums.'] },

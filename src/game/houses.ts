@@ -31,6 +31,7 @@ export interface Live { d: DoorAt; i: number; job: Generator<void, void> | null;
 interface Out { d: DoorAt; L: Leaves; col: Col }
 
 export class Homes {
+  /** he is the one who does something: no pencil in his hand, and the picture is of him */ busy = false;
   /** in a corner of a room the eye comes too near to him: 1 is not there at all */ gone = 0;
   /** the front doors, and who answers at them */ doors: Doors; /** who is in a house for an hour or two */ lodgers = new Lodgers(this); says(id: string) { return this.lodgers.says(id); }
   /** the room one is in */ in: Live | null = null; private live = new Map<string, Live>(); private outs: Out[] = []; private dt = 0; private run = 0; private sunT = 0;
@@ -50,7 +51,7 @@ export class Homes {
     const S = q.stage, Y = deepOf(q.i), [X, Z] = this.at(q.d, 0, 0), H = HOMES[q.d.id], P = room.spots, put = (n: string, o: THREE.Object3D, s: [number, number, number, number]) => { o.position.set(s[0], s[1], s[2]); o.rotation.y = s[3]; S.add(o); q.bits[n] = o; }, lit = ACTS[q.d.id].lamp; S.position.set(X, Y, Z); S.rotation.y = q.d.ry; S.visible = false;
     q.pair.root.position.set(0, 0, room.d / 2 + 0.03); S.add(q.pair.root); put('shade', lit?.make?.(this) ?? thing(t, ph, 'lampshade'), P.lamp); yield; q.room = room; yield* ACTS[q.d.id].make(this, q, put); yield* this.lodgers.grow(q);
     // paper with the day behind it, and what comes through it onto the floor
-    const g = new THREE.BufferGeometry(), A: number[] = [], C: number[] = []; for (const p of room.panes) { const cs = Math.cos(p.ry), sn = Math.sin(p.ry), at = (x: number, y: number) => A.push(p.at[0] + x * cs, p.at[1] + y, p.at[2] - x * sn), m = 4; for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { const u = (i + a) / m, v = (j + b) / m, e = 0.80 + 0.2 * Math.min(1, 5 * Math.min(u, 1 - u, v, 1 - v) + 0.2) * (0.86 + 0.14 * v); at((u - 0.5) * p.w, v * p.h); C.push(e, e, e); } }
+    const g = new THREE.BufferGeometry(), A: number[] = [], C: number[] = []; for (const p of room.panes) { const cs = Math.cos(p.ry), sn = Math.sin(p.ry), at = (x: number, y: number) => A.push(p.at[0] + x * cs, p.at[1] + y, p.at[2] - x * sn), m = 4; for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { const u = (i + a) / m, v = (j + b) / m, e = 0.80 + 0.2 * Math.min(1, 5 * Math.min(u, 1 - u, v, 1 - v) + 0.2) * (0.86 + 0.14 * v); at((u - 0.5) * p.w, v * p.h); if (p.open) /* the sky, not paper: paler towards the sea */ C.push(0.6 + 0.34 * (1 - v), 0.86 + 0.16 * (1 - v), 1.28 - 0.1 * (1 - v)); else C.push(e, e, e); } }
     { const D2 = room.d / 2; /* the step lying in the light, its edge, the ground, which fades with the way, and pale air: [up, out, colour] */ const B: [number, number, number[]][] = [[0.004, 0.02, [0.36, 0.31, 0.24]], [0.004, 0.40, [0.60, 0.53, 0.40]], [-0.10, 0.41, [0.13, 0.12, 0.10]], [-0.10, 0.55, [0.12, 0.16, 0.07]], [0.30, 0.56, [0.20, 0.24, 0.12]], [0.72, 0.56, [0.36, 0.38, 0.27]], [1.12, 0.56, [0.55, 0.59, 0.55]], [2.2, 0.56, [0.70, 0.80, 0.92]]]; for (let i = 0; i < B.length - 1; i++) for (const [x, j] of [[1.3, 0], [-1.3, 0], [-1.3, 1], [1.3, 0], [-1.3, 1], [1.3, 1]]) { const b = B[i + j]; A.push(x, b[0], D2 + b[1]); C.push(...b[2]); } } // the street behind the open door
     g.setAttribute('position', new THREE.Float32BufferAttribute(A, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); q.pane = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }); S.add(new THREE.Mesh(g, q.pane));
     const f = new THREE.BufferGeometry(); f.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(room.panes.length * 6 * 21), 3)); f.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(room.panes.length * 6 * 21).fill(1), 3)); q.sun = new THREE.Mesh(f, GLOW()); q.sun.frustumCulled = false; q.sun.renderOrder = 3; S.add(q.sun);
@@ -62,7 +63,7 @@ export class Homes {
   private finish(q: Live) { while (q.job) if (q.job.next().done) q.job = null; }
 
   // ── through the door
-  private *walk(to: [number, number], v: number, face?: number, y = this.in ? deepOf(this.in.i) : this.g.pl.p.y, by: [number, number][] = []): Co { yield stroll(this.g, [...by, to], y, v, face, () => this.dt, v => { this.run = v; }); }
+  *walk(to: [number, number], v: number, face?: number, y = this.in ? deepOf(this.in.i) : this.g.pl.p.y, by: [number, number][] = []): Co { yield stroll(this.g, [...by, to], y, v, face, () => this.dt, v => { this.run = v; }); }
   /** The left hand flat on the wood, and with it as far as the arm goes: from the street on the left leaf, which gives way; from inside on the one that comes towards him. */
   private *open(L: Leaves, d: DoorAt, room: boolean, z: number, y: number): Co {
     const e = room ? 1 : -1, W = room ? LEAF.w : d.w, h = room ? 1 : d.h / LEAF.h; let t = 0, u = -1; this.hold = () => { t += this.dt; const a = L.a * WIDE * (room ? 0.94 : 1), r = 0.44 * W / LEAF.w, x = e * (W / 2 - r * Math.cos(a)) + (room ? 1 : 1) * Math.sin(a) * 0.036, q = z + (room ? 0 : 0.02) - r * Math.sin(a) - e * Math.cos(a) * 0.036, [X, Z] = this.at(d, x, q, room); this.doors.touch(smooth(0, 1, clamp(t / 0.17)) * (u < 0 ? 1 : 1 - smooth(0, 1, clamp((t - u - 0.16) / 0.2))), X, y + 1.06 * h, Z, t <= this.dt * 1.5); };
@@ -71,7 +72,7 @@ export class Homes {
   private hold: (() => void) | null = null;
   private *dark(f: () => void): Co { const F = this.g.ui.fade.style; F.transition = 'opacity .14s linear'; this.g.fade(1, '#2a1d14'); yield 0.15; f(); yield () => true; this.g.fade(0, '#2a1d14'); }
   enter(o: Out) {
-    const g = this.g, p = g.pl, d = o.d, q = this.want(d), me = this; this.next = q; g.state = 'cine'; g.dismount(); g.w.fx.clear();
+    const g = this.g, p = g.pl, d = o.d, q = this.want(d), me = this; this.next = q; g.state = 'cine'; g.dismount(); g.w.fx.clear(); this.known(d);
     g.run((function* (): Co {
       me.eye = { yaw: d.ry, pitch: -0.16 }; const s0 = me.at(d, 0.04, 0.5, false); yield* me.walk(s0, 2.4, d.ry + Math.PI, d.y, front(me.doors.from(d, p.p.x, p.p.z), [0.04, 0.5]).slice(0, -1).map(q => me.at(d, q[0], q[1], false))); yield* me.open(o.L, d, false, 0, d.y); o.col.y0 = -900; o.col.y1 = -899; me.finish(q); yield* me.walk(me.at(d, 0, -0.35, false), 2.5, undefined, d.y);
       yield* me.dark(() => { me.hold = null; grab.w = 0; me.arrive(q); const [x, z] = me.at(d, 0, q.room!.d / 2 - 0.85); p.place(x, deepOf(q.i) + 0.02, z, d.ry + Math.PI); /* the eye comes round from beside him: behind him is the wall */ const s = me.side(q); g.yaw = d.ry + s * TU.inFrom; g.pitch = -0.16; g.camSnap = 0; me.eye = { yaw: d.ry + s * TU.inTo, pitch: -0.2 }; q.pair.L.a = 1; swing(q.pair.L, 0, 0.62); o.L.a = o.L.to = 0; o.L.t = 1; o.col.y0 = d.y; o.col.y1 = d.y + d.h; });
@@ -89,8 +90,10 @@ export class Homes {
   private eye: { yaw: number; pitch: number } | null = null;
   /** On which side of him the eye has more room while he walks in: 1 or -1. A post or a hanging cloth may stand in the way on one. */
   private side(q: Live) { const g = this.g, a = TU.inFrom, b = TU.inTo, of = (s: number) => Math.min(...[[0.85, a], [1.45, (a + b) / 2], [2.05, b]].map(([back, y]) => { const [x, z] = this.at(q.d, 0, q.room!.d / 2 - back), yaw = q.d.ry + s * y, p = -0.18, v = new THREE.Vector3(Math.sin(yaw) * Math.cos(p), -Math.sin(p), Math.cos(yaw) * Math.cos(p)); return g.room({ x, y: deepOf(q.i), z }, TU.camHeight, yaw, v, g.dist * 0.7, new THREE.Vector3()); })); return of(-1) > of(1) + 0.25 ? -1 : 1; }
+  /** A room lies under its own house, and is as white as the paper where nobody has been yet: whoever goes in has been there. */
+  private known(d: DoorAt) { const [x, z] = this.at(d, 0, 0); if (this.g.s.flags.begun) this.g.sv.reveal(x, z, 9.5, 1); }
   /** Inside: nothing of the open country is drawn any more, and whoever is along stands where he is in nobody's way. */
-  private arrive(q: Live) { const g = this.g, w = g.w; this.in = q; this.next = null; q.used = w.time; w.ph.indoor = true; w.inside = q.name; q.stage.visible = true; this.sunT = 0; w.relight(); const h = HOMES[q.d.id].host, home = h && w.actors.by.get(h.id); if (home) w.actors.ensure(home); const a = g.s.ally ? w.actors.by.get(g.s.ally) : null, s = q.room!.spots.ally; if (a) { const [x, z] = this.at(q.d, s[0], s[2]); w.actors.place(a, x, deepOf(q.i), z, s[3] + q.d.ry); a.hide = false; a.tx = x; a.tz = z; a.run = 0; } }
+  private arrive(q: Live) { const g = this.g, w = g.w; this.in = q; this.next = null; q.used = w.time; w.ph.indoor = true; w.inside = q.name; this.known(q.d); q.stage.visible = true; this.sunT = 0; w.relight(); const h = HOMES[q.d.id].host, home = h && w.actors.by.get(h.id); if (home) w.actors.ensure(home); const a = g.s.ally ? w.actors.by.get(g.s.ally) : null, s = q.room!.spots.ally; if (a) { const [x, z] = this.at(q.d, s[0], s[2]); w.actors.place(a, x, deepOf(q.i), z, s[3] + q.d.ry); a.hide = false; a.tx = x; a.tz = z; a.run = 0; } }
   private part() { const g = this.g, q = this.in!; q.stage.visible = false; this.in = null; g.w.inside = ''; g.w.ph.indoor = false; g.w.relight(); if (g.s.ally) { const a = g.w.actors.by.get(g.s.ally); if (a) a.hide = true; } }
 
   // ── each frame, after the world has moved and before anybody is drawn
@@ -102,16 +105,19 @@ export class Homes {
     if (near) this.want(near.d); if (g.state === 'play' || g.state === 'talk') for (const q of this.live.values()) if (q.job) { const t = performance.now(); while (q.job && performance.now() - t < 2) if (q.job.next().done) q.job = null; break; }
     if (this.run) { g.pl.speed = this.run; } this.hold?.(); this.doors.late(); if (this.eye) { g.yaw += wrapAngle(this.eye.yaw - g.yaw) * Math.min(1, dt * 4); g.pitch = damp(g.pitch, this.eye.pitch, 4, dt); }
     { // all there from 0.85 m, not there at all under 0.7: it is a switch, the dots are only the tenth of a second between. In a talk or a sitting view nobody stands between the eye and the one who speaks
-      const c = trueAt(TMPV.copy(w.cam.position)), set = !!g.cutCam || g.state === 'talk'; let n = 0; if (this.in) { if (Math.hypot(c.x - p.x, c.y - p.y - 1.45, c.z - p.z) < (this.gone > 0.5 ? 0.85 : 0.7)) n = 1; const a = w.actors.by.get(g.talkId ?? ''), l = a && !a.hide ? { x: a.x, y: a.y + 1.3, z: a.z } : g.cutCam ? trueAt(TMPW.copy(g.cutCam.l)) : null; if (set && l) { const dx = l.x - c.x, dz = l.z - c.z, L = dx * dx + dz * dz || 1, k = ((p.x - c.x) * dx + (p.z - c.z) * dz) / L; if (k > 0 && k < 0.94 && Math.hypot(c.x + dx * k - p.x, c.z + dz * k - p.z) < 0.42 && c.y + (l.y - c.y) * k < p.y + 1.85) n = 1; } }
+      const c = trueAt(TMPV.copy(w.cam.position)), set = !!g.cutCam || g.state === 'talk'; let n = 0; if (this.in) { if (Math.hypot(c.x - p.x, c.y - p.y - 1.45, c.z - p.z) < (this.gone > 0.5 ? 0.85 : 0.7)) n = 1; const a = w.actors.by.get(g.talkId ?? ''), l = a && !a.hide ? { x: a.x, y: a.y + 1.3, z: a.z } : g.cutCam ? trueAt(TMPW.copy(g.cutCam.l)) : null; if (set && l && !this.busy) { const dx = l.x - c.x, dz = l.z - c.z, L = dx * dx + dz * dz || 1, k = ((p.x - c.x) * dx + (p.z - c.z) * dz) / L; if (k > 0 && k < 0.94 && Math.hypot(c.x + dx * k - p.x, c.z + dz * k - p.z) < 0.42 && c.y + (l.y - c.y) * k < p.y + 1.85) n = 1; } }
       this.gone = set && n ? 1 : n > this.gone ? Math.min(n, this.gone + dt * 10) : Math.max(n, this.gone - dt * 10); if (g.rig.u.uGone) g.rig.u.uGone.value = this.gone; if (this.gone > 0.3) g.rig.hull.visible = false; else if (this.in) g.rig.hull.visible = true; }
     this.lodgers.tick(dt); this.watch(dt); g.inp.mute = this.in && g.state === 'play' ? (g.pl.mode === 'air' ? CALM_AIR : CALM) : NONE; if (this.in) this.room(this.in, dt); else this.talked(); abroad(this, dt);
   }
   /** Is somebody at home there, just now? */
   home(id: string) { const o = HOMES[id].host, h = this.g.w.hour; return !!o && (!o.hours || (h >= o.hours[0] && h < o.hours[1])); }
   /** What was done in a house is talked about in the street, once, by somebody who can know it. */
-  private said = new Map<string, [Who, string[] | undefined]>();
-  private talked() { const g = this.g, f = g.s.flags; for (const q of TALKED) { const done = Number(f[q.flag] ?? 0) >= q.from; if (this.said.has(q.who)) { if (!done) /* another atlas */ this.hush(); continue; } if (!done || (q.hours && this.now - Number(f[q.hours] ?? 0) < 10)) continue; const a = g.w.actors.by.get(q.who); if (a) { this.said.set(q.who, [a.who, a.who.bark]); a.who = { ...a.who, bark: [...(typeof q.lines === 'function' ? q.lines(f) : q.lines), ...(a.who.bark ?? []).slice(0, 1)] }; } } }
-  private hush() { for (const [id, [w]] of this.said) { const a = this.g.w.actors.by.get(id); if (a) a.who = { ...a.who, bark: w.bark }; } this.said.clear(); }
+  private said = new Map<string, [Who, string[] | undefined, number]>();
+  private talked() {
+    const g = this.g, f = g.s.flags, now = (q: (typeof TALKED)[number]) => Number(f[q.flag] ?? 0) >= q.from && !(q.hours && this.now - Number(f[q.hours] ?? 0) < 10), first = new Map<string, number>(); TALKED.forEach((q, i) => { if (!first.has(q.who) && now(q)) first.set(q.who, i); }); for (const id of this.said.keys()) if (!first.has(id)) /* another atlas */ { this.hush(); break; }
+    for (const [who, i] of first) { const was = this.said.get(who); if (was?.[2] === i) continue; const a = g.w.actors.by.get(who); if (!a) continue; const own = was ? was[1] : a.who.bark, q = TALKED[i]; this.said.set(who, [a.who, own, i]); a.who = { ...a.who, bark: [...(typeof q.lines === 'function' ? q.lines(f) : q.lines), ...(own ?? []).slice(0, 1)] }; }
+  }
+  private hush() { for (const [id, [, own]] of this.said) { const a = this.g.w.actors.by.get(id); if (a) a.who = { ...a.who, bark: own }; } this.said.clear(); }
   /** Hours since the story began. */
   get now() { return this.g.s.day * 24 + this.g.w.hour; }
   private room(q: Live, dt: number) {

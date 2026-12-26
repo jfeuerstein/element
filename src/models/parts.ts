@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Unzlib } from 'three/examples/jsm/libs/fflate.module.js';
 import type { Geo } from './geo';
-import { fewer } from './fewer';
+import { thinning } from './fewer';
 import { PARTS_HEAD, PARTS_Z } from './parts.data';
 interface Part { p: Float32Array; n: Float32Array; c: Uint8Array; s: Uint8Array; i: Uint16Array; /** triangles of each kind: solid, lit, window, cloth */ m: number[]; pal: (number | [string, number])[] }
 /** What pack.py writes: the shared parts, or those of one region. */
@@ -54,14 +54,18 @@ export function stamp(to: (Geo | null)[], name: string, M: THREE.Matrix4, NM: TH
   let at = 0; const flip = M.determinant() < 0; q.m.forEach((n, kind) => { const g = to[kind], e = at + n * 3; if (g) for (; at < e; at += 3) { const a = q.i[at] * 3, b = q.i[at + (flip ? 2 : 1)] * 3, d = q.i[at + (flip ? 1 : 2)] * 3; g.p.take(PX, a, b, d); g.n.take(NX, a, b, d); g.c.take(CX, a, b, d); } at = e; });
 }
 /** The solid side of a part in fewer triangles, worked out once for each part that is used. Small ones are drawn anew (`fewer.ts`); for the few big ones places that share a small cube of space become one, which is quicker. */
-const PLAIN = new Map<string, { p: Float32Array; at: Uint16Array; v: Uint16Array; /** the corners in use, each once */ use: Uint16Array }>(), BIG = 4000, /** ornaments high on a roof may miss more */ ROUGH: Record<string, number> = { toe: 0.04, ridgeA: 0.04, pendant: 0.04, logs: 0.04, basket: 0.035, lantern: 0.007, lanternS: 0.007, brushwood: 0.007, spoons: 0.007, casekey1: 0.002, casekey2: 0.002, casekey3: 0.002, casekey4: 0.002, casekey5: 0.002 };
-function plain(name: string, err = ROUGH[name] ?? 0.02, one = false) {
-  const id = name + err + one; let r = PLAIN.get(id); if (r) return r; const q = part(name), n = q.m[0] * 3, G = q.m[0] > BIG ? 0.05 : 0.002, by = new Map<number, number>(), of = new Uint16Array(q.p.length / 3), sum: number[] = [], seen = new Set<number>();
+interface Plain { p: Float32Array; at: Uint16Array; v: Uint16Array; /** the corners in use, each once */ use: Uint16Array }
+const PLAIN = new Map<string, Plain>(), BIG = 4000, /** ornaments high on a roof may miss more */ ROUGH: Record<string, number> = { toe: 0.04, ridgeA: 0.04, pendant: 0.04, logs: 0.04, basket: 0.035, lantern: 0.007, lanternS: 0.007, brushwood: 0.007, spoons: 0.007, casekey1: 0.002, casekey2: 0.002, casekey3: 0.002, casekey4: 0.002, casekey5: 0.002 };
+function plain(name: string, err = ROUGH[name] ?? 0.02, one = false) { const r = PLAIN.get(name + err + one); if (r) return r; const it = plaining(name, err, one); let s = it.next(); while (!s.done) s = it.next(); return s.value; }
+/** Makes parts ready a little at a time, so that a room which is built while somebody walks up to it never has to do one whole part in one frame. */
+export function* ready(names: string[]): Generator<void, void> { for (const n of names) if (!PLAIN.has(n + (ROUGH[n] ?? 0.02) + false)) { yield* plaining(n, ROUGH[n] ?? 0.02, false); yield; } }
+function* plaining(name: string, err: number, one: boolean): Generator<void, Plain> {
+  const id = name + err + one; let r: Plain; const q = part(name), n = q.m[0] * 3, G = q.m[0] > BIG ? 0.05 : 0.002, by = new Map<number, number>(), of = new Uint16Array(q.p.length / 3), sum: number[] = [], seen = new Set<number>();
   for (let k = 0; k < n; k++) { const i = q.i[k], a = i * 3, x = q.p[a], y = q.p[a + 1], z = q.p[a + 2], key = (Math.round(x / G) + 32768) * 4294967296 + (Math.round(y / G) + 32768) * 65536 + Math.round(z / G) + 32768; let c = by.get(key); if (c === undefined) { by.set(key, (c = sum.length / 4)); sum.push(0, 0, 0, 0); } of[i] = c; const s = c * 4; sum[s] += x; sum[s + 1] += y; sum[s + 2] += z; sum[s + 3]++; }
-  const p = new Float32Array((sum.length / 4) * 3); for (let i = 0; i < p.length / 3; i++) for (let k = 0; k < 3; k++) p[i * 3 + k] = sum[i * 4 + k] / sum[i * 4 + 3];
+  yield; const p = new Float32Array((sum.length / 4) * 3); for (let i = 0; i < p.length / 3; i++) for (let k = 0; k < 3; k++) p[i * 3 + k] = sum[i * 4 + k] / sum[i * 4 + 3];
   let at: number[] = [], v: number[] = []; for (let k = 0; k < n; k += 3) { const a = q.i[k], b = q.i[k + 1], c = q.i[k + 2], A = of[a], B = of[b], C = of[c]; if (A === B || B === C || C === A) continue; const m = Math.min(A, B, C), key = m === A ? (A * 65536 + B) * 65536 + C : m === B ? (B * 65536 + C) * 65536 + A : (C * 65536 + A) * 65536 + B; if (seen.has(key)) continue; seen.add(key); at.push(A, B, C); v.push(a, b, c); }
   if (err >= 0.1) { /* from that far off nobody sees the end of a limb: loose bits of two triangles go */ const up = Array.from({ length: p.length / 3 }, (_, i) => i), top = (i: number) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, n = new Map<number, number>(); for (let k = 0; k < at.length; k += 3) { up[top(at[k + 1])] = top(at[k]); up[top(at[k + 2])] = top(at[k]); } for (let k = 0; k < at.length; k += 3) n.set(top(at[k]), (n.get(top(at[k])) ?? 0) + 1); const big = (_: number, k: number) => n.get(top(at[k - (k % 3)]))! > 2; v = v.filter(big); at = at.filter(big); }
-  if (q.m[0] <= BIG) { const f = fewer(p, at, Array.from({ length: at.length / 3 }, (_, t) => (one ? 0 : q.c[v[t * 3]])), err); at = f.at; v = f.id.flatMap(t => [v[t * 3], v[t * 3 + 1], v[t * 3 + 2]]); }
+  if (q.m[0] <= BIG) { yield; const f = yield* thinning(p, at, Array.from({ length: at.length / 3 }, (_, t) => (one ? 0 : q.c[v[t * 3]])), err); at = f.at; v = f.id.flatMap(t => [v[t * 3], v[t * 3 + 1], v[t * 3 + 2]]); }
   PLAIN.set(id, (r = { p, at: new Uint16Array(at), v: new Uint16Array(v), use: new Uint16Array(new Set(v)) })); return r;
 }
 /** Writes that plain version. Corners keep the way they look and their colour. `err`: how many metres it may miss the true shape by; `one`: only its shape matters, as for a shadow, and colours need not hold their borders. */

@@ -10,6 +10,7 @@ import { U } from '../render/ink';
 import { type Homes, type Live, type Use, WET } from './houses';
 import { type Act, clock, flag, move, next, pages, part, rest, tell, until } from './act';
 import { abroad2, MORE, street } from './acts2';
+import { abroad3, MORE3, street3 } from './acts3';
 import type { Co } from './game';
 import { sit } from './pass';
 import { turns } from './rules';
@@ -39,13 +40,13 @@ const bowls: Act = {
 /** Soup is carried at a walk, to the man on the dock. */
 let spill = 0, mast: THREE.Object3D | null = null;
 export function soup(h: Homes, L: Use[]) {
-  street(h, L); const g = h.g, f = g.s.flags, p = g.pl.p, d = f.home_bowl === 1 ? g.w.actors.by.get('h4') : null; if (!d || d.hide || Math.hypot(d.x - p.x, d.z - p.z) > 3) return;
+  street(h, L); street3(h, L); const g = h.g, f = g.s.flags, p = g.pl.p, d = f.home_bowl === 1 ? g.w.actors.by.get('h4') : null; if (!d || d.hide || Math.hypot(d.x - p.x, d.z - p.z) > 3) return;
   L.push({ x: d.x, y: d.y, z: d.z, r: 2.8, label: 'Give Tobben his soup', pri: 3, fn: () => { const T = spill >= 2.5 ? LINES.spilt : LINES.given; f.home_bowl = 2; g.talk('h4', function* () { yield* T; yield* LINES.tells; }, () => { g.au.play('found'); g.save(); }); } });
 }
 /** What was begun in a house goes on out of doors. */
 export function abroad(h: Homes, dt: number) {
   const g = h.g, w = g.w; if (g.s.flags.home_bowl !== 1) spill = 0; else if (g.pl.speed > 5.2 || g.pl.mode === 'air' || g.pl.mode === 'swim') { const was = spill; spill += dt; if (was < 2.5 && spill >= 2.5) g.ui.hint('Some of the soup is on your shoes now.', 4); }
-  abroad2(h, dt);
+  abroad2(h, dt); abroad3(h, dt);
   // the fourth boat has its sail again, rolled up on its boom
   const on = flag(h, 'home_sail') >= 3 && !h.in && Math.hypot(BARE.x - g.pl.p.x, BARE.z - g.pl.p.z) < 240; if (on && !mast) { mast = part(h, '', [], k => { k.g.cyl(0.06, 0.04, 4, 7, 0x5c483b, 0, 0.5, -0.4); k.g.push(0, 1.35, -0.42, 0, Math.PI / 2); k.g.lathe([[0.03, 0], [0.13, 0.12], [0.15, 0.9], [0.12, 1.9], [0.03, 2.05]], 10, 0xb0603f); for (const y of [0.3, 0.8, 1.3, 1.75]) k.g.lathe([[0.14, y - 0.015], [0.165, y], [0.14, y + 0.015]], 10, 0xe2d8bc); k.g.pop(); }); mast.rotation.y = BARE.ry; w.sc.add(mast); }
   if (mast) { mast.visible = on; mast.position.set(BARE.x, w.tide - 0.24, BARE.z); }
@@ -102,7 +103,7 @@ const sail: Act = {
       for (let x = 0; x < M; x++) for (let y = 0; y < M; y++) { const X = -0.5 + x / M, Y = -0.5 + y / M; both([at(X, Y), at(X + 1 / M, Y), at(X + 1 / M, Y + 1 / M), at(X, Y + 1 / M)], c, 0.94 + 0.1 * ((n * 3) % 4) / 3, 0.007, mine); }
       /* stitches: a thread of light or dark, a little uneven */ const th = (n * 7) % 3 ? THREAD : INK, nx = Math.round(w * 95), ny = Math.round(H * 48), t = 0.0016 / w, tt = 0.0032 / H; for (const s of [-1, 1]) { for (let i = 0; i < nx; i++) { const X = -0.48 + (i + 0.12 * ((i * 7) % 3)) * 0.96 / nx, Y = s * 0.468; both([at(X, Y - tt), at(X + 0.5 / nx, Y - tt), at(X + 0.5 / nx, Y + tt), at(X, Y + tt)], th, 1, 0.014); } for (let i = 0; i < ny; i++) { const Y = -0.48 + (i + 0.12 * ((i * 5) % 3)) * 0.96 / ny, X = s * 0.462; both([at(X - t, Y), at(X + t, Y), at(X + t, Y + 0.5 / ny), at(X - t, Y + 0.5 / ny)], th, 1, 0.014); } }
       if (n === 5) { /* the fish, and what it wears */ const L = (a: [number, number], b: [number, number]) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, X = -dy / l * 0.018, Y = dx / l * 0.018; both([at(a[0] - X, a[1] - Y), at(b[0] - X, b[1] - Y), at(b[0] + X, b[1] + Y), at(a[0] + X, a[1] + Y)], INK, 0.9, 0.013); }, F: [number, number][] = [[-0.34, -0.06], [-0.22, 0.08], [-0.02, 0.13], [0.16, 0.05], [0.34, 0.16], [0.31, -0.06], [0.35, -0.26], [0.16, -0.13], [-0.02, -0.22], [-0.22, -0.18], [-0.34, -0.06]]; F.slice(1).forEach((b, i) => L(F[i], b)); for (const [a, b] of [[[-0.3, 0.12], [-0.04, 0.17]], [[-0.24, 0.14], [-0.2, 0.32]], [[-0.2, 0.32], [-0.09, 0.33]], [[-0.09, 0.33], [-0.08, 0.17]], [[-0.23, -0.02], [-0.2, -0.05]], [[0.02, 0.02], [0.05, -0.12]]] as [[number, number], [number, number]][]) L(a, b); } if (n % 2) yield; }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(uv.length / 2 * 3), 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false })); m.frustumCulled = false; m.userData = { uv, own, up, glow }; put('cloth', m, [q.room!.spots.sail[0], 0, q.room!.spots.sail[2], 0]); hang(m, 0, 0); q.n.patch = 0; yield;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(uv.length / 2 * 3), 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false })); m.frustumCulled = false; m.userData = { uv, own, up, glow }; put('cloth', m, [q.room!.spots.sail[0], 0, q.room!.spots.sail[2], 0]); yield; const half = uv.length >> 2; hang(m, 0, 0, 0, half); yield; hang(m, 0, 0, half); q.n.patch = 0; yield;
     put('torn', part(h, '', [], k => { for (const [x, z, r, s, c] of [[0, 0, 0.42, 0.3, 0xb0603f], [0.45, 0.2, 0.34, 0.26, 0xa8583a], [-0.4, 0.22, 0.3, 0.3, 0xb96a48], [0.1, 0.38, 0.36, 0.2, 0xb0603f]]) k.g.blob(r, c, x, r * s * 0.6, z, s, 0.35, 1); }), [q.room!.spots.host[0] + 0.35, 0, q.room!.spots.host[2] - 0.75, 0.4]);
   },
   tick(h, q, dt, night, low) {
@@ -117,9 +118,9 @@ const sail: Act = {
   },
 };
 /** The cloth from its corner: it hangs from the spar, fills a little, and a pull on the rope runs through it from right to left. */
-function hang(m: THREE.Mesh, t: number, wave: number) {
+function hang(m: THREE.Mesh, t: number, wave: number, from = 0, to = Infinity) {
   const { uv, up } = m.userData as { uv: number[]; up: number[] }, A = m.geometry.attributes.position as THREE.BufferAttribute, B = A.array as Float32Array, s = Math.sin, run = 1.25 - (1 - wave) * 1.7;
-  for (let i = 0, j = 0; i < uv.length; i += 2, j += 3) { const u = uv[i], v = uv[i + 1], o = 1 - v, b = s(Math.PI * u), e = wave > 0 ? Math.exp(-(((u - run) / 0.16) ** 2)) * Math.min(1, wave * 3) : 0; B[j] = (u - 0.5) * 8 * (1 - 0.05 * s(Math.PI * v)) + 0.03 * s(v * 9 + u * 3) * o; B[j + 1] = 0.35 + v * 4 - 0.09 * Math.abs(s(Math.PI * u * 5)) * v ** 6 + 0.62 * o ** 1.6 * b ** 0.8 + e * 0.12 * o; B[j + 2] = up[i / 2] + 0.34 * b * o ** 0.7 * v ** 0.4 + 0.07 * s(u * 25 + s(v * 3) * 1.2) * (1 - v * 0.6) + 0.018 * s(t * 0.9 + u * 7) * o + e * 0.34 * s(Math.PI * v); } A.needsUpdate = true;
+  for (let i = from * 2, j = from * 3, end = Math.min(uv.length, to * 2); i < end; i += 2, j += 3) { const u = uv[i], v = uv[i + 1], o = 1 - v, b = s(Math.PI * u), e = wave > 0 ? Math.exp(-(((u - run) / 0.16) ** 2)) * Math.min(1, wave * 3) : 0; B[j] = (u - 0.5) * 8 * (1 - 0.05 * s(Math.PI * v)) + 0.03 * s(v * 9 + u * 3) * o; B[j + 1] = 0.35 + v * 4 - 0.09 * Math.abs(s(Math.PI * u * 5)) * v ** 6 + 0.62 * o ** 1.6 * b ** 0.8 + e * 0.12 * o; B[j + 2] = up[i / 2] + 0.34 * b * o ** 0.7 * v ** 0.4 + 0.07 * s(u * 25 + s(v * 3) * 1.2) * (1 - v * 0.6) + 0.018 * s(t * 0.9 + u * 7) * o + e * 0.34 * s(Math.PI * v); } A.needsUpdate = true;
 }
 
 const hatch: Act = {
@@ -161,4 +162,4 @@ const border: Act = {
     put('bed', 1.1, 'Lie down on the left', () => h.wait(q, 'bed', 'Not now.', T.bed[0])); put('bed1', 1.1, 'Lie down on the right', () => h.wait(q, 'bed1', 'Not now.', T.bed1[0])); put('bill', 1.2, 'Read the bill', () => tell(h, ...T.bill));
   },
 };
-export const ACTS: Record<string, Act> = { bowls, tide, sail, hatch, border, ...MORE };
+export const ACTS: Record<string, Act> = { bowls, tide, sail, hatch, border, ...MORE, ...MORE3 };

@@ -1,23 +1,25 @@
 /** Draws a small shape in fewer triangles: one corner after another is pulled into its neighbour, the least missed first, until the next would lie more than `err` metres off any of the faces it stood in.
  *  It is the greatest distance that counts and not the mean: by the mean a narrow slat may go altogether. `P` are the places, `T` three of them for each triangle, `kind` its colour: where two colours meet the border holds its line.
  *  No place is moved or made up. Gives back which triangles stay (their old numbers) and the places of their corners. tests/game.test.mjs holds the outline of every part against its original. */
-export function fewer(P: ArrayLike<number>, T0: ArrayLike<number>, kind: ArrayLike<number>, err: number): { id: number[]; at: number[] } {
+export function fewer(P: ArrayLike<number>, T0: ArrayLike<number>, kind: ArrayLike<number>, err: number) { const it = thinning(P, T0, kind, err); let r = it.next(); while (!r.done) r = it.next(); return r.value; }
+/** The same with places to stop at, for a part that is made ready while somebody plays. */
+export function* thinning(P: ArrayLike<number>, T0: ArrayLike<number>, kind: ArrayLike<number>, err: number): Generator<void, { id: number[]; at: number[] }> {
   const M = P.length / 3, F: number[] = [], of: number[][] = Array.from({ length: M }, () => []); let id: number[] = [], T: number[] = []; for (let i = 0; i < T0.length; i += 3) if (T0[i] !== T0[i + 1] && T0[i + 1] !== T0[i + 2] && T0[i + 2] !== T0[i]) { id.push(i / 3); T.push(T0[i], T0[i + 1], T0[i + 2]); }
   const face = (a: number, b: number, c: number): [number, number, number] => { const x = P[a * 3], y = P[a * 3 + 1], z = P[a * 3 + 2], ex = P[b * 3] - x, ey = P[b * 3 + 1] - y, ez = P[b * 3 + 2] - z, fx = P[c * 3] - x, fy = P[c * 3 + 1] - y, fz = P[c * 3 + 2] - z; return [ey * fz - ez * fy, ez * fx - ex * fz, ex * fy - ey * fx]; };
   /** one plane, for all the corners that stand in it */ const plane = (u: number, v: number, w: number, a: number, at: number[]) => { const l = Math.hypot(u, v, w); if (l < 1e-12) return; const x = u / l, y = v / l, z = w / l, d = -(x * P[a * 3] + y * P[a * 3 + 1] + z * P[a * 3 + 2]); for (const p of at) { let have = false; for (const f of of[p]) if (Math.abs(F[f] - x) + Math.abs(F[f + 1] - y) + Math.abs(F[f + 2] - z) + Math.abs(F[f + 3] - d) < 0.004) { have = true; break; } if (!have) of[p].push(F.length); } F.push(x, y, z, d); };
   const miss = (p: number, v: number, most: number) => { const x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2]; let m = 0; for (const f of of[p]) { const d = Math.abs(F[f] * x + F[f + 1] * y + F[f + 2] * z + F[f + 3]); if (d > m) { m = d; if (m > most) break; } } return m; };
-  for (let t = 0; t < T.length; t += 3) { const a = T[t], b = T[t + 1], c = T[t + 2], n = face(a, b, c); plane(n[0], n[1], n[2], a, [a, b, c]); }
+  for (let t = 0; t < T.length; t += 3) { const a = T[t], b = T[t + 1], c = T[t + 2], n = face(a, b, c); plane(n[0], n[1], n[2], a, [a, b, c]); if (t % 900 === 897) yield; } yield;
   const first = new Int32Array(M + 1), to = new Int32Array(M), lock = new Uint8Array(M); let round = new Int32Array(0), rim = true;
   for (let pass = 0; pass < 30; pass++) {
     first.fill(0); for (const p of T) first[p]++; for (let i = 0, s = 0; i <= M; i++) { s += first[i]; first[i] = s; } round = new Int32Array(T.length); for (let i = T.length - 1; i >= 0; i--) round[--first[T[i]]] = (i / 3) | 0;
     const E: [number, number, number][] = [];
     for (let i = 0; i < T.length; i++) { const f = i - (i % 3), a = T[i], b = T[f + ((i + 1) % 3)]; let twin = -1; for (let r = first[b]; r < first[b + 1]; r++) { const t = round[r] * 3; for (let k = 0; k < 3; k++) if (T[t + k] === b && T[t + ((k + 1) % 3)] === a) twin = t / 3; }
       if (rim && (twin < 0 || kind[id[twin]] !== kind[id[f / 3]])) { /* a wall that stands on the edge */ const n = face(a, b, T[f + ((i + 2) % 3)]), ex = P[b * 3] - P[a * 3], ey = P[b * 3 + 1] - P[a * 3 + 1], ez = P[b * 3 + 2] - P[a * 3 + 2]; plane(ey * n[2] - ez * n[1], ez * n[0] - ex * n[2], ex * n[1] - ey * n[0], a, [a, b]); }
-      if (twin < 0 || a < b) E.push([0, a, b]); }
+      if (twin < 0 || a < b) E.push([0, a, b]); if (i % 1200 === 1199) yield; } yield;
     let n = 0; for (const e of E) { const [, a, b] = e, p = miss(a, b, err), q = miss(b, a, err); if (Math.min(p, q) > err) continue; const l = Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]) * 1e-3; /* of two that are missed alike the shorter goes first */ E[n++] = p <= q ? [p + l, a, b] : [q + l, b, a]; } E.length = n;
-    rim = false; E.sort((x, y) => x[0] - y[0]); lock.fill(0); for (let i = 0; i < M; i++) to[i] = i; let gone = 0;
+    yield; rim = false; E.sort((x, y) => x[0] - y[0]); lock.fill(0); for (let i = 0; i < M; i++) to[i] = i; let gone = 0;
     for (const [, a, b] of E) { if (lock[a] || lock[b]) continue; let ok = true; for (let r = first[a]; r < first[a + 1] && ok; r++) { const t = round[r] * 3, q = [to[T[t]], to[T[t + 1]], to[T[t + 2]]]; if (q.includes(b)) continue; const n = face(q[0], q[1], q[2]), m = face(q[0] === a ? b : q[0], q[1] === a ? b : q[1], q[2] === a ? b : q[2]), l = Math.hypot(...n) * Math.hypot(...m); if (l < 1e-14 ? Math.hypot(...n) > 1e-9 : n[0] * m[0] + n[1] * m[1] + n[2] * m[2] < 0.35 * l) ok = false; }
-      if (!ok) continue; to[a] = b; lock[a] = lock[b] = 1; for (const f of of[a]) if (!of[b].includes(f)) of[b].push(f); gone++; }
+      if (!ok) continue; to[a] = b; lock[a] = lock[b] = 1; for (const f of of[a]) if (!of[b].includes(f)) of[b].push(f); gone++; } yield;
     const T2: number[] = [], i2: number[] = [], seen = new Set<number>(); for (let t = 0; t < T.length; t += 3) { const a = to[T[t]], b = to[T[t + 1]], c = to[T[t + 2]]; if (a === b || b === c || c === a) continue; const m = Math.min(a, b, c), k = m === a ? (a * 65536 + b) * 65536 + c : m === b ? (b * 65536 + c) * 65536 + a : (c * 65536 + a) * 65536 + b; if (seen.has(k)) continue; seen.add(k); T2.push(a, b, c); i2.push(id[t / 3]); } T = T2; id = i2; if (!gone) break;
   }
   return { id, at: T };
