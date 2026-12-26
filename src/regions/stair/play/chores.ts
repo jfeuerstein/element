@@ -25,7 +25,7 @@ export function hears(o: At, size: number, u: number, side = 1): Stand { const h
 export function carries(o: At, size: number, f: [Foot3, Foot3]): Stand { return { ...o, h: 0.995, tilt: 0.05, nod: 0.05, feet: f, hands: [put(size, 0.15, 1.02, 0.44, [1, -0.5, -0.4], 0.3, [-0.35, 0.1, 0.9], [-0.3, 0.9, 0.1]), put(size, -0.15, 1.02, 0.44, [-1, -0.5, -0.4], 0.3, [0.35, 0.1, 0.9], [0.3, 0.9, 0.1])] }; }
 
 /** Both hands on the rope of the felt roof. `g`: where he has it (the lower hand is a hand's width under it), `k` 0 to 1 how far he leans back. He does not look up; he leans, and breathes, and leans. */
-export function hauls(o: At, g: P3, k: number, t = 0): Stand { const b = 0.012 * wave(t, 0.22) * (1 - k); return { ...o, h: mix(0.965, 0.88, k), tilt: mix(0.06, -0.42, k) + b, nod: mix(0.16, 0.34, k), side: 0.07, by: mix(0, -0.12, k), feet: feet(o, [0.13, 0.2 + 0.05 * k], [-0.14, -0.14, 0.0]), hands: [g.clone(), g.clone().add(V(0, -0.17, 0)).add(from({ p: V(), yaw: o.yaw }, 0, 0, -0.03))] }; }
+export function hauls(o: At, g: P3, k: number, t = 0): Stand { const b = 0.012 * wave(t, 0.22) * (1 - k); return { ...o, h: mix(0.965, 0.88, k), tilt: mix(0.06, -0.5, k) + b, nod: mix(0.16, 0.4, k), side: 0.07, by: mix(0, -0.24, k), feet: feet(o, [0.13, 0.22 + 0.12 * k], [-0.14, -0.14 + 0.06 * k]), hands: [g.clone(), g.clone().add(V(0, -0.17, 0)).add(from({ p: V(), yaw: o.yaw }, 0, 0, -0.03))] }; }
 /** One step towards the roof, and with it one hand's width of rope: the upper hand opens, goes down past the other and shuts again. `u` over the whole step. */
 export function gives(o: At, g: P3, u: number): Stand { const s = ease(u / 0.6), h = u < 0.5 ? ease(u * 2) : 1, a = g.clone().add(V(0, -0.17 * 2 * h, 0)), away = from({ p: V(), yaw: o.yaw }, 0.06, 0, 0.02).multiplyScalar(Math.sin(Math.PI * h)), q = hauls(o, g, 0.55 - 0.2 * Math.sin(u * Math.PI)); q.hands = [a.add(away), g.clone().add(V(0, -0.17, 0))]; q.feet = feet(o, [0.13, 0.12 + 0.13 * s], [-0.14, -0.2 + 0.06 * s, 0.25 * (1 - s)]); return q; }
 /** He opens both hands and looks at them. That is the only time anybody sees what is across the palms. */
@@ -53,7 +53,9 @@ export class Towel {
       for (let i = 0; i < n; i++) for (let j = 0; j < 5; j++) { const a = -1 + (2 * i) / n, b = -1 + (2 * (i + 1)) / n, c = j / 5, d = (j + 1) / 5; g.quad(at(a, d), at(b, d), at(b, c), at(a, c), j === 4 ? 0xe4dcca : 0xf4efe2); g.quad(at(b, d, -0.004), at(a, d, -0.004), at(a, c, -0.004), at(b, c, -0.004), 0xe4dcca); }
       for (let i = 0; i < 9; i++) { const a = -0.34 + i * 0.075, k = (q: number) => 0.8 + 0.022 * (q % 2 ? 1 : -1) * (q % 3 ? 1 : 0.4); g.beam(at(a, k(i), 0.004), at(a + 0.075, k(i + 1), 0.004), 0.0055, 0xc8702c); } g.beam([-0.02, 0.0, 0.0], [-0.012, 0.05, 0], 0.006, 0xc9bfa8); g.beam([-0.012, 0.05, 0], [0.012, 0.05, 0], 0.006, 0xc9bfa8); g.beam([0.012, 0.05, 0], [0.02, 0.0, 0], 0.006, 0xc9bfa8); this.m = thing(g); }
     if (this.m) { if (on) this.r.root.add(this.m); else this.m.removeFromParent(); } }
+  /** Where a joint is in the figure's own frame: up through the bones, never by way of the world. */
+  private at(q: THREE.Object3D): P3 { const v = V(); for (let o: THREE.Object3D | null = q; o && o !== this.r.root; o = o.parent) { o.updateMatrix(); v.applyMatrix4(o.matrix); } return v; }
   /** Between his two hands, wherever they are. After the body has been set. */
-  hang() { const m = this.m; if (!m?.parent) return; const a = this.r.hL.getWorldPosition(V()), b = this.r.hR.getWorldPosition(V()); this.r.root.worldToLocal(a); this.r.root.worldToLocal(b); m.position.addVectors(a, b).multiplyScalar(0.5).add(V(0, 0.07, 0.03)); }
+  hang() { const m = this.m; if (!m?.parent) return; const a = this.at(this.r.hL), b = this.at(this.r.hR); m.position.addVectors(a, b).multiplyScalar(0.5).add(V(0, 0.07, 0.03)); }
   close() { this.open(false); if (this.m) { this.m.geometry.dispose(); (this.m.children[0] as THREE.Mesh).geometry.dispose(); this.m = null; } }
 }
