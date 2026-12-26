@@ -1,7 +1,7 @@
 import type { Sheet } from './contract';
 import { edgeOf, tileOf, ACROSS, TILE } from './tiles';
 
-/** A point of the line where the drawn land of a region ends for now: x, z, and from how far one sees the mist rise on the way there. Where a wall or a gate stands on the line that is a step: the mist is only for whoever got over it. A distance that is left out is the one before. */
+/** A point of the line where the drawn land of a region ends for now: x, z, and from how far one sees the mist rise on the way there. On top of a wall that is a step: there the mist is only for whoever flies or leans on it. 0: something stands there that says enough by itself. A distance that is left out is the one before. */
 export type End = [x: number, z: number, near?: number];
 interface Side { ax: number; az: number; ex: number; ez: number; l: number; /** away from the drawn land */ nx: number; nz: number; near: number }
 /** The nearest point of the line: how far, where, which way it goes out from there. */
