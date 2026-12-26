@@ -93,7 +93,9 @@ export class Homes {
     let near: Out | null = null, nd = NEAR; for (const o of this.outs) { const D = Math.hypot(o.d.x - p.x, o.d.z - p.z); if (!this.in && D < nd) { nd = D; near = o; } }
     if (near) this.want(near.d); if (g.state === 'play' || g.state === 'talk') for (const q of this.live.values()) if (q.job) { const t = performance.now(); while (q.job && performance.now() - t < 2) if (q.job.next().done) q.job = null; break; }
     if (this.run) { g.pl.speed = this.run; } this.hold?.(); this.doors.late(); if (this.eye) { g.yaw += wrapAngle(this.eye.yaw - g.yaw) * Math.min(1, dt * 4); g.pitch = damp(g.pitch, this.eye.pitch, 4, dt); }
-    { const c = trueAt(TMPV.copy(w.cam.position)), n = this.in && !g.cutCam && Math.hypot(c.x - p.x, c.y - p.y - 1.45, c.z - p.z) < (this.gone > 0.5 ? 1.0 : 0.9) ? 1 : 0; this.gone = damp(this.gone, n, 16, dt); if (this.gone < 0.02) this.gone = 0; if (g.rig.u.uGone) g.rig.u.uGone.value = this.gone; if (this.gone > 0.3) g.rig.hull.visible = false; else if (this.in) g.rig.hull.visible = true; }
+    { // all there from 0.85 m, not there at all under 0.7: it is a switch, the dots are only the tenth of a second between. In a talk or a sitting view nobody stands between the eye and the one who speaks
+      const c = trueAt(TMPV.copy(w.cam.position)), set = !!g.cutCam || g.state === 'talk'; let n = 0; if (this.in) { if (Math.hypot(c.x - p.x, c.y - p.y - 1.45, c.z - p.z) < (this.gone > 0.5 ? 0.85 : 0.7)) n = 1; const a = w.actors.by.get(g.talkId ?? ''), l = a && !a.hide ? { x: a.x, y: a.y + 1.3, z: a.z } : g.cutCam ? trueAt(TMPW.copy(g.cutCam.l)) : null; if (set && l) { const dx = l.x - c.x, dz = l.z - c.z, L = dx * dx + dz * dz || 1, k = ((p.x - c.x) * dx + (p.z - c.z) * dz) / L; if (k > 0 && k < 0.94 && Math.hypot(c.x + dx * k - p.x, c.z + dz * k - p.z) < 0.42 && c.y + (l.y - c.y) * k < p.y + 1.85) n = 1; } }
+      this.gone = set && n ? 1 : n > this.gone ? Math.min(n, this.gone + dt * 10) : Math.max(n, this.gone - dt * 10); if (g.rig.u.uGone) g.rig.u.uGone.value = this.gone; if (this.gone > 0.3) g.rig.hull.visible = false; else if (this.in) g.rig.hull.visible = true; }
     g.inp.mute = this.in && g.state === 'play' ? (g.pl.mode === 'air' ? CALM_AIR : CALM) : NONE; if (this.in) this.room(this.in, dt); else this.talked(); abroad(this, dt);
   }
   /** Is somebody at home there, just now? */
@@ -150,4 +152,4 @@ export class Homes {
 const GLOW = () => new THREE.MeshBasicMaterial({ fog: false, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexColors: true, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
 /** From this height of the sea on there is water under the houses on legs. */
 export const WET = -0.15;
-const NONE: ReadonlySet<string> = new Set(), CALM: ReadonlySet<string> = new Set(['strike', 'rise', 'ally', 'mount']), CALM_AIR: ReadonlySet<string> = new Set([...CALM, 'jump']), TMP = new THREE.Color(), TMPV = new THREE.Vector3();
+const NONE: ReadonlySet<string> = new Set(), CALM: ReadonlySet<string> = new Set(['strike', 'rise', 'ally', 'mount']), CALM_AIR: ReadonlySet<string> = new Set([...CALM, 'jump']), TMP = new THREE.Color(), TMPV = new THREE.Vector3(), TMPW = new THREE.Vector3();
