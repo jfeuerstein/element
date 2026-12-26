@@ -22,7 +22,7 @@ export const turn = (L: Leaves, dt: number) => { if (L.t >= 1) return false; L.t
 const hash = (n: number) => { const q = Math.sin(n * 12.9898 + 4.1) * 43758.5453; return q - Math.floor(q); };
 type Lamp = { live: boolean; k: number; x: number; y: number; z: number; r: number; d?: number };
 interface Door { d: DoorAt; L: Leaves; i: number; /** when the house goes to bed and gets up */ bed: number; up: number; /** seconds somebody stays up because of a knock */ awake: number; times: number; at: number; flap: boolean }
-interface Out { a: Actor; door: Door | null; t: number; does: 'sweep' | 'idle' | 'sit' | 'talk'; to: [number, number]; step: 'in' | 'open' | 'out' | 'stay' | 'back' | 'home'; load?: Look['gear'] }
+interface Out { a: Actor; door: Door | null; t: number; does: 'sweep' | 'idle' | 'sit' | 'talk'; to: [number, number]; step: 'in' | 'open' | 'out' | 'stay' | 'back' | 'home'; load?: Look['gear']; /** how long he has been kept waiting, seconds */ held?: number }
 
 const /** so many doors have their two leaves, in this distance; from further off a door is one board */ DRAWN = 22, NEAR = 62, M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
 /** Paper with somebody behind it: a shape that crosses the light now and then, sits, bends down. Where a house sleeps, the paper is dark. */
@@ -91,11 +91,11 @@ export class Doors {
     const D = f.door!, d = D.d, a = f.a, g = this.g, p = g.pl.p, far = Math.hypot(d.x - p.x, d.z - p.z); f.t += dt; if (far > 75 || g.fight || g.chapter) { a.hide = true; f.door = null; if (D.L.a > 0) swing(D.L, 0, 0.3); return; }
     const go = (to: [number, number], v: number) => { const x = to[0] - a.x, z = to[1] - a.z, L = Math.hypot(x, z), s = v * dt; a.yaw += wrapAngle(Math.atan2(x, z) - a.yaw) * Math.min(1, dt * 9); if (L < 0.06) return true; a.x += x / L * Math.min(s, L); a.z += z / L * Math.min(s, L); const local = (a.x - d.x) * Math.sin(d.ry) + (a.z - d.z) * Math.cos(d.ry); a.y = damp(a.y, local < 0.05 ? d.y : g.w.ph.ground(a.x, a.z, a.y + 0.3, 0.35).y, 14, dt); a.speed = v + 1.6 * dt * 10 * 0.6; a.tx = a.hx = a.x; a.tz = a.hz = a.z; a.hy = a.y; a.hyaw = a.yaw; return false; };
     // two in one doorway: whoever comes out waits for the one who goes in
-    const me = far < 12 && Math.hypot(a.x - p.x, a.z - p.z) < 0.8;
+    const me = far < 12 && Math.hypot(a.x - p.x, a.z - p.z) < 0.8; f.held = me ? (f.held ?? 0) + dt : 0;
     if (f.step === 'open') { if (f.t > 0.45) { f.step = 'out'; f.t = 0; } }
-    else if (f.step === 'out') { if (!me && go(f.to, 1.15)) { f.step = 'stay'; f.t = 0; a.who = { ...a.who, pose: f.does }; a.hyaw = d.ry + (f.does === 'sweep' ? 1.2 : 0.3); a.speed = 0; } if (D.L.to === 1 && Math.hypot(a.x - d.x, a.z - d.z) > 1.1) swing(D.L, 0, 0.8); }
+    else if (f.step === 'out') { if (!me && go(f.to, 1.15)) { f.step = 'stay'; f.t = 0; a.who = { ...a.who, pose: f.does }; a.hyaw = d.ry + (f.does === 'sweep' ? 1.2 : 0.3); a.speed = 0; } if (D.L.to === 1 && Math.hypot(a.x - d.x, a.z - d.z) > 1.1) swing(D.L, 0, 0.8); else if (f.held > 2) { /* somebody plants himself before the door: then not now, and the door is free to be knocked at */ f.step = 'home'; f.t = 0; swing(D.L, 1, 0.4); } }
     else if (f.step === 'stay') { if (f.t > (f.does === 'sweep' ? 26 : 17) && g.state === 'play') { f.step = 'back'; f.t = 0; a.who = { ...a.who, pose: 'idle' }; } }
-    else if (f.step === 'back') { const door = this.at(d, 0, 0.75); if (!me && go(door, 1.15)) { f.step = 'home'; f.t = 0; swing(D.L, 1, 0.5); } if (f.t > 12) { f.step = 'home'; f.t = 0; } }
+    else if (f.step === 'back') { const door = this.at(d, 0, 0.75); if (!me && go(door, 1.15)) { f.step = 'home'; f.t = 0; swing(D.L, 1, 0.5); } if (f.step === 'back' && f.t > 12) { f.step = 'home'; f.t = 0; swing(D.L, 1, 0.5); } }
     else if (f.step === 'home') { if (D.L.a > 0.6 && go(this.at(d, 0, -0.62), 1.1)) { a.hide = true; a.y -= 40; f.door = null; swing(D.L, 0, 0.7); this.wait = Math.max(this.wait, 5 + Math.random() * 9); } }
   }
 

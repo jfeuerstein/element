@@ -17,6 +17,7 @@ import { sit, type View } from './pass';
 import { abroad, ACTS, soup } from './acts';
 import { Doors, leaves, type Leaves, swing, turn, WIDE } from './doors';
 import { grab } from './second';
+import { TU } from './tuning';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), KEPT = 3, NEAR = 46;
 export type Use = { x: number; y: number; z: number; r: number; label: string; fn: () => void; pri?: number };
@@ -69,7 +70,7 @@ export class Homes {
     const g = this.g, p = g.pl, d = o.d, q = this.want(d), me = this; g.state = 'cine'; g.dismount(); g.w.fx.clear();
     g.run((function* (): Co {
       me.eye = { yaw: d.ry, pitch: -0.16 }; const s0 = me.at(d, 0.04, 0.5, false); yield* me.walk(s0, 2.4, d.ry + Math.PI); yield* me.open(o.L, d, false, 0, d.y); o.col.y0 = -900; o.col.y1 = -899; me.finish(q); yield* me.walk(me.at(d, 0, -0.35, false), 2.5);
-      yield* me.dark(() => { me.hold = null; grab.w = 0; me.arrive(q); const [x, z] = me.at(d, 0, q.room!.d / 2 - 0.85); p.place(x, deepOf(q.i) + 0.02, z, d.ry + Math.PI); /* the eye comes round from beside him: behind him is the wall */ g.yaw = d.ry + 1.05; g.pitch = -0.16; g.camSnap = 0; me.eye = { yaw: d.ry + 0.42, pitch: -0.2 }; q.pair.L.a = 1; swing(q.pair.L, 0, 0.62); o.L.a = o.L.to = 0; o.L.t = 1; o.col.y0 = d.y; o.col.y1 = d.y + d.h; });
+      yield* me.dark(() => { me.hold = null; grab.w = 0; me.arrive(q); const [x, z] = me.at(d, 0, q.room!.d / 2 - 0.85); p.place(x, deepOf(q.i) + 0.02, z, d.ry + Math.PI); /* the eye comes round from beside him: behind him is the wall */ const s = me.side(q); g.yaw = d.ry + s * TU.inFrom; g.pitch = -0.16; g.camSnap = 0; me.eye = { yaw: d.ry + s * TU.inTo, pitch: -0.2 }; q.pair.L.a = 1; swing(q.pair.L, 0, 0.62); o.L.a = o.L.to = 0; o.L.t = 1; o.col.y0 = d.y; o.col.y1 = d.y + d.h; });
       yield* me.walk(me.at(d, 0, q.room!.d / 2 - 2.05), 2.2); me.eye = null; g.au.play('latch'); g.ui.fade.style.transition = ''; g.state = 'play'; g.inp.flush(); g.save(true); if (g.s.flags.open && !g.s.flags.button_waits) { g.s.flags.button_waits = 1; g.ui.hint(LINES.button, 5); }
     })());
   }
@@ -82,6 +83,8 @@ export class Homes {
     })());
   }
   private eye: { yaw: number; pitch: number } | null = null;
+  /** On which side of him the eye has more room while he walks in: 1 or -1. A post or a hanging cloth may stand in the way on one. */
+  private side(q: Live) { const g = this.g, a = TU.inFrom, b = TU.inTo, of = (s: number) => Math.min(...[[0.85, a], [1.45, (a + b) / 2], [2.05, b]].map(([back, y]) => { const [x, z] = this.at(q.d, 0, q.room!.d / 2 - back), yaw = q.d.ry + s * y, p = -0.18, v = new THREE.Vector3(Math.sin(yaw) * Math.cos(p), -Math.sin(p), Math.cos(yaw) * Math.cos(p)); return g.room({ x, y: deepOf(q.i), z }, TU.camHeight, yaw, v, g.dist * 0.7, new THREE.Vector3()); })); return of(-1) > of(1) + 0.25 ? -1 : 1; }
   /** Inside: nothing of the open country is drawn any more, and whoever is along stands where he is in nobody's way. */
   private arrive(q: Live) { const g = this.g, w = g.w; this.in = q; q.used = w.time; w.ph.indoor = true; w.inside = q.name; q.stage.visible = true; this.sunT = 0; w.relight(); const h = HOMES[q.d.id].host, home = h && w.actors.by.get(h.id); if (home) w.actors.ensure(home); const a = g.s.ally ? w.actors.by.get(g.s.ally) : null, s = q.room!.spots.ally; if (a) { const [x, z] = this.at(q.d, s[0], s[2]); w.actors.place(a, x, deepOf(q.i), z, s[3] + q.d.ry); a.hide = false; a.tx = x; a.tz = z; a.run = 0; } }
   private part() { const g = this.g, q = this.in!; q.stage.visible = false; this.in = null; g.w.inside = ''; g.w.ph.indoor = false; g.w.relight(); if (g.s.ally) { const a = g.w.actors.by.get(g.s.ally); if (a) a.hide = true; } }
