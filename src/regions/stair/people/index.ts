@@ -2,11 +2,11 @@
 import { addBodies, dropBodies } from '../../../models/bodies';
 import { addHeads, dropHeads } from '../../../models/heads';
 import { BEARING } from '../../../models/bearing';
-import { SAY, STANCE } from '../../../models/stance';
+import { SAY, SIT, STANCE } from '../../../models/stance';
 import type { Pack } from '../../../models/figure';
-import { SAYS, STANCES, WALKS } from './cast';
+import { SAYS, SITS, STANCES, WALKS } from './cast';
 export { CARRY, laden, PEOPLE, unladen } from './cast'; export { DYES, OUTFITS, wear } from './outfits';
 const named = <T>(files: Record<string, T>) => Object.fromEntries(Object.entries(files).map(([k, v]) => [k.replace(/^.*\/|\.ts$/g, ''), v]));
 const heads = named(import.meta.glob('./heads/*.ts', { eager: true, import: 'HEAD' }) as Record<string, Pack>), bodies = named(import.meta.glob('./bodies/*.ts', { eager: true, import: 'BODY' }) as Record<string, Pack>);
-export function open() { addHeads(heads); addBodies(bodies as any); Object.assign(STANCE, STANCES); Object.assign(BEARING, WALKS); Object.assign(SAY, SAYS); }
-export function close() { dropHeads(Object.keys(heads)); dropBodies(Object.keys(bodies)); for (const id in STANCES) delete STANCE[id]; for (const id in WALKS) delete BEARING[id]; for (const id in SAYS) delete SAY[id]; }
+export function open() { addHeads(heads); addBodies(bodies as any); Object.assign(STANCE, STANCES); Object.assign(BEARING, WALKS); Object.assign(SAY, SAYS); Object.assign(SIT, SITS); }
+export function close() { dropHeads(Object.keys(heads)); dropBodies(Object.keys(bodies)); for (const id in STANCES) delete STANCE[id]; for (const id in WALKS) delete BEARING[id]; for (const id in SAYS) delete SAY[id]; for (const id in SITS) delete SIT[id]; }

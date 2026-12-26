@@ -7,14 +7,14 @@ export interface Dye { coat: number; trim: number; sash: number; pants: number; 
 const base = { seed: 5, build: 'plain', coat: 0xd6a85f, trim: 0x7a3a34, under: 0xf0e4c8, pants: 0x5d5148, sash: 0x5a4632, edge: 'all' } as const;
 /** `s_mill`: bakers and potters. 1 apron, 2 flour cloth over the shoulder, 3 sack. */
 export const OUTFITS: Outfit[] = [
-  { id: 's_mill', look: { ...base }, is: { length: 'knee', cut: 'robe', sleeve: 'tight', legs: 'loose', foot: 'slipper', neck: 'cross' }, ways: [{ on: [1] }, { on: [1, 2] }, { on: [2] }, { on: [3], bag: true }, { on: [1, 3], bag: true }, { on: [] }] },  /** `s_rope`: whoever pulls. 1 the coil of rope. */
-  { id: 's_rope', look: { ...base }, is: { length: 'short', cut: 'robe', sleeve: 'short', legs: 'loose', foot: 'slipper', neck: 'cross' }, ways: [{ on: [1] }, { on: [] }] },
+  { id: 's_mill', look: { ...base }, is: { length: 'knee', cut: 'robe', sleeve: 'tight', legs: 'loose', foot: 'slipper', neck: 'cross' }, ways: [{ on: [1] }, { on: [1, 2] }, { on: [2] }, { on: [3], bag: true }, { on: [1, 3], bag: true }, { on: [] }] },  /** `s_rope`: whoever pulls. 1 the coil of rope, 2 the strap, 3 neck cloth. In the big rope of the gorge: a way without 1 and 2. */
+  { id: 's_rope', look: { ...base }, is: { length: 'short', cut: 'robe', sleeve: 'short', legs: 'loose', foot: 'slipper', neck: 'cross' }, ways: [{ on: [1] }, { on: [1, 3] }, { on: [2] }, { on: [2, 3] }, { on: [] }, { on: [3] }] },
   /** `s_desk`: whoever writes. */
   { id: 's_desk', look: { ...base }, is: { length: 'long', cut: 'robe', sleeve: 'tight', legs: 'loose', foot: 'slipper', neck: 'cross' }, ways: [{ on: [] }] },
   /** `s_vat`: whoever stands at a vat. */
-  { id: 's_vat', look: { ...base }, is: { length: 'short', cut: 'robe', sleeve: 'short', legs: 'loose', foot: 'slipper', neck: 'cross' }, ways: [{ on: [] }] },
-  /** `s_oil`: whoever stands in the spray. */
-  { id: 's_oil', look: { ...base }, is: { length: 'knee', cut: 'robe', sleeve: 'short', legs: 'loose', foot: 'boot', neck: 'cross' }, ways: [{ on: [] }] },
+  { id: 's_vat', look: { ...base }, is: { length: 'long', cut: 'robe', sleeve: 'short', legs: 'loose', foot: 'slipper', neck: 'cross' }, ways: [{ on: [] }] },
+  /** `s_oil`: whoever stands in the spray. 1 the hood, thrown back. */
+  { id: 's_oil', look: { ...base }, is: { length: 'knee', cut: 'robe', sleeve: 'short', legs: 'loose', foot: 'boot', neck: 'cross' }, ways: [{ on: [1] }, { on: [] }] },
   /** `s_small`: children. */
   { id: 's_small', kid: true, look: { ...base }, is: { length: 'long', cut: 'robe', sleeve: 'tight', legs: 'loose', foot: 'slipper', neck: 'cross' }, ways: [{ on: [] }] },
 ];
@@ -33,6 +33,6 @@ export const DYES: Record<string, Dye[]> = {
 };
 /** Somebody in one of the ways to wear an outfit, in one of its dyes. */
 export function wear(l: Look, id: string, way = 0, dye = 0): Look {
-  const o = OUTFITS.find(o => o.id === id)!, w = o.ways[way % o.ways.length], D = DYES[id], { over, shawl, ...c } = D[dye % D.length], n = (l.seed ?? 0) % 3, as = n < 2 && !l.as && !(`${l.id}` in STANCES) && l.gear !== 'cane' && (id !== 's_rope' || w.on.includes(1)) ? `trade.${id.slice(2)}${n ? '-' : ''}` : l.as; // two of three stand as their trade does, the third as they please
+  const o = OUTFITS.find(o => o.id === id)!, w = o.ways[way % o.ways.length], D = DYES[id], { over, shawl, ...c } = D[dye % D.length], n = (l.seed ?? 0) % 3, as = n < 2 && !l.as && !(`${l.id}` in STANCES) && l.gear !== 'cane' && (id !== 's_rope' || w.on.includes(1) || w.on.includes(2)) ? `trade.${id.slice(2)}${n ? '-' : ''}` : l.as; // two of three stand as their trade does, the third as they please
   return { ...l, ...o.is, as, under: 0xeee4cd, wrap: 0xa89c84, ...c, fore: 'bare', edge: 'all', scarf: 0, fur: 0, gear: 'none', dress: { id, on: w.on, over, shawl, layer: 0xeee4cd } };
 }

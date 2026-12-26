@@ -3,7 +3,7 @@ import type { Who } from '../../../data/cast';
 import type { Bearing } from '../../../models/bearing';
 import type { Stance } from '../../../models/stance';
 import type { Look } from '../../../models/people';
-import { mirror, type Hand } from '../../../models/moves';
+import { mirror, type Draw, type Hand } from '../../../models/moves';
 const who = (id: string, name: string, role: string, at: [number, number, number?, number?], look: Look, o: Partial<Who> = {}): Who => ({ id: `stair.${id}`, name, role, at, look: { id: `stair.${id}`, seed: [...id].reduce((a, q) => (a * 31 + q.charCodeAt(0)) % 997, 7), ...look }, ...o });
 export const PEOPLE: Who[] = [
   who('eda', 'Eda', 'Keeper of the Twelfth', [798, -2371], { edge: 'neck', fore: 'bare', foot: 'boot', stand: 4, build: 'reed', scale: 1.045, legs: 'bare', rest: 0, face: 2, own: { wd: -0.075, len: 0.085, hol: 1, ck: 0.007, jw: 0.002, ch: 0.004, cd: 0.004, nl: 0.0072, hump: 0.75, nt: -0.0045, nw: 0.002, ex: -0.0006, eh: -0.44, ew: -0.06, et: -0.0022, by: -0.0016, er: 0.32, mw: 0.24, nk: -0.003, mid: 1.8, mc: 0.6, ms: 1.6, mp: -0.4 }, bangs: 'up', brow: 1.5, skin: 0x935f3e, hair: 0xf1ede3, eye: 0x7f9a92, fem: 1, age: 'elder', hairStyle: 'bun', sleeve: 'wide', cut: 'robe', length: 'knee', neck: 'cross', belt: 'wide', coat: 0xbfae72, trim: 0x23616b, under: 0xe4dbc4, pants: 0x5d564b, sash: 0x4d463c, boot: 0x3b3733, panel: 0xd9d2bf, scarf: 0, piece: ['stair.eda.ladle'] }, { pitch: 0.8, pose: 'idle' }),
@@ -16,6 +16,8 @@ const OVER: Hand = { at: [0.54, 0.22, -0.06], el: [0.35, -1, 0.35], fist: 0.3, f
 const CROSS: Hand = { at: [-0.31, -0.36, 0.5], el: [1, -0.7, 0], fist: 0.75, f: [-1, -0.12, -0.35], p: [0, -0.6, -0.8] };
 /** One hand up at the rim of the basket on her head, the other fist on her hip. */
 const RIM: Hand = { at: [0.2, 0.56, 0.12], el: [1, -0.3, -0.1], fist: 0.12, f: [-0.35, 0.9, 0.15], p: [-0.9, 0.35, 0] }, AKIMBO: Hand = { at: [0.2, -0.56, 0.16], el: [1, 0.1, -0.35], fist: 0.7, f: [-0.6, -0.5, 0.6], p: [-1, 0, -0.2] };
+/** One hand has hold of the rope that comes over the shoulder. */
+const HOLD: Hand = { at: [-0.08, -0.3, 0.42], el: [1, -0.9, -0.1], fist: 0.9, f: [-0.8, 0.5, 0], p: [0, 0, -1] };
 /** One forearm up the other sleeve. */
 const CUFF: Hand = { at: [-0.35, -0.5, 0.36], el: [1, -0.6, -0.15], fist: 0.5, f: [-1, 0, 0.05], p: [0, -0.3, -1] };
 /** A drawing and the same turned over, for the next one who wears these clothes; the coil of rope lies on one shoulder only, so there the hands stay and the legs change. */
@@ -30,20 +32,33 @@ export const STANCES: Record<string, Stance> = {
   // Whoever wears the clothes of a trade stands as the trade has taught them (`wear` in outfits.ts; the second of each is the first turned over, or another drawing)
   /** wipes the flour off on the apron, one hand in the other's way */
   ...both('trade.mill', { h: 0.985, by: [0.05, 0.02], hip: [-0.16, -0.04, -0.14], chest: [0.12, 0.08, 0.1], head: [0.3, 0.1, 0.05], l: F(0.07, -0.03, 0.3), r: F(-0.16, 0.12, -0.6, 0, -0.1), arm: 24, turn: 1, L: { at: [-0.18, -0.68, 0.36], el: [1, -0.1, -0.5], fist: 0.45, f: [-0.8, -0.5, 0.1], p: [-0.2, 0, -1] }, R: { at: [0.12, -0.6, 0.42], el: [-1, -0.1, -0.5], fist: 0.45, f: [0.8, -0.5, 0.1], p: [0.2, 0, -1] } }),
-  /** hangs back from his own rope as if somebody were still pulling at the other end: one hand has hold of it at the breast, the other lies on the coil */
-  ...both('trade.rope', { h: 0.98, by: [-0.06, -0.05], hip: [0.3, -0.16, 0.17], chest: [-0.18, -0.2, -0.17], head: [0.16, 0.14, 0.1], l: F(0.21, 0.24, 0.5, -0.12, 0.1), r: F(-0.085, -0.06, -0.35), arm: 24, turn: 1, L: { at: [-0.08, -0.3, 0.42], el: [1, -0.9, -0.1], fist: 0.9, f: [-0.8, 0.5, 0], p: [0, 0, -1] }, R: { at: [-0.3, -0.62, 0.14], el: [-1, 0.2, -0.7], fist: 0.45, f: [0.2, -0.6, 0.7], p: [0.3, -0.9, 0] } }, false),
+  /** the weight laid back a little on one leg, as if somebody were still pulling at the other end; one hand has hold of the rope at the breast, the other hangs */
+  ...both('trade.rope', { h: 0.985, by: [-0.05, -0.03], hip: [0.2, -0.1, 0.12], chest: [-0.12, -0.08, -0.12], head: [0.14, 0.06, 0.08], l: F(0.17, 0.14, 0.45, 0, 0.1), r: F(-0.08, -0.05, -0.32), arm: 24, turn: 1, L: HOLD, R: { at: [-0.25, -0.92, 0.06], el: [-0.7, 0.1, -1], fist: 0.35 } }, false),
   /** upright, feet together, each hand up the other cuff: clean hands stay clean */
   ...both('trade.desk', { h: 1, by: [0.0, 0.01], hip: [0.06, -0.03, 0.02], chest: [-0.04, 0.02, -0.02], head: [0.1, 0.13, 0.07], l: F(0.06, 0.03, 0.22), r: F(-0.06, -0.01, -0.26), arm: 24, turn: 1, L: CUFF, R: { ...other(CUFF), at: [0.35, -0.44, 0.44] } }),
-  /** wet to the elbow, so the hands are held away from everything */
-  ...both('trade.vat', { h: 0.975, by: [0.03, 0.02], hip: [-0.1, -0.06, -0.07], chest: [0.08, 0.06, 0.05], head: [-0.16, 0.06, -0.06], l: F(0.19, -0.02, 0.5), r: F(-0.22, 0.09, -0.55), arm: 24, turn: 1, L: { at: [0.36, -0.6, 0.38], el: [1, 0.1, -0.8], fist: 0.12, f: [0.2, -0.75, 0.6], p: [-0.3, -0.4, -0.9] }, R: { at: [-0.42, -0.62, 0.3], el: [-1, 0.1, -0.8], fist: 0.12, f: [-0.25, -0.8, 0.5], p: [0.3, -0.4, -0.9] } }),
-  /** thirty years beside falling water: one ear forward, a hand behind it */
-  ...both('trade.oil', { h: 0.98, by: [0.03, 0.05], hip: [-0.1, 0.06, -0.09], chest: [-0.2, 0.2, 0.08], head: [-0.6, 0.02, -0.16], l: F(0.1, 0.12, 0.35), r: F(-0.15, -0.08, -0.5), arm: 24, turn: 1, L: { at: [0.06, 0.2, 0.2], el: [1, -0.45, 0.25], fist: 0.12, f: [-0.12, 1, 0.05], p: [-0.35, 0, 1] }, R: { at: [-0.28, -0.9, 0.02], el: [-0.7, 0.1, -1], fist: 0.3 } }),
+  /** wet to the elbow: elbows in, the lower arms held out in front so that they drip on nothing */
+  ...both('trade.vat', { h: 0.99, by: [0.03, 0.01], hip: [-0.08, -0.03, -0.07], chest: [0.05, 0.05, 0.05], head: [-0.12, 0.1, -0.05], l: F(0.08, -0.02, 0.3), r: F(-0.13, 0.08, -0.4), arm: 24, turn: 1, L: { at: [0.04, -0.5, 0.5], el: [0.25, -1, -0.5], fist: 0.12, f: [0.05, -0.5, 0.85], p: [-0.25, -0.85, -0.45] }, R: { at: [-0.06, -0.56, 0.44], el: [-0.25, -1, -0.5], fist: 0.12, f: [-0.05, -0.6, 0.8], p: [0.25, -0.8, -0.5] } }),
+  /** thirty years beside falling water: one ear forward */
+  'trade.oil': { h: 0.985, by: [0.02, 0.03], hip: [-0.08, 0.03, -0.07], chest: [-0.14, 0.14, 0.07], head: [-0.5, 0.02, -0.16], l: F(0.1, 0.08, 0.35), r: F(-0.13, -0.05, -0.45), arm: 24, turn: 1, L: { at: [0.25, -0.92, 0.1], el: [0.7, 0.1, -1], fist: 0.25 }, R: { at: [-0.25, -0.92, 0.02], el: [-0.7, 0.1, -1], fist: 0.3 } },
+  /** and a hand behind it */
+  'trade.oil-': { h: 0.985, by: [-0.02, 0.04], hip: [0.08, 0.03, 0.07], chest: [0.16, 0.16, -0.07], head: [0.55, 0.02, 0.14], l: F(0.14, -0.05, 0.45), r: F(-0.1, 0.1, -0.35), arm: 24, turn: 1, R: { at: [0.1, 0.2, 0.14], el: [-1, -0.45, 0.2], fist: 0.15, f: [0.05, 1, 0], p: [0.5, 0, 0.85] }, L: { at: [0.25, -0.92, 0.04], el: [0.7, 0.1, -1], fist: 0.3 } },
   /** one foot on the other, the hand that has come out of its sleeve behind the back, chin up at whoever is tall */
   'trade.small': { h: 1, by: [0.05, 0], hip: [0.1, 0, -0.12], chest: [-0.06, 0.02, 0.12], head: [0.16, -0.14, 0.14], l: F(0.05, 0.0, 0.3), r: { at: [0.035, 0.075], yaw: 0.35, y: 0.055, heel: 0.15, knee: -0.2 }, arm: 24, turn: 1, L: { at: [0.3, -0.88, 0.12], el: [1, 0.1, -0.7], fist: 0.3 }, R: { at: [0.02, -0.66, -0.3], el: [-1, -0.2, -0.6], fist: 0.4, f: [0.9, -0.2, -0.2], p: [0, 0, -1] } },
   /** on tiptoe, both hands at an edge that is too high */
   'trade.small-': { h: 1.05, by: [0.0, 0.06], hip: [-0.06, 0.05, 0.03], chest: [0.1, 0.1, -0.03], head: [-0.1, -0.2, 0], l: F(0.05, 0.03, 0.1, 0.55), r: F(-0.055, -0.02, -0.15, 0.7), arm: 24, turn: 1, L: { at: [0.02, -0.12, 0.62], el: [1, -0.9, 0], fist: 0.5, f: [-0.1, -0.2, 1], p: [0, -1, 0] }, R: { at: [-0.04, -0.12, 0.62], el: [-1, -0.9, 0], fist: 0.5, f: [0.1, -0.2, 1], p: [0, -1, 0] } },
 };
-const DESK: Bearing = { tip: 0.02, lead: 0.0, breast: 0.0, drop: 0, track: 0.04, toe: 0.1, chin: 0.06, arms: { keep: [CUFF, { ...other(CUFF), at: [0.35, -0.44, 0.44] }] } }, ROPE: Bearing = { tip: 0.1, lead: -0.02, breast: 0.03, drop: 0.01, track: 0.1, toe: 0.16, chin: -0.02, arms: { wide: 0.12, bend: 0.2, fist: 0.5, sway: 1.1, keep: [{ at: [-0.08, -0.3, 0.42], el: [1, -0.9, -0.1], fist: 0.9, f: [-0.8, 0.5, 0], p: [0, 0, -1] }, null] } };
+const on = (x: number, y: number, z: number, el: Hand['el'], fist: number, f: Hand['f'], p: Hand['p']): Hand => ({ at: [0, 0, 0], to: [x, y, z], el, fist, f, p }), K = (x: number, z: number, yaw: number, heel = 0) => ({ at: [x, z] as [number, number], yaw, heel }), sat = (chest: Draw['chest'], head: Draw['head'], L: Hand, R: Hand, l: Draw['l'], r: Draw['r'], hip: Draw['hip'] = [0.04, -0.04, 0.01]): Draw => ({ h: 0.49, by: [0, 0], hip, chest, head, L, R, l, r, sk: 0 });
+/** How each trade sits: hands where the work has left them, both feet under the knees, so that a long skirt lies over two of them. */
+export const SITS: Record<string, Draw> = {
+  'trade.mill': sat([-0.06, 0.14, 0.04], [0.12, 0.0, 0.06], on(-0.03, 0.6, 0.3, [1, -0.5, -0.3], 0.4, [-0.8, -0.2, 0.4], [0, -1, 0]), on(0.03, 0.615, 0.34, [-1, -0.5, -0.3], 0.4, [0.8, -0.2, 0.4], [0, -1, 0.1]), K(0.13, 0.41, 0.25), K(-0.14, 0.45, -0.3)),
+  'trade.rope': sat([-0.08, 0.36, 0.05], [0.12, -0.06, 0.06], on(0.09, 0.52, 0.5, [1, -0.3, -0.2], 0.3, [-0.5, -0.7, 0.4], [0, -0.4, -1]), on(-0.07, 0.49, 0.53, [-1, -0.3, -0.2], 0.35, [0.5, -0.7, 0.4], [0, -0.4, -1]), K(0.19, 0.4, 0.4), K(-0.19, 0.46, -0.45), [0.05, 0.12, 0.02]),
+  'trade.desk': sat([-0.03, 0.03, 0], [0.06, 0.12, 0.05], on(-0.08, 0.63, 0.27, [1, -0.5, -0.2], 0.5, [-1, 0, 0.05], [0, -0.3, -1]), on(0.08, 0.66, 0.32, [-1, -0.5, -0.2], 0.5, [1, 0, 0.05], [0, -0.3, -1]), K(0.085, 0.43, 0.08), K(-0.085, 0.45, -0.1)),
+  'trade.vat': sat([0.04, 0.1, 0.03], [-0.1, 0.06, -0.05], on(0.15, 0.6, 0.38, [1, -0.6, -0.3], 0.1, [-0.05, 0.05, 1], [0, 1, 0]), on(-0.15, 0.6, 0.4, [-1, -0.6, -0.3], 0.12, [0.05, 0.05, 1], [0, 1, 0]), K(0.12, 0.42, 0.2), K(-0.12, 0.45, -0.25)),
+  'trade.oil': sat([-0.12, 0.2, 0.05], [-0.45, 0.02, -0.14], on(0.15, 0.6, 0.34, [1, 0, -0.4], 0.6, [-0.3, -0.5, 0.8], [0, -1, 0]), on(-0.15, 0.6, 0.36, [-1, 0, -0.4], 0.6, [0.3, -0.5, 0.8], [0, -1, 0]), K(0.16, 0.4, 0.35), K(-0.16, 0.44, -0.4)),
+  /** hands at the edge of the bench, feet crossed in the air */
+  'trade.small': sat([0.02, 0.12, 0.05], [0.14, -0.12, 0.1], on(0.2, 0.52, 0.06, [0.6, 0.1, -1], 0.5, [0, -0.8, 0.5], [0, -0.3, -1]), on(-0.2, 0.52, 0.06, [-0.6, 0.1, -1], 0.5, [0, -0.8, 0.5], [0, -0.3, -1]), K(0.05, 0.42, 0.0, 0.15), K(-0.03, 0.46, 0.05, 0.3)),
+};
+const DESK: Bearing = { tip: 0.02, lead: 0.0, breast: 0.0, drop: 0, track: 0.04, toe: 0.1, chin: 0.06, arms: { keep: [CUFF, { ...other(CUFF), at: [0.35, -0.44, 0.44] }] } }, ROPE: Bearing = { tip: 0.1, lead: -0.02, breast: 0.03, drop: 0.01, track: 0.1, toe: 0.16, chin: -0.02, arms: { wide: 0.12, bend: 0.2, fist: 0.5, sway: 1.1, keep: [HOLD, null] } };
 export const WALKS: Record<string, Bearing> = {
   /** the same hands on the way across a street: nobody who writes swings his arms, nobody who pulls lets go of the rope */
   'trade.desk': DESK, 'trade.desk-': DESK, 'trade.rope': ROPE, 'trade.rope-': ROPE,
