@@ -261,3 +261,36 @@ def imrae(h):
     p0, p1 = c + o * .0050 - unit(s1 + s2 * .25) * .0370, c + o * .0050 + unit(s1 + s2 * .25) * .0370; h.tail([p0, (p0 + p1) / 2, p1], .0024, .0024, prof=((0, 1.), (.5, .9), (.92, 1.), (.97, 1.9), (1, 1.2)), n=9, m=6, c=TIE, L=.8)
     for sg, k in ((1, 1.), (-1, .92)):
         h.lock([(60 * sg, .1500, .0020), (74 * sg, .1470, .0095), (92 * sg, .1330, .0135), (108 * sg, .1080, .0150), (118 * sg, .0800, .0140 * k)], [.0040, .0085, .0095, .0072, .0008], th=.0060, c=GREY); h.lock([(66 * sg, .1330, .0015), (80 * sg, .1310, .0085), (97 * sg, .1170, .0125), (110 * sg, .0920, .0140), (117 * sg, .0660, .0135 * k)], [.0026, .0056, .0064, .0050, .0006], th=.0050, c=GREY)
+def dandelion(h, hl, c, R, cuts, tw=-34., nr=20):
+    """A ball of frizz as one drawn mass: a few deep cuts, all raked the same way as if somebody had just blown on it, run from the face over to a whorl at the back. hl: the hairline, (angle seen from the front, degrees round the head, height). c, R: middle and half axes of the ball, R[2] = (depth in front over the brow, beside the cheek, below, behind). cuts: (angle, how deep, how wide it opens)."""
+    c = np.array(c, float); H = np.array(hl, float); n = len(cuts); U = []      # one turn round the ball: (angle, radius, which cut, how much of its depth, is it the wall)
+    for i, (a, d, w) in enumerate(cuts):
+        a1 = cuts[(i + 1) % n][0] + (360 if i == n - 1 else 0); U += [(a - 26 * d, 0., i, 1., 1), (a + w * .34, 0., i, .80, 0), (a + w * .74, -.012, i, .34, 0), (a + w, -.018, i, .0, 0)]
+        for k in range(1, 7): u = k / 7; U.append((lerp(a + w, a1, u), .034 * np.sin(np.pi * u) - .018 * (1 - u) ** 2, i, 0., 0))
+        U += [(a1 - 1.2, .012, i, 0., 0), (a1 + .4, -.012, (i + 1) % n, .0, 1), (a1 - 4, -.010, (i + 1) % n, .50, 1)]
+    m = len(U); t = np.concatenate([[0, .02, .07], np.linspace(.14, 1, nr)]); G = np.zeros((len(t), m, 3)); sm = lambda x: x * x * (3 - 2 * x)
+    for j, (a, r0, i, k, _) in enumerate(U):
+        d = cuts[i][1]; f = (a + 90) % 360 - 90; g = abs(f - 90) if f > -90 else 180; g = min(g, 360 - g); sg = 1 if np.cos(np.radians(a)) >= 0 else -1; az, y = (np.interp(g, H[:, 0], H[:, q]) for q in (1, 2)); y += .0045 * np.sin(a * .105 + 1.) * (g < 95); up = np.sin(np.radians(a)); fz = lerp(R[2][1], R[2][0], up ** 1.) if up > 0 else lerp(R[2][1], R[2][2], (-up) ** 1.4); q0 = h.at(sg * az, y, -.0030); q1 = h.at(sg * az, y, .0075)
+        x_, y_ = q1[0] - c[0], q1[1] - c[1]; p0 = np.arcsin(np.clip(np.hypot(x_ / R[0], y_ / R[1]), 0, .98)); p0 = p0 if q1[2] > c[2] else np.pi - p0; b0 = np.arctan2(y_, x_)
+        for v, s in enumerate(t):
+            if v == 0: G[v, j] = q0; continue
+            psi = lerp(p0, np.pi, sm(s) * .35 + s * .65); e = np.degrees(psi) - 90; b = np.radians(a + tw * max(0, (e - 12) / 78) ** 1.5 * 1.3); dep = sstep(.03, .22, s) * sstep(1., .80, s) * lerp(1, .55, sstep(.55, .80, s)); r = 1 + (r0 - d * k) * dep; cz = np.cos(psi); q = c + np.array([R[0] * np.sin(psi) * np.cos(b) * r, R[1] * np.sin(psi) * np.sin(b) * r, (fz if cz > 0 else R[2][3]) * cz * (1 - (1 - r) * .6)]); w = sstep(.30, .0, s) ; G[v, j] = lerp(q, q1 + (q - q1) * sstep(-.02, .30, s), w)
+    P, F = grid(np.concatenate([G, G[:, :1]], 1), False); m1 = m + 1; o = c + [0, 0, -.01]; N = normals(P, F); s = 1 if (N * (P - o)).sum() > 0 else -1; F = F if s > 0 else F[:, ::-1]; N = normals(P, F); r0 = np.arange(len(t)) * m1; e = unit(N[r0] + N[r0 + m]); N[r0] = N[r0 + m] = e; N[-m1:] = [0, 0, -1.]; cj = np.tile(np.arange(m), len(t) - 1); ri = np.repeat(np.arange(len(t) - 1), m); wall = np.array([U[j][4] and U[(j + 1) % m][4] or U[j][3] == 1. for j in range(m)]); C = np.where(wall[cj] & (ri > 4) & (ri < len(t) - 4), DARK, HAIR); L = np.array([1 - .75 * U[j % m][3] if j < m else 1 - .75 * U[0][3] for j in range(m1)]); h.add(P, F, C, N=unit(N * .55 + unit(P - o) * .45), L=np.tile(L, len(t)) * .85, cen=o, K=0); return lambda a, r, z=0.: c + np.array([np.cos(np.radians(a)) * R[0] * r, np.sin(np.radians(a)) * R[1] * r, z])
+@who('stair.nesu')
+def nesu(h):
+    # a dandelion: one round mass of dark frizz with a few deep cuts in its edge, all blown the same way, and in it the soft pencil she rubs with. The pencil hangs on a joint she has no other use for (half a moustache), so the game can take it out of her hair: `rig.mL.scale`
+    e, l, n, m = h.p.ey, h.p.low, h.p.ny, h.p.my; h.line = False
+    on = dandelion(h, [(0, 0, .1640), (30, 24, .1625), (52, 42, .1560), (72, 56, .1420), (90, 65, .1240), (108, 72, .0960), (124, 82, .0640), (140, 104, .0360), (155, 132, .0200), (180, 180, .0140)], (0, e + .0640, -.0500), (.1860, .1800, (.1230, .0830, .0300, .1250)), [(-32, .09, 9), (30, .29, 15), (84, .17, 11), (137, .32, 16), (206, .11, 9)])
+    for a, y, da, dy, w in ((-31, .1650, -10, -.0200, .0135), (-10, .1690, -11, -.0190, .0165), (13, .1690, -10, -.0225, .0165), (35, .1640, -8, -.0220, .0145)): h.lock([(a, y + .012, .0040), (a + da * .2, y, .0130), (a + da * .7, y + dy * .7, .0115), (a + da, y + dy, .0040)], [w * .8, w, w * .74, w * .10], th=.0085, n=9, m=7)
+    h.parts[1:] = [{**q, 'K': np.zeros(len(q['P']))} for q in h.parts[1:]]
+    a, b = on(56, .60, .012), on(50, 1.33, .030); d = unit(b - a); k = len(h.parts); h.tail([a, (a + b) / 2, b], .0068, .0068, prof=((0, 1.), (.5, 1.), (1, 1.)), n=5, m=6, c=STRAW, L=.9, rad=.1, cen=(a + b) / 2 - [0, 0, .02]); h.tail([b, b + d * .0070, b + d * .0180], .0068, .0068, prof=((0, 1.), (.4, .95), (1, .12)), n=5, m=6, c=INK, L=.9, rad=.1, cen=b - [0, 0, .02])
+    for q in h.parts[k:]: q['W'][:] = 0; q['W'][:, J['mL']] = 1
+    patch(h, [(-7, n + .0150), (0, n + .0185), (8, n + .0205), (15, n + .0250)], .0034, n=14, m=4, c=INK, rag=.30); patch(h, [(33, e - .0240), (41, e - .0190)], .0016, n=8, m=3, c=INK, rag=.2)
+@who('stair.hask')
+def hask(h):
+    # cropped to a finger's breadth, because of the steam; grey where the ears begin. Nothing in this face is loud
+    e, l, n, m = h.p.ey, h.p.low, h.p.ny, h.p.my; carve(h, [(.0600, e + .024, .014, .018, -.0026, -.01), (.0440, l(.0440), .0125, .0190, -.0032, .0), (.0540, e - .0215, .013, .0085, .0020, .0), (.0180, e + .0125, .0100, .0050, .0012, .03)])
+    fold(h, [(17, n - .0010), (21.5, n - .0070), (23, n - .0110)], .0012); fold(h, [(32, e - .0125), (26, e - .0165), (19, e - .0160)], .0010); fold(h, [(13.5, e + .0150), (22, e + .0190), (31, e + .0175), (37, e + .0110)], .0009, .8); patch(h, [(-15, .1640), (1, .1655), (15, .1645)], .0006, n=12, m=3, dark=.6)
+    h.cap([(0, .1760), (16, .1765), (28, .1800), (38, .1745), (45, .1600), (52, .1490), (60, .1440), (65, .1240), (70, .1010), (75, .0880), (80, .0900), (87, .1040), (95, .1100), (106, .1060), (118, .0920), (128, .0640), (142, .0420), (160, .0330), (180, .0310)], th=.0100, K=(180, .186), nphi=80, nth=10, rise=.35, paint=lambda q, a: GREY if 54 < abs(a) < 118 and q[1] < .150 - .0011 * abs(abs(a) - 72) - .010 * np.sin(a * .38) else HAIR); cut = cutter(h)
+    for a, y, way, L, w in ((-30, 48, 78, .052, .0085), (-9, 53, 74, .056, .0095), (12, 52, 64, .046, .0085)): cut(a, y, way, L, w, up=.0100, th=.34)
+    for a, y, way, L, w in ((122, 6, -6, .030, .0150), (-122, 6, 6, .030, .0150), (146, -8, -8, .030, .0155), (-144, -8, 8, .030, .0155), (170, -14, -4, .030, .0150), (-168, -14, 6, .028, .0150)): cut(a, y, way, L, w, up=.0095, th=.22)
