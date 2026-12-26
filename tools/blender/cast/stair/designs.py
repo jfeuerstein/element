@@ -32,10 +32,36 @@ def eda(h):
             d = K[0] - a; m = (sg * (a + d * .5), min(.1935, lerp(y, K[1], .5) + .012 * float(a < 50)), .0070); r = 1 + float(h.R.uniform(-.10, .10)); h.lock([(sg * a, y, .002), m, (sg * K[0], K[1], .009)], [w * .55 * r, w * r, w * .42 * r], th=.0075, n=9, m=5)
     thistle(h, 106, .165, 1, (.95, .55, -.55)); thistle(h, -103, .169, -1, (.90, .72, -.50), L=.043)
     two(h, [(58, .134, .003), (66, .104, .009), (64, .080, .010), (70, .058, .016)], [.0028, .0044, .0034, .0004], th=.0035, wild=1., n=9, m=5); two(h, [(150, .050, .004), (158, .030, .010), (150, .012, .016)], [.005, .007, .0005], th=.005, wild=1., n=7, m=5)
-def patch(h, pts, w, n=22, m=5, c=SKIN, rag=0., up=0.):
-    """Another colour lying on the skin, with no edge of its own: a dab of flour. pts: (degrees, height) along it, w half its width in metres, up: over another one."""
+def patch(h, pts, w, n=22, m=5, c=SKIN, rag=0., up=0., dark=0.):
+    """Another colour lying on the skin, with no edge of its own: a dab of flour. pts: (degrees, height) along it, w half its width in metres, up: over another one, dark: how deep in shade (with c=SKIN: a fold)."""
     q = np.array(pts, float); t = np.linspace(0, 1, n); a, y = (np.interp(t, np.linspace(0, 1, len(q)), q[:, k]) for k in (0, 1)); a, y = (np.convolve(np.pad(v, 3, 'edge'), np.ones(7) / 7, 'valid') for v in (a, y)); r = w * np.sin(np.pi * np.clip(t * .97 + .015, 0, 1)) ** .55 * (1 + .22 * np.sin(t * 9)); e = lambda i, u: 1 + rag * (np.sin(i * 1.9 + (1.3 if u > 0 else 0)) * .6 + np.sin(i * 3.1 + (2.1 if u > 0 else 0)) * .4); ta, ty = np.gradient(a) * .00175, np.gradient(y); tl = np.hypot(ta, ty); G = np.array([[h.at(A - R * u * e(i, u) * ty[i] / tl[i] / .00175, Y + R * u * e(i, u) * ta[i] / tl[i], .0010 + up - .0006 * abs(u)) for u in np.linspace(-1, 1, m)] for i, (A, Y, R) in enumerate(zip(a, y, r))]); P, F = grid(G, False); N = normals(P, F); F = F if (N * (P - np.array([0, CY0, CZ]))).sum(1).mean() > 0 else F[:, ::-1]; N = unit(normals(P, F) * .4 + unit(P - np.array([0, CY0, CZ])) * .6)
-    k = len(P); W = np.zeros((k, 30)); W[:, 2] = 1; h.parts.append(dict(P=P, F=np.array(F), C=np.full(len(F), c), W=W, N=N, U=N, L=np.zeros(k), K=np.full(k, 2), G=np.zeros((k, 4)), S=np.zeros(k)))
+    k = len(P); W = np.zeros((k, 30)); W[:, 2] = 1; h.parts.append(dict(P=P, F=np.array(F), C=np.full(len(F), c), W=W, N=N, U=N, L=np.zeros(k), K=np.full(k, 2), G=np.zeros((k, 4)), S=np.full(k, float(dark))))
+def stubble(h, top, low=None, end=74, step=3):
+    """What a razor has not seen for a week: another colour on jaw and lip with a clean edge, as a brush would set it down. top, low: heights by angle; without low it goes round under the jaw."""
+    A = np.arange(-end, end + .1, step); lo = low or (lambda a: h.p.cy - .004 + .030 * float(np.clip((abs(a) - 30) / 44, 0, 1)) ** 1.4); T = np.linspace(0, 1, 10 if low is None else 4); G = np.array([[h.at(a, lerp(top(a), min(lo(a), top(a) - .0002), t), .0018 * float(np.clip(min(t, 1 - t) * 8 + .35, 0, 1))) for a in A] for t in T]); P, F = grid(G, False); o = np.array([0, CY0 - .05, 0]); F = F if (normals(P, F) * (P - o)).sum() > 0 else F[:, ::-1]; N = unit(normals(P, F) * .8 + unit(P - o) * .2); k = len(P)
+    h.parts.append(dict(P=P, F=np.array(F), C=np.full(len(F), STUB), W=h.jaww(P), N=N, U=N, L=np.zeros(k), K=np.full(k, 2), G=np.zeros((k, 4)), S=np.zeros(k)))
+def fold(h, pts, w=.0010, dark=.9):
+    """One line of an older face on both sides, as the pen would set it: thick where it begins, running out to nothing. pts in degrees and heights on her left."""
+    for sg in (1, -1): patch(h, [(sg * a, y) for a, y in pts], w * (1 if sg > 0 else .88), n=14, m=3, dark=dark)
+def skull(h):
+    """(direction, height above the skin) -> point: the head as seen from its middle, for hair that lies in any direction over the crown."""
+    c = np.array([0, .100, -.014]); P = np.asarray(h.d['H']) - c; r = np.linalg.norm(P, axis=1); D = P / r[:, None]
+    def at(d, off=0.): d = unit(np.array(d, float)); q = D @ d; i = np.argsort(-q)[:5]; w = np.maximum(q[i] - q[i[-1]] + 1e-5, 1e-6) ** 2; return c + d * ((r[i] * w).sum() / w.sum() + off)
+    return at
+def cutter(h):
+    """Short hair cut with a knife or a pair of shears, one tuft at a time: (degrees round, degrees up, way on the skin: 0 down, 90 to the front on her left, length, half width)."""
+    at = skull(h); g = np.array([0, -1., 0]); C = np.array([0, .1, -.014])
+    def cut(a, y, way, L, w, up=.0115, foot=.0070, th=.34, tip=.06, curl=0., c=HAIR):
+        a, el = np.radians([a, y]); d = np.array([np.sin(a) * np.cos(el), np.sin(el), np.cos(a) * np.cos(el)]); dn = unit(g - d * (g @ d)); sd = np.cross(d, dn); w_ = np.radians(way); t = dn * np.cos(w_) + sd * np.sin(w_)
+        h.tail([at(unit(d + t * L * k / .100), o) for k, o in ((0, foot - .004), (.35, up), (.72, up * .86 + curl * .5), (1, up * .40 + curl))], w, w * th, prof=((0, .7), (.25, 1.), (.62, .74), (1, tip)), n=7, m=6, up=d, cen=C, rad=.62, L=.86, c=c)
+    return cut
+def felt(h, rows, tilt=(0., 0.), c=HAT, n=44, dark=(), wave=.0, K=0):
+    """Something soft on a head, as rings from the rim up: (height, half width, how far forward, how far back, moved to the back). tilt: forward and to her left, in radians; dark: which rings lie in shade."""
+    A = np.arange(n) / n * 2 * np.pi; G = np.array([[[np.sin(a) * rx * (1 + wave * np.sin(a * 5 + i)), y, -.014 - dz + np.cos(a) * (rf if np.cos(a) > 0 else rb) * (1 + wave * np.cos(a * 4 + i * 2))] for a in A] for i, (y, rx, rf, rb, dz) in enumerate(rows)]); o = np.array([0, rows[0][0], -.014]); P = G.reshape(-1, 3) - o; (cf, sf), (cs, ss) = [(np.cos(t), np.sin(t)) for t in tilt]
+    P = np.stack([P[:, 0], P[:, 1] * cf - P[:, 2] * sf, P[:, 1] * sf + P[:, 2] * cf], 1); P = np.stack([P[:, 0] * cs + P[:, 1] * ss, P[:, 1] * cs - P[:, 0] * ss, P[:, 2]], 1) + o; m = len(rows); F = np.array([[i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j] for i in range(m - 1) for j in range(n)]); mid = o + [0, .028, 0]
+    F = F if (normals(P, F) * (P - mid)).sum() > 0 else F[:, ::-1]; S = np.zeros(len(P))
+    for i in dark: S[i * n:(i + 1) * n] = .8
+    h.add(P, F, c, to='gear', K=K, S=S, L=.9, rad=.25, cen=mid); return lambda a, i: P[i * n + int(round(a / 360 * n)) % n]
 STRAW, DUST, FLOUR = 12, 13, 14                                                 # three colours more, see `colours` in src/models/heads.ts
 def ring_(h, c, R, r, tilt=0., n=78, m=12, strands=3, turns=8, tied=(2.25, 2.85)):
     """The pad a load stands on: rice straw twisted into a thick rope and closed to a ring, narrower above than below, where it sits on the head. At one place it is bound with cord, whose end hangs down: by that end a hand steadies it."""
@@ -64,3 +90,120 @@ def sela(h):
     h.tail([q - d * .004, q + [-.020, -.018, -.006], q + [-.026, -.070, -.010], q + [-.024, -.135, -.010]], .0040, .0040, prof=((0, 1), (1, .9)), n=10, m=6, c=TRIM, to='gear', lk=False, rad=.1, sway=.3); k = q + [-.024, -.138, -.010]; h.ball(k, (.0072, .0066, .0072), TRIM, m=8, n=5, sway=.3); h.tail([k, k + [-.001, -.014, 0], k + [0, -.030, 0]], .0085, .0080, prof=((0, .5), (.6, 1), (1, .8)), n=5, m=7, c=TRIM, to='gear', lk=False, rad=.1, sway=.3)
     # flour, where the back of a hand has wiped a cheek: a thin dust, and in the middle of it a thicker one
     for pts, w in (([(33, .0560), (38, .0520), (44, .0495), (49, .0480)], .0074), ([(39, .0400), (44, .0375), (48, .0365)], .0044)): patch(h, pts, w, n=22, m=6, c=DUST, rag=.42); patch(h, pts, w * .50, n=16, m=4, c=FLOUR, rag=.42, up=.0004)
+def twisted(h, C_, r, col=STRAW, closed=True, spacing=.022, m=7, stroke=.20, to='gear', sway=0.):
+    """A rope along C_: the net runs slanting round it, so that every stroke between two strands is one clean dark band (as `laid` in outfits.py)."""
+    C_ = np.array(C_, float); n = len(C_); nx = np.roll(C_, -1, 0) if closed else np.concatenate([C_[1:], C_[-1:]]); T = nx - (np.roll(C_, 1, 0) if closed else np.concatenate([C_[:1], C_[:-1]])); T = unit(T); D = C_ - np.array([0, .100, -.014]); D = unit(D - T * (D * T).sum(1)[:, None]); X_ = np.cross(T, D); L = np.linalg.norm(nx - C_, axis=1).sum(); K = max(3, int(L / spacing)); tw = 2
+    rows = [q + e for q in range(K) for e in (0, stroke)]; R = len(rows); top = n if closed else n - 1; at = lambda A, u: A[int(u) % n] * (1 - u % 1) + A[(int(u) + 1) % n] * (u % 1) if closed else np.array([np.interp(np.clip(u, 0, n - 1), np.arange(n), A[:, k]) for k in range(3)])
+    P = np.array([(lambda u, a: at(C_, u) + (at(D, u) * np.cos(a) + at(X_, u) * np.sin(a)) * r)((q + tw * j / m) / K * top, j / m * 2 * np.pi) for q in rows for j in range(m)]); id_ = lambda i, j: ((i + (2 * tw if j == m else 0)) % R) * m + j % m
+    F = np.array([[id_(i, j), id_(i, j + 1), id_(i + 1, j + 1), id_(i + 1, j)] for i in range(R if closed else R - 1 - 2 * tw) for j in range(m)]); mid = np.array([at(C_, (q + tw * j / m) / K * top) for q in rows for j in range(m)]); F = F if (normals(P, F) * (P - mid)).sum() > 0 else F[:, ::-1]
+    S = np.where(np.repeat(np.arange(R), m) % 2 == 0, .75, .0); h.add(P, F, col, N=unit(P - mid), to=to, K=0, S=S, L=.9, cen=np.array([0, .1, -.014]), sway=sway)
+@who('stair.anka')
+def anka(h):
+    # she cuts it herself, with the knife that cuts rope: short tufts of any length, all lying forward, thin at the temples, and no two of them end on one line
+    e, l = h.p.ey, h.p.low; carve(h, [(.0600, e + .024, .014, .018, -.0030, -.01), (.0470, l(.0420), .0125, .0170, -.0030, .0), (.0560, e - .0205, .013, .0080, .0020, .0), (.0370, e + .0150, .0170, .0050, .0026, .03), (.0220, l(.0420), .0050, .0100, -.0022, .03),
+        (.0450, l(.0205), .0130, .0110, .0072, .0), (.0290, l(.0120), .0060, .0080, -.0034, .02), (.0560, l(.0060), .0200, .0060, -.0040, -.02)])
+    fold(h, [(35.5, e - .0035), (39.5, e - .0080), (43, e - .0150), (44, e - .0215)], .0011); fold(h, [(38, e + .0010), (43, e - .0015), (47.5, e - .0070)], .0009)      # from the outer corner of the eye down: thirty years of looking up a river into the light
+    fold(h, [(15.5, h.p.ny - .0010), (20.5, h.p.ny - .0075), (24.0, h.p.my + .0010), (24.5, h.p.my - .0085), (22.5, h.p.my - .0165)], .0015)      # one line from the nose round the mouth and down, over which the cheek begins to hang
+    R = h.R; cut = cutter(h)
+    h.cap([(0, .1730), (18, .1700), (32, .1610), (46, .1500), (56, .1370), (62, .1200), (67, .1090), (74, .1070), (82, .1120), (90, .1180), (100, .1180), (114, .1110), (122, .0900), (131, .0700), (146, .0570), (163, .0520), (180, .0490)], th=.0030, K=(180, .190), nphi=66, nth=8, c=STUB)      # at the temples only what is left there
+    h.cap([(0, .1750), (16, .1735), (30, .1700), (44, .1730), (58, .1640), (72, .1420), (86, .1300), (100, .1270), (114, .1180), (124, .0960), (134, .0760), (148, .0640), (164, .0580), (180, .0550)], th=lambda d: .0105 + .0028 * float(np.sin(d[0] * 13 + d[2] * 9)) + .0020 * float(np.sin(d[2] * 21 - d[0] * 6)), K=(180, .186), nphi=60, nth=9, soft_=.5)
+    for a, y, way, L, w in ((-45, 50, 30, .036, .0100), (-31, 57, -16, .054, .0145), (-15, 58, 30, .045, .0120), (-2, 61, -20, .062, .0160), (12, 57, 14, .040, .0110), (24, 58, -28, .058, .0145), (39, 51, 6, .032, .0095)): cut(a, y, way, L, w)      # single ends over the brow, with skin between them, some short and some long, two of them crossed
+    for a, y, way, L, w in ((-64, 70, 30, .046, .0170), (6, 80, 8, .050, .0180), (72, 68, -34, .044, .0165), (-160, 74, 6, .046, .0175), (150, 66, -12, .044, .0165)): cut(a, y, way, L, w, up=.0165, foot=.0110, tip=.45)      # what sticks up a little on the crown
+    for sg in (1, -1):
+        for a, y, way, L, w in ((66, 39, -46, .024, .0085), (80, 31, -34, .030, .0110), (97, 29, -22, .027, .0120), (114, 22, -8, .032, .0130), (131, 5, -10, .030, .0125), (150, -8, 6, .028, .0135), (171, -14, 10, .026, .0125)): cut(a * sg, y + float(R.uniform(-3, 3)), way * sg + float(R.uniform(-9, 9)), L * float(R.uniform(.85, 1.2)), w, up=.0105)
+    # the wind up there split a lip once, to the teeth: a pale seam from the nose to the chin that crosses the mouth, and a dark notch where the lip never closed again
+    for pts in ([(5.0, h.p.my + .0010), (7.6, h.p.my + .0080), (8.6, h.p.my + .0165)], [(4.4, h.p.my - .0030), (2.6, h.p.my - .0100), (3.4, h.p.my - .0185)]): patch(h, pts, .0034, n=12, m=5, c=DUST, up=.0002); patch(h, pts, .0013, n=12, m=3, c=FLOUR, up=.0004)
+    patch(h, [(6.2, h.p.my + .0046), (5.4, h.p.my + .0006), (4.6, h.p.my - .0036)], .0019, n=9, m=4, c=SLINE, up=.0006)
+@who('stair.veck')
+def veck(h):
+    # nut-brown and bare, and on the very top four white hairs, each with a mind of its own
+    aged(h, 1.0, more=()); l = h.p.low; carve(h, [(.0, l(.0235), .0160, .0060, -.0022, .03), (.0400, l(.0300), .0120, .0140, -.0020, .0)], gain=1.2)      # the lips have gone in with the teeth
+    for (a, y), w in zip(((20, .190), (-60, .192), (150, .191), (-150, .188)), (((.010, .022, .006), (.034, .032, .014), (.062, .018, .020)), ((-.006, .026, .004), (-.012, .050, .008), (.004, .070, .014)), ((.008, .030, -.008), (.026, .054, -.018), (.056, .058, -.030)), ((-.012, .018, -.012), (-.036, .024, -.028), (-.058, .004, -.040)))): q = np.array(h.at(a, y, -.001)); h.tail([q, *[q + np.array(k) for k in w]], .0015, .0015, prof=((0, 1), (.6, .9), (1, .35)), n=9, m=4, rad=.1, L=.45)
+    two(h, [(104, .092, .002), (112, .088, .012), (118, .076, .020)], [.006, .0085, .0006], th=.005, wild=1., n=7, m=5)
+@who('stair.rin')
+def rin(h):
+    # one bell of hair, cut along a board: straight above the brows, straight below the ears. Round it a rope end, against the wind that blows it into her eyes
+    h.cap(line(h, mid=.152, high=.156, temple=.144, burn=.100, low=.050), th=.0115, K=(180, .1900), soft_=.3, nphi=60, nth=8)
+    out = lambda a, t: float(np.interp(t, [0, .25, .5, .8, 1], [.006, .0165, .0190, .0270, .0340])) + .004 * t * float(np.exp(-((abs((a + 180) % 360 - 180) - 95) / 30) ** 2))
+    h.sheet([64, 112, 158, 206, 250, 296], lambda a: .186, lambda a, i: (.0300, .0265, .0290, .0255, .0310)[i], out, notch=.006, hang=.080, tuck=.02, th=.010, n=11, step=9., groove=.0024, sway=.22)
+    h.sheet([-66, -24, 20, 66], lambda a: .189, lambda a, i: (.1130, .1165, .1140)[i] + h.dy + .0000 * a, [(0, .006), (.3, .017), (.7, .0205), (1, .0135)], notch=.004, th=.0075, n=9, step=6., groove=.0022)
+    y = lambda a: .1520 - .004 * np.cos(np.radians(a)) + .005 * np.sin(np.radians(a)); C_ = [h.at(a, y(a), .0212 - .0026 * float(abs(a - 180) < 115)) for a in np.arange(0, 360, 7.5)]; twisted(h, C_, .0074)
+    k = np.array(h.at(58, y(58), .0270)); h.ball(k, (.0110, .0100, .0110), STRAW, m=9, n=6)
+    for w in ([(0, 0, 0), (.010, .012, .006), (.013, .024, .003)], [(0, 0, 0), (.011, -.004, .008), (.016, -.024, .006)]): h.tail([k + np.array(q) for q in w], .0058, .0058, prof=((0, .9), (.75, 1), (1, 1.25)), n=6, m=7, c=STRAW, to='gear', lk=False, rad=.1)
+@who('stair.kip')
+def kip(h):
+    # swept over from the right in one gust and never put back; what is too long for running goes into one plait on the left, through a ring of cork off a net
+    h.cap([(0, .1640), (16, .1600), (34, .1560), (50, .1460), (60, .1270), (66, .1060), (71, .0900), (76, .0880), (83, .0980), (92, .1100), (104, .1110), (118, .1040), (128, .0820), (142, .0620), (160, .0520), (180, .0490)], th=.0110, K=(96, .150), nphi=72, nth=10, lineR=[(0, .1640), (14, .1700), (26, .1730), (40, .1640), (54, .1480), (62, .1270), (67, .1060), (72, .0900), (77, .0880), (84, .0980), (92, .1100), (104, .1110), (118, .1040), (128, .0820), (142, .0620), (160, .0520), (180, .0490)])
+    h.slab([(-32, .1740, .006), (-14, .1780, .019), (8, .1690, .023), (28, .1500, .020), (44, .1290, .016)], [.012, .024, .024, .017, .001], th=.009, seat=.7); h.slab([(-30, .1780, .008), (0, .1880, .021), (26, .1780, .023), (48, .1560, .020), (62, .1300, .017), (70, .1050, .015)], [.014, .026, .029, .023, .014, .001], th=.010, seat=.7); h.slab([(-26, .1700, .005), (-22, .1560, .014), (-12, .1420, .013)], [.010, .013, .001], th=.007)
+    h.slab([(-36, .1760, .007), (-52, .1620, .016), (-66, .1360, .015), (-73, .1080, .012), (-70, .0860, .010)], [.014, .021, .018, .010, .001], th=.009)
+    for a, y, w in ((150, .180, .026), (176, .150, .026), (164, .100, .024), (-150, .178, .026), (-176, .090, .024), (-140, .110, .024)): h.lock([(a, y, .003), (lerp(a % 360, 104, .5), lerp(y, .108, .5) + .006, .013), (108, .100, .012)], [w * .6, w, w * .4], th=.008, n=9, m=5)
+    b = np.array(h.at(104, .098, .016)); P = [b, b + [.012, -.006, .002], b + [.026, -.030, .006], b + [.030, -.066, .014], b + [.024, -.104, .026], b + [.018, -.140, .032]]; h.band(b + [.006, -.002, .0], [1, -.4, .1], .0125, .0050, TIE); p, k = h.plait(P, .0165, 7.0, taper=.72, sway=(.15, 1.)); e = p[-1]
+    r = p[int(len(p) * .66)]; d = unit(p[int(len(p) * .66) + 2] - r); x = unit(np.cross(d, [0, 0, 1.])); y = np.cross(d, x); A = np.arange(18) / 18 * 2 * np.pi; prof = [(-.0125, .0125), (-.0125, .0205), (-.0095, .0235), (.0095, .0235), (.0125, .0205), (.0125, .0125)]; G = np.array([[r + d * q + (x * np.cos(a) + y * np.sin(a)) * w for a in A] for q, w in prof]); Q, F = grid(G); F = F if (normals(Q, F) * (Q - r)).sum() > 0 else F[:, ::-1]; sw = np.full(len(Q), .78); h.add(Q, F, HAT, to='gear', K=0, sway=sw, L=.9, rad=.1, cen=r)
+    for q, l in (((.006, -.030, .006), .0062), ((-.007, -.026, .002), .0055), ((.0, -.034, -.004), .0058)): h.tail([e + [0, .008, 0], e + np.array(q) * .5, e + np.array(q)], .0095, .0070, prof=((0, .8), (.4, 1), (1, .05)), n=6, m=6, sway0=1., sway=1., cen=e)
+@who('stair.min')
+def min_(h):
+    # a bowl of hair cut round a bowl, ears free, and at the crown the one lick that water does not help against
+    h.cap([(0, .1500), (24, .1500), (44, .1450), (58, .1340), (68, .1230), (78, .1200), (92, .1220), (106, .1160), (120, .0940), (134, .0760), (150, .0660), (166, .0620), (180, .0610)], th=.0100, K=(168, .188), soft_=.35, nphi=66, nth=9)
+    h.sheet([-62, -22, 18, 62], lambda a: .189, lambda a, i: (.1300, .1330, .1290)[i] + h.dy, [(0, .006), (.3, .015), (.7, .0180), (1, .0120)], notch=.0045, th=.0070, n=9, step=6., groove=.0022)
+    for sg in (1, -1): h.lock([(sg * 60, .166, .006), (sg * 68, .142, .013), (sg * 73, .118, .010), (sg * 72, .102, .006)], [.013, .017, .012, .001], th=.0070, n=9, m=6)
+    C = np.array([0, .10, -.014]); at = skull(h)      # two locks that turn up where they ought to lie down
+    for q, w in (([(-.05, .97, -.22, .004), (-.20, .96, -.36, .012), (-.36, .92, -.44, .030), (-.46, .92, -.42, .044)], .0170), ([(.02, .97, -.28, .004), (-.08, .92, -.46, .011), (-.18, .84, -.58, .025), (-.22, .80, -.66, .036)], .0140), ([(.10, .97, -.20, .004), (.22, .93, -.34, .010), (.34, .86, -.44, .019)], .0130)): h.tail([at(k[:3], k[3]) for k in q], w, w * .42, prof=((0, .75), (.35, 1), (.7, .62), (1, .05)), n=9, m=6, up=(-.3, .9, .2), cen=C, rad=.4)
+    for pts, w in (([(-26, .0600), (-32, .0570), (-38, .0560), (-43, .0580)], .0078), ([(3, h.p.ny + .0060), (5, h.p.ny + .0040)], .0036), ([(48, .1290), (53, .1240)], .0050)): patch(h, pts, w, n=18, m=6, c=DUST, rag=.42); patch(h, pts, w * .5, n=14, m=4, c=FLOUR, rag=.42, up=.0004)
+@who('stair.suri')
+def suri(h):
+    # a broad soft loaf of hair with a small one on top of it, a strip of sacking between them; everything has been slept in, and there is soot where a wrist went over a cheek
+    e, l = h.p.ey, h.p.low; carve(h, [(.0340, e - .0170, .0120, .0036, .0010, .03)]); full = lambda a: (.0290, .0270)
+    h.cap([(0, .1620), (18, .1610), (36, .1560), (50, .1450), (60, .1260), (67, .1040), (73, .0880), (80, .0860), (90, .0980), (100, .1040), (114, .1000), (124, .0760), (138, .0560), (156, .0460), (180, .0430)], th=lambda d: .0170 + .0110 * float(sstep(.35, .95, abs(d[0]))) * float(sstep(.75, .1, d[1])), K=(180, .196), soft_=.42, nphi=72, nth=11)
+    for sg in (1, -1):
+        h.lock([(sg * 54, .1560, .010), (sg * 68, .1330, .026), (sg * 80, .1010, .031), (sg * 84, .0690, .024), (sg * 78, .0480, .013)], [.017, .029, .030, .021, .003], th=.013, n=12, m=7); h.lock([(sg * 96, .1450, .014), (sg * 108, .1080, .029), (sg * 112, .0700, .027), (sg * 118, .0400, .017)], [.018, .030, .027, .004], th=.012, n=11, m=7); h.lock([(sg * 140, .1300, .012), (sg * 146, .0860, .025), (sg * 150, .0440, .020), (sg * 156, .0270, .010)], [.020, .030, .025, .004], th=.012, n=11, m=7)
+    y = lambda a: .1640 + .0100 * np.cos(np.radians(a)); at = skull(h); q = np.arange(0, 360, 7.5); ring = lambda e, o: [at((np.sin(np.radians(a)) * np.cos(np.radians(e(a))), np.sin(np.radians(e(a))), np.cos(np.radians(a)) * np.cos(np.radians(e(a)))), o) for a in q]
+    e0 = lambda a: 53 - 13 * float(np.sin(np.radians(a / 2))) ** 2; G = np.array([ring(lambda a: e0(a) + d, o) for d, o in ((-5.6, .0165), (-5.0, .0212), (.0, .0236), (5.0, .0222), (5.6, .0165))]); P, F = grid(G); F = F if (normals(P, F) * (P - [0, .1, -.014])).sum() > 0 else F[:, ::-1]; h.add(P, F, HAT, to='gear', K=0, L=.9, rad=.5, cen=np.array([0, .1, -.014]))
+    for i, (a, n) in enumerate(((-34, 5), (4, 6), (42, 5), (88, 5), (136, 5), (-176, 5), (-128, 5), (-80, 5))): d = lambda e: np.array([np.sin(np.radians(a)) * np.cos(np.radians(e)), np.sin(np.radians(e)), np.cos(np.radians(a)) * np.cos(np.radians(e))]); h.tail([at(d(e0(a) + 2), .012), at(d(e0(a) + 14), .0285), at(d(74), .0290), at(d(86), .0220)], .0300, .0120, prof=((0, .8), (.4, 1), (1, .7)), n=8, m=7, up=d(66), cen=np.array([0, .1, -.014]), rad=.5)
+    c = np.array([.003, .2270, -.030]); h.ball(c, (.0400, .0265, .0385), HAIR, m=16, n=9); h.coil(c + [0, .0010, 0], .0405, turns=1.25, w=.0170, ax=(.12, .95, .30), sq=.58)
+    h.lock([(-20, .163, .004), (-26, .146, .013), (-22, .128, .012), (-14, .118, .006)], [.0060, .0062, .0040, .0005], th=.0050, n=9, m=5); h.tail([c + [.030, .010, .006], c + [.046, .022, .008], c + [.054, .016, .012]], .0060, .0042, prof=((0, .8), (.4, 1), (1, .05)), n=6, m=5, cen=c)
+    for pts, w in (([(24, .0585), (31, .0625), (39, .0650), (47, .0640)], .0066), ([(33, .0560), (41, .0580)], .0038), ([(-33, .1360), (-38, .1330)], .0042)): patch(h, pts, w, n=20, m=6, c=SLINE, rag=.13)
+@who('stair.teel')
+def teel(h):
+    # a cap as flat as a loaf that did not rise, grey hair cut short below it, and a moustache like a yard brush, under which nobody has yet seen a smile coming
+    e, l = h.p.ey, h.p.low; carve(h, [(.0600, e + .024, .014, .018, -.0022, -.01), (.0460, l(.0400), .0120, .0160, -.0018, .0), (.0370, e + .0150, .0170, .0050, .0020, .03), (.0470, l(.0230), .0140, .0110, .0058, .0), (.0, l(-.0060), .0380, .0090, .0090, .0)]); fold(h, [(35.5, e - .0030), (39.5, e - .0075), (42.5, e - .0140)], .0010); fold(h, [(17, h.p.ny - .0010), (23, h.p.ny - .0075), (26.5, h.p.my + .0020), (27, h.p.my - .0070)], .0013)
+    h.cap([(0, .1660), (30, .1640), (46, .1560), (56, .1420), (63, .1220), (68, .1020), (73, .0880), (79, .0880), (86, .1010), (94, .1110), (106, .1110), (118, .1030), (128, .0820), (142, .0650), (160, .0560), (180, .0530)], th=.0065, K=(180, .186), nphi=60, nth=8); cut = cutter(h)
+    for sg in (1, -1):
+        for a, y, way, L, w in ((66, 29, -14, .030, .0095), (74, 14, -8, .028, .0085), (100, 23, 14, .028, .0120), (118, 14, 10, .030, .0130), (138, -2, 8, .028, .0135), (162, -10, 4, .026, .0135)): cut(a * sg, y, way * sg, L, w, up=.0095)
+    h.stache([(.0008, .0100, .006), (.0140, .0104, .0090), (.0270, .0030, .0085), (.0350, -.0100, .0075), (.0375, -.0215, .0070)], [.0072, .0118, .0104, .0070, .0014], flat=.62)
+    felt(h, [(.1555, .0800, .0880, .0880, .0), (.1545, .0850, .0940, .0930, .0), (.1600, .0880, .0980, .0960, .0), (.1660, .0940, .1070, .1000, -.001), (.1760, .1000, .1130, .1040, .0), (.1860, .0970, .1060, .1020, .002), (.1950, .0820, .0860, .0880, .004), (.2010, .0520, .0520, .0600, .006), (.2030, .0180, .0180, .0220, .008), (.2032, .0010, .0010, .0010, .008)], tilt=(.10, -.05), dark=(0,), wave=.010)
+    A = np.arange(-56, 57, 7.); G = np.array([[[np.sin(np.radians(a)) * (.0850 + o * .6), .1590 - dy - o * .22 - .10 * (.0940 * np.cos(np.radians(a))), -.014 + np.cos(np.radians(a)) * (.0940 + o)] for a in A] for o, dy in ((.0, -.0020), (.0125 , -.0010), (.0225, .0), (.0235, .0030), (.0125, .0045), (.0, .0060))]); k = np.clip((57 - np.abs(A)) / 16, 0, 1) ** .6; G[:, :, [0, 2]] = G[:1, :, [0, 2]] + (G[:, :, [0, 2]] - G[:1, :, [0, 2]]) * k[None, :, None]; P, F = grid(G, False); F = F if (normals(P, F) * (P - G[2:4].reshape(-1, 3).mean(0) + [0, 0, .02])).sum() > 0 else F[:, ::-1]; h.add(P, F, HATD, to='gear', K=0, L=.9, rad=.1, cen=np.array([0, .155, .04]))
+@who('stair.harrit')
+def harrit(h):
+    # a woollen cap pulled down to the ears, its rim rolled once, its top fallen to one side and darned; under it brown hair nobody has asked about for weeks
+    e, l = h.p.ey, h.p.low; carve(h, [(.0600, e + .024, .014, .018, -.0032, -.01), (.0440, l(.0440), .0125, .0180, -.0036, .0), (.0540, e - .0215, .013, .0085, .0018, .0), (.0225, l(.0420), .0050, .0100, -.0016, .03)]); fold(h, [(17, h.p.ny - .0010), (22, h.p.ny - .0080), (24, h.p.my + .0010)], .0013); fold(h, [(31, e - .0125), (26, e - .0165), (19.5, e - .0160)], .0009)
+    stubble(h, lambda a: np.interp(abs(a), [0, 15, 21, 30, 46, 60, 72], [h.p.my - .0055, h.p.my - .0050, h.p.my + .0040, h.p.my + .0100, h.p.my + .0150, h.p.my + .0340, e - .0120])); stubble(h, lambda a: np.interp(abs(a), [0, 3, 8, 17], [h.p.ny - .0062, h.p.ny - .0050, h.p.ny - .0058, h.p.my + .0048]), lambda a: np.interp(abs(a), [0, 10, 17], [h.p.my + .0046, h.p.my + .0044, h.p.my + .0030]), 17)
+    h.cap([(0, .1640), (30, .1620), (46, .1540), (56, .1400), (63, .1200), (68, .0980), (73, .0800), (79, .0780), (86, .0960), (94, .1080), (106, .1080), (118, .1000), (128, .0760), (142, .0560), (160, .0460), (180, .0430)], th=.0070, K=(180, .186), nphi=60, nth=8); cut = cutter(h)
+    for a, y, way, L, w in ((-22, 38, 14, .034, .0095), (-10, 40, -18, .028, .0080), (64, 30, -10, .044, .0105), (-63, 31, 6, .038, .0100), (76, 12, -4, .032, .0090), (-75, 14, 8, .036, .0095), (98, 20, 8, .038, .0125), (-100, 20, -12, .036, .0125), (120, 10, 6, .040, .0135), (-122, 10, -4, .038, .0135), (142, -4, 10, .036, .0140), (-144, -4, -6, .040, .0140), (166, -10, -8, .034, .0140), (-168, -10, 8, .038, .0140)): cut(a, y, way, L, w, up=.0100)
+    q = felt(h, [(.1440, .0800, .0890, .0900, .0), (.1420, .0850, .0950, .0960, .0), (.1500, .0885, .0985, .0990, .0), (.1620, .0880, .0980, .0985, .0), (.1665, .0835, .0925, .0935, .0), (.1700, .0815, .0900, .0920, .0), (.1860, .0800, .0850, .0930, .004), (.2020, .0720, .0700, .0880, .012), (.2150, .0520, .0460, .0650, .020), (.2200, .0260, .0220, .0330, .026), (.2205, .0010, .0010, .0010, .028)], tilt=(-.10, .13), dark=(0, 5), wave=.012)
+    a0 = 52; P = np.array([q(a0 + dx, 6 + dy) * [1.012, 1.004, 1.012] for dy in (0, 1) for dx in (-16, 0, 16)]); h.add(*(lambda F: (P, F if (normals(P, F) * (P - [0, .17, -.014])).sum() > 0 else F[:, ::-1]))(np.array([[0, 1, 4, 3], [1, 2, 5, 4]])), TRIM, to='gear', K=0, L=.5, rad=.3, cen=np.array([0, .17, -.014]))
+@who('stair.ilo')
+def ilo(h):
+    # both hands are always full, so what he has to carry besides, he wears: the winnowing tray, flat and round, split bamboo with a bound rim. Under it fair hair that has seen no shade otherwise
+    h.cap([(0, .1660), (20, .1640), (38, .1600), (52, .1460), (61, .1260), (67, .1060), (72, .0920), (78, .0920), (86, .1040), (95, .1120), (106, .1120), (118, .1040), (128, .0820), (142, .0640), (160, .0560), (180, .0530)], th=.0085, K=(180, .186), nphi=60, nth=8); cut = cutter(h)
+    for a, y, way, L, w in ((-40, 46, 20, .038, .0120), (-26, 48, -6, .048, .0140), (-10, 49, 24, .040, .0125), (4, 50, -4, .054, .0145), (18, 48, -20, .044, .0125), (32, 47, 10, .050, .0135), (46, 42, -8, .036, .0110)): cut(a, y, way, L, w, up=.0135, curl=.002)
+    for sg in (1, -1):
+        for a, y, way, L, w in ((62, 32, -10, .036, .0110), (72, 16, 4, .030, .0085), (98, 24, 12, .036, .0125), (118, 16, 14, .038, .0135), (138, 0, 10, .038, .0140), (162, -8, 6, .036, .0140)): cut(a * sg, y + float(h.R.uniform(-2, 2)), way * sg + float(h.R.uniform(-8, 8)), L, w, up=.0105, curl=.003)
+    winnow(h, [.004, .1960, -.020], .262, (-.05, .10))
+def winnow(h, c, R, tilt, n=64, K=17):
+    """A winnowing tray: strips of split bamboo laid over two and under two, so that the plait runs in steps across it, a shallow edge turned up all round and a rim of two hoops bound with cane. It lies upside down on a head."""
+    c = np.array(c, float); (cf, sf), (cs, ss) = [(np.cos(t), np.sin(t)) for t in tilt]; rot = lambda P: (lambda P: np.stack([P[:, 0] * cs + P[:, 1] * ss, P[:, 1] * cs - P[:, 0] * ss, P[:, 2]], 1) + c)(np.stack([P[:, 0], P[:, 1] * cf - P[:, 2] * sf, P[:, 1] * sf + P[:, 2] * cf], 1)); r0 = R * .93; dome = lambda x, z: .0120 - .030 * (np.hypot(x, z) / R) ** 2
+    s = 2 * r0 / K; V, F, S, C = [], [], [], []      # the plait: one field to a crossing, cut round at the edge; which strip lies on top steps on by one from row to row
+    for side in (1, -1):
+        g = np.linspace(-r0, r0, K + 1); id_ = {}
+        def pt(i, j):
+            if (i, j) not in id_: x, z = g[i], g[j]; r = np.hypot(x, z); k = min(1, r0 / max(r, 1e-6)); id_[i, j] = len(V); V.append([x * k, dome(x * k, z * k) + .0016 * side, z * k])
+            return id_[i, j]
+        for i in range(K):
+            for j in range(K):
+                m = np.hypot((g[i] + g[i + 1]) / 2, (g[j] + g[j + 1]) / 2)
+                if m > r0 * 1.02 and min(np.hypot(g[a], g[b]) for a in (i, i + 1) for b in (j, j + 1)) > r0 * .995: continue
+                q = [pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)]; F.append(q if side < 0 else q[::-1]); C.append(STRAW if (i + j) % 4 < 2 else HAT)
+    P = rot(np.array(V)); F = np.array(F); N = normals(P, F); u = rot(np.array([[0, 1., 0]]))[0] - c; half = len(V) // 2; ok = (N[:half] @ u).mean() > 0; F = F if ok else F[:, ::-1]; N = np.where(np.arange(len(P))[:, None] < half, u, -u); h.add(P, F, np.array(C), N=np.array(N, float), to='gear', K=0, S=np.where(np.arange(len(P)) < half, 0., .55), L=.6, cen=c)
+    A = np.arange(n) / n * 2 * np.pi
+    for r, y, w, col in ((R * .955, -.0165, .0068, HAT), (R * .985, -.0225, .0085, STRAW)):
+        L = np.stack([np.cos(A) * r, np.full(n, y), np.sin(A) * r], 1); G = np.array([[q + (np.array([q[0], 0, q[2]]) / r * np.cos(b) + np.array([0, 1., 0]) * np.sin(b)) * w for b in np.arange(6) / 6 * 2 * np.pi] for q in L]); G = np.concatenate([G, G[:1]]); G = np.concatenate([G, G[:, :1]], 1); P, F = grid(G, False); mid = np.repeat(np.concatenate([L, L[:1]]), 7, 0); F = F if (normals(P, F) * (P - mid)).sum() > 0 else F[:, ::-1]; N = unit(P - mid); Q = rot(P); fi = np.where(F >= 0, F, F[:, :1]).min(1) // 7; h.add(Q, F, np.where(fi % 8 < 1, HATD, col), N=rot(N) - c, to='gear', K=0, L=.9, cen=c)

@@ -45,14 +45,14 @@ export function side(g: Game, T: Tales): Side {
 
   // ── who stands where, and when
   type At = { at: Spot; pose?: Pose['mode'] } | null; /** Which part of the haul comes next; `between`: it has begun and is not over. */ const part = () => Math.min(UP - 1, num('w_stair_haul')), between = () => !IS.hauled() && part() > 0, light = () => h() > 5.8 && h() < 20.4, resting = (n: number) => between() && part() === n && light() && !team.course; /** Two days later another barge lies at the bottom, and there is something new to do: it is you who knocks. */ const another = () => IS.hauled() && day() >= num('w_stair_hday') + 2 && h() < 16.5;
-  const sat = (q: Spot): At => ({ at: q, pose: 'sitlow' });
+  /** on the step, feet on the yard, each in a way of their own */ const STEP: Spot = [STAND.step[0] - Math.sin(STAND.step[2]) * 0.24, STAND.step[1] - Math.cos(STAND.step[2]) * 0.24, STAND.step[2], STAND.step[3] - 0.37], sat = (q: Spot): At => ({ at: q, pose: 'sit' });
   /** She only comes out when somebody has written what everybody knows. */ let out = false;
   const WHO: Record<string, () => At> = {
     anka: () => (between() ? (IS.rest_2() ? { at: STAND.ankaRest } : null) /* in the first loop, but for the second rest */ : { at: IS.hauled() ? STAND.ankaHut : STAND.anka }), veck: () => ({ at: IS.hauled() || between() ? STAND.veckHut : STAND.veck }),
     kip: () => (holding() ? null : { at: STAND.kip }),
     ilo: () => { if (Math.hypot(g.pl.p.x - STAND.ilo4[0], g.pl.p.z - STAND.ilo4[1]) < 110) return { at: way('fourth') === 'eight' && day() >= num('st_d_fourth') + 7 ? STAND.iloWet : STAND.ilo4 }; return up(1) ? null : { at: STAND.ilo }; },
     teel: () => (h() > 9.5 && h() < 17 ? { at: STAND.teel } : null),
-    suri: () => (hers() && /* whoever was sold comes the night after the step was empty */ (num('st_door') !== 2 || (said('harrit_home') && day() > num('taken'))) && h() > 1 && h() < 5.2 ? sat(STAND.step) : null), harrit: () => (!hers() && num('st_door') !== 2 && h() > 1 && h() < 5.2 ? sat(STAND.step) : null),
+    suri: () => (hers() && /* whoever was sold comes the night after the step was empty */ (num('st_door') !== 2 || (said('harrit_home') && day() > num('taken'))) && h() > 1 && h() < 5.2 ? sat(STEP) : null), harrit: () => (!hers() && num('st_door') !== 2 && h() > 1 && h() < 5.2 ? sat(STEP) : null),
     sela: () => ({ at: out ? STAND.selaOut : STAND.sela }),
   };
   /** The stones there may lie a hand higher or lower than the plan says. */ const floor = (q: Spot) => { const y = q[3] < -100 ? q[3] : w.ph.ground(q[0], q[1], q[3] + 0.6, 0.6).y; return Math.abs(y - q[3]) < 0.7 ? y : q[3]; };

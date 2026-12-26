@@ -31,42 +31,65 @@ Packed text, in KB. Triangles: near, middle, far (the two shorter lists are made
 | Eda, all | 151.1 | 166 | 54,348 / 10,869 / 3,034 |
 | Sela, head with the bread cloth | 37.2 | 42 + 14 | |
 | Sela in `s_mill` | | | 34,324 / 7,174 / 2,366 |
-| `s_mill`, all pieces | 57.1 | 50 | |
+| Sela, body of her own / tray | 94.2 / 5.8 | 110 / 14 | |
+| Anka, head / body | 41.6 / 76.5 | 150 together | 39,828 near |
+| Veck, head / body with the rope | 26.2 / 65.3 | 150 together | 30,865 near |
+| Rin, head / body | 35.6 / 73.8 | 150 together | about 36,000 near |
+| Kip, head / body | 43.5 / 71.8 | 150 together | 39,753 near |
+| Min, head / body / jar | 33.6 / 70.1 / 2.7 | 150 together | 34,836 near, jar 1,200 |
+| Suri, Teel, Harrit, Ilo: head only | 39.8, 34.5, 34.9, 35.8 | 42 each | 14,962, 12,558, 13,006, 14,066 near |
+| All six outfits in `wear_m.ts` | 265.5 | 270 | |
 
 For comparison, Brakka has 78,597 near and 4,322 far.
 
 How they got smaller: a step of 0.1 mm for heads and 0.25 mm for bodies (0.5 mm for the outfit), the direction of the light kept to one degree (2.5 for the outfit), nothing packed that other cloth covers, and an even coarse net for fluted cloth. Things carried are packs of their own.
 
-**The outfit is 7 KB over.** About 16 KB of it is hands, arms, trousers and boots, which every city outfit needs. If they are kept once for all six, each further outfit comes to about 41 KB. That sharing is not built yet: `dress.ts` takes one pack for one outfit.
+The six outfits share hands, forearms, trousers and shoes: `town_pack.py` keeps once what is equal to the last point (`limbs` in `city.py`). Each outfit then costs about 43 KB. One of the sixteen at the rope is drawn with 41,000 to 50,000 triangles close by; the whole crew takes 134,000 to 244,000 in the views tried.
 
-## The other twelve
+## Outfits
 
-1. `s_rope`, `s_desk`, `s_vat`, `s_oil`, with hands, trousers and boots taken out into one shared pack first. `s_small` last: it is cut on a child.
-2. Im Rae, Kip, Anka: own bodies. Kip is a child, and like everybody she is clothed at every step.
-3. The nine who wear an outfit: Tull, Kori, Veck, Ilo, Nesu, Gant, Ondai, Lo Wen, Miryel. Each needs a head and one piece carried.
+| | Who | Told by |
+|---|---|---|
+| `s_mill` | bakers | the apron with flour |
+| `s_rope` | hauliers, rope hands | short felt, bare calves; pieces: 1 coil, 2 strap, 3 neck cloth |
+| `s_desk` | clerks | long closed coat, hands up the cuffs |
+| `s_vat` | dyers, the baths | waxed skirt wound round, wet hands held away |
+| `s_oil` | lock and water | oiled paper cape; piece: 1 hood |
+| `s_small` | children | a coat somebody grown wore out |
 
-| | Measured here |
-|---|---|
-| Building a head / a body / an outfit | 11 s / 26 s / 41 s |
-| From first line to commit, with pictures and waiting: Eda / `s_mill` / Sela | 45 / 23 / 46 min |
+`wear(look, id, way, dye)` dresses anybody and gives them the trade's own way to stand, walk and sit (`as: 'trade.<id>'`, tables `STANCES`, `WALKS`, `SITS`). At the big rope take ways 2 and 3 of `s_rope`: with the strap, without the coil. The strap runs over the left shoulder, where the crew's loop pulls.
 
-From that, an estimate: five outfits, three bodies and nine heads with a piece are about ten hours for one worker, or three to four for three. If the shared parts are built and a piece carried weighs 8 to 14 KB, all 14 people and six outfits come to about 1,320 to 1,380 KB, against 1,468 KB in the plan.
+After any change to outfit rows run `node tools/stair/looks.mjs`, or `tests/stair.test.mjs` fails.
 
-Can be shared: hands (two sizes), trousers and boots of the outfits, `pole`, `bowl`, `sheaf`, `goes_with` and `neck_follows` in `stair/people.py`, `carve`, `inked`, `aged`, `slab_` and `patch` in `stair/designs.py`.
+## The other six
+
+- **Kip**, 14, own body. On one leg only while she waits, one hand on the crank across her back. The chipped tooth is `chip` in her `own` row: a notch in the upper row of teeth, seen only when she grins. For everybody else it is 0 and changes nothing.
+- **Min**, about 8, own body in a baker's apron down to the shins. Laden (`stair.min` carries `jar`) both arms go round the jar.
+- **Suri**, about 30, **Teel**, **Harrit** and **Tan Ilo** wear an outfit in colours of their own under a head of their own: `clad(id, on, look, …)` in `people/cast.ts`.
+- Suri and Harrit each have a way to sit (`SITS`). It is made for the step behind the ovens: feet on the yard, seat 0.42 m up.
+- Ilo's tray is a round winnowing tray of plaited split bamboo with a bound rim (`winnow`). The teacher is the real tool, which is worn like this in many countries.
 
 ## Compared with known characters
 
 From memory, not from pictures. **Eda**: Impa, Gran-Gran, Hama, Aunt Wu, Yubaba and Zeniba, old Sophie, Tala, Rafiki, Kaede, Boo. High pigtails were dropped because of Boo. **Sela**: Osono, Zeniba, the handmaids, a nun's cornette, Dutch caps. None is alike. The nearest real thing to her cloth is the folded white headcloth of southern Italian country women; the stack of three folds, the red band tied at the nape, the knot of hair and the wrapped coat keep it in this family. If it still looks foreign, make the lowest fold a round ring pad.
 
+**Anka**: Lin Beifong, Zarya, Guile, Dola. Alike is only the grey or the flat brush, never both, and none has felt, crossed straps and bare calves. **Veck**: Bibendum, Master Roshi, Mole Man. Rolls round a body could be read as Bibendum's tyres, so the turns are uneven, have a lay, and one has slipped. **Rin**: the small Rin of InuYasha wears orange and yellow, so ours does not; her hair is cut along a board and she has a rope end round it.
+
+The six, again from memory. **Kip**: Pippi, Mei, Toph, Kiki; one plait at the side with a cork float in it, green eyes, a crank. **Suri**: Tiana, Katara; short, soot on the cheek, band and loaf of hair. **Teel**: Mario and Luigi, Geppetto, Iroh; a flat felt cap, a grey moustache, no belly, no red. **Harrit**: Gilligan, Shaggy; long, folded arms, stubble, a patched cap without a brim. **Min**: Rock Lee, Russell; a fringe cut with a bread knife, flour on the cheek. **Tan Ilo**: Raiden and Kung Lao have a hat; his is a tray that he holds with a hand, and he has no beard, no weapon and no lightning.
+
 ## Still weak
 
 - Eda is a question mark from the side. From the front she reads as a T, because of the pole.
 - Eda: small flakes at the lower edge of the teal flap in some talking poses; the pad's edge is a little ragged seen from above.
-- "Lifts her feet as if out of water" cannot be set: `gait.ts` has no number for how high a foot comes up.
-- Sela's neck is long and slim for somebody round, which takes something from the bell. Try a head set lower before more width.
-- Sela's scar is faint and shows only from her left.
 - `s_mill`: when somebody sits, the apron stands out stiffly at both sides of the knees.
 - Three rounds were not enough: Eda's head and body took five each, Sela's head six builds.
+- Anka: the split lip is two short strokes that stay still while she speaks.
+- Veck cannot sit: his rope is stiff. At a table he needs a body without it.
+- Veck: with long steps a thigh comes close to the lowest turns. He is to shuffle (0.8 m/s or less).
+- Ilo: the edge of the plum shoulder cloth is torn where the arm is lifted. Kip: her cuff is a little ragged at the raised arm.
+- Harrit: with a neutral face the corners of the mouth still go up a little.
+- Suri and Harrit sit with the hem of the coat behind the step as one stiff piece.
+- `s_desk`: a small step at the back of the waist when somebody sits. `s_oil` is told from in front mainly by the boots.
 
 ## Rules learned
 
@@ -76,3 +99,14 @@ From memory, not from pictures. **Eda**: Impa, Gran-Gran, Hama, Aunt Wu, Yubaba 
 - With both arms up, the rim of the neck is tied to the coat (`neck_follows`).
 - Something carried across the shoulders is laid on the highest cloth beneath it, and the palms are measured against it. While talking, one hand stays on it (`SAYS`).
 - Few drawn lines make an old face; the shape does the rest. Dark strokes beside the mouth look like dirt from the talking camera.
+- The mark `z` of hanging cloth: .04 front pieces that part, -.04 back, .045 a closed bell (`closed`), .05 one single panel, .06 a slit.
+- `hang(…, fall=)`: cloth falls straight for that length before it opens. `full()` fills the waist. Without both, everybody is an hourglass.
+- Rope is `laid`: the net itself runs slanting round it, so each stroke between two strands is one clean band. Painted on a straight net it is camouflage.
+- A strap is laid on the trunk without its sleeves (`trunk` in `people.py`), or it runs over an arm that hangs beside it and sticks out when the arm goes up.
+- What stands in for a skirt has to be called `skirt…`: the build measures the hips there, and the hands keep clear of it.
+- Children are measured against each other on one floor line. A scale says nothing: at 0.94 Rin was smaller than a boy of seven.
+- `own` can also lower the head (`sink`) and the shoulders (`slope`), shut the eyes to arcs in a laugh (`arc`) and whiten the brows (`flour`); `lift` in a walk is how high a foot comes up.
+- The script of a region also starts in a worker. Nothing at its top level may call into `src/models`.
+- `cutter(h)` lays short hair tuft by tuft, `fold(h, pts, w, dark)` draws one line of an older face on both sides, `stubble(h, top, low)` is the shade of a beard with a clean edge, `felt(h, rows, tilt)` a soft cap.
+- A mouth is drawn twice: `drawMouth` in `face.ts` for the quiet ones, `drawLips` in `lips.ts` for the wide ones. What is to show in a grin belongs in the second.
+- `bell(…, lap=)`: how far the back piece of a skirt reaches under the front one. At .62 Rin's stays shut when she sits.
