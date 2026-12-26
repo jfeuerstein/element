@@ -92,7 +92,7 @@ export function* block(c: SC): Say {
 export function* rubbed(c: SC): Say {
   if (c.ally === 'dao') { yield '@dao ~s Read it out.'; yield '*~n You read it out. Nesu looks at the door, to see if it is shut.'; } if (c.ally === 'hanzei') yield '@hanzei ~n He signed it. ~q Who does that?'; if (c.ally === 'tavik') yield '@tavik ~D He writes a good hand. ~n One can see that he did not hurry.'; if (c.ally === 'wick') yield '@wick ~q But it says CLOUDBURST. ~d It says both.';
   const j = yield ['Who planed it off?', 'Does he know that you have it?', ...(c.f.st_dry ? ['Somebody told me that from above he was dry.'] : [])]; yield j === 0 ? '~n Not a printer. A printer first looks which way the grain goes.' : j === 1 ? '~n He says good morning, and signs for the notes, and holds the door for me. ~D He never looks at the drawer.' : "~O Who? ~d No. Don't tell me. ~h I print what I hear.";
-  yield '~n Take the paper. The wood stays here.'; yield '*~n There is a knock at the door, twice.'; yield "~h It's him. ~n He's only come to sign."; yield '*~n She goes out at the back, and leaves you standing there with the wood.'; c.f.st_block = 1;
+  yield '~n Take the paper. The wood stays here.'; yield '*~n There is a knock at the door, twice.'; yield "~h It's him. ~n He's only come to sign."; yield '*~n She goes out at the back, and leaves you standing there with the wood.';
 }
 
 /** She who has the end of the cord round her wrist: she names a price, and whoever says nothing gets it cheaper. */

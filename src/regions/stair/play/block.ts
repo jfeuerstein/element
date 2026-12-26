@@ -13,10 +13,12 @@ import { deepOf } from '../../../models/rooms';
 import { inkMat } from '../../../render/ink';
 import { PRINT } from '../rooms/print';
 import type { SC } from '../story/base';
-import { block, RUB as T, rubbed } from '../story/upper';
+import { RUB as T, rubbed } from '../story/upper';
 import { ease, mix, V } from './bellway';
 import { draw, HANG, type Stand, Tread } from './carry';
 import { menus, team } from './haul';
+import { Monday } from './sheets';
+import { visit } from './signs';
 import { Soft } from './soft';
 import type { Spot } from './where';
 /** The block at Nesu's, as it is played: a sheet on a piece of pear wood, and a soft pencil. What the wood and the graphite do is in game/rub.ts, the words are in story/upper.ts (`block`, `RUB`, `rubbed`), the room is rooms/print.ts. Everything here is told in the frame of the room. In a save: `st_block` one has the sheet, `st_hard` how often one has pressed. */
@@ -43,7 +45,7 @@ export function wood(): Wood {
 
 /** The sheet as it lies there, and its other side; the pencil. */
 class Sheet {
-  group = new THREE.Group(); private px = new Uint8Array(W * H * 4); private tex: THREE.DataTexture; private geo: THREE.BufferGeometry; private pos: THREE.BufferAttribute; private mats: THREE.Material[]; pencil: THREE.Mesh; /** how far it is turned over, 0 to 1 */ over = 0; private lie: THREE.Object3D;
+  group = new THREE.Group(); private px = new Uint8Array(W * H * 4); tex: THREE.DataTexture; private geo: THREE.BufferGeometry; private pos: THREE.BufferAttribute; private mats: THREE.Material[]; pencil: THREE.Mesh; /** how far it is turned over, 0 to 1 */ over = 0; private lie: THREE.Object3D;
   constructor(private r: Rub) {
     this.tex = new THREE.DataTexture(this.px, W, H, THREE.RGBAFormat); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.magFilter = this.tex.minFilter = THREE.LinearFilter; this.tex.anisotropy = 4; const nx = 12, nz = 14, P: number[] = [], uv: number[] = [], ix: number[] = []; for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { P.push(0, 0, 0); uv.push(i / nx, j / nz); if (i < nx && j < nz) { const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1; ix.push(a, c, b, b, c, d); } }
     const g = (this.geo = new THREE.BufferGeometry()); g.setAttribute('position', (this.pos = new THREE.BufferAttribute(new Float32Array(P), 3))); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); const face = inkMat({ map: this.tex, key: 'sheet', paint: 0 }), back = inkMat({ color: 0xeee3c8, key: 'sheetback', paint: 0, side: THREE.BackSide }); for (const m of [face, back]) m.color.multiplyScalar(1.55); this.mats = [face, back]; const a = new THREE.Mesh(g, face), b = new THREE.Mesh(g, back); a.receiveShadow = b.receiveShadow = true; a.frustumCulled = b.frustumCulled = false; this.lie = new THREE.Group(); this.lie.add(a, b); this.lie.position.set(B.x, B.y, B.z); this.group.add(this.lie); this.shape(); this.ink();
@@ -61,19 +63,24 @@ class Sheet {
 
 export class Printing {
   busy = false; /** what is being rubbed, for the tools; and where the pencil is wanted, in the sheet's own numbers */ rub: Rub | null = null; to = { x: 0, y: 0 }; step = ''; private sheet: Sheet | null = null; private soft: Soft | null = null; private said = 0; private cues: Cue[] = []; private heard = 0; private was: { z: number; x: number } | null = null; private q: Live | null = null;
-  constructor(private g: Game, private tales: Tales, private ctx: () => SC) {}
+  /** Monday: the two wet sheets. */ monday: Monday; private out = 0;
+  constructor(private g: Game, private tales: Tales, private ctx: () => SC) { this.monday = new Monday(g, tales); }
   private get f() { return this.g.s.flags as Record<string, number>; } private get room(): Live | null { const q = this.g.homes?.in; return q?.d.id === 'stair.print' ? q : null; }
   /** From the frame of the room into the world. */ private w3(p: P3): P3 { const h = this.g.homes!, q = this.q!, [x, z] = h.at(q.d, p.x, p.z); return V(x, deepOf(q.i) + p.y, z); }
-  uses(put: Put) { const q = this.room; if (!q || this.busy || !this.f.st_open9 /* only the tools set it, until the third chapter is whole */ || this.f.st_block || !this.g.homes!.home('stair.print')) return; this.q = q; const p = this.w3(V(HIS[0], 0, HIS[1])); put([p.x, p.z, 0, p.y], 1.5, T.use, () => this.tales.scene(() => this.play()), 2); }
-  tick(dt: number) { if (this.said > 0 && (this.said -= dt) <= 0) this.hush(); const r = this.g.w.actors.by.get(NESU)?.rig; if (r && this.cues.length) { this.heard += dt * 26; while (this.cues.length && this.cues[0].at <= this.heard) r.face.mood = this.cues.shift()!.mood; } }
+  /** Once she has said what it is, one can begin it at the table too: for whoever went away in between. */
+  uses(put: Put) { const q = this.room; if (!q || this.busy || this.f.st_block || !this.f.st_see || !this.g.homes!.home('stair.print')) return; this.q = q; const p = this.w3(V(HIS[0], 0, HIS[1])); put([p.x, p.z, 0, p.y], 1.5, T.use, () => this.tales.scene(() => this.play()), 2); }
+  /** From her words into the picture: `stair:hang`, `stair:block`. */ hang(): Co { return this.monday.play((words, still) => this.talk(words, still)); }
+  /** A talk in the middle of a scene. */ private *talk(words: () => Generator<any, void, any>, still: (dt: number) => void): Co { const w = this.g.w; let over = false, last = w.time; this.g.talk(NESU, words as never, () => (over = true)); yield () => { const dt = Math.min(0.1, Math.max(0, w.time - last)); last = w.time; if (dt) still(dt); return over; }; }
+  /** She has gone out at the back, because he came: until one leaves, or for a while. */ private away() { const her = this.g.w.actors.by.get(NESU), q = this.room; if (!her || !q) return; this.q = q; const p = this.w3(V(PRINT.back, 0, -5.4)); this.g.w.actors.place(her, p.x, p.y, p.z, q.d.ry); }
+  tick(dt: number) { this.monday.tick(dt); if (this.out > 0) { this.out -= dt; if (!this.room) this.out = 0; else if (this.out > 0) this.away(); else { const q = this.room, her = this.g.w.actors.by.get(NESU), s = q.room!.spots.host; if (her) { const p = this.w3(V(s[0], 0, s[2])); this.g.w.actors.place(her, p.x, p.y, p.z, s[3] + q.d.ry); this.g.au.play('latch', p.x, p.y, p.z, 0.5); } } } if (this.said > 0 && (this.said -= dt) <= 0) this.hush(); const r = this.g.w.actors.by.get(NESU)?.rig; if (r && this.cues.length) { this.heard += dt * 26; while (this.cues.length && this.cues[0].at <= this.heard) r.face.mood = this.cues.shift()!.mood; } }
   private hush() { this.said = 0; this.g.ui.say(''); this.g.ui.hush(false); }
   /** A line of hers over the sheet, or one that nobody says. */
-  private say(t: string, sec = 1.6 + plain(t).length * 0.05) { const g = this.g, own = t[0] !== '*'; g.ui.hush(true); g.ui.say(plain(t)); this.said = sec; if (!own) return; const D = direct(t), r = g.w.actors.by.get(NESU)?.rig; this.cues = D.cues; this.heard = 0; if (r) { r.face.talk = Math.min(4, D.text.length / 24); r.face.beat++; } const a = g.w.actors.by.get(NESU); if (a) g.au.play('talk', a.x, a.y + 1.4, a.z); }
+  private say(t: string, sec = 1.6 + plain(t).length * 0.05, who = NESU) { const g = this.g, own = t[0] !== '*'; g.ui.hush(true); g.ui.say(plain(t)); this.said = sec; if (!own) return; const D = direct(t), r = g.w.actors.by.get(who)?.rig; this.cues = who === NESU ? D.cues : []; this.heard = 0; if (r) { r.face.talk = Math.min(4, D.text.length / 24); r.face.beat++; } const a = g.w.actors.by.get(who); if (a) g.au.play('talk', a.x, a.y + 1.4, a.z); }
   *play(): Co {
     const g = this.g, w = g.w, I = g.inp, q = this.room, her = w.actors.by.get(NESU); if (!q || !her) return; this.q = q; const h = g.homes!, S = q.stage, ry = q.d.ry, halt = menus(g), b = q.bits.block, f = this.f; w.actors.ensure(her); const old = { sits: her.sits, pose: her.pose, pull: her.pull, x: her.x, y: her.y, z: her.z, yaw: her.yaw };
     const pull = (): Pull => ({ lean: 0, l: [0, 0], r: [0, 0], down: 0, way: 0, look: 0, t: 0 }), me = pull(), hers = pull(), F1 = new Tread(), F2 = new Tread(), size = () => g.rig.root.scale.y || 1, floor = deepOf(q.i), inroom = (x: number, z: number) => { const c = Math.cos(ry), s = Math.sin(ry), [ox, oz] = h.at(q.d, 0, 0), dx = x - ox, dz = z - oz; return V(dx * c - dz * s, 0, dx * s + dz * c); };
     let last = w.time, t = 0; const at = inroom(g.pl.p.x, g.pl.p.z), her0 = inroom(her.x, her.z), body = { p: at, yaw: wrap(g.pl.yaw - ry) }, nesu = { p: her0, yaw: wrap(her.yaw - ry) }, mark = (s: string) => { this.step = s; };
-    const ally = g.s.ally ? w.actors.by.get(g.s.ally) : undefined, stay = () => { if (this.sheet && ally && !ally.hide) { const p = this.w3(V(THEIRS[0], 0, THEIRS[1])); ally.run = 0; w.actors.place(ally, p.x, floor, p.z, THEIRS[2] + ry); } }, clock = () => { g.stay = 0.3; stay(); if (halt()) { last = w.time; return 0; } const dt = Math.min(0.1, Math.max(0, w.time - last)); last = w.time; return dt; };
+    let their: readonly [number, number, number] = THEIRS; const ally = g.s.ally ? w.actors.by.get(g.s.ally) : undefined, stay = () => { if (this.sheet && ally && !ally.hide) { const p = this.w3(V(their[0], 0, their[1])); ally.run = 0; w.actors.place(ally, p.x, floor, p.z, their[2] + ry); } }, clock = () => { g.stay = 0.3; stay(); if (halt()) { last = w.time; return 0; } const dt = Math.min(0.1, Math.max(0, w.time - last)); last = w.time; return dt; };
     /* he and she, each to their place at the table, and then only the hands move. `work` 0 to 1: they are at the paper */ let work = 0, grip: P3 = V(), away: P3 | null = null, flip = 0; const LOOSE = (s: number): Hand => ({ at: [s * 0.42, -0.6, 0.3], el: [s * 0.8, -0.6, -0.5], fist: 0.15, f: [s * 0.2, 0.25, 0.9], p: [0, -0.95, 0.3] });
     const world = (s: Stand): Stand => ({ ...s, p: this.w3(s.p), yaw: s.yaw + ry, feet: s.feet.map(k => ({ ...k, p: this.w3(k.p) })) as Stand['feet'], hands: s.hands.map(k => (k instanceof THREE.Vector3 ? this.w3(k) : k)) as Stand['hands'] });
     const pose = (dt: number) => {
@@ -88,7 +95,7 @@ export class Printing {
     const S_ = () => { const o = g.au.bench; return (this.soft ??= o ? new Soft(o.c, o.out, o.noise) : null); };
     /* the mouse as it comes: the input is read 120 times a second and gives it to the first of those steps only, and this here runs once a picture */ const mouse = { x: 0, y: 0 }, moved = (e: MouseEvent) => { if (Math.abs(e.movementX) < 400) { mouse.x += e.movementX; mouse.y += e.movementY; } }; addEventListener('mousemove', moved);
     try {
-      this.busy = true; h.busy = true; g.ui.letterbox(true); g.seated = false; VOICES[NESU] ??= { name: 'An Nesu', pitch: 1.06 }; mark('talk'); const c = this.ctx(); yield* talk(() => block(c), () => {});
+      this.busy = true; h.busy = true; g.ui.letterbox(true); g.seated = false; VOICES[NESU] ??= { name: 'An Nesu', pitch: 1.06 }; mark('talk'); const c = this.ctx();
       // in the dark she comes round the table, the wood comes out from under the rags, and the paper on it
       let r!: Rub, sh!: Sheet; yield* g.cut(() => { body.p.set(HIS[0], 0, HIS[1]); body.yaw = HIS[2]; nesu.p.set(HERS[0], 0, HERS[1]); nesu.yaw = HERS[2]; this.was = { x: b.position.x, z: b.position.z }; b.position.set(B.x, TABLE.h, B.z); b.rotation.y = 0; q.n.block = 1; r = this.rub = new Rub(wood()); sh = this.sheet = new Sheet(r); S.add(sh.group); this.to = { x: W * 0.3, y: H * 0.4 }; grip = sh.hold(this.to.x, this.to.y, 0.05); work = 0.6; last = w.time; w.plain = 1; pose(1 / 60); eye('sheet', 1e3); g.ui.letterbox(false); g.ui.hud.classList.add('off') /* nothing round the sheet */; mark('sheet'); }, '#1d1820'); g.au.play('page');
       let cam: keyof typeof EYES = 'sheet', hard = 0, touched = false, idle = 0, low = 0, helped = false, wrote = 0, v = V(), up = 1, ends = 0;
@@ -108,10 +115,12 @@ export class Printing {
       // what is still missing the hand finds by itself; then nobody says anything
       { mark('goes on'); r.soft = true; let e = 0; yield () => { const dt = clock(); if (!dt) return false; t += dt; e += dt; const n = r.next(true), d = n ? Math.hypot(n.x - this.to.x, n.y - this.to.y) : 0, s = Math.min(d, 0.62 * W * dt); rubbing(dt, this.to.x + (n ? ((n.x - this.to.x) / (d || 1)) * s : 0), this.to.y + (n ? ((n.y - this.to.y) / (d || 1)) * s : 0), !!n); eye('foot', 2.4); pose(dt); return !n || e > 9; }; S_()?.pencil(0, 0); }
       { mark('line'); let e = 0, said = false; const x0 = this.to.x, y0 = this.to.y; yield () => { const dt = clock(); if (!dt) return false; t += dt; e += dt; const u = ease(e / 0.8); rubbing(dt, mix(x0, W * 0.98, u), mix(y0, H * 1.0, u), false); eye('foot', 2.4); pose(dt); if (!said && e > 1.6) { said = true; this.say(T.line, 5.2); } return e > 7; }; this.hush(); }
-      mark('all'); sh.pencil.visible = false; eye('all', 1e3); yield* talk(() => rubbed(c), dt => { t += dt; work += (0 - work) * (1 - Math.exp(-dt * 3)); pose(dt); }); f.st_block = 1; mark('free');
+      mark('all'); sh.pencil.visible = false; eye('all', 1e3); yield* talk(() => rubbed(c), dt => { t += dt; work += (0 - work) * (1 - Math.exp(-dt * 3)); pose(dt); });
+      // somebody has knocked: she is gone, and one stands there with it in one's hands
+      yield* g.cut(() => { sh.group.visible = false; this.out = 90; this.away(); g.ui.letterbox(true); g.ui.hud.classList.add('off'); w.plain = 0.5; their = [-1.9, 0.9, 0.7]; last = w.time; }, '#1d1820'); yield* visit({ g, q, ry, w3: p => this.w3(p), clock, tex: sh.tex, say: (s, n, who) => this.say(s, n, who), mark, me, T: F1 }); f.st_block = 1; f.st_signs = g.s.day; mark('free');
     } finally {
-      removeEventListener('mousemove', moved); team.busy = 0; this.busy = false; h.busy = false; w.plain = 0; this.hush(); this.soft?.close(); this.soft = null; this.sheet?.drop(); this.sheet = null; this.rub = null; if (this.was) { b.position.set(this.was.x, b.position.y, this.was.z); b.rotation.y = 0.04; this.was = null; } her.pose = old.pose; her.sits = old.sits; her.pull = old.pull; w.actors.place(her, old.x, old.y, old.z, old.yaw); g.rope = null; g.cutCam = null; g.camSnap = 0.9; g.ui.letterbox(false); g.yaw = g.pl.yaw + PI; g.pitch = -0.16;
+      removeEventListener('mousemove', moved); team.busy = 0; this.busy = false; h.busy = false; w.plain = 0; this.hush(); this.soft?.close(); this.soft = null; this.sheet?.drop(); this.sheet = null; this.rub = null; if (this.was) { b.position.set(this.was.x, b.position.y, this.was.z); b.rotation.y = 0.04; this.was = null; } her.pose = old.pose; her.sits = old.sits; her.pull = old.pull; if (this.out > 0) this.away(); else w.actors.place(her, old.x, old.y, old.z, old.yaw); g.rope = null; g.ui.hud.classList.remove('off'); g.cutCam = null; g.camSnap = 0.9; g.ui.letterbox(false); g.yaw = g.pl.yaw + PI; g.pitch = -0.16;
     }
   }
-  drop() { this.soft?.close(); this.soft = null; this.q = null; }
+  drop() { this.monday.drop(); this.out = 0; this.soft?.close(); this.soft = null; this.q = null; }
 }

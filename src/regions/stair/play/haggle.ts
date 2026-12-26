@@ -59,7 +59,7 @@ export class Haggling {
 
   // ── what one can do here
   uses(put: Put) {
-    if (!this.f.st_open7 || !this.near || this.busy) return; const say = (id: string, words: () => Generator<any, void, any>, then?: () => void) => () => this.g.talk(id, words as never, then);
+    if (!this.f.st_wall6 || !this.near || this.busy) return; const say = (id: string, words: () => Generator<any, void, any>, then?: () => void) => () => this.g.talk(id, words as never, then);
     const w = this.her; if (w) { const own = later('cord', this.floor, this.days), words = !this.f.st_let ? (c: SC) => cord(c) : this.m > 8 && !this.floor && this.have ? (c: SC) => home(c) : own ? function* () { yield* own; } : null; if (words) put([w.x, w.z, 0, w.y], 2.8, W.use.talk(W.cord.name), say(HER, words as never, () => this.told()), 2); }
     for (const [i, o] of this.who) { const own = later(NINE[i].id, this.floor, this.days); if (own && !this.busy) put([o.a.x, o.a.z, 0, o.a.y], 2.4, W.use.talk(W.sellers[i].name), say(idOf(i), function* () { yield* own; }), 1); }
     const n = this.m; if (!this.live || !this.have || n > 8 || this.greet >= 0 || !this.who.has(n)) return; const p = this.pivot(), q = p.clone().addScaledVector(dir(yawOf(n, 1, POSTS[n].ready)), -0.7); put([q.x, q.z, 0, p.y - POLE.post], 2.3, this.spent ? W.use.swing : W.use.take, () => this.tales.scene(() => this.round(n)), 1);
@@ -93,7 +93,7 @@ export class Haggling {
 
   // ── what goes on by itself
   tick(dt: number) {
-    const L = this.place(), g = this.g, p = g.pl.p, c = F.out(-30, 5), near = !!L && !!this.f.st_open7 && Math.hypot(p.x - c[0], p.z - c[1]) < 95; if (!near) { if (this.near) this.drop(); return; } const fresh = !this.near; if (fresh) { this.near = true; this.m = this.tied(); this.have = this.live; this.greet = -1; this.at.copy(p); }
+    const L = this.place(), g = this.g, p = g.pl.p, c = F.out(-30, 5), near = !!L && !!this.f.st_wall6 && Math.hypot(p.x - c[0], p.z - c[1]) < 95; if (!near) { if (this.near) this.drop(); return; } const fresh = !this.near; if (fresh) { this.near = true; this.m = this.tied(); this.have = this.live; this.greet = -1; this.at.copy(p); }
     this.T += dt; const run = L!.run, m = this.m; this.gear ??= new Gear(g.w.sc); if (!this.busy) { for (let i = 0; i < 9; i++) { run.now[i] = i < m ? 1 : i === 7 && m === 7 && !this.spent ? ALONG : 0; run.laid[i] = i < m ? 1 : 0; } run.held = -1; { /* it lies on the oranges: on the mornings when they are apart it stands up until they have been fetched */ const down = this.spent ? (m > 4 ? 1 : 0) : this.num('st_coin') > 8 ? 1 : 0; run.bridge = fresh ? down : run.bridge + clamp(down - run.bridge, -dt / 3, dt / 3); } this.coin = this.have && !this.spent ? 'hand' : this.coin === 'theirs' ? 'theirs' : this.floor === 1 ? 'mast' : 'none'; }
     run.cord += ((this.f.st_let ? 0 : 1) - run.cord) * (1 - Math.exp(-dt * 3.5)); if (this.f.st_let && run.cord < 0.002) run.cord = 0;
     if (this.said > 0 && (this.said -= dt) <= 0) { const l = this.more.shift(); this.lines++; if (l) this.say(l, secs(l), this.speaker); else this.hush(); }
