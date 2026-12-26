@@ -294,3 +294,32 @@ def hask(h):
     h.cap([(0, .1760), (16, .1765), (28, .1800), (38, .1745), (45, .1600), (52, .1490), (60, .1440), (65, .1240), (70, .1010), (75, .0880), (80, .0900), (87, .1040), (95, .1100), (106, .1060), (118, .0920), (128, .0640), (142, .0420), (160, .0330), (180, .0310)], th=.0100, K=(180, .186), nphi=80, nth=10, rise=.35, paint=lambda q, a: GREY if 54 < abs(a) < 118 and q[1] < .150 - .0011 * abs(abs(a) - 72) - .010 * np.sin(a * .38) else HAIR); cut = cutter(h)
     for a, y, way, L, w in ((-30, 48, 78, .052, .0085), (-9, 53, 74, .056, .0095), (12, 52, 64, .046, .0085)): cut(a, y, way, L, w, up=.0100, th=.34)
     for a, y, way, L, w in ((122, 6, -6, .030, .0150), (-122, 6, 6, .030, .0150), (146, -8, -8, .030, .0155), (-144, -8, 8, .030, .0155), (170, -14, -4, .030, .0150), (-168, -14, 6, .028, .0150)): cut(a, y, way, L, w, up=.0095, th=.22)
+def straw_hood(h, rows, door, T, n=60):
+    """A hood of straw that stands by itself round a head, open in front. rows from the foot up: (height, half width, how far forward, how far back); door: how far round it is open at a height (height, degrees to each side); T: its bundles, all drawn together at the top: (degrees from the front where each begins, how long its point at the foot is, where the point leans to). Smooth above, ragged only at the foot."""
+    q = np.array(rows, float); y = q[:, 0]; Y = np.concatenate([y[:1], np.linspace(y[0] + .012, y[-2], 14), y[-1:]]); R = np.stack([np.interp(Y, y, q[:, k]) for k in (1, 2, 3)], 1); d = np.array(door, float); z0 = -.014; m = len(Y); b = np.array([v[0] for v in T], float) % 360; o = np.argsort(b); b = b[o]; T = [T[i] for i in o]; nb = len(T)
+    for _ in range(2): R[1:-1] = (R[:-2] + 2 * R[1:-1] + R[2:]) / 4
+    def at(a, v, off=0.):      # a in degrees from the front, + to her left; v: the row, may lie between two
+        r = np.array([np.interp(v, np.arange(m), R[:, k]) for k in range(3)]); w = np.radians(a); c = np.cos(w); return np.array([np.sin(w) * (r[0] + off), np.interp(v, np.arange(m), Y), z0 + c * ((r[1] if c > 0 else r[2]) + off)])
+    a0 = np.interp(Y, d[:, 0], d[:, 1]); G, S, C_ = np.zeros((m, n, 3)), np.zeros((m, n)), np.zeros((m, n), int)
+    for i in range(m):
+        f = 1 - i / (m - 1)
+        for j in range(n):
+            a = (a0[i] + (360 - 2 * a0[i]) * j / (n - 1)) % 360; k = (np.searchsorted(b, a + 1e-6) - 1) % nb; w = (b[(k + 1) % nb] - b[k]) % 360; s = ((a - b[k]) % 360) / w; c = .5 + T[k][2]; tri = s / c if s < c else (1 - s) / (1 - c); p = at(a, i, .011 * (np.sin(np.pi * s) ** .6 - .5) * sstep(.02, .30, f)); lo = sstep(.62, 1., f) ** 1.6
+            p[1] -= lo * (T[k][1] * tri ** 1.15 - .010 * (1 - tri) ** 3); p[[0, 2]] += (p[[0, 2]] - [0, z0]) * .16 * lo * tri; G[i, j] = p; C_[i, j] = k; far = min(s, 1 - s) * w; S[i, j] = max(np.exp(-(far / 3.4) ** 2) * sstep(.10, .34, f), .8 * np.exp(-((s - (.36 if k % 2 else .64)) * w / 2.6) ** 2) * sstep(.40, .62, f) * sstep(.99, .80, f))
+    P, F = grid(G, False); mid = np.array([0, .08, z0]); F = F if (normals(P, F) * (P - mid)).sum() > 0 else F[:, ::-1]; N = normals(P, F); F = F[np.array([len({tuple(np.round(P[v], 5)) for v in f}) > 2 for f in F])]
+    h.add(P, F, HAT, N=unit(N * .8 + unit(P - mid) * .2), to='gear', K=0, S=S.ravel() * .85, L=.95, cen=mid)
+    Pi = P - unit(P - mid) * [.010, .004, .010]; h.add(Pi, F[F.min(1) >= 2 * n][:, ::-1], HATD, N=-N, to='gear', K=0, L=.35, cen=mid)      # what one sees of it from inside
+    return at, a0, Y
+@who('stair.miryel')
+def miryel(h):
+    # a haystack with a door in it. The hood is plaited once and stands by itself; its top is tied off with a green cord and has fallen over. Under it one fringe, cut straight across with garden shears
+    e, l, n, m = h.p.ey, h.p.low, h.p.ny, h.p.my; h.line = False; carve(h, [(.0560, e - .036, .020, .016, .0042, .0), (.0500, l(.050) + .010, .020, .020, .0034, -.01)])
+    h.cap([(0, .1580), (24, .1560), (44, .1480), (58, .1300), (70, .1100), (84, .0980), (100, .1000), (120, .0700), (150, .0520), (180, .0500)], th=.0070, K=(180, .186), nphi=56, nth=7)
+    w = [(-41, .1330), (-28, .1300), (-13, .1262), (4, .1240), (20, .1252), (34, .1290), (45, .1360)]
+    for i, (a, y) in enumerate(w): h.lock([(a * .72, .1800, .0040), (a * .92, .1600, .0130), (a, y + .010, .0110), (a * 1.01, y, .0040)], [.0150, .0165, .0155, .0110], th=.0075, n=8, m=7)
+    top = e + .1440; at, a0, Y = straw_hood(h, [(e - .152, .158, .138, .160), (e - .120, .150, .133, .156), (e - .070, .141, .127, .150), (e - .010, .133, .121, .145), (e + .035, .127, .118, .139), (e + .075, .113, .110, .126), (e + .105, .090, .092, .103), (e + .130, .054, .057, .066), (top, .012, .014, .016)],
+        [(e - .152, 38), (e - .120, 48), (e - .085, 58), (e - .030, 66), (e + .010, 66), (e + .040, 60), (e + .062, 46), (e + .076, 24), (e + .083, .0), (1., 0)], [(22, .026, .1), (78, .034, -.12), (122, .022, .1), (160, .036, .1), (-158, .024, -.12), (-112, .034, -.1), (-70, .024, .12), (-24, .0, 0)])
+    k = [i for i in range(len(Y)) if a0[i] > 1]; L = [at(-a0[i], i, .002) for i in k]; hi = at(0, np.interp(e + .0850, Y, np.arange(len(Y))), .002); twisted(h, curve(L + [hi] + [at(a0[i], i, .002) for i in k][::-1], 40), .0125, col=HAT, closed=False, spacing=.027, m=7, stroke=.22)
+    c = np.array([0, top - .006, -.014]); a = np.arange(10) / 10 * 2 * np.pi; twisted(h, [c + [np.cos(q) * .0190, -.004, np.sin(q) * .0190] for q in a], .0050, col=TRIM, spacing=.014, m=5)
+    for p, w_ in (([(0, -.010, 0), (.004, .020, .002), (.022, .038, .004), (.050, .030, .004)], .0190), ([(.004, .004, .006), (.016, .026, .014), (.040, .028, .022), (.062, .010, .026)], .0130), ([(-.004, .004, -.006), (.008, .028, -.012), (.030, .036, -.020), (.056, .020, -.028)], .0125)): h.tail([c + np.array(q) for q in p], w_, w_ * .85, prof=((0, .75), (.35, 1.), (.7, .8), (1, .05)), n=10, m=8, c=HAT, L=.95, rad=.2, to='gear', cen=c + [.02, .01, 0])
+    patch(h, [(-30, e - .0190), (-18, e - .0185), (-7, e - .0165), (0, e - .0135), (7, e - .0165), (18, e - .0185), (30, e - .0195)], .0085, n=26, m=5, c=TIE, rag=.10)      # sunburnt, and that is all: over the bridge of the nose and the tops of the cheekbones (the colour of `sash`, which the body does not use)
