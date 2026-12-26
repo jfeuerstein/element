@@ -10,7 +10,7 @@ import { lampMap, LampWindow } from '../render/lamps';
 import { Post } from '../render/post';
 import { Sky } from '../render/sky';
 import { bakeTextures, TerrainMesh } from '../render/terrainMesh';
-import { Water } from '../render/water';
+import { Water, DIP, dipAt } from '../render/water';
 import { Falls } from '../render/falls';
 import { BEHIND, HARP, outside, RING } from '../world/layout';
 import { Physics } from '../world/physics';
@@ -45,7 +45,8 @@ export class World implements Env {
   resize(q = this.scale) { this.scale = q; const w = innerWidth, h = innerHeight; this.r.setPixelRatio(q); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.post?.resize(Math.max(2, Math.round(w * q)), Math.max(2, Math.round(h * q))); }
   /** Moored boats ride the tide, and so does whoever stands on one. */
   private rode = 0; private afloat() { const m = this.mesh.get('afloat'), k = this.places.get('afloat'), d = this.tide - this.rode; if (!m || !k || Math.abs(d) < 0.004) return; this.rode = this.tide; m.position.y = this.tide; m.updateMatrixWorld(true); for (const c of k.cols) { c.y0 += d; c.y1 += d; } }
-  level(x: number, z: number, sea = this.tide) { const f = this.t.fresh(x, z); return f > 0.25 ? f : sea; }
+  level(x: number, z: number, sea = this.tide) { const f = this.t.fresh(x, z); return f > 0.25 ? f : DIP.k ? sea - dipAt(x, z) : sea; }
+  column(x: number, y: number, z: number) { return this.fx.column(x, y, z); }
   updraft(x: number, y: number, z: number) { let u = this.fx.updraft(x, y, z); const h = this.t.height(x, z); if (y - h < 34) { const n = this.t.normal(x, z, 6), w = this.breeze(); u = Math.max(u, clamp(-(n[0] * w[0] + n[2] * w[1]) * 1.6, 0, 3.4) * clamp((36 - (y - h)) / 20)); } return u; }
   private breeze() { return breezeAt(this.time); }
   /** The glider's ceiling lies as high over high land as over the delta. */

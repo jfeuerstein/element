@@ -6,7 +6,7 @@ import { RIVER_STONES } from '../world/river';
 import type { Terrain } from '../world/terrain';
 import { INK_PARS, U } from './ink';
 
-const frag = `varying vec3 vWP; varying float vFlow; varying vec4 vLie; uniform sampler2D uHeight; uniform vec3 uStones[STONES]; uniform vec3 uMe,uSkyTop,uSkyMid,uSkyLow; ${INK_PARS}
+const frag = `varying vec3 vWP; varying float vFlow; varying vec4 vLie; uniform sampler2D uHeight; uniform vec3 uStones[STONES]; uniform vec3 uMe,uSkyTop,uSkyMid,uSkyLow,uDip,uDipR; ${INK_PARS}
 /** height, slope and evenness of the ground; beyond the picture of it there is only sea */
 vec4 bed(vec2 q){ return known(q) ? lieAt(uHeight, q) : vec4(-12.,0.,0.,1.); }
 float land(vec2 q){ return bed(q).r; }
@@ -15,7 +15,7 @@ float cut(float e, float x){ float w = clamp(fwidth(x)*.8, .0015, .12); return s
 /** How far off the line e = 0 is, in metres on the water, whatever the bed does under it: a line drawn with this has one width everywhere. */
 float off0(float e, vec2 p){ vec2 a = dFdx(p), b = dFdy(p); float D = a.x*b.y-a.y*b.x, ex = dFdx(e), ey = dFdy(e); vec2 g = abs(D) > 1e-9 ? vec2(ex*b.y-ey*a.y, ey*a.x-ex*b.x)/D : vec2(1.,0.); return abs(e)/clamp(length(g), .04, 6.); }
 void main(){
-  vec2 p = vWP.xz; vec4 H = bed(p);
+  vec2 p = vWP.xz; if(uDipR.z > 0. && vFlow < .01 && distance(p, uDip.xz) < uDipR.y+.6) discard; vec4 H = bed(p);
   float dep = vWP.y - H.r; if(dep < -.02) discard; if(vFlow > .97) dep = min(dep, 2.8);
   float t = uTime, river = step(.5,vFlow), run1 = smoothstep(.55,.97,vFlow), still = 1.-run1; /* at its mouth a river becomes the sea by degrees: one drawing runs over into the other */ vec3 V = normalize(uCam-vWP); float dist = distance(uCam,vWP), up = max(uCam.y-vWP.y, .7);
   float n1 = texture2D(uNoise, laid(p,31.) + vec2(t*.011, t*.007)).r, n2 = texture2D(uNoise, laid(p,9.3) - vec2(t*.021,-t*.013)).r;
@@ -64,18 +64,23 @@ void main(){
   o = mix(o, vec3(dot(o,vec3(.35,.5,.15)))*vec3(1.16,.98,.74), uSepia);
   float al = max(mix(mix(.58,.84,cut(.30,dep+(a-.5)*.5)), 1., max(cut(1.0,dep+(a-.5)*1.2), rim)), foam); gl_FragColor = vec4(o, al);
 }`;
-const vert = `varying vec3 vWP; varying float vFlow; varying vec4 vLie; attribute float flow; attribute vec4 lie; uniform float uTime; uniform vec2 uOrg; void main(){ vLie = lie; vec4 w = modelMatrix*vec4(position,1.); vFlow = flow; if(flow<.5) w.y += .05*sin((w.x+uOrg.x)*.21+uTime*.9)+.05*sin((w.z+uOrg.y)*.17-uTime*.7); vWP = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`;
+const vert = `varying vec3 vWP; varying float vFlow; varying vec4 vLie; attribute float flow; attribute vec4 lie; uniform float uTime; uniform vec2 uOrg; uniform vec3 uDip, uDipR; void main(){ vLie = lie; vec4 w = modelMatrix*vec4(position,1.); vFlow = flow; if(flow>.01 && flow<.03) w.y -= uDipR.z*(1.-smoothstep(uDipR.x, uDipR.y, distance(w.xz, uDip.xz))); if(flow<.5) w.y += .05*sin((w.x+uOrg.x)*.21+uTime*.9)+.05*sin((w.z+uOrg.y)*.17-uTime*.7); vWP = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`;
 
 /** Where the hero is, for whatever water parts round him. */
 export const ME = new Spot(new THREE.Vector3(0, -99, 0));
+/** The hollow in the sea when somebody holds it apart (gifts.ts): its middle, and in `size` how far it is dry, how far it reaches, and how deep it goes. */
+export const DIP = { k: 0, at: new Spot(new THREE.Vector3(0, 0, 0)), size: { value: new THREE.Vector3() } };
+export const dipAt = (x: number, z: number) => { const q = DIP.size.value; if (q.z <= 0) return 0; const d = Math.hypot(x - DIP.at.at.x, z - DIP.at.at.z); return d >= q.y ? 0 : q.z * (1 - smooth(q.x, q.y, d)); };
 export class Water {
+  private hole: THREE.Mesh;
   sea: THREE.Mesh; group = new THREE.Group(); mat: THREE.ShaderMaterial;
   /** While a burst stands behind somebody the water is painted before both: it is see-through and comes last otherwise, and went straight across the burst in a pale band. */
   under(b: boolean) { if (b === !this.mat.transparent) return; this.mat.transparent = !b; for (const m of this.group.children) m.renderOrder = b ? 0.3 : 2; }
   constructor(t: Terrain) {
-    this.mat = new THREE.ShaderMaterial({ transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.ConstantAlphaFactor, blendAlpha: 0.8, uniforms: { ...U, uForce: { value: 0 }, uMe: ME, uStones: new Spots(RIVER_STONES.map(s => new THREE.Vector3(...s)), true) } as any, defines: { STONES: RIVER_STONES.length }, vertexShader: vert, fragmentShader: frag });
+    this.mat = new THREE.ShaderMaterial({ transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.ConstantAlphaFactor, blendAlpha: 0.8, uniforms: { ...U, uForce: { value: 0 }, uMe: ME, uDip: DIP.at, uDipR: DIP.size, uStones: new Spots(RIVER_STONES.map(s => new THREE.Vector3(...s)), true) } as any, defines: { STONES: RIVER_STONES.length }, vertexShader: vert, fragmentShader: frag });
     const mk = (g: THREE.BufferGeometry, flow: number) => { if (!g.attributes.flow) g.setAttribute('flow', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(flow), 1)); const m = new THREE.Mesh(g, this.mat); m.renderOrder = 2; return m; };
     const g = new THREE.PlaneGeometry(HALF * 3, HALF * 3, 90, 90); g.rotateX(-Math.PI / 2); this.sea = mk(g, 0); this.sea.frustumCulled = false; this.group.add(this.sea);
+    { const h = new THREE.RingGeometry(0.4, 1, 96, 34); h.rotateX(-Math.PI / 2); this.hole = mk(h, 0.02); this.hole.frustumCulled = false; this.hole.visible = false; this.group.add(this.hole); }
     for (const L of LAKES) { const d = new THREE.CircleGeometry(L.r + 18, 48); d.rotateX(-Math.PI / 2); const m = mk(d, 0.1 /* a pond: calmer than the sea */); m.position.set(L.x, L.level, L.z); this.group.add(m); }
     // the upper river in two pieces with the fall between them (world/river.ts, falls.ts): a sheet that goes on into its banks, so the ground cuts its edge and not the sheet
     { const pos: number[] = [], lie: number[] = [], flow: number[] = [], ix: number[] = [], K = 8, { head, run, rest } = t.course;
@@ -88,5 +93,5 @@ export class Water {
             for (let k = 0; k <= K; k++) { const m = w ? 1 - k / K : k / K, c = (r * (K + 1) + k) * 3; pos[c] = x0 + (x1 - x0) * m; pos[c + 2] = z0 + (z1 - z0) * m; } } } });
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('lie', new THREE.Float32BufferAttribute(lie, 4)); g.setAttribute('flow', new THREE.Float32BufferAttribute(flow, 1)); g.setIndex(ix); this.group.add(mk(g, 1)); }
   }
-  update(level: number, me?: { x: number; y: number; z: number }) { this.sea.position.set(O.x, level, O.z) /* the sea goes along: it has no end */; { const k = Math.max(RIM.x1 - O.x, O.x - RIM.x0, RIM.z1 - O.z, O.z - RIM.z0) < 641 ? 1 : 3; if (this.sea.scale.x !== k) this.sea.scale.set(k, 1, k); } /* where no paper closes the land off it has to reach the horizon; its corners fall on the same places after a step of the middle, so no wave jumps */ U.uTide.value = level; me && ME.at.set(me.x, me.y, me.z); }
+  update(level: number, me?: { x: number; y: number; z: number }) { this.hole.visible = DIP.size.value.z > 0; if (this.hole.visible) { const c = DIP.at.value; this.hole.position.set(c.x, level, c.z); this.hole.scale.setScalar(DIP.size.value.y + 1.2); this.hole.scale.y = 1; } this.sea.position.set(O.x, level, O.z) /* the sea goes along: it has no end */; { const k = Math.max(RIM.x1 - O.x, O.x - RIM.x0, RIM.z1 - O.z, O.z - RIM.z0) < 641 ? 1 : 3; if (this.sea.scale.x !== k) this.sea.scale.set(k, 1, k); } /* where no paper closes the land off it has to reach the horizon; its corners fall on the same places after a step of the middle, so no wave jumps */ U.uTide.value = level; me && ME.at.set(me.x, me.y, me.z); }
 }
