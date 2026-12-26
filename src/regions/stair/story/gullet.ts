@@ -35,9 +35,23 @@ export const beats: Beat[] = [
     if (AND_ME[c.ally]) for (const l of AND_ME[c.ally]) yield l;
     deed(c, 'give_loop'); } },
   { id: 'anka_again', who: 'anka', again: 'always', when: c => said(c, 'anka_size') && !c.is('hauled'), *say(c) { yield '~n The barge is where you left it. ~q Well?'; const i = yield ['I am ready.', 'Not today.']; if (i === 0) { yield '~q And if you fall?'; yield '*~n You let go, you say.'; deed(c, 'give_loop'); } else yield '~s Then do not stand on the rope.'; } },
+  /** The first rest. One sits where one stood, and that is how one sees where nobody sits. */
+  { id: 'rest_one', who: 'you', label: 'Sit down with them', when: c => c.is('rest_1'), *say() {
+    yield '*~n They sit down where they stood, all along the rock, each beside a loop. You sit down beside yours.'; yield '*~n The woman in front of you holds out half a bun, without turning round.';
+    const i = yield ['Thank you.', 'And you?']; yield i === 0 ? '*~n "Chew," she says. "We go when Rin has finished hers."' : '*~n "I had mine at the second post," she says. "I never learn."';
+    yield '*~n Rin is the one with the stick. She is blowing on her fingers. "Was that too fast?" she calls. Nobody answers. "It was too fast," says Rin.';
+    yield* asks([['Does it get easier?', ['*~n "It gets wetter," says the woman in front.']], ['There is a gap next to you.', ['*~n It is as wide as one person. "That is taken," she says, and goes on eating.']]], 'I will sit for a bit.'); } },
+  /** The second. She looks after every strap. */
+  { id: 'rest_two', who: 'anka', when: c => c.is('rest_2') && !c.is('left_rock'), *say() {
+    yield '*~n She walks down the row, and pulls at every strap, once. At yours she pulls twice.'; yield '~q Too tight?'; const i = yield ['No.', 'A little.'];
+    yield i === 0 ? '~n Then it is too loose. ~s Hold still.' : '~n Good. ~s Leave it like that.'; yield '*~n She goes on to the next one. She pulls at the empty ones, too.'; } },
+  /** Whoever walked away from the rock has lost nothing, and nobody holds it against them. */
+  { id: 'rest_left', who: 'anka', now: true, when: c => c.is('rest_2') && c.is('left_rock'), *say() {
+    yield '~q Are you hurt?'; const i = yield ['No.', 'I did not know what to do.']; yield i === 0 ? '~n Good. ~s Come here.' : '~n Then you ask. ~s Next time, ask.';
+    yield '*~n They have got the barge off the rock by themselves, and tied it up. The woman in front of you is holding your loop open.'; } },
   { id: 'anka_rest', who: 'anka', when: c => c.is('hauled'), *say(c) {
     c.f.st_rope = 1; c.learn('s_breath'); yield '~s Sit. ~q Is anything broken?'; yield '*~n She hands you tea in the lid of something. It is the lid that people here use for guests.'; yield '~n This is the Long Breath. ~s So breathe.';
-    yield* asks([['Who was knocking?', ['~n Rin, with a stick, on the rail. We had a caller. Now we have a stick. ~s Drink.']], ['You could hire more people.', ['~q For which loop?', '*~n You both look at the rope.']], ['Do you pull at night, too?', ['~n We did. The flour had to be up there before they lit the ovens. ~s Not any more.']]], 'Good tea.');
+    yield* asks([['Who was knocking?', ['~n Rin, with a stick, on a bit of iron. We had a caller. Now we have a stick. ~s Drink.']], ['You could hire more people.', ['~q For which loop?', '*~n You both look at the rope.']], ['Do you pull at night, too?', ['~n We did. The flour had to be up there before they lit the ovens. ~s Not any more.']]], 'Good tea.');
     yield '~q Is it?'; } },
   /** She does not tell it again. She says how she wants it told. */
   { id: 'anka_face', who: 'anka', when: c => c.is('hauled') && said(c, 'sink') && said(c, 'eda_meadow') && !c.f.st_table, *say() {

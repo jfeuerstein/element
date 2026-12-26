@@ -92,7 +92,7 @@ export const CALLS: Record<string, Calls> = {
 /** Which calls fit now. The game picks one of these for whoever stands near. */
 export function calls(c: SC, place: string, water = 1): Call[] { const k = CALLS[place], d = done(c), more = d ? k[d] : c.f.st_table ? k.stone ?? [] : []; return [...more, ...more, ...(water === 0 ? k.low ?? [] : water === 2 ? k.high ?? [] : []), ...(c.night ? k.night ?? [] : []), ...k.say]; }
 
-/** Lines that are overheard when something happens. `who` is a person, 'you', or 'crowd'. `if`: 1 when Anka knew, 0 when she did not. `ally`: only with that companion. */
+/** Lines that are overheard when something happens. `who` is a person, 'you', 'crowd', or 'ally' for the one who walks with you. Several lines for one moment: the first that fits, or, where EVENTS says so, one after the other. `if`: 1 when Anka knew, 0 when she did not. `ally`: only with that companion. */
 export const HEARD: { on: Event; who: string; text: string; if?: 0 | 1; ally?: string }[] = [
   { on: 'gorge_in', who: 'anka', text: 'Lean.' },
   { on: 'gorge_near', who: 'you', text: 'A knock. Sixteen people breathe in. A knock. Sixteen people lean.' },
@@ -100,9 +100,33 @@ export const HEARD: { on: Event; who: string; text: string; if?: 0 | 1; ally?: s
   { on: 'rope_start', who: 'anka', text: 'With the knock. Not before it. It is not a race.' },
   { on: 'rope_miss', who: 'crowd', text: 'We have you. We have you. Next knock.' },
   { on: 'rope_bend', who: 'you', text: 'On the bend you can see the whole rope. It is much longer than the people on it.' },
-  { on: 'rope_swing', who: 'anka', text: 'She has swung! Hold! Nobody pulls. You, at the end, you have got hands. Use them.' },
+  { on: 'rope_swing', who: 'anka', text: 'She has swung! Hold! You, in the middle, go back. Use your hands.' },
   { on: 'rope_free', who: 'crowd', text: 'There. There she goes. Nobody say "nearly".' },
   { on: 'rope_done', who: 'anka', text: 'Down. Rope off. Nobody falls over until I have counted.' },
+  { on: 'rope_loud', who: 'you', text: 'The knock is gone. You can still see it, in the shoulders in front.' },
+  { on: 'rope_fall', who: 'crowd', text: "Let go! We've got her! Let go!" },
+  { on: 'rope_up', who: 'crowd', text: "There you are. No hurry. We're standing anyway." },
+  { on: 'rope_back', who: 'crowd', text: "It's the rock. It's always that rock." },
+  { on: 'rope_back', who: 'crowd', text: "Go on, we've got her. We've held worse." },
+  { on: 'rope_back', who: 'crowd', text: 'Get your shoulder low. She is heavier at the front.' },
+  { on: 'rope_push', who: 'ally', ally: 'dao', text: 'There is a stone under her now. Push.' },
+  { on: 'rope_push', who: 'ally', ally: 'tavik', text: "I said that we could freeze the river. We'll take a small piece." },
+  { on: 'rope_push', who: 'ally', ally: 'hanzei', text: 'Something to hold, at last. Keep your face out of the steam.' },
+  { on: 'rope_push', who: 'ally', ally: 'wick', text: "I got one! I've got the WHOLE BARGE! Push!" },
+  { on: 'rope_push', who: 'you', text: 'Your shoulder is against the wood. Far up in front, somebody knocks.' },
+  { on: 'rope_share', who: 'crowd', text: 'Let her breathe. Eight knocks. Everybody a bit more.' },
+  { on: 'rope_still', who: 'you', text: 'Rin has stopped knocking. Nobody has noticed.' },
+  { on: 'rope_again', who: 'anka', text: 'You knock today. Slower than you want to.' },
+  { on: 'rope_again_done', who: 'anka', text: 'That was slow. Do it like that again.' },
+  { on: 'gate_come', who: 'you', text: 'He is shouting something. What arrives is the bell.' },
+  { on: 'gate_come', who: 'crowd', text: 'Me? Already? I could have waited.' },
+  { on: 'gate_come', who: 'crowd', text: "Mind the white ones! They're all white ones!" },
+  { on: 'gate_bump', who: 'you', text: 'You can read it from his lips. "Onions," he is saying.' },
+  { on: 'gate_bump', who: 'crowd', text: "That was the wall. I'm still sitting." },
+  { on: 'gate_bump', who: 'crowd', text: 'Lift them! Lift the corner! It was clean, that corner!' },
+  { on: 'gate_up', who: 'ilo', text: 'It was grain. If anybody asks.' },
+  { on: 'gate_up', who: 'crowd', text: "Her window's open. That's good. That means she's up." },
+  { on: 'gate_up', who: 'crowd', text: 'Sun! Quick! Both of you, sun!' },
   { on: 'gate_upside', who: 'kip', text: 'Other way! No! The other other way!' },
   { on: 'gate_first', who: 'kip', text: "It's MOVING! You did that! That whole river is you!" },
   { on: 'lamp_flour', who: 'crowd', text: "LAMP! Lamp! There's a lamp!" },

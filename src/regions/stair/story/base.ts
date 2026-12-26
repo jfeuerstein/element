@@ -17,6 +17,9 @@ export const W = {
 export const WORLD = {
   // the gorge
   hauled: 'the grain barge lies in the foot pool, and you were in the loop when it was hauled up',
+  rest_1: 'the haul has begun, and the rope lies on the path at the first rest: they sit there, and you may walk about',
+  rest_2: 'the same at the second rest, further up, wet from the falls',
+  left_rock: 'you walked away while the barge hung on the rock, and they tied it up at the second rest without you; until the loop is on again',
   toast: 'somebody has told you that the river once smelled of toast (a haulier at the first post; better still Pell, in the delta)',
   // the city's water
   gate1: 'a gate of the First has been turned with the windle, by you',
@@ -65,6 +68,18 @@ export const EVENTS = {
   rope_swing: 'the barge swings onto the rock',
   rope_free: 'the barge is free again',
   rope_done: 'the barge glides into the foot pool',
+  rope_loud: 'the falls are so loud that the knock is gone',
+  rope_fall: 'you have slipped, and are on your knees',
+  rope_up: 'you stand in the loop again',
+  rope_back: 'you walk back along the rope to the barge, past the others, who hold it: one line for each third of the way',
+  rope_push: 'you put your shoulder to the bow; with a companion, what they say when they help',
+  rope_share: 'three loops ahead one stands upright for eight knocks and breathes, and the others pull a little more',
+  rope_still: 'on the last stretch the knocking stops, and they lean all the same',
+  rope_again: 'the second barge, two days later: Rin has given you the stick',
+  rope_again_done: 'the second barge is up',
+  gate_come: 'you wave a boat in: the onions, the chair, the sheets, in this order',
+  gate_bump: 'the rope hung slack, and the boat has touched the wall: in the same order',
+  gate_up: 'the boat goes out into the basin: in the same order',
   gate_upside: 'the windle was put on the wrong peg for the first time',
   gate_first: 'the first gate opens',
   lamp_flour: 'a flame comes within ten paces of flour in the Fourth',
