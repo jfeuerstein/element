@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import * as MID from '../core/origin'; import { aim, drawn, O, toScreen, trueAt } from '../core/origin';
 import { AudioSys } from '../audio/audio';
 import { Action, Input } from '../core/input';
-import { clamp, damp, dampAngle, lerp, wrapAngle } from '../core/math';
+import { clamp, damp, dampAngle, lerp, smooth, wrapAngle } from '../core/math';
 import { CREATURES, CREW, GUESTS, nameOf, NPCS, pitchOf, PLAYER } from '../data/cast';
 import { LM, lm, MORE, page, PAGES } from '../data/landmarks';
 import { DISC_NAME } from '../data/lexicon';
@@ -24,6 +24,7 @@ import { answer, Choice, fresh, give, later, loadSave, mend, Save, Settings, wri
 import { CALLS, FOR, GROWN, HELP, SAYS } from '../data/near'; import { Gifts } from './gifts'; import { Stops } from './stops';
 import { MIN_ANGLE, Survey } from './survey';
 import { TU } from './tuning';
+import type { Close } from '../world/ends';
 import type { Rider } from '../world/movers';
 import { World } from './world';
 
@@ -252,9 +253,17 @@ export class Game {
   /** For the tools. */ readonly mid = MID;
   /** The middle of the drawing goes along with the eye, a sheet at a time (core/origin.ts). It is not meant to be seen, and still it waits while a talk, a bout or a cut holds one picture, unless the eye itself has been put far away. */
   private middle(dt: number) { const c = this.w.cam.position, still = this.state === 'talk' || !!this.fight || !!this.cutCam || this.spy, far = Math.max(Math.abs(c.x - O.x), Math.abs(c.z - O.z)); if (MID.follow(c.x, c.z, still ? 640 : 90) && far > MID.STEP) MID.settle(); MID.fade(dt, still); }
+  private brink: Close = { d: 0, x: 0, z: 0, nx: 0, nz: 1, near: 0 };
+  /** Where the land of a neighbour is not drawn to its rim, mist comes up in front of whoever gets near: from far away one sees all that lies behind. On top of a wall it waits until somebody leans on it or comes flying. */
+  private mist(dt: number) {
+    const E = (this.pl.ends = this.w.regions.ends), K = U.uMistK.value, p = this.pl.p, q = E && !this.w.ph.indoor && p.y > -100 ? E.near(p.x, p.z, this.brink) : null; if (!q && K.x < 0.004) { K.x = 0; return; } const M = U.uMist.at;
+    const air = this.pl.mode === 'glide' || (this.pl.mode === 'air' && p.y - this.w.ph.ground(p.x, p.z, p.y, 0.3).y > 4), far = q ? (air ? Math.max(46, q.near) : q.near) : 1, to = !q ? 0 : Math.max(smooth(far, far * 0.3, q.d), this.pl.edge > 0.25 ? 1 : 0);
+    if (q) { const k = K.x < 0.01 ? 1 : 1 - Math.exp(-5 * dt), y = Math.min(p.y, this.w.t.height(p.x, p.z) + 30); M.x += (q.x - M.x) * k; M.y += (q.z - M.y) * k; M.z += (q.nx - M.z) * k; M.w += (q.nz - M.w) * k; const l = Math.hypot(M.z, M.w) || 1; M.z /= l; M.w /= l; K.y += (Math.max(p.y, y) - K.y) * k; } K.x += clamp(to - K.x, -dt * 0.7, dt * 1.1);
+  }
   /** Where no neighbour lies the land ends in white mist (`RIM`), as seen from the sheet the eye is in. When a neighbour's ground has come the mist draws back, it does not vanish at once. Whoever leans on it is told why he turns round. */
   private rimT = 0; private rimTo: typeof MID.RIM | null = null; private told = 0;
   private rim(dt: number) {
+    this.mist(dt);
     if (this.pl.edge > 0.9 && this.state === 'play' && !this.told) { this.told = 40; this.ui.hint('White mist, and no way to see where you would step. Here you turn back.', 5); } this.told = Math.max(0, this.told - dt);
     const T = this.w.t.tiles, R = MID.RIM, S = MID.STEP; if (!T) return; if ((this.rimT -= dt) < 0) { this.rimT = 0.3; const c = this.w.cam.position, has = (u: number, v: number) => (!u && !v) || this.w.ground.drawn.some(h => Math.floor(h.a / ACROSS) === u && Math.floor(h.b / ACROSS) === v), u = Math.round(c.x / S), v = Math.round(c.z / S); if (has(u, v)) { let a = u, b = u, e = v, f = v; while (has(a - 1, v)) a--; while (has(b + 1, v)) b++; while (has(u, e - 1)) e--; while (has(u, f + 1)) f++; this.rimTo = { x0: (a - 0.5) * S, x1: (b + 0.5) * S, z0: (e - 0.5) * S, z1: (f + 0.5) * S }; } }
     if (this.rimTo) for (const k of ['x0', 'x1', 'z0', 'z1'] as const) R[k] += clamp(this.rimTo[k] - R[k], -500 * dt, 500 * dt);
