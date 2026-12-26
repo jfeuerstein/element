@@ -27,20 +27,20 @@ export const HAGGLE = {
 
 /** Softwater (Eighth): everybody whispers there. The roof goes up when two pull it in time; nobody says so before. */
 export const ROOF = {
-  use: 'Take hold behind him', before: ['*~n A big man in grey takes the rope, and leans. He does not look up. He leans, and breathes, and leans.', '*~n You know this. You know when he is going to breathe.'],
-  /** only for whoever has stood there for a long time */ help: (key: string) => `Hold ${key} when he leans. Let go when he breathes.` /* TODO-WORDS */,
+  use: 'Take hold behind him', before: ['*~n A tall man in felt takes the rope, and leans. He does not look up. He leans, and breathes, and leans.', '*~n You know this. You know when he is going to breathe.'],
+  /** only for whoever has stood there for a long time */ help: (key: string) => `Hold ${key} when he leans. Let go when he breathes.`,
   waits: '*~n He waits for you. He has done that before.', up: '*~n Up it goes. Eighty people breathe out.',
 } as const;
 /** Paperwater (Ninth): the block for the people in the gorge. First she lays it out; then one rubs (play/block.ts), and she says what stands in `RUB` when it has come to that; then `rubbed`. `st_see` what one draws; `st_block` one has the sheet. */
 export const RUB = {
-  use: 'The block' /* TODO-WORDS: later one gets here by talking to her */,
+  use: 'The block',
   hard: ['~n You pressed. ~n Everybody presses. Turn it over.', '~n First breathe out.'], word: '~n That is what everybody knows. ~h Go on. Lower down.', line: '*~D "It was not rain. We opened the Twelfth. Signed, Im Rae, weighmaster."',
   /** what is cut into the wood: the word, and under it the line that somebody has planed */ cut: { word: 'CLOUDBURST', line: ['It was not rain. We opened the Twelfth.', 'Signed, Im Rae, weighmaster.'] },
-  /** once, and only as long as nobody has touched the paper */ help: (mouse: string, keys: string, use: string) => `Hold ${mouse}, or ${use}, and move the pencil with the mouse or ${keys}.` /* TODO-WORDS */,
+  /** once, and only as long as nobody has touched the paper */ help: (mouse: string, keys: string, use: string) => `Hold ${mouse}, or ${use}, and move the pencil with the mouse or ${keys}.`,
 } as const;
 export function* block(c: SC): Say {
   yield '~q When you draw a place, do you draw what you see? ~n Or what they tell you?'; const i = yield ['What I see.', 'It depends on who tells me.']; c.f.st_see = (i as number) + 1; yield i === 0 ? '~n Then shut the door.' : '~n That will do. ~s Shut the door.';
-  yield '*~n From under the rags she takes a printing block of pear wood. It is heavy, and quite clean.'; yield '~n That was for the people in the gorge. Eleven years ago. ~D There was a small line under it, and somebody has planed it off.';
+  yield '*~n From under the rags she takes a block of pear wood. It is heavy, and quite clean.'; yield '~n This is the one for signing. ~s It reads forwards, so that whoever signs can read it. ~n The one for the ink reads backwards.'; yield '~n That was for the people in the gorge. Eleven years ago. ~D There was a small line under it, and somebody has planed it off.';
   yield '~n First you lay the paper on. Then you take the pencil, flat. ~s Then you do not press.';
 }
 export function* rubbed(c: SC): Say {

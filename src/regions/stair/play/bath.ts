@@ -21,7 +21,9 @@ const F = FRAMES[7], Q = F.b.level + QUAY, STEP = 1 / 120, HER = 'stair.hask';
 /** From the frame of the Eighth into the world, `y` over the quay. */ const at = (x: number, y: number, z: number): P3 => { const [a, b] = F.out(x, z); return V(a, Q + y, b); };
 const dir = (a: number) => V(Math.sin(a), 0, Math.cos(a)), left = (a: number) => V(Math.cos(a), 0, -Math.sin(a)), wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), plain = (t: string) => t.replace(/[*]?~\S /g, '');
 /** Behind both of them, on the side of the towels, low: from there one sees how far they lean, the rope up to the mast, and behind it the whole roof. As the roof goes up it goes a step back and looks up. */
-export const EYE = { from: [-85.4, 1.4, -19.9], to: [-80.9, 1.9, -14.54], f: 56, end: { from: [-85.5, 1.3, -20.0], to: [-81.3, 2.8, -14.4], f: 61 }, ally: [-77.1, -12.7] } as const;
+export const EYE = { from: [-85.4, 1.4, -19.9], to: [-80.9, 1.9, -14.54], f: 56, end: { from: [-85.5, 0.85, -20.0], to: [-82.15, 2.9, -13.95], f: 65 }, ally: [-77.1, -12.7],
+  /** and once from inside, low over the edge of the pool, against the light: past two heads up to the hole */ inside: { from: [-84.95, 0.56, -4.3], to: [-78, 3.95, 1], f: 80 } } as const;
+/** In which order they look up: whoever sits nearest to the eye first. */ const UPS = [6, 14, 5, 15, 7, 10, 9, 8, 12, 13, 0, 1, 2, 3, 4];
 export class Bathing {
   /** he, whenever one is near */ him: Actor | null = null; busy = false; /** what is being pulled, for the tools */ felt: Felt | null = null; step = ''; private me: Pull = { lean: 0, l: [0, 0], r: [0, 0], down: 0, way: 0, look: 0, t: 0 }; private soft: Soft | null = null; private said = 0; private t = 0;
   constructor(private g: Game, private tales: Tales, private life: () => EighthLife | undefined) {}
@@ -55,10 +57,10 @@ export class Bathing {
         const back = (I.down('back') || I.vy < -0.7) && !lean; no = back ? no + dt : 0; return f.phase === 'done' || no > 0.4;
       };
       if (f.phase !== 'done') { mark('free'); run.held = 0; return; }
-      // that is the picture: nobody says anything for three seconds
-      g.s.flags.st_roof ||= g.s.day; const t1 = t; let line = false; yield () => { const dt = clock(); if (!dt) return false; t += dt; up += (1 - up) * (1 - Math.exp(-dt * 2)); const e = t - t1; run.roof = 1; run.held = 7; run.lean = mix(f.his, 0.62, ease(e / 1.2)); f.me = mix(0.95, 0.3, ease((e - 0.8) / 1.2)); him(dt); eye(1.6, 1); if (!line && e > 1.05) { line = true; this.sound?.play('eighty'); this.say(W.up, 3.4); mark('told'); } return e > 4.6; };
-      mark('free'); let e = 0; yield () => { const dt = clock(); if (!dt) return false; e += dt; hold += (0 - hold) * (1 - Math.exp(-dt * 8)); f.me *= Math.exp(-dt * 6); run.roof = 1; run.held = 7; him(dt); eye(1.6, 1); return e > 0.5; };
-    } finally { team.busy = 0; this.busy = false; this.felt = null; this.hush(); run.bell = true; g.rope = null; g.cutCam = null; g.camSnap = 0.9; g.ui.letterbox(false); g.yaw = yaw + Math.PI; g.pitch = -0.1; }
+      // that is the picture: two seconds from outside, then from in there. They look up, one after the other, and nobody says anything for three seconds
+      g.s.flags.st_roof ||= g.s.day; const t1 = t, IN = EYE.inside, CUT = 2.1, LINE = CUT + 3.1, BACK = LINE + 3.5; let line = false, breath = false; g.skip = false; yield () => { const dt = clock(); if (!dt) return false; t += dt; up += (1 - up) * (1 - Math.exp(-dt * 2)); const e = t - t1; run.roof = 1; run.held = 7; run.lean = mix(f.his, 0.62, ease(e / 1.2)); f.me = mix(0.95, 0.3, ease((e - 0.8) / 1.2)); him(dt); if (g.skip) return true; if (e < CUT || e > BACK) { eye(e < CUT ? 1.6 : 1e3, 1); run.dusk = 0; if (e > BACK) this.hush(); } else { const u = (e - CUT) / (BACK - CUT); run.dusk = 1; g.cutCam = { p: at(IN.from[0] + 0.25 * u, IN.from[1] + 0.12 * u, IN.from[2] + 0.15 * u), l: at(...IN.to), f: IN.f, k: 1e3 }; if (!L.folk.lifts) { mark('inside'); L.folk.lifts = id => { const n = UPS.indexOf(+id.slice(8)); return ease((t - t1 - CUT - 0.5 - (n < 0 ? 9 : n) * 0.17) / 0.8); }; } if (!breath && e > CUT + 0.7) { breath = true; this.sound?.play('eighty'); } if (!line && e > LINE) { line = true; this.say(W.up, 3.4); mark('told'); } } return e > BACK + 0.7; };
+      mark('free'); run.dusk = 0; L.folk.lifts = null; let e = 0; yield () => { const dt = clock(); if (!dt) return false; e += dt; hold += (0 - hold) * (1 - Math.exp(-dt * 8)); f.me *= Math.exp(-dt * 6); run.roof = 1; run.held = 7; him(dt); eye(1.6, 1); return e > 0.5; };
+    } finally { team.busy = 0; this.busy = false; this.felt = null; this.hush(); run.bell = true; run.dusk = 0; L.folk.lifts = null; g.skip = false; g.rope = null; g.cutCam = null; g.camSnap = 0.9; g.ui.letterbox(false); g.yaw = yaw + Math.PI; g.pitch = -0.1; }
   }
   drop() { if (this.him) this.g.w.actors.drop(this.him); this.him = null; this.soft?.close(); this.soft = null; }
 }
