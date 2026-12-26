@@ -44,7 +44,7 @@ export class Lodgers {
       for (const [id, k] of this.kept) if (k.way > 0) { const a = w.actors.by.get(id)!, talk = G.state === 'talk'; if (!talk) k.way -= dt; if (k.way <= 0 || Math.hypot(a.tx - a.x, a.tz - a.z) < 0.4) { k.way = 0; this.settle(q, k.g, a); } }
       if (G.state !== 'cine' || (this.wait -= dt) > 0) return; this.wait = 0.4; for (const g of HOMES[q.d.id].guests ?? []) { const k = this.kept.get(g.id), on = this.due(q, g, false); if (k && !this.hour(g)) this.give(g.id, k); else if (!k && on) this.take(q, g, false); } return;
     }
-    if ((this.wait -= dt) > 0) return; this.wait = 0.25; const c = w.cam, still = G.state === 'cine' || !!G.chapter;
+    if ((this.wait -= dt) > 0) return; this.wait = 0.25; const c = w.cam, still = !!G.chapter;
     for (const { g } of this.all) {
       const a = w.actors.by.get(g.id); if (!a) continue; if (a.near < 40 && !a.hide) this.seen.set(g.id, w.time); if (!g.hours) continue; const on = this.hour(g), was = this.hid.get(g.id), out = a.near > 60 || behind(c, a);
       if (was) { if (still || Math.hypot(a.hx - was[0], a.hz - was[1]) > 1 || (!on && out) || (!g.mask && a.near > 60)) this.show(g.id); } else if (g.mask && on && !a.hide && a.near > 60 && !still && !a.run && !G.tales.mum(g.id)) { a.hide = true; this.hid.set(g.id, [a.hx, a.hz]); }

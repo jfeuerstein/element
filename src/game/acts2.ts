@@ -28,8 +28,8 @@ const root: Act = {
   },
   tick(h, q, dt) {
     const g = h.g, n = q.n, S = q.room!.spots, L = CUPS.get(q)!, up = h.lodgers.who('host'), here = SEATED.filter(s => h.lodgers.who(s)); q.bits.peg.visible = !flag(h, 'home_peg');
-    if (n.full !== here.length * 10 + (up ? 1 : 0)) { /* whoever is here has something before them, and whoever has gone has not */ n.full = here.length * 10 + (up ? 1 : 0); for (const c of L) if (c.s === 'stand' && SEATED.includes(c.who) && !here.includes(c.who)) c.s = 'off'; if (here.length && (g.state === 'cine' || !n.begun)) for (const s of here) if (!L.some(c => c.who === s && c.s !== 'off') && !(s === 's3' && h.lodgers.who(s)?.who.id === 'liang' && flag(h, 'home_root') < 2)) { const c = L.find(c => c.s === 'off'); if (c) Object.assign(c, { who: s, s: 'stand', x: S[s][0] + 0.06, to: S[s][0] + 0.06, side: -0.11, lane: -0.11, t: Math.random() * 12 }); } n.begun = 1; }
-    if (up && g.state !== 'cine' && (n.next -= dt) < 0) { n.next = 5 + Math.random() * 6; const s = here.find(s => !L.some(c => c.who === s && c.s !== 'off') && !(h.lodgers.who(s)!.who.id === 'liang' && flag(h, 'home_root') < 2)); if (s) send(h, q, s, S[s][0] + 0.06, -0.11); else if (!L.some(c => c.s === 'go')) { const old = L.filter(c => c.s === 'stand' && c.t > 16 && c.who !== 'you').sort((a, b) => b.t - a.t)[0]; if (old) { old.s = 'go'; old.to = 9; old.side = 0.02; old.v = 0.3; old.who = ''; } else send(h, q, '', 9, 0.02); } }
+    if (n.full !== here.length * 10 + (up ? 1 : 0)) { /* whoever is here has something before them, and whoever has gone has not */ n.full = here.length * 10 + (up ? 1 : 0); for (const c of L) if (c.s === 'stand' && SEATED.includes(c.who) && !here.includes(c.who)) c.s = 'off'; if (here.length && (g.state === 'cine' || !n.begun)) for (const s of here) if (!L.some(c => c.who === s && c.s !== 'off') && !(s === 's3' && h.lodgers.who(s)?.who.id === 'liang' && flag(h, 'home_root') < 2)) { const c = L.find(c => c.s === 'off'); if (c) Object.assign(c, { who: s, s: 'stand', x: S[s][0] + 0.2, to: S[s][0] + 0.2, side: -0.11, lane: -0.11, t: Math.random() * 12 }); } n.begun = 1; }
+    if (up && g.state !== 'cine' && (n.next -= dt) < 0) { n.next = 5 + Math.random() * 6; const s = here.find(s => !L.some(c => c.who === s && c.s !== 'off') && !(h.lodgers.who(s)!.who.id === 'liang' && flag(h, 'home_root') < 2)); if (s) send(h, q, s, S[s][0] + 0.2, -0.11); else if (!L.some(c => c.s === 'go')) { const old = L.filter(c => c.s === 'stand' && c.t > 16 && c.who !== 'you').sort((a, b) => b.t - a.t)[0]; if (old) { old.s = 'go'; old.to = 9; old.side = 0.02; old.v = 0.3; old.who = ''; } else send(h, q, '', 9, 0.02); } }
     for (const c of L) {
       c.t += dt; c.o.visible = c.s !== 'off'; if (c.s === 'off') continue; let y = 0, z = 0;
       if (c.s === 'go') { const D = c.to - c.x, want = Math.min(1.5 * c.k, Math.sqrt(Math.max(0, 2 * 0.62 * D)) + 0.02); c.v = damp(c.v, want, c.v < want ? 2.2 : 12, dt); c.x = Math.min(c.to, c.x + c.v * dt); c.lane = damp(c.lane, D < 0.5 ? c.side : 0.02, 4, dt); if (D < 0.012) { c.s = 'stand'; c.t = 0; const p = spot(h, q, c.x, 0.7, -0.9); g.au.play('bowl-2', p.x, p.y, p.z, 0.25); } else if (c.x > EDGE) { c.s = 'drop'; c.t = 0; } }
@@ -39,10 +39,10 @@ const root: Act = {
   },
   uses(h, q, put) {
     const g = h.g, f = g.s.flags, S = q.room!.spots, T = ROOM2.root, L = CUPS.get(q)!, up = h.lodgers.who('host');
-    put('seat', 1.15, 'Have tea', () => { for (const c of L) if (c.who === 'you') c.s = 'off'; if (up) { send(h, q, 'you', S.seat[0] + 0.04, 0.13); rest(h, q, 'seat', T.tea); } else rest(h, q, 'seat', T.cold); });
+    put('seat', 1.15, 'Have tea', () => { for (const c of L) if (c.who === 'you') c.s = 'off'; if (up) { send(h, q, 'you', S.seat[0] + 0.12, 0.13); rest(h, q, 'seat', T.tea); } else rest(h, q, 'seat', T.cold); });
     if (f.home_root === 1 && h.lodgers.who('s3')?.who.id === 'liang') put('top', 1.5, 'Send a cup down', () => {
       let i = -1; h.sitAt(q, 'top'); g.talk('you', function* () { yield '*~n A cup, full, and quite calm. Down at the far end sits Liang Qu, and reads.'; i = (yield T.ways) as number; }, () => {
-        for (const c of L) if (c.s === 'go' && c.who !== 'you') c.s = 'off'; const c = i === 0 ? send(h, q, 'l', 0.12, 0.02, 0.55) : i === 1 ? send(h, q, 's3', S.s3[0] - 0.08, -0.08, 1) : send(h, q, '', 9, 0.02, 1.9); if (!c) return; h.sat = null;
+        for (const c of L) if (c.s === 'go' && c.who !== 'you') c.s = 'off'; const c = i === 0 ? send(h, q, 'l', 0.12, 0.02, 0.55) : i === 1 ? send(h, q, 's3', S.s3[0] + 0.12, -0.08, 1) : send(h, q, '', 9, 0.02, 1.9); if (!c) return; h.sat = null;
         show(h, spot(h, q, -0.55, 1.72, 0.75), spot(h, q, 1.25, 0.72, -0.95), 46, () => c.s === 'stand' || c.s === 'off', () => { g.cutCam = null; g.camSnap = 0; if (i === 1) { f.home_root = 2; g.au.play('found'); g.save(); } h.sitAt(q, 'top'); g.talk('you', function* () { yield* i === 0 ? T.slow : i === 1 ? T.right : T.fast; }, () => { if (i === 0) c.s = 'off'; }); });
       });
     }, 3);
@@ -116,7 +116,7 @@ function bird(h: Homes): Bird { const o = new THREE.Group(), head = part(h, 'goo
 /** She looks at whoever comes in, and does not stop. */
 function look(b: Bird, dt: number, t: number, dir: number | null) { b.bow = Math.max(0, b.bow - dt); b.bite = Math.max(0, b.bite - dt); const to = dir === null ? 0.5 * Math.sin(t * 0.31) : clamp(dir, -2.3, 2.3); b.yaw = damp(b.yaw, to, 5, dt); const w = b.bow > 0 ? smooth(0, 0.35, 1.6 - b.bow) * smooth(0, 0.35, b.bow) : 0, s = b.bite > 0 ? Math.sin(Math.PI * b.bite / 0.24) : 0; b.head.rotation.set(0.75 * w + 0.5 * s, b.yaw, 0.02 * Math.sin(t * 1.3), 'YXZ'); b.head.position.set(0.14 * s * Math.sin(b.yaw), 0.2 - 0.05 * w, 0.2 + 0.14 * s * Math.cos(b.yaw)); }
 const BIRD = new WeakMap<Live, Bird>(), byDay = (h: number) => h > 7 && h < 19;
-/** Is she in her bed, or outside at the stall? */
+/** Is she in her bed, or outside with him? */
 const inBed = (h: Homes) => flag(h, 'home_goose') < 2 || !byDay(h.g.w.hour);
 const goose: Act = {
   *make(h, q, put) { const b = bird(h); put('goose', b.o, q.room!.spots.goose); BIRD.set(q, b); },
@@ -129,7 +129,7 @@ const goose: Act = {
     put('portrait', 1.1, 'Look at the picture', () => tell(h, ...T.portrait)); put('mat', 1.0, 'Look at the mat', () => tell(h, ...T.mat)); put('ledger', 1.0, 'Read in the ledger', () => pages(h, T.ledger)); put('holes', 1.0, 'Look into the pigeonholes', () => tell(h, ...T.holes)); put('kettle', 1.0, 'Look at the hat', () => tell(h, ...T.kettle));
   },
 };
-/** By day she has a cushion beside the stall. */
+/** By day she has a cushion next to Dobb. */
 let out: Bird | null = null; const STALL = { x: -297.6, z: -326.2, y: NaN, ry: -0.6 };
 export function abroad2(h: Homes, dt: number) {
   const g = h.g, f = g.s.flags, p = g.pl.p; g.pl.soft = g.w.actors.herds.soft = f.soft === 1;
