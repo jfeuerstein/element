@@ -7,11 +7,13 @@ import { build, type Leaf, running, settle, third, trees, type Get, type Notes, 
 import { far, gone, TONE } from './city';
 import type { Plant } from './dress';
 import { first, second, Wetfoot } from './first';
-import { Folk } from './folkshow';
+import { BREADWATER } from './folk';
+import { type Folk, people } from './folkshow';
 import { gullet, tail } from './gullet';
 import { basin, F4, type Frame, FRAMES } from './plan';
 import { Plants } from './plants';
 import { homes, many, streets, type Street } from './town';
+import { bob, FIRST } from './waiting';
 import { chamberOf, FOOT, levelOf, sheets, weirs } from './wet';
 import { Locks } from './water';
 
@@ -53,13 +55,13 @@ const guard = (here: Here, f: Frame, leaves: Leaf[], box: (n: number) => [x: num
   inside: (n: number) => { const b = box(n); if (!b) return false; const [x, z] = f.out(b[0], b[1]); return here.within(x, z, f.ry, 9.6, b[2], (n > 1 ? basin(n - 1).level : FOOT) - 4, basin(n).level + 6).length > 0; },
 });
 const near = (N: Notes) => (x: number, y: number, z: number) => N.pegs.find(q => Math.hypot(q.at[0] - x, q.at[1] - z) < 2.4 && Math.abs(q.at[3]! - y) < 1.5) ?? null;
-export interface FirstLife extends Life { notes: Notes; /** the three who wait, and the lift */ run: Wetfoot; peg(x: number, y: number, z: number): Peg | null; turn(q: Pick<Peg, 'kind' | 'n'>, up: boolean): boolean }
+export interface FirstLife extends Life { notes: Notes; /** the three who wait, and the lift */ run: Wetfoot; folk: Folk; peg(x: number, y: number, z: number): Peg | null; turn(q: Pick<Peg, 'kind' | 'n'>, up: boolean): boolean }
 const b1: Place = {
   id: 'b1', at: FRAMES[0].out(0, 0), r: 150, near: 60,
   *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* first(names(kit, kits)), kits }; },
   *live(here): Generator<void, FirstLife> {
-    const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Wetfoot(here), own = guard(here, FRAMES[0], R.leaves, n => (n === 1 ? [-19.05, 60.5, 13.6] : null)), watch = { busy: (n: number, what: string) => own.busy(n, what) || (n === 1 && (what === 'low' || what === 'high') && R.at(what)), inside: (n: number) => own.inside(n) || (n === 1 && R.held) }, at = (x: number, z: number) => Math.max(here.t.waters.at(x, z), tail(x, z)); water.watch.add(watch); R.step(water, 0, at); yield;
-    return { notes: D.notes, run: R, peg: near(D.notes), turn: (q, up) => turn(here, q, up), step(dt) { R.step(water, dt, at); }, look(eye, sun) { P?.look(eye, sun); }, close() { water.watch.delete(watch); } };
+    const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Wetfoot(here), own = guard(here, FRAMES[0], R.leaves, n => (n === 1 ? [-19.05, 60.5, 13.6] : null)), watch = { busy: (n: number, what: string) => own.busy(n, what) || (n === 1 && (what === 'low' || what === 'high') && R.at(what)), inside: (n: number) => own.inside(n) || (n === 1 && R.held) }, at = (x: number, z: number) => Math.max(here.t.waters.at(x, z), tail(x, z)); water.watch.add(watch); R.step(water, 0, at); yield; const C = yield* people(here, FIRST, () => bob(water.level(1), R.t), () => R.t);
+    return { notes: D.notes, run: R, folk: C.folk, peg: near(D.notes), turn: (q, up) => turn(here, q, up), step(dt, me) { R.step(water, dt, at); C.step(dt, me); }, look(eye, sun) { P?.look(eye, sun); C.look(eye, sun); }, close() { water.watch.delete(watch); } };
   },
 };
 const b2: Place = {
@@ -76,13 +78,13 @@ const b4: Place = {
   id: 'b4', at: F4.out(0, 0), r: 170,
   *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* build(names(kit, kits)), kits }; },
   *live(here): Generator<void, FourthLife> {
-    const D = here.data as Built, N = D.notes, P = yield* dressed(here, D.kits, N), R = running(id => here.mover(id)); yield; let t = 0, late = 0, who = { x: 0, y: 0, z: 0 };
+    const D = here.data as Built, N = D.notes, P = yield* dressed(here, D.kits, N), R = running(id => here.mover(id)); yield; let t = 0;
     const watch = guard(here, F4, R.leaves, n => (n === 5 ? [58, -77.5, 13.6] : n === 4 ? [58, 50.5, 13.6] : null));
     const free = (u: number, v: number) => { const [x, z] = F4.out(u, v), y = water.level(4); return !here.within(x, z, F4.ry, 3.4, 3.4, y - 3, y + 9).some(r => r.swims); }, at = (x: number, z: number) => here.t.waters.at(x, z), step = (dt: number) => { t += dt; settle(R, water, t, dt, at, free); }; water.watch.add(watch); step(0); yield;
-    const folk = new Folk({ show: o => here.show(o), lit: (x, y, z) => { const d = sun; return here.ph.ray(x, y, z, d.x, d.y, d.z, 26, 0.6) < 26 ? 0 : 1; }, level: () => water.level(4), land: y => (x, z, up = 0.2) => here.ph.ground(x, z, y, up).y, now: () => t }, here.mid, Object.fromEntries(PEOPLE.map(w => [w.id, w.look]))); let sun = { x: 0, y: 1, z: 0 }; yield; here.show(folk.group); yield; while (folk.pump()) yield;
+    const C = yield* people(here, BREADWATER, () => water.level(4), () => t, Object.fromEntries(PEOPLE.map(w => [w.id, w.look])));
     return {
-      run: R, notes: N, folk, peg: near(N), turn: (q, up) => turn(here, q, up),
-      step(dt, me) { who = me; late += dt; step(dt); }, look(eye, s) { sun = s; P?.look(eye, s); if (!here.ph.indoor) folk.update(Math.min(late, 0.1), t, eye, who, eye); late = 0; }, close() { water.watch.delete(watch); },
+      run: R, notes: N, folk: C.folk, peg: near(N), turn: (q, up) => turn(here, q, up),
+      step(dt, me) { C.step(dt, me); step(dt); }, look(eye, s) { P?.look(eye, s); C.look(eye, s); }, close() { water.watch.delete(watch); },
     };
   },
 };

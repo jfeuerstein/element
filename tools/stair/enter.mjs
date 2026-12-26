@@ -16,6 +16,7 @@ export const VIEWS = {
 if (process.argv[1].endsWith('enter.mjs')) {
   /* views of the day, for whoever builds something: --views '{"mine":[1,[x,y,z],[x,y,z],60]}' */ Object.assign(VIEWS, JSON.parse(opt('views', '{}')));
   const { b, p, errs } = await open(A[0] + '?stair', +opt('w', 640), +opt('h', 360)); await p.waitForFunction(() => window.__boot && window.__g, null, { timeout: 240000 });
+  p.on('console', m => { if (/^(place|region) /.test(m.text())) console.log('MISSING', m.text()); });
   await p.evaluate(async () => {
     const g = window.__g, w = g.w, R = w.regions, C = w.ground.stream.clock, add = C.add.bind(C), T = (window.__T = {}); window.__hold = 1; const thin = (await import(performance.getEntriesByType('resource').map(e => e.name).find(n => /models\/far\.ts/.test(n)) ?? '/src/models/far.ts').catch(() => null))?.thinNow /* the very copy of it that the page uses: a dev server gives a file another address once it has been touched, and a second copy knows of nobody */, F = (await import('/src/regions/stair/places/plan.ts').catch(() => null))?.FRAMES, V = (await import('/src/regions/stair/places/gullet.ts').catch(() => null))?.beside;
     C.add = (owner, job, far, name = owner) => { let i = 0; const it = { next() { const t = performance.now(), r = job.next(), ms = performance.now() - t, k = `${owner}|${name === owner ? '' : name}|${i++}`; (T[k] ??= []).push(ms); return r; }, return: v => job.return?.(v), throw: e => job.throw?.(e), [Symbol.iterator]() { return this; } }; add(owner, it, far, name); };
@@ -34,5 +35,6 @@ if (process.argv[1].endsWith('enter.mjs')) {
   }
   if (opt('low', '')) await p.evaluate(async ([v, n]) => { /* the First at fish */ await __see(...v, 12); const R = __g.w.regions, L = R.all.flatMap(h => h.stands).find(s => s.id === 'b' + n).life, e = __g.w.cam.position; for (let k = 0; k < 2; k++) { L.turn({ kind: 'basin', n }, false); for (let i = 0; i < 900; i++) R.step(0.1, e); } }, [[VIEWS[opt('see', '').split(',')[0].split(':')[0]]], +opt('low', '')]);
   for (const n of opt('see', '').split(',').filter(Boolean)) { const [v, h = 12] = n.split(':'); const r = await p.evaluate(a => __see(...a), [VIEWS[v], +h, !!dir, A.includes('--by')]); if (dir) writeFileSync(`${dir}/${v}${h === 12 ? '' : '-' + h}.png`, Buffer.from(r.pic.split(',')[1], 'base64')); console.log(n.padEnd(14), r.calls, 'calls', (r.triangles / 1e6).toFixed(2), 'M'); for (const [k, [c, n]] of Object.entries(r.by).sort((a, b) => b[1][1] - a[1][1]).slice(0, 22)) console.log('   ', k.padEnd(34), c, 'calls', Math.round(n / 1000), 'k'); }
+  /* a place that could not be built shows its far picture, and nobody notices */ if (opt('see', '')) { const bad = await p.evaluate(() => __g.w.regions.log.filter(l => /is missing|is broken/.test(l)).slice(-6)); if (bad.length) console.log('FAILED', bad.join('\n')); }
   console.log('errors', errs.length, errs.slice(0, 3)); await b.close();
 }
