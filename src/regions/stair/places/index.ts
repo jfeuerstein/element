@@ -21,8 +21,12 @@ import { Haggle, seventh } from './seventh';
 import { Hourwater, sixth } from './sixth';
 import { aboard, facing } from './nine';
 import { eighth, Softwater } from './eighth';
+import { Meadow, twelfth } from './twelfth';
+import { Hay, turf } from './hay';
 import { ninth, Paperwater } from './ninth';
-import { EIGHTH, NINTH, SEVENTH } from './upriver';
+import { U } from '../../../render/ink';
+import { Smallfry, tenth } from './tenth';
+import { EIGHTH, NINTH, SEVENTH, TENTH } from './upriver';
 import { BELL, basin, F4, type Frame, FRAMES } from './plan';
 import { Plants } from './plants';
 import { type Distant, distant, homes, many, streets, type Street } from './town';
@@ -131,4 +135,16 @@ const b9: Place = {
   *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* ninth(names(kit, kits)), kits }; },
   *live(here): Generator<void, NinthLife> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Paperwater(here), bits = new Faint(R.little, 40, 130); R.step(0); yield; const C = yield* people(here, NINTH, () => water.level(9), () => R.t); return { notes: D.notes, run: R, folk: C.folk, step(dt, me) { R.step(dt); C.step(dt, me); }, look(eye, sun) { P?.look(eye, sun); C.look(eye, sun); R.look(); bits.look(eye); }, close() { R.close(); } }; },
 };
-export const PLACES: Place[] = [city, b4, b3, b1, b2, b5, b6, b7, b8, b9, gullet, afar('far4', [4, 5], 'b4'), afar('far3', [3], 'b3'), afar('far1', [1], 'b1'), afar('far2', [2], 'b2'), afar('far6', [6], 'b6'), afar('far7', [7], 'b7'), afar('far8', [8], 'b8'), afar('far9', [9], 'b9'), afar('far10', [10]), afar('far11', [11, 12])];
+export interface TenthLife extends Life { notes: Notes; run: Smallfry; folk: Folk }
+const b10: Place = {
+  id: 'b10', at: FRAMES[9].out(0, 0), r: 110, near: 90,
+  *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* tenth(names(kit, kits)), kits }; },
+  *live(here): Generator<void, TenthLife> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Smallfry(here), bits = new Faint(R.little, 40, 110); R.step(0); yield; const C = yield* people(here, TENTH, () => water.level(10), () => R.t); return { notes: D.notes, run: R, folk: C.folk, step(dt, me) { R.step(dt); C.step(dt, me); }, look(eye, sun) { P?.look(eye, sun); C.look(eye, sun); R.look(); bits.look(eye); } }; },
+};
+export interface TwelfthLife extends Life { notes: Notes; run: Meadow }
+const b12: Place = {
+  id: 'b12', at: FRAMES[11].out(0, 0), r: 190, near: 90,
+  *build(kit): Generator<void, Built & { turf: Uint8Array }> { const kits: string[] = [], N = yield* twelfth(names(kit, kits)), T = yield* turf(); return { notes: N, kits, turf: T }; },
+  *live(here): Generator<void, TwelfthLife> { const D = here.data as Built & { turf: Uint8Array }, P = yield* dressed(here, D.kits, D.notes), H = new Hay(here, D.turf); yield; const R = new Meadow(here, U.uNight); return { notes: D.notes, run: R, step(dt, me) { R.step(dt); H.step(me); }, look(eye, sun) { P?.look(eye, sun); H.look(eye); }, close() { H.close(); } }; },
+};
+export const PLACES: Place[] = [city, b4, b3, b1, b2, b5, b6, b7, b8, b9, b10, b12, gullet, afar('far4', [4, 5], 'b4'), afar('far3', [3], 'b3'), afar('far1', [1], 'b1'), afar('far2', [2], 'b2'), afar('far6', [6], 'b6'), afar('far7', [7], 'b7'), afar('far8', [8], 'b8'), afar('far9', [9], 'b9'), afar('far10', [10], 'b10'), afar('far11', [11]), afar('far12', [12], 'b12')];

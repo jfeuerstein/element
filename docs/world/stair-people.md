@@ -102,6 +102,9 @@ The six, again from memory. **Kip**: Pippi, Mei, Toph, Kiki; one plait at the si
 - Veck: with long steps a thigh comes close to the lowest turns. He is to shuffle (0.8 m/s or less).
 - Suri and Harrit sit with the hem of the coat behind the step as one stiff piece.
 - `s_desk`: a small step at the back of the waist when somebody sits. `s_oil` is told from in front mainly by the boots.
+- Ilo: beside the inner lapel a small black wedge. The band of `s_rope` is missing there and only its ink edge is left; laying the coat lower (`settle`) does not bring it back.
+- Im Rae: in the talk camera the picture ends at his plate, so his hands are never in it.
+- Nesu and Hask: a sheet, a pail and the rope itself are not modelled here; `pours` answers where the pail is.
 
 ## Rules learned
 
@@ -125,3 +128,10 @@ The six, again from memory. **Kip**: Pippi, Mei, Toph, Kiki; one plait at the si
 - `quilt(h, at, cu, cv, inside)` lays stitched squares on any surface; `flecks(h, …)` are freckles; `skewed(h, …)` moves a part of the nose sideways; `pan(…)` in `people.py` is a stiff round on the chest that wraps. Cloth under it is cut away, or the shoulders come through as soon as an arm moves.
 - `stand: 3` in a row means hands behind the back, also while walking.
 - A neck band is measured on the fourth ring of `neck`. Lower down that part is already the shoulder.
+- `nape(…)` is the band round the back of the neck of a wrapped collar: a fitted curve of its own. A tape along the cut edge crumples. `wrung(…)` is cloth wrung out like a rope; its ends must not be points.
+- `dandelion(h, …)` is a ball of hair with a few wedges cut out of it, for hair that is drawn as one mass. Wedges are not twisted in front, or they close from there.
+- `step` in a walk is how long the steps are (1 as anybody's). With small ones under a skirt to the floor somebody glides; the bobbing goes with it.
+- `~h` is a whisper only for people with `hush` in their look (`who` in `cast.ts` gives it). Without it the letter is the face of the bouts that has been hit.
+- What Nesu and Hask do at work is in `play/chores.ts`: stands told from where somebody stands, `Pencil` (from her hair into her hand and back), `Towel` (from the roll on his shoulder to a flat cloth between his hands). Whoever takes something out calls `close`.
+- A joint nobody needs can carry a thing that comes and goes: `mL` (half a moustache) the pencil in the hair, `wA` (the end of a scarf) the towel. Its scale hides it.
+- Nobody dressed from Blender needs the skirts, belts and collar strips built in code: leaving them out took the longest step of growing from 2-7 ms to under 1.

@@ -2,6 +2,7 @@
 import { type Crew, faces, fem, kid, mill as baker, old, type Person, wearing } from './folk';
 import { aboard, DECK, facing, NINE, SELLER, TIE } from './nine';
 import { BATH, FRAMES, MILK, NURSE, QUAY } from './plan';
+import { STEPS, X10, Y10 } from './ten';
 
 const face = faces(500), mill = (way: number, dye: number, o: Person['look'] = {}) => baker(way, dye, o, face);
 const PI = Math.PI, F7 = FRAMES[6], P = (id: string, does: Person['does'], x: number, y: number, z: number, yaw: number, look: Person['look'], o: Partial<Person> = {}): Person => ({ id, does, x, y, z, yaw, look, hours: [6, 20.5], ...o });
@@ -24,7 +25,7 @@ const bathes = (n: number, a: number, r: number, does: Person['does'], o: Person
 export const SOFTLY: Person[] = wearing([
   bathes(0, 0.3, 7.25, 'sit', { ...fem }), bathes(1, 0.62, 7.25, 'sit', { ...old }), bathes(2, 1.5, 7.25, 'sit', { stout: 1.2 }), bathes(3, 2.25, 7.25, 'sit', { ...fem, ...old }), bathes(4, 2.55, 7.25, 'sit', { ...fem }), bathes(5, 3.5, 7.25, 'sit', {}), bathes(6, 4.3, 7.25, 'sit', { ...old, stout: 1.1 }), bathes(7, 5.1, 7.25, 'sit', { ...fem }), bathes(8, 5.4, 7.25, 'sit', { ...fem, stout: 1.15 }), bathes(9, 1.05, 4.6, 'sit', { ...fem }, 0, 1.9), bathes(10, 1.4, 3.2, 'sit', {}, 0, -1.4), bathes(12, 0.02, 5.6, 'sit', { ...fem, ...old }, 0, 2.2), bathes(13, -0.24, 5.0, 'sit', { stout: 1.1 }, 0, -1.2), bathes(14, 3.85, 5.2, 'sit', { ...fem }, 0, 0.8), bathes(15, 2.9, 4.4, 'sit', { ...old }, 0, -0.9),
   // whoever is still dry: at the rope, with towels, on the felt
-  /* two who will be somebody: the big one in grey at the rope (`NURSE`), and whoever folds */ P('sw.rope', 'heave', NURSE.him[0], Q8, NURSE.him[1], 0, robe(0x8b8f8c, 0xb4b1a6, { stout: 1.3, build: 'barrel', scale: 1.1 }, 's_vat')), P('sw.towel', 'fold', NURSE.folds[0], Q8, NURSE.folds[1], -PI / 2, robe(0xb9826a, 0xe9e2cd, { ...fem }, 's_vat')), P('sw.waits', 'queue', V.x - 5.6, Q8, V.z + 9.4, 2.6, shirt(11, { ...old })),
+  /* two who will be somebody: the big one in grey at the rope (`NURSE`), and whoever folds */ P('sw.rope', 'heave', NURSE.him[0], Q8, NURSE.him[1], 0, robe(0x8b8f8c, 0xb4b1a6, { stout: 1.3, build: 'barrel', scale: 1.1 }, 's_vat'), { hours: [NURSE.hours[0], NURSE.hours[1]] }), P('sw.towel', 'fold', NURSE.folds[0], Q8, NURSE.folds[1], -PI / 2, robe(0xb9826a, 0xe9e2cd, { ...fem }, 's_vat')), P('sw.waits', 'queue', V.x - 5.6, Q8, V.z + 9.4, 2.6, shirt(11, { ...old })),
 ]);
 export const EIGHTH: Crew = { people: SOFTLY, walkers: [], walks: [], frame: 8 };
 
@@ -41,3 +42,13 @@ export const NINTH: Crew = { people: PAPERERS, walkers: [], walks: [], frame: 9 
 // Whoever was added later stands last, or the faces of all who follow would change.
 /** She who has the end of the cord round her wrist: a better hat than coat. */
 HAGGLERS.push(...wearing([P('hg.cord', 'sit', TIE.seat[0], F7.b.level + QUAY, TIE.seat[1], TIE.yaw, robe(0x8a7f70, 0xa89c88, { ...fem, ...old, hat: 'cone', hatCol: 0xd23c2c }))]));
+
+/** Forty children in one row, by size, up the lane beside the tubs, and at the end of it the forty-first, who is sixty. The smallest reaches to one's knee. Each has a face and clothes of its own, and always the same. */
+export const lane = (d: number) => { const t = Math.floor(((d - STEPS.d) / STEPS.tread) * 2); return Y10 - 0.03 + Math.max(0, Math.min(24, t - 1)) * (STEPS.rise / 2); };
+const pupil = (i: number): Person['look'] => { const t = i / 39, fem2 = (i * 7) % 5 < 2; return i < 31 ? { ...face({ ...kid, ...(fem2 ? { fem: 1 } : {}) }), scale: 0.74 + 0.4 * (i / 30) } : { ...face({ age: 'teen', length: 'short', ...(fem2 ? { fem: 1, hairStyle: 'bun' } : {}) }), scale: 0.86 + 0.14 * ((i - 31) / 8) * (t > 0 ? 1 : 0) }; };
+export const PUPILS: Person[] = wearing([
+  ...Array.from({ length: 40 }, (_, i) => { const d = 0.9 + i * 0.385; return P('tf.k' + i, 'stand', X10(d), lane(d), STEPS.z - STEPS.wide / 2 + STEPS.lane / 2 + 0.05 * Math.sin(i * 2.3), 0.35 + 0.25 * Math.sin(i * 1.7), pupil(i), { hours: [16.5, 23.5] }); }),
+  P('tf.sixty', 'stand', X10(0.9 + 40.4 * 0.385), lane(0.9 + 40.4 * 0.385), STEPS.z - STEPS.wide / 2 + STEPS.lane / 2, 0.3, robe(0x7a6a4c, 0xe6c88a, { ...old, stout: 1.1 }), { hours: [16.5, 23.5] }),
+  P('tf.wet', 'low', X10(2.0), Y10 - 0.03, STEPS.z + 1.5, 2.6, vat(0x3f6f8c, 0xf0dca8, { ...fem }), { hours: [6, 23.5] }),
+]);
+export const TENTH: Crew = { people: PUPILS, walkers: [], walks: [], frame: 10 };
