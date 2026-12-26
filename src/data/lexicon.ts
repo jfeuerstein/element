@@ -15,9 +15,9 @@ export const ATLAS = { steps: ['This sheet', 'The land around', 'The whole atlas
 export const SHUT = { label: 'Read the board', text: ['The road is closed for now. The land behind it has not been drawn yet.', 'Below, in another hand: "Come back later. I will leave you a corner of the sheet."'] };
 export const DISC_NAME = { earth: 'Stone', water: 'Tide', fire: 'Ember', tools: 'Rope and hook', air: 'Wind' } as const;
 export const DISC_VERB = {
-  earth: { rise: 'Raise a pillar under your feet', run: 'Slide on moving ground', strike: 'Throw a stone' },
-  water: { rise: 'Ride up a column of ice', run: 'Freeze a path across water', strike: 'Whip of water' },
-  fire: { rise: 'Two bursts into the air', run: 'Skim on heat', strike: 'Push of flame' },
+  earth: { rise: 'Rise on a pillar of stone', run: 'Run straight up a steep hill', strike: 'Throw a stone' },
+  water: { rise: 'Up out of water, or forward over land, on ice', run: 'Freeze a path over water, slide downhill', strike: 'Whip of water' },
+  fire: { rise: 'Two bursts into the air', run: 'Start like a shot. In the glider, fly fast and level', strike: 'Push of flame' },
   tools: { rise: 'Throw the hook and swing up', run: 'Run for longer', strike: 'Sling a pebble' },
   air: { rise: 'Leap on the wind', run: 'Run like weather', strike: 'Push of air' },
 } as const;
