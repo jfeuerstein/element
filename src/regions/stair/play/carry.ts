@@ -6,14 +6,14 @@ import { BEHIND, DECK, ease, facing, G0, HEAD, mix, step, V, way } from './bellw
 type P3 = THREE.Vector3;
 export interface Stand {
   /** the ground under the hips, and which way they look */ p: P3; yaw: number; /** how far the hips are up, as a share of standing */ h: number; /** forward, and to the right (radians) */ tilt: number; side?: number; /** round to the left, the shoulders before the hips */ twist?: number; /** the head: down, and to the left */ nod?: number; look?: number; /** the hips ahead of the feet, metres */ by?: number;
-  /** left, right: where the foot is, which way its heel goes, and whether it carries */ feet: [Foot3, Foot3]; /** left, right: a place, or how it hangs */ hands: [P3 | Hand, P3 | Hand];
+  /** left, right: where the foot is, which way its heel goes, and whether it carries */ feet: [Foot3, Foot3]; /** left, right: a place, or how it hangs */ hands: [P3 | Hand, P3 | Hand]; /** where the bucket is that he carries: his coat keeps clear of it */ pail?: P3;
 }
 export interface Foot3 { p: P3; heel?: number; on: boolean; out?: number }
 const fwd = (yaw: number) => V(Math.sin(yaw), 0, Math.cos(yaw)), lft = (yaw: number) => V(Math.cos(yaw), 0, -Math.sin(yaw));
 /** One drawing for one body of this size. */
 export function draw(q: Stand, size: number): Draw {
   const f = fwd(q.yaw), l = lft(q.yaw), into = (v: P3): [number, number, number] => { const d = v.clone().sub(q.p); return [d.dot(l) / size, d.y / size, d.dot(f) / size]; }, S = -(q.side ?? 0), hand = (v: P3 | Hand, s: number): Hand => (v instanceof THREE.Vector3 ? { at: [0, -0.9, 0.1], to: into(v), el: [s * 0.8, -0.7, -0.35], fist: 1 } : v), foot = (o: Foot3, s: number) => { const [x, y, z] = into(o.p); return { at: [x, z] as [number, number], y: Math.abs(y) < 1e-4 ? 1e-4 : y, heel: o.heel ?? 0, yaw: o.out ?? s * 0.12, knee: s * 0.12, on: o.on }; };
-  return { h: q.h, by: [S * -0.12, (q.by ?? 0) - 0.16 * Math.sin(q.tilt)], hip: [0, 0.42 * q.tilt, 0.35 * S], chest: [q.twist ?? 0, q.tilt, S], head: [q.look ?? 0, 0.4 * q.tilt + (q.nod ?? 0), 0.2 * S], L: hand(q.hands[0], 1), R: hand(q.hands[1], -1), l: foot(q.feet[0], 1), r: foot(q.feet[1], -1), sk: 0.12 + 0.1 * q.tilt };
+  return { h: q.h, by: [S * -0.12, (q.by ?? 0) - 0.16 * Math.sin(q.tilt)], hip: [0, 0.42 * q.tilt, 0.35 * S], chest: [q.twist ?? 0, q.tilt, S], head: [q.look ?? 0, 0.4 * q.tilt + (q.nod ?? 0), 0.2 * S], L: hand(q.hands[0], 1), R: hand(q.hands[1], -1), l: foot(q.feet[0], 1), r: foot(q.feet[1], -1), sk: 0.12 + 0.1 * q.tilt, pail: q.pail && [...into(q.pail), 0.225 / size] };
 }
 /** Two feet that stay where they are put down, until the body has gone on: for everything but the stair, where each step is known. */
 export class Tread {
@@ -37,7 +37,7 @@ export function climb(H: Bucket, free: (s: number) => boolean): Stand {
   /* standing still in the middle of a step: both feet come down */ const p = o.c.clone(); p.y = mix(step(a - 1).y, step(a).y, ease(u / 0.85)); if (a === 0) p.y = 0;
   const lift: Foot3 = { p: go, on: u < 0.02 || u > 0.97, heel: u < 0.3 ? 0.55 * (1 - u / 0.3) : u > 0.6 ? -0.2 * Math.sin(((u - 0.6) / 0.4) * Math.PI) : 0 }, hold: Foot3 = { p: stay, on: true, heel: 0.55 * ease((u - 0.72) / 0.28) };
   const rail = free(s) ? ease((s - 12.5) / 1.5) * (1 - o.past) : 0, f = fwd(o.a), loose = p.clone().addScaledVector(o.r, 0.4).addScaledVector(f, 0.12 + 0.12 * Math.sin((s - 0.5) * Math.PI)).add(V(0, 0.8 + 0.04 * n, 0)), held = way(s - 0.12).addScaledVector(o.r, 0.84).add(V(0, 1.09, 0));
-  return { p, yaw: o.a, h: 0.93 - 0.022 * n, tilt: 0.12 + 0.09 * n + 0.04 * H.lean - 0.1 * H.swing, side: 0.1 + 0.05 * n, twist: 0.08 * Math.sin(s * Math.PI), nod: 0.04 + 0.1 * n, feet: odd ? [lift, hold] : [hold, lift], hands: [{ at: [0.24, -0.93, 0.1 + 0.34 * H.swing], el: [0.8, -0.3, -0.6], fist: 1 }, loose.lerp(held, rail)] };
+  return { p, yaw: o.a, h: 0.93 - 0.022 * n, tilt: 0.12 + 0.09 * n + 0.04 * H.lean - 0.1 * H.swing, side: 0.15 + 0.05 * n /* leaning away from what he carries */, twist: 0.08 * Math.sin(s * Math.PI), nod: 0.04 + 0.1 * n, feet: odd ? [lift, hold] : [hold, lift], hands: [{ at: [0.42, -0.9, 0.1 + 0.34 * H.swing], el: [0.8, -0.3, -0.6], fist: 1 }, loose.lerp(held, rail)] };
 }
 /** The rope he has in his hands: from the wheel to the upper hand, to the lower one, and down. */
 export const GRIP = { up: V(1.5, 1.36, 0.05), low: V(1.46, 1.08, -0.05) };
