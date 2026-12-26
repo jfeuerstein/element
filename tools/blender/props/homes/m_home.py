@@ -27,6 +27,13 @@ def leaf(p, s):                                                                 
 def _(p): leaf(p, 1)
 @part('leafR', seed=503, reach=.2, gutter=1)
 def _(p): leaf(p, -1)
+@part('flap', seed=504, reach=.2, gutter=1)                                     # a boarded flap that hangs from y = 0 over a window of 1.2 by .8; its stick hangs behind it
+def _(p):
+    W, H = 1.36, .92
+    for i in range(6): p.box(W / 6 - .008, H + (.02 if i % 2 else 0), .028, dim(OLD, [1.12, .98, 1.2, 1.05, .92, 1.15][i]), -W / 2 + (i + .5) * W / 6, -H, .02, rz=p.j(.008), bev=.006)
+    for y in (-.16, -.74): p.box(W - .04, .075, .03, FR, 0, y, .046, bev=.008); p.box(W - .04, .06, .02, FR, 0, y, -.004, bev=0)
+    for s in (-1, 1): p.box(.09, .07, .05, IRON, s * .42, -.05, .03, bev=0)
+    p.beam([.52, -.80, -.02], [.50, -.12, -.03], .026, SILL)
 # ------------------------------------------------------------------ bowls: T0 the glaze, T1 where it has run
 def bowl(p, prof, inner, seg=16):
     n = len(prof); col = [0x9a7f62] * 2 + [T0(.92)] * max(1, n - 4) + [T1(1.)] * 2; p.lathe(prof + inner, seg, col[:n - 1] + [T1(1.05)] + [T0(.8)] * len(inner), ang=70, wob=.035)
