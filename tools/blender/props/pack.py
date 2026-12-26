@@ -1,4 +1,5 @@
 """Builds every part and packs them into src/models/parts.data.ts. blender -b --python pack.py -- [names...]: given names, only these are built again and the rest is taken from the last run.
+In the pack of the rooms everything is `fine`: one stands beside it.
 A region has a pack of its own: with REGION=stair the models are tools/blender/props/stair/m_*.py and the file is src/regions/stair/parts.data.ts, in the same form. Nothing of one pack is in the other."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
@@ -12,7 +13,7 @@ only = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []; out = {}
 for name, f, k in PARTS:
     pk = os.path.join(WORK, name + '.pkl')
     if only and not any(name.startswith(o) for o in only) and os.path.exists(pk): out[name] = pickle.load(open(pk, 'rb')); continue
-    t0 = time.time(); p = Part(name, **{a: b for a, b in k.items()}); CUTS.clear(); f(p); hulls = [list(q) for q in CUTS] if name in SOLID else None; d = p.bake(); order = np.argsort(d['M'], kind='stable'); pal = []; ci = []
+    t0 = time.time(); p = Part(name, **{'fine': int(REGION == 'homes'), **k}); CUTS.clear(); f(p); hulls = [list(q) for q in CUTS] if name in SOLID else None; d = p.bake(); order = np.argsort(d['M'], kind='stable'); pal = []; ci = []
     for i in order: c = d['C'][i]; ci.append(pal.index(c) if c in pal else (pal.append(c) or len(pal) - 1))
     out[name] = dict(V=d['V'], T=d['T'][order], N=d['N'][order], S=d['S'][order], A=d['A'][order], M=d['M'][order], C=np.array(ci), pal=pal, cuts=hulls); pickle.dump(out[name], open(pk, 'wb')); print(f"{name:12s} {len(ci):6d} triangles, {d['cut']} hidden, {time.time() - t0:.1f} s", flush=True)
 # What is written down: the corners, each place once (a whole number of steps from the last one); the triangles, each corner as how many places back from the newest; a colour and a rounding angle for each triangle; and the shade, once for every place and side. Which way a surface looks is not written: src/models/parts.ts works it out again, by the same sums as here, so whoever changes one changes both (tests/game.test.mjs counts them).

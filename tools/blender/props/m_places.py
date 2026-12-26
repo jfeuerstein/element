@@ -199,6 +199,6 @@ def _(p):
         x, z = math.sin(a), math.cos(a); p.tube([[x * .13, H - .02, z * .13], [x * R * .5, H - (H - E) * .5 ** .82 + .02, z * R * .5], [x * R * 1.01, E + .02, z * R * 1.01]], .022, 4, ROPE)
         if i % 2: p.beam([x * R, -.3, z * R], [x * R, E + .12, z * R], .10, DARK); p.blob(.075, 0xd79a3e, x * R, E + .17, z * R, det=1, lump=0); p.tube([[x * R, E, z * R], [x * (R + .55), 1.2, z * (R + .55)], [x * (R + 1.15), .02, z * (R + 1.15)]], .014, 4, ROPE); p.beam([x * (R + 1.05), .22, z * (R + 1.05)], [x * (R + 1.2), -.2, z * (R + 1.2)], .05, WOOD)
     p.tube([[0, -.3, 0], [0, H + 1.3, 0]], [.13, .08], 8, DARK); p.lathe([(.12, H - .08), (.22, H - .04), (.22, H + .06), (.10, H + .20)], 10, T(.62)); p.blob(.12, 0xd79a3e, 0, H + 1.32, 0, det=1, lump=0); p.lathe([(.14, 1.5), (.155, 1.52), (.155, 1.72), (.14, 1.74)], 8, ROPE)
-@part('mooring', seed=124, reach=.3, gutter=1)                               # the head of a pile, wound with rope; y = 0 is the deck
+@part('mooring', seed=124, fine=1, reach=.3, gutter=1)                               # the head of a pile, wound with rope; y = 0 is the deck
 def _(p):
     p.cyl(.125, .115, .5, 8, DARK, 0, .0, 0, bev=.03, wob=.04); [p.tube([[math.cos(t) * .135, .16 + k * .055, math.sin(t) * .135] for t in np.linspace(0, TAU, 10)], .032, 5, ROPE, cap=False) for k in range(3)]; p.tube([[.13, .2, .03], [.2, .08, .08], [.26, .02, .2], [.12, .02, .3], [.0, .02, .24]], .028, 5, ROPE)

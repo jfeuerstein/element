@@ -61,7 +61,7 @@ export class Geo {
   box(w: number, h: number, d: number, col: number, x = 0, y = 0, z = 0, taper = 1, top?: number) {
     const a = w / 2, b = d / 2, t = taper, lo = 1 - this.shade, j = 1 + (this.rng.next() - 0.5) * 0.06;
     const B: V3[] = [[x - a, y, z - b], [x + a, y, z - b], [x + a, y, z + b], [x - a, y, z + b]], T: V3[] = [[x - a * t, y + h, z - b * t], [x + a * t, y + h, z - b * t], [x + a * t, y + h, z + b * t], [x - a * t, y + h, z + b * t]];
-    const ks = [lo * j, lo * j, j, j], q = this.aside(), long = Math.max(w, h, d), mid = w + h + d - long - Math.min(w, h, d); this.along(long > mid * 1.3 ? (long === h ? 1 : long === w ? 0 : 2) : -1, col); if (q) q.grain = this.grain;
+    const ks = [lo * j, lo * j, j, j], q = this.aside(), long = Math.max(w, h, d), mid = w + h + d - long - Math.min(w, h, d); this.along(/* wider than any tree: a wall */ mid < 1.15 && long > mid * 1.3 ? (long === h ? 1 : long === w ? 0 : 2) : -1, col); if (q) q.grain = this.grain;
     this.quad(B[3], B[2], T[2], T[3], col, undefined, ks); this.quad(B[1], B[0], T[0], T[1], col, undefined, ks); this.quad(B[2], B[1], T[1], T[2], col, undefined, ks); this.quad(B[0], B[3], T[3], T[0], col, undefined, ks);
     this.quad(T[3], T[2], T[1], T[0], top ?? col, undefined, [j, j, j, j]); this.quad(B[0], B[1], B[2], B[3], col, undefined, [0.7, 0.7, 0.7, 0.7]); if (q) { plainBox(q, B, T, w, h, d, col, top ?? col, ks, j, this.only); q.grain = 0; } this.grain = 0; return this.back(q);
   }

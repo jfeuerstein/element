@@ -185,7 +185,7 @@ def _(p):
         for s in (-1, 1): p.beam([s * .95, .10, z], [s * .07, 1.84, z], .15, OAK[3 if s > 0 else 1], .13); cut(p, [(.5, .44, -.14), (.46, .40, .10), (.36, .32, .16)], GREY[(s + 1) // 2 + 1], .06, x=s * .97, z=z, wob=.03)
         p.beam([-.72, .62, z], [.72, .62, z], .10, OAK[0], .11); p.box(.34, .20, .19, OAK[2], 0, 1.60, z, bev=.02); p.push(0, 1.70, z, math.pi / 2); p.cyl(.085, .085, .21, 8, IRON, 0, -.105, 0, bev=0); p.pop()
     for s in (-1, 1): p.beam([s * .84, .30, -.78], [s * .84, .30, 1.18], .09, OAK[2])
-@part('drum', seed=755, reach=.35, gutter=1)                                 # a reel: thin line on the left, thick rope on the right, tied to each other over the middle board. Turns about its axle, which lies along x
+@part('drum', seed=755, fine=1, reach=.35, gutter=1)                                 # a reel: thin line on the left, thick rope on the right, tied to each other over the middle board. Turns about its axle, which lies along x
 def _(p):
     p.push(0, 0, 0, 0, 0, -math.pi / 2)                                       # now y runs along the axle
     p.lathe([(0, -.86), (.05, -.86), (.05, -.62), (.12, -.62), (.12, .62), (.05, .62), (.05, .86), (0, .86)], 8, [IRON, IRON, OAK[3], OAK[3], OAK[3], IRON, IRON], ang=35)
@@ -347,11 +347,11 @@ def _(p): half(p, 1)
 def _(p): half(p, -1)
 @part('oakWedge', seed=785, reach=.08, gutter=1)                             # dry oak, thirty long, thin end down. Origin in the middle
 def _(p): p.push(0, .15, 0, math.pi); p.box(.085, .30, .075, OAK[2], 0, 0, 0, bev=.010, tx=.72, tz=.14, wob=.4); p.pop(); p.box(.094, .035, .084, OAK[0], 0, .125, 0, bev=.010)
-@part('tin', seed=786, ground=True, reach=.12)                               # an old round tin, seventeen across and twenty high, open: the three wedges stand in it
+@part('tin', seed=786, fine=1, ground=True, reach=.12)                               # an old round tin, seventeen across and twenty high, open: the three wedges stand in it
 def _(p): p.lathe([(0, 0), (.082, 0), (.086, .012), (.084, .06), (.080, .07), (.084, .08), (.084, .13), (.080, .14), (.085, .15), (.085, .195), (.090, .20), (.080, .203), (.074, .15), (.072, .03), (0, .03)], 12, [0x8b8a83, 0x8b8a83, 0x95938b, 0x7b7a74, 0x8b6f58, 0x95938b, 0x7b7a74, 0x95938b, 0x95938b, 0xa5a39a, 0x7b7a74, 0x4d4b47, 0x4d4b47, 0x4d4b47], ang=45, wob=.03)
-@part('pail', seed=787, ground=True, reach=.15)                              # staves of oak with a rope to carry it by, green inside like all that holds water. 34 across, 30 high; full, the water stands at .25
+@part('pail', seed=787, fine=1, ground=True, reach=.15)                              # staves of oak with a rope to carry it by, green inside like all that holds water. 34 across, 30 high; full, the water stands at .25
 def _(p):
-    R = lambda h: .135 + .115 * h; pr = [(0, .015), (R(0) - .01, .015), (R(0), 0), (R(.30), .30), (R(.30) - .022, .30), (R(.05) - .022, .05), (0, .05)]; k = [1, .92, 1.06, .97, 1.03]; tub(p, pr, 12, lambda j, i: dim(OAK[1], k[(i * 3) % 5]) if j < 4 else GLAZE2 if j == 5 else GLAZE)
+    R = lambda h: .135 + .115 * h; pr = [(0, .015), (R(0) - .01, .015), (R(0), 0), (R(.30), .30), (R(.30) - .022, .30), (R(.05) - .022, .05), (0, .05)]; k = [1, .92, 1.06, .97, 1.03]; tub(p, pr, 20, lambda j, i: dim(OAK[1], k[(i * 3) % 5]) if j < 4 else GLAZE2 if j == 5 else GLAZE)
     for h in (.055, .225): p.lathe([(R(h - .015), h - .015), (R(h) + .011, h - .009), (R(h) + .011, h + .013), (R(h + .018), h + .018)], 12, IRON, ang=40)
     for s in (-1, 1): p.box(.075, .105, .024, OAK[3], s * .158, .275, 0, bev=.006, ry=math.pi / 2)
     rope(p, [[-.158, .345, 0], [-.150, .44, 0], [-.08, .53, 0], [.02, .55, 0], [.10, .52, 0], [.152, .43, 0], [.158, .345, 0]], .013, 5)

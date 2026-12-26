@@ -6,6 +6,7 @@ import { HARP, LAKES } from '../world/layout';
 import type { Col, Physics } from '../world/physics';
 import type { Terrain } from '../world/terrain';
 import { FRONT, Geo, LEFT, OVER, REAR, RIGHT } from './geo';
+import { ripe } from './parts';
 import { Kit } from './kit';
 import { ringside } from './ringside';
 import { doorstep, DOORS, furnish, opened, paned } from './rooms';
@@ -111,7 +112,7 @@ const barrel = (k: Kit, x: number, z: number, y = 0, c = 0x8a5a3c) => { k.part('
 const pot = (k: Kit, x: number, z: number, c: number, s = 1, y = 0) => k.part(['jarA', 'jarB', 'jarC', 'jarA', 'jarB'][pick(k, x, z, 5)], x, y, z, pick(k, z, x, 12) / 2, s, [c]);
 function stall(k: Kit, x: number, z: number, ry: number, a: number, b: number, goods: number[], y = 0) {
   const g = k.g; g.push(x, y, z, ry); k.part('stall', 0, 0, 0, 0, 1, [a, b]); k.part('awning', 0, 0, 0, 0, 1, [a, b]); const side = goods[0] % 2 ? -1 : 1; k.part('stallcloth', side * 0.52, 0, 0, 0, 1, [a, b]);
-  for (let i = 0; i < 9; i++) { const c = goods[i % goods.length], cloth = (goods[0] + goods[1]) % 3 === 0, kind = cloth && i % 3 === 0 ? 'goodsC' : ['goodsA', 'goodsB', 'goodsA', 'goodsD', 'goodsA'][(i * 2 + (goods[1] % 5)) % 5]; k.part(kind, -1.12 + (i % 5) * 0.56 + (i > 4 ? 0.27 : 0), 0.846, 0.62 - Math.floor(i / 5) * 0.46, kind === 'goodsB' || kind === 'goodsC' ? 0 : i * 2.4, 1, [c, goods[(i + 1) % goods.length]]); }
+  for (let i = 0; i < 9; i++) { const c = goods[i % goods.length], cloth = (goods[0] + goods[1]) % 3 === 0, kind = cloth && i % 3 === 0 ? 'goodsC' : ['goodsA', 'goodsB', 'goodsA', 'goodsD', 'goodsA'][(i * 2 + (goods[1] % 5)) % 5]; k.part(kind, -1.12 + (i % 5) * 0.56 + (i > 4 ? 0.27 : 0), 0.846, 0.62 - Math.floor(i / 5) * 0.46, kind === 'goodsB' || kind === 'goodsC' ? 0 : i * 2.4, 1, [kind === 'goodsA' ? ripe(c + i * 0x010203) : c, goods[(i + 1) % goods.length]]); }
   k.lantern(-1.28, 1.92, 1.0, 0.15, 0xffb45a, 0.3); g.pop(); k.col(2.7, 0.9, 0.9, x + Math.sin(ry) * 0.35, y, z + Math.cos(ry) * 0.35, {}, ry);
 }
 function loft(g: Geo, S: [number, number, number, number, number][], c: number, c2 = c, band = 0.75, /** planking seams drawn along the side, and a rubbing rail where the two colours meet */ seams = 0, rail = DARK) {

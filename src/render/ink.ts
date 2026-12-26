@@ -187,13 +187,13 @@ const FAR = `{ float fd = smoothstep( 13., 34., distance( uCam, vWP ) )*uStage*(
 `;
 export interface InkOpts { color?: number; vertexColors?: boolean; side?: THREE.Side; force?: number; wind?: number; emissive?: number; emissiveIntensity?: number; flat?: boolean; /** large lime walls: a few broad stains, no cracks, no specks */ calm?: boolean; transparent?: boolean; opacity?: number; pre?: string; colorFrag?: string; vertPars?: string; /** functions that ask the bones */ vertFns?: string; /** runs after the bones have moved a point */ vertPost?: string; /** runs once the point has its place on the screen */ vertEnd?: string; vert?: string; uniforms?: Record<string, { value: any }>; key?: string; map?: THREE.Texture; alphaTest?: number; glow?: boolean; upNormal?: boolean; cel?: { value: number }; paint?: number; normalFrag?: string; ink?: number }
 /** Wood, drawn along every board (models/grain.ts): long dry fibres, a few dark lines of the year that bend round a knot, weather on what lies open to the sky, and at the sawn end a paler face with cracks. Each board has a tone of its own. */
-const WOOD_V = `attribute float aBoard, aRuns; flat varying vec4 vWood;`, WOOD_SET = `{ float wa = floor( aRuns*65535.+.5 ), wu = floor( wa/256. ); vec2 wo = vec2( wu, wa-wu*256. )/127.-1.; vec3 wd = vec3( ( wo.x+wo.y )*.5, 0., ( wo.x-wo.y )*.5 ); wd.y = 1.-abs( wd.x )-abs( wd.z );
+const WOOD_V = `attribute float aBoard, aRuns; flat varying vec4 vWood; flat varying vec3 vWoodO;`, WOOD_SET = `{ vWoodO = modelMatrix[3].xyz; float wa = floor( aRuns*65535.+.5 ), wu = floor( wa/256. ); vec2 wo = vec2( wu, wa-wu*256. )/127.-1.; vec3 wd = vec3( ( wo.x+wo.y )*.5, 0., ( wo.x-wo.y )*.5 ); wd.y = 1.-abs( wd.x )-abs( wd.z );
   #ifdef USE_INSTANCING
-    wd = mat3( instanceMatrix )*wd;
+    wd = mat3( instanceMatrix )*wd; vWoodO = ( modelMatrix*instanceMatrix[3] ).xyz;
   #endif
   vWood = vec4( normalize( mat3( modelMatrix )*wd ), floor( aBoard*127.+.5 ) ); }`;
 const WOOD = `if( vWood.w > .5 && pd < 90. ){ float hs = fract( vWood.w*.6180340 ), h2 = fract( vWood.w*.3819660+.31 ), en = dot( vWood.xyz, pn ), ex = smoothstep( .55, .85, pn.y )*( 1.-uIndoor ); vec3 g1 = vWood.xyz-pn*en; float gl = length( g1 ), near1 = 1.-smoothstep( 9., 30., pd ), mid1 = 1.-smoothstep( 40., 90., pd ), tn = .90+.20*hs;
-  if( gl > .45 ){ g1 /= gl; vec3 g2 = cross( pn, g1 ), tp = vWP+vec3( uOrg.x, 0., uOrg.y ); vec2 w = vec2( dot( tp, g1 ), dot( tp, g2 ) )+vec2( hs*3.1, h2*1.7 );
+  if( gl > .45 ){ g1 /= gl; vec3 g2 = cross( pn, g1 ), tp = vWP-vWoodO; /* counted from the thing itself: the grain of a boat goes where the boat goes */ vec2 w = vec2( dot( tp, g1 ), dot( tp, g2 ) )+vec2( hs*3.1, h2*1.7 );
     float kn = 0.; if( near1 > 0. ){ vec2 kc = floor( w/vec2( .95, .17 ) ), kf = ( fract( w/vec2( .95, .17 ) )-.5 )*vec2( .95, .17 ); float kh = fract( sin( dot( kc, vec2( 12.98, 78.23 ) )+vWood.w )*43758.5 ); if( kh < .10 ){ vec2 kd = ( kf-vec2( ( kh*10.-.5 )*.5, 0. ) )/vec2( .034, .015 ); float kr = length( kd ); w.y += kf.y*1.6*exp( -kr*kr*.10 ); kn = smoothstep( 1.15, .8, kr )+.5*smoothstep( .28, .12, abs( kr-1.7 ) ); } }
     float b1 = texture2D( uPaint, vec2( w.x*.16, w.y*1.45+hs*7. ) ).b-.5, b2 = texture2D( uPaint, vec2( w.x*.43+h2, w.y*4.7 ) ).b-.5, wv = texture2D( uNoise, vec2( w.x*.13+hs*5., w.y*1.1+h2 ) ).r-.5, yr = ( w.y+wv*.12 )*21., yf = abs( fract( yr )-.5 ), ya = fwidth( yr )*.75, ln = smoothstep( .055+ya, .0, yf )*smoothstep( .50, .62, texture2D( uNoise, vec2( w.x*.42+floor( yr )*.37, floor( yr )*.211+hs ) ).r )/( 1.+ya*7. );
     tn *= 1.+mid1*b1*.30+near1*b2*.26; diffuseColor.rgb *= mix( vec3( 1. ), vec3( .60, .54, .50 ), near1*clamp( ln*.85+kn, 0., 1. ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( .3, .5, .2 ) ) )*vec3( 1.20, 1.12, 1.04 ), ex*( .22+.34*smoothstep( -.05, .10, b1+wv*.6 ) )*mid1 ) /* rain and sun take the colour out of it, a strip at a time */; }
@@ -235,7 +235,7 @@ export function inkMat(o: InkOpts = {}) {
           w4 = instanceMatrix*w4;
         #endif
           vWP = (modelMatrix*w4).xyz; }`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP; ${wood ? 'flat varying vec4 vWood; ' : ''}${o.cel ? 'uniform float uShade, uTop;' : wallish || o.key === 'cloth' ? 'uniform float uEave;' : ''}\n${INK_PARS}\n${o.pre ?? ''}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP; ${wood ? 'flat varying vec4 vWood; flat varying vec3 vWoodO; ' : ''}${o.cel ? 'uniform float uShade, uTop;' : wallish || o.key === 'cloth' ? 'uniform float uEave;' : ''}\n${INK_PARS}\n${o.pre ?? ''}`)
       .replace('#include <shadowmap_pars_fragment>', o.cel ? '#include <shadowmap_pars_fragment>' : '#include <shadowmap_pars_fragment>\n' + SUN_NEAR)
       .replace('#include <normal_fragment_begin>', o.upNormal ? 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal; float faceDirection = 1.;' : '#include <normal_fragment_begin>')
       .replace('#include <lights_lambert_pars_fragment>', o.cel ? CEL : LAMBERT)
