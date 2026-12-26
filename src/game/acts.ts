@@ -10,6 +10,7 @@ import { U } from '../render/ink';
 import { type Homes, type Live, type Use, WET } from './houses';
 import { type Act, clock, flag, move, next, pages, part, rest, tell, until } from './act';
 import { abroad2, MORE, street } from './acts2';
+import { abroad3, MORE3, street3 } from './acts3';
 import type { Co } from './game';
 import { sit } from './pass';
 import { turns } from './rules';
@@ -39,13 +40,13 @@ const bowls: Act = {
 /** Soup is carried at a walk, to the man on the dock. */
 let spill = 0, mast: THREE.Object3D | null = null;
 export function soup(h: Homes, L: Use[]) {
-  street(h, L); const g = h.g, f = g.s.flags, p = g.pl.p, d = f.home_bowl === 1 ? g.w.actors.by.get('h4') : null; if (!d || d.hide || Math.hypot(d.x - p.x, d.z - p.z) > 3) return;
+  street(h, L); street3(h, L); const g = h.g, f = g.s.flags, p = g.pl.p, d = f.home_bowl === 1 ? g.w.actors.by.get('h4') : null; if (!d || d.hide || Math.hypot(d.x - p.x, d.z - p.z) > 3) return;
   L.push({ x: d.x, y: d.y, z: d.z, r: 2.8, label: 'Give Tobben his soup', pri: 3, fn: () => { const T = spill >= 2.5 ? LINES.spilt : LINES.given; f.home_bowl = 2; g.talk('h4', function* () { yield* T; yield* LINES.tells; }, () => { g.au.play('found'); g.save(); }); } });
 }
 /** What was begun in a house goes on out of doors. */
 export function abroad(h: Homes, dt: number) {
   const g = h.g, w = g.w; if (g.s.flags.home_bowl !== 1) spill = 0; else if (g.pl.speed > 5.2 || g.pl.mode === 'air' || g.pl.mode === 'swim') { const was = spill; spill += dt; if (was < 2.5 && spill >= 2.5) g.ui.hint('Some of the soup is on your shoes now.', 4); }
-  abroad2(h, dt);
+  abroad2(h, dt); abroad3(h, dt);
   // the fourth boat has its sail again, rolled up on its boom
   const on = flag(h, 'home_sail') >= 3 && !h.in && Math.hypot(BARE.x - g.pl.p.x, BARE.z - g.pl.p.z) < 240; if (on && !mast) { mast = part(h, '', [], k => { k.g.cyl(0.06, 0.04, 4, 7, 0x5c483b, 0, 0.5, -0.4); k.g.push(0, 1.35, -0.42, 0, Math.PI / 2); k.g.lathe([[0.03, 0], [0.13, 0.12], [0.15, 0.9], [0.12, 1.9], [0.03, 2.05]], 10, 0xb0603f); for (const y of [0.3, 0.8, 1.3, 1.75]) k.g.lathe([[0.14, y - 0.015], [0.165, y], [0.14, y + 0.015]], 10, 0xe2d8bc); k.g.pop(); }); mast.rotation.y = BARE.ry; w.sc.add(mast); }
   if (mast) { mast.visible = on; mast.position.set(BARE.x, w.tide - 0.24, BARE.z); }
@@ -161,4 +162,4 @@ const border: Act = {
     put('bed', 1.1, 'Lie down on the left', () => h.wait(q, 'bed', 'Not now.', T.bed[0])); put('bed1', 1.1, 'Lie down on the right', () => h.wait(q, 'bed1', 'Not now.', T.bed1[0])); put('bill', 1.2, 'Read the bill', () => tell(h, ...T.bill));
   },
 };
-export const ACTS: Record<string, Act> = { bowls, tide, sail, hatch, border, ...MORE };
+export const ACTS: Record<string, Act> = { bowls, tide, sail, hatch, border, ...MORE, ...MORE3 };

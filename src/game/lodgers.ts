@@ -1,7 +1,8 @@
 // People of the street who are indoors at times: they have their work and their words outside, and in a house they are the same people with something else to say. Which house, which hours and which words: `guests` in src/data/houses.ts.
 import { VOICES, type Who } from '../data/cast';
 import { type Guest, HOMES } from '../data/houses';
-import { LATER } from '../data/houses2';
+import { LATER as L2 } from '../data/houses2';
+import { LATER3 } from '../data/houses3';
 import { trueAt } from '../core/origin';
 import * as THREE from 'three';
 import { growing, type Pose } from '../models/people';
@@ -10,6 +11,7 @@ import type { Talk } from '../data/story';
 import type { Actor } from './actors';
 import type { Homes, Live } from './houses';
 
+const LATER = [...L2, ...LATER3];
 interface Kept { g: Guest; who: Who; at: [number, number, number, number]; pose: Pose['mode']; hide: boolean; indoor: boolean; /** on the way in from the door: seconds */ way: number }
 /** Whoever was seen in the street so short a time ago (s) cannot be sitting here, unless it is next door (m). */
 const JUST = 14, DOOR = 34;
@@ -22,7 +24,7 @@ export class Lodgers {
   *grow(q: Live): Generator<void> { for (const { id } of HOMES[q.d.id].guests ?? []) { const a = this.h.g.w.actors.by.get(id); if (!a || a.rig || a.rest) continue; const r = yield* growing(a.who.look); if (!a.rig && !a.rest) a.rest = r; } }
   /** Who is at a place of the room, if anybody. */
   who(spot: string): Actor | undefined { for (const [id, k] of this.kept) if (k.g.spot === spot && k.way <= 0) return this.h.g.w.actors.by.get(id); return undefined; }
-  private hour(g: Guest) { const h = this.h.g.w.hour; return !g.hours || g.hours.some(([a, b]) => h >= a && h < b); }
+  private hour(g: Guest) { const h = this.h.g.w.hour; if (g.when && !g.when(this.h.g.s.flags)) return false; return !g.hours || g.hours.some(([a, b]) => h >= a && h < b); }
   private due(q: Live, g: Guest, first: boolean) {
     const G = this.h.g, a = G.w.actors.by.get(g.id); if (!a || a.of || a.who.id === G.s.ally || !this.hour(g) || (a.hide && !this.hid.has(g.id)) || G.tales.mum(g.id) || G.goes(a)) return false; if (!first || g.walks || g.comes || g.mask || this.hid.has(g.id)) return true;
     const t = this.seen.get(g.id); return t === undefined || G.w.time - t > JUST || Math.hypot(a.hx - q.d.x, a.hz - q.d.z) < DOOR;
@@ -52,7 +54,7 @@ export class Lodgers {
   }
   /** What somebody says who is in a house, or who has heard of what was done in one. Otherwise nothing, and they say what they always say. */
   says(id: string): Talk | undefined {
-    const G = this.h.g, f = G.s.flags, k = this.kept.get(id); if (k) return c => { c.f.hour = G.w.hour; return k.g.talk(c); }; if (this.h.in) return; const L = LATER.find(l => l.who === id && !f[l.key] && l.when(f)); return L && function* () { f[L.key] = 1; yield* L.lines; };
+    const G = this.h.g, f = G.s.flags, k = this.kept.get(id); if (k) return c => { Object.assign(c.f, { hour: G.w.hour, today: G.s.day, ally: G.s.ally, signs_left: G.stops.all.filter(n => !G.stops.done(n.id)).map(n => n.id).join() }); return k.g.talk(c); }; if (this.h.in) return; const L = LATER.find(l => l.who === id && !f[l.key] && l.when(f)); return L && function* () { f[L.key] = 1; yield* L.lines; };
   }
 }
 /** Not in the picture. */
