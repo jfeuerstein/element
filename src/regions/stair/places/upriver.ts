@@ -2,7 +2,7 @@
 import { type Crew, faces, fem, kid, mill as baker, old, type Person, wearing } from './folk';
 import { aboard, DECK, facing, NINE, SELLER, TIE } from './nine';
 import { BATH, FRAMES, MILK, NURSE, QUAY } from './plan';
-import { STEPS, X10, Y10 } from './ten';
+import { LIDTOP, STEPS, treadAt, tubAt, X10, Y10 } from './ten';
 
 const face = faces(500), mill = (way: number, dye: number, o: Person['look'] = {}) => baker(way, dye, o, face);
 const PI = Math.PI, F7 = FRAMES[6], P = (id: string, does: Person['does'], x: number, y: number, z: number, yaw: number, look: Person['look'], o: Partial<Person> = {}): Person => ({ id, does, x, y, z, yaw, look, hours: [6, 20.5], ...o });
@@ -44,11 +44,13 @@ export const NINTH: Crew = { people: PAPERERS, walkers: [], walks: [], frame: 9 
 HAGGLERS.push(...wearing([P('hg.cord', 'sit', TIE.seat[0], F7.b.level + QUAY, TIE.seat[1], TIE.yaw, robe(0x8a7f70, 0xa89c88, { ...fem, ...old, hat: 'cone', hatCol: 0xd23c2c }))]));
 
 /** Forty children in one row, by size, up the lane beside the tubs, and at the end of it the forty-first, who is sixty. The smallest reaches to one's knee. Each has a face and clothes of its own, and always the same. */
-export const lane = (d: number) => { const t = Math.floor(((d - STEPS.d) / STEPS.tread) * 2); return Y10 - 0.03 + Math.max(0, Math.min(24, t - 1)) * (STEPS.rise / 2); };
+export const lane = (d: number) => treadAt(d) - 0.03;
+/** Three of them have been practising for longer than their legs could stand it. */ const SITTING = [8, 19, 29];
 const pupil = (i: number): Person['look'] => { const t = i / 39, fem2 = (i * 7) % 5 < 2; return i < 31 ? { ...face({ ...kid, ...(fem2 ? { fem: 1 } : {}) }), scale: 0.74 + 0.4 * (i / 30) } : { ...face({ age: 'teen', length: 'short', ...(fem2 ? { fem: 1, hairStyle: 'bun' } : {}) }), scale: 0.86 + 0.14 * ((i - 31) / 8) * (t > 0 ? 1 : 0) }; };
 export const PUPILS: Person[] = wearing([
-  ...Array.from({ length: 40 }, (_, i) => { const d = 0.9 + i * 0.385; return P('tf.k' + i, 'stand', X10(d), lane(d), STEPS.z - STEPS.wide / 2 + STEPS.lane / 2 + 0.05 * Math.sin(i * 2.3), 0.35 + 0.25 * Math.sin(i * 1.7), pupil(i), { hours: [16.5, 23.5] }); }),
+  ...Array.from({ length: 40 }, (_, i) => { const d = 0.9 + i * 0.385; return P('tf.k' + i, SITTING.includes(i) ? 'low' : 'stand', X10(d), lane(d), STEPS.z - STEPS.wide / 2 + STEPS.lane / 2 + 0.05 * Math.sin(i * 2.3), 0.35 + 0.25 * Math.sin(i * 1.7), pupil(i), { hours: [16.5, 23.5] }); }),
   P('tf.sixty', 'stand', X10(0.9 + 40.4 * 0.385), lane(0.9 + 40.4 * 0.385), STEPS.z - STEPS.wide / 2 + STEPS.lane / 2, 0.3, robe(0x7a6a4c, 0xe6c88a, { ...old, stout: 1.1 }), { hours: [16.5, 23.5] }),
   P('tf.wet', 'low', X10(2.0), Y10 - 0.03, STEPS.z + 1.5, 2.6, vat(0x3f6f8c, 0xf0dca8, { ...fem }), { hours: [6, 23.5] }),
+  /* the one who sits on the lid, so that nobody lifts it */ P('tf.lid', 'sit', tubAt(11)[0] + 0.3, LIDTOP - 0.33, tubAt(11)[2], PI / 2 + 0.15, { ...face({ ...kid, fem: 1 }), scale: 0.92 }, { hours: [16.5, 23.5] }),
 ]);
 export const TENTH: Crew = { people: PUPILS, walkers: [], walks: [], frame: 10 };

@@ -2,7 +2,7 @@
 // `city`: the houses and the water of all twelve basins, and what grows on them; it is there as soon as anybody can see the city. `b3`, `b4`: basins one walks about in. `far…`: a basin as it looks from the others; it steps aside while the real one stands.
 import type { Here, Life, Place } from '../../../world/contract';
 import { PEOPLE } from '../people';
-import { calm, wallTop } from '../parts';
+import { calm, soaked, stoodMat, wallTop } from '../parts';
 import { Faint, build, type Leaf, running, settle, third, trees, using, type Get, type Notes, type Peg, type Running } from './breadwater';
 import { far, flight, gone, TONE } from './city';
 import type { Plant } from './dress';
@@ -21,10 +21,12 @@ import { Haggle, seventh } from './seventh';
 import { Hourwater, sixth } from './sixth';
 import { aboard, facing } from './nine';
 import { eighth, Softwater } from './eighth';
+import { Gardens, greenlid } from './greenlid';
 import { Meadow, twelfth } from './twelfth';
+import { TW } from './twelve';
 import { Hay, turf } from './hay';
 import { ninth, Paperwater } from './ninth';
-import { U } from '../../../render/ink';
+import { DAY, U } from '../../../render/ink';
 import { Smallfry, tenth } from './tenth';
 import { EIGHTH, NINTH, SEVENTH, TENTH } from './upriver';
 import { BELL, basin, F4, type Frame, FRAMES } from './plan';
@@ -141,10 +143,17 @@ const b10: Place = {
   *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* tenth(names(kit, kits)), kits }; },
   *live(here): Generator<void, TenthLife> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Smallfry(here), bits = new Faint(R.little, 40, 110); R.step(0); yield; const C = yield* people(here, TENTH, () => water.level(10), () => R.t); return { notes: D.notes, run: R, folk: C.folk, step(dt, me) { R.step(dt); C.step(dt, me); }, look(eye, sun) { P?.look(eye, sun); C.look(eye, sun); R.look(); bits.look(eye); } }; },
 };
+export interface EleventhLife extends Life { notes: Notes; run: Gardens }
+/** The banks of the Eleventh and its gardens as pieces. What one sees of the basin itself stays the plain model until somebody lays the gardens out. */
+const b11: Place = {
+  id: 'b11', at: FRAMES[10].out(0, 0), r: 125, near: 60,
+  *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* greenlid(names(kit, kits)), kits }; },
+  *live(here): Generator<void, EleventhLife> { const D = here.data as Built; yield* dressed(here, D.kits, D.notes); const R = new Gardens(here, U.uNight); R.step(0); yield; return { notes: D.notes, run: R, step(dt) { R.step(dt); }, look(eye) { R.look(DAY.hour); void eye; } }; },
+};
 export interface TwelfthLife extends Life { notes: Notes; run: Meadow }
 const b12: Place = {
   id: 'b12', at: FRAMES[11].out(0, 0), r: 190, near: 90,
   *build(kit): Generator<void, Built & { turf: Uint8Array }> { const kits: string[] = [], N = yield* twelfth(names(kit, kits)), T = yield* turf(); return { notes: N, kits, turf: T }; },
-  *live(here): Generator<void, TwelfthLife> { const D = here.data as Built & { turf: Uint8Array }, P = yield* dressed(here, D.kits, D.notes), H = new Hay(here, D.turf); yield; const R = new Meadow(here, U.uNight); return { notes: D.notes, run: R, step(dt, me) { R.step(dt); H.step(me); }, look(eye, sun) { P?.look(eye, sun); H.look(eye); }, close() { H.close(); } }; },
+  *live(here): Generator<void, TwelfthLife> { const D = here.data as Built & { turf: Uint8Array }, P = yield* dressed(here, D.kits, D.notes); for (const [id, seams] of [['city.12', true], ['stair.12', true], ['stair.12.jetty', false]] as const) soaked(here.kit(id).mesh, stoodMat(TW.stood, seams)); yield; const H = new Hay(here, D.turf); yield; const R = new Meadow(here, U.uNight); return { notes: D.notes, run: R, step(dt, me) { R.step(dt); H.step(me); }, look(eye, sun) { P?.look(eye, sun); H.look(eye); }, close() { H.close(); } }; },
 };
-export const PLACES: Place[] = [city, b4, b3, b1, b2, b5, b6, b7, b8, b9, b10, b12, gullet, afar('far4', [4, 5], 'b4'), afar('far3', [3], 'b3'), afar('far1', [1], 'b1'), afar('far2', [2], 'b2'), afar('far6', [6], 'b6'), afar('far7', [7], 'b7'), afar('far8', [8], 'b8'), afar('far9', [9], 'b9'), afar('far10', [10], 'b10'), afar('far11', [11]), afar('far12', [12], 'b12')];
+export const PLACES: Place[] = [city, b4, b3, b1, b2, b5, b6, b7, b8, b9, b10, b11, b12, gullet, afar('far4', [4, 5], 'b4'), afar('far3', [3], 'b3'), afar('far1', [1], 'b1'), afar('far2', [2], 'b2'), afar('far6', [6], 'b6'), afar('far7', [7], 'b7'), afar('far8', [8], 'b8'), afar('far9', [9], 'b9'), afar('far10', [10], 'b10'), afar('far11', [11]), afar('far12', [12], 'b12')];

@@ -191,6 +191,12 @@
   "src/regions/stair/places/tenth.ts": {
     "copies": [2, "the water in the tubs and the boards between them: counted from the middle of the Tenth, where the meshes themselves stand"]
   },
+  "src/regions/stair/parts.ts": {
+    "picture": [4, "the streaks under the old water line: `q1` and `q2` come from laidK just before, the other number is a height"]
+  },
+  "src/regions/stair/places/greenlid.ts": {
+    "copies": [2, "the mist of the morning and the gardens seen from afar: counted from the middle of the Eleventh, where the meshes themselves stand"]
+  },
   "src/regions/stair/places/twelfth.ts": {
     "hash": [1, "the mist over the hole: counted from its middle, where the mesh stands"]
   }

@@ -34,16 +34,16 @@ export const LM: Landmark[] = [
   { id: 's_milk', page: 'ninth', x: 753, z: -2169, y: 1, high: 149.1, name: W.milk, crown: 'Channel 3', r: 70, note: 'White, warm, and not milk.' },
   { id: 's_oldbed', page: 'eleventh', x: 824, z: -2294, y: 2, name: 'The Old Bed', crown: 'Island', r: 80, note: 'The only garden that stays where it is.' },
   { id: 's_pear', page: 'eleventh', x: 930, z: -2292, y: 5, name: 'The Seasick Pear', crown: 'Tree', r: 85, note: 'It has leaned in every direction in turn. Excellent pears.' },
-  { id: 's_lip', page: 'eleventh', x: 901, z: -2329, y: 5, name: 'The Lip', crown: 'Weir 12', r: 110, note: 'All the weirs make a noise. This one does not.' },
+  { id: 's_lip', page: 'eleventh', x: 901, z: -2329, y: 5, high: 166.2, name: 'The Lip', crown: 'Weir 12', r: 110, note: 'All the weirs make a noise. This one does not.' },
   { id: 's_mouth', page: 'kilnback', x: -430, z: -1560, y: 6, name: 'The Mouth', crown: 'Kiln', r: 90, note: 'It is fed before anybody else is.' },
   { id: 's_dinner', page: 'kilnback', x: -512, z: -1626, y: 2, name: 'The Dinner Stair', crown: 'Steps, 60', r: 75, note: 'One can hear who is late.' },
   { id: 's_cough', page: 'kilnback', x: -600, z: -1690, y: 7, name: 'Old Cough', crown: 'Chimney 18', r: 120, note: 'It coughs at dusk. Something small lives in it.' },
   { id: 's_half', page: 'halfmountain', x: 1830, z: -1420, y: 60, name: 'The Other Half', crown: 'Quarry Face', r: 140, note: 'For the rest, see downriver.' },
   { id: 's_millstone', page: 'halfmountain', x: 1655, z: -1640, y: 2, name: "Nobody's Millstone", crown: '(not on map)', r: 80, note: 'Sixty tons, round, and paid for. So it is somebody\'s.' },
   { id: 's_hat', page: 'halfmountain', x: 1850, z: -1640, y: 1, name: 'The Hat', crown: 'Summit', r: 120, note: 'What is left of the top. They mean to take it last.' },
-  { id: 's_sink', page: 'twelfth', x: 914, z: -2387, y: 1, name: 'The Sink', crown: 'Basin 12, centre', r: 80, note: 'The path goes round it.' },
-  { id: 's_door', page: 'twelfth', x: 787, z: -2365, y: 3, name: 'The Last Door', crown: 'Gatehouse', r: 80, note: 'It opens before you have knocked.' },
-  { id: 's_ricks', page: 'twelfth', x: 1007, z: -2404, y: 3, name: 'Eleven Ricks', crown: 'Basin 12, water', r: 90, note: 'One for every summer. Ask her who they are for.' },
+  { id: 's_sink', page: 'twelfth', x: 914, z: -2387, y: 1, high: 165.6, name: 'The Sink', crown: 'Basin 12, centre', r: 80, note: 'The path goes round it.' },
+  { id: 's_door', page: 'twelfth', x: 787, z: -2365, y: 3, high: 178.4, name: 'The Last Door', crown: 'Gatehouse', r: 80, note: 'It opens before you have knocked.' },
+  { id: 's_ricks', page: 'twelfth', x: 1007, z: -2404, y: 3, high: 167.4, name: 'Eleven Ricks', crown: 'Basin 12, water', r: 90, note: 'One for every summer. Ask her who they are for.' },
 ];
 
 /** The last pages of the book, when the whole atlas is bound. `ch` as in the delta. */
