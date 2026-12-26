@@ -47,8 +47,9 @@ export function side(g: Game, T: Tales): Side {
   type At = { at: Spot; pose?: Pose['mode'] } | null; /** Which part of the haul comes next; `between`: it has begun and is not over. */ const part = () => Math.min(UP - 1, num('w_stair_haul')), between = () => !IS.hauled() && part() > 0, light = () => h() > 5.8 && h() < 20.4, resting = (n: number) => between() && part() === n && light() && !team.course; /** Two days later another barge lies at the bottom, and there is something new to do: it is you who knocks. */ const another = () => IS.hauled() && day() >= num('w_stair_hday') + 2 && h() < 16.5;
   /** on the step, feet on the yard, each in a way of their own */ const STEP: Spot = [STAND.step[0] - Math.sin(STAND.step[2]) * 0.24, STAND.step[1] - Math.cos(STAND.step[2]) * 0.24, STAND.step[2], STAND.step[3] - 0.37], sat = (q: Spot): At => ({ at: q, pose: 'sit' });
   /** She only comes out when somebody has written what everybody knows. */ let out = false;
+  /** What he has to say about the sheet he says on the way, out of Anka's hearing. */ const ahead = () => !!way('gullet') && way('gullet') !== 'read' && !said('veck_sheet') && !num('st_told');
   const WHO: Record<string, () => At> = {
-    anka: () => (between() ? (IS.rest_2() ? { at: STAND.ankaRest } : null) /* in the first loop, but for the second rest */ : { at: IS.hauled() ? STAND.ankaHut : STAND.anka }), veck: () => ({ at: IS.hauled() || between() ? STAND.veckHut : STAND.veck }),
+    anka: () => (between() ? (IS.rest_2() ? { at: STAND.ankaRest } : null) /* in the first loop, but for the second rest */ : { at: IS.hauled() ? STAND.ankaHut : STAND.anka }), veck: () => ({ at: ahead() ? STAND.veckWay : IS.hauled() || between() ? STAND.veckHut : STAND.veck }),
     kip: () => (holding() ? null : { at: STAND.kip }),
     ilo: () => { if (Math.hypot(g.pl.p.x - STAND.ilo4[0], g.pl.p.z - STAND.ilo4[1]) < 110) return { at: way('fourth') === 'eight' && day() >= num('st_d_fourth') + 7 ? STAND.iloWet : STAND.ilo4 }; return up(1) ? null : { at: STAND.ilo }; },
     teel: () => (h() > 9.5 && h() < 17 ? { at: STAND.teel } : null),

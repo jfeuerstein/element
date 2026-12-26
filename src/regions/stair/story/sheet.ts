@@ -53,7 +53,7 @@ export const scenes: Scene[] = [
     if (AT_ONCE[w]?.[c.ally]) yield AT_ONCE[w][c.ally]; settle(c, 'gullet', w); } },
   /** He counts. He cannot read, either, but one can see how long a line is. */
   { id: 'veck_sheet', who: 'veck', now: true, when: c => !!way(c, 'gullet') && way(c, 'gullet') !== 'read' && !told(c), *say(c) {
-    yield '*~n He waits until Anka is outside. The rope lies still in his hands.';
+    yield '*~n He waits until Anka cannot hear it. The rope lies still in his hands.';
     if (way(c, 'gullet') === 'left') { yield "~n One, two, three. ~t I can't read, but I've looked at it all winter, there's three lines on it, and you read two."; const i = yield ['The third one is about cloudbursts.', 'It is not important.']; yield i === 0 ? "~D Ah. ~n Then I haven't counted it, either. One. Two." : "~n I only say how many. ~d I don't say what of. ~n One. Two."; }
     else { yield '~n "The city is sorry." That\'s four. ~t I can\'t read, but you can see the gaps, and in the third line there\'s ten words. I counted them twice.'; const i = yield ['It is about cloudbursts.', 'Do not tell her.']; yield i === 0 ? "~D All ten? ~n I won't tell her. I'll say four, if she asks me. ~D She'll ask me." : "~n No. ~D She's said it to the rope already, this evening. All four of them, from front to back, and then once more."; } } },
   /** Beside the stairs that come up from the gorge. Dao has learnt a word. */
