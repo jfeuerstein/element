@@ -19,7 +19,7 @@ kbd{font:700 calc(13px*var(--fs))/1 Ale;display:inline-block;min-width:1.75em;te
 .obj{left:28px;top:24px;max-width:min(400px,34vw);color:#fffaf0;text-shadow:0 1px 2px #1a1418cc,0 0 14px #1a141899}
 .obj b{display:block;font:400 calc(21px*var(--fs))/1.2 Zen;margin-bottom:3px}.obj span{font-size:calc(16px*var(--fs))}
 .prompt{left:50%;bottom:19%;transform:translateX(-50%);color:#fffaf0;text-shadow:0 1px 3px #1a1418;font-weight:700;font-size:calc(18px*var(--fs));white-space:nowrap}
-.hint{left:50%;bottom:9%;transform:translateX(-50%);border:18px solid transparent;border-image:var(--frame) 30 fill;padding:0 .5em;max-width:min(680px,80vw);text-align:center;filter:drop-shadow(0 2px 6px #1a141844);transition:opacity .3s}
+.hint{left:50%;bottom:9%;transform:translateX(-50%);border:18px solid transparent;border-image:var(--frame) 30 fill;padding:0 .5em;max-width:min(680px,80vw);text-align:center;filter:drop-shadow(0 2px 6px #1a141844);transition:opacity .3s}/* while a line is told below, what somebody calls out stands above */.told .hint{bottom:auto;top:calc(7.5vh + 14px)}
 .compass{left:50%;top:16px;width:min(460px,38vw);height:44px;transform:translateX(-50%)}
 .stam{left:50%;top:50%;width:64px;height:64px;margin:-52px 0 0 58px;transition:opacity .3s}
 .crew{right:26px;bottom:22px;text-align:right;color:#fffaf0;text-shadow:0 1px 2px #1a1418cc,0 0 12px #1a141899}.crew b{font:400 calc(18px*var(--fs))/1.2 Zen;display:block}.crew span{font-size:calc(15px*var(--fs));opacity:.94}

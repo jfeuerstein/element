@@ -8,6 +8,7 @@ import { direct } from '../models/face';
 import { Geo } from '../models/geo';
 import { MATS } from '../models/kit';
 import { Look, person } from '../models/people';
+import { RIM } from '../core/origin';
 import { U } from '../render/ink';
 import { HARP, RING } from '../world/layout';
 import { OUT, STAFF_AT } from './effects';
@@ -34,6 +35,11 @@ export function* reveal(g: Game, id: string): Co {
   const l = lm(id), y = g.sv.lmY(l), p = g.pl.p, n = g.sv.progress(l.page), a0 = Math.atan2(p.x - l.x, p.z - l.z); yield 0.5; scene(g, true); let best = V(0, 0, 0), bs = -1e9; const R = clamp(l.r * 0.62, 34, 74); for (const da of [0, 0.35, -0.35, 0.7, -0.7, 1.2, -1.2]) { const x = l.x + Math.sin(a0 + da) * R, z = l.z + Math.cos(a0 + da) * R, h = Math.max(g.w.t.height(x, z), 0), cy = Math.max(h + 9, y + 7); const s = -Math.abs(da) * 6 - Math.max(0, h + 9 - y - 7) + (g.w.t.clear(x, cy, z, l.x, y, l.z, 1) ? 40 : 0); if (s > bs) { bs = s; best = V(x, cy, z); } }
   const L = V(l.x, y - 2, l.z), side = V(L.z - best.z, 0, best.x - L.x).normalize().multiplyScalar(5); shot(g, best.clone().sub(side), L, 48, 1, true); shot(g, best.clone().add(side), L, 44, 0.35); const name = g.s.named.includes(id) ? l.name : l.crown; g.ui.place(name, g.s.named.includes(id) ? l.note : 'That is what the war map calls it. Somebody here will know its real name.', 3.4); g.w.actors.hold = false; yield* hold(g, 3.6); scene(g, false); const pg = PAGES.find(q => q.id === l.page)!; g.ui.toast(`${n} of 3 landmarks`, pg.title);
   if (id === 'tower') g.ui.hint('Colour comes back where you know the place. Two more landmarks here, and ask people what they are really called.', 10); else if (n === 3) g.ui.hint(g.ready(l.page) ? 'You have what you need to finish this page.' : 'All three are fixed. Now hear what the people here have to say about it.', 7);
+}
+/** A road out of the delta is open: it is shown once, and the mist on it goes back while one looks. */
+export function* road(g: Game, q: { eye: [number, number, number]; look: [number, number, number]; title: string; line: string }, then?: () => void): Co {
+  const on = ([x, up, z]: [number, number, number]) => V(x, Math.max(g.w.t.height(x, z), 0) + up, z), a = on(q.eye), b = on(q.look), R = RIM, was = { ...R }, colour = U.uColorAll.value; g.fade(1); yield 0.45; scene(g, true); shot(g, a, b, 50, 1, true); shot(g, a.clone().add(V(0, 3, 0)), b, 46, 0.2); g.skip = false;
+  /* behind the paper the land comes that lies there; as much of it as has come in four seconds is enough */ const t0 = g.w.time; yield () => g.skip || g.w.time - t0 > 4 || (g.w.time - t0 > 0.6 && g.w.t.ready(b.x, b.z, 200) && !g.w.ground.stream?.missing); Object.assign(R, was); g.rimV = 110; U.uColorAll.value = 1; g.fade(0); yield 0.9; g.ui.place(q.title, q.line, 5.6); yield* hold(g, 6); g.fade(1); yield 0.45; U.uColorAll.value = colour; g.rimV = 500; scene(g, false); g.camSnap = 0; g.fade(0); then?.();
 }
 // ───────── somebody else's life, for a little while
 const lens = (g: Game, on: boolean) => { U.uSepia.value = on ? 0.5 : 0; U.uColorAll.value = on ? 1 : 0; };

@@ -145,7 +145,7 @@ const nests: Act = {
   },
   uses(h, q, put) {
     const g = h.g, f = g.s.flags, T = ROOM3.nests; put('boards', 1.2, 'Read the boards', () => tell(h, ...T.boards)); put('window', 1.1, 'Look at the window', () => tell(h, ...T.window)); put('book', 1.1, 'Read in the book', () => pages(h, T.book(!!f.home_nests))); put('chalk', 0.8, 'Look at the line on the floor', () => tell(h, ...T.chalk)); put('kettle', 1.0, 'Look at the umbrellas', () => tell(h, ...T.kettle)); put('shells', 1.0, 'Look into the drawer', () => tell(h, ...T.shells));
-    put('bed', 1.2, 'Lie down under the umbrella', () => h.wait(q, 'bed', 'Not now.', T.bed[1], undefined, () => { f.home_nests = 1; g.au.play('chirp-6'); if (g.w.hour < 12) tell(h, ...T.wake); }));
+    put('bed', 1.2, 'Lie down under the umbrella', () => h.wait(q, 'bed', 'Not now.', T.bed[1], undefined, () => { f.home_nests = 1; g.au.play('chirp-6'); if (g.w.hour < 12) tell(h, ...T.wake); }, [[-3.12, 0.92, -2.3], [-2.35, 1.98, -2.12], 66]));
   },
 };
 const A0 = V(0, 0, 0), A1 = V(0, 0, 0), M2 = new THREE.Matrix4(), M3 = new THREE.Matrix4(), NIL = new THREE.Matrix4().makeScale(0, 0, 0);
