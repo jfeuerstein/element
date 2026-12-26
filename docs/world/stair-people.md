@@ -37,6 +37,8 @@ Packed text, in KB. Triangles: near, middle, far (the two shorter lists are made
 | Rin, head / body | 35.6 / 73.8 | 150 together | about 36,000 near |
 | Kip, head / body | 43.5 / 71.8 | 150 together | 39,753 near |
 | Min, head / body / jar | 33.6 / 70.1 / 2.7 | 150 together | 34,836 near, jar 1,200 |
+| Gant, head / body | 37.8 / 74.5 | 150 together | 35,384 near |
+| Im Rae, head / body with the plate | 41.2 / 63.0 | 150 together | 38,579 near |
 | Suri, Teel, Harrit, Ilo: head only | 39.8, 34.5, 34.9, 35.8 | 42 each | 14,962, 12,558, 13,006, 14,066 near |
 | All six outfits in `wear_m.ts` | 265.5 | 270 | |
 
@@ -77,7 +79,19 @@ From memory, not from pictures. **Eda**: Impa, Gran-Gran, Hama, Aunt Wu, Yubaba 
 
 The six, again from memory. **Kip**: Pippi, Mei, Toph, Kiki; one plait at the side with a cork float in it, green eyes, a crank. **Suri**: Tiana, Katara; short, soot on the cheek, band and loaf of hair. **Teel**: Mario and Luigi, Geppetto, Iroh; a flat felt cap, a grey moustache, no belly, no red. **Harrit**: Gilligan, Shaggy; long, folded arms, stubble, a patched cap without a brim. **Min**: Rock Lee, Russell; a fringe cut with a bread knife, flour on the cheek. **Tan Ilo**: Raiden and Kung Lao have a hat; his is a tray that he holds with a hand, and he has no beard, no weapon and no lightning.
 
+**Gant** (from memory again): Quasimodo rings bells, so ours has a straight back, no patch of hair and a good face that is only tired. Ignatius Reilly and Elmer Fudd wear caps with flaps; his is stitched in squares like a bed cover, one flap hangs, the other is folded up and tied over the ear that still works. **Im Rae**: judges and ministers in animated films (Frollo, Long Feng) are tall and dark with a cap or a moustache; he has neither, a bare forehead, a knot as flat as a coin, and a plate. A round board about the neck was also a punishment in old China. His is cloth: it slopes, it wraps left over right, it is tied with one cord, and the notes stick in its rim.
+
+## Asleep
+
+`EX` in `face.ts` has a last row, 21, for somebody fast asleep: lids down, brows let go, the lips a little apart. It is set with `rig.face.fix = [21, open]`; `open` goes up and down with the breath (0.3 and 0.12 either way, `sin(1.25 t)` like the body). `ring.ts` does it in the hour of the bell, `doze` in `side.ts` on the stair. He turns to nobody until one speaks to him.
+
 ## Still weak
+
+- Gant: his fingers end in the middle of the thigh, not at the knee. The length of an arm is one number for everybody. Low shoulders, short legs and soft knees do what they can.
+- Gant: inside the collar at the nape the cloth is a little crumpled, seen from close behind and above.
+- Im Rae: when he sits, the back of the robe hangs straight down through the seat; the chair hides it. His steps are as long as anybody's of his height: nothing in `bearing.ts` makes them small.
+- Im Rae: his hands never leave their place under the plate. An arm that goes up would come through it, so he gives no sheet and takes no glasses off; the words say it.
+- Ilo: a small dark fold mark on the flap under the knot of his cloth.
 
 - Eda is a question mark from the side. From the front she reads as a T, because of the pole.
 - Eda: small flakes at the lower edge of the teal flap in some talking poses; the pad's edge is a little ragged seen from above.
@@ -86,8 +100,6 @@ The six, again from memory. **Kip**: Pippi, Mei, Toph, Kiki; one plait at the si
 - Anka: the split lip is two short strokes that stay still while she speaks.
 - Veck cannot sit: his rope is stiff. At a table he needs a body without it.
 - Veck: with long steps a thigh comes close to the lowest turns. He is to shuffle (0.8 m/s or less).
-- Ilo: the edge of the plum shoulder cloth is torn where the arm is lifted. Kip: her cuff is a little ragged at the raised arm.
-- Harrit: with a neutral face the corners of the mouth still go up a little.
 - Suri and Harrit sit with the hem of the coat behind the step as one stiff piece.
 - `s_desk`: a small step at the back of the waist when somebody sits. `s_oil` is told from in front mainly by the boots.
 
@@ -110,3 +122,6 @@ The six, again from memory. **Kip**: Pippi, Mei, Toph, Kiki; one plait at the si
 - `cutter(h)` lays short hair tuft by tuft, `fold(h, pts, w, dark)` draws one line of an older face on both sides, `stubble(h, top, low)` is the shade of a beard with a clean edge, `felt(h, rows, tilt)` a soft cap.
 - A mouth is drawn twice: `drawMouth` in `face.ts` for the quiet ones, `drawLips` in `lips.ts` for the wide ones. What is to show in a grin belongs in the second.
 - `bell(…, lap=)`: how far the back piece of a skirt reaches under the front one. At .62 Rin's stays shut when she sits.
+- `quilt(h, at, cu, cv, inside)` lays stitched squares on any surface; `flecks(h, …)` are freckles; `skewed(h, …)` moves a part of the nose sideways; `pan(…)` in `people.py` is a stiff round on the chest that wraps. Cloth under it is cut away, or the shoulders come through as soon as an arm moves.
+- `stand: 3` in a row means hands behind the back, also while walking.
+- A neck band is measured on the fourth ring of `neck`. Lower down that part is already the shoulder.

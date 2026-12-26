@@ -94,7 +94,7 @@ vec3 drawNose(vec3 c, vec2 p, float prf){
 const N = 34; type Row = number[]; type P3 = [number, number, number]; type P4 = [number, number, number, number];
 interface Exp { l: P3; l2?: P3; b: P4; b2?: P4; g?: P3; /** mouth held shut: corners, lips */ m: [P4, P4]; mt?: P4; /** mouth open wide, and how far it is open at rest */ o?: [P4, P4]; ot?: P4; r?: number; k?: P4; jaw?: number }
 const TA: P4 = [1, 0.42, 0, 1];
-/** 0 none, 1 warm, 2 stern, 3 weary, 4 sad, 5 delighted, 6 startled, 7 wry, 8 asking, 9 laughing, 10 afraid, 11 set for a fight, 12 the shout, 13 gathering, 14 hit, 15 pleased with oneself, 16 thinking, 17 content with shut eyes. */
+/** 0 none, 1 warm, 2 stern, 3 weary, 4 sad, 5 delighted, 6 startled, 7 wry, 8 asking, 9 laughing, 10 afraid, 11 set for a fight, 12 the shout, 13 gathering, 14 hit, 15 pleased with oneself, 16 thinking, 17 content with shut eyes, 21 fast asleep. */
 export const EX: Exp[] = [
   { l: [1, 1, 0.92], b: [0, 0, 0, 1], b2: [0.6, 0.6, 0.2, 1], m: [[-1, 0.2, 1.1, 0.9], [-0.5, -0.5, 1, 0]], o: [[-0.86, 0.4, 0.90, 0.6], [1.0, -8.0, 0.54, 0]], ot: TA, jaw: 0.34 },
   { l: [1.0, 0.96, 0.36], b: [2.8, 1.2, 2.2, 1], b2: [3.2, 1.4, 2.4, 1], m: [[-1.24, 3.7, 1.28, 4.1], [-4.6, -4.6, 0.80, 0]], mt: [0, 0, 1, 1.05], o: [[-1.20, 4.4, 1.26, 4.8], [-3.6, -11.5, 0.52, 0]], ot: TA, jaw: 0.32 },
@@ -118,6 +118,8 @@ export const EX: Exp[] = [
   { l: [0.60, 0.70, 0.80], b: [-3.2, -1.0, -1.5, 1.1], b2: [-2.2, -0.7, -1.0, 1.08], g: [0, 0.02, 0.96], m: [[-0.92, -0.4, 0.94, -0.4], [0.4, 0.4, 1, 0]], mt: [0, 0, -0.4, 1.05], k: [0.2, 0, 0, 0] },
   { l: [0.64, 0.86, 0.66], l2: [0.94, 0.90, 0.72], b: [-6.0, 1.3, -1.3, 1.14], b2: [3.2, 4.2, 2.2, 1.05], g: [0, 0.03, 0.96], m: [[-0.76, -1.0, 1.34, 4.6], [-1.3, -1.3, 0.84, 0.16]], mt: [0, 0, 1.1, 1.05], k: [0.5, 0, 0.25, 0] },
   { l: [0.22, 0.78, 0.68], b: [-10.2, 2.4, -1.8, 1.28], b2: [-8.8, 2.6, -1.2, 1.24], g: [0, 0.03, 0.94], m: [[-0.90, -1.8, 1.28, 1.4], [2.4, -4.2, 0.44, 0.16]], mt: [3, 0, 0.5, 1.1], k: [1.2, 0, 0.5, 0] },
+  /* asleep: nothing is held any more, and the lips have come apart a little */
+  { l: [-0.44, -0.44, 0.40], b: [2.6, -1.4, 0.4, 0.92], b2: [2.8, -1.2, 0.5, 0.92], m: [[-0.62, -0.9, 0.70, -1.3], [1.2, -1.6, 0.8, 0]], o: [[-0.62, -1.0, 0.70, -1.4], [1.8, -7.5, 0.52, 0]], k: [0, 0.4, 0, 0], jaw: 0.34, r: 0.35 },
 ];
 const LEVEL: Exp = { ...EX[0], b2: [0.2, 0.2, 0.1, 1], m: [[-1, 1.0, 1.02, 1.3], [-0.6, -0.6, 1, 0]] };
 const lum = (h: number) => ((h >> 16) * 0.3 + (h >> 8 & 255) * 0.59 + (h & 255) * 0.11) / 255, th = (v: number) => v / 1000, clampf = (v: number) => Math.min(1, Math.max(0, v));

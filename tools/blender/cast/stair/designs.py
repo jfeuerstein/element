@@ -36,6 +36,14 @@ def patch(h, pts, w, n=22, m=5, c=SKIN, rag=0., up=0., dark=0.):
     """Another colour lying on the skin, with no edge of its own: a dab of flour. pts: (degrees, height) along it, w half its width in metres, up: over another one, dark: how deep in shade (with c=SKIN: a fold)."""
     q = np.array(pts, float); t = np.linspace(0, 1, n); a, y = (np.interp(t, np.linspace(0, 1, len(q)), q[:, k]) for k in (0, 1)); a, y = (np.convolve(np.pad(v, 3, 'edge'), np.ones(7) / 7, 'valid') for v in (a, y)); r = w * np.sin(np.pi * np.clip(t * .97 + .015, 0, 1)) ** .55 * (1 + .22 * np.sin(t * 9)); e = lambda i, u: 1 + rag * (np.sin(i * 1.9 + (1.3 if u > 0 else 0)) * .6 + np.sin(i * 3.1 + (2.1 if u > 0 else 0)) * .4); ta, ty = np.gradient(a) * .00175, np.gradient(y); tl = np.hypot(ta, ty); G = np.array([[h.at(A - R * u * e(i, u) * ty[i] / tl[i] / .00175, Y + R * u * e(i, u) * ta[i] / tl[i], .0010 + up - .0006 * abs(u)) for u in np.linspace(-1, 1, m)] for i, (A, Y, R) in enumerate(zip(a, y, r))]); P, F = grid(G, False); N = normals(P, F); F = F if (N * (P - np.array([0, CY0, CZ]))).sum(1).mean() > 0 else F[:, ::-1]; N = unit(normals(P, F) * .4 + unit(P - np.array([0, CY0, CZ])) * .6)
     k = len(P); W = np.zeros((k, 30)); W[:, 2] = 1; h.parts.append(dict(P=P, F=np.array(F), C=np.full(len(F), c), W=W, N=N, U=N, L=np.zeros(k), K=np.full(k, 2), G=np.zeros((k, 4)), S=np.full(k, float(dark))))
+def flecks(h, L, c=SKIN, dark=.8):
+    """Freckles: (degrees, height, half width in metres) of each, a flat dot on the skin. The shader has some of its own, too pale to be seen on a fair face."""
+    P, F, N = [], [], []
+    for a, y, r in L:
+        c0 = h.at(a, y, .0006); o = unit(c0 - np.array([0, CY0 - .02, 0])); k = len(P); P.append(c0 + o * .0003); N.append(o)
+        for t in np.arange(6) / 6 * 2 * np.pi: P.append(h.at(a + np.degrees(r * np.cos(t) / .085), y + r * .8 * np.sin(t), .0006)); N.append(o)
+        for i in range(6): f = [k, k + 1 + i, k + 1 + (i + 1) % 6]; p = [P[j] for j in f]; F.append((f if np.dot(np.cross(p[1] - p[0], p[2] - p[0]), o) > 0 else f[::-1]) + [-1])
+    n = len(P); W = np.zeros((n, 30)); W[:, 2] = 1; N = np.array(N); h.parts.append(dict(P=np.array(P), F=np.array(F), C=np.full(len(F), c), W=W, N=N, U=N, L=np.zeros(n), K=np.full(n, 2), G=np.zeros((n, 4)), S=np.full(n, float(dark))))
 def stubble(h, top, low=None, end=74, step=3):
     """What a razor has not seen for a week: another colour on jaw and lip with a clean edge, as a brush would set it down. top, low: heights by angle; without low it goes round under the jaw."""
     A = np.arange(-end, end + .1, step); lo = low or (lambda a: h.p.cy - .004 + .030 * float(np.clip((abs(a) - 30) / 44, 0, 1)) ** 1.4); T = np.linspace(0, 1, 10 if low is None else 4); G = np.array([[h.at(a, lerp(top(a), min(lo(a), top(a) - .0002), t), .0018 * float(np.clip(min(t, 1 - t) * 8 + .35, 0, 1))) for a in A] for t in T]); P, F = grid(G, False); o = np.array([0, CY0 - .05, 0]); F = F if (normals(P, F) * (P - o)).sum() > 0 else F[:, ::-1]; N = unit(normals(P, F) * .8 + unit(P - o) * .2); k = len(P)
@@ -188,6 +196,7 @@ def ilo(h):
     for a, y, way, L, w in ((-40, 46, 20, .038, .0120), (-26, 48, -6, .048, .0140), (-10, 49, 24, .040, .0125), (4, 50, -4, .054, .0145), (18, 48, -20, .044, .0125), (32, 47, 10, .050, .0135), (46, 42, -8, .036, .0110)): cut(a, y, way, L, w, up=.0135, curl=.002)
     for sg in (1, -1):
         for a, y, way, L, w in ((62, 32, -10, .036, .0110), (72, 16, 4, .030, .0085), (98, 24, 12, .036, .0125), (118, 16, 14, .038, .0135), (138, 0, 10, .038, .0140), (162, -8, 6, .036, .0140)): cut(a * sg, y + float(h.R.uniform(-2, 2)), way * sg + float(h.R.uniform(-8, 8)), L, w, up=.0105, curl=.003)
+    e = h.p.ey; flecks(h, [(sg * a + da, e - y, r) for sg, da in ((1, 0), (-1, 1.6)) for a, y, r in ((13, .0165, .0009), (18, .0205, .0011), (22, .0160, .0008), (26, .0215, .0010), (31, .0175, .0009), (21, .0265, .0008), (35, .0230, .0008), (15, .0235, .0007))] + [(-2.5, e - .0120, .0008), (3.5, e - .0150, .0009), (.5, e - .0195, .0007)])
     winnow(h, [.004, .1960, -.020], .262, (-.05, .10))
 def winnow(h, c, R, tilt, n=64, K=17):
     """A winnowing tray: strips of split bamboo laid over two and under two, so that the plait runs in steps across it, a shallow edge turned up all round and a rim of two hoops bound with cane. It lies upside down on a head."""
@@ -207,3 +216,48 @@ def winnow(h, c, R, tilt, n=64, K=17):
     A = np.arange(n) / n * 2 * np.pi
     for r, y, w, col in ((R * .955, -.0165, .0068, HAT), (R * .985, -.0225, .0085, STRAW)):
         L = np.stack([np.cos(A) * r, np.full(n, y), np.sin(A) * r], 1); G = np.array([[q + (np.array([q[0], 0, q[2]]) / r * np.cos(b) + np.array([0, 1., 0]) * np.sin(b)) * w for b in np.arange(6) / 6 * 2 * np.pi] for q in L]); G = np.concatenate([G, G[:1]]); G = np.concatenate([G, G[:, :1]], 1); P, F = grid(G, False); mid = np.repeat(np.concatenate([L, L[:1]]), 7, 0); F = F if (normals(P, F) * (P - mid)).sum() > 0 else F[:, ::-1]; N = unit(P - mid); Q = rot(P); fi = np.where(F >= 0, F, F[:, :1]).min(1) // 7; h.add(Q, F, np.where(fi % 8 < 1, HATD, col), N=rot(N) - c, to='gear', K=0, L=.9, cen=c)
+
+def skewed(h, D):
+    """A nose that was broken once and set by nobody: (height, half height, how far to his left) moves that part of the middle of the face sideways."""
+    d = dict(h.d); P = np.array(d['H'], float); w = sstep(.055, .085, P[:, 2]) * Gs(P[:, 0], 0, .020) * (np.asarray(d['ear']) < .5)
+    P[:, 0] += w * sum(m * Gs(P[:, 1], y, b) for y, b, m in D); d['H'] = P; h.__init__(h.p, d)
+def quilt(h, at, cu, cv, inside, puff=.0045, thick=.0050, seam=.05, closed=False, c=HAT, edge=HATD, back=HATD, fine=(.32, .68)):
+    """Padded cloth, stitched in squares: at(u, v) -> point, u round and v up, both 0 to 1; cu, cv how many squares; inside: a point (or a function of the points) on the side of the lining. Between two squares runs a narrow dark strip, the thread; a free edge is turned in."""
+    U = np.array([(i + f) / cu for i in range(cu) for f in (seam, *fine, 1 - seam)]); V = np.array([(i + f) / cv for i in range(cv) for f in (seam, *fine, 1 - seam)]); V[0], V[-1] = 0, 1
+    if not closed: U[0], U[-1] = 0, 1
+    G = np.array([[at(u, v) for u in U] for v in V]); m, n = G.shape[:2]; P, F = grid(np.concatenate([G, G[:, :1]], 1) if closed else G, False); n_ = n + closed; mid = (lambda P: inside(P)) if callable(inside) else (lambda P: np.array(inside, float)); N = unit(normals(P, F)); s = 1 if (N * (P - mid(P))).sum() > 0 else -1
+    if s < 0: F = F[:, ::-1]; N = -N
+    if closed: r0 = np.arange(m) * n_; e = unit(N[r0] + N[r0 + n_ - 1]); N[r0] = N[r0 + n_ - 1] = e
+    bump = lambda T, k: np.abs(np.sin(np.pi * np.clip(T, 0, 1) * k)) ** .7; B_ = np.outer(bump(V, cv), np.append(bump(U, cu), bump(U[:1], cu)) if closed else bump(U, cu)).reshape(-1); O = P + N * (puff * B_)[:, None]; I = P - N * thick
+    ci = np.repeat(np.arange(m - 1), n_ - 1); cj = np.tile(np.arange(n_ - 1), m - 1); C = np.where((ci % 4 == 3) | (cj % 4 == 3), edge, c); rim = lambda L: [[a, b, b + len(P), a + len(P)] for a, b in zip(L, L[1:])]; R = rim(list(range(n_))) + rim([(m - 1) * n_ + j for j in range(n_)][::-1])
+    if not closed: R += rim([i * n_ for i in range(m)][::-1]) + rim([i * n_ + n_ - 1 for i in range(m)])
+    R = np.array(R); PP = np.concatenate([O, I]); R = R if (normals(PP, R)[R[:, 0]] * (PP[R[:, 0]] - PP.mean(0))).sum() > 0 else R[:, ::-1]; NN = np.concatenate([unit(normals(O, F) * .45 + N * .55), -N]); FF = np.concatenate([F, F[:, ::-1] + len(P), R]); CC = np.concatenate([C, np.full(len(F), back), np.full(len(R), edge)]); S = np.concatenate([np.zeros(len(P)), np.full(len(P), .55)]); h.add(PP, FF, CC, N=NN, to='gear', K=0, S=S, L=.75, rad=.2, cen=np.array([0, .12, -.014]))
+@who('stair.gant')
+def gant(h):
+    # a cap stitched like a bed cover, its flaps so thick that one could sleep in them. The left one hangs. The right one is folded up and tied, because that is the ear that still works. Whatever hair there is, nobody has seen it
+    e, l, n, m = h.p.ey, h.p.low, h.p.ny, h.p.my; skewed(h, [(n + .0270, .0100, .0034), (n + .0040, .0110, -.0026)])
+    carve(h, [(.0440, l(.0440), .0120, .0170, -.0030, .0), (.0540, e - .0215, .013, .0085, .0014, .0), (.0600, e + .024, .014, .018, -.0024, -.01), (.0210, e - .0145, .0110, .0045, .0012, .04)])
+    fold(h, [(17, n + .0010), (23, n - .0070), (26, m + .0020), (25.5, m - .0060)], .0016); fold(h, [(32, e - .0130), (25, e - .0185), (17, e - .0160)], .0013); fold(h, [(30, e - .0195), (24, e - .0235), (19, e - .0225)], .0009, .8); fold(h, [(35, e - .0060), (41, e - .0085)], .0009, .8); fold(h, [(35, e - .0100), (40, e - .0140)], .0008, .7); fold(h, [(40, n - .0060), (38, n - .0180), (34, n - .0270)], .0010, .6); patch(h, [(-6, n + .0250), (3.5, n + .0205), (8, n + .0160)], .0008, n=12, m=3, c=SLINE)
+    stubble(h, lambda a: np.interp(abs(a), [0, 15, 22, 32, 48, 62, 72], [m - .0075, m - .0068, m + .0010, m + .0060, m + .0110, m + .0280, e - .0200]))
+    c0 = np.array([0, .1, -.014]); sk = skull(h); P_ = np.asarray(h.d['H'])[np.asarray(h.d['ear']) < .5]; h_ = dict(h.d); keep = h_['H']; q = P_ - c0; r = np.linalg.norm(q, axis=1); D = q / r[:, None]
+    def on(a, el, o): a, el = np.radians([a, el]); d = np.array([np.sin(a) * np.cos(el), np.sin(el), np.cos(a) * np.cos(el)]); w = np.exp((D @ d - 1) * 260); return c0 + d * ((r * w).sum() / w.sum() + o)
+    low = lambda a: float(np.interp(abs((a + 180) % 360 - 180), [0, 30, 58, 78, 98, 122, 146, 180], [36, 34, 24, 17, 9, -8, -28, -34])); top_ = lambda v: .0170 + .0085 * np.sin(np.pi * min(v * 1.05, 1)) ** .8 - .0050 * v ** 4
+    quilt(h, lambda u, v: on(360 * u, lerp(low(360 * u), 89.5, v ** .92), top_(v)), 9, 3, c0, closed=True, puff=.0050)
+    G = np.array([[on(a, low(a) + de, o) for de, o in ((-3.5, .0060), (-5.0, .0130), (-3.0, .0215), (1.0, .0245), (3.8, .0215), (4.6, .0150))] for a in np.arange(0, 361, 8.)]); P, F = grid(G, False); mid = np.repeat(G.mean(1), 6, 0); F = F if (normals(P, F) * (P - mid)).sum() > 0 else F[:, ::-1]; h.add(P, F, HATD, to='gear', K=0, L=.9, rad=.2, cen=c0)
+    def left(u, v): t = 1 - v; w = lerp(31, 21, t ** 1.4); a = 90 - w + 2 * w * u - 4 * t; y = lerp(.128, -.030, t); b = on(a, 2 - 8 * t, .0225 + .0030 * np.sin(np.pi * t)); k = 1 - .15 * sstep(.35, 1, t); return np.array([b[0] * k + .002, y + .016 * (abs(2 * u - 1) ** 2.4) * sstep(.55, 1, t), b[2] - .006 * t])
+    quilt(h, left, 2, 4, lambda P: P * [0, 1, 0] + [0, 0, -.020], puff=.0050)
+    def right(u, v): w = lerp(27, 17, v ** 1.6); a = -(96 - w + 2 * w * u); b = on(a, lerp(8, 50, v), .0285 + .010 * v); o = b - c0; o[1] = 0; o = unit(o); return b + o * (.004 + .016 * v ** 2) - np.array([0, .013 * abs(2 * u - 1) ** 2.4 * sstep(.5, 1, v), 0])
+    quilt(h, right, 2, 3, c0 + [0, -.02, 0], puff=.0046)
+    a, b = left(.5, 0) + [0, .004, .0], left(.5, 0) - [0, .040, -.004]; h.tail([a, (a + b) / 2 + [.003, 0, .003], b], .0030, .0026, prof=((0, 1.), (.5, .9), (.85, 1.), (1, 1.6)), n=6, m=5, c=TIE, L=.8)
+    t = right(.5, .93); h.tail([t + [-.002, -.004, .0], t + [.004, .008, .002], *[on(-90 + 6 * q, 56 + q * 7, .0275 - .0016 * q) for q in range(5)]], .0026, .0020, prof=((0, 1.6), (.12, 1.), (.9, 1.), (1, 1.4)), n=14, m=5, c=TIE, L=.8); b = on(-60, 88, .0190); h.tail([b, b + [0, .0050, 0], b + [.0002, .0090, 0]], .0085, .0085, prof=((0, 1.), (.5, 1.), (1, .2)), n=5, m=8, c=TIE, L=.8)
+@who('stair.imrae')
+def imrae(h):
+    # combed once in the morning, with water, to a knot as flat as a coin; only over the ears a strand has got away from him on each side, grey as a gull's wing, and lies back
+    e, l, n, m = h.p.ey, h.p.low, h.p.ny, h.p.my; carve(h, [(.0600, e + .026, .014, .020, -.0034, -.01), (.0440, l(.046), .0125, .0185, -.0030, .0), (.0540, e - .0215, .013, .0085, .0016, .0), (.0185, e + .0060, .0070, .0075, -.0016, .03)])
+    fold(h, [(17, n - .0010), (21, n - .0065), (22.5, n - .0110)], .0011); fold(h, [(31, e - .0125), (25, e - .0165), (18.5, e - .0155)], .0009); fold(h, [(36, e - .0010), (40, e - .0045)], .0007, .7); patch(h, [(-16, .1700), (0, .1716), (16, .1698)], .0006, n=12, m=3, dark=.7); patch(h, [(-10, .1782), (0, .1794), (11, .1780)], .0005, n=12, m=3, dark=.6)
+    K = (180, .1720); h.cap([(0, .1890), (20, .1885), (34, .1850), (46, .1765), (55, .1630), (62, .1480), (68, .1320), (73, .1180), (79, .1010), (86, .1060), (94, .1120), (106, .1110), (118, .1030), (128, .0830), (142, .0620), (160, .0500), (180, .0460)], th=.0060, K=K, nphi=72, nth=10)
+    for a, w in ((36, .020), (58, .020), (112, .022), (140, .022), (163, .020)): two(h, [(a, float(np.interp(a, [36, 58, 112, 140, 163], [.1835, .1540, .1060, .0660, .0500])), .0015), (lerp(a, 180, .5), lerp(.13, .1720, .8) if a < 90 else .1180, .0100), (174, .1680, .0135)], [w * .5, w, w * .5], wild=.2, th=.0075)
+    c = h.at(180, .1720, .0120); o = unit(c - np.array([0, .110, -.014])); s1 = np.array([1., 0, 0]); s2 = np.cross(o, s1); R = .0215; T = np.linspace(0, 2 * np.pi * 1.9, 34); C_ = np.array([c + (s1 * np.cos(t) + s2 * np.sin(t)) * R * (1 - .30 * i / 33) + o * (.0015 + .0105 * i / 33) for i, t in enumerate(T)]); h.tail([*C_[::3], c + s1 * .0050 + s2 * .0020 + o * .0128], .0098, .0066, prof=((0, .3), (.1, 1.), (.8, .95), (1, .2)), n=34, m=7, up=o, cen=c - o * .02, rad=.5, L=.9)
+    p0, p1 = c + o * .0050 - unit(s1 + s2 * .25) * .0370, c + o * .0050 + unit(s1 + s2 * .25) * .0370; h.tail([p0, (p0 + p1) / 2, p1], .0024, .0024, prof=((0, 1.), (.5, .9), (.92, 1.), (.97, 1.9), (1, 1.2)), n=9, m=6, c=TIE, L=.8)
+    for sg, k in ((1, 1.), (-1, .92)):
+        h.lock([(60 * sg, .1500, .0020), (74 * sg, .1470, .0095), (92 * sg, .1330, .0135), (108 * sg, .1080, .0150), (118 * sg, .0800, .0140 * k)], [.0040, .0085, .0095, .0072, .0008], th=.0060, c=GREY); h.lock([(66 * sg, .1330, .0015), (80 * sg, .1310, .0085), (97 * sg, .1170, .0125), (110 * sg, .0920, .0140), (117 * sg, .0660, .0135 * k)], [.0026, .0056, .0064, .0050, .0006], th=.0050, c=GREY)
