@@ -25,7 +25,7 @@ export const craft = (L: FirstLife, i: number): Craft => ({ spot: () => L.run.sp
 /** True when it is done; false when whoever stood at the pegs has walked off. */
 export function* lock(g: Game, L: FirstLife, o: Lock): Act<boolean> {
   const I = g.inp, w = g.w, C = () => water.chamber(1), n = o.who, boat = n === null ? null : n === 'boat' ? o.dark! : craft(L, n), work = new Work(n === null ? null : LOADS[n === 'boat' ? 'boat' : CARGO[n]]), rods = new Rods(60), halt = menus(g), me: Pull = { lean: 0, l: [0, 0], r: [0, 0], down: 0, way: 0, look: 0, t: 0, crank: { at: 1, turn: 0, on: 0 }, tug: 0 }, S = GATE.work, low = () => water.level(0), new_ = n === null || !g.s.flags.st_g1;
-  const keys = { up: I.label('left'), down: I.label('right'), rope: I.label('back') }; let last = w.time, said = 0, roar = 0, foam = 0, idle = 0, turned = 0, told = new Set<string>(), called = false, stood = 0, tint = 0;
+  const keys = { up: I.label('left'), down: I.label('right'), rope: I.label('back') }; let last = w.time, said = 0, roar = 0, foam = 0, idle = 0, turned = 0, told = new Set<string>(), called = false, lay = false, stood = 0, tint = 0;
   const time = () => { const dt = Math.min(0.1, Math.max(0, w.time - last)); last = w.time; if (said > 0 && (said -= dt) <= 0) g.ui.say(''); return dt; }, help = (id: string, t: string) => { if (told.has(id) || said > 0) return; told.add(id); g.ui.say(t); said = 6; };
   /** The rope from the hands over the edge of the wall down to the boat, and the windle on its peg. */
   const things = () => {
@@ -36,7 +36,7 @@ export function* lock(g: Game, L: FirstLife, o: Lock): Act<boolean> {
   };
   const undo = () => { if (team.undo !== undo) return; team.undo = team.lock = null; delete C().hand; boat?.tow(0); boat?.sway(0, 0); L.run.sway = null; rods.drop(); g.rope = null; }; team.undo?.(); team.undo = undo; team.lock = { work, chamber: C, boat };
   /** From behind the shoulder down into the chamber, the lower the lower the water stands. */
-  const eye = (dt: number, first = false) => { const k = clamp((C().y - low()) / Math.max(1, water.level(1) - low())), e = { p: at(LOCK.edge - 0.75, 77.3, LOCK.top + 2.75), l: at(LOCK.edge + 3.4, 63, lerp(LOCK.top - 5, LOCK.top - 1.6, k)), f: 56 }; void dt; g.cutCam = { ...e, k: first ? 1e3 : 2.5 }; };
+  const eye = (dt: number, first = false) => { const k = clamp((C().y - low()) / Math.max(1, water.level(1) - low())), e = { p: at(LOCK.edge - 0.75, 77.3, LOCK.top + 2.75), l: at(LOCK.edge + (n === null ? 1.4 /* Kip stands by */ : 3.4), 63, lerp(LOCK.top - 5, LOCK.top - 1.6, k)), f: 56 }; void dt; g.cutCam = { ...e, k: first ? 1e3 : 2.5 }; };
   try {
     g.seated = false; w.sc.add(rods.mesh); C().hand = 0;
     if (boat && n !== 'boat') { // whoever is waved to, comes
@@ -54,7 +54,7 @@ export function* lock(g: Game, L: FirstLife, o: Lock): Act<boolean> {
       yield* g.cut(() => { g.state = 'cine'; g.ui.letterbox(true); if (n === null) { L.turn({ kind: 'lock', n: 1 }, false); delete C().hand; o.on(() => C().low > 0.98); C().hand = 0; } if (n === 'boat' && !told.size) { L.turn({ kind: 'lock', n: 1 }, true); delete C().hand; o.on(() => C().high > 0.98); C().hand = 0; } g.pl.place(S[0], S[3] + 0.02, S[1], S[2]); me.crank = { at: 1, turn: 0, on: 0 }; me.tug = 0; g.rope = me; eye(0, true); things(); last = w.time; }, DARK);
       let away = false, lost = 0; stood = 0;
       yield () => {
-        if (halt()) return false; const dt = time(), c = C(), stick = I.vx, k = { up: I.down('left') || stick < -0.4, down: I.down('right') || stick > 0.4, rope: I.down('back') || I.vy < -0.4 }, any = k.up || k.down || k.rope, aboard = !!boat && called && boat.inside(); stood += dt; idle = any ? 0 : idle + dt; if (idle > 8) { idle = 0; told.delete('pegs'); told.delete('rope'); }
+        if (halt()) return false; const dt = time(), c = C(), stick = I.vx, k = { up: I.down('left') || stick < -0.4, down: I.down('right') || stick > 0.4, rope: I.down('back') || I.vy < -0.4 }, any = k.up || k.down || k.rope, aboard = !!boat && called && boat.inside(); lay ||= aboard; stood += dt; idle = any ? 0 : idle + dt; if (idle > 8) { idle = 0; told.delete('pegs'); told.delete('rope'); }
         if (n === 'boat' && !called && c.low > 0.98) { called = true; boat!.come(); }
         // which way the gates go is up to the peg; they swing by themselves, and only then the water moves
         const want = k.rope ? 0 : k.up && !k.down ? 1 : k.down && !k.up ? -1 : 0; if (want > 0 && !c.want && (n === null || aboard)) L.turn({ kind: 'lock', n: 1 }, true); else if (want < 0 && c.want) L.turn({ kind: 'lock', n: 1 }, false);
@@ -68,7 +68,7 @@ export function* lock(g: Game, L: FirstLife, o: Lock): Act<boolean> {
         boat?.tow(aboard ? 0 : work.rope); if (aboard) boat!.sway(lerp(0, -2.2, clamp(stood / 3)) + 4.2 * work.x, work.roll); else if (boat && c.high > 0.5) boat.sway(4.2 * work.x * (1 - c.high), 0);
         if (work.v && !tint) { /* the ground takes its colour from the water that goes over it */ tint = 1; const q = at(LOCK.mid, 60, 0); g.sv.reveal(q.x, q.z, 30); }
         me.t += dt * (work.rope > 0.3 ? 1 : 0.25); me.tug = damp(me.tug ?? 0, work.rope, 12, dt); me.crank!.at = damp(me.crank!.at, work.on, 9, dt); me.crank!.turn = work.angle; me.crank!.on = damp(me.crank!.on, want && work.held <= 0 ? 1 : 0, 9, dt); me.look = damp(me.look, me.crank!.on > 0.5 ? 0 : -0.45, 3, dt); g.pl.place(S[0], S[3] + 0.02, S[1], S[2]); things(); eye(dt);
-        if (I.down('use') && stood > 0.8 && c.high < 0.5) away = true; return away || (c.high > 0.98 && (n === null || (called && c.want === 1)));
+        if (I.down('use') && stood > 0.8 && c.high < 0.5) away = true; return away || (c.high > 0.98 && c.want === 1 && (n === null || lay));
       };
       if (!away) break;
     }
