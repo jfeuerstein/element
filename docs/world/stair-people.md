@@ -39,6 +39,7 @@ Packed text, in KB. Triangles: near, middle, far (the two shorter lists are made
 | Min, head / body / jar | 33.6 / 70.1 / 2.7 | 150 together | 34,836 near, jar 1,200 |
 | Gant, head / body | 37.8 / 74.5 | 150 together | 35,384 near |
 | Im Rae, head / body with the plate | 41.2 / 63.0 | 150 together | 38,579 near |
+| Miryel, head with the hood / body | 43.4 / 74.6 | 150 together | 32,353 near |
 | Suri, Teel, Harrit, Ilo: head only | 39.8, 34.5, 34.9, 35.8 | 42 each | 14,962, 12,558, 13,006, 14,066 near |
 | All six outfits in `wear_m.ts` | 265.5 | 270 | |
 
@@ -105,6 +106,10 @@ The six, again from memory. **Kip**: Pippi, Mei, Toph, Kiki; one plait at the si
 - Ilo: beside the inner lapel a small black wedge. The band of `s_rope` is missing there and only its ink edge is left; laying the coat lower (`settle`) does not bring it back.
 - Im Rae: in the talk camera the picture ends at his plate, so his hands are never in it.
 - Nesu and Hask: a sheet, a pail and the rope itself are not modelled here; `pours` answers where the pail is.
+- Miryel: between her knees, when she sits, one looks into the dark lining of the skirt. Beans in front of her hide it.
+- Miryel: when she bends to the ground the back of the cape stands up like a lid. It is stiff straw; it does not hang.
+- Miryel: her hand stops about 5 cm above the ground she feels, the arm is not longer.
+- Eda: her thumb points at each finger in turn but only reaches the first two. From the talking camera it reads as counting.
 
 ## Rules learned
 
@@ -135,3 +140,10 @@ The six, again from memory. **Kip**: Pippi, Mei, Toph, Kiki; one plait at the si
 - What Nesu and Hask do at work is in `play/chores.ts`: stands told from where somebody stands, `Pencil` (from her hair into her hand and back), `Towel` (from the roll on his shoulder to a flat cloth between his hands). Whoever takes something out calls `close`.
 - A joint nobody needs can carry a thing that comes and goes: `mL` (half a moustache) the pencil in the hair, `wA` (the end of a scarf) the towel. Its scale hides it.
 - Nobody dressed from Blender needs the skirts, belts and collar strips built in code: leaving them out took the longest step of growing from 2-7 ms to under 1.
+- Straw is made by `thatch(name, nc, T, …)` in `people.py`: it turns a hanging piece into big tufts, each round, with one point of its own length and one long stroke in the notch; `straw_hood` in `designs.py` does the same for a hood. No single blades. The cape is a ring of its own that stands out to the elbow, a hand wider than the skirt under it: that step is what one sees in black.
+- What Miryel's cape allows: forearms and hands in front of her up to the chin, elbows forward, sitting, bending down. Not a hand over the head, and nothing carried on a shoulder.
+- `sewn_to(name, on)`: a strip on a big stiff piece takes its weights from the triangle it lies on. From the nearest point it tears.
+- `level` in a walk is how far the feet tip, 1 as with everybody. With .2 boards under the shoes are lifted flat and set down flat.
+- `wait` in a look: at every "..." of theirs the line rests for so many seconds, the mouth is shut and the face thinks (row 16). A key press goes on at once.
+- `play/garden.ts` is what Miryel does (`offers`, `settles`, `picks`, `chin`, `turns`, `feels`, and the `pole`), `play/ladle.ts` what two hands do with the long ladle, the same for Eda and the hero (`lifts`, `stands`, `walks`, `across`), each with the middle of the bowl; Eda alone has `under`, `counts` with `thumb`, and `shows`. The hand is placed by the palm (`grip`), not by the wrist.
+- Eda's ladle hangs on `wA`. `bare(rig, true)` takes it off her shoulders while she holds the other one.
