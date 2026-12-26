@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Unzlib } from 'three/examples/jsm/libs/fflate.module.js';
 import type { Geo } from './geo';
+import { type Boards, boardsOf, isWoodLin, mark } from './grain';
 import { thinning } from './fewer';
 import { PARTS_HEAD, PARTS_Z } from './parts.data';
 interface Part { p: Float32Array; n: Float32Array; c: Uint8Array; s: Uint8Array; i: Uint16Array; /** triangles of each kind: solid, lit, window, cloth */ m: number[]; pal: (number | [string, number])[] }
@@ -39,7 +40,7 @@ const bytes = (s: string) => { const t = atob(s), b = new Uint8Array(t.length); 
 const PACKS = new Map<string, string[]>();
 export function addPack(id: string, p: Pack, far: Record<string, [1 | 2, Far]> = {}) { for (const _ of addingPack(id, p, far)); }
 export function* addingPack(id: string, p: Pack, far: Record<string, [1 | 2, Far]> = {}): Generator<void> { if (PACKS.has(id)) return; all ??= unpack(); const M = yield* unpacking(p), names = [...M.keys()], twice = names.find(n => all!.has(n)); if (twice) throw new Error(`two parts called ${twice}`); for (const [n, q] of M) all.set(n, q); Object.assign(FAR, far); PACKS.set(id, names); }
-export function dropPack(id: string) { const own = PACKS.get(id); if (!own) return; for (const n of own) { all!.delete(n); delete FAR[n]; } /* what was worked out for them goes too: the keys begin with the name */ for (const m of [PLAIN, DYED]) for (const k of [...m.keys()]) if (own.some(n => k.startsWith(n))) m.delete(k); PACKS.delete(id); }
+export function dropPack(id: string) { const own = PACKS.get(id); if (!own) return; for (const n of own) { all!.delete(n); BOARDS.delete(n); delete FAR[n]; } /* what was worked out for them goes too: the keys begin with the name */ for (const m of [PLAIN, DYED]) for (const k of [...m.keys()]) if (own.some(n => k.startsWith(n))) m.delete(k); PACKS.delete(id); }
 export const part = (name: string) => { const q = (all ??= unpack()).get(name); if (!q) throw new Error('no part called ' + name); return q; };
 const V = new THREE.Vector3(), N = new THREE.Vector3(), C = new THREE.Color(), PX = new Float32Array(65536 * 3), NX = new Float32Array(65536 * 3), CX = new Float32Array(65536 * 3);
 /** Things of a market are sun-bleached: they stand in front of the houses and are a step lighter than the timber there, or stall, wall and roof run into one brown band. How far each goes towards straw. */
@@ -47,11 +48,17 @@ const BLEACHED: Record<string, number> = { stall: 0.66, cart: 0.52, crate: 0.46,
 /** T0, T1.. in a part's palette take the colours in `tint`. */
 const DYED = new Map<string, number[][]>(), DEEP = Float64Array.from({ length: 256 }, (_, s) => (s / 248) ** 0.72);
 function palette(name: string, tint: number[]) { const id = name + tint.join(), had = DYED.get(id); if (had) return had; const pale = BLEACHED[name], made = part(name).pal.map(e => { const k = typeof e === 'number' ? 1 : e[1]; C.setHex(typeof e === 'number' ? e : tint[+e[0][1]] ?? 0x8b6c52); if (k !== 1) { /* tones are mixed as the eye sees them, not as light adds up */ const g = k ** 2.2; C.multiplyScalar(g); } if (pale) C.lerp(STRAW, pale); return [C.r, C.g, C.b]; }); DYED.set(id, made); return made; }
+/** Its boards, worked out once; and for the way it is set down now, the mark of each. What is fired of clay or twisted of straw is brown too, and has no fibres. */
+const BOARDS = new Map<string, Boards | null>(), NO_WOOD = new Set(['pipe', 'pipeEnd', 'runnel2', 'runnel4', 'basket', 'rideBasket', 'ropeEnd', 'brushwood', 'logs', 'ridgeA', 'pendant', 'toe']), WX = new Uint32Array(65536), AX = new THREE.Vector3();
+function fibres(name: string, M: THREE.Matrix4, pal: number[][], use: Iterable<number>) {
+  let b = BOARDS.get(name); if (b === undefined) { const q = part(name); BOARDS.set(name, (b = NO_WOOD.has(name) ? null : boardsOf(q.p, q.i.subarray(0, q.m[0] * 3)))); } const q = part(name); if (!b || !b.ax.length) { for (const i of use) WX[i] = 0; return; }
+  const m = new Uint32Array(b.ax.length / 3); for (let k = 0; k < m.length; k++) { AX.set(b.ax[k * 3], b.ax[k * 3 + 1], b.ax[k * 3 + 2]).transformDirection(M); m[k] = mark(AX.x, AX.y, AX.z, k + 1); } const wood = pal.map(isWoodLin); for (const i of use) { const k = b.of[i]; WX[i] = k >= 0 && wood[q.c[i]] ? m[k] : 0; }
+}
 /** Writes a part into up to four builders, one for each kind of surface. T0, T1.. in a part's palette take the colours in `tint`. */
 export function stamp(to: (Geo | null)[], name: string, M: THREE.Matrix4, NM: THREE.Matrix3, tint: number[] = []) {
   const q = part(name), pal = palette(name, tint);
-  for (let i = 0; i < q.c.length; i++) { V.set(q.p[i * 3], q.p[i * 3 + 1], q.p[i * 3 + 2]).applyMatrix4(M).toArray(PX, i * 3); N.set(q.n[i * 3], q.n[i * 3 + 1], q.n[i * 3 + 2]).applyMatrix3(NM).normalize().toArray(NX, i * 3); const c = pal[q.c[i]], k = q.s[i] / 248; /* a nook is a deeper tone of the same colour, a little cooler, never a hole */ CX[i * 3] = c[0] * k; CX[i * 3 + 1] = c[1] * k; CX[i * 3 + 2] = c[2] * DEEP[q.s[i]]; }
-  let at = 0; const flip = M.determinant() < 0; q.m.forEach((n, kind) => { const g = to[kind], e = at + n * 3; if (g) for (; at < e; at += 3) { const a = q.i[at] * 3, b = q.i[at + (flip ? 2 : 1)] * 3, d = q.i[at + (flip ? 1 : 2)] * 3; g.p.take(PX, a, b, d); g.n.take(NX, a, b, d); g.c.take(CX, a, b, d); } at = e; });
+  for (let i = 0; i < q.c.length; i++) { V.set(q.p[i * 3], q.p[i * 3 + 1], q.p[i * 3 + 2]).applyMatrix4(M).toArray(PX, i * 3); N.set(q.n[i * 3], q.n[i * 3 + 1], q.n[i * 3 + 2]).applyMatrix3(NM).normalize().toArray(NX, i * 3); const c = pal[q.c[i]], k = q.s[i] / 248; /* a nook is a deeper tone of the same colour, a little cooler, never a hole */ CX[i * 3] = c[0] * k; CX[i * 3 + 1] = c[1] * k; CX[i * 3 + 2] = c[2] * DEEP[q.s[i]]; } fibres(name, M, pal, q.c.keys());
+  let at = 0; const flip = M.determinant() < 0; q.m.forEach((n, kind) => { const g = to[kind], e = at + n * 3; if (g) for (; at < e; at += 3) { const a = q.i[at] * 3, b = q.i[at + (flip ? 2 : 1)] * 3, d = q.i[at + (flip ? 1 : 2)] * 3; g.p.take(PX, a, b, d); g.n.take(NX, a, b, d); g.c.take(CX, a, b, d); g.w.three(WX[a / 3], WX[b / 3], WX[d / 3]); } at = e; });
 }
 /** The solid side of a part in fewer triangles, worked out once for each part that is used. Small ones are drawn anew (`fewer.ts`); for the few big ones places that share a small cube of space become one, which is quicker. */
 interface Plain { p: Float32Array; at: Uint16Array; v: Uint16Array; /** the corners in use, each once */ use: Uint16Array }
@@ -71,8 +78,8 @@ function* plaining(name: string, err: number, one: boolean): Generator<void, Pla
 /** Writes that plain version. Corners keep the way they look and their colour. `err`: how many metres it may miss the true shape by; `one`: only its shape matters, as for a shadow, and colours need not hold their borders. */
 export function stampPlain(g: Geo, name: string, M: THREE.Matrix4, NM: THREE.Matrix3, tint: number[] = [], err?: number, one?: boolean) {
   const q = part(name), r = plain(name, err, one), pal = palette(name, tint), flip = M.determinant() < 0; for (let i = 0; i < r.p.length; i += 3) V.set(r.p[i], r.p[i + 1], r.p[i + 2]).applyMatrix4(M).toArray(PX, i);
-  for (const i of r.use) { N.set(q.n[i * 3], q.n[i * 3 + 1], q.n[i * 3 + 2]).applyMatrix3(NM).normalize().toArray(NX, i * 3); const c = pal[q.c[i]], k = q.s[i] / 248; CX[i * 3] = c[0] * k; CX[i * 3 + 1] = c[1] * k; CX[i * 3 + 2] = c[2] * DEEP[q.s[i]]; }
-  for (let t = 0; t < r.at.length; t += 3) { const y = t + (flip ? 2 : 1), z = t + (flip ? 1 : 2); const a = r.v[t] * 3, b = r.v[y] * 3, d = r.v[z] * 3; g.p.take(PX, r.at[t] * 3, r.at[y] * 3, r.at[z] * 3); g.n.take(NX, a, b, d); g.c.take(CX, a, b, d); }
+  for (const i of r.use) { N.set(q.n[i * 3], q.n[i * 3 + 1], q.n[i * 3 + 2]).applyMatrix3(NM).normalize().toArray(NX, i * 3); const c = pal[q.c[i]], k = q.s[i] / 248; CX[i * 3] = c[0] * k; CX[i * 3 + 1] = c[1] * k; CX[i * 3 + 2] = c[2] * DEEP[q.s[i]]; } fibres(name, M, pal, r.use);
+  for (let t = 0; t < r.at.length; t += 3) { const y = t + (flip ? 2 : 1), z = t + (flip ? 1 : 2); const a = r.v[t] * 3, b = r.v[y] * 3, d = r.v[z] * 3; g.p.take(PX, r.at[t] * 3, r.at[y] * 3, r.at[z] * 3); g.n.take(NX, a, b, d); g.c.take(CX, a, b, d); g.w.three(WX[a / 3], WX[b / 3], WX[d / 3]); }
 }
 /** How a part looks from afar, and which set it belongs to near by: 1 lies flat on something and throws no shadow of its own, 2 stands free. What is not listed is always drawn in full. */
 export type Far = (g: Geo, c: number) => void; const W = 0x8b6c52, D = 0x5c483b, F = 0x54402f, /** pale stone that may be moved, grey stone that stays, fired clay */ PALE = 0xbfb092, GREY = 0x928e87, CLAY = 0x9c6b54, jar = (h: number, r: number): Far => (g, c) => { g.lathe([[r * 0.55, 0], [r, h * 0.5], [r * 0.6, h * 0.9], [r * 0.5, h]], 6, c); }, frame: Far = g => { g.box(1.36, 0.98, 0.06, F, 0, -0.1, 0); }, none: Far = () => {}, dot = (w: number, h: number, c: number, y = 0): Far => g => { g.box(w, h, w, c, 0, y, 0); };

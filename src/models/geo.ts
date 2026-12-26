@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RNG, TAU, lerp } from '../core/math';
 import { stamp, stampPlain } from './parts';
+import { isWood, mark, Marks } from './grain';
 
 type V3 = [number, number, number];
 const clamp1 = (v: number) => Math.max(-1, Math.min(1, v));
@@ -26,7 +27,8 @@ export class Nums { a = new Float32Array(144); length = 0;
 }
 /** Tiny mesh builder: everything ends up in one vertex-coloured buffer. */
 export class Geo {
-  p = new Nums(); n = new Nums(); c = new Nums();
+  p = new Nums(); n = new Nums(); c = new Nums(); /** which way the wood runs, by corner (grain.ts) */ w = new Marks(); private grain = 0; private nth = 0;
+  /** What is made next is one piece of wood that lies along this axis: 0 x, 1 y, 2 z, -1 none. */ private along(k: number, col: number) { if (k < 0 || !isWood(col)) return (this.grain = 0); const e = this.m.elements; return (this.grain = mark(e[k * 4], e[k * 4 + 1], e[k * 4 + 2], ++this.nth)); }
   m = new THREE.Matrix4(); private st: THREE.Matrix4[] = []; nm = new THREE.Matrix3(); rng = new RNG(11); shade = 0.1;
   push(x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0, s: number | V3 = 1) {
     this.st.push(this.m.clone()); const sc = typeof s === 'number' ? new THREE.Vector3(s, s, s) : new THREE.Vector3(...s);
@@ -47,7 +49,7 @@ export class Geo {
   pop() { this.m = this.st.pop()!; this.nm.getNormalMatrix(this.m); return this; }
   private v(a: V3, nn: V3, col: number, k: number) {
     tmp.set(a[0], a[1], a[2]).applyMatrix4(this.m); this.p.push(tmp.x, tmp.y, tmp.z); nt.set(nn[0], nn[1], nn[2]).applyMatrix3(this.nm).normalize(); this.n.push(nt.x, nt.y, nt.z);
-    if (col !== vc) VC.setHex(vc = col); const r = VC.r * k, g = VC.g * k, b = VC.b * k, t = this.thin; this.c.push(r, g, b); if (t) { t.p.push(tmp.x, tmp.y, tmp.z); t.n.push(nt.x, nt.y, nt.z); t.c.push(r, g, b); }
+    if (col !== vc) VC.setHex(vc = col); const r = VC.r * k, g = VC.g * k, b = VC.b * k, t = this.thin; this.c.push(r, g, b); this.w.push(this.grain); if (t) { t.p.push(tmp.x, tmp.y, tmp.z); t.n.push(nt.x, nt.y, nt.z); t.c.push(r, g, b); t.w.push(this.grain); }
   }
   tri(a: V3, b: V3, c: V3, col: number, ns?: [V3, V3, V3], ks: V3 = [1, 1, 1]) {
     const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], f: V3 = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
@@ -59,9 +61,9 @@ export class Geo {
   box(w: number, h: number, d: number, col: number, x = 0, y = 0, z = 0, taper = 1, top?: number) {
     const a = w / 2, b = d / 2, t = taper, lo = 1 - this.shade, j = 1 + (this.rng.next() - 0.5) * 0.06;
     const B: V3[] = [[x - a, y, z - b], [x + a, y, z - b], [x + a, y, z + b], [x - a, y, z + b]], T: V3[] = [[x - a * t, y + h, z - b * t], [x + a * t, y + h, z - b * t], [x + a * t, y + h, z + b * t], [x - a * t, y + h, z + b * t]];
-    const ks = [lo * j, lo * j, j, j], q = this.aside();
+    const ks = [lo * j, lo * j, j, j], q = this.aside(), long = Math.max(w, h, d), mid = w + h + d - long - Math.min(w, h, d); this.along(long > mid * 1.3 ? (long === h ? 1 : long === w ? 0 : 2) : -1, col); if (q) q.grain = this.grain;
     this.quad(B[3], B[2], T[2], T[3], col, undefined, ks); this.quad(B[1], B[0], T[0], T[1], col, undefined, ks); this.quad(B[2], B[1], T[1], T[2], col, undefined, ks); this.quad(B[0], B[3], T[3], T[0], col, undefined, ks);
-    this.quad(T[3], T[2], T[1], T[0], top ?? col, undefined, [j, j, j, j]); this.quad(B[0], B[1], B[2], B[3], col, undefined, [0.7, 0.7, 0.7, 0.7]); if (q) plainBox(q, B, T, w, h, d, col, top ?? col, ks, j, this.only); return this.back(q);
+    this.quad(T[3], T[2], T[1], T[0], top ?? col, undefined, [j, j, j, j]); this.quad(B[0], B[1], B[2], B[3], col, undefined, [0.7, 0.7, 0.7, 0.7]); if (q) { plainBox(q, B, T, w, h, d, col, top ?? col, ks, j, this.only); q.grain = 0; } this.grain = 0; return this.back(q);
   }
   /** Beam between two points. */
   beam(a: V3, b: V3, w: number, col: number, h = w) {
@@ -69,15 +71,15 @@ export class Geo {
     this.push(a[0], a[1], a[2], Math.atan2(d.x, d.z), -Math.asin(d.y)); this.box(w, h, L, col, 0, -h / 2, L / 2); return this.pop();
   }
   cyl(r0: number, r1: number, h: number, seg: number, col: number, x = 0, y = 0, z = 0, cap = true, ks = [1 - this.shade, 1]) {
-    const sl = (r0 - r1) / h, pl = this.aside();
+    const sl = (r0 - r1) / h, pl = this.aside(); this.along(h > r0 * 3 ? 1 : -1, col); if (pl) pl.grain = this.grain;
     for (let i = 0; i < seg; i++) {
       const a = (i / seg) * TAU, b = ((i + 1) / seg) * TAU, A: V3 = [Math.sin(a), 0, Math.cos(a)], B: V3 = [Math.sin(b), 0, Math.cos(b)], na: V3 = [A[0], sl, A[2]], nb: V3 = [B[0], sl, B[2]];
       this.quad([x + A[0] * r0, y, z + A[2] * r0], [x + B[0] * r0, y, z + B[2] * r0], [x + B[0] * r1, y + h, z + B[2] * r1], [x + A[0] * r1, y + h, z + A[2] * r1], col, seg > 6 ? [na, nb, nb, na] : undefined, [ks[0], ks[0], ks[1], ks[1]]);
       if (cap && r0 >= 0.45) this.tri([x, y, z], [x + B[0] * r0, y, z + B[2] * r0], [x + A[0] * r0, y, z + A[2] * r0], col, undefined, [0.7, 0.7, 0.7]); // a disc is seen from below too
       if (cap && r1 > 0.01) this.tri([x, y + h, z], [x + A[0] * r1, y + h, z + A[2] * r1], [x + B[0] * r1, y + h, z + B[2] * r1], col);
     }
-    if (pl) { const n = sides(Math.max(r0, r1), seg), f = n < seg ? swell(n) : 1, a0 = r0 * f, a1 = r1 * f; for (let i = 0; i < n; i++) { const a = (i / n) * TAU, b = ((i + 1) / n) * TAU, A: V3 = [Math.sin(a), 0, Math.cos(a)], B: V3 = [Math.sin(b), 0, Math.cos(b)], na: V3 = [A[0], sl, A[2]], nb: V3 = [B[0], sl, B[2]]; pl.quad([x + A[0] * a0, y, z + A[2] * a0], [x + B[0] * a0, y, z + B[2] * a0], [x + B[0] * a1, y + h, z + B[2] * a1], [x + A[0] * a1, y + h, z + A[2] * a1], col, seg > 6 ? [na, nb, nb, na] : undefined, [ks[0], ks[0], ks[1], ks[1]]); if (cap && a1 >= 0.09 && i && i < n - 1) { const o: V3 = [x, y + h, z + a1]; pl.tri(o, [x + A[0] * a1, y + h, z + A[2] * a1], [x + B[0] * a1, y + h, z + B[2] * a1], col); } if (cap && a0 >= 0.45) pl.tri([x, y, z], [x + B[0] * a0, y, z + B[2] * a0], [x + A[0] * a0, y, z + A[2] * a0], col, undefined, [0.7, 0.7, 0.7]); } }
-    return this.back(pl);
+    if (pl) { const n = sides(Math.max(r0, r1), seg), f = n < seg ? swell(n) : 1, a0 = r0 * f, a1 = r1 * f; for (let i = 0; i < n; i++) { const a = (i / n) * TAU, b = ((i + 1) / n) * TAU, A: V3 = [Math.sin(a), 0, Math.cos(a)], B: V3 = [Math.sin(b), 0, Math.cos(b)], na: V3 = [A[0], sl, A[2]], nb: V3 = [B[0], sl, B[2]]; pl.quad([x + A[0] * a0, y, z + A[2] * a0], [x + B[0] * a0, y, z + B[2] * a0], [x + B[0] * a1, y + h, z + B[2] * a1], [x + A[0] * a1, y + h, z + A[2] * a1], col, seg > 6 ? [na, nb, nb, na] : undefined, [ks[0], ks[0], ks[1], ks[1]]); if (cap && a1 >= 0.09 && i && i < n - 1) { const o: V3 = [x, y + h, z + a1]; pl.tri(o, [x + A[0] * a1, y + h, z + A[2] * a1], [x + B[0] * a1, y + h, z + B[2] * a1], col); } if (cap && a0 >= 0.45) pl.tri([x, y, z], [x + B[0] * a0, y, z + B[2] * a0], [x + A[0] * a0, y, z + A[2] * a0], col, undefined, [0.7, 0.7, 0.7]); } pl.grain = 0; }
+    this.grain = 0; return this.back(pl);
   }
   lathe(pts: [number, number][], seg: number, col: number | number[], x = 0, y = 0, z = 0, sx = 1, sz = 1, arc = TAU, a0 = 0) {
     const N: [number, number][] = pts.map((_, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dy / l, -dx / l]; });
@@ -155,7 +157,7 @@ export class Geo {
   }
   get empty() { return this.p.length === 0; }
   build() {
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(this.p.done, 3)); g.setAttribute('normal', new THREE.BufferAttribute(this.n.done, 3)); g.setAttribute('color', new THREE.BufferAttribute(this.c.done, 3)); g.computeBoundingSphere(); return g;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(this.p.done, 3)); g.setAttribute('normal', new THREE.BufferAttribute(this.n.done, 3)); g.setAttribute('color', new THREE.BufferAttribute(this.c.done, 3)); { const n = this.p.length / 3, a = this.w.a; let any = false; for (let i = 0; i < n && !any; i++) any = a[i] > 0; if (any) { const w = new Float32Array(n * 2); for (let i = 0; i < n; i++) { w[i * 2] = (a[i] >>> 16) / 127; w[i * 2 + 1] = (a[i] & 65535) / 65535; } const b = new THREE.InterleavedBuffer(w, 2); g.setAttribute('aBoard', new THREE.InterleavedBufferAttribute(b, 1, 0)); g.setAttribute('aRuns', new THREE.InterleavedBufferAttribute(b, 1, 1)); } } g.computeBoundingSphere(); return g;
   }
 }
 const ICO: V3[][] = [0, 1, 2, 4].map(d => { const a = new THREE.IcosahedronGeometry(1, d).attributes.position, o: V3[] = []; for (let i = 0; i < a.count; i++) o.push([+a.getX(i).toFixed(4), +a.getY(i).toFixed(4), +a.getZ(i).toFixed(4)]); return o; });
