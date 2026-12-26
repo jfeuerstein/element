@@ -26,7 +26,7 @@ const PUSH = CATCH.s, ASKEW = { off: -4.9, yaw: 0.3 };
 /** The menus stay open to whoever is in the middle of work like this. True as long as one is open, and the work stands still. */
 export function menus(g: Game) {
   const I = g.inp; let paused = false, was = false, had = false /* the browser takes the first Escape for itself, to let go of the mouse */;
-  return () => { team.busy = 0.6; if (g.state === 'menu') return true; if (paused && g.state === 'play') { paused = false; g.state = 'cine'; g.ui.letterbox(true); } const k = !I.locked && had ? 'pause' : (['pause', 'map', 'journal'] as const).find(a => I.down(a)), hit = k && !was; was = !!k; had = I.locked; if (g.state === 'cine' && hit) { paused = true; g.state = 'play'; if (k === 'pause') g.pause(); else if (k === 'map') g.openMap(); else g.openJournal(); return true; } return false; };
+  return () => { team.busy = 0.6; if (g.state === 'menu') return true; if (I.down('pause') && I.down('map') && I.down('journal')) return false /* nobody holds all three: the keys have just been forgotten after a talk (`Input.flush`) and not been read again; on a fast screen a picture comes in between */; if (paused && g.state === 'play') { paused = false; g.state = 'cine'; g.ui.letterbox(true); } const k = !I.locked && had ? 'pause' : (['pause', 'map', 'journal'] as const).find(a => I.down(a)), hit = k && !was; was = !!k; had = I.locked; if (g.state === 'cine' && hit) { paused = true; g.state = 'play'; if (k === 'pause') g.pause(); else if (k === 'map') g.openMap(); else g.openJournal(); return true; } return false; };
 }
 /** What the rope is doing while nobody plays a scene with it, and what one can do with it on foot. One rope, one crew: side.ts asks once a frame. */
 export const team = {
