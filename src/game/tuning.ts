@@ -10,7 +10,7 @@ export const TU = {
   /** ember: a start like a shot, and heat under the glider */ heatV: 17, heatT: 1.25, heatCost: 8, soar: 1.5, soarCost: 7.5, campT: 240,
   /** rope and eyes: the longer line, and what the kite sees */ hookWick: 1.42, kiteR: 260, kiteT: 75,
   /** seconds the key that asks for help is held to change who walks along */ askHold: 0.34,
-  camDist: 5.4, camHeight: 1.62, camK: 16, fov: 60,
+  camDist: 5.4, camHeight: 1.62, camK: 16, fov: 60, /** coming into a house the eye goes from here to there, radians round from behind him */ inFrom: 1.5, inTo: 0.98,
   /** New drawings a second for people and animals; 0 moves them smoothly. */
   drawFps: 14,
   /** Seconds everything holds still when a blow lands. */
