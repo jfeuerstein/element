@@ -202,8 +202,8 @@ const WOOD = `if( vWood.w > .5 && pd < 90. ){ float hs = fract( vWood.w*.6180340
 /** The fine shadow round the eye (`Sky.close`). `on`: how far it holds here, 0 at the end of its picture. Its edge is as sharp as what throws it is near: a jar's is cut with a knife, that of a crown or a gable breathes out. */
 const SUN_NEAR = `#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
 float sunNear( out float on ){ vec3 q = vDirectionalShadowCoord[ 1 ].xyz; vec2 e = abs( q.xy*2.-1. ); on = 1.-smoothstep( .84, .98, max( e.x, e.y ) ); if( on <= 0. ) return 1.; q.z += directionalLightShadows[ 1 ].shadowBias; float px = 1./directionalLightShadows[ 1 ].shadowMapSize.x, phi = interleavedGradientNoise( gl_FragCoord.xy )*6.2832, up = 0.;
-  for( int i = 0; i < 5; i ++ ) up += texture( directionalShadowMap[ 1 ], vec3( q.xy+vogelDiskSample( i, 5, phi )*px*13., q.z-3./510. ) ); /* what of it is more than three metres off */
-  float r = mix( 1.3, 5.5, smoothstep( 0., .7, 1.-up*.2 ) ), s = 0.; for( int i = 0; i < 14; i ++ ) s += texture( directionalShadowMap[ 1 ], vec3( q.xy+vogelDiskSample( i, 14, phi*.45 )*px*r, q.z ) ); return smoothstep( .10, .90, s/14. ); }
+  for( int i = 0; i < 5; i ++ ) up += texture( directionalShadowMap[ 1 ], vec3( q.xy+vogelDiskSample( i, 5, 1.3+phi*.12 )*px*13., q.z-3./510. ) ); /* what of it is more than three metres off */
+  float r = mix( 1.3, 5.5, smoothstep( 0., .7, 1.-up*.2 ) ), s = 0.; for( int i = 0; i < 14; i ++ ) s += texture( directionalShadowMap[ 1 ], vec3( q.xy+vogelDiskSample( i, 14, phi*.10 )*px*r, q.z ) ); return smoothstep( .10, .90, s/14. ); }
 #endif`;
 export function inkMat(o: InkOpts = {}) {
   const m = new THREE.MeshLambertMaterial({ color: o.color ?? 0xffffff, vertexColors: o.vertexColors ?? false, side: o.side ?? THREE.FrontSide, flatShading: o.flat ?? false, transparent: o.transparent ?? false, opacity: o.opacity ?? 1, emissive: o.emissive ?? 0, emissiveIntensity: o.emissiveIntensity ?? 1, map: o.map ?? null, alphaTest: o.alphaTest ?? 0 });
