@@ -9,7 +9,7 @@ import { ASKS, BEATS, look, NOTES, overheard, passed, says, sights, type Beat, t
 import { direct } from '../../../models/face';
 import type { Sheet } from '../story/sheet';
 import { CALLED } from '../story/wall';
-import { water, type FifthLife, type FirstLife, type FourthLife, type SeventhLife, type SixthLife } from '../places';
+import { type EleventhLife, type NinthLife, type TenthLife, water, type FifthLife, type FirstLife, type FourthLife, type SeventhLife, type SixthLife } from '../places';
 import { barge, MOOR, path } from '../places/gullet';
 import { B, F4, YARD } from '../places/plan';
 import { idOf, spawns } from './cast';
@@ -25,11 +25,12 @@ import { dyeing, EDGE, Washing } from './dyeing';
 import { morning } from './morning';
 import { LOOKOUT, wall } from './wall';
 import { PACE } from '../places/folk';
-import { ENDS, ENDS6, ENDS7, STOPS, STOPS6, STOPS7 } from '../ends';
+import { ENDS, ENDS10, ENDS11, ENDS6, ENDS7, STOPS, STOPS6, STOPS7 } from '../ends';
 import { reading, type Say } from './voice';
 import { Rinsing } from './rinse';
 import { Haggling } from './haggle';
 import { lay, stand } from './props';
+import { Smallplay } from './small';
 import { HOUSES } from '../rooms';
 import { quayDoors } from './doors';
 import { AFTER, AHEAD_OF, bell, EYE, GATE, HATS, HEAR, LANE, LOOK, PASS, RINGS, SEAT, STAND, type Spot, inLock, LOCK } from './where';
@@ -130,13 +131,15 @@ export function side(g: Game, T: Tales): Side {
   /** The end of the chapter: whoever comes to the middle of the upper wall by day, after the page of the Sixth, looks up what is left of the city. */ const looking = () => T.scene(() => wall(g, { done: () => { f().st_wall6 ||= day(); fresh(); } })), ends = () => !!f().st_beam && !!way('sixth') && light() && g.pl.mode === 'ground' && !g.fight;
   /** After a bell that struck late the city is late for a day, and hurries: everybody comes later, and walks faster (places/folk.ts). */ const hurry = () => { const n = num('st_late'), on = n > 0 && (day() - num('st_rung')) * 24 + h() < 44; PACE.late = on ? Math.min(1, 0.4 + 0.1 * n) : 0; PACE.now = on ? 1.35 : 1; };
 
-  /** Whether the beam is down, and with it how far the land goes. */ const wide = () => { if (dawns) return; const on = !!f().st_beam; const on7 = on && !!f().st_open7 /* only the tools set it, until the third chapter is whole */; w.regions.reach('stair', on7 ? ENDS7 : on ? ENDS6 : ENDS, on7 ? STOPS7 : on ? STOPS6 : STOPS); const q = (w.regions.place('stair', 'b4')?.life as FourthLife | undefined)?.run.five; if (q && q.open !== +on) q.open = q.now = +on; };
+  /** Whether the beam is down, and with it how far the land goes. */ const wide = () => { if (dawns) return; const on = !!f().st_beam; const on7 = on && !!f().st_open7 /* only the tools set it, until the third chapter is whole */; const on10 = on && !!f().st_open10; w.regions.reach('stair', on10 ? (f().st_ten ? ENDS11 : ENDS10) : on7 ? ENDS7 : on ? ENDS6 : ENDS, on7 || on10 ? STOPS7 : on ? STOPS6 : STOPS); const q = (w.regions.place('stair', 'b4')?.life as FourthLife | undefined)?.run.five; if (q && q.open !== +on) q.open = q.now = +on; };
 
   const paper = new Paper(g);
 
   /** The bed of the Fifth at low water, and the red under it: all of it in rinse.ts. */ const rinsing = new Rinsing(g, T, { place: () => w.regions.place('stair', 'b5')?.life as FifthLife | undefined, fresh });
 
   /** The one coin of the Seventh. */ const haggling = new Haggling(g, T, () => w.regions.place('stair', 'b7')?.life as SeventhLife | undefined);
+
+  /** The twelve tubs of the Tenth. */ const small = new Smallplay(g, T, () => w.regions.place('stair', 'b10')?.life as TenthLife | undefined, () => w.regions.place('stair', 'b9')?.life as NinthLife | undefined, () => w.regions.place('stair', 'b11')?.life as EleventhLife | undefined);
 
   // ── sitting
   const seat = (q: Spot, r: number): Seat => ({ x: q[0], z: q[1], y: q[3], yaw: q[2], r }), rest = (q: Spot, to: number, o: { days?: number; also?: () => void; then?: () => void; /** how far off one sees oneself */ r?: number } = {}) => { T.scene(() => sit(g, { to, at: seat(q, o.r ?? 2.4), days: o.days, also: () => { out = false; o.also?.(); people(true); things(); fresh(); } })); begin = o.then ?? null; }; let begin: (() => void) | null = null;
@@ -157,7 +160,7 @@ export function side(g: Game, T: Tales): Side {
     if (first()) { if (f().st_windle && !IS.gate1()) put(GATE.peg, 2.4, 'Put the windle on the peg', () => T.scene(function* () { if (yield* opening(null)) f().w_stair_gate1 = 1; fresh(); }), 1);
     if (holding()) for (const n of [1, 2, 3]) { const [at, id, label] = LOADS[n - 1]; if (!up(n) && said(id)) put(at, 2.4, label, () => letUp(n), 2); }
     if (theDay() && f().st_g3 && way('first')) { if (h() < 20.5 && h() > 12) put(SEAT.gate, 2.4, 'Sit here until it is dark', () => rest(SEAT.gate, 21)); else if (IS.gate_dark()) { if (said('gate_boat') && !f().st_boat) put(GATE.peg, 2.6, 'Open the gate', () => T.scene(function* () { if (!(yield* opening('boat'))) return; f().st_boat = 1; begin = () => begins('gate_through'); }), 2); put(SEAT.gate, 2.4, said('gate_boat') && !f().st_boat ? 'Leave it shut, and sit here until it gets light' : 'Sit here until it gets light', () => rest(SEAT.gate, 6.2)); } } }
-    rinsing.uses(put); haggling.uses(put);
+    rinsing.uses(put); haggling.uses(put); small.uses(put);
     // the bench and the yard
     if (bench()) { if (w.time > newsT) { newsT = w.time + 1; days = news(); } const until = (label: string, days?: number) => put(SEAT.bench, 2.2, label, () => rest(SEAT.bench, 11.95, { days, then: () => begins('noon', 'shut', 'asks', 'eight') })); if (days > 1) until('Come back here every noon', days); else if (!noon()) until('Sit in the sun until noon'); else if (days) until('Come back here at noon tomorrow', 1); if (said('noon') && !two()) put(SEAT.late, 2.2, 'Sit here until the bell says two', () => rest(SEAT.late, 1.95)); }
     if (yard() && (h() < 5.6 || h() > 22)) put(SEAT.yard, 1.6, 'Sit here until it gets light', () => rest(SEAT.yard, 6));
@@ -173,23 +176,23 @@ export function side(g: Game, T: Tales): Side {
 
   /* the kitchen of the First and the kettle maker's of the Third (rooms/) */ const shut = g.homes?.invite(HOUSES);
   /* and all the others, at which one can knock */ const Q = quayDoors(HOUSES.map(h => [h.at[0], h.at[2]])), quiet = g.homes?.doors.invite(Q.list, Q.words);
-  /* the tools look at the rope through this (tools/haul/film.mjs) */ return Object.assign<Side, { rope: unknown; rinse: Rinsing; haggle: Haggling }>({
-    close: () => { shut?.(); quiet?.(); washing.drop(); rinsing.drop(); haggling.drop(); }, is: {}, act: {}, asks: q => (q in ASKS ? IS[q]?.() ?? false : undefined), told, uses,
+  /* the tools look at the rope through this (tools/haul/film.mjs) */ return Object.assign<Side, { rope: unknown; rinse: Rinsing; haggle: Haggling; small: Smallplay }>({
+    close: () => { shut?.(); quiet?.(); washing.drop(); rinsing.drop(); haggling.drop(); small.drop(); }, is: {}, act: {}, asks: q => (q in ASKS ? IS[q]?.() ?? false : undefined), told, uses,
     give(c) { const was = c.page; c.page = p => (PAGE.has(p) ? (answer(g.s, 'stair', p).way || undefined) as ReturnType<typeof was> : was(p)); },
     shot: b => rinsing.shot(b) ?? (b === 'gate_chair' ? view(EYE.chair, 34) : b === 'gate_sheets' ? view(EYE.sheets, 34) : b === 'gate_boat' ? view(EYE.boat, 40) : b === 'rest_one' ? { p: low3(MY - 1.75, 0.35, 1.05) /* before the one who stands behind you */, l: low3(MY + 2.4, -0.7, 0.75), f: 46 } : null),
     shows(what, read) { const s = what as Sheet; if (!s.sheet) return false; paper.show(s); read(); return true; },
-    notes: () => { const c = ctx(), any = (...ids: string[]) => ids.some(said), K: Record<string, () => boolean> = { bell: () => !!f().st_beam && (!f().st_beamfar || any('beam_anka', 'beam_veck', 'gant_first')), wall: () => !!f().w_stair_e_bench || any('noon', 'sela_first'), rope: () => !!f().w_stair_e_gorge_in || any('anka_size'), water: () => any('kip_first'), top: () => any('eda_first', 'sink'), tile: () => any('q_tile', 'tile'), stone: () => any('q_stone', 'ledger'), block: () => any('q_word', 'lowen_first'), night: () => Object.keys(f()).some(k => k.startsWith('t_st_five_')), table: () => any('sela_buns', 'table'), pull: () => !!f().st_table }; return [...NOTES.filter(n => K[n.id]?.()).map(n => ({ title: n.title, text: n.line(c), done: n.id === 'wall' && any('asks') })), ...rinsing.notes()]; },
+    notes: () => { const c = ctx(), any = (...ids: string[]) => ids.some(said), K: Record<string, () => boolean> = { bell: () => !!f().st_beam && (!f().st_beamfar || any('beam_anka', 'beam_veck', 'gant_first')), wall: () => !!f().w_stair_e_bench || any('noon', 'sela_first'), rope: () => !!f().w_stair_e_gorge_in || any('anka_size'), water: () => any('kip_first'), top: () => any('eda_first', 'sink'), tile: () => any('q_tile', 'tile'), stone: () => any('q_stone', 'ledger'), block: () => any('q_word', 'lowen_first'), night: () => Object.keys(f()).some(k => k.startsWith('t_st_five_')), table: () => any('sela_buns', 'table'), pull: () => !!f().st_table }; return [...NOTES.filter(n => K[n.id]?.()).map(n => ({ title: n.title, text: n.line(c), done: n.id === 'wall' && any('asks') })), ...rinsing.notes(), ...small.notes()]; },
     mum: id => id === 'suri' || id === 'harrit' || (id === 'teel' && !says(ctx(), 'teel')) || (id === 'stair.sela' && out) || (id === 'stair.ilo' && ((holding() && said('gate_onions')) || (guest && !BEATS.some(b => b.who === 'ilo' && b.now && !said(b.id) && b.when(ctx()))))),
     tick(dt) {
       if (aside && g.state !== 'talk') { beside(aside); aside = null; } strides(); doze(); riding(dt); paper.tick(dt); team.tick(g, dt, IS.hauled() ? (low ? 0 : null) : part(), light());
       if (begin && g.state === 'play') { const b = begin; begin = null; b(); }
-      boat(dt); washing.tick(dt); rinsing.tick(dt); haggling.tick(dt); if (g.state === 'play') pass(dt);
+      boat(dt); washing.tick(dt); rinsing.tick(dt); haggling.tick(dt); small.tick(dt); if (g.state === 'play') pass(dt);
       if ((peopleT -= dt) > 0) return; peopleT = 0.3; wide(); board(); hangs(); things(); /* through a door it is dark for a moment, and whoever has to be on the other side of it gets there */ const room = g.pl.p.y < -100, door = room !== inside; inside = room; if (out && g.state === 'play' && (door || !bench())) out = false; if (g.state === 'play' || g.state === 'menu') people(!now.size || door); if (g.state !== 'play') return;
       HATS.forEach((q, i) => { if (near(q, 9)) f().w_stair_hats = num('w_stair_hats') | (1 << i); });
       passes(); asks(); dawning(0.3); hurry(); if (!f().st_wall6 && ends() && !begin && near(LOOKOUT, 8, 3)) looking();
       if (said('gate_boat') && !f().st_boat && !theDay()) f().st_boat = 2;
       if (!said('anka_size') && !IS.hauled()) { if (near(STAND.anka, 170, 60)) once('gorge_in'); if (f().w_stair_e_gorge_in && near(STAND.anka, 75, 40)) once('gorge_near'); } if (near(HEAR.bench, 14, 6)) once('bench');
     },
-    reset() { if (aside) aside.hide = false; aside = null; aboard?.drop(); aboard = null; team.reset(g); paper.away(); under = []; now.clear(); stride = -1; out = false; begin = null; dark = null; if (guest) A.leave(GUEST); guest = false; lay(null); moored = below = null; laid = null; washing.drop(); rinsing.reset(); haggling.reset(); peopleT = 0; fresh(); wide(); hurry(); }, peek: () => ({ now: [...now].map(([k, q]) => [k, !!q]), list: sights(ctx()).map(b => b.id), hour: h(), day: day() }),
-  }, { rope: team, rinse: rinsing, haggle: haggling });
+    reset() { if (aside) aside.hide = false; aside = null; aboard?.drop(); aboard = null; team.reset(g); paper.away(); under = []; now.clear(); stride = -1; out = false; begin = null; dark = null; if (guest) A.leave(GUEST); guest = false; lay(null); moored = below = null; laid = null; washing.drop(); rinsing.reset(); haggling.reset(); small.reset(); peopleT = 0; fresh(); wide(); hurry(); }, peek: () => ({ now: [...now].map(([k, q]) => [k, !!q]), list: sights(ctx()).map(b => b.id), hour: h(), day: day() }),
+  }, { rope: team, rinse: rinsing, haggle: haggling, small });
 }
