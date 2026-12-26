@@ -252,23 +252,29 @@ function floraDepth() {
   return m;
 }
 
-/** Grass blades that follow the camera; presence, colour and height come from the ground itself. */
+/** All the grass there is round the eye: tall stalks far and wide, and under them, as far as one can tell a blade from a stroke, the turf itself. */
 export class Grass {
-  mesh: THREE.Mesh; private S = 84; private o: THREE.InstancedBufferAttribute; private all: Float32Array; private eye = new Sight(); /** the blades by squares of the 84 m they repeat in: where a square lies in that, where it starts and how many it has, and whether it is handed to the card */ private beds: { x: number; z: number; at: number; n: number; on: boolean; want: boolean }[] = [];
-  constructor(count: number, private t: Terrain) {
-    const R = new RNG(99), g = new THREE.InstancedBufferGeometry(), v: number[] = [], up: number[] = []; const W = 0.03; for (const [y0, y1, w0, w1] of [[0, 0.45, 1, 0.75], [0.45, 1, 0.75, 0]]) { v.push(-W * w0, y0, 0, W * w0, y0, 0, W * w1, y1, 0, -W * w0, y0, 0, W * w1, y1, 0, -W * w1, y1, 0); }
+  /** what the scene is given */ mesh = new THREE.Group(); private kinds: Blades[]; constructor(t: Terrain) { this.kinds = [new Blades(70000, t), new Blades(110000, t, true)]; for (const k of this.kinds) this.mesh.add(k.mesh); }
+  look(cam: THREE.Camera) { for (const k of this.kinds) k.look(cam); }
+  /** Who walks through it presses it down. */ foot(x: number, y: number, z: number) { for (const k of this.kinds) k.foot.set(x, y, z); }
+}
+/** Blades that follow the camera; presence, colour and height come from the ground itself. `turf`: short, thin, bent and close together, for the nearest fifteen metres. */
+class Blades {
+  mesh: THREE.Mesh; foot: THREE.Vector3; private S: number; private o: THREE.InstancedBufferAttribute; private all: Float32Array; private eye = new Sight(); /** the blades by squares of the 84 m they repeat in: where a square lies in that, where it starts and how many it has, and whether it is handed to the card */ private beds: { x: number; z: number; at: number; n: number; on: boolean; want: boolean }[] = [];
+  constructor(count: number, private t: Terrain, turf = false) {
+    this.S = turf ? 32 : 84; const R = new RNG(turf ? 7 : 99), g = new THREE.InstancedBufferGeometry(), v: number[] = [], up: number[] = []; const W = turf ? 0.0085 : 0.03; for (const [y0, y1, w0, w1] of turf ? [[0, 0.4, 1, 0.92], [0.4, 0.74, 0.92, 0.6], [0.74, 1, 0.6, 0]] : [[0, 0.45, 1, 0.75], [0.45, 1, 0.75, 0]]) { v.push(-W * w0, y0, 0, W * w0, y0, 0, W * w1, y1, 0, -W * w0, y0, 0, W * w1, y1, 0, -W * w1, y1, 0); }
     for (let i = 0; i < v.length / 3; i++) up.push(0, 1, 0); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(up, 3));
     const B = 12, W2 = this.S / B, bed: number[][] = Array.from({ length: B * B }, () => []); for (let i = 0; i < count; i++) { const x = R.next() * this.S, z = R.next() * this.S; bed[Math.min(B - 1, Math.floor(x / W2)) * B + Math.min(B - 1, Math.floor(z / W2))].push(x, z, R.next() * TAU, R.next()); }
     this.all = new Float32Array(count * 4); let at = 0; bed.forEach((l, i) => { this.all.set(l, at * 4); this.beds.push({ x: (Math.floor(i / B) + 0.5) * W2, z: ((i % B) + 0.5) * W2, at, n: l.length / 4, on: true, want: true }); at += l.length / 4; }); this.o = new THREE.InstancedBufferAttribute(this.all.slice(), 4); this.o.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aO', this.o); g.instanceCount = count;
     const foot = new Spot(new THREE.Vector3()); const mat = inkMat({
-      key: 'grass', upNormal: true, ink: 0.35, paint: 0, side: THREE.DoubleSide, uniforms: { uMat: U.uMat, uHeight: U.uHeight, uTide: U.uTide, uCam: U.uCam, uFoot: foot }, vertPars: `attribute vec4 aO; uniform sampler2D uHeight,uNoise; uniform vec3 uCam, uFoot; uniform float uTide; varying vec3 vG; varying float vT, vGust; ${GROUND}`,
-      vert: `{ vec2 c = uCam.xz; vec2 w = mod(aO.xy - c - mod(uOrg, ${this.S.toFixed(1)}), ${this.S.toFixed(1)}) - ${(this.S / 2).toFixed(1)} + c; float tuft = 0.; { vec2 cf = fract(uOrg/3.1), cl = floor(w/3.1+cf), ct = cl+floor(uOrg/3.1); vec2 hv = fract(sin(vec2(dot(ct,vec2(12.98,78.23)), dot(ct,vec2(39.3,11.7))))*43758.5); vec2 tc = (cl-cf+.5+(hv-.5)*.62)*3.1; vec4 tm = texture2D(uMat, inWin(tc, uWin)); float th = lieAt(uHeight, tc).r; if(length(w-tc) < .95 && fract(hv.x*7.3) > .42 && max(tm.r, tm.b) > .45 && tm.b < .72 && tm.r < .97 && th > uTide+1.25){ w = tc+(w-tc)*.2; tuft = 1.; } } vec4 hh = lieAt(uHeight, w); vec3 n = hh.ywz; float gr, rk; vG = groundColor(w, hh.x, n, uTide, gr, rk); if(tuft > .5){ vG = mix(vec3(.17,.20,.055), vec3(.33,.27,.085), fract(aO.w*7.)); }
+      key: turf ? 'turf' : 'grass', upNormal: true, ink: 0.35, paint: 0, side: THREE.DoubleSide, uniforms: { uMat: U.uMat, uHeight: U.uHeight, uTide: U.uTide, uCam: U.uCam, uFoot: foot }, vertPars: `attribute vec4 aO; uniform sampler2D uHeight,uNoise; uniform vec3 uCam, uFoot; uniform float uTide; varying vec3 vG; varying float vT, vGust, vOne; ${GROUND}`,
+      vert: turf ? TURF(this.S) : `{ vec2 c = uCam.xz; vec2 w = mod(aO.xy - c - mod(uOrg, ${this.S.toFixed(1)}), ${this.S.toFixed(1)}) - ${(this.S / 2).toFixed(1)} + c; float tuft = 0.; { vec2 cf = fract(uOrg/3.1), cl = floor(w/3.1+cf), ct = cl+floor(uOrg/3.1); vec2 hv = fract(sin(vec2(dot(ct,vec2(12.98,78.23)), dot(ct,vec2(39.3,11.7))))*43758.5); vec2 tc = (cl-cf+.5+(hv-.5)*.62)*3.1; vec4 tm = texture2D(uMat, inWin(tc, uWin)); float th = lieAt(uHeight, tc).r; if(length(w-tc) < .95 && fract(hv.x*7.3) > .42 && max(tm.r, tm.b) > .45 && tm.b < .72 && tm.r < .97 && th > uTide+1.25){ w = tc+(w-tc)*.2; tuft = 1.; } } vec4 hh = lieAt(uHeight, w); vec3 n = hh.ywz; float gr, rk; vG = groundColor(w, hh.x, n, uTide, gr, rk); if(tuft > .5){ vG = mix(vec3(.17,.20,.055), vec3(.33,.27,.085), fract(aO.w*7.)); }
         float pn = texture2D(uNoise, laid(w, 41.)).r; float d = length(w-c); float s = max(step(.45, gr), tuft)*smoothstep(${(this.S / 2).toFixed(1)}, ${(this.S / 2 - 16).toFixed(1)}, d)*step(11.2, length(w+uOrg-vec2(${RING.x.toFixed(1)},${RING.z.toFixed(1)}))) /* none between the paving stones of the ring */*(.4+.75*aO.w)*mix(.18+1.15*smoothstep(.42,.72,pn), .95, tuft); float y = position.y; vT = y;
         float ca = cos(aO.z), sa = sin(aO.z); vec3 p = vec3(position.x*ca*(1.+d*.035), y*s*.46, position.x*sa*(1.+d*.035)); /* the wind goes through it in waves (GUSTS in ink.ts) */ vec2 wd = uBreeze.xy, gu = gusts(w); float gust = gu.x; vGust = smoothstep(.42,.62,gust)*(.30+.70*y)-.30*gu.y; float bend = (.26+1.25*gust)*uWind*y*y*s*.62; p.y *= 1.-.30*gust; p.xz += wd*bend + vec2(sa, ca)*.10*y*y*s;
         vec2 fd = w - uFoot.xz; float fl = length(fd); p.xz += normalize(fd+.001)*smoothstep(1.1,.2,fl)*y*.45*s; p.y *= 1.-.6*smoothstep(1.,.2,fl); if(s<.02) p = vec3(0.,-3.,0.); transformed = vec3(w.x, hh.x-.03, w.y) + p; }`,
-      pre: 'varying vec3 vG; varying float vT, vGust;', colorFrag: 'vec4 ga = texture2D(uPaint, laidK(vWP.xz, .085)); diffuseColor.rgb = painted(vG, ga, vec4(.5), 1.)*mix(vec3(.86,.88,.92), vec3(1.2,1.16,1.), vT*vT)*(1.+vec3(.78,.68,.55)*vGust); /* where a gust has laid it over one sees its paler side, and the hollow behind it is dark: so the waves run as broad bands, as if cut from paper */',
+      pre: 'varying vec3 vG; varying float vT, vGust, vOne;', colorFrag: turf ? TURF_COLOUR : 'vec4 ga = texture2D(uPaint, laidK(vWP.xz, .085)); diffuseColor.rgb = painted(vG, ga, vec4(.5), 1.)*mix(vec3(.86,.88,.92), vec3(1.2,1.16,1.), vT*vT)*(1.+vec3(.78,.68,.55)*vGust); /* where a gust has laid it over one sees its paler side, and the hollow behind it is dark: so the waves run as broad bands, as if cut from paper */',
     });
-    mat.userData.foot = foot.at; this.mesh = new THREE.Mesh(g, mat); this.mesh.frustumCulled = false; this.mesh.receiveShadow = true; this.mesh.castShadow = false;
+    this.foot = foot.at; this.mesh = new THREE.Mesh(g, mat); this.mesh.frustumCulled = false; this.mesh.receiveShadow = true; this.mesh.castShadow = false;
   }
   /** Leaves out the blades behind the eye and those in the corners, which are too far away to have any height. The place of each is worked out on the card as before. */
   look(cam: THREE.Camera) {
@@ -278,6 +284,15 @@ export class Grass {
   }
   private first = true;
 }
+/** One blade of turf. It grows in tussocks half a pace wide that lean on each other, is higher where the meadow is rich, and at the edge of its ring sinks into the ground, which takes over its tone (`DRAWN` in ink.ts). */
+const TURF = (S: number) => `{ vec2 c = uCam.xz; vec2 w = mod(aO.xy - c - mod(uOrg, ${S.toFixed(1)}), ${S.toFixed(1)}) - ${(S / 2).toFixed(1)} + c; float d = length(w-c), in1 = smoothstep(${(S / 2 - 0.5).toFixed(1)}, ${(S / 2 - 6).toFixed(1)}, d); vec3 p = vec3(0.,-3.,0.); vG = vec3(0.); vGust = 0.; vT = position.y; vOne = fract(aO.w*61.7+aO.z); float y = position.y;
+  if(in1 > 0.){ vec4 hh = lieAt(uHeight, w); vec3 n = hh.ywz; float gr, rk; vG = groundColor(w, hh.x, n, uTide, gr, rk); float pn = texture2D(uNoise, laid(w, 41.)).r, tu = texture2D(uNoise, laid(w, 3.3)).r, sh = texture2D(uNoise, laid(w, 9.1)+.4).r;
+    float s = smoothstep(.35,.75,gr)*in1*step(11.2, length(w+uOrg-vec2(${RING.x.toFixed(1)},${RING.z.toFixed(1)})))*(.55+.45*aO.w)*mix(.085, .30, smoothstep(.40,.72,pn))*mix(.62, 1.45, smoothstep(.34,.66,tu));
+    if(s > .008){ float a = aO.z+(sh-.5)*5., ca = cos(a), sa = sin(a), wd1 = 1.+d*.10; vec2 gu = gusts(w), wd = uBreeze.xy; float gust = gu.x; vGust = smoothstep(.42,.62,gust)*(.30+.70*y)-.30*gu.y; p = vec3(position.x*ca*wd1, y*s, position.x*sa*wd1); vec2 lean = vec2(-sa, ca)*(.16+.34*vOne)+vec2(cos(tu*19.), sin(tu*19.))*.26; p.xz += lean*y*y*s; p.xz += wd*(.10+.85*gust)*uWind*y*y*s; p.y *= 1.-.34*y*(.35+.65*gust);
+      vec2 fd = w-uFoot.xz; float fl = length(fd); p.xz += normalize(fd+.001)*smoothstep(.62,.12,fl)*y*s*1.1; p.y *= 1.-.72*smoothstep(.55,.12,fl); } }
+  transformed = vec3(w.x, in1 > 0. ? lieAt(uHeight, w).r-.01 : 0., w.y) + p; }`;
+/** Dark at the root, where one blade shades the next; its own green further up; pale and a little yellow at the tip, and more so against the sun. */
+const TURF_COLOUR = `{ float up = smoothstep(0.,.9,vT); vec3 v = normalize(vWP-uCam); float thr = pow(clamp(dot(normalize(v.xz+1e-4), normalize(uSunDir.xz+1e-4)), 0., 1.), 3.)*(1.-uNight); diffuseColor.rgb = vG*mix(vec3(.50,.58,.60), mix(vec3(1.22,1.17,1.0), vec3(1.52,1.38,.92), thr*.8), up)*(.86+.30*vOne)*(1.+vec3(.62,.54,.42)*vGust); }`;
 export { INK_PARS };
 /** for tools/props */
 export const FLORA = { MODELS, mat: floraMat, depth: floraDepth };
