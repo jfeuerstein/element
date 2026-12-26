@@ -64,3 +64,41 @@ def sela(h):
     h.tail([q - d * .004, q + [-.020, -.018, -.006], q + [-.026, -.070, -.010], q + [-.024, -.135, -.010]], .0040, .0040, prof=((0, 1), (1, .9)), n=10, m=6, c=TRIM, to='gear', lk=False, rad=.1, sway=.3); k = q + [-.024, -.138, -.010]; h.ball(k, (.0072, .0066, .0072), TRIM, m=8, n=5, sway=.3); h.tail([k, k + [-.001, -.014, 0], k + [0, -.030, 0]], .0085, .0080, prof=((0, .5), (.6, 1), (1, .8)), n=5, m=7, c=TRIM, to='gear', lk=False, rad=.1, sway=.3)
     # flour, where the back of a hand has wiped a cheek: a thin dust, and in the middle of it a thicker one
     for pts, w in (([(33, .0560), (38, .0520), (44, .0495), (49, .0480)], .0074), ([(39, .0400), (44, .0375), (48, .0365)], .0044)): patch(h, pts, w, n=22, m=6, c=DUST, rag=.42); patch(h, pts, w * .50, n=16, m=4, c=FLOUR, rag=.42, up=.0004)
+def twisted(h, C_, r, col=STRAW, closed=True, spacing=.022, m=7, stroke=.20, to='gear', sway=0.):
+    """A rope along C_: the net runs slanting round it, so that every stroke between two strands is one clean dark band (as `laid` in outfits.py)."""
+    C_ = np.array(C_, float); n = len(C_); nx = np.roll(C_, -1, 0) if closed else np.concatenate([C_[1:], C_[-1:]]); T = nx - (np.roll(C_, 1, 0) if closed else np.concatenate([C_[:1], C_[:-1]])); T = unit(T); D = C_ - np.array([0, .100, -.014]); D = unit(D - T * (D * T).sum(1)[:, None]); X_ = np.cross(T, D); L = np.linalg.norm(nx - C_, axis=1).sum(); K = max(3, int(L / spacing)); tw = 2
+    rows = [q + e for q in range(K) for e in (0, stroke)]; R = len(rows); top = n if closed else n - 1; at = lambda A, u: A[int(u) % n] * (1 - u % 1) + A[(int(u) + 1) % n] * (u % 1) if closed else np.array([np.interp(np.clip(u, 0, n - 1), np.arange(n), A[:, k]) for k in range(3)])
+    P = np.array([(lambda u, a: at(C_, u) + (at(D, u) * np.cos(a) + at(X_, u) * np.sin(a)) * r)((q + tw * j / m) / K * top, j / m * 2 * np.pi) for q in rows for j in range(m)]); id_ = lambda i, j: ((i + (2 * tw if j == m else 0)) % R) * m + j % m
+    F = np.array([[id_(i, j), id_(i, j + 1), id_(i + 1, j + 1), id_(i + 1, j)] for i in range(R if closed else R - 1 - 2 * tw) for j in range(m)]); mid = np.array([at(C_, (q + tw * j / m) / K * top) for q in rows for j in range(m)]); F = F if (normals(P, F) * (P - mid)).sum() > 0 else F[:, ::-1]
+    S = np.where(np.repeat(np.arange(R), m) % 2 == 0, .75, .0); h.add(P, F, col, N=unit(P - mid), to=to, K=0, S=S, L=.9, cen=np.array([0, .1, -.014]), sway=sway)
+@who('stair.anka')
+def anka(h):
+    # sheared by whoever had the shears: close at the sides, and on top a grey brush, all of one length, that no weather lays flat
+    e, l = h.p.ey, h.p.low; carve(h, [(.0600, e + .024, .014, .018, -.0022, -.01), (.0460, l(.0400), .0120, .0170, -.0024, .0), (.0560, e - .0205, .013, .0080, .0016, .0), (.0330, e - .0150, .0110, .0036, .0012, .03), (.0220, l(.0420), .0050, .0100, -.0018, .03)])
+    inked(h, [[(.0225, h.p.ny - .0020, .0002), (.0275, h.p.my + .0040, .0010), (.0290, h.p.my - .0060, .0)]])
+    h.cap([(0, .1560), (20, .1570), (36, .1530), (48, .1400), (57, .1240), (64, .1080), (70, .0960), (76, .0940), (82, .0980), (86, .1090), (100, .1100), (114, .1050), (122, .0860), (131, .0680), (146, .0560), (163, .0510), (180, .0480)], th=.0050, K=(180, .190), nphi=66, nth=8)
+    c0 = np.array([0, .100, -.014]); top = lambda x, z: .2200 - 2.6 * x * x - 2.6 * (z + .006) ** 2; R = h.R
+    for i, (zz, xs) in enumerate((( .058, (-.030, -.010, .011, .031)), (.036, (-.046, -.024, -.001, .022, .045)), (.012, (-.056, -.034, -.011, .012, .035, .056)), (-.014, (-.058, -.036, -.012, .011, .035, .058)), (-.040, (-.055, -.033, -.010, .013, .034, .055)), (-.064, (-.044, -.022, .001, .023, .045)), (-.084, (-.024, .000, .024)))):
+        for j, x in enumerate(xs):
+            d = unit(np.array([x * .55, 1., (zz + .014) * .45])); z = zz + float(R.uniform(-.003, .003)); az = np.degrees(np.arctan2(x, z + .014)); lo, hi = .10, .20
+            for _ in range(16):      # the height on the skull above which x, z lie
+                y = (lo + hi) / 2; q = np.array(h.at(az, y, 0)); lo, hi = (y, hi) if np.hypot(q[0], q[2] + .014) > np.hypot(x, z + .014) else (lo, y)
+            q = np.array(h.at(az, y, -.004)); t = top(x, z) + float(R.uniform(-.0025, .0025)); L = max(.016, (t - q[1]) / d[1]); h.tail([q, q + d * L * .5, q + d * L], .0165, .0135, prof=((0, .82), (.55, 1.), (.90, .80), (1, .42)), n=5, m=6, up=(0, 0, -1), cen=c0, rad=.55, L=.86)
+    patch(h, [(6.0, h.p.my + .0025), (6.8, h.p.my + .0070), (6.4, h.p.my + .0120)], .0011, n=9, m=3, c=TRIM, up=.0002); patch(h, [(-4.0, h.p.my - .0075), (-4.6, h.p.my - .0130)], .0010, n=8, m=3, c=TRIM, up=.0002)      # the wind up there splits a lip, and it splits again in the same place
+    for a, y in ((74, .108), (-75, .110)): h.lock([(a, y + .012, .002), (a + 1, y - .004, .0045), (a + 2, y - .022, .0010)], [.010, .010, .001], th=.0045, n=7, m=5)
+@who('stair.veck')
+def veck(h):
+    # nut-brown and bare, and on the very top four white hairs, each with a mind of its own
+    aged(h, 1.0, more=()); l = h.p.low; carve(h, [(.0, l(.0235), .0160, .0060, -.0022, .03), (.0400, l(.0300), .0120, .0140, -.0020, .0)], gain=1.2)      # the lips have gone in with the teeth
+    for (a, y), w in zip(((20, .190), (-60, .192), (150, .191), (-150, .188)), (((.010, .022, .006), (.034, .032, .014), (.062, .018, .020)), ((-.006, .026, .004), (-.012, .050, .008), (.004, .070, .014)), ((.008, .030, -.008), (.026, .054, -.018), (.056, .058, -.030)), ((-.012, .018, -.012), (-.036, .024, -.028), (-.058, .004, -.040)))): q = np.array(h.at(a, y, -.001)); h.tail([q, *[q + np.array(k) for k in w]], .0015, .0015, prof=((0, 1), (.6, .9), (1, .35)), n=9, m=4, rad=.1, L=.45)
+    two(h, [(104, .092, .002), (112, .088, .012), (118, .076, .020)], [.006, .0085, .0006], th=.005, wild=1., n=7, m=5)
+@who('stair.rin')
+def rin(h):
+    # one bell of hair, cut along a board: straight above the brows, straight below the ears. Round it a rope end, against the wind that blows it into her eyes
+    h.cap(line(h, mid=.152, high=.156, temple=.144, burn=.100, low=.050), th=.0115, K=(180, .1900), soft_=.3, nphi=60, nth=8)
+    out = lambda a, t: float(np.interp(t, [0, .25, .5, .8, 1], [.006, .0165, .0190, .0270, .0340])) + .004 * t * float(np.exp(-((abs((a + 180) % 360 - 180) - 95) / 30) ** 2))
+    h.sheet([64, 112, 158, 206, 250, 296], lambda a: .186, lambda a, i: (.0300, .0265, .0290, .0255, .0310)[i], out, notch=.006, hang=.080, tuck=.02, th=.010, n=11, step=9., groove=.0024, sway=.22)
+    h.sheet([-66, -24, 20, 66], lambda a: .189, lambda a, i: (.1130, .1165, .1140)[i] + h.dy + .0000 * a, [(0, .006), (.3, .017), (.7, .0205), (1, .0135)], notch=.004, th=.0075, n=9, step=6., groove=.0022)
+    y = lambda a: .1520 - .004 * np.cos(np.radians(a)) + .005 * np.sin(np.radians(a)); C_ = [h.at(a, y(a), .0212 - .0026 * float(abs(a - 180) < 115)) for a in np.arange(0, 360, 7.5)]; twisted(h, C_, .0074)
+    k = np.array(h.at(58, y(58), .0270)); h.ball(k, (.0110, .0100, .0110), STRAW, m=9, n=6)
+    for w in ([(0, 0, 0), (.010, .012, .006), (.013, .024, .003)], [(0, 0, 0), (.011, -.004, .008), (.016, -.024, .006)]): h.tail([k + np.array(q) for q in w], .0058, .0058, prof=((0, .9), (.75, 1), (1, 1.25)), n=6, m=7, c=STRAW, to='gear', lk=False, rad=.1)

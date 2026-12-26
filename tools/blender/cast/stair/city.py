@@ -21,3 +21,13 @@ def limbs(fore=True, shod=True):
     return legs
 def limbs_done(low=.42):
     q = PARTS['trousers']; only('trousers', q['P'][np.where(q['F'] >= 0, q['F'], q['F'][:, :1])][:, :, 2].min(1) < ty(low))
+PI2 = 2 * PI; F_ = PI / 2
+def full(g, w=.015, at=.120, r=.085):
+    """Fills the waist: cloth goes from the chest to the hips in one line."""
+    return lambda P, s, a: g(P, s, a) + (1 - a) * w * np.exp(-((P[:, 2] - HY - at) / r) ** 2)
+def laid(c, d, x, r, spacing=.050, m=6, tw=2, stroke=.17, col='#c9ad7a'):
+    """One turn of thick laid rope along a closed line c (d outwards, x across). The net itself runs slanting round the rope, so each stroke between two strands is one clean dark band; painted on a straight net it was a speckle."""
+    n = len(c); L = np.linalg.norm(np.roll(c, -1, 0) - c, axis=1).sum(); K = max(12, int(L / spacing)); rows = np.array([q + e for q in range(K) for e in (0, stroke)]); R = len(rows); at = lambda A_, u: A_[int(u) % n] * (1 - u % 1) + A_[(int(u) + 1) % n] * (u % 1)
+    P = np.array([(lambda u, a: at(c, u) + (at(d, u) * np.cos(a) + at(x, u) * np.sin(a)) * r)((q + tw * j / m) / K * n, j / m * PI2) for q in rows for j in range(m)]); id_ = lambda i, j: ((i + (2 * tw if j == m else 0)) % R) * m + j % m
+    F = np.array([[id_(i, j), id_(i, j + 1), id_(i + 1, j + 1), id_(i + 1, j)] for i in range(R) for j in range(m)]); mid = np.array([at(c, (q + tw * j / m) / K * n) for q in rows for j in range(m)]); a = (np.tile(np.arange(m), R) + .5) / m * PI2; dark = np.repeat(np.arange(R), m) % 2 == 0
+    return P, outward(P, F, mid), np.where(dark, PAL[col + ':55'], np.where(np.cos(a) < -.4, PAL[col + ':40'], PAL[col]))
