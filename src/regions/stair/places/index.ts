@@ -132,7 +132,7 @@ export interface EighthLife extends Life { notes: Notes; run: Softwater; folk: F
 const b8: Place = {
   id: 'b8', at: FRAMES[7].out(0, 0), r: 120, near: 90,
   *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* eighth(names(kit, kits)), kits }; },
-  *live(here): Generator<void, EighthLife> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Softwater(here, o => here.show(o)); /* the lid lies over the shade of its own roof */ here.kit('its lid').mesh.traverse(o => { o.castShadow = false; }); R.step(0); yield; const C = yield* people(here, { ...EIGHTH, heave: () => R.lean }, () => water.level(8), () => R.t); return { notes: D.notes, run: R, folk: C.folk, step(dt, me) { R.step(dt); C.step(dt, me); }, look(eye, sun) { P?.look(eye, sun); C.look(eye, sun); R.look(sun); }, close() { R.close(); } }; },
+  *live(here): Generator<void, EighthLife> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Softwater(here, o => here.show(o)); /* the lid lies over the shade of its own roof */ here.kit('its lid').mesh.traverse(o => { o.castShadow = false; }); R.step(0); yield; const C = yield* people(here, { ...EIGHTH, heave: () => R.lean }, () => water.level(8), () => R.t, Object.fromEntries(PEOPLE.map(w => [w.id, w.look]))); return { notes: D.notes, run: R, folk: C.folk, step(dt, me) { R.step(dt); C.step(dt, me); }, look(eye, sun) { P?.look(eye, sun); C.look(eye, sun); R.look(sun); }, close() { R.close(); } }; },
 };
 export interface NinthLife extends Life { notes: Notes; run: Paperwater; folk: Folk }
 const b9: Place = {

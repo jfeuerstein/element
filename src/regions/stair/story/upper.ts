@@ -25,6 +25,30 @@ export const HAGGLE = {
   help: { turn: (left: string, right: string, use: string) => `${left} and ${right}: turn the pole. ${use}: let it down.`, pull: (key: string) => `Hold ${key}: pull. Let go, reach out, and pull again.` },
 };
 
+/** Softwater (Eighth): everybody whispers there. The roof goes up when two pull it in time; nobody says so before. */
+export const ROOF = {
+  use: 'Take hold behind him', before: ['*~n A big man in grey takes the rope, and leans. He does not look up. He leans, and breathes, and leans.', '*~n You know this. You know when he is going to breathe.'],
+  /** only for whoever has stood there for a long time */ help: (key: string) => `Hold ${key} when he leans. Let go when he breathes.` /* TODO-WORDS */,
+  waits: '*~n He waits for you. He has done that before.', up: '*~n Up it goes. Eighty people breathe out.',
+} as const;
+/** Paperwater (Ninth): the block for the people in the gorge. First she lays it out; then one rubs (play/block.ts), and she says what stands in `RUB` when it has come to that; then `rubbed`. `st_see` what one draws; `st_block` one has the sheet. */
+export const RUB = {
+  use: 'The block' /* TODO-WORDS: later one gets here by talking to her */,
+  hard: ['~n You pressed. ~n Everybody presses. Turn it over.', '~n First breathe out.'], word: '~n That is what everybody knows. ~h Go on. Lower down.', line: '*~D "It was not rain. We opened the Twelfth. Signed, Im Rae, weighmaster."',
+  /** what is cut into the wood: the word, and under it the line that somebody has planed */ cut: { word: 'CLOUDBURST', line: ['It was not rain. We opened the Twelfth.', 'Signed, Im Rae, weighmaster.'] },
+  /** once, and only as long as nobody has touched the paper */ help: (mouse: string, keys: string, use: string) => `Hold ${mouse}, or ${use}, and move the pencil with the mouse or ${keys}.` /* TODO-WORDS */,
+} as const;
+export function* block(c: SC): Say {
+  yield '~q When you draw a place, do you draw what you see? ~n Or what they tell you?'; const i = yield ['What I see.', 'It depends on who tells me.']; c.f.st_see = (i as number) + 1; yield i === 0 ? '~n Then shut the door.' : '~n That will do. ~s Shut the door.';
+  yield '*~n From under the rags she takes a printing block of pear wood. It is heavy, and quite clean.'; yield '~n That was for the people in the gorge. Eleven years ago. ~D There was a small line under it, and somebody has planed it off.';
+  yield '~n First you lay the paper on. Then you take the pencil, flat. ~s Then you do not press.';
+}
+export function* rubbed(c: SC): Say {
+  if (c.ally === 'dao') { yield '@dao ~s Read it out.'; yield '*~n You read it out. Nesu looks at the door, to see if it is shut.'; } if (c.ally === 'hanzei') yield '@hanzei ~n He signed it. ~q Who does that?'; if (c.ally === 'tavik') yield '@tavik ~D He writes a good hand. ~n One can see that he did not hurry.'; if (c.ally === 'wick') yield '@wick ~q But it says CLOUDBURST. ~d It says both.';
+  const j = yield ['Who planed it off?', 'Does he know that you have it?', ...(c.f.st_dry ? ['Somebody told me that from above he was dry.'] : [])]; yield j === 0 ? '~n Not a printer. A printer first looks which way the grain goes.' : j === 1 ? '~n He says good morning, and signs for the notes, and holds the door for me. ~D He never looks at the drawer.' : "~O Who? ~d No. Don't tell me. ~h I print what I hear.";
+  yield '~n Take the paper. The wood stays here.'; yield '*~n There is a knock at the door, twice.'; yield "~h It's him. ~n He's only come to sign."; yield '*~n She goes out at the back, and leaves you standing there with the wood.'; c.f.st_block = 1;
+}
+
 /** She who has the end of the cord round her wrist: she names a price, and whoever says nothing gets it cheaper. */
 export function* cord(c: SC): Say {
   yield '*~n She has the end of the cord round her wrist, and a hat on that is much better than her coat.'; yield "~n Four. ~p There's no floor, so that's not included.";
