@@ -12,6 +12,7 @@ import { sign } from '../rooms/fronts';
 import { load, SECOND, THIRD, treads, Wardrobe } from './climb';
 import { type Folk, people } from './folkshow';
 import { gullet, tail } from './gullet';
+import { Hourwater, sixth } from './sixth';
 import { basin, F4, type Frame, FRAMES } from './plan';
 import { Plants } from './plants';
 import { homes, many, streets, type Street } from './town';
@@ -90,4 +91,10 @@ const b4: Place = {
     };
   },
 };
-export const PLACES: Place[] = [city, b4, b3, b1, b2, gullet, afar('far4', [4, 5], 'b4'), afar('far3', [3], 'b3'), afar('far1', [1], 'b1'), afar('far2', [2], 'b2'), afar('far6', [6, 7]), afar('far8', [8, 9, 10]), afar('far11', [11, 12])];
+export interface SixthLife extends Life { notes: Notes; run: Hourwater; peg(x: number, y: number, z: number): Peg | null; turn(q: Pick<Peg, 'kind' | 'n'>, up: boolean): boolean }
+const b6: Place = {
+  id: 'b6', at: FRAMES[5].out(0, 0), r: 190, near: 150,
+  *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* sixth(names(kit, kits)), kits }; },
+  *live(here): Generator<void, SixthLife> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Hourwater(here); R.step(water, 0); yield; return { notes: D.notes, run: R, peg: near(D.notes), turn: (q, up) => turn(here, q, up), step(dt) { R.step(water, dt); }, look(eye, sun) { P?.look(eye, sun); R.look(eye); } }; },
+};
+export const PLACES: Place[] = [city, b4, b3, b1, b2, b6, gullet, afar('far4', [4, 5], 'b4'), afar('far3', [3], 'b3'), afar('far1', [1], 'b1'), afar('far2', [2], 'b2'), afar('far6', [6], 'b6'), afar('far7', [7]), afar('far8', [8, 9, 10]), afar('far11', [11, 12])];

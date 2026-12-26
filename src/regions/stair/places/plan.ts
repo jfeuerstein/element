@@ -29,9 +29,21 @@ export const BELL = { x: -151.6, z: -40.6, wide: 13.4, neck: 11, cage: 16.4 };
 export const SIX = {
   water: 123, bed: 118.4, quay: 124.8, /** half the clear width of the well */ well: 2.8, wheel: { x: -149.4, y: 154.2, z: -40.6 }, /** where the bucket hangs when it is up */ hand: 152,
   landing: 151, top: 160.6, /** from the middle of the tower to the middle of the stair, and half its width */ way: 7.35, half: 0.85, flight: { steps: 16, rise: 0.2, from: 6.5 },
-  bell: { crown: 154.2, rim: 160.7, r: 5.4, pin: 158.5, /** as far as it leans to the river, in radians, and touches nothing */ lean: 0.5 }, eave: 170, /** the terrace at the back that lies as high as the landing */ five: 150.28,
-  lily: [-44, 2], /** the near end of the row, and how the stone lies (radians) */ stone: [-26.8, -4.3, 0.873], every: 2.2, hump: [-26.6, 9.7, 124.9], /** where Gant oils the hinge on the Long Stair, and where he sits asleep on the first flight */ oils: [-142.2, 125.8, -57.2], sleeps: [-146.9, 151.6, -48.45],
+  bell: { crown: 154.1, rim: 161.5, r: 6.1, pin: 158.5, /** as far as it leans to the river, in radians, and touches nothing */ lean: 0.5 }, eave: 170, /** the terrace at the back that lies as high as the landing */ five: 150.28,
+  /** the middle of the Lily; the near end of the row of pumps, and how their stone lies (radians) */ lily: [-45.3, 3.5], stone: [-26.8, -4.3, 0.873], every: 2.2, /** the landing stage of the stone: whoever stands here has the Lily, the bell and the wall of the Seventh before him */ hump: [-26.6, 9.7, 124.9], /** where Gant oils the hinge on the Long Stair, and where he sits asleep on the first flight */ oils: [-142.2, 125.8, -57.2], sleeps: [-146.9, 151.6, -48.45],
 } as const;
+/** The Lily: eight leaves round a board. Everything of it is counted from the water: `deck` the leaves, `line` the planks between the squares. The board has squares of water, `pitch` from middle to middle, seven in its longest rows and three in its shortest, and is turned by `turn` (its own x runs to the right bank and down the river). `inner` and `outer`: from the middle to the edges of a leaf. */
+export const LILY = { deck: 0.55, line: 0.14, plank: 0.3, pitch: 1.5, turn: -Math.PI / 8, inner: 5.55, outer: 9.9 } as const;
+/** Is there a square? i and j run from -3 to 3. */
+export const square = (i: number, j: number) => Math.abs(i) < 4 && Math.abs(j) < 4 && Math.abs(i) + Math.abs(j) < 5;
+/** The middle of a square in the frame of the Sixth. */
+export const squareAt = (i: number, j: number): [number, number] => { const c = Math.cos(LILY.turn), s = Math.sin(LILY.turn), p = LILY.pitch; return [SIX.lily[0] + (i * c + j * s) * p, SIX.lily[1] + (j * c - i * s) * p]; };
+/** The two bridges of the Sixth, on floats, bowed by the stream. Each ends beside a stair that goes down to the bed: at any level one steps off on another step. */
+export const FLOATS: Record<'left' | 'right', [x: number, z: number][]> = { left: [[-54.6, -0.4], [-76, -2.6], [-96, -7.6], [-114, -16.6], [-127.6, -29.4], [-139.6, -29.4]], right: [[-36.1, 7.4], [-15, 18.6], [0, 23.6], [40, 31.5], [84, 29], [116, 22.5], [136.1, 16.8], [136.1, 4.6]] };
+/** The wide steps on the left quay: from where to where along the water, how many, how deep each. The steps on the right one, along the wall. */
+export const WADE = { z0: -28, z1: 12, n: 15, tread: 0.55, rise: 0.42 } as const, PIER = { x: 138.7, z0: 5, z1: 14.4, wide: 2.6 } as const;
+/** On the right quay, instead of houses: the guild hall and the note office beside it, middle and length along the water. */
+export const GUILD = { z0: -31, z1: 7.6, hall: [-17.6, 19], office: [0.2, 10] } as const;
 /** Metres from the edge of the quay become x. */
 export const X = (side: -1 | 1, d: number, wide = 220) => side * (wide / 2 + d);
 
@@ -78,7 +90,7 @@ export function housesOf(rows: Row[], f: Frame): House[] {
 /** The houses of any other basin: three terraces on each side and more roofs behind them, as the sheet counts them. Always the same ones. */
 export function rowsOf(n: number, deep = 5): Row[] {
   const b = basin(n), L: Row[] = [], tall = STAMPS.filter(s => s[0] !== 'K' && s !== 'A5' && s !== 'C5' && s !== 'B5'); let i = n * 5; if (n === 12) return L;
-  for (const side of [-1, 1] as const) { const y = b.level + QUAY; let d = STREET; for (let t = 0; t < deep && d + DEEP < backOf(n, side) - 1; t++) { const at: [number, string][] = []; for (let z = -b.len / 2 + 3.4; z < b.len / 2 - 3; z += 6.1) { i++; if ((i * 7 + n) % 9 === 0) { z += 2.6; if (z > b.len / 2 - 3) break; } let id = tall[(i * 5 + t * 3) % tall.length]; if (at.length && at[at.length - 1][1] === id) id = tall[(i * 5 + t * 3 + 4) % tall.length]; at.push([z, id]); } const T = n === 3 || n === 5 ? null : tiersOf(n, side); if (T && t >= Math.min(T.length, 3)) break; /* behind them stand long halls (city.ts) */ const kept = n === 1 ? at.filter(([z]) => !open1(side, t, z)) : n === 6 && side < 0 ? at.filter(([z]) => Math.abs(z - BELL.z) > 11 || t > 1) : at; L.push({ side, front: d, y: y + RISE * (T ? T[t] : Math.min(t, 2)), at: kept }); d += DEEP + (t ? ALLEY + WALK : ALLEY + WALK); } }
+  for (const side of [-1, 1] as const) { const y = b.level + QUAY; let d = STREET; for (let t = 0; t < deep && d + DEEP < backOf(n, side) - 1; t++) { const at: [number, string][] = []; for (let z = -b.len / 2 + 3.4; z < b.len / 2 - 3; z += 6.1) { i++; if ((i * 7 + n) % 9 === 0) { z += 2.6; if (z > b.len / 2 - 3) break; } let id = tall[(i * 5 + t * 3) % tall.length]; if (at.length && at[at.length - 1][1] === id) id = tall[(i * 5 + t * 3 + 4) % tall.length]; at.push([z, id]); } const T = n === 3 || n === 5 ? null : tiersOf(n, side); if (T && t >= Math.min(T.length, 3)) break; /* behind them stand long halls (city.ts) */ const kept = n === 1 ? at.filter(([z]) => !open1(side, t, z)) : n === 6 && side < 0 ? at.filter(([z]) => Math.abs(z - BELL.z) > 11 || t > 1) : n === 6 && !t ? at.filter(([z]) => z < GUILD.z0 || z > GUILD.z1) : at; L.push({ side, front: d, y: y + RISE * (T ? T[t] : Math.min(t, 2)), at: kept }); d += DEEP + (t ? ALLEY + WALK : ALLEY + WALK); } }
   return L;
 }
 /** The First, Wetfoot, in its own frame. Its lock stands where the gorge opens on the wall, so that whoever comes up the river sees a gate as high as a house with the falls beside it, and the keeper's house on the wall above. */
