@@ -178,7 +178,7 @@ export const ROOM = {
     sit: '*~h You sit with your back to the hole. Look at the door, or at the wall. Just not round.', dry: '*~n There is only mud down there. She will come when the water is in, if she comes.',
     there: ['*~h She is there.', '*~n She looks at you for about as long as one needs to count to three. One of her whiskers is bent.', '*~n Then the floor is only a floor again, with a hole in it, and the water in the hole goes up and down.'],
     fell: ['Everybody, once. Your boots are full of sea.', 'Everybody, once. Your boots are full of mud.'],
-    away: 'Behind you something breathed out. You turned too soon.', bed: '*~n The bed is too short, and it smells of salt and biscuits. Under you the sea turns over.',
+    behind: 'Something behind you is breathing. Turn round, slowly.', away: 'Behind you something breathed out. You turned too soon.', bed: '*~n The bed is too short, and it smells of salt and biscuits. Under you the sea turns over.',
   },
   border: {
     plate: ['*~n A plate of brass. "BOUNDARY 14 TO 15. NOT TO BE MOVED, COVERED OR DISPUTED."', '*~n Under it hangs a slip of paper, in two hands. "We live here." "Both of us."'],

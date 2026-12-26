@@ -9,7 +9,8 @@ import { trueAt } from '../core/origin';
 import { U } from '../render/ink';
 import { fires } from '../render/smoke';
 import type { Col } from '../world/physics';
-import { deepOf, type DoorAt, DOORS, LEAF, planned, type Room, roomOf, thing } from '../models/rooms';
+import { deepOf, type DoorAt, DOORS, LEAF, planned, type Room, roomOf, thing, type V3 } from '../models/rooms';
+import { SEATS } from './seats';
 import type { Kit } from '../models/kit';
 import type { Co, Game } from './game';
 import { sit, type View } from './pass';
@@ -96,7 +97,7 @@ export class Homes {
     { // all there from 0.85 m, not there at all under 0.7: it is a switch, the dots are only the tenth of a second between. In a talk or a sitting view nobody stands between the eye and the one who speaks
       const c = trueAt(TMPV.copy(w.cam.position)), set = !!g.cutCam || g.state === 'talk'; let n = 0; if (this.in) { if (Math.hypot(c.x - p.x, c.y - p.y - 1.45, c.z - p.z) < (this.gone > 0.5 ? 0.85 : 0.7)) n = 1; const a = w.actors.by.get(g.talkId ?? ''), l = a && !a.hide ? { x: a.x, y: a.y + 1.3, z: a.z } : g.cutCam ? trueAt(TMPW.copy(g.cutCam.l)) : null; if (set && l) { const dx = l.x - c.x, dz = l.z - c.z, L = dx * dx + dz * dz || 1, k = ((p.x - c.x) * dx + (p.z - c.z) * dz) / L; if (k > 0 && k < 0.94 && Math.hypot(c.x + dx * k - p.x, c.z + dz * k - p.z) < 0.42 && c.y + (l.y - c.y) * k < p.y + 1.85) n = 1; } }
       this.gone = set && n ? 1 : n > this.gone ? Math.min(n, this.gone + dt * 10) : Math.max(n, this.gone - dt * 10); if (g.rig.u.uGone) g.rig.u.uGone.value = this.gone; if (this.gone > 0.3) g.rig.hull.visible = false; else if (this.in) g.rig.hull.visible = true; }
-    g.inp.mute = this.in && g.state === 'play' ? (g.pl.mode === 'air' ? CALM_AIR : CALM) : NONE; if (this.in) this.room(this.in, dt); else this.talked(); abroad(this, dt);
+    this.watch(dt); g.inp.mute = this.in && g.state === 'play' ? (g.pl.mode === 'air' ? CALM_AIR : CALM) : NONE; if (this.in) this.room(this.in, dt); else this.talked(); abroad(this, dt);
   }
   /** Is somebody at home there, just now? */
   home(id: string) { const o = HOMES[id].host, h = this.g.w.hour; return !!o && (!o.hours || (h >= o.hours[0] && h < o.hours[1])); }
@@ -135,10 +136,18 @@ export class Homes {
     ACTS[q.d.id].uses(this, q, put);
     const lit = q.bits.shade.visible; put('lampat', 1.2, lit ? 'Put out the lamp' : 'Light the lamp', () => { f['lamp_' + q.d.id] = lit ? 0 : 1; g.au.play('tick'); });
   }
-  sitAt(q: Live, k: string) { const s = q.room!.spots[k], [x, z] = this.at(q.d, s[0], s[2]); this.g.pl.place(x, deepOf(q.i) + 0.05, z, s[3] + q.d.ry); }
+  /** Every place in a room where he stays while something is said (tools/world/seats.mjs). */ seats(q: Live) { return Object.keys(q.room!.spots).filter(k => /^(hearth|table|bed1?|stones|cloth|edge|there|warm|seat|top)$/.test(k) && !(k === 'stones' && q.d.id === 'tide')); }
+  sitAt(q: Live, k: string) { const s = q.room!.spots[k], [x, z] = this.at(q.d, s[0], s[2]), v = SEATS[q.d.id]?.[k]; this.g.pl.place(x, deepOf(q.i) + 0.05, z, s[3] + q.d.ry); this.sat = v ? { x, z, p: this.point(q, v[0]), l: this.point(q, v[1]), f: v[2], on: false, turn: 0 } : null; }
+  private point(q: Live, s: V3) { const [x, z] = this.at(q.d, s[0], s[2]); return V(x, deepOf(q.i) + s[1], z); }
+  /** The view of the place where he sits: it holds from the first word on, until he takes a step or the player turns the picture. */ sat: { x: number; z: number; p: THREE.Vector3; l: THREE.Vector3; f: number; on: boolean; turn: number } | null = null;
+  private watch(dt: number) {
+    const g = this.g, s = this.sat; if (!s) return; const p = g.pl.p, I = g.inp, talk = g.state === 'talk' && g.talkId === 'you'; if (g.state === 'cine') { if (s.on) { s.on = false; if (g.cutCam?.p === s.p) g.cutCam = null; } return; }
+    if (g.state === 'play') s.turn = Math.max(0, s.turn - dt * 0.4) + Math.abs(I.lookX) + Math.abs(I.lookY); if (Math.hypot(p.x - s.x, p.z - s.z) > 0.6 || !(talk || (g.seated && g.state === 'play')) || s.turn > 0.35) { if (s.on && g.cutCam?.p === s.p) { g.cutCam = null; g.camSnap = 0.6; g.yaw = Math.atan2(s.p.x - p.x, s.p.z - p.z); g.pitch = -0.1; } this.sat = null; return; }
+    g.cutCam = { p: s.p, l: s.l, f: s.f, k: s.on ? 60 : 1e3, own: true }; s.on = true;
+  }
   private hours(k: string): [string, number][] { const h = this.g.w.hour; return k.startsWith('bed') ? [['Sleep until morning.', 6.8], ['Sleep until dusk.', 19.4]] : [[h > 5 && h < 16.5 ? 'Stay until evening.' : 'Stay until morning.', h > 5 && h < 16.5 ? 19 : 7.2]]; }
   /** The room as one sees it while time goes by. */
-  seen(q: Live) { const [a, b, c, d] = q.room!.view!, at = (s: [number, number, number]) => { const [x, z] = this.at(q.d, s[0], s[2]); return V(x, deepOf(q.i) + s[1], z); }; return (): [View, View] => [{ p: at(a), l: at(b), f: 54 }, { p: at(c), l: at(d), f: 52 }]; }
+  seen(q: Live) { const [a, b, c, d] = q.room!.view!, at = (s: V3) => this.point(q, s); return (): [View, View] => [{ p: at(a), l: at(b), f: 54 }, { p: at(c), l: at(d), f: 52 }]; }
   /** Time goes by here as it does at a fire, and one sees it in the windows. */
   wait(q: Live, k: string, no: string, first?: string, o: [string, number][] = this.hours(k)) {
     const g = this.g, me = this, lie = k.startsWith('bed'); this.sitAt(q, k); if (!lie) g.seated = true;

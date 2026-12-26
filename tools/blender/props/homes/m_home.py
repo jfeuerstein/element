@@ -146,3 +146,137 @@ def _(p):
     for i, (x, h) in enumerate(((-.27, .34), (.05, .42), (.31, .29))): w = .13; p.sheet([[[x - w + w * 2 * a / 3, .018 - (h if b == 3 else h * .5 if b == 2 else .02 if b == 1 else 0) , .108 + .008 * math.sin(a * 2.3 + b)] for b in range(3, -1, -1)] for a in range(4)], [0xe6dcc4, T0(1.), 0xd2c4a4][i], .012)
 @part('teabox', seed=563, reach=.12, ground=True)
 def _(p): p.box(.24, .20, .18, T0(1.), 0, 0, 0, bev=.012); p.box(.26, .05, .20, T0(.82), 0, .2, 0, bev=.014); p.box(.10, .09, .006, 0xe6dcc4, 0, .06, .091, bev=0)
+# ------------------------------------------------------------------ the second five rooms
+CROWN, CLAY, FLOE = 0xa04a3a, 0x7c8a4c, 0x4f7890                                 # the three armies in the barn: red, green, blue
+def solid(V, F):
+    me = bpy.data.meshes.new('s'); me.from_pydata([tuple(v) for v in V], [], [list(f) for f in F]); b = bmesh.new(); b.from_mesh(me); bmesh.ops.remove_doubles(b, verts=b.verts[:], dist=1e-5); bmesh.ops.recalc_face_normals(b, faces=b.faces[:]); b.to_mesh(me); b.free(); ob = bpy.data.objects.new('s', me); bpy.context.scene.collection.objects.link(ob); return ob
+def turned(prof, seg, a0=0):
+    V, F = [], []; n = len(prof)
+    for r, y in prof:
+        for k in range(seg): a = a0 + k / seg * TAU; V.append((math.sin(a) * max(r, 1e-6), y, math.cos(a) * max(r, 1e-6)))
+    for i in range(n - 1):
+        for k in range(seg): F.append((i * seg + k, i * seg + (k + 1) % seg, (i + 1) * seg + (k + 1) % seg, (i + 1) * seg + k))
+    return solid(V, F)
+def minus(a, bs):
+    for b in bs:
+        m = a.modifiers.new('m', 'BOOLEAN'); m.operation = 'DIFFERENCE'; m.object = b; m.solver = 'EXACT'
+    d = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(a.evaluated_get(d)); 
+    for o in [a, *bs]: bpy.data.objects.remove(o)
+    b = bmesh.new(); b.from_mesh(me); bmesh.ops.triangulate(b, faces=[f for f in b.faces if len(f.verts) > 4]); b.to_mesh(me); b.free(); return me
+@part('oven', seed=601, reach=.6, ground=True)                                   # clay, 3.4 across, 2.5 high, with three mouths, .82 wide, their sills at .92: towards +z and a third of the way round to each side. Through one mouth one sees out of the other two
+def _(p):
+    p.lathe([(0, 0), (1.62, 0), (1.66, .06), (1.58, .12), (1.56, .74), (1.70, .78), (1.72, .90), (1.40, .92), (0, .92)], 30, [0x6f675c, 0x7d7467, 0x857b6d, 0x786f62, 0x8b8172, 0x9a8f7e, 0x9a8f7e, 0x5a3a2c], ang=35, wob=.012)
+    for i in range(30):
+        a = i / 30 * TAU
+        if i % 2: p.push(math.sin(a) * 1.575, .16 + .28 * (i % 4 == 1), math.cos(a) * 1.575, 0, a, 0); p.box(.36, .24, .05, [0x8a806f, 0x716859, 0x958a78][i % 3], bev=.02, wob=.6); p.pop()
+    out = turned([(0, .90), (1.44, .90), (1.47, 1.05), (1.43, 1.35), (1.28, 1.70), (1.0, 2.02), (.62, 2.24), (.30, 2.34), (0, 2.36)], 36); hol = turned([(0, .915), (1.20, .915), (1.21, 1.05), (1.12, 1.38), (.86, 1.68), (.45, 1.86), (0, 1.90)], 24, .1); cut = []
+    for q in range(3):
+        a = q * TAU / 3; A = [(-.41, .921), (.41, .921)] + [(.41 * math.cos(t), 1.12 + .33 * math.sin(t)) for t in [i / 8 * math.pi for i in range(9)]]; c, s = math.cos(a), math.sin(a); V = [(x * c + z * s, y, -x * s + z * c) for z in (.7, 1.9) for x, y in A]; n = len(A); cut.append(solid(V, [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]))
+    me = minus(out, [hol, *cut]); V = [v.co[:] for v in me.vertices]; F = [list(f.vertices) for f in me.polygons]; C = []
+    for f in F:
+        x, y, z = (sum(V[i][k] for i in f) / len(f) for k in range(3)); r = math.hypot(x, z); q = np.cross(np.subtract(V[f[1]], V[f[0]]), np.subtract(V[f[2]], V[f[0]])); inn = q[0] * x + q[1] * (y - 1.0) + q[2] * z < 0 or r < 1.19 and y < 1.0
+        C.append(dim(0xb8623a, max(.42, 1.25 - .55 * (y - .9) - .15 * r)) if inn else dim(0xc9a884, .9 + .10 * math.sin(math.atan2(x, z) * 9 + y * 5) * .6 + .05 * (y - 1.4)))
+    p.add(V, F, C, 50)
+    for q in range(3):
+        p.push(0, 0, 0, 0, q * TAU / 3, 0); c = (CROWN, CLAY, FLOE)[q]
+        for i in range(9): t = (i + .5) / 9 * math.pi; p.push(.51 * math.cos(t), 1.12 + .43 * math.sin(t), 1.385 - .06 * math.sin(t), -.12, 0, t - math.pi / 2); p.box(.155, .15, .17, dim(c, 1 + .14 * ((i * 5) % 3 - 1)), 0, -.07, 0, bev=.018, wob=.5); p.pop()
+        for s in (-1, 1): p.box(.17, .22, .20, dim(c, .84), s * .50, .92, 1.40, bev=.018)
+        p.box(1.16, .06, .44, 0xa39a88, 0, .90, 1.56, bev=.02); p.pop()
+    for i in range(3): a = i * TAU / 3 + .9; p.push(math.sin(a) * .95, 1.98, math.cos(a) * .95, .75, a, 0); p.box(.30, .22, .03, dim(0xc9a884, .82), bev=.02, wob=.8); p.pop()
+    p.cyl(.24, .20, .42, 12, 0x9a8266, 0, 2.28, 0, bev=.03)
+def root_at(t):                                                                  # the same line as rootAt() in src/models/plans2.ts: the cups follow it
+    return -4.6 + 8.8 * t, 1.08 - .80 * t - 16 * max(0, t - .8) ** 2, -1.45 + 1.1 * t + .16 * math.sin(t * 7) + 3 * max(0, t - .8), .48 - .20 * t
+@part('root', seed=602, reach=.35)                                               # comes in through the left wall, crosses the room as a counter and goes into the floor on the right; flat and polished on top, with a groove; a branch of it runs along the back wall
+def _(p):
+    n, m = 46, 20; V, F, C = [], [], []; BARK, RUB = 0x6d5644, 0xb48d62
+    for i in range(n):
+        t = i / (n - 1); x, y, z, r = root_at(t); x2, y2, z2, _r = root_at(t + .002); h = math.atan2(z2 - z, x2 - x)
+        for k in range(m):
+            a = k / m * TAU; c, s = math.cos(a), math.sin(a); q = r * (1 + .07 * math.sin(a * 3 + t * 9) + .035 * math.sin(a * 7 - t * 23) + p.j(.018)); u, v = q * c, q * s; top = .72 * r
+            if t < .9 and v > top * .86: v = top; w = abs(u) / r; v -= .024 if w < .22 else 0
+            V.append((x - math.sin(h) * u, y + v, z + math.cos(h) * u))
+    for i in range(n - 1):
+        for k in range(m):
+            F.append([i * m + k, (i + 1) * m + k, (i + 1) * m + (k + 1) % m, i * m + (k + 1) % m]); a = (k + .5) / m * TAU; up = math.sin(a) > .80 and i / n < .88; mid = abs(math.cos(a)) < .22
+            C.append(dim(RUB, 1.16 if mid else .98 + .06 * ((i * 7) % 3 - 1)) if up else dim(BARK, .92 + .07 * math.sin(k * 1.9 + i * .35) + .05 * ((k * 5 + i) % 3 - 1)))
+    p.add(V, F, C, 48)
+    def arm(P, a, b, seg=9, c=BARK): k = len(P); p.tube(P, [a + (b - a) * (i / (k - 1)) for i in range(k)], seg, dim(c, .96), lump=.10)
+    arm([[-1.3, .80, -1.05], [-1.62, 1.15, -1.62], [-1.75, 1.75, -2.35], [-1.35, 2.30, -3.02], [-.5, 2.52, -3.30], [.8, 2.50, -3.36], [2.2, 2.60, -3.34], [3.3, 2.42, -3.42], [4.1, 2.46, -3.5]], .19, .055, 10); arm([[-1.70, 1.60, -2.2], [-2.3, 2.1, -2.75], [-3.1, 2.35, -3.25], [-4.1, 2.8, -3.45]], .10, .04); arm([[2.0, 2.58, -3.34], [2.5, 2.9, -3.3], [3.2, 3.05, -3.35], [4.0, 3.3, -3.4]], .05, .025, 7)
+    arm([[-3.0, .75, -.95], [-3.1, .42, -.45], [-3.05, .12, -.12], [-2.9, -.12, .02]], .20, .13); arm([[-.55, .55, -.75], [-.7, .30, -1.25], [-.65, .05, -1.55], [-.5, -.12, -1.7]], .17, .10); arm([[1.2, .42, -.5], [1.15, .22, -.05], [1.3, .02, .22], [1.5, -.12, .3]], .14, .08); arm([[-3.6, .7, -1.5], [-3.75, .35, -1.95], [-3.7, -.1, -2.2]], .16, .11); arm([[2.6, .3, -.5], [2.75, .12, -.95], [3.0, -.1, -1.2]], .12, .07)
+    for i in range(11): x = -.2 + i * .37; p.tube([[x, 2.50, -3.30], [x + .01, 2.36, -3.24], [x, 2.30, -3.17], [x, 2.34, -3.12]], [.022, .016, .013, .009], 6, dim(BARK, 1.1))
+WHITE, GREYF, BILL = 0xf0ead8, 0xb9b3a4, 0xd98a3a
+@part('goose', seed=603, reach=.18, ground=True)                                 # she sits, looks along +z, .62 long; without neck and head, which stand at (0, .20, .20)
+def _(p):
+    P = [[0, .20, -.34], [0, .17, -.24], [0, .155, -.10], [0, .165, .06], [0, .19, .19], [0, .22, .25]]; p.tube(P, [.05, .125, .172, .178, .135, .075], 14, WHITE, ang=80, lump=.02)
+    for s in (-1, 1):
+        for i, (l, y, c) in enumerate(((.40, .20, GREYF), (.36, .235, dim(WHITE, .97)), (.28, .265, dim(GREYF, 1.08)))): p.tube([[s * (.145 - .012 * i), y, .12 - .02 * i], [s * (.178 - .016 * i), y - .01, -.04], [s * (.135 - .02 * i), y + .02, -.02 - l * .62], [s * (.055 - .008 * i), y + .055, .02 - l]], [.045, .062, .05, .012], 8, c, ang=80, flat=1.0)
+    for i in range(5): a = (i - 2) * .20; p.slab([(-.026, 0), (.026, 0), (.03, .13), (0, .165), (-.03, .13)], .012, dim(WHITE, .92 + .04 * (i % 2)), math.sin(a) * .03, .215, -.315, -1.05, a, 0, bev=.004)
+    for s in (-1, 1): p.slab([(-.05, 0), (.05, 0), (.06, .09), (.02, .10), (0, .085), (-.02, .10), (-.06, .09)], .016, BILL, s * .07, .012, .16, 1.45, s * .2, 0, bev=.004)
+@part('goosehead', seed=604, reach=.10, gutter=1)                                # neck and head, y = 0 is where the neck leaves the body; the horns of a ram, ringed, curled once round
+def _(p):
+    p.tube([[0, -.05, -.02], [0, .06, .035], [0, .17, .035], [0, .27, .005], [0, .345, .015]], [.085, .062, .046, .042, .046], 12, WHITE, ang=80); p.blob(.066, WHITE, 0, .375, .035, .92, .84, 1.18, lump=.01, det=2)
+    p.tube([[0, .368, .085], [0, .364, .135], [0, .352, .178]], [.038, .030, .017], 8, BILL, ang=70, flat=.8); p.tube([[-.030, .356, .10], [0, .350, .165], [.030, .356, .10]], .0042, 4, 0x7a4420)
+    for s in (-1, 1):
+        p.blob(.0135, 0x2a1d18, s * .046, .388, .072, 1.05, .6, 1.05, lump=0, det=2); p.tube([[s * .046, .398, .054], [s * .054, .404, .072], [s * .046, .398, .092]], .0042, 4, 0x3a2a20)
+        n = 17; H = []; R = []
+        for i in range(n): u = i / (n - 1); a = 1.9 - u * 5.6; r = .088 - .040 * u; H.append([s * (.042 + .052 * u), .395 + math.sin(a) * r * .95 - .012, -.022 + math.cos(a) * r]); R.append((.030 - .021 * u) * (1.13 if i % 2 else .93))
+        p.tube(H, R, 9, [0xa88a5c, 0x8f7349][s > 0], ang=60)
+@part('pbell', seed=605, reach=.05, gutter=1)                                    # a small bell that people used to wake the lake with; it hangs from y = 0, its mouth is at -.20. T0 the wool round its clapper
+def _(p):
+    p.tube([[0, 0, 0], [.002, -.05, 0], [0, -.098, 0]], .0045, 4, 0xa09070, cap=False); p.lathe([(.0, -.090), (.016, -.094), (.034, -.108), (.040, -.135), (.044, -.168), (.058, -.190), (.053, -.190), (.036, -.165), (0, -.13)], 10, [0xb8924e, 0xc7a25c, 0xb8924e, 0xa98545, 0xcaa662, 0x8a6a38, 0x5f4a2a, 0x4a3a24], ang=50); p.blob(.026, T0(1.), 0, -.192, 0, 1.0, lump=.10); p.tube([[.024, -.186, 0], [.03, -.21, .012], [.02, -.245, .02]], .004, 4, T0(.8))
+@part('loafA', seed=606, reach=.06, ground=True)                                 # flat and wide, pressed with ten fingers. T0 how brown it is
+def _(p):
+    p.lathe([(0, 0), (.16, 0), (.185, .018), (.175, .042), (.12, .046), (0, .042)], 18, T0(1.), ang=60, wob=.05)
+    for i in range(10): a = i * .628 + .3 * (i % 2); r = .055 + .065 * (i % 2); p.blob(.017, T0(.72), math.sin(a) * r, .046, math.cos(a) * r, .4)
+@part('loafB', seed=607, reach=.08, ground=True)                                 # a plait
+def _(p):
+    for q in range(3): p.tube([[math.sin(i * .95 + q * TAU / 3) * .055 * min(1, (i + .6) / 2, (12.6 - i) / 2), .052 + .022 * math.cos(2 * (i * .95 + q * TAU / 3)), -.20 + i * .0333] for i in range(13)], [.022, .036, .042, .045, .046, .046, .046, .046, .046, .045, .042, .036, .022], 8, T0(1. + .1 * (q - 1)), ang=70)
+@part('loafC', seed=608, reach=.08, ground=True)                                 # high and round, cut crosswise
+def _(p):
+    p.lathe([(0, 0), (.12, 0), (.152, .03), (.150, .07), (.115, .115), (.06, .135), (0, .138)], 16, [T0(.7), T0(.85), T0(1.), T0(1.05), T0(1.1), T0(1.1)], ang=70, wob=.03)
+    for r in (0, math.pi / 2): p.tube([[math.sin(r) * k * .095, .137 - .55 * k * k * .06, math.cos(r) * k * .095] for k in (-1, -.5, 0, .5, 1)], [.004, .010, .012, .010, .004], 5, T0(1.45), flat=1)
+@part('hearship', seed=609, reach=.5, ground=True)                               # a ship as told to a child by eleven people: ribs (outside), a nose and a face, a door with a knocker, a letterbox, a roof, one wheel, four chimneys, a crow in its nest. 4.1 long, bow at +x; the bunk is open to +z, its boards at .56
+def _(p):
+    B = [0x8a6a4c, 0x7a5c44, 0x9b7a56, 0x6f8a86, 0x866649, 0xa8623f, 0x94714e, 0xb59a62, 0x75604a, 0xc2ad84]
+    X = lambda u: -1.85 + 3.55 * u; W = lambda u: .82 * (1 - max(0, u - .25) ** 2.6 * 2.05); Y = lambda u: .10 * (2 * u - .8) ** 2
+    def strake(s, j, u0, u1, c):
+        k = 9; A = [[X(u), .16 + j * .20 + Y(u), s * W(u) * (.74 + .26 * min(1, (j + .2) / 3.2))] for u in [u0 + (u1 - u0) * i / (k - 1) for i in range(k)]]; D = [[a[0], a[1] + .205, s * W(u0 + (u1 - u0) * i / (k - 1)) * (.74 + .26 * min(1, (j + 1.1) / 3.2)) + s * .012] for i, a in enumerate(A)]; p.sheet([A, D] if s < 0 else [D, A], c, .034, 40)
+    for s in (-1, 1):
+        for j in range(5):
+            cut = [.34, .62, .48, .22, .7][(j + (s > 0) * 2) % 5]
+            if s > 0 and j >= 3: strake(s, j, .56, 1., B[(j * 3 + 1) % 10]); strake(s, j, 0, .08, B[j]); continue
+            strake(s, j, 0, cut - .004, B[(j * 3 + (s > 0)) % 10]); strake(s, j, cut + .004, 1., B[(j * 5 + 4 + (s > 0)) % 10])
+        for i, u in enumerate((.10, .30, .52, .72, .88)):
+            if s > 0 and i in (1, 2): continue
+            p.tube([[X(u), .10, s * W(u) * .70], [X(u), .45, s * (W(u) * .90 + .05)], [X(u), .85, s * (W(u) + .055)], [X(u), 1.24 + Y(u), s * (W(u) + .05)]], [.045, .05, .045, .035], 7, 0xcdbf9c)
+    for i in range(7): p.box(.235, 1.12, .05, B[(i * 3 + 2) % 10], -1.87, .14, -.70 + i * .235, bev=.012, ry=math.pi / 2)
+    p.box(3.2, .10, .34, 0x5f4938, -.15, .02, 0); [p.box(.12, .16, 1.0, 0x6b5442, x, 0, 0) for x in (-1.3, .7)]
+    # the bow: it comes to a point; on each side an eye, not quite the same size, and in the middle a turnip for a nose, because a ship has a nose
+    for s in (-1, 1):
+        for j in range(6):
+            y = .16 + j * .20 + Y(1); w0 = W(1) * (.74 + .26 * min(1, (j + .2) / 3.2)); w1 = W(1) * (.74 + .26 * min(1, (j + 1.1) / 3.2)); x1 = 2.02 + .05 * j; A = [[X(1) - .02, y, s * w0], [x1, y + .03, s * .03]]; D = [[X(1) - .02, y + .205, s * w1 + s * .012], [x1 + .04, y + .235, s * .03]]; p.sheet([A, D] if s < 0 else [D, A], B[(j * 3 + 6 + (s > 0) * 2) % 10], .034, 40)
+        e = .125 if s > 0 else .098; m = np.array([1.80, .98 + .03 * s, s * .205]); d = np.array([2.17 - 1.68, 0, s * (.03 - .30)]); d /= np.linalg.norm(d); ry = math.atan2(-d[2], d[0]) + (math.pi if s < 0 else 0)
+        p.push(m[0], m[1], m[2] + s * .055, 0, ry, 0); p.cyl(e, e, .016, 16, 0xf4ecd4, 0, 0, 0, math.pi / 2); p.cyl(e * .46, e * .46, .022, 12, 0x33292a, .02 * s, -.012, 0, math.pi / 2); [p.tube([[(k * .5 - .75) * e * .9, e * 1.02 - .02 * abs(k - 1.5), .006], [(k * .5 - .75) * e * 1.5, e * 1.52 - .03 * abs(k - 1.5), .006]], .010, 4, 0x33292a) for k in range(4)]; p.pop()
+    p.beam([2.03, .12, 0], [2.33, 1.52, 0], .085, 0x5f4938); p.push(2.22, .80, 0, 0, 0, -math.pi / 2 - .1); p.lathe([(0, -.05), (.06, -.04), (.115, .02), (.12, .08), (.075, .16), (.028, .24), (.010, .34), (0, .36)], 12, [0x8a5a6e, 0x8a5a6e, 0x9a6a7e, 0xe8dcc4, 0xe8dcc4, 0xe0d2b4, 0xd8c8a4], wob=.05); p.pop()
+    p.tube([[1.72, .50, .27], [1.95, .43, .16], [2.12, .42, .06], [2.12, .42, -.06], [1.95, .47, -.16]], .016, 5, 0x8a3a30)
+    # a deck, four chimneys in a row, each from another stove
+    for i in range(7): p.box(.20, .035, 1.30 - .13 * max(0, i - 2) ** 1.25, B[(i * 7 + 3) % 10], .35 + i * .205, 1.05 + .012 * (i % 2), 0, bev=.008)
+    for i, (r, h, c) in enumerate(((.085, .62, 0x5a5a58), (.07, .86, 0x7a4a38), (.095, .52, 0x6b7a78), (.06, .74, 0x45423f))): p.cyl(r, r * .96, h, 10, c, .92 + i * .185, 1.08, -.17 + .05 * (i % 2)); p.lathe([(r * .98, 0), (r * 1.32, .01), (r * 1.32, .05), (r * .98, .06)], 10, dim(c, 1.25), .92 + i * .185, 1.08 + h - .05, -.17 + .05 * (i % 2))
+    # behind, a roof like on a house, with shingles; under it the bunk
+    for x, z in ((-1.72, -.72), (-.28, -.76), (-1.72, .74), (-.28, .80)): p.beam([x, .3, z], [x, 1.95, z * .96], .075, 0x5f4938)
+    for s in (-1, 1):
+        for r in range(5):
+            for i in range(7): t = (r + .5) / 5; p.push(-1.86 + i * .285 + .07 * (r % 2), 2.44 - t * .50, s * t * .98, s * .47, 0, p.j(.05)); p.box(.27, .025, .28, dim([0x7a5a48, 0x8a6650, 0x6b5a4c, 0x4f7f74, 0x94694c][(i * 3 + r * 5 + (s > 0)) % 5], 1), 0, 0, 0, bev=.006, wob=.8); p.pop()
+        p.beam([-1.95, 2.46, s * .02], [-1.95, 1.93, s * 1.02], .06, 0x5f4938); p.beam([.02, 2.46, s * .02], [.02, 1.93, s * 1.02], .06, 0x5f4938)
+    p.beam([-2.0, 2.47, 0], [.08, 2.47, 0], .07, 0x5f4938); p.box(1.52, .06, 1.42, 0xa98a66, -1.0, .52, 0); p.box(1.46, .10, 1.24, 0xe2d6b8, -1.0, .58, -.02, bev=.03); p.box(1.02, .10, 1.30, 0x5f7f86, -.80, .66, .0, bev=.035, wob=.8); p.box(.98, .025, .16, 0xe0cc92, -.80, .755, .5, bev=.008); p.box(.32, .11, .62, 0xf0e6cc, -1.52, .68, -.1, bev=.04, wob=.8)
+    # what a ship has: a door, a knocker, a letterbox, a number, one wheel
+    p.push(.62, .30, .855, 0, .17, 0); p.box(.46, .72, .04, 0x4d7f6e, 0, 0, 0, bev=.012); p.box(.54, .05, .06, 0x3a2c22, 0, .72, 0); [p.box(.05, .74, .06, 0x3a2c22, s * .255, 0, 0) for s in (-1, 1)]; p.lathe([(.028, 0), (.045, .008), (.028, .016)], 10, BRASS, 0, 0, 0); p.push(0, .46, .03, math.pi / 2, 0, 0); p.lathe([(.030, 0), (.048, .008), (.030, .018)], 10, BRASS); p.pop(); p.box(.17, .045, .02, BRASS, 0, .24, .022, bev=.004); p.box(.13, .012, .006, 0x3a2c22, 0, .255, .034, bev=0); p.box(.05, .10, .012, 0xf4ecd4, .15, .58, .022, bev=0); p.pop()
+    p.push(1.22, .62, .60, 0, .62, 0); p.push(0, 0, 0, math.pi / 2, 0, 0); p.lathe([(.25, -.02), (.30, -.025), (.30, .025), (.25, .02), (.25, -.02)], 16, [0x86664c, 0x5f4938, 0x86664c, 0x7a5c44], ang=40); p.cyl(.055, .055, .07, 8, 0x5f4938, 0, -.035, 0); p.pop(); [p.beam([math.cos(i * 1.047) * .05, math.sin(i * 1.047) * .05, 0], [math.cos(i * 1.047) * .26, math.sin(i * 1.047) * .26, 0], .03, 0xa98a66) for i in range(6)]; p.pop()
+    # the mast is a tree, because somebody said that ships have trees; and up there lives a crow, knitted
+    p.tube([[.52, .9, .12], [.50, 1.6, .10], [.55, 2.2, .13], [.51, 2.75, .10], [.54, 3.2, .12]], [.07, .062, .052, .04, .022], 8, 0x7d6a52, lump=.06)
+    for a, h, l in ((.4, 1.95, .55), (2.5, 2.2, .62), (4.3, 2.45, .50), (1.3, 2.65, .42), (3.3, 2.85, .36)):
+        e = [.52 + math.sin(a) * l, h + .30, .11 + math.cos(a) * l]; p.tube([[.52, h, .11], [.52 + math.sin(a) * l * .5, h + .12, .11 + math.cos(a) * l * .5], e], [.028, .02, .008], 6, 0x7d6a52)
+        for i in range(9): q = i * 2.4; r = .06 + .022 * i; p.push(e[0] + math.sin(q) * r, e[1] + .05 * math.cos(i * 1.7), e[2] + math.cos(q) * r, .5 + .3 * math.sin(i), q, 0); p.slab([(-.03, 0), (0, -.045), (.045, 0), (.035, .075), (0, .11), (-.035, .07)], .006, [0x6f8f4c, 0x84a058, 0xb59a4a][i % 3], bev=0); p.pop()
+    p.push(.53, 2.60, .22); 
+    for i in range(14): a = i * .45; p.tube([[math.sin(a) * .15, .01 + .012 * (i % 4), math.cos(a) * .15], [math.sin(a + .7) * .17, .04 + .012 * (i % 3), math.cos(a + .7) * .17], [math.sin(a + 1.4) * .14, .02 + .014 * (i % 4), math.cos(a + 1.4) * .14]], .012, 4, [0x8a6e4a, 0xa88a5c, 0x6f5a40][i % 3])
+    p.blob(.085, 0x3f3d4a, 0, .10, 0, .95, .85, 1.15); p.blob(.055, 0x3f3d4a, 0, .20, .06, 1., lump=.04); p.tube([[0, .195, .10], [0, .185, .165]], [.018, .004], 6, 0xd8a048); [p.blob(.009, 0xf4ecd4, s * .035, .215, .098, 1.) for s in (-1, 1)]; p.tube([[-.05, .145, .05], [0, .135, .075], [.05, .145, .05]], .016, 5, 0xb5483c); p.pop()
