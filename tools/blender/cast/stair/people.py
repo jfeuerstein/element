@@ -3,7 +3,7 @@ import town
 from town import *
 from named import wrapped, tape, drawn_up, lean_, around_, leaned, painted, SLIM_
 from elders import *
-from city import beneath, closed, sleeve_free
+from city import beneath, closed, full, laid, sleeve_free
 from folk import thin, hidden      # and not the crowd's, which counts points otherwise
 PI2 = 2 * PI; F_ = PI / 2
 def pole(name, c, d, L0, L1, r, col, knots, dark, n=12, m=7):
@@ -73,7 +73,79 @@ def sela():
     girdle('belt', sf, 'sash', .014, .076, gap=.0120, bulge=.005, S=WOUND(.014, .076), out=True, even=.10, turned=.024); town.snug('belt', sf, .014, .076, .0120); hang('apron', sf, F_ - 1.16, F_ + 1.16, lambda u: dn(1.14) + .035 * abs(2 * u - 1) ** 5, 'panel', None, flutes=fl[1:4], sides=(True, True), lay=.0135, over=70, **{**kw, 'band': .010, 'h0': .062, 'lining': 'panel:30'}); closed('skirtF', 'apron'); p = knot('knot', PS('belt'), 'sash', -.060, .046, ears=1); tails('ends', p, 'sash', [(-.050, -.110, .0110, .0185, 1, .024, 0), (-.084, -.160, .0110, .0185, -1, .028, .004)], out=PS('apron', 'skirtF'), on=.5)
     hidden('skirtF', lambda P: (np.abs((np.arctan2(-P[:, 1], P[:, 0]) - F_ + PI) % PI2 - PI) > 1.00) | (P[:, 2] - HY < dn(1.14) + .060)); shirtfront(); calmback(.020, .003); hidden('trousers', lambda P: P[:, 2] < ty(.45)); s_ = RIG['bind'][RIG['names'].index('head')][0]
     P, F, C = join(*tray(JP['head'] + np.array([0, .017 * s_, .2205 * s_]))); W = W0(len(P)); W[:, J['head']] = 1; add('piece.tray.all', P, F, C, W, N=calm_normals(P, F, 1, .3), L=np.full(len(P), .85)); [thin(k, v) for k, v in dict(coat=.40, trousers=.34, boots=.42, arms=.52).items()]
+def bell(sf, legs, hem, flare=(.050, .046), fl=.6, h0=.078, fall=0., lining='trim:40', length=.30, lay=0., col='coat', band=.022, dens=.62):
+    """The closed skirt of a coat as in outfits.py, with an inside of its own: a named figure is not drawn from within."""
+    H = hem if callable(hem) else lambda a: hem; f = [(.30, .27, .016 * fl, .05), (.98, .24, .014 * fl, .10), (1.70, .25, .016 * fl, .06), (2.45, .26, .015 * fl, .09), (3.0, .22, .012 * fl, .04)]; kw = dict(legs=legs, flare=flare, h0=h0, band=band, hung=True, length=length, dens=dens, fall=fall, lining=lining)
+    hang('skirtF', sf, -.12, PI + .12, lambda u: H(-.12 + (PI + .24) * u), col, 'trim', flutes=f, sides=(True, True), lay=.003, **kw); hang('skirtB', sf, PI - .10, PI2 + .10, lambda u: H(PI - .10 + (PI + .20) * u) - .006, col, 'trim', flutes=[(PI + a, w, g, s) for a, w, g, s in f], front=False, sides=(False, False), lay=-.005, **kw); closed('skirtF')
+def turn_(c, rx, rz, dh=lambda a: 0., n=44):
+    """A closed line round the body: c its middle (x, height over the hip, forward), dh how much higher it runs at an angle. With it the two directions `laid` wants."""
+    A = np.arange(n) / n * PI2; L = np.array([B(c[0] + np.cos(a) * rx, c[1] + dh(a), c[2] + np.sin(a) * rz) for a in A]); return L, *across_(L)
+def across_(L):
+    T_ = np.roll(L, -1, 0) - np.roll(L, 1, 0); T_ /= np.linalg.norm(T_, axis=1, keepdims=True); d = L - L.mean(0); d -= T_ * (d * T_).sum(1)[:, None]; d /= np.linalg.norm(d, axis=1, keepdims=True); return d, np.cross(T_, d)
+def trunk(*names):
+    """The clothes of the trunk without the sleeves: a strap laid on the outermost cloth would else run over an arm that hangs beside it."""
+    q = []
+    for n in names: d = PARTS[n]; f = d['F']; v = np.where(f >= 0, f, f[:, :1]); q.append((d['P'], f[armw(d['W'])[v].max(1) < .12] if n == 'coat' else f, d['W']))
+    return Surf(*join(*q))
+def ropes(name, Q, W, L=.9):
+    P, F, C = join(*Q); Wt = W0(len(P)); W(P, Wt); add(name, P, F, C, Wt, N=calm_normals(P, F, 1, .15), L=np.full(len(P), L))
+def chest_hips(lo=.02, hi=.24):
+    def f(P, W): t = sstep(lo, hi, P[:, 2] - HY); W[:, 1] = t; W[:, 0] = 1 - t
+    return f
+def anka():
+    """Thirty years at the front of the rope. Felt, as wide at the hem as at the shoulder and as deep as it is wide: a door. Two straps cross on it, before and behind, on pads of felt that make the shoulders square, and a broad belt holds them. Bare calves. Behind the hip hangs what is left over of the rope."""
+    g = full(lambda P, s, a: .0150 + a * (.015 * sstep(.03, .13, s) + .008 * np.exp(-((s - .19) / .07) ** 2)) * (1 - sstep(.262, .306, s)) + yoke(P) * .8, .032, .105, .12); sf = shell('coat', g, 60, ball=.050); coat('coat', sf, 'coat', end=.302, hem=.080, S=few(sf, .15), hole=.064, fore=.076, nape=.004); wrapped(sf, .0190, 'coat:35'); neck_follows('coat'); PARTS.pop('shirtneck'); tape('collar', neckrim('coat', F_ - .52, F_ + .52, 24, in_=.0010)[0], PS('coat'), .0080, .0030, 'under', n=40, lift=.0002, wide=4)
+    for k in 'LR': cuff('cuff', sf, k, .268, .306, 'coat:35', gap=.0050, flare=.0060, fold=.0060, lining='trim:35')
+    hands('skin', .262, name='arms', kind=1); legs = trousers('trousers', 'pants', 'gather', rows=[(-.12, .066), (.10, .0720), (.30, .0760), (.60, .0780), (.80, .0800), (.95, .0780), (1.04, .0620), (1.10, .0560)], full=1.0, end=1.08, folds=.9); calves(1.04, 1.93); shoes('boots', 'boot', 'slim', top=1.84, trim='boot:30', band=.010, wide=1.10, long=1.02)
+    bell(sf, legs, dn(.44), flare=(.036, .040), length=.25); on = over_all('coat', 'lapelL'); tr = trunk('coat', 'lapelL'); mm = lambda s: (lambda a: a) if s > 0 else (lambda a: PI - a)
+    for s in (1, -1): m = mm(s); strap(f'pad{"LR"[s < 0]}', [*T(on, (m(F_ - .62), .318), (m(F_ - .66), .392)), B(s * .122, .496, .014), *T(on, (m(3 * F_ + .68), .400), (m(3 * F_ + .60), .310))], on, .0400, .0150, 'coat+16', n=44)
+    on = over_all('coat', 'lapelL', 'padL', 'padR'); tr2 = trunk('coat', 'lapelL', 'padL', 'padR')
+    for s in (1, -1): m = mm(s); strap(f'pull{"LR"[s < 0]}', [*T(tr, (m(PI - .30), .066), (m(F_ + .56), .140), (m(F_ + .02), .250)), *T(on, (m(F_ - .50), .370)), B(s * .120, .505, .014), *T(on, (m(3 * F_ + .56), .385)), *T(tr, (m(3 * F_ + .02), .250), (m(3 * F_ - .60), .120), (m(3 * F_ - .74), .066))], tr2, .0250, .0085, 'trim', n=72); tr2 = trunk('coat', 'lapelL', 'padL', 'padR', 'pullL')
+    for n in ('pullL', 'pullR', 'padL', 'padR'):      # the cloth under a strap may be a sleeve: below the shoulder nothing of it goes with an arm
+        w = PARTS[n]['W']; k = armw(w) * (1 - .7 * sstep(.40, .47, PARTS[n]['P'][:, 2] - HY)); o = armw(w) > 1e-6; w[:, 1] += np.where(o, k, 0); a_ = [J[x + y] for x in 'afh' for y in 'LR']; w[:, a_] *= (1 - np.where(o, k / np.maximum(armw(w), 1e-6), 0))[:, None]
+    girdle('belt', sf, 'sash', .034, .122, gap=.0185, bulge=.004, out=True, even=.10, turned=.016, S=WOUND(.034, .122)); leaned('belt', PS('coat', 'pullL', 'pullR'), .060, .100, .006); Q = []; a0 = 3 * F_ + .78; r_ = reach(trunk('coat', 'belt', 'skirtB'), a0, .02) + .030; e = np.array([np.cos(a0), 0, np.sin(a0)]); t_ = np.array([-np.sin(a0), 0, np.cos(a0)])
+    for i, (w, h, o, z) in enumerate(((.062, .190, .000, .0), (.056, .168, .022, -.012), (.070, .215, .040, .010))):
+        A = np.arange(40) / 40 * PI2; L = np.array([B(*(np.array([0, .085 - h * (1 - np.cos(a)) , 0]) + e * (r_ + o * .75 + .020 * (1 - np.cos(a)) ) + t_ * (np.sin(a) * w * (1 - .25 * np.cos(a)) + z))) for a in A]); Q.append(laid(L, *across_(L), .0105, spacing=.040, m=6, col='#b39c78'))
+    P, F = grid(np.array([[B(*(np.array([0, .078 + y, 0]) + e * (r_ + .014 + np.cos(b) * .034) + t_ * np.sin(b) * .030)) for b in np.arange(14) / 14 * PI2] for y in (-.020, .020)])); F = outward(P, F, np.tile(P.mean(0), (len(P), 1))); Q.append((P, F, PAL['trim'])); ropes('loops', Q, lambda P, W: W.__setitem__((slice(None), 0), 1))
+    under('coat', 'padL', deep=.004); under('coat', 'padR', deep=.004); calmback(.014, .003); hidden('trousers', lambda P: P[:, 2] < ty(.12)); [thin(k, v) for k, v in dict(coat=.36, boots=.40, trousers=.34, arms=.50, calves=.40).items()]
+def veck():
+    """Eighty, and wears the whole rope, because where else would he put it: from under the arms to the knees turn lies on turn, no two quite level, one across all the others and one that has slipped. Out of it look a small nut of a head, two thin arms that count, and two feet. Of the blue shirt there is a collar, a chest and two rolled sleeves."""
+    stoop(.022, .014, .012, small=.018); sf = shell('coat', lambda P, s, a: .0100 + a * (.018 * sstep(.03, .13, s) + .010 * np.exp(-((s - .20) / .08) ** 2)) * (1 - sstep(.268, .310, s)) + yoke(P) * .8, 60, ball=.048); coat('coat', sf, 'coat', end=.300, hem=.060, S=few(sf, .3), hole=.060, fore=.074, nape=.004); wrapped(sf, .0185, 'trim'); q = PARTS['coat']; c = q['P'][np.where(q['F'] >= 0, q['F'], q['F'][:, :1])].mean(1); h_ = c[:, 2] - HY; q['C'] = np.where((h_ > .33) & (c[:, 1] < 0) & (np.abs(c[:, 0]) > .70 * np.interp(h_, [.300, .354, .441, .500], [0, .020, .052, .064])) & np.isin(q['C'], [v for n, v in PAL.items() if n.startswith('under')]), PAL['trim'], q['C']); neck_follows('coat');      # on his round back the band lies further in: beside it no shirt may show
+    PARTS.pop('shirtneck'); tape('collar', neckrim('coat', F_ - .52, F_ + .52, 24, in_=.0010)[0], PS('coat'), .0080, .0030, 'under', n=40, lift=.0002, wide=4)
+    for k in 'LR': cuff('cuff', sf, k, .258, .304, 'trim', gap=.0060, flare=.0070, fold=.0080, lining='trim:35')
+    hands('skin', .258, name='arms', kind=1); trousers('trousers', 'pants', 'gather', rows=[(-.12, .062), (.10, .0640), (.30, .0660), (.60, .0680), (.90, .0720), (1.10, .0720), (1.22, .0560), (1.28, .0500)], full=1.0, end=1.26, folds=.9); calves(1.22, 1.93); shoes('boots', 'boot', 'slim', top=1.84, trim='boot:30', band=.010, wide=1.06, long=1.0)
+    r = .0330; R = np.random.default_rng(8); hs = np.linspace(.262, dn(.94), 10); rx = np.interp(np.linspace(0, 1, 10), [0, .15, .35, .55, .75, 1], [.176, .214, .244, .250, .232, .186]); Q = []; rows = []
+    for i, (h, w) in enumerate(zip(hs, rx)):
+        p, q, t1, t2 = R.uniform(0, PI2), R.uniform(0, PI2), R.uniform(.004, .014), R.uniform(.002, .006); w = w + (.008 if i % 2 else -.004); slip = .110 if i == 9 else 0.
+        L, d, x = turn_((0, h, -.004), w, w * .88, lambda a: t1 * np.cos(a - p) + t2 * np.cos(2 * a - q) - slip * max(0, np.cos(a - 3 * F_ - .9)) ** 2, 48); rows.append(L); Q.append(laid(L, d, x, r, spacing=.062, m=7, col='#ab9775'))
+    L = np.array([B(np.cos(a) * .118, .452 - .020 * np.sin(a) - .062 * max(0, np.sin(a)) ** 1.5, -.012 + np.sin(a) * .108) for a in np.arange(40) / 40 * PI2]); Q.append(laid(L, *across_(L), .0290, spacing=.056, m=7, col='#ab9775')); on = over_all('coat')
+    L = np.array([B(np.cos(a) * .146, .420 - .016 * np.sin(a) - .100 * max(0, np.sin(a)) ** 1.5, -.010 + np.sin(a) * .134) for a in np.arange(44) / 44 * PI2 + .1]); Q.append(laid(L, *across_(L), .0300, spacing=.056, m=7, col='#ab9775'))
+    P, F = grid(np.array([[B(np.cos(a) * (w - .012), h, np.sin(a) * (w - .012) * .88 - .004) for a in np.arange(26) / 26 * PI2] for h, w in [(hs[0] + .012, .100), *zip(hs - .004, rx), (hs[-1] - .004, .110)]])); Q.append((P, outward(P, F, P * [0, 0, 1]), PAL['#ab9775:70']))      # what one sees between two turns is more rope
+    ropes('skirtrope', Q, chest_hips(.0, .22));      # called a skirt: the hands keep clear of it
+    Q = []; a = np.arange(56) / 56 * PI2      # one across all the others, from the left of the chest to the right knee and up again behind
+    L = np.array([(lambda w, h: B(np.cos(q) * w, h, np.sin(q) * w * .88))(float(np.interp(h_, [dn(.70), dn(.3), .0, .15, .25, .32], [.250, .275, .285, .280, .252, .232])) , h_) for q in a for h_ in [.02 + .235 * np.cos(q - .35)]]); Q.append(laid(L, *across_(L), .0300, spacing=.060, m=7, col='#b8a27c')); ropes('across', Q, chest_hips(.0, .22))
+    for k, a0 in enumerate((F_ + .55, 3 * F_ - .4)):      # strips of his shirt hold it together
+        G = []; hh = np.linspace(.300, dn(1.0) - .02, 26); f = lambda h, a: float(np.interp(h, hs[::-1], (rx + .004)[::-1])) + r * (1.02 + .06 * np.cos((h - .262) / (hs[1] - hs[0]) * PI2)) + .004
+        for h in hh: G.append([B(np.cos(a0 + w) * (f(h, a0) + e), h, np.sin(a0 + w) * (f(h, a0) + e) * .90) for w, e in ((-.085, -.006), (-.075, .001), (0, .0025), (.075, .001), (.085, -.006))])
+        P, F = grid(np.array(G)); n_ = normals(P, F).sum(0); P0 = P * [1, 1, 0]; F = F if (normals(P, F) * P0).sum() > 0 else F[:, ::-1]; Wt = W0(len(P)); chest_hips(.0, .22)(P, Wt); add(f'tie{k}', P, F, 'coat:25', Wt, L=np.full(len(P), .8))
+    hidden('coat', lambda P: P[:, 2] - HY > .235); calmback(.016, .004); hidden('trousers', lambda P: P[:, 2] < ty(.62)); [thin(k, v) for k, v in dict(coat=.40, boots=.42, trousers=.40, arms=.52, calves=.42).items()]
+def rin():
+    """Somebody grown has pulled in this jacket for twenty years. On her its shoulders hang down the arms, the sleeves are rolled into two thick rings, and what covered a hip comes to her knees and stands out like a bell. A rope end holds it. Under it two thin legs, in shoes she will grow into."""
+    g = full(lambda P, s, a: .0200 + a * (.026 * sstep(.03, .13, s) + .014 * np.exp(-((s - .20) / .09) ** 2)) + yoke(P) * .8, .052, .10, .16); sf = shell('coat', g, 60, ball=.066); coat('coat', sf, 'coat', end=.335, hem=.040, S=few(sf, .30), hole=.062, fore=.076, nape=.0); wrapped(sf, .0170, 'trim'); neck_follows('coat'); PARTS.pop('shirtneck'); tape('collar', neckrim('coat', F_ - .52, F_ + .52, 24, in_=.0010)[0], PS('coat'), .0080, .0030, 'under', n=40, lift=.0002, wide=4)
+    for k in 'LR': cuff('seam', sf, k, .120, .132, 'coat:35', gap=.0016, flare=.0, fold=.0016); cuff('rollA', sf, k, .252, .306, 'trim', gap=.0090, flare=.0040, fold=.0190, lining='trim:35'); cuff('rollB', sf, k, .298, .346, 'coat:18', gap=.0080, flare=.0050, fold=.0190, lining='trim:35')
+    hands('skin', .300, name='arms', kind=1); legs = trousers('trousers', 'pants', 'gather', rows=[(-.12, .062), (.10, .0640), (.30, .0660), (.60, .0670), (.90, .0680), (1.10, .0680), (1.24, .0560), (1.30, .0500)], full=1.0, end=1.28, folds=.8); calves(1.24, 1.93); shoes('boots', 'boot', 'heavy', top=1.80, trim='boot+16', band=.011, wide=1.20, long=1.12)
+    bell(sf, legs, lambda a: dn(.90) + .016 * np.cos(a - .7), flare=(.128, .120), fl=1.2, h0=.062, fall=.05, length=.40, lining='trim:35'); on = over_all('coat', 'lapelL', 'skirtF', 'skirtB'); Q = []
+    for i, h0 in enumerate((.060, .038)):
+        L = np.array([T(on, (a, h0 + .008 * np.cos(a - 1.2 - i * 2)))[0] for a in np.arange(48) / 48 * PI2]); d = L * [1, 1, 0]; d /= np.linalg.norm(d, axis=1, keepdims=True); L = L + d * .0090
+        for _ in range(3): L = (np.roll(L, 1, 0) + L * 2 + np.roll(L, -1, 0)) / 4
+        Q.append(laid(L, *across_(L), .0118, spacing=.036, m=6))
+    k = T(on, (F_ - .42, .049))[0]; n_ = k * [1, 1, 0]; n_ /= np.linalg.norm(n_); k = k + n_ * .020; Q.append((*blob(k, (.0200, .0170, .0190), 12, 8), PAL['#c9ad7a']))
+    for dx, l, o in ((.018, .105, .030), (-.014, .150, .040)): Q.append((*rope([k, k + np.array([dx, 0, -.030]) + n_ * .010, k + np.array([dx * 1.5, 0, -l]) + n_ * o], np.interp(np.linspace(0, 1, 12), [0, .82, .86, 1], [.0095, .0100, .0120, .0150]), n=12, m=6), PAL['#c9ad7a']))
+    ropes('belt', Q, lambda P, W: W.__setitem__((slice(None), 0), 1)); calmback(.012, .002); hidden('trousers', lambda P: P[:, 2] < ty(.50)); [thin(k, v) for k, v in dict(coat=.40, boots=.40, trousers=.38, arms=.52, calves=.42).items()]
 CAST = {
+    'stair.anka': dict(wear=anka, armfree=.24, footfree=1.0, need=('coat', 'trousers', 'skirtF', 'skirtB', 'boots', 'belt'), body=dict(waist=1.0, t=.80, arm=1.22, fore=1.26, thigh=1.14, calf=1.30, hand=1.04, trunk=[(-.12, 1.16, 1.20, 1.20), (.0, 1.30, 1.42, 1.24), (.09, 1.50, 1.62, 1.30), (.17, 1.52, 1.66, 1.30), (.25, 1.40, 1.52, 1.30), (.33, 1.22, 1.32, 1.28), (.39, 1.12, 1.14, 1.20), (.45, 1.06, 1.04, 1.12)], armline=[(0, 1.10), (.08, 1.14), (.17, 1.10), (.25, 1.0), (.31, 1.12), (.38, 1.06), (.47, 1.0), (.5, 1.0)])),
+    'stair.veck': dict(wear=veck, armfree=.26, footfree=1.2, need=('coat', 'trousers', 'skirtrope', 'boots', 'collar'), body=dict(waist=.96, t=.80, arm=.72, fore=.72, thigh=.76, calf=.74, hand=1.02, trunk=[(-.12, .94, .94, .98), (.0, .96, .98, 1.02), (.09, 1.0, 1.02, 1.04), (.18, 1.0, .98, 1.08), (.27, .98, .90, 1.06), (.36, .95, .86, 1.06), (.45, .95, .88, 1.08)], armline=[(0, 1.04), (.08, 1.0), (.18, .94), (.262, .94), (.32, .97), (.42, 1.0), (.5, 1.0)])),
+    'stair.rin': dict(wear=rin, armfree=.245, footfree=1.2, need=('coat', 'trousers', 'skirtF', 'skirtB', 'boots', 'belt'), body=dict(waist=1.0, t=.55, arm=.82, fore=.84, thigh=.86, calf=.90, hand=.98, trunk=[(-.12, .98, 1.02, .96), (.0, 1.0, 1.06, .96), (.10, 1.06, 1.12, 1.0), (.20, 1.04, 1.06, 1.0), (.36, .96, .94, .98)])),
     'stair.sela': dict(wear=sela, armfree=.24, need=('coat', 'shirt', 'trousers', 'skirtF', 'skirtB', 'boots', 'belt', 'apron'), body=dict(waist=1.0, t=.85, arm=1.34, fore=1.26, thigh=1.10, calf=1.05, hand=1.0, trunk=[(-.12, 1.46, 1.55, 1.45), (.0, 1.92, 2.30, 1.70), (.09, 2.20, 2.88, 1.78), (.17, 2.10, 2.98, 1.74), (.25, 1.72, 2.74, 1.62), (.33, 1.28, 2.10, 1.46), (.39, 1.10, 1.44, 1.28), (.45, 1.05, 1.12, 1.14)], armline=[(0, 1.06), (.08, 1.16), (.17, 1.14), (.25, 1.02), (.31, 1.12), (.38, 1.06), (.47, 1.0), (.5, 1.0)])),
     'stair.eda': dict(wear=eda, armfree=.26, footfree=.98, two=True, need=('coat', 'trousers', 'under', 'skirtL', 'skirtR', 'skirtB', 'boots', 'collar', 'belt'), body=dict(waist=.96, t=.80, arm=.74, fore=.76, thigh=.78, calf=.78, hand=1.0, trunk=[(-.12, .94, .94, .98), (.0, .96, .98, 1.02), (.09, 1.04, 1.06, 1.08), (.18, 1.03, 1.0, 1.10), (.27, 1.0, .92, 1.08), (.36, .97, .88, 1.08), (.45, .96, .90, 1.10)], armline=[(0, 1.04), (.08, 1.0), (.18, .94), (.262, .94), (.32, .97), (.42, 1.0), (.5, 1.0)])),
 }
