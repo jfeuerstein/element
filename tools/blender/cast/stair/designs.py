@@ -1,6 +1,7 @@
 """Hair and what sits in it for the people of the great city, one function each, as in ../designs.py, and `carve`: what age does to the shape of a head before anything grows on it."""
 from hair import *
 from designs import who, two, line, pull, tuft, X
+import straw
 def carve(h, D, gain=1.5, soft_=2):
     """Presses hollows into the skull and raises ridges: (x, y, half width, half height, how far out, z it has to lie ahead of), on both sides. The light follows the new shape a little more than it should, or it would be lost under a drawn face. Mouth, nose and lids are left alone: the game draws them."""
     d = dict(h.d); P = d["H"]; F = d['F']; p = h.p; N0 = normals(P, F); q = P * [1, 0, 1] + [0, 0, .012]; q = unit(np.stack([P[:, 0], np.where(P[:, 1] < .02, 0, (P[:, 1] - .09) * .5), P[:, 2] + .012], 1)); o = np.zeros(len(P))
@@ -294,3 +295,34 @@ def hask(h):
     h.cap([(0, .1760), (16, .1765), (28, .1800), (38, .1745), (45, .1600), (52, .1490), (60, .1440), (65, .1240), (70, .1010), (75, .0880), (80, .0900), (87, .1040), (95, .1100), (106, .1060), (118, .0920), (128, .0640), (142, .0420), (160, .0330), (180, .0310)], th=.0100, K=(180, .186), nphi=80, nth=10, rise=.35, paint=lambda q, a: GREY if 54 < abs(a) < 118 and q[1] < .150 - .0011 * abs(abs(a) - 72) - .010 * np.sin(a * .38) else HAIR); cut = cutter(h)
     for a, y, way, L, w in ((-30, 48, 78, .052, .0085), (-9, 53, 74, .056, .0095), (12, 52, 64, .046, .0085)): cut(a, y, way, L, w, up=.0100, th=.34)
     for a, y, way, L, w in ((122, 6, -6, .030, .0150), (-122, 6, 6, .030, .0150), (146, -8, -8, .030, .0155), (-144, -8, 8, .030, .0155), (170, -14, -4, .030, .0150), (-168, -14, 6, .028, .0150)): cut(a, y, way, L, w, up=.0095, th=.22)
+def straw_hood(h, rows, door, layers, strokes=()):
+    """A hood of straw that stands by itself round a head, open in front. rows from the foot up: (height, half width, how far forward, how far back); door: how far round it is open at a height (height, degrees to each side); layers, from the top down, as in straw.py: (upper edge, lower edge, tufts, how many rows of points between). A shell of its own carries them, of which one sees the inside. t runs from one side of the door round the back to the other."""
+    q = np.array(rows, float); y = q[:, 0]; Y = np.concatenate([y[:1], np.linspace(y[0] + .012, y[-2], 14), y[-1:]]); R = np.stack([np.interp(Y, y, q[:, k]) for k in (1, 2, 3)], 1); d = np.array(door, float); z0 = -.014; n = 40; mid = np.array([0, .08, z0])
+    for _ in range(2): R[1:-1] = (R[:-2] + 2 * R[1:-1] + R[2:]) / 4
+    def at(a, Y_, off=0.):      # a in degrees from the front, + to her left
+        r = np.array([np.interp(Y_, Y, R[:, k]) for k in range(3)]) + max(0, Y[0] - Y_) * .25; w = np.radians(a); c = np.cos(w); return np.array([np.sin(w) * (r[0] + off), Y_, z0 + c * ((r[1] if c > 0 else r[2]) + off)])
+    a0 = lambda v: np.interp(v, d[:, 0], d[:, 1]); pos = lambda t, v, off: at(a0(v) + (360 - 2 * a0(v)) * t, v, off)
+    G = np.array([[pos(j / (n - 1), v, -.008) for j in range(n)] for v in Y[1:]]); P, F = grid(G, False); F = F if (normals(P, F) * (P - mid)).sum() < 0 else F[:, ::-1]; N = normals(P, F); F = F[np.array([len({tuple(np.round(P[v], 5)) for v in f}) > 2 for f in F])]; h.add(P, F, HATD, N=N, to='gear', K=0, L=.35, cen=mid)
+    over = None
+    for i, (top, hem, T, m) in enumerate(layers):
+        P, F, C, over = straw.row(pos, top, hem, T, .75, over=over, strokes=strokes, band=.0045, shade=.018, lift=(.0, .012), bulge=.010, mids=m, seed=i, uneven=.007); F = np.array(F); F = F if (normals(P, F) * (P - mid)).sum() > 0 else F[:, ::-1]; N = unit(normals(P, F) * .8 + unit(P - mid) * .2); C = np.array([str(c) if isinstance(c, str) else 'straw' for c in C]); ok = np.array([len({tuple(np.round(P[v], 5)) for v in f}) > 2 for f in F])
+        for what, c, L in (('straw', HAT, .95), ('shade', HATD, .8), ('stroke', HATD, .9), ('line', HATD, .3)):
+            f = F[ok & (C == what)]; f = f[np.linalg.norm(np.cross(P[f[:, 2]] - P[f[:, 0]], P[f[:, 3]] - P[f[:, 1]]), axis=1) > 2e-7]
+            if len(f): u = np.unique(f); k = np.full(len(P), -1); k[u] = np.arange(len(u)); z = np.linalg.norm(normals(P[u], k[f]), axis=1) < .5; print(what, len(f), 'flat', int(z.sum())); h.add(P[u], k[f], c, N=N[u], to='gear', K=0, L=L, cen=mid)
+    return at, a0
+@who('stair.miryel')
+def miryel(h):
+    # a haystack with a door in it. The hood stands by itself, three rows of straw laid one over the other; its top is tied off with a green cord and has fallen over. Under it one fringe, cut straight across with garden shears, and no longer all brown. Forty years, most of them out of doors: the weight of the face has gone down to the jaw
+    e, l, n, m = h.p.ey, h.p.low, h.p.ny, h.p.my; h.line = False; carve(h, [(.0540, l(.050) + .014, .018, .017, .0066, -.01), (.0400, l(.034) + .010, .014, .012, .0044, .0), (.0600, e - .030, .016, .014, .0026, .0), (.0500, e - .046, .012, .008, -.0016, .0), (.0, l(-.004), .030, .009, .0030, .0)])
+    fold(h, [(18, n + .0005), (24, n - .0065), (28.5, m + .0025), (29.5, m - .0055)], .0014); fold(h, [(42.5, e - .0005), (48.5, e + .0030)], .0009, .85); fold(h, [(42.0, e - .0055), (48.0, e - .0085)], .0009, .85); fold(h, [(36, e - .0130), (29, e - .0175), (20, e - .0165)], .0009, .7)
+    h.cap([(0, .1580), (24, .1560), (44, .1480), (58, .1300), (70, .1100), (84, .0980), (100, .1000), (120, .0700), (150, .0520), (180, .0500)], th=.0070, K=(180, .186), nphi=48, nth=6)
+    w = [(-41, .1330), (-28, .1300), (-13, .1262), (4, .1240), (20, .1252), (34, .1290), (45, .1360)]
+    for i, (a, y) in enumerate(w): h.lock([(a * .72, .1800, .0040), (a * .92, .1600, .0130), (a, y + .010, .0110), (a * 1.01, y, .0040)], [.0150, .0165, .0155, .0110], th=.0075, n=8, m=7)
+    for a, y, w_ in ((-33, .1318, .0046), (-20, .1290, .0030), (12, .1254, .0050), (17, .1262, .0026), (39, .1318, .0052)): h.lock([(a * .74, .1800, .0060), (a * .93, .1600, .0152), (a, y + .010, .0134), (a * 1.01, y + .0012, .0060)], [w_ * .7, w_, w_ * .9, w_ * .45], th=.0062, n=7, m=5, c=GREY)
+    top = e + .1440; T = straw.tufts; at, a0 = straw_hood(h, [(e - .152, .158, .138, .160), (e - .120, .150, .133, .156), (e - .070, .141, .127, .150), (e - .010, .133, .121, .145), (e + .035, .127, .118, .139), (e + .075, .113, .110, .126), (e + .105, .090, .092, .103), (e + .130, .054, .057, .066), (top, .012, .014, .016)],
+        [(e - .200, 36), (e - .152, 38), (e - .120, 48), (e - .085, 58), (e - .030, 66), (e + .010, 66), (e + .040, 60), (e + .062, 46), (e + .076, 24), (e + .083, .0), (1., 0)], [(top, e + .030, T(9, 31, long=(.014, .032), wide=.030), 4), (e + .066, e - .058, T(8, 32, long=(.016, .036), wide=.034), 2), (e - .022, e - .140, T(9, 33, long=(.020, .046), wide=.034), 2)],
+        [(.09, e + .12, e - .13, .0130), (.27, e + .11, e - .05, .0090), (.42, e + .12, e - .13, .0135), (.60, e + .11, e - .03, .0090), (.74, e + .12, e - .13, .0135), (.91, e + .10, e - .13, .0125)])
+    ys = np.concatenate([np.linspace(e - .150, e + .076, 15)]); twisted(h, curve([at(-a0(v), v, .004) for v in ys] + [at(0, e + .0850, .004)] + [at(a0(v), v, .004) for v in ys[::-1]], 40), .0125, col=HAT, closed=False, spacing=.027, m=7, stroke=.22)
+    c = np.array([0, top - .006, -.014]); a = np.arange(10) / 10 * 2 * np.pi; twisted(h, [c + [np.cos(q) * .0190, -.004, np.sin(q) * .0190] for q in a], .0050, col=TRIM, spacing=.014, m=5)
+    for p, w_ in (([(0, -.010, 0), (.004, .020, .002), (.022, .038, .004), (.050, .030, .004)], .0190), ([(.004, .004, .006), (.016, .026, .014), (.040, .028, .022), (.062, .010, .026)], .0130), ([(-.004, .004, -.006), (.008, .028, -.012), (.030, .036, -.020), (.056, .020, -.028)], .0125)): h.tail([c + np.array(q) for q in p], w_, w_ * .85, prof=((0, .75), (.35, 1.), (.7, .8), (1, .05)), n=10, m=8, c=HAT, L=.95, rad=.2, to='gear', cen=c + [.02, .01, 0])
+    patch(h, [(-30, e - .0190), (-18, e - .0185), (-7, e - .0165), (0, e - .0135), (7, e - .0165), (18, e - .0185), (30, e - .0195)], .0085, n=26, m=5, c=TIE, rag=.10)      # sunburnt, and that is all: over the bridge of the nose and the tops of the cheekbones (the colour of `sash`, which the body does not use)
