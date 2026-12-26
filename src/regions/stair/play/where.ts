@@ -23,7 +23,7 @@ export const STAND = {
 } as const;
 
 /** The gate of the First: the peg where the windle goes on, and where one stands to turn it. */
-export const GATE = { peg: at(F1, L1 - 1.4, 70.4, Q1, H), stand: at(F1, L1 - 2.7, 70.9, Q1, H) };
+export const GATE = { peg: at(F1, L1 - 1.4, 70.4, Q1, H), stand: at(F1, L1 - 2.7, 70.9, Q1, H), /** right before the two square pegs, looking up the lock: the arrow up on the left, the arrow down on the right */ work: at(F1, L1 - 1.4, 72.2, Q1, PI), /** at the end of the wall, over those who wait */ wave: at(F1, L1 - 1.3, 77, Q1, 0) }, /** something at the lock, in the frame of the First: x to the right as one looks up the river, z down it */ inLock = (x: number, z: number, y: number): Spot => at(F1, x, z, y), LOCK = { top: Q1, mid: (LOCK1.x0 + LOCK1.x1) / 2, edge: L1 } as const;
 /** Along the lock: in the river before the gate, in the chamber, out in the basin (z in the frame of the First). `lane`: a place in it. */
 export const LANE = { wait: 89, in: 61, out: 30, gone: -30 }, lane = (z: number, y: number): Spot => at(F1, (LOCK1.x0 + LOCK1.x1) / 2, z, y);
 /** From where the lock is seen while it is worked: over the shoulder of whoever turns the windle. And from the wall down to those who wait. */

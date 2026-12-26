@@ -6,7 +6,7 @@ export type Mark = 0 | 1 | 2; export const MARK = [-4, 0, 1.6] as const, SPEED =
 export const WORKS = BASINS.filter(b => b.works).map(b => b.n);
 export type Way = 'basin' | 'low' | 'high' | 'on low' | 'on high';
 /** The chamber of a lock: it stands in basin `n` and reaches down to the one below. `y` its water, `open` how far its two gates stand open, 0 to 1. */
-export interface Chamber { n: number; y: number; want: 0 | 1; low: number; high: number; /** seconds it has stood up there with nobody in it */ idle: number }
+export interface Chamber { n: number; y: number; want: 0 | 1; low: number; high: number; /** seconds it has stood up there with nobody in it */ idle: number; /** somebody stands at the pegs: so fast the water moves, metres a second, and not by itself (play/lock.ts) */ hand?: number }
 /**
  * Only the mark is ever set and saved, never a level half way. `busy` says whether somebody is in the way (in a culvert, or in a gate that is closing, or `on low`, `on high`: walking over a gate that is about to open): the water waits for him.
  * What leaves a basin raises the next one below by one mark, if that one works and does not stand at bird; otherwise it runs into the Race.
@@ -34,8 +34,8 @@ export class Locks {
     for (const c of this.chambers) {
       const lo = this.y[c.n - 1], hi = this.y[c.n], to = c.want ? hi : lo, there = Math.abs(to - c.y) < 0.015, shut = (g: 'low' | 'high') => { if (c[g] > 0 && !this.busy(c.n, g)) c[g] = Math.max(0, c[g] - dt / 4); }, open = (g: 'low' | 'high') => { if (c[g] > 0 || !this.busy(c.n, `on ${g}`)) c[g] = Math.min(1, c[g] + dt / 4); };
       if (c.want) shut('low'); else shut('high'); if (c.want ? c.low > 0 : c.high > 0) { /* the gate on the side it leaves is still open: the water there comes along */ c.y = c.want ? lo : hi; continue; }
-      if (there) { c.y = to; open(c.want ? 'high' : 'low'); } else c.y += Math.min(Math.abs(to - c.y), FILL * dt) * Math.sign(to - c.y);
-      if (c.want && c.high === 1) { c.idle = this.inside(c.n) ? 0 : c.idle + dt; if (c.idle > 45) c.want = 0; }
+      if (there) { c.y = to; open(c.want ? 'high' : 'low'); } else if (c.hand !== undefined) c.y = c.want ? Math.min(to, c.y + Math.max(0, c.hand) * dt) : Math.max(to, c.y + Math.min(0, c.hand) * dt); else c.y += Math.min(Math.abs(to - c.y), FILL * dt) * Math.sign(to - c.y);
+      if (c.want && c.high === 1 && c.hand === undefined) { c.idle = this.inside(c.n) ? 0 : c.idle + dt; if (c.idle > 45) c.want = 0; }
     }
   }
 }

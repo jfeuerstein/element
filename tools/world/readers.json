@@ -74,7 +74,10 @@
   },
   "src/regions/stair/play/crew.ts": {
     "matrix": [1, "the shoulder a strap hangs from: comes back through trueAt()"],
-    "copies": [2, "rope and loops: built round a place of their own under the barge, and the mesh hangs there"]
+    "copies": [1, "the loops: built round a place of their own under the barge, and the mesh hangs there"]
+  },
+  "src/regions/stair/play/rods.ts": {
+    "copies": [1, "rope and sticks: built round a round place near by, and the mesh hangs there"]
   },
   "src/render/falls.ts": {
     "pattern": [1, "a difference to the lens"],

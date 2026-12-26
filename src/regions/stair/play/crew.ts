@@ -11,6 +11,7 @@ import { animate, growing, type Look, type Pose, type Rig, unmake } from '../../
 import type { Pull } from '../../../models/pull';
 import { inkMat } from '../../../render/ink';
 import { barge, beside, path, river } from '../places/gullet';
+import { Rods } from './rods';
 import { AHEAD, CREW, MINE, WALKS } from './course';
 /** The sixteen at the rope, the rope itself with its thirty-seven empty loops, Rin who knocks, and the feet of everybody, you included. `Course` says how they lean; here they are bodies on a path. They stand in for themselves until the hauling clothes are there (order M1e: `s_rope`): whoever makes them puts them into `LOOKS`. */
 const linen = [0xe6dcc4, 0xd8d6c8, 0xe9d8b4, 0xd6c9b0, 0xc9c4b4, 0xe2d2bc], skin = [0xc98d62, 0xb87a50, 0xe0b088, 0x8a5a3c, 0xd8a47a, 0xa8704a, 0xcf9668], hair = [0x2a1d1c, 0x5a3220, 0x3a2418, 0x9a9288, 0x7a3a24];
@@ -32,21 +33,19 @@ export class Feet {
 const across = (side: number) => -0.08 + 0.46 * side;
 interface One { rig: Rig | null; loop: number; feet: Feet; pull: Pull; s: number; off: number; shT: number; shade: number; shoulder: THREE.Vector3; hip: THREE.Vector3; back: THREE.Vector3 }
 export class Crew {
-  group = new THREE.Group(); people: One[]; rin: One; me: Pull = { lean: 0, l: [0, 0], r: [0, 0], down: 0, way: 0, look: 0, t: 0, left: true }; feet = new Feet(); /** how many bodies are still to come */ left = WALKS.length + 1; private rods: THREE.InstancedMesh; private loops: THREE.InstancedMesh; private n = 0; private base = V(); private jobs: Generator<void, void>[] = []; private swing = 0; private lastV = 0; private knock = 1; /** `held`: they are in the loops. `rest`: the rope lies on the path. */ mode: 'away' | 'held' | 'rest' = 'away'; s = 0; b = 0;
+  group = new THREE.Group(); people: One[]; rin: One; me: Pull = { lean: 0, l: [0, 0], r: [0, 0], down: 0, way: 0, look: 0, t: 0, left: true }; feet = new Feet(); /** how many bodies are still to come */ left = WALKS.length + 1; private rods = new Rods(330); private loops: THREE.InstancedMesh;  private jobs: Generator<void, void>[] = []; private swing = 0; private lastV = 0; private knock = 1; /** `held`: they are in the loops. `rest`: the rope lies on the path. */ mode: 'away' | 'held' | 'rest' = 'away'; s = 0; b = 0;
   constructor(private g: Game) {
     const one = (loop: number): One => ({ rig: null, loop, feet: new Feet(), pull: { lean: 0, l: [0, 0], r: [0, 0], down: 0, way: loop % 3, look: 0, t: loop * 1.7, left: true }, s: 0, off: 0, shT: 0, shade: 1, shoulder: V(), hip: V(), back: V() });
-    this.people = WALKS.map(one); this.rin = one(0); const rod = new THREE.CylinderGeometry(0.5, 0.5, 1, 7, 1, true), mat = inkMat({ paint: 0, key: 'rope' }); this.rods = new THREE.InstancedMesh(rod, mat, 330); this.rods.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(330 * 3).fill(1), 3);
+    this.people = WALKS.map(one); this.rin = one(0); this.group.add(this.rods.mesh);
     const q = new Geo(), P: [number, number, number][] = [], n = 14; for (let a = 0; a <= n; a++) { const t = a / n; P.push([0, -0.74 * (0.5 - 0.5 * Math.cos(t * Math.PI * 2)), Math.sin(t * Math.PI * 2) * (0.05 + 0.09 * Math.sin(t * Math.PI))]); } for (let a = 0; a < n; a++) { const u = Math.sin(((a + 0.5) / n) * Math.PI) ** 3; q.beam(P[a], P[a + 1], 0.07 + 0.12 * u, 0x9a8262, 0.026 + 0.016 * u); }
-    this.loops = new THREE.InstancedMesh(q.build(), inkMat({ paint: 0, vertexColors: true, side: THREE.DoubleSide, key: 'loop' }), CREW.loops); for (const m of [this.rods, this.loops]) { m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.userData.region = true; this.group.add(m); } this.group.visible = false; g.w.sc.add(this.group);
+    this.loops = new THREE.InstancedMesh(q.build(), inkMat({ paint: 0, vertexColors: true, side: THREE.DoubleSide, key: 'loop' }), CREW.loops); for (const m of [this.loops]) { m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.userData.region = true; this.group.add(m); } this.group.visible = false; g.w.sc.add(this.group);
   }
   /** Puts them together, `ms` milliseconds a picture, the nearest of them first. */
   pump(ms = 2.5) { const t0 = performance.now(); do this.put(); while (this.left > 0 && performance.now() - t0 < ms); return this.left; }
   private put() { if (!this.jobs.length && this.left > 0 && !this.begun) { this.begun = true; let L: Look[] = []; const make = (o: One, l: () => Look) => (function* (c: Crew): Generator<void, void> { const r = yield* growing(l()); r.root.rotation.order = 'YXZ'; r.root.visible = false; r.mesh.userData.fine = 0.72; r.hull.userData.fine = 0.42; c.group.add(r.root); o.rig = r; c.left--; })(this); this.jobs.push((function* () { L = yield* LOOKS(); })()); this.people.map((o, i) => ({ o, i, d: Math.abs(o.loop - MINE) })).sort((a, b) => a.d - b.d).forEach(({ o, i }) => this.jobs.push(make(o, () => L[i]))); this.jobs.push(make(this.rin, () => RIN)); } if (this.jobs.length && this.jobs[0].next().done) this.jobs.shift(); }
   private begun = false; /** the four nearest to the eye: only they throw a shadow of their own */ private near: One[] = [];
   private nearest() { const c = this.g.w.cam.position, d = (o: One) => { const q = o.rig?.root.position; return q && o.rig!.root.visible ? Math.hypot(q.x - c.x, q.y - c.y, q.z - c.z) : 1e9; }; this.near = [...this.people, this.rin].filter(o => d(o) < 12).sort((a, b) => d(a) - d(b)).slice(0, 4); }
-  private rod(a: THREE.Vector3, b: THREE.Vector3, w: number, c: THREE.Color, h = w, flat?: THREE.Vector3) {
-    if (this.n >= 330) return; Y.subVectors(b, a); const L = Y.length(); if (L < 1e-3) return; Y.divideScalar(L); X.copy(flat ?? (Math.abs(Y.y) > 0.9 ? X.set(1, 0, 0) : X.set(0, 1, 0))).cross(Y).normalize(); Z.crossVectors(X, Y); M.makeBasis(X.multiplyScalar(w), Y.multiplyScalar(L + w * 0.3), Z.multiplyScalar(h)); M.setPosition((a.x + b.x) / 2 - this.base.x, (a.y + b.y) / 2 - this.base.y, (a.z + b.z) / 2 - this.base.z); this.rods.setMatrixAt(this.n, M); this.rods.instanceColor!.setXYZ(this.n, c.r, c.g, c.b); this.n++;
-  }
+  private rod(a: THREE.Vector3, b: THREE.Vector3, w: number, c: THREE.Color, h = w, flat?: THREE.Vector3) { this.rods.rod(a, b, w, c, h, flat); }
   /** Whether somebody is in the picture at all: skinned bodies are not asked by the drawing. */
   private sees(x: number, y: number, z: number) { const c = this.g.w.cam; A.set(x, y, z); drawn(A); A.applyMatrix4(c.matrixWorldInverse); const d = -A.z, t = Math.tan((c.fov * Math.PI) / 360); return d > -1 && Math.abs(A.y) < d * t + 1.6 && Math.abs(A.x) < d * t * c.aspect + 1.6; }
   private body(o: One, dt: number, t: number, pose: Pose, yaw: number, still = false) {
@@ -75,9 +74,9 @@ export class Crew {
   }
   /** The stick, and for Rin the piece of rail she knocks on. */
   private stick(r: Rig, rail: boolean) { const at = (h: THREE.Object3D, v: THREE.Vector3) => { h.updateWorldMatrix(true, false); return trueAt(v.setFromMatrixPosition(h.matrixWorld)); }, h = at(r.hL, A), yaw = r.root.rotation.y, f = V(Math.sin(yaw), 0, Math.cos(yaw)), e = V().copy(h).addScaledVector(f, 0.42); e.y += 0.16; this.rod(V().copy(h).addScaledVector(f, -0.12), e, 0.03, HEMP); if (rail) { const q = at(r.hR, C), b = V().copy(q); q.y += 0.05; b.y -= 0.34; b.addScaledVector(f, 0.06); this.rod(q, b, 0.07, IRON, 0.03); } }
-  private hang(i: number, p: THREE.Vector3, yaw: number, tip: number, tall: number) { const m = M.makeRotationFromEuler(E.set(tip, yaw, 0, 'YXZ')); m.scale(S.set(1, tall, 1)); m.setPosition(p.x - this.base.x, p.y - this.base.y, p.z - this.base.z); this.loops.setMatrixAt(i, m); }
-  private begin(s: number) { const q = river(s); this.base.set(Math.round(q.x), Math.round(q.y), Math.round(q.z)); this.nearest(); this.rods.position.copy(this.base); this.loops.position.copy(this.base); this.n = 0; }
-  private end() { this.rods.count = this.n; this.rods.instanceMatrix.needsUpdate = this.rods.instanceColor!.needsUpdate = this.loops.instanceMatrix.needsUpdate = true; }
+  private hang(i: number, p: THREE.Vector3, yaw: number, tip: number, tall: number) { const m = M.makeRotationFromEuler(E.set(tip, yaw, 0, 'YXZ')); m.scale(S.set(1, tall, 1)); m.setPosition(p.x - this.rods.base.x, p.y - this.rods.base.y, p.z - this.rods.base.z); this.loops.setMatrixAt(i, m); }
+  private begin(s: number) { const q = river(s); this.nearest(); this.rods.begin(q.x, q.y, q.z); this.loops.position.copy(this.rods.base); }
+  private end() { this.rods.end(); this.loops.instanceMatrix.needsUpdate = true; }
   /** From the last loop to the bow. It hangs into the water when nobody pulls. */
   private tow(from: THREE.Vector3, b: number, o: { off: number; yaw: number } | undefined, taut: number) { const yaw = o?.yaw ?? 0, w = beside(b, o?.off ?? 0.4, 1.5), h = w.ry + yaw, to = V(w.x + Math.sin(h) * 7.4, w.y, w.z + Math.cos(h) * 7.4), a = from.clone(), c = V(); for (let i = 1; i <= 18; i++) { const u = i / 18; c.lerpVectors(from, to, u); c.y -= (2.4 - 1.9 * taut) * 4 * u * (1 - u) * 0.7; const low = river(b + (1 - u) * 34).y - 0.1; c.y = Math.max(c.y, low); this.rod(a, c, 0.055, HEMP); a.copy(c); } }
   /** They have laid it down: the rope is on the path, and they sit and stand beside it. `s` is where your loop lies. */
@@ -89,6 +88,6 @@ export class Crew {
     for (let n = 1; n <= CREW.loops; n++) { on(n, c); c.y += 0.02; const w = path(loop(n)); this.hang(n - 1, c, w.ry - Math.PI / 2 + 0.5 * Math.sin(n * 7.3), Math.PI / 2 - 0.06, 1); } this.loops.count = CREW.loops; this.end();
   }
   hide() { this.mode = 'away'; this.group.visible = false; }
-  drop() { this.jobs.length = 0; for (const o of [...this.people, this.rin]) if (o.rig) { unmake(o.rig); o.rig = null; } this.g.w.sc.remove(this.group); for (const m of [this.rods, this.loops]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); m.dispose(); } }
+  drop() { this.jobs.length = 0; for (const o of [...this.people, this.rin]) if (o.rig) { unmake(o.rig); o.rig = null; } this.g.w.sc.remove(this.group); this.rods.drop(); for (const m of [this.loops]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); m.dispose(); } }
 }
 const E = new THREE.Euler(), S = V();
