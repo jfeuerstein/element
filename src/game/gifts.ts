@@ -38,9 +38,10 @@ export class Gifts {
   plan(): { x: number; z: number; y: number; dx: number; dz: number; L: number; rise: number } | string {
     const g = this.g, p = g.pl.p, ph = g.w.ph, A = g.aim, far = TU.roadMax * (this.more('dao') ? 1.5 : 1), f = Math.hypot(A.x, A.z) || 1e-3, dx = A.x / f, dz = A.z / f, ey = p.y + 1.55, d = ph.ray(p.x, ey, p.z, A.x, A.y, A.z, far, 0.35, 0.05); let L = 0, y = p.y;
     if (d < far) { // on to what is looked at, and up on it if its top is near
-      L = d * f; const x = p.x + dx * (L + 0.9), z = p.z + dz * (L + 0.9), hit = ey + A.y * d, top = ph.ground(x, z, hit + 3.2, 0).y; y = top > hit - 1 ? top : hit; if (top > hit - 1) L += 0.7;
-    } else { // over a gap: to where the land comes up again
-      let low = false; for (let s = 5; s < far && !L; s += 1) { const h = ph.ground(p.x + dx * s, p.z + dz * s, p.y + 3, 0).y; if (h < p.y - 2) low = true; else if (low) { L = s + 0.6; y = h; } } if (!L) { L = far * 0.75; y = p.y + clamp(A.y / f, -0.5, 0.7) * L; }
+      L = d * f; const x = p.x + dx * (L + 0.9), z = p.z + dz * (L + 0.9), hit = ey + A.y * d, top = ph.ground(x, z, hit + 3.2, 0).y; y = top > hit - 1 ? top : hit; if (top > hit - 1) L += 0.7; /* the ground in front of one's own feet is no place to build a road to: the camera looks down a little by itself, and what is meant lies behind it */ let use = Math.abs(y - p.y) > 1.6; for (let s = 1; s < L && !use; s += 0.7) if (p.y + ((y - p.y) * s) / L - ph.ground(p.x + dx * s, p.z + dz * s, p.y + 3, 0).y > 1.2) use = true; if (!use) L = 0;
+    }
+    if (!L) { // over a gap: to where the land comes up again
+      let low = false; for (let s = 5; s < far && !L; s += 1) { const h = ph.ground(p.x + dx * s, p.z + dz * s, p.y + 3, 0).y; if (h < p.y - 2) low = true; else if (low) { L = s + 0.6; y = h; } } if (!L && !low && d < far) return 'near'; if (!L) { L = far * 0.75; y = p.y + (d < far && A.y < 0 ? 0 /* level, if it was only the floor that was looked at */ : clamp(A.y / f, -0.5, 0.7)) * L; }
     }
     if (L < 3.5) return 'near'; const rise = clamp(y - p.y, -TU.roadRise * L, TU.roadRise * L); return { x: p.x, y: p.y, z: p.z, dx, dz, L, rise };
   }
@@ -56,6 +57,8 @@ export class Gifts {
         const c = ph.add({ x: q.x + q.dx * m, z: q.z + q.dz * m, y0: b, y1: at(s0) + 0.02, ramp: at(s1) + 0.02, hw: 1.08, hd: (s1 - s0) / 2, s: q.dx, c: q.dz, dyn: true, climb: true, surf: 'stone', off: true } as Col); R.cols.push({ c, at: piers[Math.min(piers.length - 1, i + K)].at + TU.pillarT * 0.6 }); }
     }); return 2.2;
   }
+  /** Is this on one of her roads, high up, where no two walk side by side? */
+  narrow(p: { x: number; y: number; z: number }): boolean { for (const r of this.roads) if (r.end > 1e8) for (const { c } of r.cols) { const k = c as unknown as { x: number; z: number; y0: number; hd: number; s: number; c: number; off?: boolean }, dx = p.x - k.x, dz = p.z - k.z; if (!k.off && Math.abs(dx * k.s + dz * k.c) < k.hd + 0.4 && Math.abs(dx * k.c - dz * k.s) < 1.3 && p.y > k.y0 + 1.6) return true; } return false; }
   private sink(r: Road) { if (r.end > 1e8) r.end = r.t; }
   private drop(r: Road) { for (const e of r.piers) if (e.m) this.g.w.fx.group.remove(e.m); for (const c of r.cols) this.g.w.ph.remove(c.c as Col); this.roads = this.roads.filter(q => q !== r); }
   private stepRoads(dt: number) {
