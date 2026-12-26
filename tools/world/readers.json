@@ -184,5 +184,14 @@
   "src/regions/stair/places/ninth.ts": {
     "copies": [1, "the four hammers: counted from the middle of the Ninth, where the mesh itself stands"],
     "picture": [2, "the water in the gutter: counted from the middle of the gutter"]
+  },
+  "src/regions/stair/places/hay.ts": {
+    "picture": [2, "the tones of the hay: counted from the middle of the meadow, where its mesh stands"]
+  },
+  "src/regions/stair/places/tenth.ts": {
+    "copies": [2, "the water in the tubs and the boards between them: counted from the middle of the Tenth, where the meshes themselves stand"]
+  },
+  "src/regions/stair/places/twelfth.ts": {
+    "hash": [1, "the mist over the hole: counted from its middle, where the mesh stands"]
   }
 }

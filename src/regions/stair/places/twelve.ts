@@ -11,12 +11,12 @@ export const RICKS: readonly P[] = [[60, -46], [80, -51], [101, -48], [118, -36]
 /** The keeper's house: it stands on what was the pier of the weir. `pier` and `house` are boxes (x0, x1, z0, z1), `y` its floor, `post` the doorpost; the stair somebody has added comes down along its upper side. */
 export const DOOR = { y: 176.6, pier: [-134, -116.6, 52.6, 70.4], house: [-129.4, -121.4, 56.5, 62.5], at: 59.5, post: [-121.3, 58.72], stair: { z: 51.5, x0: -101.6, x1: -116.9, wide: 1.5 } } as const;
 /** A jetty whose foot nobody reaches, and the barge that has become a hen house. */
-export const JETTY = { x: 31, half: 2.3, z: -24, y: 177.2 } as const, BARGE = { x: -40, z: -14, ry: 0.62, long: 15, wide: 4.6 } as const;
+export const JETTY = { x: 31, half: 2.3, z: -6, y: 177.2 } as const, BARGE = { x: -40, z: -14, ry: 0.62, long: 15, wide: 4.6 } as const;
 /** Piles boats were tied to: three together, as high as the rim. */
-export const PILES: readonly P[] = [[-19, 56], [-74, -30], [66, -20]];
+export const PILES: readonly P[] = [[11.5, 51], [-27, 45], [-74, -30], [72, -22]];
 const curve = (q: readonly P[], n = 5): P[] => { const o: P[] = []; for (let i = 0; i < q.length - 1; i++) { const a = q[Math.max(0, i - 1)], b = q[i], c = q[i + 1], d = q[Math.min(q.length - 1, i + 2)]; for (let k = 0; k < n; k++) { const t = k / n, f = (u: 0 | 1) => 0.5 * (2 * b[u] + (c[u] - a[u]) * t + (2 * a[u] - 5 * b[u] + 4 * c[u] - d[u]) * t * t + (3 * b[u] - a[u] - 3 * c[u] + d[u]) * t * t * t); o.push([f(0), f(1)]); } } o.push(q[q.length - 1]); return o; };
 /** The one mown path, from the Lip round the hole to the foot of her stair; and what her feet have made on the way from the trough to the rick. */
-export const MOWN = [curve([[-4, 78], [-5, 66], [-7.5, 52], [-5, 40], [-0.5, 28]]), curve([[-4, 16], [-18, 8], [-38, 6], [-58, 14], [-76, 28], [-90, 41], [-99.5, 50]])], TROD = curve([[20, 63.4], [23, 58], [29, 56], [32, 53.6]]), HALF = 0.95;
+export const MOWN = [curve([[-4, 78], [-4.8, 64], [-4, 48], [-1.4, 36], [0.4, 28]]), curve([[-4, 16], [-18, 8], [-38, 6], [-58, 14], [-76, 28], [-90, 41], [-99.5, 50]])], TROD = curve([[20, 63.4], [23, 58], [29, 56], [32, 53.6]]), HALF = 1.1;
 const line = (q: readonly P[], x: number, z: number) => { let m = 1e9; for (let i = 1; i < q.length; i++) { const [ax, az] = q[i - 1], dx = q[i][0] - ax, dz = q[i][1] - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); m = Math.min(m, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return m; };
 /** Metres to the edge of what is mown: less than nothing on it. */
 export const mown = (x: number, z: number) => Math.min(line(MOWN[0], x, z) - HALF, line(MOWN[1], x, z) - HALF, Math.hypot(x - SINK.x, z - SINK.z) - SINK.r - SINK.stone - SINK.mown);
