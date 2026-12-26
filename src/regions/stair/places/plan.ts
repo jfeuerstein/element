@@ -23,8 +23,15 @@ export const tiersOf = (n: number, side: number): number[] => (n > 5 && n < 12 ?
 export const tierAt = (i: number) => (i ? STREET + DEEP + ALLEY + (i - 1) * (DEEP + ALLEY + WALK) : 0);
 /** How high the ground lies behind the last house. */
 export const topOf = (n: number, side: number) => basin(n).level + QUAY + RISE * tiersOf(n, side)[tiersOf(n, side).length - 1];
-/** The house of the Hour Bell, in the frame of the Sixth: what one sees first of the whole city, and knows again from everywhere. */
-export const BELL = { x: -151.6, z: -40.6, wide: 13, shaft: 40, top: 63 };
+/** The house of the Hour Bell, in the frame of the Sixth: what one sees first of the whole city, and knows again from everywhere. `wide`: the shaft at its foot, `neck` where the timber begins, `cage` the open head on it, from post to post. */
+export const BELL = { x: -151.6, z: -40.6, wide: 13.4, neck: 11, cage: 16.4 };
+/** What stands where in the Sixth, in its own frame, y as true height: the well is the shaft itself, open from the water to the bell. The landing with the wheel looks at the water; from it three flights go round the bell, up the river, away from it, and last down the river with the whole city before one, and end beside the rim. docs/world/stair-country.md, `Sixth`. */
+export const SIX = {
+  water: 123, bed: 118.4, quay: 124.8, /** half the clear width of the well */ well: 2.8, wheel: { x: -149.4, y: 154.2, z: -40.6 }, /** where the bucket hangs when it is up */ hand: 152,
+  landing: 151, top: 160.6, /** from the middle of the tower to the middle of the stair, and half its width */ way: 7.35, half: 0.85, flight: { steps: 16, rise: 0.2, from: 6.5 },
+  bell: { crown: 154.2, rim: 160.7, r: 5.4, pin: 158.5, /** as far as it leans to the river, in radians, and touches nothing */ lean: 0.5 }, eave: 170, /** the terrace at the back that lies as high as the landing */ five: 150.28,
+  lily: [-44, 2], /** the near end of the row, and how the stone lies (radians) */ stone: [-26.8, -4.3, 0.873], every: 2.2, hump: [-26.6, 9.7, 124.9], /** where Gant oils the hinge on the Long Stair, and where he sits asleep on the first flight */ oils: [-142.2, 125.8, -57.2], sleeps: [-146.9, 151.6, -48.45],
+} as const;
 /** Metres from the edge of the quay become x. */
 export const X = (side: -1 | 1, d: number, wide = 220) => side * (wide / 2 + d);
 
