@@ -110,6 +110,7 @@ How it was run: the built page from `file://`, with worker and region script as 
 
 **Notes for package 6 (regions)**
 - A region of 1.9 MB as an inline script stops the page for 14-16 ms in one piece. By a blob address the longest stop was 0.7-3.4 ms, and that works from `file://` too.
+- A page with strict rules (Content-Security-Policy) may refuse a script made in memory and `new Function`. Then a region's script comes from its own file (`regions/<id>.js`), in the page and in the worker (`importScripts`), and only last as an inline script. Tested on 26 December with `script-src 'self' 'unsafe-inline'`: the city comes in whole. If scripts are allowed from nowhere but `assets/`, it does not, and the road stays barred.
 - Leave packed data as text and hand it to the worker (0.8 ms). Unpacking it on the main thread takes 9-14 ms.
 
 **Measuring without a graphics card**
