@@ -73,14 +73,15 @@ function marks(k: Kit, f: Frame) {
 }
 /** A basin as one sees it from the others: quays, walls, terraces, its lower wall, and boxes for its houses, which are drawn from the lists in town.ts. */
 export function far(k: Kit, n: number, plants: Plant[]) {
-  const f = FRAMES[n - 1], { b } = f; k.at(b.x, b.z, f.ry, 0); k.asOne(() => { banks(k, f, (kind, x, y, z, s) => { const [X, Z] = f.out(x, z); plants.push([kind, X, y - 0.1, Z, s]); }); dam(k, f); if (n === 12) meadow(k, f); else marks(k, f); }); if (n > 1) flight(k, n); k.at(0, 0, 0, 0); for (const h of homesOf(n)) k.col(6, wallTop(h.id) + 2, 9, h.x, h.y, h.z, { surf: 'wood' }, h.ry);
+  whole(k); const f = FRAMES[n - 1], { b } = f; k.at(b.x, b.z, f.ry, 0); k.asOne(() => { banks(k, f, (kind, x, y, z, s) => { const [X, Z] = f.out(x, z); plants.push([kind, X, y - 0.1, Z, s]); }); dam(k, f); if (n === 12) meadow(k, f); else marks(k, f); }); if (n > 1) flight(k, n); k.at(0, 0, 0, 0); for (const h of homesOf(n)) k.col(6, wallTop(h.id) + 2, 9, h.x, h.y, h.z, { surf: 'wood' }, h.ry);
 }
 /** The high terraces at the back of a basin whose quays somebody else builds. */
-export const rear = (k: Kit, n: number, plant: Grow, from: number) => { const f = FRAMES[n - 1]; k.at(f.b.x, f.b.z, f.ry, 0); k.asOne(() => banks(k, f, plant, from)); };
+export const rear = (k: Kit, n: number, plant: Grow, from: number) => { whole(k); const f = FRAMES[n - 1]; k.at(f.b.x, f.b.z, f.ry, 0); k.asOne(() => banks(k, f, plant, from)); };
 /** The lower wall alone, for a basin whose banks somebody else builds. */
-export const wallOf = (k: Kit, n: number) => { const f = FRAMES[n - 1]; k.at(f.b.x, f.b.z, f.ry, 0); k.asOne(() => dam(k, f)); };
+export const wallOf = (k: Kit, n: number) => { whole(k); const f = FRAMES[n - 1]; k.at(f.b.x, f.b.z, f.ry, 0); k.asOne(() => dam(k, f)); };
 /** The flight of the Long Stair up the lower wall of a basin (plan.ts), plain steps. */
-export function flight(k: Kit, n: number) { const s = flightOf(n), f = FRAMES[n - 2]; k.at(f.b.x, f.b.z, f.ry, 0); k.ramp(3.2, s.x, s.foot, s.y0, s.z, s.y1, TOP); for (const z of [0.3, 0.7]) k.g.box(3.2, (s.y1 - s.y0) * z + 6, 0.9, STONE[1], s.x, s.y0 - 6, s.foot + (s.z - s.foot) * z - 0.5); }
+/** The walls between two basins are little to draw: one piece each, with the stair that leads up them. */ const whole = (k: Kit) => { if (k.name.includes('city.')) k.g.unit = '0,0'; return k; };
+export function flight(k: Kit, n: number) { whole(k); const s = flightOf(n), f = FRAMES[n - 2]; k.at(f.b.x, f.b.z, f.ry, 0); k.ramp(3.2, s.x, s.foot, s.y0, s.z, s.y1, TOP); for (const z of [0.3, 0.7]) k.g.box(3.2, (s.y1 - s.y0) * z + 6, 0.9, STONE[1], s.x, s.y0 - 6, s.foot + (s.z - s.foot) * z - 0.5); }
 /** The open weir of the Twelfth: where ten steps have white water, the last one has trees in the gap and bushes on the wall. One sees it from the Bench. */
 export function gone(plants: Plant[]) {
   const f = FRAMES[11], L = f.b.len / 2, w = weirOf(12), put = (kind: string, x: number, y: number, z: number, s: number) => { const [a, b] = f.out(x, z); plants.push([kind, a, y, b, s]); };

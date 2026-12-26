@@ -102,8 +102,8 @@ const L0 = LOCK.x0;
 export const SHUT = { z: -69.3, a: 70.4, b: 85.8, h: 4.4 };
 /** Small things that move are a call each, and one more for their shadow. From further off than `shade` they throw none, and from further than `gone` they are not drawn. */
 export class Faint {
-  private of: { m: Mover; near: number; dark: { castShadow: boolean }[] }[];
-  constructor(all: Mover[], private shade = 70, private gone = 230, /** for a fleet, which is as wide as its basin: near is whoever stands in this one */ private basin?: Frame) { this.of = all.map(m => { const dark: { castShadow: boolean }[] = []; m.mesh?.traverse(o => { if (o.castShadow) dark.push(o); }); return { m, near: 0, dark }; }); }
+  private of: { m: Pick<Mover, 'x' | 'z' | 'mesh'>; near: number; dark: { castShadow: boolean }[] }[];
+  constructor(all: Pick<Mover, 'x' | 'z' | 'mesh'>[], private shade = 70, private gone = 230, /** for a fleet, which is as wide as its basin: near is whoever stands in this one */ private basin?: Frame) { this.of = all.map(m => { const dark: { castShadow: boolean }[] = []; m.mesh?.traverse(o => { if (o.castShadow) dark.push(o); }); return { m, near: 0, dark }; }); }
   look(eye: { x: number; z: number }) { const f = this.basin, at = f?.into(eye.x, eye.z), out = f && at ? Math.max(Math.abs(at[0]) - f.b.wide / 2 - 20, Math.abs(at[1]) - f.b.len / 2 - 6) : 0; for (const q of this.of) { const d = f ? (out < 0 ? 0 : this.shade + out) : Math.hypot(eye.x - q.m.x, eye.z - q.m.z), n = d < this.shade ? 0 : d < this.gone ? 1 : 2; if (n === q.near) continue; q.near = n; if (q.m.mesh) q.m.mesh.visible = n < 2; for (const o of q.dark) o.castShadow = n < 1; } }
 }
 /** The gate on the left, to which the Long Stair leads: two wings that turn on its posts, and a beam before them. Whoever tells the story says how far it is open (`Running.five`). */
