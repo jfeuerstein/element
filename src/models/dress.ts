@@ -14,14 +14,14 @@ const LEFT = new Set([3, 4, 5, 17, 20, 22, 28]), RIGHT = new Set([6, 7, 8, 18, 2
 function girth(m: Record<string, any>, f: Fit) { const w = m.was as number[], D = f.dim, q = (a: number, b: number) => within(a / b, 0.78, 1.34), sh = q(D.sh, m.cut[2]); return { sh, wide: along([-0.5, -0.02, 0.09, 0.30, 0.36], [1 + (q(D.hem[0], w[1]) - 1) * 0.7, q(D.hem[0], w[1]), q(D.hip, w[0]), (q(D.hip, w[0]) + sh * 3) / 4, sh]), front: along([-0.5, -0.02, 0.16, 0.27, 0.46], [1 + (q(D.hem[1], w[2]) - 1) * 0.7, q(D.hem[1], w[2]), q(D.belly, w[4]), q(D.front, w[3]), 1 + (q(D.front, w[3]) - 1) * 0.5]), back: along([-0.5, -0.02, 0.10, 0.40, 0.48], [1 + (q(D.hem[1], w[2]) - 1) * 0.7, q(D.hem[1], w[2]), q(D.back, w[5]), 1 + (q(D.back, w[5]) - 1) * 0.6, 1]) }; }
 /** The person's own measures over these clothes, so that hands and skirts lie on them. */
 export function dressDim(h: Wardrobe, o: Dress, f: Fit): Partial<Rig['dim']> { const d = h.dim![o.id], g = girth(d, f), thick = (1 + f.thigh) / 2 /* half of it is cloth */; return { front: d.front * g.front(0.27), belly: d.belly * g.front(0.16), back: d.back * g.back(0.1), hip: d.hip * g.wide(0.09), hem: [d.hem[0] * g.wide(-0.02), d.hem[1] * g.front(-0.02), d.hem[2]], ...(d.thigh && { thigh: [d.thigh[0] * thick, d.thigh[1] * thick, d.thigh[2] * (f.leg / d.cut[1])] }) }; }
-export function fitted(h: Wardrobe, r: Raw, d: Dress, f: Fit): Raw {
+export function* fitting(h: Wardrobe, r: Raw, d: Dress, f: Fit): Generator<void, Raw> {
   const dim = h.dim![d.id], set = h.sets![d.id], on = new Set(Object.keys(set).filter(k => k[0] === '-' ? ![...k.slice(1)].some(c => d.on.includes(+c)) /* cloth that lies wholly under one of these pieces */ : k === '0' || d.on.includes(+k)).flatMap(k => set[k])), [hy0, leg0, sh0, sy0, jh0] = dim.cut as number[], n = r.n, wears = h.pal!.map(k => on.has(+k.split('@')[1])), back = h.pal!.map((_, i) => h.back?.[i] ?? -1), to = new Int32Array(n).fill(-1), ix = new Uint32Array(r.ix.length); let m = 0, t = 0, both = 0;
   for (let i = 0; i < r.ix.length; i += 3) { if (!wears[r.col[r.ix[i]]]) continue; if (back[r.col[r.ix[i]]] >= 0) both += 3; for (let q = 0; q < 3; q++) { const v = r.ix[i + q]; ix[t++] = to[v] < 0 ? (to[v] = m++) : to[v]; } }
   const take = <A extends Float32Array | Uint8Array | Uint16Array>(a: A, k: number): A => { const o = new (a.constructor as any)(m * k) as A; for (let i = 0; i < n; i++) if (to[i] >= 0) for (let q = 0; q < k; q++) o[to[i] * k + q] = a[i * k + q]; return o; };
-  const o: Raw = { n: m, t: t / 3, p: take(r.p, 3), no: take(r.no, 3), hu: take(r.hu, 3), col: take(r.col, 1), sh: take(r.sh, 1), kind: take(r.kind, 1), fold: take(r.fold, 4), si: take(r.si, 4), sw: take(r.sw, 4), ix: ix.slice(0, t) };
+  yield; const p = take(r.p, 3), no = take(r.no, 3), hu = take(r.hu, 3); yield; const col = take(r.col, 1), sh = take(r.sh, 1), kind = take(r.kind, 1), fold = take(r.fold, 4); yield; const o: Raw = { n: m, t: t / 3, p, no, hu, col, sh, kind, fold, si: take(r.si, 4), sw: take(r.sw, 4), ix: ix.slice(0, t) };
   const g = girth(dim, f), kl = f.leg / leg0, sy1 = f.dim.sy + 0.12, nk = within(f.neck / (dim.neck), 0.72, 1.3), low0 = hy0 - 0.03, low1 = f.hy - 0.03;
   for (let i = 0; i < m; i++) {
-    const a = i * 3, x = o.p[a], y = o.p[a + 1], z = o.p[a + 2], hh = y - hy0; let wl = 0, wr = 0, wh = 0, wg = 0;
+    if (!(i & 2047)) yield; const a = i * 3, x = o.p[a], y = o.p[a + 1], z = o.p[a + 2], hh = y - hy0; let wl = 0, wr = 0, wh = 0, wg = 0;
     for (let q = 0; q < 4; q++) { const j = o.si[i * 4 + q], w = o.sw[i * 4 + q]; if (LEFT.has(j)) wl += w; else if (RIGHT.has(j)) wr += w; else if (LEG.has(j)) wg += w; if (HAND.has(j)) wh += w; }
     const hangs = o.fold[i * 4 + 3] !== 0 && o.fold[i * 4 + 2] !== 0, wa = wl + wr;
     // the trunk and all that hangs from it: wider and deeper height by height, the leg's length below the hips, the neck as wide as this neck
@@ -32,7 +32,7 @@ export function fitted(h: Wardrobe, r: Raw, d: Dress, f: Fit): Raw {
     if (o.fold[i * 4 + 2] || o.fold[i * 4 + 3]) o.fold[i * 4 + 1] += f.hy - Y - (hy0 - y);
     o.p[a] = X; o.p[a + 1] = Y; o.p[a + 2] = Z; const nx = o.no[a] / kx, ny = o.no[a + 1], nz = o.no[a + 2] / kz, L = Math.hypot(nx, ny, nz) || 1; o.no[a] = nx / L; o.no[a + 1] = ny / L; o.no[a + 2] = nz / L;
   }
-  return both ? lined(o, back, both) : o;
+  yield; return both ? lined(o, back, both) : o;
 }
 /** The back of hanging cloth: the same triangles once more, turned over, in the colour of the lining and all in shade. Both sides hang by the same threads, so neither ever comes through the other. */
 function lined(o: Raw, back: number[], more: number): Raw {

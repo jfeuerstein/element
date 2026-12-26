@@ -1,4 +1,7 @@
 {
+  "src/game/acts.ts": {
+    "uniform": [1, "how bright the lamp in the water is, not a place"]
+  },
   "src/game/airs.ts": {
     "matrix": [2, "only which way a head leans"],
     "copies": [1, "seat() before the first one, and P - O"]
@@ -11,6 +14,9 @@
   },
   "src/game/chapters.ts": {
     "screen": [1, "looked at before it hangs in the scene: both ends are true"]
+  },
+  "src/game/doors.ts": {
+    "copies": [4, "all of them stand in the delta, not 600 m from 0, and further off than 1100 m the group is hidden"]
   },
   "src/game/game.ts": {
     "matrix": [1, "only the height of a head is read"],
