@@ -19,5 +19,6 @@ export const STOPS: RegionHead['stops'] = [{ at: [447.4, -1768.7, -2.08, 107.8],
 /** After that one goes on through the Fifth and the Sixth, and the line lies on the upper wall of the Sixth, a step behind its gates (play/side.ts says when: `Regions.reach`). The same line up to the left bank of the Fourth, and the same from the right bank of the Fifth on. */
 const cut = ENDS.findIndex(q => q[0] === 447), join = ENDS.findIndex(q => q[0] === 798.3);
 export const ENDS6: End[] = [...ENDS.slice(0, cut), [439.9, -1939.7, 40], [509.9, -2061] /* behind the terraces of the left bank */, [562.4, -2048], [569.6, -2048.4, 1], [599.1, -2031.4], [599.4, -2030, 7] /* the six steps up to the Seventh: here the mist lies behind an open gate */, [606.4, -2026], [606.9, -2026.9, 1], [855.4, -1883.4], [886.6, -1865.4, 40] /* over the wall */, [889.2, -1842], [823.5, -1718.2], ...ENDS.slice(join)];
-/** The gate to the Seventh stands open by day. */
-export const STOPS6: RegionHead['stops'] = STOPS!.filter(q => !q.text || q.at[1] > -1770 && q.at[0] < 460);
+/** The gate to the Seventh stands open by day, but there they have not agreed on the price yet. */
+const GATE7 = { wide: 4, label: 'Read the slip', text: ['A cord across the steps, and on it a slip of paper: "To the Seventh. Price by agreement." Under it stands a long column of figures. Each is crossed out, and each is a little lower than the one before.', 'From up there somebody calls a number. Down here somebody laughs.'] };
+export const STOPS6: RegionHead['stops'] = [...STOPS!.filter(q => !q.text || q.at[1] > -1770 && q.at[0] < 460), { at: [599.3, -2029.8, 0.42, 132.8], ...GATE7 }];

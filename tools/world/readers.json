@@ -122,6 +122,9 @@
     "pattern": [5, "differences to the ring, or back into the picture through uPV"],
     "picture": [4, "laid on the picture, not on the world"]
   },
+  "src/render/specks.ts": {
+    "matrix": [4, "the eye and the things are both drawn places, and only the way between them counts; where the eye was last is taken off sc.position in the same line"]
+  },
   "src/render/sky.ts": {
     "screen": [1, "only which way the sun shines"],
     "light": [1, "put to O.x, 1, O.z in set(), every frame"],
