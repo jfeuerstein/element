@@ -11,6 +11,7 @@ import type { Sight } from '../render/field';
 import { type Built, middle } from '../world/builder';
 import type { At, Door, Here, Job, Life, Place, Region, RegionHead, Spawn } from '../world/contract';
 import { Mover, Movers, type Rider } from '../world/movers';
+import { Ends } from '../world/ends';
 import type { Physics } from '../world/physics';
 import type { Pool, Strip } from '../world/waters';
 import { Pools } from '../render/pools';
@@ -72,11 +73,11 @@ class Stand implements Here {
 }
 /** People who stand on one tile, and in one place if there is one: they come when both are there and go before either does. */
 interface Crowd { owner: string; tile: [number, number]; stand: Stand | null; people: Spawn[]; here: boolean }
-interface Held { head: RegionHead; state: 'away' | 'fetched' | 'opening' | 'here' | 'going' | 'broken'; why?: string; region: Region | null; shared: unknown; stands: Stand[]; crowds: Crowd[]; d: number }
+interface Held { head: RegionHead; state: 'away' | 'fetched' | 'opening' | 'here' | 'going' | 'broken'; why?: string; region: Region | null; shared: unknown; stands: Stand[]; crowds: Crowd[]; d: number; ends?: Ends }
 
 
-/** Which regions a page knows: all that were built in, those with `only` when the address names them (`?stair`, `?trial`). Two that lie on the same sheets cannot both be there: the first that is named has them. */
-export const known = (q = typeof location === 'undefined' ? '' : location.search) => { const P = new URLSearchParams(q), S = new Set<string>(); return heads.filter(h => { if ((h.only && !P.has(h.id)) || h.sheets.some((s: { id: string }) => S.has(s.id))) return false; for (const s of h.sheets) S.add(s.id); return true; }); };
+/** Which regions a page knows: all that were built in, those with `only` when the address names them (`?trial`). Two that lie on the same sheets cannot both be there: one that is named goes before one that is not. */
+export const known = (q = typeof location === 'undefined' ? '' : location.search) => { const P = new URLSearchParams(q), S = new Set<string>(); return [...heads.filter(h => P.has(h.id)), ...heads.filter(h => !P.has(h.id))].filter(h => { if ((h.only && !P.has(h.id)) || h.sheets.some((s: { id: string }) => S.has(s.id))) return false; for (const s of h.sheets) S.add(s.id); return true; }); };
 /** The text of a region's script: out of the page itself where it is one file, or from beside it. */
 export const fetched: Get = async id => { const e = typeof document === 'undefined' ? null : document.getElementById('r-' + id); if (e) return e.textContent ?? ''; const f = files[id], a = new AbortController(), t = setTimeout(() => a.abort(), 20000); try { const r = await fetch(new URL(f.url, document.baseURI), { signal: a.signal }); if (!r.ok) throw new Error(`${f.url}: ${r.status}`); return await r.text(); } finally { clearTimeout(t); } };
 const MADE = new Map<string, (e: unknown) => Region>();
@@ -91,6 +92,9 @@ export class Regions {
   /** everything that moves and takes people along; `movers.riders` is set by whoever knows who is there */ movers: Movers; /** what a save remembers of all regions, by name (`Here.keep`): the game puts the save's own here */ things: Record<string, number[]> = {};
   /** whoever keeps the stories that are played (`Tales`): set by the game */ story: { join(id: string, make: NonNullable<Region['side']>): void; leave(id: string): void } | null = null;
   /** A place of a region, if it stands: for the region's own story. */ place(region: string, id: string): Here | undefined { const s = this.all.find(h => h.head.id === region)?.stands.find(s => s.id === id); return s?.state === 'here' ? s : undefined; }
+  /** whether a region that comes `later` is open already (set by the game) */ may: (id: string) => boolean = () => true; private named = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
+  /** The regions that are open and have something to tell about it. */ *news() { for (const h of this.all) if (h.head.news && h.state !== 'broken' && !this.closedTo(h)) yield { id: h.head.id, ...h.head.news }; }
+  private closedTo(h: Held) { return !!h.head.later && !this.named.has(h.head.id) && !this.may(h.head.id); }
   private all: Held[]; /** while this says so nobody comes and nothing goes: a talk, a bout, a cut, a proof (set by the game) */ busy: () => boolean = () => false; private x = 0; private z = 0; private up: ((g: THREE.BufferGeometry) => number); private pending = 0; /** what has happened, for the tools */ log: string[] = [];
   constructor(private w: House, H: RegionHead[] = known(), private get: Get = fetched, private run: Run = scripted) {
     this.movers = new Movers(w.ph); this.all = H.map(head => ({ head, state: 'away', region: null, shared: null, stands: [], crowds: [], d: Infinity })); this.up = w.r ? uploader(w.r) : () => 0; /* its shader is made now, behind the loading picture, and not in the first frame that needs it */ if (w.r && H.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); this.up(g); g.dispose(); }
@@ -105,8 +109,10 @@ export class Regions {
   sheets(): string[] { const S = new Set(['6,5']); for (const h of this.w.t.tiles?.held ?? []) S.add(h.t.sheet); return [...S]; }
   /** Whether one can stand there: ground, solids and houses are in place. Always so in the delta. */
   ready(x: number, z: number, r = 0): boolean { if (!this.w.t.ready(x, z, r)) return false; if (this.pending) for (const h of this.all) for (const s of h.stands) if (s.p.build && !s.p.later && s.state !== 'here' && s.state !== 'failed' && Math.hypot(x - s.p.at[0], z - s.p.at[1]) < s.p.r + r) return false; return true; }
+  /** Where the drawn land of the region ends that one is in, or just before. */
+  get ends(): Ends | null { for (const h of this.all) if (h.head.ends && h.d < 40 && (h.state === 'here' || h.state === 'going')) return (h.ends ??= new Ends(h.head.ends, h.head.sheets)); return null; }
   /** A road that is shut, for whoever stands before it: what there is to read. */
-  closed(x: number, z: number) { for (const h of this.all) if (h.state === 'broken') for (const g of h.head.gates ?? []) { const [X, Z, , y] = g.at; if (Math.hypot(x - X, z - Z) < 9) return { x: X, y: (y ?? this.w.t.height(X, Z)) + 1.2, z: Z, r: 5, label: SHUT.label, text: SHUT.text }; } return null; }
+  closed(x: number, z: number) { for (const h of this.all) for (const g of ((h.state === 'broken' || this.boards.has(h.head.id + ' shut') ? h.head.gates : h.state === 'here' ? h.head.stops : null) ?? []) as NonNullable<RegionHead['stops']>) { const [X, Z, , y] = g.at; if (Math.hypot(x - X, z - Z) < 9) return { x: X, y: (y ?? this.w.t.height(X, Z)) + 1.2, z: Z, r: 5, label: g.label ?? SHUT.label, text: g.text ?? SHUT.text }; } return null; }
   /** Indoors nothing of the open country is drawn. */ show(on: boolean) { this.open = on; for (const h of this.all) for (const s of h.stands) { s.stage.visible = on && !s.off; s.cellar.visible = !on; } } open = true;
   /** Doors in reach: into a room, or out of it again. */
   *doors(p: { x: number; y: number; z: number }): Generator<{ at: At; to: At; label: string }> { for (const h of this.all) for (const s of h.stands) if (s.state === 'here') for (const d of s.ways) for (const [at, to, label] of [[d.at, d.to, d.label ?? 'Go in'], [d.to, d.at, 'Go outside']] as const) if (Math.hypot(at[0] - p.x, at[1] - p.z) < 2.2 && Math.abs((at[3] ?? this.w.t.height(at[0], at[1])) - p.y) < 2) yield { at, to, label }; }
@@ -117,7 +123,7 @@ export class Regions {
   update(x: number, z: number) {
     if (!this.w.stream || !this.all.length) return; this.x = x; this.z = z; const busy = this.busy(); this.pending = 0;
     for (const h of this.all) {
-      h.d = Math.min(...h.head.sheets.map(s => toSheet(s.id, x, z))); if (h.state === 'away' && h.d < COME) this.come(h); if (h.state === 'here' && h.d > GO && !busy) this.go(h); if (h.state === 'broken' && h.d > GO) /* another try the next time */ { h.state = 'away'; h.why = undefined; this.shut(h, false); } if (h.state !== 'here') continue;
+      h.d = Math.min(...h.head.sheets.map(s => toSheet(s.id, x, z))); if (h.head.later) { const no = this.closedTo(h); if (h.state === 'away') this.shut(h, no && h.d < 620); if (no) { if (h.state === 'here' && h.d > 0 && !busy) this.go(h); if (h.state !== 'here') continue; } } if (h.state === 'away' && h.d < COME) this.come(h); if (h.state === 'here' && h.d > GO && !busy) this.go(h); if (h.state === 'broken' && h.d > GO) /* another try the next time */ { h.state = 'away'; h.why = undefined; this.shut(h, false); } if (h.state !== 'here') continue; if (h.head.stops) this.stops(h);
       for (const s of h.stands) { s.d = Math.hypot(x - s.p.at[0], z - s.p.at[1]) - s.p.r; const near = s.p.near ?? NEAR; if (s.state === 'away' && s.d < near) this.pending++; if (s.state === 'here' && s.d > near * FAR && !busy) this.raze(h, s); }
       /* ground first: a place is only asked for when no tile is missing any more, one at a time, the nearest first */ const next = h.stands.filter(s => s.state === 'away' && s.d < (s.p.near ?? NEAR)).sort((a, b) => a.d - b.d)[0], work = h.stands.filter(s => s.state === 'asked' || s.state === 'raising').length; this.pending += work; if (next && !work && !this.w.stream.missing) this.raise(h, next);
       for (const c of h.crowds) { const there = !!this.w.t.tiles?.has(...c.tile) && (!c.stand || c.stand.state === 'here'); if (there && !c.here && !busy) this.join(c); if (!there && c.here && !busy) /* their ground has gone from under them */ { this.part(c); break; } }
@@ -157,7 +163,7 @@ export class Regions {
   private raze(h: Held, s: Stand, then: Stand['state'] = 'away') { this.clock.drop(s.owner); s.state = 'going'; this.stead(h); const me = this; this.clock.add(s.owner, (function* (): Job { yield* me.down(h, s); s.state = then; me.log.push(`${s.owner} has gone`); })(), 0, 'raze'); }
   /** All of a region, in steps: people, places, ground, and at last what the engine kept of it in its tables. */
   private go(h: Held, then: Held['state'] = 'away', why?: string) {
-    const id = h.head.id, me = this, R = h.region; h.state = 'going'; this.clock.drop(id); for (const s of h.stands) { this.clock.drop(s.owner); s.state = 'going'; }
+    const id = h.head.id, me = this, R = h.region; h.state = 'going'; this.stops(h, false); this.clock.drop(id); for (const s of h.stands) { this.clock.drop(s.owner); s.state = 'going'; }
     this.clock.add(id, (function* (): Job {
       for (const c of h.crowds) { me.part(c); yield; } for (const s of h.stands) { yield* s.raze(); yield; } h.stands = []; h.crowds = []; me.w.stream!.leave(id); yield;
       if (R) { if (R.side) me.story?.leave(id); R.close?.(); for (const n in R.packs) dropPack(n); for (const n in R.roofs) delete ROOFS[n]; for (const n in R.talk) delete TALK[n]; const out = <T>(L: T[], own: T[]) => { for (const q of own) { const i = L.indexOf(q); if (i >= 0) L.splice(i, 1); } }; out(GUESTS, R.people.flatMap(p => p.who ?? [])); out(MORE.pages, R.pages); out(MORE.lm, R.landmarks ?? []); }
@@ -172,10 +178,13 @@ export class Regions {
   private miss(h: Held, s: Stand, e: unknown) { if (h.d > 0) { this.break(h, e); return; } console.warn(`place ${s.owner}: ${String((e as Error)?.message ?? e)}`); this.log.push(`${s.owner} is missing`); this.raze(h, s, 'failed'); }
   private boards = new Map<string, () => void>();
   /** Puts a bar with a board across every road into a region, or takes it away again. */
-  private shut(h: Held, on: boolean) {
-    const id = h.head.id, was = this.boards.get(id); if (!on) { was?.(); this.boards.delete(id); return; } if (was || !h.head.gates?.length) return; const name = id + ' shut', k = new Kit(this.w.t, this.w.ph, name), own = this.w.ph.owner; this.w.ph.owner = name;
-    for (const { at: [x, z, yaw, y], wide } of h.head.gates) { k.at(x, z, yaw ?? 0, y); const W = wide / 2, g = k.g; for (const s of [-1, 1]) { const b = k.gy(s * W, 0); g.cyl(0.13, 0.1, 1.5 - b + 0.4, 7, 0x5a4334, s * W, b - 0.4, 0); k.colCyl(0.16, 1.5, s * W, b, 0); g.cyl(0.09, 0.09, 0.9, 6, 0x5a4334, s * W, b - 0.1, 0.55); } g.beam([-W - 0.3, 1.0, 0], [W + 0.3, 1.12, 0], 0.13, 0x7a5a42, 0.15); g.beam([-W - 0.2, 0.55, 0.06], [W + 0.2, 0.48, 0.06], 0.1, 0x6a4e3a, 0.12); k.col(wide + 0.6, 1.2, 0.3, 0, 0, 0, { climb: false }); g.box(1.5, 0.72, 0.06, 0xb99a6a, 0, 0.72, -0.12); for (const [q, w] of [[0.58, 1.1], [0.42, 1.24], [0.26, 0.8]]) g.box(w, 0.045, 0.02, 0x4a3a30, (w - 1.24) / 2, 0.72 + q, -0.155); }
-    this.w.ph.owner = own; const g = k.mesh(); this.w.place(name, k, g); this.boards.set(id, () => { this.w.unplace(name); k.drop(g); this.w.ph.drop(name); });
+  private shut(h: Held, on: boolean) { this.bar(h.head.id + ' shut', on ? h.head.gates : undefined); }
+  /** The bars across its roads that go on into land that is not drawn: each comes when its ground has, and goes when nobody can see it. */
+  private stops(h: Held, on = true) { h.head.stops?.forEach((q, i) => { if (q.text) return; const name = `${h.head.id} stop ${i}`, [x, z] = q.at, d = Math.hypot(x - this.x, z - this.z), has = this.boards.has(name); if (has ? !on || d > 560 : on && d < 420 && this.w.t.ready(x, z, 6)) this.bar(name, has ? undefined : [q]); }); }
+  private bar(name: string, L?: { at: At; wide: number }[]) {
+    const was = this.boards.get(name); if (!L?.length) { was?.(); this.boards.delete(name); return; } if (was) return; const k = new Kit(this.w.t, this.w.ph, name), own = this.w.ph.owner; this.w.ph.owner = name;
+    for (const { at: [x, z, yaw, y], wide } of L) { k.at(x, z, yaw ?? 0, y); const W = wide / 2, g = k.g; for (const s of [-1, 1]) { const b = k.gy(s * W, 0); g.cyl(0.13, 0.1, 1.5 - b + 0.4, 7, 0x5a4334, s * W, b - 0.4, 0); k.colCyl(0.16, 1.5, s * W, b, 0); g.cyl(0.09, 0.09, 0.9, 6, 0x5a4334, s * W, b - 0.1, 0.55); } g.beam([-W - 0.3, 1.0, 0], [W + 0.3, 1.12, 0], 0.13, 0x7a5a42, 0.15); g.beam([-W - 0.2, 0.55, 0.06], [W + 0.2, 0.48, 0.06], 0.1, 0x6a4e3a, 0.12); k.col(wide + 0.6, 1.2, 0.3, 0, 0, 0, { climb: false }); g.box(1.5, 0.72, 0.06, 0xb99a6a, 0, 0.72, -0.12); for (const [q, w] of [[0.58, 1.1], [0.42, 1.24], [0.26, 0.8]]) g.box(w, 0.045, 0.02, 0x4a3a30, (w - 1.24) / 2, 0.72 + q, -0.155); }
+    this.w.ph.owner = own; const g = k.mesh(); this.w.place(name, k, g); this.boards.set(name, () => { this.w.unplace(name); k.drop(g); this.w.ph.drop(name); });
   }
 }
 
