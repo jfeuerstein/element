@@ -72,8 +72,8 @@ def hauler():
     for k in 'LR': cuff('cuffA', sf, k, .268, .304, 'ts', gap=.0040, flare=.0060, fold=.0060, lining='trim:35')
     hands('skin', .420, name='hands', kind=1); forearms(.270); dn = lambda t: ty(t) - HY; legs = trousers('trousers', 'pants', 'gather', rows=[(-.12, .066), (.10, .0700), (.30, .0740), (.60, .0760), (.80, .0780), (.95, .0760), (1.04, .0600), (1.10, .0530)], full=1.0, end=1.08, folds=.9); calves(1.04, 1.93); shoes('boots', 'boot', 'slim', top=1.84, trim='boot:30', band=.010)
     bell_of(sf, legs, dn(.34), flare=(.050, .046), fl=.6, length=.25, h0=.078, fall=0.); girdle('belt', sf, 'sash', .056, .128, gap=.0090, bulge=.004, out=True, even=.12, turned=.024, S=WOUND(.056, .128), n=48); snug('belt', sf, .056, .128, .0090)
-    over = PS('coat', 'lapelL', 'belt', 'skirtF', 'skirtB'); m = lambda a: PI - a
-    with piece(2): strap('pull', [*T(over, (m(PI - .25), .080), (m(F_ + .50), .150), (m(F_ + .02), .265), (m(F_ - .42), .375)), B(-.104, .492, .016), *T(over, (m(3 * F_ + .52), .385), (m(3 * F_ + .02), .250), (m(3 * F_ - .52), .130))], over, .0250, .0070, 'trim', n=72)
+    over = PS('coat', 'lapelL', 'belt', 'skirtF', 'skirtB'); m = lambda a: a      # over the left shoulder, the one by the rock: there the big rope pulls
+    with piece(2): strap('pull', [*T(over, (m(PI - .25), .080), (m(F_ + .50), .150), (m(F_ + .02), .265), (m(F_ - .42), .375)), B(.104, .492, .016), *T(over, (m(3 * F_ + .52), .385), (m(3 * F_ + .02), .250), (m(3 * F_ - .52), .130))], over, .0290, .0080, 'strap', n=72)
     with piece(1): coiled(sf, PS('coat', 'lapelL', 'belt', 'skirtF', 'skirtB', 'pull'), 1)
     with piece(3): kerchief('shawl', sf, 'shawl', front=.385, back=.330, lift=.0075)
     finish(**{**CALM, **THIN, 'trousers': .30, 'coil': .9, 'pull': .5})

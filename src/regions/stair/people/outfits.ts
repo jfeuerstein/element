@@ -25,7 +25,12 @@ export const DYES: Record<string, Dye[]> = {
     { coat: 0xa98f92, trim: 0x4c5a3c, sash: 0x5c4650, pants: 0x4e4a50, over: 0xe0d4c0, shawl: 0x5e6b48, boot: 0x3e363a }, // grey rose
     { coat: 0xc9a596, trim: 0x3c5560, sash: 0x6a4a44, pants: 0x5a4c4a, over: 0x8d7c70, shawl: 0x3c5560, boot: 0x4a3c38 }, // biscuit, for the kiln
   ],
-  s_rope: [{ coat: 0x93806e, trim: 0x8a4a34, sash: 0x4e4438, pants: 0x5c5a48, over: 0x7a6a52, shawl: 0x6d7a4c, boot: 0x4a3c30 }],
+  s_rope: [
+    { coat: 0x93806e, trim: 0x8a4a34, sash: 0x4e4438, pants: 0x5c5a48, over: 0x7a6a52, shawl: 0x6d7a4c, boot: 0x4a3c30 }, // rope brown
+    { coat: 0x7f8462, trim: 0x5a4a34, sash: 0x4a4638, pants: 0x5e5448, over: 0x7a6a52, shawl: 0xb0683c, boot: 0x453a30 }, // moss
+    { coat: 0xa4664c, trim: 0x4c5a56, sash: 0x4e4038, pants: 0x565048, over: 0x7a6a52, shawl: 0xc9b98e, boot: 0x46382e }, // brick
+    { coat: 0xb8ab90, trim: 0x6b5a3a, sash: 0x5a4c3c, pants: 0x54564c, over: 0x7a6a52, shawl: 0x4f6a72, boot: 0x4a3c30 }, // raw felt
+  ],
   s_desk: [{ coat: 0x6d5f7e, trim: 0xb08a4a, sash: 0x3c3648, pants: 0x4a4550, over: 0xcdbd98, shawl: 0x8a7f9a, boot: 0x35303a }],
   s_vat: [{ coat: 0x4f7a86, trim: 0xb5654a, sash: 0x3a4648, pants: 0x6a6456, over: 0x35424a, shawl: 0xb5654a, boot: 0x3f3a36 }],
   s_oil: [{ coat: 0x5f6e74, trim: 0xb98f3e, sash: 0x3e4448, pants: 0x50565a, over: 0x93b3ae, shawl: 0xb98f3e, boot: 0x37383a }],
