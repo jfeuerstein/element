@@ -7,7 +7,8 @@ import { Kit } from './kit';
 import { KNOCKS } from '../data/knocks';
 import { addPack, type Pack } from './parts';
 import * as HOME from './home.data';
-type V3 = [number, number, number];
+import { border, hatch, sail, tide } from './plans';
+export type V3 = [number, number, number];
 
 /** A window at the front of a house: the middle of its sill in the world, and how large the paper is. */
 export interface Pane { x: number; y: number; z: number; w: number; h: number }
@@ -19,11 +20,12 @@ export const DOORS: DoorAt[] = [];
 export const paned = (k: Kit, x: number, y: number, z: number, w: number, h: number) => { const [X, Z] = k.w(x, z); DOORS[DOORS.length - 1].panes.push({ x: X, y: k.y + y, z: Z, w, h }); };
 /** The opening the parts were modelled for. */
 export const LEAF = { w: 1.2, h: 1.95 };
-const DARK = 0x5c483b, OLD = 0x5f4938, PLASTER = 0xdcc7a0, FLOOR = [0xa98a63, 0x9f805a, 0xb3936b, 0x997a56, 0xa58660], /* boards that were a boat's once, and still have its paint */ BOARDS = [0x6d8279, 0x758a80, 0x657a72, 0x7b8f83];
+export const DARK = 0x5c483b, OLD = 0x5f4938; const PLASTER = 0xdcc7a0, FLOOR = [0xa98a63, 0x9f805a, 0xb3936b, 0x997a56, 0xa58660], /* boards that were a boat's once, and still have its paint */ BOARDS = [0x6d8279, 0x758a80, 0x657a72, 0x7b8f83];
 
 /** The ground floor of a house with a real opening in its front, and behind it the first step of a room: boards, a warm wall, a shelf, the glow of a fire. One sees it only while the leaves are open. `y` is the floor. */
-export function opened(k: Kit, w: number, d: number, h: number, wall: number, y: number, dw: number, dh: number, room: string | undefined, seed: number) {
-  { const [X, Z] = k.w(0, d / 2); DOORS.push({ id: room ?? k.name + DOORS.filter(q => q.place === k.name).length, x: X, y: k.y + y, z: Z, ry: k.ry, w: dw, h: dh, room: !!room, seed, place: k.name, panes: [], ridge: [0, 0, 0], shed: false }); }
+export function opened(k: Kit, w: number, d: number, h: number, wall: number, y: number, dw: number, dh: number, seed: number) {
+  const no = k.name + DOORS.filter(q => q.place === k.name).length, room = ROOMS[no];
+  { const [X, Z] = k.w(0, d / 2); DOORS.push({ id: room ?? no, x: X, y: k.y + y, z: Z, ry: k.ry, w: dw, h: dh, room: !!room, seed, place: k.name, panes: [], ridge: [0, 0, 0], shed: false }); }
   if (!room) { niche(k, w, d, h, wall, y, dw, dh, seed); return; }
   const g = k.g, L = k.lit, deep = 1.5, nw = Math.min(w - 0.5, dw + 1.5), z1 = d / 2, z0 = z1 - deep, side = (w - nw) / 2;
   g.box(w, h, d - deep, wall, 0, y, -deep / 2); for (const s of [-1, 1]) { g.box(side, h, deep, wall, s * (w - side) / 2, y, z1 - deep / 2); g.box((nw - dw) / 2, dh, 0.16, wall, s * (nw + dw) / 4, y, z1 - 0.08); } g.box(nw, h - dh, deep, wall, 0, y + dh, z1 - deep / 2);
@@ -49,17 +51,20 @@ function niche(k: Kit, w: number, d: number, h: number, wall: number, y: number,
 }
 
 /** Where things are in a room, in its own frame; the behaviour asks for them by name. */
-export interface Room { kit: Kit; w: number; d: number; h: number; spots: Record<string, [x: number, y: number, z: number, yaw: number]>; /** paper that the day shines through: a pane, and the patch of light it lays on the floor */ panes: { at: V3; w: number; h: number; ry: number }[]; fires: { x: number; y: number; z: number; s: number }[] }
+export interface Room { kit: Kit; w: number; d: number; h: number; spots: Record<string, [x: number, y: number, z: number, yaw: number]>; /** paper that the day shines through: a pane, and the patch of light it lays on the floor */ panes: { at: V3; w: number; h: number; ry: number }[]; fires: { x: number; y: number; z: number; s: number }[]; /** from where one sees somebody wait here: eye and what it looks at, first and last */ view?: [V3, V3, V3, V3] }
+/** What is this house's own about its walls and its floor. `hole`: an opening in the floor, middle and size. */
+export interface Shell { wall?: number; boards?: number[]; /** the panels to the right of the middle, if they are of another colour */ right?: number[]; floor?: number[]; hole?: [x: number, z: number, w: number, d: number] }
 export const deepOf = (i: number) => -150 - 9 * (i % 3);
 
 /** Walls, floor, beams and paper windows. `win`: which wall (n is the one with the door), how far along, how wide. */
-function* shell(k: Kit, r: Room, win: ['n' | 's' | 'e' | 'w', number, number][]) {
-  const g = k.g, { w, d, h } = r, X = w / 2, Z = d / 2, n = Math.round(w / 0.36);
-  for (let i = 0; i < n; i++) { const x = -X + (i + 0.5) * w / n, cut = ((i * 7) % 5) / 5 * d * 0.5 + d * 0.22; for (const [a, b, q] of [[-Z, -Z + cut, 0], [-Z + cut, Z, 2]]) g.box(w / n - 0.014, 0.06, b - a - 0.012, FLOOR[(i * 3 + q) % 5], x, -0.06, (a + b) / 2); } g.box(w, 0.1, d, 0x3a2c22, 0, -0.2, 0); yield;
-  k.col(w + 1.4, 1, d + 1.4, 0, -1, 0, { surf: 'wood', climb: false }); k.col(w + 1.4, 1, d + 1.4, 0, h, 0, { climb: false });
+export function* shell(k: Kit, r: Room, win: ['n' | 's' | 'e' | 'w', number, number][], o: Shell = {}) {
+  const PLASTER_ = o.wall ?? PLASTER, BOARDS_ = o.boards ?? BOARDS, FLOOR_ = o.floor ?? FLOOR, H = o.hole, g = k.g, { w, d, h } = r, X = w / 2, Z = d / 2, n = Math.round(w / 0.36);
+  for (let i = 0; i < n; i++) { const x = -X + (i + 0.5) * w / n, cut = ((i * 7) % 5) / 5 * d * 0.5 + d * 0.22; for (const [a, b, q] of [[-Z, -Z + cut, 0], [-Z + cut, Z, 2]]) for (const [u, v] of H && Math.abs(x - H[0]) < H[2] / 2 + w / n * 0.4 ? [[a, Math.min(b, H[1] - H[3] / 2)], [Math.max(a, H[1] + H[3] / 2), b]] : [[a, b]]) if (v - u > 0.03) g.box(w / n - 0.014, 0.06, v - u - 0.012, FLOOR_[(i * 3 + q) % 5], x, -0.06, (u + v) / 2); } yield;
+  for (const [cw, cd, x, z] of H ? [[X + H[0] - H[2] / 2, d, (-X + H[0] - H[2] / 2) / 2, 0], [X - H[0] - H[2] / 2, d, (X + H[0] + H[2] / 2) / 2, 0], [H[2], Z + H[1] - H[3] / 2, H[0], (-Z + H[1] - H[3] / 2) / 2], [H[2], Z - H[1] - H[3] / 2, H[0], (Z + H[1] + H[3] / 2) / 2]] : [[w, d, 0, 0]]) { g.box(cw, 0.1, cd, 0x3a2c22, x, -0.2, z); k.col(cw + (H ? 0 : 1.4), 1, cd + (H ? 0 : 1.4), x, -1, z, { surf: 'wood', climb: false }); }
+  k.col(w + 1.4, 1, d + 1.4, 0, h, 0, { climb: false });
   const wall = (L: number, ry: number, z: number, side: string) => {
     g.push(0, 0, 0, ry); const holes = win.filter(q => q[0] === side).map(([, at, ww]) => [at, ww, 1.12, 1.15]); if (side === 'n') holes.push([0, 1.2, 0, 1.95]); // stretches of wall between the openings, then what is over and under each
-    let at = -L / 2; const put = (a: number, b: number, y0: number, y1: number) => { if (b - a < 0.02 || y1 - y0 < 0.02) return; if (y0 < 0.86) { g.box(b - a, Math.min(0.86, y1) - y0, 0.02, 0x3f4a46, (a + b) / 2, y0, -z - 0.11); const m = Math.max(1, Math.round((b - a) / 0.3)); for (let i = 0; i < m; i++) g.box((b - a) / m - 0.012, Math.min(0.86, y1) - y0, 0.1, BOARDS[(i * 5 + Math.round(a * 3) + 40) % 4], a + (i + 0.5) * (b - a) / m, y0, -z - 0.05); } if (y1 > 0.86) g.box(b - a, y1 - Math.max(y0, 0.86), 0.1, PLASTER, (a + b) / 2, Math.max(y0, 0.86), -z - 0.06); };
+    let at = -L / 2; const put = (a: number, b: number, y0: number, y1: number) => { if (b - a < 0.02 || y1 - y0 < 0.02) return; if (y0 < 0.86) { g.box(b - a, Math.min(0.86, y1) - y0, 0.02, 0x3f4a46, (a + b) / 2, y0, -z - 0.11); const m = Math.max(1, Math.round((b - a) / 0.3)); for (let i = 0; i < m; i++) g.box((b - a) / m - 0.012, Math.min(0.86, y1) - y0, 0.1, (o.right && (side === 'e' || (side !== 'w' && (a + (i + 0.5) * (b - a) / m) * (side === 's' ? 1 : -1) > 0)) ? o.right : BOARDS_)[(i * 5 + Math.round(a * 3) + 40) % BOARDS_.length], a + (i + 0.5) * (b - a) / m, y0, -z - 0.05); } if (y1 > 0.86) g.box(b - a, y1 - Math.max(y0, 0.86), 0.1, PLASTER_, (a + b) / 2, Math.max(y0, 0.86), -z - 0.06); };
     for (const [c, ww, y0, hh] of holes.sort((a, b) => a[0] - b[0])) { put(at, c - ww / 2, 0, h); put(c - ww / 2, c + ww / 2, 0, y0); put(c - ww / 2, c + ww / 2, y0 + hh, h); at = c + ww / 2; } put(at, L / 2, 0, h);
     if (side !== 'n') g.box(L, 0.09, 0.07, DARK, 0, 0.84, -z + 0.03); else for (const s of [-1, 1]) g.box((L - 1.5) / 2, 0.09, 0.07, DARK, s * (L + 1.5) / 4, 0.84, -z + 0.03); g.box(L, 0.2, 0.14, DARK, 0, h - 0.5, -z + 0.05);
     const m = Math.round(L / 2.1); for (let i = 0; i <= m; i++) { const x = -L / 2 + i * L / m; if (holes.some(q => Math.abs(x - q[0]) < q[1] / 2 + 0.14)) continue; g.box(0.2, h, 0.2, i % m ? DARK : OLD, x, 0, -z + 0.04); }
@@ -103,11 +108,13 @@ export function* bowls(k: Kit): Generator<void, Room> {
   g.box(1.3, 0.05, 0.26, 0x86664c, 1.55, 1.95, -Z + 0.17); for (let i = 0; i < 4; i++) k.part('teabox', 1.1 + i * 0.3, 1.99, -Z + 0.17, 0.08 * (i % 2 ? 1 : -1), 0.92, [[0x4d6864, 0x8a4a38, 0xc9a25e, 0x5a6a80][i]]); k.part('jarC', -X + 0.42, 0, 0.35, 1, 0.9, [0x8a7560]); k.part('jarA', 1.75, 0, Z - 0.4, 0.3, 0.8, [0x6d7f7a]); k.part('sack', 2.45, 0, Z - 0.4, 0.3, 0.75, [0xc9b48c]);
   { const x = 0.98, z = Z - 0.09; g.box(0.5, 0.07, 0.05, OLD, x + 0.25, 1.78, z); for (const q of [0.1, 0.4]) g.cyl(0.014, 0.014, 0.11, 5, 0x8a6a49, x + q, 1.8, z - 0.06, false); g.box(0.46, 1.05, 0.1, 0x46586a, x + 0.1, 0.72, z - 0.07, 0.62); g.box(0.44, 0.06, 0.11, 0xc9a25e, x + 0.1, 0.74, z - 0.075); } // the coat
   for (const [x, z, n] of [[-3.3, -1.0, 7], [-3.05, 1.0, 5], [1.1, -1.9, 6]] as V3[]) { g.beam([x, 3.28, z], [x + 0.02, 2.35, z], 0.012, 0xb5a272); for (let i = 0; i < n; i++) g.blob(0.055 + 0.012 * (i % 2), [0xb4532f, 0xc98a4a, 0xa9603f][i % 3], x + 0.05 * (i % 2 ? 1 : -1), 2.36 + i * 0.12, z + 0.02 * (i % 3), 1.15, 0.06, 1); }
-  k.lamps.length = 0; r.spots.host = [bx - 0.35, 0, -Z + 1.35, 0.25]; r.spots.ally = [1.05, 0, -0.55, -1.9]; r.spots.in = [0, 0, Z - 1.5, Math.PI];
+  r.view = [[-3.6, 2.5, 2.9], [1.5, 0.7, -0.4], [-3.2, 2.3, 3.0], [1.7, 0.7, -0.3]]; k.lamps.length = 0; r.spots.host = [bx - 0.35, 0, -Z + 1.35, 0.25]; r.spots.ally = [1.05, 0, -0.55, -1.9]; r.spots.in = [0, 0, Z - 1.5, Math.PI];
   return r;
 }
 
-const PLANS: Record<string, (k: Kit) => Generator<void, Room>> = { bowls };
+const PLANS: Record<string, (k: Kit) => Generator<void, Room>> = { bowls, tide, sail, hatch, border };
+/** Which door leads into which room: the place, and the how manieth house of it. */
+const ROOMS: Record<string, string> = { harbour2: 'bowls', harbour19: 'tide', harbour1: 'sail', flats0: 'hatch', tollgate0: 'border' };
 export const planned = (id: string) => id in PLANS;
 /** The parts of `tools/blender/props/homes`: asked for before the first house is built. */
 export const furnish = () => addPack('homes', HOME as Pack);
