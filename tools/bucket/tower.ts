@@ -2,17 +2,12 @@
 import * as THREE from 'three';
 import { BASINS, BELL, FRAMES, QUAY, tiersOf, tierAt, RISE } from '../../src/regions/stair/places/plan';
 import { TOP, WAY } from '../../src/game/bucket';
-export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), M = (c: string, o = {}) => new THREE.MeshLambertMaterial({ color: c, ...o });
+import { along, V, CAGE, DECK, EAVE, END, GAP, HALF, HEAD, HIGH, HOLE, LIP, PIN, step, UP, WATER, WAYS, WHEEL } from '../../src/regions/stair/play/bellway';
+export const M = (c: string, o = {}) => new THREE.MeshLambertMaterial({ color: c, ...o });
 export const box = new THREE.BoxGeometry(1, 1, 1), rod = new THREE.CylinderGeometry(1, 1, 1, 8).rotateX(Math.PI / 2), ball = new THREE.SphereGeometry(1, 12, 9), disc = new THREE.CircleGeometry(1, 18).rotateX(-Math.PI / 2);
 export const mesh = (g: THREE.BufferGeometry, m: THREE.Material, p: THREE.Object3D, cast = true) => { const o = new THREE.Mesh(g, m); o.castShadow = cast; o.receiveShadow = true; p.add(o); return o; };
 export const span = (o: THREE.Object3D, a: THREE.Vector3, b: THREE.Vector3, w: number, d = w) => { o.position.copy(a).add(b).multiplyScalar(0.5); o.lookAt(b); o.scale.set(w, d, Math.max(0.01, a.distanceTo(b))); };
-/** The numbers of the city worker (M2a_numbers.md, `SIX` in plan.ts), counted from the middle of the bell and from the landing. HIGH: the landing over the quay; WATER; WAYS: from the middle to the middle of the stair; HALF its width; UP one step; DECK the end of the stair; HOLE: where the rope goes down, and half of that hole; WHEEL; HEAD of the wooden channel and its END; LIP on the rim; CAGE: the posts. */
-export const HIGH = 26.2, WATER = -28, WAYS = 7.35, HALF = 0.85, UP = 0.2, DECK = 9.6, HOLE = V(2.2, 0, 0), GAP = 0.6, WHEEL = V(2.2, 3.2, 0), HEAD = V(6.1, 11.5, 6.6), END = V(4.4, 11.2, -0.8), LIP = V(5.6, 9.7, 0), CAGE = 8.2, PIN = 7.5, EAVE = 19;
-/** Where the n-th step of the way lies: the middle of what one treads on. */
-const POINTS: [number, number, number][] = (() => { type P = [number, number, number]; const L: P[] = [], line = (n: number, a: P, b: P) => { for (let i = 1; i <= n; i++) L.push([0, 1, 2].map(k => a[k] + ((b[k] - a[k]) * i) / n) as P); }, W = WAYS, F = 6.5, t = (2 * F) / 16 / 2, h = WAY[2] * UP; L.push([1.1, 0, 0]); line(2, [1.1, 0, 0], [1.7, 0, -1.4]); line(WAY[0] - 2, [1.7, 0, -1.4], [W, 0, -6.4]); L.push([W, 0, -W], [F + t, 0, -W]); line(16, [F + t, 0, -W], [-F + t, h, -W]); L.push([-W, h, -W], [-W, h, -F - t]); line(16, [-W, h, -F - t], [-W, 2 * h, F - t]); L.push([-W, 2 * h, W], [-F - t, 2 * h, W]); line(16, [-F - t, 2 * h, W], [F - t, 3 * h, W]); return L; })();
-export const step = (n: number) => { const q = POINTS[Math.max(0, Math.min(TOP, Math.round(n)))]; return V(...q); };
-export const along = (s: number) => { s = Math.max(0, Math.min(TOP, s)); const i = Math.min(TOP - 1, Math.floor(s)); return step(i).lerp(step(i + 1), s - i); };
-export const facing = (s: number) => { const a = along(s - 0.9), b = along(s + 0.9); return Math.atan2(b.x - a.x, b.z - a.z); };
+export * from '../../src/regions/stair/play/bellway';
 const f6 = FRAMES[5], base = f6.b.level + QUAY + HIGH;
 /** A place in the frame of a basin, in here. */
 export const at = (n: number, x: number, z: number, y = 0) => { const [X, Z] = FRAMES[n - 1].out(x, z), [a, b] = f6.into(X, Z); return V(a - BELL.x, FRAMES[n - 1].b.level + y - base, b - BELL.z); };
