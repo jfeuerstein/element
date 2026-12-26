@@ -36,7 +36,7 @@ export const HOURED: Person[] = wearing([
   P('hw.calls', 'count', W6 + 3.55, Q6, 25.75, -H + 0.4, desk(0x7a5f94, 0xe2b45a, { ...fem })), P('hw.turn1', 'sit', W6 + 3.62, Q6, 24.7, -H, face({ hat: 'cone', hatCol: 0xd9a03c }), { hours: [6, 21] }), P('hw.turn2', 'hunch', W6 + 3.62, Q6, 34.5, -H, face({ ...old, stout: 1.08 }), { hours: [6, 21] }),
   P('hw.sack', 'walk', W6 + 3, Q6, -30, 0, mill(3, 1, { stout: 1.14 }), { way: [[W6 + 2.9, -34.6], [W6 + 2.9, -20], [W6 + 2.9, -2], [W6 + 1.9, 2.6], [W6 + 0.9, 6.2]], pace: 1.2, rest: 5, sack: 1 }), P('hw.broom', 'sweep', W6 + 3.1, Q6, 43.0, 0.2, oil(0x5f7f8c, 0xe2b45a, { ...old })),
   // left: nobody is late, because nobody has said when
-  P('hw.oil', 'sweep', -W6 - 2.8, Q6, -25.4, 0.5, oil(0x4f7f7c, 0xe0a83c, { ...fem })), P('hw.bench1', 'sit', -W6 - 3.5, Q6, 1.4, H, face({ ...old, ...fem })), P('hw.bench2', 'sit', -W6 - 3.5, Q6, 2.6, H, face({ stout: 1.14 }), { mood: 17 }), P('hw.net1', 'low', -W6 - 0.95, Q6, 26.4, -H + 0.3, mill(5, 2, { ...fem })), P('hw.net2', 'low', -W6 - 1.5, Q6, 28.3, PI + 0.2, face({ ...old })),
+  P('hw.oil', 'sweep', -W6 - 2.8, Q6, -25.4, 0.5, oil(0x4f7f7c, 0xe0a83c, { ...fem })), P('hw.bench1', 'sit', -W6 - 3.5, Q6, 1.4, H, face({ ...old, ...fem })), P('hw.bench2', 'sit', -W6 - 3.5, Q6, 2.6, H, face({ stout: 1.14 }), { mood: 17 }), P('hw.net1', 'low', -W6 - 1.75, Q6, 26.4, -H + 0.3, mill(5, 2, { ...fem })), P('hw.net2', 'low', -W6 - 2.3, Q6, 28.3, PI + 0.2, face({ ...old })),
   P('hw.waits', 'fold', -W6 - 1.2, Q6, 46.2, H - 0.2, face({ ...fem, stout: 1.12 })),
   // on the wall to the Fifth, for whoever comes up
   P('hw.wall1', 'lean', 20.5, Q6, 77.05, 0, face({ ...fem }), { hours: [7, 22] }), P('hw.wall2', 'lean', 21.8, Q6, 77.05, 0.2, mill(0, 3), { hours: [7, 22] }),
