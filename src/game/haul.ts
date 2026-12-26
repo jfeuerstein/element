@@ -1,71 +1,77 @@
-/** The rope in the Gullet: fifty-four loops, sixteen people, and you in the seventeenth. A barge of barley hangs on the end of it.
- *  Only the rule and the weights are here, no picture and no sound: `events` says what is to be heard. Three ways of pulling were tried (`Way`), see docs/world/haul-tried.md. */
-export type Way = 'knock' | 'feet' | 'line';
-export interface Keys { lean: boolean; left: boolean; right: boolean; brace: boolean; /** pressed in this very step */ use: boolean }
-export const NONE: Keys = { lean: false, left: false, right: false, brace: false, use: false };
+/** Hauling: many people on one rope, a barge on the end of it, and you in one of the loops. Only the rule and the weights are here, no picture and no sound; `events` says what is to be seen and heard.
+ *
+ *  One key, the one that walks: lean on the knock, let go in the quiet. Three ways were tried in grey (tools/haul): this one; two feet in turn, which takes two keys that nobody finds; and the rope alone without a knock, where whoever follows with the eyes is always a quarter of a second behind. What was good in the other two is still here: wet stone asks for the feet, and where the falls are louder than the knock one follows the shoulders in front.
+ *  Whoever does it badly is slower and is carried by the others, and the barge never stands because of it. Between the first knock and the last nobody is told how well he does it: one hears it, when seventeen feet become one sound. */
+export interface Keys { /** the key that walks */ lean: boolean; /** over to the rock, over to the water */ rock: boolean; river: boolean }
+export const NONE: Keys = { lean: false, rock: false, river: false };
+export interface Team { loops: number; /** metres from one loop to the next */ gap: number; /** your loop, and those of the others, counted from the front */ mine: number; walks: number[]; /** from the last loop to the middle of the barge */ tow: number }
+/** Fifty-four loops in the Gullet: thirty-seven belong to the dead, one to somebody who went home, and that one is yours. */
+export const TEAM: Team = { loops: 54, gap: 1.25, mine: 17, walks: [1, 4, 7, 8, 11, 14, 19, 23, 26, 29, 33, 38, 42, 46, 49, 54], tow: 36 };
+export interface Path { /** how fast the water runs against you, where the barge is */ water(s: number): number; /** which half of the path is wet there: -1 the one by the rock, 1 the one by the water, 0 none */ wet(s: number): number; /** 0 the knock is clear, 1 one does not hear it */ loud(s: number): number }
+export const DRY: Path = { water: () => 0.4, wet: () => 0, loud: () => 0 };
 
-export const LOOPS = 54, GAP = 1.15, MINE = 17;
-/** Who walks, by loop. Two, nine, twelve, eighteen, twenty and all the others hang empty: Veck knows whose they were. */
-export const WALKS = [1, 4, 6, 10, 11, 15, 19, 22, 24, 27, 33, 38, 39, 45, 48, 50];
-/** From the last loop to the bow of the barge. */
-export const TOW = 14;
-/** One person leaning in full, newtons; what a person weighs; the barge with its barley; how the water holds it. */
-const FORCE = 330, BODY = 70, BARGE = 16000, DRAG = 1500, STIFF = 4200, DAMP = 1500;
-
-export interface Path { long: number; /** how fast the water runs against you */ water(s: number): number; /** is this slab wet? One slab is `SLAB` long. */ wet(s: number): boolean; /** 0 the knock is clear, 1 the falls drown it */ loud(s: number): number }
-export const SLAB = 0.9;
-export const TRIAL: Path = { long: 80, water: s => 0.4 + 0.08 * Math.sin(s * 0.21), wet: s => { const n = Math.floor(s / SLAB); return s > 20 && s < 50 && [1, 0, 0, 1, 1, 0, 1, 0, 0, 0, 1, 0, 1][n % 13] === 1; }, loud: s => (s > 52 && s < 68 ? 1 : 0) };
-
-export interface Walker { loop: number; lean: number; /** how late this one leans, seconds: people are not clocks */ late: number; /** steps taken; odd ones are left */ steps: number; /** 0 on their feet, 1 on their knees */ down: number; want: number }
-export type Grade = 'in' | /** good enough: a little behind, and nobody minds */ 'near' | 'early' | 'late' | 'carried' | 'held' | 'foot' | 'long' | 'short';
-
+/** One person leaning in full, newtons; what a person weighs; the barge with its barley; how the water holds it; the rope. */
+const FORCE = 330, BODY = 70, BARGE = 16000, DRAG = 1150, STIFF = 4200, DAMP = 1500;
+/** How near the knock is good, and how near nobody minds, seconds. */
+export const IN = 0.15, NEAR = 0.28;
+export type Grade = 'in' | 'near' | 'early' | 'late' | 'carried' | 'held' | 'slip';
+export interface Walker { loop: number; lean: number; /** how late this one leans, seconds: people are not clocks */ late: number; /** steps taken; on every knock all of them put down the same foot */ steps: number; /** -1 by the rock, 1 by the water */ side: number; on: boolean }
 const near = (a: number, b: number, k: number) => a + (b - a) * k;
+
 export class Haul {
-  t = 0; /** where the front of the rope is, how fast it goes, and the same for the barge */ x = 0; v = 0; b = 0; vb = 0; /** newtons on the rope */ pull = 0;
-  folk: Walker[] = WALKS.map((loop, i) => ({ loop, lean: 0, late: 0.02 + 0.05 * Math.abs(Math.sin(i * 7.3)), steps: 0, down: 0, want: 0 }));
-  beat = { n: 0, at: 0, len: 1.6 }; private next = 1.2;
-  me = { lean: 0, press: -9, let: -9, was: false, foot: 0 as 0 | 1 | 2, steps: 0, /** air left, 0 to 1 */ air: 1, /** how far the loop has run away from you, metres */ slack: 0, /** seconds of stumbling left */ trip: 0, grade: undefined as Grade | undefined, err: 0, run: 0, wetNow: false, share: 0 };
+  t = 0; /** the front end of the rope along the path, how fast it goes, and the same for the barge */ x: number; v = 0; b: number; vb = 0; /** newtons on the rope */ pull = 0;
+  folk: Walker[]; beat = { n: 0, at: -9, len: 1.75 }; /** when the next knock comes */ next: number;
+  me = { lean: 0, was: false, press: -9, steps: 0, /** air left, 0 to 1 */ air: 1, /** seconds of stumbling left */ trip: 0, side: 0, grade: undefined as Grade | undefined, err: 0, /** in step so often without a miss */ run: 0, /** how much of somebody else's weight */ share: 0 };
   /** 0 every foot falls by itself, 1 seventeen feet are one sound */ one = 0.35;
-  done = false; events: { what: string; v: number }[] = []; tally: Partial<Record<Grade, number>> = {}; errs: number[] = []; /** every beat, in order */ order: Grade[] = [];
-  private judged = 0; private due = 0; private told = 0; private stride: 'l' | 'r' | '' = ''; private match = 0; private matched = 0;
-  constructor(public way: Way, public path: Path = TRIAL) { this.b = -LOOPS * GAP - TOW; if (way === 'line') { this.beat.len = 2.7; } }
-  /** Where on the path a loop hangs. */
-  at(loop: number) { return this.x - loop * GAP; }
-  get here() { return this.x; }
+  /** Nobody knocks any more: they lean when you lean. */ lead = false; /** Whoever walks in this loop walks, and does not pull. */ out = 0;
+  /** The barge hangs on a rock. The others hold; nothing moves until it is free. */ stuck = false;
+  /** You have fallen: the rope runs back, and you with it for as long as you hold on. */ fall: { t: number; back: number; let: boolean } | null = null;
+  /** Where the barge has to be; then they stop. */ stop = Infinity; done = false;
+  events: { what: string; v: number }[] = []; /** every beat, in order */ order: Grade[] = []; tally: Partial<Record<Grade, number>> = {};
+  private judged = 0;
+  constructor(at: number, public path: Path = DRY, public team: Team = TEAM) { this.b = at; this.x = at + team.tow + (team.loops - 0.5) * team.gap; this.next = 1.4; this.folk = team.walks.map((loop, i) => ({ loop, lean: 0, late: 0.02 + 0.05 * Math.abs(Math.sin(i * 7.3)), steps: 0, side: 0, on: false })); }
+  /** Where on the path a loop is, counted from the front. */
+  at(loop: number) { return this.x - (loop - 0.5) * this.team.gap; }
+  get here() { return this.at(this.team.mine); }
+  /** Somebody else takes the first step if you do not, so slowly that one hears that they waited. */ private get patience() { return this.beat.len * 1.6; }
   private say(what: string, v = 1) { this.events.push({ what, v }); }
   private grade(g: Grade, err = 0) {
-    const m = this.me; m.grade = g; m.err = err; this.tally[g] = (this.tally[g] ?? 0) + 1; this.judged = this.beat.n; this.order.push(g); if (g === 'in') { m.run++; this.one = Math.min(1, this.one + 0.07); this.say('in', this.one); } else if (g === 'near') { m.run = 0; this.one += (0.5 - this.one) * 0.12; this.say('in', this.one * 0.4); } else { m.run = 0; this.one = Math.max(0, this.one - (g === 'carried' ? 0.1 : 0.16)); if (g === 'early') this.say('scrape', 0.6); if (g === 'late') { this.say('tug', Math.min(1, 0.4 + err)); m.trip = Math.max(m.trip, 0.35); } if (g === 'foot' || g === 'long') { this.say('slip'); m.trip = Math.max(m.trip, 0.6); } if (g === 'carried') this.say('drag', 0.5); if (g === 'held') this.say('gasp', 0.6); }
+    const m = this.me; m.grade = g; m.err = err; this.tally[g] = (this.tally[g] ?? 0) + 1; this.order.push(g); this.judged = this.beat.n;
+    if (g === 'in') { m.run++; this.one = Math.min(1, this.one + 0.07); this.say('in', this.one); } else if (g === 'near') { m.run = 0; this.one += (0.5 - this.one) * 0.12; this.say('in', this.one * 0.4); }
+    else { m.run = 0; this.one = Math.max(0, this.one - (g === 'carried' ? 0.1 : 0.16)); this.say(g, Math.min(1, 0.5 + Math.abs(err))); m.trip = Math.max(m.trip, g === 'slip' ? 0.7 : g === 'late' ? 0.35 : 0); }
   }
-  /** The next slab my foot comes down on. */
-  slab(ahead = 0) { return this.path.wet(this.at(MINE) + 0.35 + ahead * SLAB); }
   step(dt: number, k: Keys) {
-    if (this.done) return; this.t += dt; const m = this.me, B = this.beat, line = this.way === 'line', loud = this.path.loud(this.at(MINE));
-    if (this.t >= this.next) { if (B.n && this.judged < B.n && !line) this.grade(m.was && m.press < B.at - 0.4 ? 'held' : 'carried'); B.n++; B.at = this.next; if (line) B.len = 2 + 1 * Math.abs(Math.sin(B.n * 2.39)); else /* she knocks slower for somebody who stumbles, and faster when it goes by itself */ B.len += Math.max(-0.05, Math.min(0.05, 2 - 0.55 * this.one - B.len)); this.next += B.len; if (!line) this.say('knock', 1 - loud * 0.93); }
-    const p = (this.t - B.at) / B.len;
-    // the others: they lean when it reaches them, and stand when it is quiet. Whoever walks out of step beside them spoils it for the next two.
-    let sum = 0; for (const w of this.folk) { const wave = line ? w.loop * 0.03 : 0, upset = (w.loop > MINE && w.loop < MINE + 8 ? (1 - this.one) * 0.22 : 0), q = p - (w.late * (2.6 - 2 * this.one) + upset + wave) / B.len, on = B.n > 0 && q > 0 && q < 0.5 ? 1 : 0; if (on > w.want) w.steps++; w.want = on; w.lean = near(w.lean, on, 1 - Math.exp(-dt / (line ? 0.22 : 0.09))); sum += w.lean * (1 - upset); }
+    if (this.done) return; this.t += dt; const m = this.me, B = this.beat, T = this.team; if (this.fall) return this.falling(dt, k);
+    const hit = k.lean && !m.was; m.was = k.lean; if (hit) m.press = this.t; m.trip = Math.max(0, m.trip - dt);
+    if (this.stuck) { /* they lie in the rope and hold, and breathe in turns */ for (const w of this.folk) w.lean = near(w.lean, 0.82 + 0.18 * Math.sin(this.t * 1.3 + w.loop * 1.9), 1 - Math.exp(-dt / 0.5)); this.v = this.vb = 0; this.pull = 3600; m.lean = near(m.lean, 0, 1 - Math.exp(-dt / 0.2)); this.next = this.t + 1.6; return; }
+    // the knock, or, in the last stretch, you
+    if (this.lead ? (hit && this.t - B.at > B.len * 0.45) || this.t - B.at > this.patience : this.t >= this.next) {
+      const mine = this.lead && hit, was = this.t - B.at; if (!this.lead && B.n && this.judged < B.n) this.grade(m.was && m.press < B.at - 0.4 ? 'held' : 'carried'); B.n++; B.at = this.lead ? this.t : this.next;
+      if (this.lead) { this.grade(!mine ? 'carried' : was < B.len * 0.78 ? 'early' : 'in'); if (mine) { m.steps++; B.len = near(B.len, Math.min(2, Math.max(1.3, was)), 0.35); } }
+      else /* she knocks slower for somebody who stumbles, and faster when it goes by itself */ B.len += Math.max(-0.05, Math.min(0.05, 2 - 0.55 * this.one - B.len));
+      this.next = B.at + B.len; this.say('knock', this.lead ? 0 : 1 - 0.95 * this.path.loud(this.here));
+    }
+    if (hit && !this.lead) this.pressed();
+    // the others: they lean when it reaches them, and stand when it is quiet. Whoever walks out of step beside them spoils it for the next few.
+    let sum = 0; for (const w of this.folk) { const upset = w.loop > T.mine && w.loop < T.mine + 10 ? (1 - this.one) * 0.2 : 0, q = this.t - B.at - (w.late + (this.lead ? 0.05 : 0)) * (2.6 - 2 * this.one) - upset, on = B.n > 0 && q > 0 && q < B.len * 0.5; if (on && !w.on) w.steps++; w.on = on; w.lean = near(w.lean, on && w.loop !== this.out ? 1 : 0, 1 - Math.exp(-dt / 0.1)); sum += w.lean * (1 - upset); const wet = this.path.wet(this.at(w.loop) + 1.1); w.side = near(w.side, wet ? -wet : 0.25 * Math.sin(w.loop * 5), 1 - Math.exp(-dt / 0.3)); }
     // you
-    const held = this.way === 'feet' ? k.left || k.right : k.lean, hit = held && !m.was, off = !held && m.was; if (hit) m.press = this.t; if (off) m.let = this.t; m.was = held; m.trip = Math.max(0, m.trip - dt);
-    if (!line && hit) this.pressed(k, p);
-    if (this.way === 'feet' && off && this.stride) { const long = this.t - m.press; this.stride = ''; if (m.wetNow && long > 0.32) this.wrong('long'); else if (!m.wetNow && long < 0.32 && m.grade === 'in') this.wrong('short'); }
-    const full = Math.min(1, 0.35 + m.air * 1.3) * (m.trip > 0 ? 0.25 : 1); m.lean = near(m.lean, held ? full : 0, 1 - Math.exp(-dt / (line ? 0.26 : 0.09)));
-    m.air = Math.min(1, Math.max(0, m.air + dt * (held ? -0.2 * m.lean * (1 + m.share) : 0.34)));
-    if (line) this.draw(dt, p); sum += m.lean * (1 + m.share);
-    // the line: seventeen bodies on one end, barley on the other, rope between
-    const drag = this.path.water(this.b) + this.vb; this.pull = Math.max(0, STIFF * (this.x - LOOPS * GAP - TOW - this.b) + DAMP * (this.v - this.vb)); let a = (sum * FORCE * (0.72 + 0.4 * this.one) - this.pull) / (BODY * 17); if (this.v <= 0 && a < 0) { a = 0; this.v = 0; } this.v = Math.max(0, this.v + a * dt - this.v * 0.3 * dt); this.x += this.v * dt; this.vb += (this.pull - DRAG * drag * Math.abs(drag)) / BARGE * dt; this.b += this.vb * dt;
-    // your loop: it goes with the rope, and you with it or not
-    m.slack = near(m.slack, m.lean > 0.3 ? 0 : Math.min(0.5, this.v * 0.6), 1 - Math.exp(-dt / 0.15)); if (this.x > this.path.long) { this.done = true; this.say('there'); }
+    const go = (k.river ? 1 : 0) - (k.rock ? 1 : 0); if (go) m.side = Math.max(-1, Math.min(1, m.side + go * dt * 3.2)); const full = Math.min(1, 0.35 + m.air * 1.3) * (m.trip > 0 ? 0.25 : 1); m.lean = near(m.lean, k.lean ? full : 0, 1 - Math.exp(-dt / 0.1)); m.air = Math.min(1, Math.max(0, m.air + dt * (k.lean ? -0.2 * m.lean * (1 + 1.6 * m.share) : 0.34))); sum += m.lean * (1 + m.share);
+    // the line: bodies on one end, barley on the other, rope between
+    const c = this.path.water(this.b) + this.vb; this.pull = Math.max(0, STIFF * (this.x - (T.loops - 0.5) * T.gap - T.tow - this.b) + DAMP * (this.v - this.vb)); const a = (sum * FORCE * (0.72 + 0.4 * this.one) - this.pull) / (BODY * (T.walks.length + 1)); this.v = Math.max(0, this.v + a * dt - this.v * 0.3 * dt); this.x += this.v * dt; this.vb += ((this.pull - DRAG * c * Math.abs(c)) / BARGE) * dt; this.b += this.vb * dt;
+    if (this.b >= this.stop) { this.done = true; this.say('there'); }
   }
-  private wrong(g: Grade) { this.tally.in = (this.tally.in ?? 1) - 1; this.one = Math.max(0, this.one - 0.07); this.grade(g); }
   /** On the knock: how near was it? A press a little before the next knock belongs to that one. */
-  private pressed(k: Keys, p: number) {
-    const B = this.beat, m = this.me, ahead = p > 0.6, err = ahead ? this.t - this.next : this.t - B.at; if (!B.n) return; if (this.judged >= B.n + (ahead ? 1 : 0)) return; this.errs.push(err); m.steps++; const n = this.beat.n; if (ahead) this.beat.n++;
-    if (this.way === 'feet') { const f = k.left ? 'l' : 'r', ok = m.foot === 0 || (m.foot === 1 ? 'r' : 'l') === f; m.foot = f === 'l' ? 1 : 2; this.stride = f; m.wetNow = this.slab(); if (!ok) { this.grade('foot'); this.beat.n = n; return; } }
-    this.grade(Math.abs(err) < 0.15 ? 'in' : Math.abs(err) < 0.28 ? 'near' : err < 0 ? 'early' : 'late', err); this.beat.n = n;
+  private pressed() {
+    const B = this.beat, m = this.me, ahead = this.t - B.at > B.len * 0.6, err = ahead ? this.t - this.next : this.t - B.at, n = B.n; if (!n || this.judged >= n + (ahead ? 1 : 0)) return; m.steps++; if (ahead) B.n++;
+    const wet = this.path.wet(this.here + 0.5); this.grade(wet && wet * m.side > -0.25 ? 'slip' : Math.abs(err) < IN ? 'in' : Math.abs(err) < NEAR ? 'near' : err < 0 ? 'early' : 'late', err); B.n = n;
   }
-  /** Without a knock: the pull comes down the line from the front, and you give your weight as it reaches you. What counts is how much your back differs from the one in front. */
-  private draw(dt: number, p: number) {
-    this.match += Math.abs(this.folk[5].lean - this.me.lean) * dt; this.matched += dt;
-    const B = this.beat; if (B.n && this.due < B.at) this.due = B.at + MINE * 0.03 + B.len * 0.5 + 0.55; void p; if (B.n && this.t >= this.due && this.due > 0 && this.told !== this.due) { this.told = this.due; const off = this.match / this.matched; this.match = this.matched = 0; this.grade(this.me.was ? 'held' : off < 0.26 ? 'in' : off > 0.36 ? 'carried' : 'late', off); }
+  /** The barge takes the stream across its side, and the whole rope runs back. Everybody stands against it but you, who were just putting a foot down. */
+  trip() { if (this.fall || this.stuck || this.done) return; this.fall = { t: 0, back: 0, let: false }; this.me.trip = 0; this.me.lean = 0; this.say('fall'); }
+  private falling(dt: number, k: Keys) {
+    const F = this.fall!, m = this.me; F.t += dt; const v = -2.4 * Math.max(0, 1 - F.t / (F.let ? 1.1 : 2.6)); this.x += v * dt; this.b += v * dt; this.v = this.vb = 0; this.pull = 4400; for (const w of this.folk) w.lean = near(w.lean, 1, 1 - Math.exp(-dt / 0.12)); m.side = near(m.side, 0.6, 1 - Math.exp(-dt / 0.8));
+    if (!F.let) { F.back -= v * dt; if ((!k.lean && F.t > 0.25) || F.t > 2.6) { F.let = true; this.say(F.t > 2.6 ? 'caught' : 'let', F.back); F.t = Math.max(F.t, 0.3); } } m.was = k.lean;
   }
+  /** Up again and back in the loop. */
+  up() { this.fall = null; this.me.air = 1; this.me.trip = 0; this.next = this.t + 1.2; this.judged = this.beat.n; this.one = Math.min(this.one, 0.5); }
+  free() { this.stuck = false; this.next = this.t + 1.6; this.judged = this.beat.n; this.say('free'); }
 }
