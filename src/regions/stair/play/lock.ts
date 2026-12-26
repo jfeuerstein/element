@@ -27,7 +27,7 @@ export const craft = (L: FirstLife, i: number): Craft => ({ spot: () => L.run.sp
 export function* lock(g: Game, L: FirstLife, o: Lock): Act<boolean> {
   const I = g.inp, w = g.w, C = () => water.chamber(1), n = o.who, boat = n === null ? null : n === 'boat' ? o.dark! : craft(L, n), work = new Work(n === null ? null : LOADS[n === 'boat' ? 'boat' : CARGO[n]]), rods = new Rods(60), halt = menus(g), me: Pull = { lean: 0, l: [0, 0], r: [0, 0], down: 0, way: 0, look: 0, t: 0, crank: { at: 1, turn: 0, on: 0 }, tug: 0 }, S = GATE.work, low = () => water.level(0), new_ = n === null || !g.s.flags.st_g1;
   const keys = { up: I.label('left'), down: I.label('right'), rope: I.label('back') }; let last = w.time, roar = 0, foam = 0, idle = 0, turned = 0, told = new Set<string>(), called = false, lay = false, stood = 0, tint = 0;
-  const time = () => { const dt = Math.min(0.1, Math.max(0, w.time - last)); last = w.time; voice.tick(dt); return dt; }, voice = new Voice(o.say, t => g.ui.say(t)), /** what the one in the boat says; the boat without a lamp says nothing */ calls = (e: 'gate_come' | 'gate_bump' | 'gate_up') => { if (typeof n === 'number') voice.say(e, n); }, help = (id: string, t: string) => { if (told.has(id) || voice.left > 0) return; told.add(id); voice.help(t); };
+  const time = () => { const dt = Math.min(0.1, Math.max(0, w.time - last)); last = w.time; voice.tick(dt); return dt; }, voice = new Voice(o.say, t => { g.ui.hush(!!t); g.ui.say(t); }), /** what the one in the boat says; the boat without a lamp says nothing */ calls = (e: 'gate_come' | 'gate_bump' | 'gate_up') => { if (typeof n === 'number') voice.say(e, n); }, help = (id: string, t: string) => { if (told.has(id) || voice.left > 0) return; told.add(id); voice.help(t); };
   /** The rope from the hands over the edge of the wall down to the boat, and the windle on its peg. */
   const things = () => {
     const y = LOCK.top; rods.begin(S[0], S[3], S[1]); const wall = (x: number, up: number, z: number) => at(x, z, y + up);
@@ -76,8 +76,8 @@ export function* lock(g: Game, L: FirstLife, o: Lock): Act<boolean> {
       if (!away) break;
     }
     // it goes out by itself, and somebody looks after it
-    { const q = at(LOCK.mid, 26, 0); g.sv.reveal(q.x, q.z, 34); } let t = 0; me.crank = undefined; me.tug = 0; me.wave = 0; boat?.leave(); if (n !== null) g.ui.say('');
+    { const q = at(LOCK.mid, 26, 0); g.sv.reveal(q.x, q.z, 34); } let t = 0; me.crank = undefined; me.tug = 0; me.wave = 0; boat?.leave(); if (n !== null) { g.ui.hush(false); g.ui.say(''); }
     yield () => { if (halt()) return false; const dt = time(); t += dt; me.t += dt; if (t > 0.8) calls('gate_up'); me.wave = damp(me.wave ?? 0, n !== 'boat' && t > 0.8 && t < 3.6 ? 1 : 0, 7, dt); things(); const z = boat ? Math.max(30, boat.spot()[1]) : 40; g.cutCam = { p: at(LOCK.edge + 0.6, 77.2, LOCK.top + 2.7), l: at(LOCK.mid - 1.5, z, LOCK.top - 1), f: 42, k: 2 }; return t > (n === null ? 3.6 : 6); };
     return true;
-  } finally { undo(); team.hung = null; team.busy = 0; g.cutCam = null; g.ui.letterbox(false); g.ui.say(''); }
+  } finally { undo(); team.hung = null; team.busy = 0; g.cutCam = null; g.ui.letterbox(false); g.ui.hush(false); g.ui.say(''); }
 }
