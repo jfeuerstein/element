@@ -24,16 +24,18 @@ export class Sdf {
   }
   field(x: number, y: number, z: number, L: Prim[] = this.P) { let d = 1e3; for (const q of L) { const r = this.raw(q, x, y, z), k = q.k; if (q.neg) { const h = Math.max(k - Math.abs(d + r), 0) / (k || 1); d = Math.max(d, -r) + h * h * k * 0.25; } else { const h = Math.max(k - Math.abs(d - r), 0) / (k || 1); d = Math.min(d, r) - h * h * k * 0.25; } } return d; }
   /** Surface nets at cell size `h`. `paint` may recolour a vertex. */
-  mesh(h: number, paint?: (p: V3, n: V3, c: number) => number, soft = 0.03): Mesh {
+  mesh(h: number, paint?: (p: V3, n: V3, c: number) => number, soft = 0.03): Mesh { const it = this.meshing(h, paint, soft); for (;;) { const r = it.next(); if (r.done) return r.value; } }
+  /** The same in steps, for whoever builds beside the game. */
+  *meshing(h: number, paint?: (p: V3, n: V3, c: number) => number, soft = 0.03): Generator<void, Mesh> {
     const P = this.P, lo: V3 = [1e9, 1e9, 1e9], hi: V3 = [-1e9, -1e9, -1e9]; for (const q of P) if (!q.neg) for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], q.lo[i]); hi[i] = Math.max(hi[i], q.hi[i]); }
     const B = 6, n = [0, 1, 2].map(i => Math.ceil((hi[i] - lo[i]) / h / B) * B + 1), N = (i: number, j: number, k: number) => i + n[0] * (j + n[1] * k), F = new Float32Array(n[0] * n[1] * n[2]).fill(1); const on = new Uint8Array(((n[0] - 1) / B) * ((n[1] - 1) / B) * ((n[2] - 1) / B)); const bn = [(n[0] - 1) / B, (n[1] - 1) / B, (n[2] - 1) / B];
     const seen = new Uint8Array(F.length), R = (B * h * Math.sqrt(3)) / 2 + h;
     for (let c = 0; c < bn[2]; c++) for (let b = 0; b < bn[1]; b++) for (let a = 0; a < bn[0]; a++) {
       const cx = lo[0] + (a + 0.5) * B * h, cy = lo[1] + (b + 0.5) * B * h, cz = lo[2] + (c + 0.5) * B * h; const L = P.filter(q => cx > q.lo[0] - R && cx < q.hi[0] + R && cy > q.lo[1] - R && cy < q.hi[1] + R && cz > q.lo[2] - R && cz < q.hi[2] + R); if (!L.length || !L.some(q => !q.neg)) continue; const d = this.field(cx, cy, cz, L); if (Math.abs(d) > R * 1.7) { if (d < 0) for (let k = 0; k <= B; k++) for (let j = 0; j <= B; j++) for (let i = 0; i <= B; i++) { const q = N(a * B + i, b * B + j, c * B + k); if (!seen[q]) { F[q] = -1; seen[q] = 1; } } continue; }
-      on[a + bn[0] * (b + bn[1] * c)] = 1; for (let k = 0; k <= B; k++) for (let j = 0; j <= B; j++) for (let i = 0; i <= B; i++) { const x = a * B + i, y = b * B + j, z = c * B + k, q = N(x, y, z); if (!seen[q]) { seen[q] = 1; F[q] = this.field(lo[0] + x * h, lo[1] + y * h, lo[2] + z * h, L); } }
+      on[a + bn[0] * (b + bn[1] * c)] = 1; yield; for (let k = 0; k <= B; k++) for (let j = 0; j <= B; j++) for (let i = 0; i <= B; i++) { const x = a * B + i, y = b * B + j, z = c * B + k, q = N(x, y, z); if (!seen[q]) { seen[q] = 1; F[q] = this.field(lo[0] + x * h, lo[1] + y * h, lo[2] + z * h, L); } }
     }
-    const V = new Int32Array(F.length).fill(-1), M: Mesh = { p: [], n: [], c: [], w: [], j: [], i: [] }; let nv = 0; const E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], f = new Float32Array(8);
-    for (let c = 0; c < bn[2]; c++) for (let b = 0; b < bn[1]; b++) for (let a = 0; a < bn[0]; a++) if (on[a + bn[0] * (b + bn[1] * c)]) for (let k = c * B; k < c * B + B; k++) for (let j = b * B; j < b * B + B; j++) for (let i = a * B; i < a * B + B; i++) {
+    yield; const V = new Int32Array(F.length).fill(-1), M: Mesh = { p: [], n: [], c: [], w: [], j: [], i: [] }; let nv = 0; const E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], f = new Float32Array(8);
+    for (let c = 0; c < bn[2]; c++) for (let b = 0; b < bn[1]; b++) for (let a = 0; a < bn[0]; a++) { if (!on[a + bn[0] * (b + bn[1] * c)]) continue; yield; for (let k = c * B; k < c * B + B; k++) for (let j = b * B; j < b * B + B; j++) for (let i = a * B; i < a * B + B; i++) {
       let m = 0; for (let q = 0; q < 8; q++) { f[q] = F[N(i + (q & 1), j + ((q >> 1) & 1), k + (q >> 2))]; if (f[q] < 0) m |= 1 << q; } if (m === 0 || m === 255) continue; let sx = 0, sy = 0, sz = 0, cnt = 0;
       for (const [u, v] of E) if ((m >> u & 1) !== (m >> v & 1)) { const t = f[u] / (f[u] - f[v]); sx += (u & 1) + ((v & 1) - (u & 1)) * t; sy += ((u >> 1) & 1) + (((v >> 1) & 1) - ((u >> 1) & 1)) * t; sz += (u >> 2) + ((v >> 2) - (u >> 2)) * t; cnt++; }
       const x = lo[0] + (i + sx / cnt) * h, y = lo[1] + (j + sy / cnt) * h, z = lo[2] + (k + sz / cnt) * h; V[N(i, j, k)] = nv++;
@@ -41,8 +43,8 @@ export class Sdf {
       let best = 1e9, bc = 0xffffff; const W = new Map<number, number>(); const ds = L.map(q => this.raw(q, x, y, z)); L.forEach((q, a) => { if (!q.neg && ds[a] < best) { best = ds[a]; bc = q.c; } }); L.forEach((q, a) => { if (!q.neg) { const w = Math.exp(-(ds[a] - best) / soft); if (w > 0.02) W.set(q.j, Math.max(W.get(q.j) ?? 0, w)); } });
       const top = [...W].sort((p, q) => q[1] - p[1]).slice(0, 4); while (top.length < 4) top.push([0, 0]); const tw = top.reduce((p, q) => p + q[1], 0) || 1; if (paint) bc = paint([x, y, z], nn, bc);
       M.p.push(x, y, z); M.n.push(...nn); M.c.push(bc); for (const [q, w] of top) { M.j.push(q); M.w.push(w / tw); }
-    }
-    for (let c = 0; c < bn[2]; c++) for (let b = 0; b < bn[1]; b++) for (let a = 0; a < bn[0]; a++) if (on[a + bn[0] * (b + bn[1] * c)]) for (let k = c * B; k < c * B + B; k++) for (let j = b * B; j < b * B + B; j++) for (let i = a * B; i < a * B + B; i++) {
+    } }
+    yield; for (let c = 0; c < bn[2]; c++) for (let b = 0; b < bn[1]; b++) for (let a = 0; a < bn[0]; a++) if (on[a + bn[0] * (b + bn[1] * c)]) for (let k = c * B; k < c * B + B; k++) for (let j = b * B; j < b * B + B; j++) for (let i = a * B; i < a * B + B; i++) {
       const s = F[N(i, j, k)] < 0; const q = (A: number, B2: number, C: number, D: number, fl: boolean) => { if (A < 0 || B2 < 0 || C < 0 || D < 0) return; fl ? M.i.push(A, B2, C, A, C, D) : M.i.push(A, C, B2, A, D, C); };
       if (j > 0 && k > 0 && s !== F[N(i + 1, j, k)] < 0) q(V[N(i, j - 1, k - 1)], V[N(i, j, k - 1)], V[N(i, j, k)], V[N(i, j - 1, k)], s); if (i > 0 && k > 0 && s !== F[N(i, j + 1, k)] < 0) q(V[N(i - 1, j, k - 1)], V[N(i - 1, j, k)], V[N(i, j, k)], V[N(i, j, k - 1)], s); if (i > 0 && j > 0 && s !== F[N(i, j, k + 1)] < 0) q(V[N(i - 1, j - 1, k)], V[N(i, j - 1, k)], V[N(i, j, k)], V[N(i - 1, j, k)], s);
     }

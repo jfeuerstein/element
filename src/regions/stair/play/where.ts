@@ -13,10 +13,12 @@ const at = (f: Frame, x: number, z: number, y: number, yaw = 0): Spot => { const
 const tow = (s: number, off = 0, yaw = 0): Spot => { const q = path(s, off); return [q.x, q.z, q.ry + yaw, q.y]; };
 const left = -B.W, L1 = LOCK1.x0;
 
+/** Veck's way along the towpath, from the hut to where he waits: metres up the river. */
+export const AHEAD_OF = { from: HUT.door - 3.8, to: HUT.door + 62 };
 /** Where people stand. */
 export const STAND = {
   // before the haul by the First Post, afterwards before the hut
-  anka: tow(197.5, -0.3, PI), veck: tow(204.5, -1, PI), /** at the second rest: in front of your loop, on her way down the row */ ankaRest: tow(PARTS[2].from + AHEAD + 3.1, -0.3, PI), ankaHut: tow(HUT.door - 1.2, -0.5, PI), veckHut: tow(HUT.door - 3.8, -0.8, PI + 0.5), /** ahead on the way to the foot pool, further from the hut than one sees who comes and goes */ veckWay: tow(HUT.door + 75, -0.8, PI + 0.4),
+  anka: tow(197.5, -0.3, PI), veck: tow(204.5, -1, PI), /** at the second rest: in front of your loop, on her way down the row */ ankaRest: tow(PARTS[2].from + AHEAD + 3.1, -0.3, PI), ankaHut: tow(HUT.door - 1.2, -0.5, PI), veckHut: tow(HUT.door - 3.8, -0.8, PI + 0.5), /** ahead on the way to the foot pool, further from the hut than one sees who comes and goes */ veckWay: tow(AHEAD_OF.to, -0.8, PI + 0.4),
   // the First, on top of its wall, between the keeper's door and the lock. Whoever waits lies below in the river; he has come up to shout
   kip: at(F1, L1 - 4.4, 71.8, Q1, H), ilo: at(F1, L1 - 12, 76.6, Q1, 0.3),
   // Breadwater

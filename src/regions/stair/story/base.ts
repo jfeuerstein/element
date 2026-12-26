@@ -20,6 +20,7 @@ export const WORLD = {
   rest_1: 'the haul has begun, and the rope lies on the path at the first rest: they sit there, and you may walk about',
   rest_2: 'the same at the second rest, further up, wet from the falls',
   left_rock: 'you walked away while the barge hung on the rock, and they tied it up at the second rest without you; until the loop is on again',
+  veck_by: 'Veck still stands with Anka before the hut, where she would hear him; later he walks ahead towards the foot pool',
   toast: 'somebody has told you that the river once smelled of toast (a haulier at the first post; better still Pell, in the delta)',
   // the city's water
   gate1: 'a gate of the First has been turned with the windle, by you',

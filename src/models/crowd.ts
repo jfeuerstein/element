@@ -14,11 +14,11 @@ export const neckOf = (l: Look) => ({ c_porter: 0.0372, c_lass: 0.0236, c_weaver
 export const stretch = (m: THREE.Matrix4, s?: Seat) => (s ? m.clone().scale(new THREE.Vector3(s.wide, s.tall, 1)) : m);
 const inner = [[0.149, 0.158], [0.152, 0.150], [0.179, 0.124], [0.205, 0.076], [0.226, 0.014], [0.2275, 0]] /* the inside of a cone hat: height, how wide */;
 const roof = (r: number) => { for (let i = 1; i < inner.length; i++) if (r >= inner[i][1]) { const [a, b] = inner[i - 1], [c, d] = inner[i]; return a + ((c - a) * (b - r)) / Math.max(1e-6, b - d); } return 0.2275; };
-export function wear(r: Raw, s: Seat, hat: Look['hat']): Raw {
+export function* wear(r: Raw, s: Seat, hat: Look['hat']): Generator<void, Raw> {
   const n = r.n, to = new Int32Array(n).fill(-1), ix = new Uint32Array(r.ix.length); let m = 0, t = 0;
   for (let i = 0; i < r.ix.length; i += 3) { const k = r.col[r.ix[i]] >> 4; if (k && !s.on.includes(k)) continue; for (let q = 0; q < 3; q++) { const v = r.ix[i + (s.side < 0 ? 2 - q : q)]; ix[t++] = to[v] < 0 ? (to[v] = m++) : to[v]; } }
   const take = <A extends Float32Array | Uint8Array | Uint16Array>(a: A, k: number): A => { const o = new (a.constructor as any)(m * k) as A; for (let i = 0; i < n; i++) if (to[i] >= 0) for (let q = 0; q < k; q++) o[to[i] * k + q] = a[i * k + q]; return o; };
-  const o: Raw = { n: m, t: t / 3, p: take(r.p, 3), no: take(r.no, 3), hu: take(r.hu, 3), col: take(r.col, 1), sh: take(r.sh, 1), kind: take(r.kind, 1), fold: take(r.fold, 4), si: take(r.si, 4), sw: take(r.sw, 4), ix: ix.slice(0, t) };
+  yield; const p = take(r.p, 3); yield; const no = take(r.no, 3); yield; const hu = take(r.hu, 3); yield; const fold = take(r.fold, 4); yield; const si = take(r.si, 4); yield; const sw = take(r.sw, 4); yield; const o: Raw = { n: m, t: t / 3, p, no, hu, col: take(r.col, 1), sh: take(r.sh, 1), kind: take(r.kind, 1), fold, si, sw, ix: ix.slice(0, t) }; yield;
   for (let i = 0; i < m; i++) {
     o.col[i] &= 15; const a = i * 3; if (s.side < 0) { o.p[a] *= -1; o.no[a] *= -1; o.hu[a] *= -1; for (let q = 0; q < 4; q++) { const j = o.si[i * 4 + q]; if (j === 26 || j === 27) o.si[i * 4 + q] = 53 - j; } /* the corners of the mouth, where a moustache hangs */ }
     if (o.kind[i] !== 3 || !hat || hat === 'none') continue; const x = o.p[a], y = o.p[a + 1], z = o.p[a + 2];
