@@ -3,19 +3,19 @@ import { clamp, damp, lerp, wrapAngle } from '../../../core/math';
 import { drawn, trueAt } from '../../../core/origin';
 import { giveHeads } from '../../../data/crowd';
 import type { Who } from '../../../data/cast';
-import { dressing } from '../../../data/outfits';
 import type { Game } from '../../../game/game';
 import type { Walker } from '../../../game/haul';
 import { Geo } from '../../../models/geo';
 import { animate, growing, type Look, type Pose, type Rig, unmake } from '../../../models/people';
 import type { Pull } from '../../../models/pull';
 import { inkMat } from '../../../render/ink';
+import { wear } from '../people';
 import { barge, beside, path, river } from '../places/gullet';
 import { Rods } from './rods';
 import { AHEAD, CREW, MINE, WALKS } from './course';
-/** The sixteen at the rope, the rope itself with its thirty-seven empty loops, Rin who knocks, and the feet of everybody, you included. `Course` says how they lean; here they are bodies on a path. They stand in for themselves until the hauling clothes are there (order M1e: `s_rope`): whoever makes them puts them into `LOOKS`. */
+/** The sixteen at the rope, the rope itself with its thirty-seven empty loops, Rin who knocks, and the feet of everybody, you included. `Course` says how they lean; here they are bodies on a path. They wear `s_rope` (people/outfits.ts): the strap over the shoulder by the rock belongs to the clothes, only the hero's is a rope of its own. */
 const linen = [0xe6dcc4, 0xd8d6c8, 0xe9d8b4, 0xd6c9b0, 0xc9c4b4, 0xe2d2bc], skin = [0xc98d62, 0xb87a50, 0xe0b088, 0x8a5a3c, 0xd8a47a, 0xa8704a, 0xcf9668], hair = [0x2a1d1c, 0x5a3220, 0x3a2418, 0x9a9288, 0x7a3a24];
-const LOOKS = function* (): Generator<void, Look[]> { const fem = [1, 3, 5 /* loop 14, in front of yours: the words know her */, 9, 12, 14], old = [4, 9, 15], young = [6, 13]; const all = WALKS.map((loop, i) => ({ id: 'rope.' + loop, name: '', role: '', at: [i * 4, 0], look: { seed: loop * 37 + 5, build: 'plain', skin: skin[(i * 3) % 7], hair: hair[(i * 2) % 5], coat: linen[(i * 5) % 6], trim: 0x6e5138, pants: 0x5a5048, scale: i === 0 ? 1.07 : 0.97 + ((i * 13) % 7) * 0.012, stout: i % 3 === 0 ? 1.12 : 1, ...(fem.includes(i) ? { fem: 1, hairStyle: 'bun' } : {}), ...(old.includes(i) ? { age: 'elder' } : young.includes(i) ? { age: 'teen', scale: 0.94 } : {}), ...(i % 5 === 2 ? { hat: 'band', hatCol: 0xefe6d2 } : {}) } as Look })) as unknown as Who[]; giveHeads(all); yield* dressing(all); return all.map(w => ({ ...w.look, id: w.id })); };
+const LOOKS = function* (): Generator<void, Look[]> { const fem = [1, 3, 5 /* loop 14, in front of yours: the words know her */, 9, 12, 14], old = [4, 9, 15], young = [6, 13]; const all = WALKS.map((loop, i) => ({ id: 'rope.' + loop, name: '', role: '', at: [i * 4, 0], look: { seed: loop * 37 + 5, build: 'plain', skin: skin[(i * 3) % 7], hair: hair[(i * 2) % 5], coat: linen[(i * 5) % 6], trim: 0x6e5138, pants: 0x5a5048, scale: i === 0 ? 1.07 : 0.97 + ((i * 13) % 7) * 0.012, stout: i % 3 === 0 ? 1.12 : 1, ...(fem.includes(i) ? { fem: 1, hairStyle: 'bun' } : {}), ...(old.includes(i) ? { age: 'elder' } : young.includes(i) ? { age: 'teen', scale: 0.94 } : {}), ...(i % 5 === 2 ? { hat: 'band', hatCol: 0xefe6d2 } : {}) } as Look })) as unknown as Who[]; giveHeads(all); yield; return all.map((w, i) => wear({ ...w.look, hat: 'none', id: w.id } as Look, 's_rope', i % 2 ? 2 : 3, (i * 3 + (i >> 2)) % 4)); };
 const RIN: Look = { id: 'rope.rin', seed: 77, build: 'small', age: 'child', fem: 1, scale: 0.92, face: 1, skin: 0xb98a5a, hair: 0x2a1d1c, hairStyle: 'braid', coat: 0x7c8f6a, trim: 0xe0cc92, pants: 0x5a5048, length: 'short' } as Look;
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), A = V(), C = V(), X = V(), Y = V(), Z = V(), M = new THREE.Matrix4(), HEMP = new THREE.Color(0xb89a68), HIDE = new THREE.Color(0x6e5138), IRON = new THREE.Color(0x5c5a58);
@@ -69,7 +69,7 @@ export class Crew {
     const over = (n: number): [number, number] => { let i = 0; while (i < ring.length && ring[i].n < n) i++; const a = ring[i - 1], c = ring[i]; const y = (r: (typeof ring)[0]) => 1.0 - 0.14 * r.p, z = (r: (typeof ring)[0]) => Math.max(0.52, r.off + 0.42); if (!a) return [y(c), z(c)]; if (!c) return [y(a), z(a)]; const u = (n - a.n) / (c.n - a.n), gap = (c.n - a.n) * CREW.gap, sag = Math.min(0.6, 0.02 * gap ** 1.8) * (1.15 - 0.8 * taut); return [lerp(y(a), y(c), u) - sag * 4 * u * (1 - u), lerp(z(a), z(c), u)]; };
     const on = (n: number, v: THREE.Vector3) => { const [y, z] = over(n), w = path(loop(n), z); return v.set(w.x, w.y + y, w.z); }, a = V(), c = V(); on(1, a); for (let n = 1.5; n <= CREW.loops + 0.01; n += 0.5) { on(n, c); this.rod(a, c, 0.055, HEMP); a.copy(c); }
     this.tow(a, q.b, q.bargeAt, taut);
-    for (const r of ring) { if (!r.r || (r.r !== own && !r.r.root.visible)) continue; const m = this.band(r.r, r.o).clone(), e = on(r.n + 0.28, c); X.set(0, 0, 0); this.rod(r.o.shoulder, m, 0.1, HIDE, 0.03); this.rod(m, r.o.hip, 0.1, HIDE, 0.03); this.rod(r.o.shoulder, r.o.back, 0.07, HIDE, 0.03); this.rod(r.o.back, e, 0.035, HIDE); this.rod(r.o.hip, e, 0.035, HIDE); }
+    for (const r of ring) { if (!r.r || (r.r !== own && !r.r.root.visible)) continue; const m = this.band(r.r, r.o).clone(), e = on(r.n + 0.28, c); X.set(0, 0, 0); if (r.r === own) { /* the others have a strap of their own over that shoulder (s_rope) */ this.rod(r.o.shoulder, m, 0.1, HIDE, 0.03); this.rod(m, r.o.hip, 0.1, HIDE, 0.03); this.rod(r.o.shoulder, r.o.back, 0.07, HIDE, 0.03); } this.rod(r.o.back, e, 0.035, HIDE); this.rod(r.o.hip, e, 0.035, HIDE); }
     this.swing += (q.v - this.lastV) * 0.6; this.lastV = q.v; this.swing = damp(this.swing, 0.25 * Math.sin(t * 2.6) * Math.min(1, q.v), 2.4, dt); let k = 0; for (let n = 1; n <= CREW.loops; n++) { if (ring.some(r => r.n === n)) continue; on(n, c); const w = path(loop(n)); this.hang(k++, c, w.ry + 0.3 * Math.sin(n * 7.3), this.swing * (0.8 + 0.4 * Math.sin(n * 3.1)) + 0.06 * Math.sin(t * 1.7 + n), 1); } this.loops.count = k; this.end();
   }
   /** The stick, and for Rin the piece of rail she knocks on. */
