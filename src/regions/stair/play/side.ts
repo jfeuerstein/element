@@ -19,7 +19,6 @@ import { type Craft, lock, seen as view } from './lock';
 import { Aboard } from './aboard';
 import { Paper } from './paper';
 import { ring } from './ring';
-import { gate5 } from './gate5';
 import { ENDS, ENDS6, STOPS, STOPS6 } from '../ends';
 import { reading, type Say } from './voice';
 import { lay, stand } from './props';
@@ -106,7 +105,7 @@ export function side(g: Game, T: Tales): Side {
 
   /** One hour is yours. Whoever puts the bucket down keeps what is in the lip, and may come back. */ const ringing = function* (): Co { let late = h() > 15.8; const r = yield* ring(g, { done: num('st_buckets'), clear: !!way('ninth'), keep: n => { f().st_buckets = n; }, dark: () => { if (late) { late = false; g.s.day++; } people(true); things(); } }); if (r) { f().st_rung = day(); f().st_late = r.late; f().st_buckets = 0; now.delete('gant'); people(true); begin = () => g.talk(idOf('gant')); } fresh(); };
 
-  /** Whether the beam is down, and with it how far the land goes. */ const wide = () => { const on = !!f().st_beam; w.regions.reach('stair', on ? ENDS6 : ENDS, on ? STOPS6 : STOPS); if (gate5.open !== +on && team.busy <= 0) gate5.set(+on, +on); };
+  /** Whether the beam is down, and with it how far the land goes. */ const wide = () => { const on = !!f().st_beam; w.regions.reach('stair', on ? ENDS6 : ENDS, on ? STOPS6 : STOPS); const q = (w.regions.place('stair', 'b4')?.life as FourthLife | undefined)?.run.five; if (q && q.open !== +on) q.open = q.now = +on; };
 
   const paper = new Paper(g);
 

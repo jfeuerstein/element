@@ -6,7 +6,7 @@ import { RIVER_STONES } from '../world/river';
 import type { Terrain } from '../world/terrain';
 import { INK_PARS, U } from './ink';
 
-const frag = `varying vec3 vWP; varying float vFlow; varying vec4 vLie; uniform sampler2D uHeight; uniform vec3 uStones[STONES]; uniform vec3 uMe,uSkyTop,uSkyMid,uSkyLow,uDip,uDipR; ${INK_PARS}
+const frag = `varying vec3 vWP; varying float vFlow; varying vec4 vLie, vDye; uniform sampler2D uHeight; uniform vec3 uStones[STONES]; uniform vec3 uMe,uSkyTop,uSkyMid,uSkyLow,uDip,uDipR; ${INK_PARS}
 /** height, slope and evenness of the ground; beyond the picture of it there is only sea */
 vec4 bed(vec2 q){ return known(q) ? lieAt(uHeight, q) : vec4(-12.,0.,0.,1.); }
 float land(vec2 q){ return bed(q).r; }
@@ -26,7 +26,7 @@ void main(){
   float fr = pow(1.-max(V.y,0.), 4.), pond = step(.05,vFlow)*(1.-river), calm = max(uNight, pond*.45), lum = dot(uSunCol,vec3(.33))*(1.-uNight*.82), dusk = clamp((uSkyLow.r-uSkyLow.b)*2.,0.,1.)*(1.-uNight);
   vec3 deep = mix(uFogCol, mix(uSkyMid, uSkyTop, .72)*vec3(.45,.53,.90), dusk*(1.-.72*step(700., uSpan.z)*smoothstep(500., 1700., dist) /* behind new land it lies farther off than any sea of the delta, and there the haze has it again */)); /* what it goes to far off. In the evening that is violet-blue and darker than the sky it stands against: a blue sea let go into orange haze is brown */
   // three flat blues by depth, their borders drawn by the swell
-  float db = dep*(1.+.9*run1)+((a-.5)*2.4+(n1-.5)*.8)*(1.-.45*run1); vec3 day = mix(mix(vec3(.27,.60,.56), vec3(.17,.51,.53), run1) /* paler, it reads as foam in a river */, vec3(.10,.42,.49), cut(.95,db)); day = mix(day, vec3(.045,.26,.38), cut(3.1,db)); day = mix(day, vec3(.07,.33,.43), .45*uNight); day *= mix(vec3(1.), uSunCol, .35)*(.35+.75*lum);
+  float db = dep*(1.+.9*run1)+((a-.5)*2.4+(n1-.5)*.8)*(1.-.45*run1); vec3 day = mix(mix(vec3(.27,.60,.56), vec3(.17,.51,.53), run1) /* paler, it reads as foam in a river */, vec3(.10,.42,.49), cut(.95,db)); day = mix(day, vec3(.045,.26,.38), cut(3.1,db)); day = mix(day, vec3(.07,.33,.43), .45*uNight); /* where dyers work the water has the colour of the day, in the same three depths */ day = mix(day, vDye.rgb*(1.18-.30*cut(.95,db)-.28*cut(3.1,db)), max(vDye.a-1., 0.)); day *= mix(vec3(1.), uSunCol, .35)*(.35+.75*lum);
   // and on each of them the hollow of a wave one step darker, its back one step lighter
   day *= mix(vec3(1.), vec3(.74,.84,.90), cut(.60,a)*(1.-.45*calm)); day = mix(day, day*1.16+vec3(.012,.030,.030)*(.3+.7*lum), cut(.62,1.-a)*(1.-.5*calm)*(1.-.6*run1));
   // the sky lies on it in flat steps, more of it the flatter one looks. It is never brighter than the sky itself
@@ -64,7 +64,7 @@ void main(){
   o = mix(o, vec3(dot(o,vec3(.35,.5,.15)))*vec3(1.16,.98,.74), uSepia);
   float al = max(mix(mix(.58,.84,cut(.30,dep+(a-.5)*.5)), 1., max(cut(1.0,dep+(a-.5)*1.2), rim)), foam); gl_FragColor = vec4(o, al);
 }`;
-const vert = `varying vec3 vWP; varying float vFlow; varying vec4 vLie; attribute float flow; attribute vec4 lie; uniform float uTime; uniform vec2 uOrg; uniform vec3 uDip, uDipR; void main(){ vLie = lie; vec4 w = modelMatrix*vec4(position,1.); vFlow = flow; if(flow>.01 && flow<.03) w.y -= uDipR.z*(1.-smoothstep(uDipR.x, uDipR.y, distance(w.xz, uDip.xz))); if(flow<.5) w.y += .05*sin((w.x+uOrg.x)*.21+uTime*.9)+.05*sin((w.z+uOrg.y)*.17-uTime*.7); vWP = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`;
+const vert = `varying vec3 vWP; varying float vFlow; varying vec4 vLie, vDye; attribute float flow; attribute vec4 lie, dye; uniform float uTime; uniform vec2 uOrg; uniform vec3 uDip, uDipR; void main(){ vLie = lie; vDye = dye; vec4 w = modelMatrix*vec4(position,1.); vFlow = flow; if(flow>.01 && flow<.03) w.y -= uDipR.z*(1.-smoothstep(uDipR.x, uDipR.y, distance(w.xz, uDip.xz))); if(flow<.5) w.y += .05*sin((w.x+uOrg.x)*.21+uTime*.9)+.05*sin((w.z+uOrg.y)*.17-uTime*.7); vWP = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`;
 
 /** Where the hero is, for whatever water parts round him. */
 export const ME = new Spot(new THREE.Vector3(0, -99, 0));
@@ -77,7 +77,7 @@ export class Water {
   /** While a burst stands behind somebody the water is painted before both: it is see-through and comes last otherwise, and went straight across the burst in a pale band. */
   under(b: boolean) { if (b === !this.mat.transparent) return; this.mat.transparent = !b; for (const m of this.group.children) m.renderOrder = b ? 0.3 : 2; }
   constructor(t: Terrain) {
-    this.mat = new THREE.ShaderMaterial({ transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.ConstantAlphaFactor, blendAlpha: 0.8, uniforms: { ...U, uForce: { value: 0 }, uMe: ME, uDip: DIP.at, uDipR: DIP.size, uStones: new Spots(RIVER_STONES.map(s => new THREE.Vector3(...s)), true) } as any, defines: { STONES: RIVER_STONES.length }, vertexShader: vert, fragmentShader: frag });
+    this.mat = new THREE.ShaderMaterial({ transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.ConstantAlphaFactor, blendAlpha: 0.8, uniforms: { ...U, uForce: { value: 0 }, uMe: ME, uDip: DIP.at, uDipR: DIP.size, uStones: new Spots(RIVER_STONES.map(s => new THREE.Vector3(...s)), true) } as any, defines: { STONES: RIVER_STONES.length }, vertexShader: vert, fragmentShader: frag }); Object.assign(this.mat.defaultAttributeValues, { dye: [0, 0, 0, 1] }); // whatever is drawn without it is plain water
     const mk = (g: THREE.BufferGeometry, flow: number) => { if (!g.attributes.flow) g.setAttribute('flow', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(flow), 1)); const m = new THREE.Mesh(g, this.mat); m.renderOrder = 2; return m; };
     const g = new THREE.PlaneGeometry(HALF * 3, HALF * 3, 90, 90); g.rotateX(-Math.PI / 2); this.sea = mk(g, 0); this.sea.frustumCulled = false; this.group.add(this.sea);
     { const h = new THREE.RingGeometry(0.4, 1, 96, 34); h.rotateX(-Math.PI / 2); this.hole = mk(h, 0.02); this.hole.frustumCulled = false; this.hole.visible = false; this.group.add(this.hole); }

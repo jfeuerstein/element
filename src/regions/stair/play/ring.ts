@@ -1,17 +1,16 @@
 import * as THREE from 'three';
 import { wrapAngle } from '../../../core/math';
 import { trueAt } from '../../../core/origin';
-import type { Actor } from '../../../game/actors';
-import { BETWEEN, Bucket, TOP, type Keys } from '../../../game/bucket';
+import { BETWEEN, Bucket, type Keys } from '../../../game/bucket';
 import type { Game } from '../../../game/game';
 import { Geo } from '../../../models/geo';
 import type { Rig } from '../../../models/people';
 import type { Pull } from '../../../models/pull';
 import { inkMat } from '../../../render/ink';
-import { F6, into, out, tower, WELL } from './belfry';
-import { BEHIND, DECK, ease, END, G0, HEAD, HOLE, LIP, LOW, mix, step, V, view, WHEEL, type Eye } from './bellway';
+import { F6, out, tower } from './belfry';
+import { BEHIND, ease, G0, HEAD, LIP, LOW, step, V, view, WHEEL, type Eye } from './bellway';
 import { Hourbell } from './bellsound';
-import { atRope, climb, draw, GRIP, pull, shows, SLEEP, sits, take, tip, track, Tread, type Stand } from './carry';
+import { atRope, climb, draw, GRIP, pull, shows, SLEEP, sits, take, tip, Tread, type Stand } from './carry';
 import { menus, team } from './haul';
 import { Rods } from './rods';
 /** One hour of the Hour Bell, rung by hand. The rule is in `src/game/bucket.ts`, the way and the pictures in `bellway.ts`, the bodies in `carry.ts`, the tower in `belfry.ts`; here they come together, with the rope, the bucket, the sound and the light of a late afternoon.
@@ -21,16 +20,16 @@ export interface Hour {
   /** once a bucket is in the lip */ keep(n: number): void; /** it is dark: people and things may be put where they belong */ dark(): void;
 }
 type Act<T> = Generator<number | (() => boolean), T>;
-const DARK = '#1d1820', STEP = 1 / 120, HEMP = new THREE.Color(0xb89a68), IRON = new THREE.Color(0x4c4a4a), MILK = new THREE.Color(0xf1f3ee), W = (v: THREE.Vector3) => new THREE.Vector3(...out(v.x, v.y, v.z)), /** the side of the wheel on which the bucket hangs */ HOOK = 2.42, /** the water stands higher in a tower that is only there for now */ DEEP = (0.66 - (WELL - 0.34)) / 29;
+const DARK = '#1d1820', STEP = 1 / 120, HEMP = new THREE.Color(0xb89a68), MILK = new THREE.Color(0xf1f3ee), W = (v: THREE.Vector3) => new THREE.Vector3(...out(v.x, v.y, v.z)), /** the side of the wheel on which the bucket hangs */ HOOK = 2.42;
 const pailGeo = () => { const g = new Geo(); g.lathe([[0.158, -0.18], [0.2, 0.18], [0.182, 0.18], [0.142, -0.15], [0, -0.15]], 14, [0x7a6a55, 0x8a7a62, 0x5f5344, 0x5f5344]); for (const y of [-0.1, 0.11]) g.lathe([[0.178 + y * 0.115, y - 0.016], [0.19 + y * 0.115, y], [0.178 + y * 0.115, y + 0.016]], 14, 0x4c4a4a); const P: [number, number, number][] = []; for (let i = 0; i <= 8; i++) { const a = (i / 8) * Math.PI; P.push([Math.cos(a) * 0.195, 0.16 + Math.sin(a) * 0.2, 0]); } g.tube(P, 0.011, 0.011, 5, 0x4c4a4a); return g.build(); }, disc = (c: number) => { const g = new Geo(); g.lathe([[1, 0], [0, 0]], 18, c); return g.build(); };
 const E = new THREE.Euler(), Q = new THREE.Quaternion(), UP = V(0, 1, 0);
 
 /** True when it has rung; false when somebody has put the bucket down and gone. */
 export function* ring(g: Game, o: Hour): Act<{ late: number } | null> {
-  const I = g.inp, w = g.w, H = new Bucket(!g.set.rhythm, o.done ?? 0), first = H.round, rods = new Rods(26), me: Pull = { lean: 0, l: [0, 0], r: [0, 0], down: 0, way: 0, look: 0, t: 0 }, his: Pull = { ...me }, T = new Tread(), TG = new Tread(), gant = () => w.actors.by.get('stair.gant'), mate = () => (g.s.ally ? w.actors.by.get(g.s.ally) : undefined);
+  const I = g.inp, w = g.w, WELL = tower.well, /* the rope is as long as the water is deep */ DEEP = (0.66 - (WELL - 0.34)) / 29, H = new Bucket(!g.set.rhythm, o.done ?? 0), first = H.round, rods = new Rods(26), me: Pull = { lean: 0, l: [0, 0], r: [0, 0], down: 0, way: 0, look: 0, t: 0 }, his: Pull = { ...me }, T = new Tread(), TG = new Tread(), gant = () => w.actors.by.get('stair.gant'), mate = () => (g.s.ally ? w.actors.by.get(g.s.ally) : undefined);
   const mat = inkMat({ vertexColors: true, paint: 0, side: THREE.DoubleSide, key: 'loop' }), solid = (q: THREE.BufferGeometry) => { const m = new THREE.Mesh(q, mat); m.castShadow = m.receiveShadow = true; m.userData.region = true; m.frustumCulled = false; w.sc.add(m); return m; }, pail = solid(pailGeo()), milk = solid(disc(0xf1f3ee)), shade = solid(disc(0x33464a)); shade.castShadow = milk.castShadow = shade.visible = false; const pos = V(), rot = new THREE.Quaternion(), hand = V();
   let last = w.time, acc = 0, cut = '', bell: Hourbell | null = null, still = 1, x = 0, back = 0, idle = 0, asked = false, wait = 0, gone = false, flow = 9, was = '', at: Stand | null = null, off = V(), turn = 0, turned = 0, dimmed = false; const halt = menus(g);
-  const undo = () => { if (team.undo !== undo) return; team.undo = team.lock = null; bell?.stop(); bell = null; rods.drop(); for (const m of [pail, milk, shade]) { m.removeFromParent(); m.geometry.dispose(); } mat.dispose(); g.rope = null; const a = gant(); if (a) { a.pull = undefined; a.sits = undefined; a.pose = 'idle'; } tower.rest(w.hour); }; team.undo?.(); team.undo = undo;
+  const undo = () => { if (team.undo !== undo) return; team.undo = team.lock = null; bell?.stop(); bell = null; rods.drop(); for (const m of [pail, milk, shade]) { m.removeFromParent(); m.geometry.dispose(); } mat.dispose(); g.rope = null; const a = gant(); if (a) { a.pull = undefined; a.sits = undefined; a.pose = 'idle'; } tower.work(false); }; team.undo?.(); team.undo = undo; tower.work(true);
   team.lock = { bucket: H, get at() { return { pail: pos.toArray(), stand: at?.p.toArray(), cut }; } };
   /** Where a joint is, in the numbers of the tower, on the body as it stands now: the pose is from the last picture, the place is not. */
   const joint = (r: Rig, h: THREE.Object3D, v = V(), l = V()) => { r.root.updateWorldMatrix(true, false); h.updateWorldMatrix(true, false); v.copy(l).applyMatrix4(h.matrixWorld); r.root.worldToLocal(v); v.multiplyScalar(r.root.scale.y).applyAxisAngle(UP, at!.yaw).add(at!.p); return v; };
@@ -55,7 +54,7 @@ export function* ring(g: Game, o: Hour): Act<{ late: number } | null> {
     if (p === 'tip' && H.pour > 0.004) { const a = pos.clone().add(V(0, 0.18, 0.17).applyQuaternion(rot)), b = HEAD.clone().add(V(0, 0.08, 0.05)), k = 0.02 + 0.1 * Math.min(1, H.pour * 4); let l = a; for (let i = 1; i <= 4; i++) { const u = i / 4, n = a.clone().lerp(b, u).add(V(0, 0.09 * Math.sin(u * Math.PI), 0)); rod(l, n, k * (1.05 - 0.1 * i), MILK); l = n; } }
     /* its shadow lies on the water and comes to meet it */ { const hi = pos.y - 0.18 - WELL; shade.visible = p === 'down' && hi < LOW + 1 && hi > 0; if (shade.visible) { shade.position.copy(W(V(pos.x - 0.1 * hi, WELL + 0.02, pos.z - 0.24 * hi))); shade.scale.set(0.2 + 0.02 * hi, 1, 0.22 + 0.03 * hi); } }
     // the tower
-    turned -= (H.v * dt) / 0.3; tower.wheel(turned); const over = p === 'ring' || p === 'sleep' || p === 'end'; tower.bell(H.bell, over ? 0 : Math.min(1, H.dish / 2.6)); flow = p === 'tip' && H.pour > 0.01 ? 0 : flow + dt; tower.gutter(flow < 0.9); tower.lamp(H.clock); rods.end(); void END; void IRON;
+    turned -= (H.v * dt) / 0.3; tower.wheel(turned); const over = p === 'ring' || p === 'sleep' || p === 'end'; tower.bell(H.bell, over ? 0 : Math.min(1, H.dish / 2.6)); flow = p === 'tip' && H.pour > 0.01 ? 0 : flow + dt; tower.gutter(flow < 0.9); tower.lamp(H.clock); rods.end();
     // Gant shows it once, sits down, and is asleep before the bucket is full
     { const a = gant(); if (a) { const n = over ? 2 : H.round, s = p === 'start' ? shows(H, dt, TG) : sits(SLEEP.k, SLEEP.off, p === 'down' && !H.round ? 0.1 + 0.4 * ease(H.pt / 6) : [0.6, 0.85, 1][n], H.t), [X, Y, Z] = out(s.p.x, s.p.y, s.p.z); wear(a.rig, his, s); a.hide = false; a.sits = true; a.pose = 'haul'; a.pull = his; a.run = 0; a.look = 0; w.actors.place(a, X, Y + 0.02, Z, s.yaw + F6.ry); } }
   };
@@ -78,4 +77,3 @@ export function* ring(g: Game, o: Hour): Act<{ late: number } | null> {
     return gone ? null : { late: H.late };
   } finally { undo(); team.busy = 0; g.cutCam = null; g.ui.letterbox(false); g.ui.say(''); g.fade(0, DARK); }
 }
-void TOP; void DECK; void mix; void track; void into; export type { Actor };
