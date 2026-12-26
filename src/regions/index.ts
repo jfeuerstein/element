@@ -98,6 +98,7 @@ const file = (id: string) => (typeof document === 'undefined' || !document.baseU
 export class Regions {
   /** everything that moves and takes people along; `movers.riders` is set by whoever knows who is there */ movers: Movers; /** what a save remembers of all regions, by name (`Here.keep`): the game puts the save's own here */ things: Record<string, number[]> = {};
   /** whoever keeps the stories that are played (`Tales`): set by the game */ story: { join(id: string, make: NonNullable<Region['side']>): void; leave(id: string): void } | null = null;
+  /** What a region itself calls the spot at which one stands, as soon as its script is here. */ called(region: string, x: number, z: number, y?: number) { return this.all.find(h => h.head.id === region)?.region?.called?.(x, z, y) ?? null; }
   /** A place of a region, if it stands: for the region's own story. */ place(region: string, id: string): Here | undefined { const s = this.all.find(h => h.head.id === region)?.stands.find(s => s.id === id); return s?.state === 'here' ? s : undefined; }
   /** whether a region that comes `later` is open already (set by the game) */ may: (id: string) => boolean = () => true; private named = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
   /** The regions that are open and have something to tell about it. */ *news() { for (const h of this.all) if (h.head.news && h.state !== 'broken' && !this.closedTo(h)) yield { id: h.head.id, ...h.head.news }; }

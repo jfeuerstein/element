@@ -9,6 +9,7 @@ import { trueAt } from '../core/origin';
 import { U } from '../render/ink';
 import { fires } from '../render/smoke';
 import type { Col } from '../world/physics';
+import { KNOCKS } from '../data/knocks';
 import { deepOf, type DoorAt, DOORS, LEAF, plan, planned, type Room, roomOf, thing, type V3 } from '../models/rooms';
 import { SEATS } from './seats';
 import type { Kit } from '../models/kit';
@@ -46,11 +47,11 @@ export class Homes {
   /** A region has come, and some of its houses can be entered. What is given back takes them away again. */
   invite(H: House[]): () => void {
     const w = this.g.w, mine = H.map((h): Out => {
-      const [x, y, z, ry] = h.at, d: DoorAt = { id: h.id, x, y, z, ry, w: h.w, h: h.h, room: true, seed: 0, place: h.id, panes: [], ridge: [x, y, z], shed: false }, pair = this.pair(h.tint, true); HOMES[h.id] = h.home; ACTS[h.id] = h.act; if (h.seats) SEATS[h.id] = h.seats; plan(h.id, h.plan, h.heavy); this.voice(h.home);
+      const [x, y, z, ry] = h.at, d: DoorAt = { id: h.id, x, y, z, ry, w: h.w, h: h.h, room: true, seed: 0, place: h.id, panes: [], ridge: [x, y, z], shed: false }, pair = this.pair(h.tint, true); HOMES[h.id] = h.home; ACTS[h.id] = h.act; if (h.seats) SEATS[h.id] = h.seats; if (h.home.shut) KNOCKS[h.id] = { how: 'none', who: '', pitch: 1, day: [h.home.shut] }; plan(h.id, h.plan, h.heavy); this.voice(h.home);
       pair.far = thing(w.t, w.ph, '', [], k => { k.g.box(LEAF.w, LEAF.h, 0.03, h.tint?.[0] ?? 0x6b4636, 0, 0, 0.01); for (const s of [-0.24, 0.24]) k.win.box(0.36 * LEAF.w, 0.42 * LEAF.h, 0.034, 0xffffff, s * LEAF.w, 0.49 * LEAF.h, 0.01); }); pair.root.add(pair.far); pair.root.position.set(x, y, z); pair.root.rotation.y = ry; pair.root.scale.set(h.w / LEAF.w, h.h / LEAF.h, 1); pair.root.name = 'door ' + h.id; w.sc.add(pair.root); return { d, L: pair.L, pair, flat: h.flat, col: w.ph.add({ x, z, y0: y, y1: y + h.h, hw: h.w / 2, hd: 0.08, s: Math.sin(ry), c: Math.cos(ry), climb: false, dyn: true, group: 'homes' }) };
     });
     this.outs.push(...mine);
-    return () => { for (const o of mine) { const id = o.d.id, q = this.live.get(id), who = HOMES[id]?.host?.id; if (q) { if (this.in === q) this.part(); this.drop(q); } this.outs.splice(this.outs.indexOf(o), 1); w.ph.remove(o.col); w.sc.remove(o.pair!.root); o.pair!.root.traverse(m => (m as THREE.Mesh).geometry?.dispose()); if (who) { delete VOICES[who]; delete TALK[who]; } delete HOMES[id]; delete ACTS[id]; delete SEATS[id]; plan(id); } };
+    return () => { for (const o of mine) { const id = o.d.id, q = this.live.get(id), who = HOMES[id]?.host?.id; if (q) { if (this.in === q) this.part(); this.drop(q); } this.outs.splice(this.outs.indexOf(o), 1); w.ph.remove(o.col); w.sc.remove(o.pair!.root); o.pair!.root.traverse(m => (m as THREE.Mesh).geometry?.dispose()); if (who) { delete VOICES[who]; delete TALK[who]; } if (HOMES[id].shut) delete KNOCKS[id]; delete HOMES[id]; delete ACTS[id]; delete SEATS[id]; plan(id); } };
   }
   private pair(tint?: number[], slides = false): Pair { const { t, ph } = this.g.w, root = new THREE.Group(), l = thing(t, ph, 'leafL', tint), r = thing(t, ph, 'leafR', tint); l.position.set(-LEAF.w / 2, 0, 0.02); r.position.set(LEAF.w / 2, 0, 0.02); root.add(l, r); return { root, l, r, L: leaves(), slides }; }
   /** Two leaves as far open as they are: turned into the house, or pushed apart, each before or into the wall beside it. */
@@ -159,7 +160,7 @@ export class Homes {
     const g = this.g, p = g.pl.p, f = g.s.flags;
     if (!this.in) {
       if (g.chapter || g.fight) return; // a door would take the place of what is being told, and nobody would ever end it
-      for (const o of this.outs) { const [x, z] = this.at(o.d, 0, 0.6, false); if (Math.hypot(x - p.x, z - p.z) < 2.2 && Math.abs(p.y - o.d.y) < 1.2) L.push({ x, y: o.d.y, z, r: 1.9, label: HOMES[o.d.id].label, fn: () => this.enter(o), pri: 1 }); }
+      for (const o of this.outs) { const [x, z] = this.at(o.d, 0, 0.6, false); if (Math.hypot(x - p.x, z - p.z) < 2.2 && Math.abs(p.y - o.d.y) < 1.2) { const H = HOMES[o.d.id], shut = !!H.shut && !this.home(o.d.id); L.push({ x, y: o.d.y, z, r: 1.9, label: shut ? 'Knock' : H.label, fn: () => (shut ? this.doors.shut(o.d) : this.enter(o)), pri: 1 }); } }
       this.doors.use(L); soup(this, L); return;
     }
     const q = this.in, P = q.room!.spots, Y = deepOf(q.i), put = (k: string, r: number, label: string, fn: () => void, pri = 0) => { const s = P[k], [x, z] = this.at(q.d, s[0], s[2]); L.push({ x, y: Y, z, r, label, fn, pri }); };

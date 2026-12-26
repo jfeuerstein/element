@@ -68,14 +68,14 @@ export const beats: Beat[] = [
 ];
 /** Two sheets for the free lines in Monday. */
 export const HANG = {
-  use: 'Take a wet sheet', drop: ['*~n One drop. Below it hangs somebody\'s week, and now it has an eye.', '~n That one I keep. ~w I have a drawer full of eyes.'], hung: '*~n It hangs. You notice that you have not breathed.',
+  /** at her door from ten at night to six */ shut: '*~n The shutters are closed. Behind them somebody breathes slowly, and four million notes hang still.', drop: ['*~n One drop. Below it hangs somebody\'s week, and now it has an eye.', '~n That one I keep. ~w I have a drawer full of eyes.'], hung: '*~n It hangs. You notice that you have not breathed.',
   both: ['~n First it gets stiff. Then it gets a number. ~w Then people are nice to it.', '*~n She opens a drawer for the pegs. In it lies a wide strap, worn through on the left side. It is not the only one. She shuts the drawer.'],
 } as const;
 /** He comes in to sign, and it is his own hand on the paper. He sees both, and nobody says so. */
 export const SIGNS = ['*~n He takes off his hat to you. Then he sees what you are holding.', '*~n It strikes a quarter. He has not moved.', '~n I only came to sign for the notes, if I may, it does not take long.', '*~n He signs. It is the same hand.', '~n The stair gets slippery towards evening, so do hold on to the rail.', '*~n He goes, and shuts the door so that it makes no noise.'] as const;
 /** The end of the chapter: at six on the upper wall of the Ninth. */
 export const SIX = {
-  title: 'It was not rain', before: '*~n From up here one can see all the way down. It strikes six, and everybody stands still, for one breath.', lamp: '*~n In the Sixth a lamp is lit in the office. Then it goes out again.', bag: '*~n The sheet in your bag weighs nothing. You feel for it, all the same.', /* TODO-WORDS */ sit: 'Sit here until it strikes six', /* TODO-WORDS */ look: 'Look down the river',
+  title: 'It was not rain', before: '*~n From up here one can see all the way down. It strikes six, and everybody stands still, for one breath.', lamp: '*~n In the Sixth a lamp is lit in the office. Then it goes out again.', bag: '*~n The sheet in your bag weighs nothing. You feel for it, all the same.', sit: 'Sit here until it strikes six', look: 'Look down the river',
 } as const;
 /** Paperwater (Ninth): the block for the people in the gorge. First she lays it out; then one rubs (play/block.ts), and she says what stands in `RUB` when it has come to that; then `rubbed`. `st_see` what one draws; `st_block` one has the sheet. */
 export const RUB = {

@@ -4,7 +4,7 @@ import type { Sheet } from '../story/sheet';
  * The letter from the city is printed, Kip writes herself, and the page of the Fourth is a page of the atlas, with one line on it that is still empty. */
 type Hand = 'print' | 'child' | 'atlas' | 'page'; const HAND: Record<string, Hand> = { 'Paperwater, the Ninth': 'page', 'To the Captain of the Rope': 'print', 'Wetfoot, the First': 'child' };
 const W = 780, H = 960, M = 74, INK = '#2a2530', SOFT = '#5c5046', PAPER = { print: '#efe6d3', child: '#e9dcc0', atlas: '#f2e6cc', page: '#f0e8d4' } as const;
-/** What stands under a page that one may paint over. */ const BRUSH = { /* TODO-WORDS */ back: 'Give it back.', /* TODO-WORDS */ help: (up: string, down: string, use: string) => `${up} and ${down}, or the mouse: which line. Hold ${use}: paint over it.` };
+/** What stands under a page that one may paint over. */ const BRUSH = { back: 'Give it back.', help: (up: string, down: string, use: string) => `${up} and ${down}, or the mouse: which line. Hold ${use}: paint over it.` };
 /** What the talk says, and what the paper does then. A number is a line, and for how many seconds the finger goes along it. */
 const HEAR: [RegExp, (p: Paper, m: RegExpMatchArray) => void][] = [
   [/You read out the first one/, p => p.along(0, 3.2)], [/^You read out the second/, p => p.along(1, 2.6)], [/^The third line you read for yourself/, p => p.along(2, 4, true)], [/^You read it out\. /, p => p.along(2, 3)], [/^You read it again/, p => p.along(2, 3)], [/^She puts a finger on it/, p => p.along(2, 5)],
