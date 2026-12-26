@@ -7,16 +7,16 @@ const PI = Math.PI, H = PI / 2, W5 = FRAMES[4].b.wide / 2, Q5 = FRAMES[4].b.leve
 const trade = (id: string, way: number, coat: number, trim: number, o: Person['look'] = {}): Person['look'] => ({ ...face(o), dress: { id, on: [way, 0], over: coat, shawl: trim, layer: 0 } });
 const vat = (coat: number, trim: number, o: Person['look'] = {}) => trade('s_vat', 0, coat, trim, o);
 const P = (id: string, does: Person['does'], x: number, y: number, z: number, yaw: number, look: Person['look'], o: Partial<Person> = {}): Person => ({ id, does, x, y, z, yaw, look, hours: DAY, ...o });
-/** A place beside a tub on the rafts: `i` which leg of the way over the water, `q` which of the three tubs along it. */
-export function tub(i: number, q: number): [x: number, z: number, yaw: number] { const R = FIVE_AT.rafts, [ax, az] = R[i], [bx, bz] = R[i + 1], t = (q + 0.5) / 3, a = Math.atan2(bx - ax, bz - az), o = (q + i) % 2 ? 1 : -1, x = o * 1.25, z = -0.7; return [ax + (bx - ax) * t + x * Math.cos(a) + z * Math.sin(a), az + (bz - az) * t - x * Math.sin(a) + z * Math.cos(a), a + o * H]; }
-/** Over the water, on the rafts. */ const DECK = 0.55, at = (i: number, q: number) => { const [x, z, yaw] = tub(i, q); return [x, Q5, z, yaw] as const; };
+/** A place on the raft beside a tub: `i` which leg of the way over the water, `q` which of the three tubs along it. */
+export function tub(i: number, q: number): [x: number, z: number, yaw: number] { const R = FIVE_AT.rafts, [ax, az] = R[i], [bx, bz] = R[i + 1], t = (q + 0.5) / 3, a = Math.atan2(bx - ax, bz - az), o = (q + i) % 2 ? 1 : -1, x = o * 1.7, z = 0.3; return [ax + (bx - ax) * t + x * Math.cos(a) + z * Math.sin(a), az + (bz - az) * t - x * Math.sin(a) + z * Math.cos(a), a + o * (PI - 0.7)]; }
+/** Over the water, on the rafts. */ const DECK = 0.55, raft = (id: string, i: number, q: number, look: Person['look']) => { const [x, z, yaw] = tub(i, q); return P(id, 'stir', x, Q5, z, yaw, look, { afloat: DECK }); };
 /** Between these two the wet cloth is wrung: middle, and half the way from one to the other. */
 export const WRING = { x: -W5 - 3.5, z: -6.6, half: 1.55 } as const;
 export const BLUE: Person[] = wearing([
   // at the vats, each with a pole
   P('bl.stir1', 'stir', -W5 - 1.2, Q5, 8.38, 0, vat(0xc2553f, 0xf0dca8, { stout: 1.1 })), P('bl.stir2', 'stir', -W5 - 1.2, Q5, 17.82, PI, vat(0x4c8a86, 0xe2b04a, { ...fem })), P('bl.stir3', 'stir', W5 + 1.2, Q5, -4.38, PI, vat(0xd08a3a, 0x3f5f86, { ...fem, stout: 1.12 })), P('bl.stir4', 'stir', W5 + 1.2, Q5, 26.82, PI, vat(0x8a4d6a, 0xe6c88a)),
   // on the water
-  P('bl.raft1', 'stir', ...at(0, 1), vat(0xcf6a3c, 0xf2e2bc, { ...fem })), P('bl.raft2', 'stir', ...at(1, 0), vat(0x3f7f6a, 0xe8cf90, { stout: 1.08 })), P('bl.raft3', 'stir', ...at(2, 1), vat(0xb8494a, 0xf0dca8, { ...old })),
+  raft('bl.raft1', 0, 1, vat(0xcf6a3c, 0xf2e2bc, { ...fem })), raft('bl.raft2', 1, 0, vat(0x3f7f6a, 0xe8cf90, { stout: 1.08 })), raft('bl.raft3', 2, 1, vat(0xb8494a, 0xf0dca8, { ...old })),
   // two who wring a sheet: one turns, one holds
   P('bl.wring1', 'haul', WRING.x, Q5, WRING.z - WRING.half, 0, vat(0xd9a13c, 0x6a3f4c, { stout: 1.16 })), P('bl.wring2', 'haul', WRING.x, Q5, WRING.z + WRING.half, PI, vat(0x3f6f9a, 0xf0dca8, { ...fem, stout: 1.1 })),
   // he goes over the water under the cloth, a dry sheet on his back; and comes back under the cloth
