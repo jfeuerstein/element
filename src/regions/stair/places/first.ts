@@ -10,7 +10,7 @@ import { block, DRY, parapet, pave, PI, rim, stair, steps, wall, wetstair, H } f
 import { backOf, BED, FRAMES, LOCK1, ONE, QUAY, RISE, WEIR1, X } from './plan';
 import { hut, PIPE } from './keeper';
 import type { Locks } from './water';
-import { line as row, lie, luggage, sale } from './waiting';
+import { line as row, lie, LINED, luggage, sale } from './waiting';
 import { roadgate, sheds, soup, vaults } from './wetfoot';
 import { porch } from '../rooms/fronts';
 
@@ -82,7 +82,7 @@ const GO = 7, REST = 6, lift = (t: number) => { const c = t % (2 * (GO + REST)),
 /** Everything of the First that moves. The three below go through the lock when `call` has named them: in when the lower gate stands open, out when the upper one does; the pegs are for the player. */
 export class Wetfoot {
   leaves: Leaf[]; private row: Mover; private boats: { m: Mover; x: number; z: number; ry: number; i: number; v: number }[]; private tubs: [Mover, Mover][]; t = 0; /** who may go in next: 0 onions, 1 chair, 2 sheets, -1 nobody */ next = -1;
-  constructor(here: Here) { const get = (id: string) => here.mover(id); this.leaves = leavesOf(get, GATE1); this.row = get('the row'); this.boats = CRAFT.map(c => ({ m: get(c.id), x: c.wait[0], z: c.wait[1], ry: c.wait[2], i: 0, v: 0 })); this.tubs = sides.map(s => [get(tub(s)), get(line(s))]); }
+  constructor(here: Here) { const get = (id: string) => here.mover(id); this.leaves = leavesOf(get, GATE1); this.row = get('the row'); here.kit('the row').mesh.traverse(o => { if (o.castShadow) this.dark.push(o); }); this.boats = CRAFT.map(c => ({ m: get(c.id), x: c.wait[0], z: c.wait[1], ry: c.wait[2], i: 0, v: 0 })); this.tubs = sides.map(s => [get(tub(s)), get(line(s))]); }
   /** its rope is being taken in up on the wall: it comes faster */ tow = 0; /** how one of them lies in the chamber while the water is worked: off the middle, metres, and how it leans */ sway: { i: number; x: number; roll: number } | null = null;
   call(i: number) { this.next = i; }
   /** Where one of them is, in the frame of the First. */
@@ -97,6 +97,8 @@ export class Wetfoot {
   morning() { this.put([false, false, false]); } evening() { this.put([true, true, true]); }
   /** One of them lies where that gate goes, or anywhere in the chamber. */
   at(gate: 'low' | 'high') { const z = gate === 'low' ? 75.5 : 45.5; return this.boats.some(b => Math.abs(b.x - MID) < 9 && Math.abs(b.z - z) < 8.4); } get held() { return this.boats.some(b => b.i === 2 && b.z > 46); }
+  /** The shadows of the boats that wait: from the whole of the First one sees them, from the quay of the next basin (150 m) nobody does, and they are nine things to draw. */
+  private dark: { castShadow: boolean }[] = []; look(eye: { x: number; z: number }) { const [x, z] = F.into(eye.x, eye.z), on = Math.hypot(x - LINED[0], z - LINED[1]) < 135; if (this.dark.length && this.dark[0].castShadow !== on) for (const o of this.dark) o.castShadow = on; }
   step(w: Locks, dt: number, level: (x: number, z: number) => number) {
     this.t += dt; const c = w.chamber(1), v = lift(this.t); swing(this.leaves, w, F); lie(this.row, w.level(1), this.t);
     this.boats.forEach((b, i) => {

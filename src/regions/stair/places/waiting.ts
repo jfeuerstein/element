@@ -64,4 +64,6 @@ export function line(k: Kit) {
 }
 /** How it lies on the water: hardly a breath, and everybody on it with it. */
 export const bob = (level: number, t: number) => level + 0.022 * Math.sin(t * 0.6);
+/** The middle of the line of boats, in the frame of the First. */
+export const LINED: readonly [number, number] = [MID, ROW];
 export function lie(m: Mover, level: number, t: number) { const F = FRAMES[0], [x, z] = F.out(MID, ROW); m.to(x, bob(level, t), z, F.ry, 0.006 * Math.sin(t * 0.5 + 1)); }
