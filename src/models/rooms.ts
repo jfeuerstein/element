@@ -5,7 +5,7 @@ import type { Physics } from '../world/physics';
 import type { Terrain } from '../world/terrain';
 import { Kit } from './kit';
 import { KNOCKS } from '../data/knocks';
-import { addPack, type Pack } from './parts';
+import { addPack, type Pack, ready } from './parts';
 import * as HOME from './home.data';
 import { border, hatch, sail, tide } from './plans';
 import { bells, goose, oven, root, ship } from './plans2';
@@ -121,7 +121,10 @@ export const planned = (id: string) => id in PLANS;
 /** The parts of `tools/blender/props/homes`: asked for before the first house is built. */
 export const furnish = () => addPack('homes', HOME as Pack);
 /** Builds the room of a door in small steps. */
+/** Parts with many faces: made ready bit by bit before the room is begun. The first are in most rooms, the others in one. */
+const HEAVY = ['rack', 'hearth', 'mat', 'standlamp', 'platform', 'quilt', 'chest', 'pot', 'towels'], OWN: Record<string, string[]> = { root: ['root'], ship: ['hearship'], oven: ['oven', 'loafA', 'loafB', 'loafC'], goose: ['goose', 'goosehead'] };
 export function* roomOf(d: DoorAt, i: number, t: Terrain, ph: Physics): Generator<void, Room> {
+  yield* ready([...HEAVY, ...(OWN[d.id] ?? [])]);
   const k = new Kit(t, ph, 'room/' + d.id), back = new THREE.Vector3(0, 0, -2.5).applyAxisAngle(new THREE.Vector3(0, 1, 0), d.ry); k.at(d.x + back.x, d.z + back.z, d.ry, deepOf(i)); k.g.unit = '0'; return yield* PLANS[d.id](k);
 }
 /** One thing out of the pack that moves by itself: a group of its own, counted from its own zero. */
