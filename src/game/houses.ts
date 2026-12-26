@@ -166,7 +166,7 @@ export class Homes {
   wait(q: Live, k: string, no: string, first?: string, o: [string, number][] = this.hours(k), then?: () => void, /** what is said is said lying down: the picture is what one sees from the pillow */ pillow?: [V3, V3, number]) {
     const g = this.g, me = this, lie = k.startsWith('bed'); this.sitAt(q, k); if (!lie) g.seated = true; const stood = this.sat; if (pillow && stood) { this.sat = { ...stood, p: this.point(q, pillow[0]), l: this.point(q, pillow[1]), f: pillow[2] }; g.hidePl = true; }
     let to = -1; g.talk('you', function* () { if (!lie) g.seated = true; if (first) yield first; const i = (yield [...o.map(q => q[0]), no]) as number; if (i < o.length) to = o[i][1]; }, () => {
-      if (pillow) { g.hidePl = false; this.sat = stood; } if (to < 0) { g.seated = !lie; return; } const s = q.room!.spots[k], [x, z] = me.at(q.d, s[0], s[2]), Y = deepOf(q.i), view = me.seen(q);
+      if (pillow) g.hidePl = false; if (to < 0) { g.seated = !lie; return; } const s = q.room!.spots[k], [x, z] = me.at(q.d, s[0], s[2]), Y = deepOf(q.i), view = me.seen(q);
       g.state = 'cine'; g.run((function* (): Co { if (lie) g.hidePl = true; yield* sit(g, { to, at: { x, z, y: Y + 0.05, yaw: s[3] + q.d.ry, view } }); g.hidePl = false; g.state = 'play'; g.inp.flush(); then?.(); g.save(); })());
     });
   }
