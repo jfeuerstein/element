@@ -70,11 +70,11 @@ export const idle: Record<string, Idle> = {
     return ['~n Do sit, and please do not think that the chair means anything, because people look at a chair in a certain way.', '~n The person who bakes sends me a bun every day, and has done so for years, and I have never found out what I did.'];
   },
   gant: c => {
-    const d = done(c), s = c.page('sixth'), n = c.page('ninth'), pages = [...(s === 'white' as string || s === 'amend' /* as it could be answered once */ ? [/* TODO-WORDS */ '~n Nobody comes up. ~q What? ~s Ten to.'] : s ? [by(c, 'sixth', '~n They bring me soup. They carry the bucket. Then they talk about how heavy it is. ~S And it is five past! Five past!', '~n By itself. It says so on your page. ~s Ten to, yes. I am going.', '')!] : []), ...(n ? [by(c, 'ninth', '~p It goes "dong" again. Listen. ~n No. Now you have to wait an hour.', '~n Clear water, it says. ~s Listen. Tock.', '~n They have dug the pool out. The water stands there, until it is clear. ~n Yes, please. Tea.')!] : [])];
+    const d = done(c), s = c.page('sixth'), n = c.page('ninth'), pages = [...(s === 'white' as string || s === 'amend' /* as it could be answered once */ ? ['~n It is a warm coat. Nobody has come for it. ~q What? ~s Ten to.'] : s ? [by(c, 'sixth', '~n They bring me soup. They carry the bucket. Then they talk about how heavy it is. ~S And it is five past! Five past!', '~n By itself. It says so on your page. ~s Ten to, yes. I am going.', '')!] : []), ...(n ? [by(c, 'ninth', '~p It goes "dong" again. Listen. ~n No. Now you have to wait an hour.', '~n Clear water, it says. ~s Listen. Tock.', '~n They have dug the pool out. The water stands there, until it is clear. ~n Yes, please. Tea.')!] : [])];
     if (d === 'publish') return ['~n Nobody asks me what time it is. They ask me on which side of the gate I was standing, and I go down with them. ~s Here.', ...pages];
     if (d === 'seal') return ['~J It rings by itself! It does! ~D ...I still wake up.', ...pages];
     if (d === 'amend') return ['~n Miss An comes by, from the print shop. She knocks. The whole house hears it. ~p Come in!', ...pages];
     if (c.f.st_table) return ['~q What? ~w Yes. I heard you.', '~n I took the gloves off. People look. ~n No. Only when it is cold.', ...pages];
-    return ['~n Thursday. ~q What did you ask?', '~s Ten to.', '~w No, no sugar. ~q ...What?', ...pages];
+    return [...(said(c, 'gant_page') && !c.f.st_rung ? ['~n That morning, when it would not stop? ~d I had only leaned on it. ~n I was asleep.'] : []), '~n Thursday. ~q What did you ask?', '~s Ten to.', '~w No, no sugar. ~q ...What?', ...pages];
   },
 };

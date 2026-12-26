@@ -53,7 +53,7 @@ export const scenes: Scene[] = [
 
   // ── The morning on which it rings again
   /** Whoever was in the delta that morning hears it at the rope, from the first person they speak to there. */
-  ...(['anka', 'veck'] as const).map((who): Scene => ({ id: 'beam_' + who, who, now: true, when: c => c.f.st_beamfar === 1 && !said(c, who === 'anka' ? 'beam_veck' : 'beam_anka') && !done(c), *say() { yield /* TODO-WORDS */ who === 'anka' ? '~n The bell rang. Not once. It would not stop. ~s They have taken the beam away, up at the Fifth.' : '~n Eight strokes in one go, this morning. I counted. It was not eight. ~s The beam at the Fifth is gone.'; } })),
+  ...(['anka', 'veck'] as const).map((who): Scene => ({ id: 'beam_' + who, who, now: true, when: c => c.f.st_beamfar === 1 && !said(c, who === 'anka' ? 'beam_veck' : 'beam_anka') && !done(c), *say() { yield who === 'anka' ? '~n The bell rang. Not once. It would not stop. ~s They have taken the beam away, up at the Fifth.' : "~n Eight, it rang, this morning, all in one go, I counted them. ~p And it wasn't eight. ~n They've carried the beam away, up at the Fifth."; } })),
 
   // ── The Sixth. You may leave it white. Nobody is for it, and nobody is against it
   { id: 'gant_try', who: 'gant', when: c => said(c, 'gant_page') && !at(c, 'gant_hinge') && !at(c, 'rung') && done(c) !== 'seal', *say(c) { yield '~q Can you carry? ~n Then carry.'; yield '*~n He puts the loop over your shoulder, sits down on the stair, and is asleep before the bucket is full.'; c.act('stair:ring_one'); } },
