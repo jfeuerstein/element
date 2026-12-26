@@ -70,3 +70,7 @@ test('the line where the drawn land ends holds from every side', async () => {
   const { Ends } = await load('/src/world/ends.ts'), e = new Ends([[0, -600], [0, -800], [100, -800], [100, -600]], [{ id: '6,4' }]), V = (x, y, z) => new THREE.Vector3(x, y, z); assert.ok(!e.out(50, -750)); assert.ok(e.out(150, -750)); assert.ok(e.out(-50, -750)); assert.ok(!e.out(0, 0), 'the delta is not its business');
   for (let a = 0; a < 6.28; a += 0.3) for (const speed of [4, 12, 30]) { const p = V(50, 70, -750), v = V(Math.sin(a) * speed, 0, Math.cos(a) * speed); for (let i = 0; i < 2400; i++) { v.x += Math.sin(a) * 0.2; v.z += Math.cos(a) * 0.2; e.hold(p, v, 1 / 120, false); p.addScaledVector(v, 1 / 120); assert.ok(!e.out(p.x, p.z), `${a.toFixed(1)} at ${speed}`); } }
 });
+test('a script that did not come is asked for again, and until then the bar stands', async () => {
+  let line = false; const h = house(async () => { if (!line) throw new Error('no line'); return T.text; }), [x, z] = HEAD.gates[0].at, q = h.doors.all[0]; await quiet(async () => { assert.ok(await h.go(x, z, () => q.state === 'broken')); }); const board = () => h.doors.closed(x, z + 1); assert.ok(board()); await h.go(x, z, undefined, 30); assert.equal(q.state, 'broken', 'not at once');
+  await quiet(async () => { q.again = 1; await h.go(x, z, undefined, 8); }); assert.equal(q.state, 'broken'); assert.ok(board()); assert.equal(q.wait, 30000); line = true; q.again = 1; assert.ok(await h.go(x, z, () => q.state === 'here')); assert.equal(board(), null);
+});

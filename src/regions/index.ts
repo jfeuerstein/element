@@ -73,7 +73,7 @@ class Stand implements Here {
 }
 /** People who stand on one tile, and in one place if there is one: they come when both are there and go before either does. */
 interface Crowd { owner: string; tile: [number, number]; stand: Stand | null; people: Spawn[]; here: boolean }
-interface Held { head: RegionHead; state: 'away' | 'fetched' | 'opening' | 'here' | 'going' | 'broken'; why?: string; region: Region | null; shared: unknown; stands: Stand[]; crowds: Crowd[]; d: number; ends?: Ends }
+interface Held { head: RegionHead; state: 'away' | 'fetched' | 'opening' | 'here' | 'going' | 'broken'; why?: string; region: Region | null; shared: unknown; stands: Stand[]; crowds: Crowd[]; d: number; ends?: Ends; /** when its script is asked for once more, and how long one waits after that */ again?: number; wait?: number }
 
 
 /** Which regions a page knows: all that were built in, those with `only` when the address names them (`?trial`). Two that lie on the same sheets cannot both be there: one that is named goes before one that is not. */
@@ -123,7 +123,7 @@ export class Regions {
   update(x: number, z: number) {
     if (!this.w.stream || !this.all.length) return; this.x = x; this.z = z; const busy = this.busy(); this.pending = 0;
     for (const h of this.all) {
-      h.d = Math.min(...h.head.sheets.map(s => toSheet(s.id, x, z))); if (h.head.later) { const no = this.closedTo(h); if (h.state === 'away') this.shut(h, no && h.d < 620); if (no) { if (h.state === 'here' && h.d > 0 && !busy) this.go(h); if (h.state !== 'here') continue; } } if (h.state === 'away' && h.d < COME) this.come(h); if (h.state === 'here' && h.d > GO && !busy) this.go(h); if (h.state === 'broken' && h.d > GO) /* another try the next time */ { h.state = 'away'; h.why = undefined; this.shut(h, false); } if (h.state !== 'here') continue; if (h.head.stops) this.stops(h);
+      h.d = Math.min(...h.head.sheets.map(s => toSheet(s.id, x, z))); if (h.head.later) { const no = this.closedTo(h); if (h.state === 'away') this.shut(h, no && h.d < 620); if (no) { if (h.state === 'here' && h.d > 0 && !busy) this.go(h); if (h.state !== 'here') continue; } } if (h.state === 'away' && h.d < COME) this.come(h); if (h.state === 'here' && h.d > GO && !busy) this.go(h); if (h.state === 'broken' && h.d > GO) /* another try the next time */ { h.state = 'away'; h.why = undefined; this.shut(h, false); } else if (h.state === 'broken' && h.again && performance.now() > h.again && !busy) /* the line was dead, or the machine asleep: the bar stays until it has come */ { h.again = undefined; h.why = undefined; this.come(h); } if (h.state !== 'here') continue; if (h.head.stops) this.stops(h);
       for (const s of h.stands) { s.d = Math.hypot(x - s.p.at[0], z - s.p.at[1]) - s.p.r; const near = s.p.near ?? NEAR; if (s.state === 'away' && s.d < near) this.pending++; if (s.state === 'here' && s.d > near * FAR && !busy) this.raze(h, s); }
       /* ground first: a place is only asked for when no tile is missing any more, one at a time, the nearest first */ const next = h.stands.filter(s => s.state === 'away' && s.d < (s.p.near ?? NEAR)).sort((a, b) => a.d - b.d)[0], work = h.stands.filter(s => s.state === 'asked' || s.state === 'raising').length; this.pending += work; if (next && !work && !this.w.stream.missing) this.raise(h, next);
       for (const c of h.crowds) { const there = !!this.w.t.tiles?.has(...c.tile) && (!c.stand || c.stand.state === 'here'); if (there && !c.here && !busy) this.join(c); if (!there && c.here && !busy) /* their ground has gone from under them */ { this.part(c); break; } }
@@ -144,7 +144,7 @@ export class Regions {
         const R = make(engine); if (R.id !== id) throw new Error(`the script of ${id} brings ${R.id}`); h.region = R; yield; for (const [n, p] of Object.entries(R.packs ?? {})) yield* addingPack(n, p); Object.assign(ROOFS, R.roofs); Object.assign(TALK, R.talk); GUESTS.push(...R.people.flatMap(p => p.who ?? [])); MORE.pages.push(...R.pages); MORE.lm.push(...R.landmarks ?? []); yield; h.shared = R.open?.(); if (R.side) me.story?.join(id, R.side); yield;
         h.stands = R.places.map(p => new Stand(me.w, h, p, me)); h.crowds = me.crowds(h); yield;
       } catch (e) { me.break(h, e); return; }
-      me.w.stream!.bring(h.region!, text, h.head.sheets.map(s => s.id)).then(() => { if (h.state === 'opening') { h.state = 'here'; me.log.push(id + ' is open'); } }, e => me.break(h, e));
+      me.w.stream!.bring(h.region!, text, h.head.sheets.map(s => s.id)).then(() => { if (h.state === 'opening') { h.state = 'here'; h.wait = undefined; me.shut(h, false); me.log.push(id + ' is open'); } }, e => me.break(h, e));
     })(), 1, 'open'); }).catch(e => this.break(h, e));
   }
   private crowds(h: Held): Crowd[] { const M = new Map<string, Crowd>(); for (const p of h.region!.people) { const [x, z] = p.at, a = tileAt(x), b = tileAt(z), s = h.stands.filter(s => s.p.build && !s.p.later && !s.p.instead && Math.hypot(x - s.p.at[0], z - s.p.at[1]) < s.p.r).sort((q, r) => q.p.r - r.p.r)[0] ?? null, owner = `${h.head.id}/${s?.id ?? ''}/${sheetOf(a, b)}/${within(a)},${within(b)}`; let c = M.get(owner); if (!c) M.set(owner, (c = { owner, tile: [a, b], stand: s, people: [], here: false })); c.people.push(p); } return [...M.values()]; }
@@ -173,7 +173,7 @@ export class Regions {
 
   // ── when something is wrong ──
   /** A region that cannot be had: everything of it that is there goes again, and its roads are shut. The player is told by a board at the road, the builder by a line in the console. */
-  private break(h: Held, e: unknown) { if (h.state === 'going' || h.state === 'broken') return; const why = String((e as Error)?.message ?? e); console.warn(`region ${h.head.id}: ${why}`); this.log.push(`${h.head.id} is broken: ${why}`); if (h.region) this.go(h, 'broken', why); else { h.state = 'broken'; h.why = why; this.shut(h, true); } }
+  private break(h: Held, e: unknown) { if (h.state === 'going' || h.state === 'broken') return; const why = String((e as Error)?.message ?? e); console.warn(`region ${h.head.id}: ${why}`); this.log.push(`${h.head.id} is broken: ${why}`); if (h.region) this.go(h, 'broken', why); else { h.state = 'broken'; h.why = why; this.shut(h, true); h.again = performance.now() + (h.wait = Math.min(60000, (h.wait ?? 7500) * 2)); } }
   /** A place that cannot be built. Whoever is not on the region's ground yet finds the road shut; whoever is there already keeps the ground and misses the place. */
   private miss(h: Held, s: Stand, e: unknown) { if (h.d > 0) { this.break(h, e); return; } console.warn(`place ${s.owner}: ${String((e as Error)?.message ?? e)}`); this.log.push(`${s.owner} is missing`); this.raze(h, s, 'failed'); }
   private boards = new Map<string, () => void>();
