@@ -35,7 +35,7 @@ class Cloth {
   }
   drop() { this.mesh.removeFromParent(); this.mesh.geometry.dispose(); }
 }
-const linen = (k = 1) => { const m = inkMat({ vertexColors: true, paint: 0.1, side: THREE.DoubleSide, key: 'loop' }); m.color.setScalar(k); return m; };
+const linen = (k = 1) => { const m = inkMat({ vertexColors: true, paint: 0.1, side: THREE.DoubleSide, key: 'cloth' /* not plaster: no cracks and no stains of rain on it */ }); m.color.setScalar(k); return m; };
 /** Where the four hang on the line, the darkest on the left of whoever looks down the river. */ const PEGS = [3, 2, 1, 0].map((_, i) => AT.line.x[1] - 1.12 - i * 1.58).sort((a, b) => b - a);
 /** What one has dyed hangs there until the next evening. */
 export class Washing {
