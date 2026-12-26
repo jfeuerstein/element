@@ -3,7 +3,7 @@ import type { RegionHead } from '../../world/contract';
 import type { End } from '../../world/ends';
 
 /**
- * Where the Stair Country ends until the second chapter is there (src/world/ends.ts): the road, the gorge and its two rims, the four lower basins with a strip of land round them. From the delta's edge to the west of the road round the city and back to the delta's edge east of the gorge.
+ * Where the Stair Country ends until the Hour Bell has rung again (src/world/ends.ts): the road, the gorge and its two rims, the four lower basins with a strip of land round them. From the delta's edge to the west of the road round the city and back to the delta's edge east of the gorge.
  * At the Fifth the line lies on its lower wall, a step behind the gates and round the chamber of the lock, whose far end one may walk along. There the mist is only for whoever comes through the air or leans on it: from the wall one sees the dyers' cloths, and so it says 1. Behind the gates it says 0: there the gate is the reason.
  * Whoever opens more of the city moves this line, and nothing else.
  */
@@ -15,3 +15,9 @@ export const ENDS: End[] = [
 const GATE5 = { wide: 15, label: 'Read the beam', text: ['Two leaves, as high as a floor, and a beam across them. Somebody has chalked on it: "Nobody goes up until the Hour Bell rings again. The Watch."', 'Behind it wet cloth slaps in the wind.'] };
 /** The two gates of the Fifth, and the roads that go on: to Kilnback, at the west gate of Breadwater, whose leaves are shut (behind them lies a ditch: the ground there is not made yet; the board hangs on them), and the sledge way to the quarry. */
 export const STOPS: RegionHead['stops'] = [{ at: [447.4, -1768.7, -2.08, 107.8], wide: 3, text: SHUT.text }, { at: [652, -1321, 1.61], wide: 6.4 }, { at: [541.9, -1795.5, 0, 114.8], ...GATE5 }, { at: [678.3, -1719.9, 0, 114.8], ...GATE5 }];
+
+/** After that one goes on through the Fifth and the Sixth, and the line lies on the upper wall of the Sixth, a step behind its gates (play/side.ts says when: `Regions.reach`). The same line up to the left bank of the Fourth, and the same from the right bank of the Fifth on. */
+const cut = ENDS.findIndex(q => q[0] === 447), join = ENDS.findIndex(q => q[0] === 798.3);
+export const ENDS6: End[] = [...ENDS.slice(0, cut), [439.9, -1939.7, 40], [509.9, -2061] /* behind the terraces of the left bank */, [562.4, -2048], [569.6, -2048.4, 1], [599.1, -2031.4], [599.4, -2030, 7] /* the six steps up to the Seventh: here the mist lies behind an open gate */, [606.4, -2026], [606.9, -2026.9, 1], [855.4, -1883.4], [886.6, -1865.4, 40] /* over the wall */, [889.2, -1842], [823.5, -1718.2], ...ENDS.slice(join)];
+/** The gate to the Seventh stands open by day. */
+export const STOPS6: RegionHead['stops'] = STOPS!.filter(q => !q.text || q.at[1] > -1770 && q.at[0] < 460);

@@ -15,8 +15,10 @@ const LOOKS = (): Record<string, Look> => ({
   teel: dressAs({ ...base, build: 'round', scale: 1.05, face: 4, age: 'adult', skin: 0xb87c50, hair: 0x57504a, hairStyle: 'crop', beard: 'moustache', coat: 0x4c4a44, trim: 0xb9925c, gear: 'tube' }, 'o_robe', 0),
   suri: dressAs({ ...base, build: 'barrel', scale: 0.93, stout: 1.1, fem: 1, face: 3, skin: 0x9a6544, hair: 0x2a1c1a, hairStyle: 'bun', coat: 0x7a4a3c }, 'o_smock', 0),
   harrit: dressAs({ ...base, build: 'reed', scale: 1.08, face: 2, skin: 0xd39c70, hair: 0x5a3a28, hairStyle: 'crop', hat: 'band', hatCol: 0x3f4a50, coat: 0x56616a }, 'o_apron', 0),
+  gant: dressAs({ ...base, build: 'reed', scale: 1.02, face: 3, age: 'elder', skin: 0xc49070, hair: 0xb9b2a6, hairStyle: 'crop', coat: 0x5d6b70 }, 'o_tunic', 2),
+  imrae: dressAs({ ...base, build: 'reed', scale: 1.09, face: 2, age: 'elder', skin: 0xd6a57c, hair: 0xe6e0d4, hairStyle: 'crop', coat: 0x3e4a55, trim: 0xb9925c }, 'o_robe', 1),
 });
-const PITCH: Record<string, number> = { anka: 0.85, veck: 1.05, kip: 1.5, ilo: 1.1, teel: 0.7, suri: 1.1, harrit: 0.75 };
+const PITCH: Record<string, number> = { anka: 0.85, veck: 1.05, kip: 1.5, ilo: 1.1, teel: 0.7, suri: 1.1, harrit: 0.75, gant: 0.8, imrae: 0.72 };
 /** The names under which the game knows them: people of the city carry its name, strangers keep theirs. */
 export const idOf = (id: string) => (STRANGERS.some(s => s.id === id) ? id : 'stair.' + id);
 let made: Spawn[] | null = null;

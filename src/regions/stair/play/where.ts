@@ -1,15 +1,18 @@
 import { HUT, MOUTH, NAMED, path, POSTS } from '../places/gullet';
-import { AUNTS, B, basin, F4, FRAMES, GAP, HATCH, LOCK1, ONE, QUAY, YARD, type Frame } from '../places/plan';
+import { AUNTS, B, basin, BELL, F4, FRAMES, GAP, HATCH, LOCK1, ONE, QUAY, YARD, type Frame } from '../places/plan';
 import { ROOM } from '../places/breadwater';
 import { SIGHT } from '../places/climb';
 import { AHEAD, PARTS } from './course';
+import { step, facing, G0 } from './bellway';
 
 /** Where everything of the first chapter happens. This is the only place where that is written down: the talks do not know it, and whoever moves a post, a hut or a bench moves it here with it, because each spot is counted from the numbers the places are built from.
  * x, z, which way one looks, and the true height one stands at. */
 export type Spot = [x: number, z: number, yaw: number, y: number];
-const PI = Math.PI, H = PI / 2, F1 = FRAMES[0], F3 = FRAMES[2], Q1 = basin(1).level + QUAY, Q3 = basin(3).level + QUAY;
+const PI = Math.PI, H = PI / 2, F1 = FRAMES[0], F3 = FRAMES[2], F6 = FRAMES[5], /** the landing of the bell house */ BELFRY = basin(6).level + QUAY + 26.2, Q1 = basin(1).level + QUAY, Q3 = basin(3).level + QUAY;
 /** In a basin: x to the right as one looks up the river, z down it. `yaw` 0 looks down the river, a quarter turn looks to the right. */
 const at = (f: Frame, x: number, z: number, y: number, yaw = 0): Spot => { const [X, Z] = f.out(x, z); return [X, Z, yaw + f.ry, y]; };
+/** In the bell house, counted from the middle of the bell and from the landing (bellway.ts). */
+export const bell = (x: number, y: number, z: number, yaw = 0): Spot => at(F6, x + BELL.x, z + BELL.z, y + BELFRY, yaw);
 /** On the towpath, `s` metres up the river, `off` to the water. `yaw` 0 looks up the river. */
 const tow = (s: number, off = 0, yaw = 0): Spot => { const q = path(s, off); return [q.x, q.z, q.ry + yaw, q.y]; };
 const left = -B.W, L1 = LOCK1.x0;
@@ -24,6 +27,8 @@ export const STAND = {
   kip: at(F1, L1 - 4.4, 71.8, Q1, H), ilo: at(F1, L1 - 12, 76.6, Q1, 0.3),
   // Breadwater
   sela: at(F4, -136.2, 33.4, ROOM, H), selaOut: at(F4, left - 13.8, 29.6, B.quay, H), ilo4: at(F4, left - 13.6, 13.6, B.quay, H), iloWet: at(F4, left - 3.2, 9, B.quay, -H), teel: at(F4, left - 12.4, 25.3, B.quay, H), step: at(F4, left - YARD.step[0] + 0.3, YARD.step[1] - 0.2, B.two + 0.37, H),
+  // the Sixth: on the stair with his can, up by the rope, and asleep on the third step of the first flight
+  gant: at(F6, -142.2, -57.2, 125.8, PI), gantUp: bell(0.5, 0, -1.7, H * 0.6), gantSleep: bell(step(G0).x, step(G0).y - 0.2, step(G0).z - 0.45, facing(G0) + PI), imrae: at(F6, -26.4, -1.9, 124.8, H),
 } as const;
 
 /** The gate of the First: the peg where the windle goes on, and where one stands to turn it. */

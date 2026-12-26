@@ -11,7 +11,7 @@ import type { Sight } from '../render/field';
 import { type Built, middle } from '../world/builder';
 import type { At, Door, Here, Job, Life, Place, Region, RegionHead, Spawn } from '../world/contract';
 import { Mover, Movers, type Rider } from '../world/movers';
-import { Ends } from '../world/ends';
+import { Ends, type End } from '../world/ends';
 import type { Physics } from '../world/physics';
 import type { Pool, Strip } from '../world/waters';
 import { Pools } from '../render/pools';
@@ -118,6 +118,7 @@ export class Regions {
   ready(x: number, z: number, r = 0): boolean { if (!this.w.t.ready(x, z, r)) return false; if (this.pending) for (const h of this.all) for (const s of h.stands) if (s.p.build && !s.p.later && s.state !== 'here' && s.state !== 'failed' && Math.hypot(x - s.p.at[0], z - s.p.at[1]) < s.p.r + r) return false; return true; }
   /** Where the drawn land of the region ends that one is in, or just before. */
   get ends(): Ends | null { for (const h of this.all) if (h.head.ends && h.d < 40 && (h.state === 'here' || h.state === 'going')) return (h.ends ??= new Ends(h.head.ends, h.head.sheets)); return null; }
+  /** The land goes on: from now on it ends there instead, and other roads are barred. The region's own story says so, each time it comes (`Side`). */ reach(id: string, ends: End[], stops: RegionHead['stops']) { const h = this.all.find(h => h.head.id === id); if (!h || h.head.ends === ends) return; this.stops(h, false); h.head.ends = ends; h.head.stops = stops; h.ends = undefined; }
   /** A road that is shut, for whoever stands before it: what there is to read. */
   closed(x: number, z: number) { for (const h of this.all) for (const g of ((h.state === 'broken' || this.boards.has(h.head.id + ' shut') ? h.head.gates : h.state === 'here' ? h.head.stops : null) ?? []) as NonNullable<RegionHead['stops']>) { const [X, Z, , y] = g.at; if (Math.hypot(x - X, z - Z) < 9) return { x: X, y: (y ?? this.w.t.height(X, Z)) + 1.2, z: Z, r: 5, label: g.label ?? SHUT.label, text: g.text ?? SHUT.text }; } return null; }
   /** Indoors nothing of the open country is drawn. */ show(on: boolean) { this.open = on; for (const h of this.all) for (const s of h.stands) { s.stage.visible = on && !s.off; s.cellar.visible = !on; } } open = true;

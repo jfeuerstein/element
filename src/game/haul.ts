@@ -75,3 +75,5 @@ export class Haul {
   up() { this.fall = null; this.me.air = 1; this.me.trip = 0; this.next = this.t + 1.2; this.judged = this.beat.n; this.one = Math.min(this.one, 0.5); }
   free() { this.stuck = false; this.next = this.t + 1.6; this.judged = this.beat.n; this.say('free'); }
 }
+/** For whoever wants no beat (`rhythm` in the settings): he holds the key, and this leans with the others, lets go in the quiet, walks where it is dry, lets go of the rope when he falls, and knocks when there is nobody left who does. It is as good as somebody who can do it. Not holding the key is still not pulling. */
+export function helped(h: Haul, held: boolean): Keys { const B = h.beat, q = h.t - B.at, wet = h.path.wet(h.here + 1.4), lean = held && !h.fall && B.n > 0 && (q < B.len * 0.46 || (h.lead && q >= B.len)); return { lean, rock: wet > 0 && h.me.side > -0.7, river: wet < 0 && h.me.side < 0.7 }; }
