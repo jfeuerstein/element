@@ -1,7 +1,7 @@
 import type { Growth } from '../world/contract'; import type { Discipline } from './player';
 export type Choice = 'publish' | 'seal' | 'amend';
-export interface Settings { sens: number; invert: boolean; master: number; music: number; sfx: number; text: number; contrast: boolean; reduced: boolean; skipFights: boolean; guided: boolean; quality: number; fps: boolean; drawn: boolean; fov: number; keys?: Record<string, string> }
-export const DEF: Settings = { sens: 1, invert: false, master: 0.8, music: 0.6, sfx: 0.8, text: 1, contrast: false, reduced: false, skipFights: false, guided: true, quality: 0, fps: false, drawn: true, fov: 60 };
+export interface Settings { sens: number; invert: boolean; master: number; music: number; sfx: number; text: number; contrast: boolean; reduced: boolean; skipFights: boolean; guided: boolean; quality: number; fps: boolean; drawn: boolean; fov: number; /** the haul and the bucket want a beat; without it, holding the key does the whole of the work */ rhythm: boolean; keys?: Record<string, string> }
+export const DEF: Settings = { sens: 1, invert: false, master: 0.8, music: 0.6, sfx: 0.8, text: 1, contrast: false, reduced: false, skipFights: false, guided: true, quality: 0, fps: false, drawn: true, fov: 60, rhythm: true };
 /** What stands on a page. `way`: a short word of the page's own, '' as long as nothing is settled. `day`: when it was written, 0 if nobody knows. `fixed`: copied, it can no longer be taken down. `round`: how far one is on a page that is asked in rounds. */
 export interface Answer { way: string; day: number; fixed: boolean; round: number }
 export interface Save {
