@@ -3,7 +3,7 @@
 import type { BufferGeometry } from 'three';
 import type { At, Door } from '../../../world/contract';
 import type { Kit } from '../../../models/kit';
-import { AUNTS, AXLE, B, backOf, LOCK1, basin, BED, EDGE, F4, type Frame, FRAMES, GAP, LOCK, MILLS, QUAY, RISE, ROAD, ROWS, STAIRS, THICK, WALK, WARM, WEIR, X } from './plan';
+import { AUNTS, AXLE, B, backOf, LOCK1, basin, BED, EDGE, F4, type Frame, FRAMES, GAP, LOCK, MILLS, QUAY, RISE, ROAD, ROWS, STAIRS, THICK, UNDER, WALK, WARM, WEIR, X } from './plan';
 import { freeSide, houseCols } from '../parts';
 import { tiled } from './tiles';
 import { homesOf } from './town';
@@ -180,7 +180,7 @@ function dyers(k: Kit) {
 /** What one can walk on of the basin above and the one below: quays, two terraces, and rows of houses. The basins lie at a slight angle to each other: the first metres go with the wall between them, the rest with their own water. */
 export function next(use: Use, n: number) {
   const f = FRAMES[n - 1], b = f.b, w = b.wide, bed = b.level - BED, L = b.len / 2, up = n > 4, k = use('stair.' + n, f), back = (s: number) => backOf(n, s), end = L - (n === 3 ? 4.6 : 3), wallAt = up ? 0 : FRAMES[n].b.len / 2 + THICK; for (const s of sides) shore(k, s, w, b.level, up ? -L - 3 : -end, up ? end : L, back(s), { slick: up }); const o = use('stair.' + n, up ? F4 : FRAMES[n]); for (const s of sides) { shore(o, s, w, b.level, up ? -73.4 : wallAt, up ? -68 : wallAt + 7, back(s), { slick: up }); if (up) for (const [y, d] of [[b.level + QUAY, 15.9], [b.level + QUAY + RISE, 30.5]] as const) wall(o, 's', -68, ...across(s, d, back(s), w), y, y + RISE, 0, { tall: true }); } use('stair.' + n, f);
-  const floor = (x0: number, x1: number, z0: number, z1: number) => { block(k, x0, x1, z0, z1, bed - 8, bed); k.g.box(x1 - x0, 0.3, z1 - z0, 0x5d5f52, (x0 + x1) / 2, bed - 0.3, (z0 + z1) / 2); }, c = up ? L - 25.8 : L; floor(-w / 2, w / 2, -L - 3, c); if (up) { floor(-w / 2, LOCK.x0 - LOCK.side + 0.5, c, L + 0.4); floor(LOCK.x1 + LOCK.side - 0.5, w / 2, c, L + 0.4); }
+  const floor = (x0: number, x1: number, z0: number, z1: number) => { block(k, x0, x1, z0, z1, bed - 8, bed); k.g.box(x1 - x0, 0.3, z1 - z0, 0x5d5f52, (x0 + x1) / 2, bed - 0.3, (z0 + z1) / 2); }, c = up ? L - 25.8 : L; if (n === 5) { /* round the steps and the vault under the hatch (rinse.ts) */ floor(-w / 2, UNDER.x0, -L - 3, c); floor(UNDER.x1, w / 2, -L - 3, c); floor(UNDER.x0, UNDER.x1, -L - 3, UNDER.z0); floor(UNDER.x0, UNDER.x1, UNDER.z1, c); } else floor(-w / 2, w / 2, -L - 3, c); if (up) { floor(-w / 2, LOCK.x0 - LOCK.side + 0.5, c, L + 0.4); floor(LOCK.x1 + LOCK.side - 0.5, w / 2, c, L + 0.4); }
   if (n === 5) dyers(k);
 }
 

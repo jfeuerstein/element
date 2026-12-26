@@ -8,7 +8,8 @@ import { bench, post } from './dress';
 import { float, SILVER } from './hourwater';
 import { block, PI, rim, slope, wall } from './lay';
 import { BED, FIVE_AT as V, FRAMES, QUAY } from './plan';
-import { levelOf } from './wet';
+import { moves, rinse } from './rinse';
+import { HATCHED, levelOf } from './wet';
 import type { Locks } from './water';
 type P3 = [number, number, number];
 const F = FRAMES[4], W = F.b.wide / 2, L = F.b.len / 2, LEVEL = F.b.level, Q = LEVEL + QUAY - 0.03, BEDS = LEVEL - BED, WOOD = 0x65503f, DARK = 0x4a3b30, ROPE = 0xb39a6c, STONES = [0xb3ae9d, 0xa9a493, 0xbab5a4];
@@ -48,6 +49,8 @@ function pools(k: Kit) {
   // the line at the end: two posts and a rope on the edge of the wall, with the gorge and the sky behind it
   { const [a, b] = V.line.x, zz = V.line.z, h = V.line.h; for (const x of [a, b]) { g.box(0.2, h + 0.3, 0.2, WOOD, x, top, zz); g.beam([x, top + h - 0.6, zz], [x + (x === a ? 0.6 : -0.6), top + h, zz], 0.09, WOOD); g.box(0.5, 0.24, 0.5, 0x97917f, x, top, zz); k.col(0.24, h, 0.24, x, top, zz, { surf: 'wood', climb: false }); } g.tube([[a, top + h, zz], [(a + b) / 2, top + h - 0.07, zz], [b, top + h, zz]], 0.025, 0.025, 5, ROPE); }
 }
+/** Where one stands to turn the water of the Fifth: at the edge of the dyers' terrace, above the stair. From there one sees down on the floor in its bed. */
+export const PEG5 = { x: -44.6, z: 30.1 } as const;
 /** The post by the rafts, and how high the rope is on it. */
 export const ROPED = { x: -W - 3.2, z: -13.2, y: 1.25 } as const;
 /** On the quays: vats, madder and onion skins, poles; and along the walls what every day has left on them. */
@@ -56,7 +59,7 @@ function yard(k: Kit) {
   for (const [s, z, c] of [[-1, 10, 0x2a5288], [-1, 13, 0x8e3340], [-1, 16.2, 0xb5792a], [1, -6, 0x2f5f96], [1, -9.2, 0x3f7a4c], [1, 22, 0x7a4a6a], [1, 25.2, 0x2a5288]] as const) vat(s * (W + 1.2), z, c); /* close to the edge, from which they are filled: behind them one gets by (WALKS in folk.ts) */ for (const [s, z, c] of [[-1, 19.4, 0x9a4038], [-1, 6.6, 0xc98a3a], [1, -12.4, 0xc98a3a], [1, 18.8, 0x9a4038]] as const) { g.blob(0.7, c, s * (W + 1.2), Q + 0.1, z, 0.6, 0.2, 1); k.part('basket', s * (W + 1), Q, z + 0.9, z, 1.1, [ROPE]); }
   /* the end of the yellow line comes down here, and is tied to a post: whoever pulls it has rain (rooms/works.ts) */ { const { x, z, y } = ROPED; g.box(0.16, 1.5, 0.16, WOOD, x, Q, z); g.beam([x, Q + y, z], [-W - 3.7, Q + 8.75, -12], 0.05, ROPE); for (let i = 0; i < 4; i++) g.cyl(0.13, 0.13, 0.045, 8, i % 2 ? ROPE : 0xc2ab7c, x, Q + y - 0.2 + i * 0.05, z); g.beam([x + 0.1, Q + y - 0.1, z], [x + 0.16, Q + 0.5, z + 0.05], 0.045, ROPE); k.col(0.2, 1.5, 0.2, x, Q, z, { surf: 'wood' }); }
   /* six stripes on every wall over the water, faded, one over the other: whoever knows the week can read off them how high it stood */ const T = [0x6f86a6, 0xa9787a, 0xb99a6a, 0x7f9a80, 0x5f769c, 0x94809a]; for (const s of [-1, 1]) for (let i = 0; i < 8; i++) { const a = -L + 1 + i * 8, b = Math.min(a + 7.9, 27.6); for (let j = 0; j < 6; j++) { const y = LEVEL - 3.6 + j * 0.84 + 0.1 * Math.sin(i * 1.7 + j), h = 0.34 + 0.16 * ((i * 3 + j * 5) % 3), x = s * (W - 0.1), q: P3[] = [[x, y, a], [x, y, b], [x, y + h, b], [x, y + h * 0.8, a]]; if (s < 0) g.quad(q[1], q[0], q[3], q[2], T[j]); else g.quad(q[0], q[1], q[2], q[3], T[j]); } }
-  for (const [s, z] of [[-1, 2], [-1, -14], [1, 4], [1, -18], [1, 14]] as const) post(k, s * (W + 1), z, Q, (-s * PI) / 2); bench(k, -W - 3.4, 23.4, Q, PI / 2); bench(k, W + 3.4, 9, Q, -PI / 2); for (const x of [V.terrace.x0 + 1.2, V.terrace.x1 - 0.8]) post(k, x, V.terrace.z0 + 0.9, Q, PI);
+  for (const [s, z] of [[-1, 2], [-1, -14], [1, 4], [1, -18], [1, 14]] as const) post(k, s * (W + 1), z, Q, (-s * PI) / 2); bench(k, -W - 3.4, 23.4, Q, PI / 2); bench(k, W + 3.4, 9, Q, -PI / 2); for (const x of [V.terrace.x0 + 1.2, V.terrace.x1 - 0.8]) post(k, x, V.terrace.z0 + 0.9, Q, PI); k.part('sluice', PEG5.x, Q, PEG5.z - 1, PI); k.part('gauge', V.terrace.x1 - 2.2, LEVEL, V.terrace.z0 - 0.3, PI);
 }
 const ids = { rafts: 'the dye rafts', stage: 'the washing stage', roller: (i: number) => 'roller ' + i };
 function moving(kit: Get) {
@@ -65,16 +68,18 @@ function moving(kit: Get) {
   make(ids.stage, k => { const g = k.g, [w, d] = V.stage.size; for (let i = 0; i < 7; i++) g.box(w, 0.09, d / 7 - 0.03, SILVER[(i * 3) % 4], 0, 0.46, -d / 2 + ((i + 0.5) * d) / 7); for (const s of [-1, 1]) g.box(1, 0.6, d - 0.3, 0x6a5644, s * (w / 2 - 0.9), -0.1, 0); for (const x of [-2, 0.4, 2.6]) { g.lathe([[0.4, 0], [0.48, 0.42], [0.4, 0.42]], 9, WOOD, x, 0.55, -0.7); g.cyl(0.4, 0.4, 0.03, 9, 0x86aecb, x, 0.88, -0.7); } k.col(w, 0.5, d, 0, 0.05, 0, { dyn: true, surf: 'wood' }); });
   for (let i = 0; i < 4; i++) make(ids.roller(i), k => { const g = k.g; g.push(0, 0, 0, 0, 0, PI / 2); g.cyl(0.11, 0.11, V.post * 2 + 0.1, 8, 0x8a6c4c, 0, -V.post - 0.05, 0); g.pop(); for (let q = 0; q < 3; q++) g.beam([V.post + 0.16, -0.3 * Math.cos((q * PI) / 3), -0.3 * Math.sin((q * PI) / 3)], [V.post + 0.16, 0.3 * Math.cos((q * PI) / 3), 0.3 * Math.sin((q * PI) / 3)], 0.06, WOOD); });
 }
-export function* fifth(kit: Get): Generator<void, Notes> { const P = notes(), use = using(kit, 'stair.5.stones', F), k = use('stair.5.yard'); k.asOne(() => pools(k)); yield; k.asOne(() => yard(k)); yield; const h = use('stair.5.lines'); h.asOne(() => hang(h)); yield; moving(kit); return P; }
+export function* fifth(kit: Get): Generator<void, Notes> { const P = notes(), use = using(kit, 'stair.5.stones', F), k = use('stair.5.yard'); k.asOne(() => pools(k)); yield; k.asOne(() => yard(k)); yield; const h = use('stair.5.lines'); h.asOne(() => hang(h)); yield; moving(kit); { const r = kit('stair.5.rinse'); r.asOne(() => rinse(r)); moves(kit); } yield; const [px, pz] = F.out(PEG5.x, PEG5.z); P.pegs.push({ kind: 'basin', n: 5, at: [px, pz, 0, Q] }); return P; }
 
+/** How high the rafts lie: at fish they come to rest on the bed. */
+export const floats = (level: number) => Math.max(level, BEDS + 0.7);
 /** What moves in the Fifth, and the colour of its water. */
 export class Blueing {
   t = 0; rafts: Mover; stage: Mover; rollers: Mover[]; /** how far each roller has turned, radians */ turn = [0, 0, 0, 0]; /** 0 Sunday to 6 Saturday. Null: the calendar says it */ day: number | null = null; private was = -1; private mix = [0, 0, 0, 0];
   constructor(private here: Pick<Here, 'mover'> & { t: { waters: { dye(of: string, r?: number, g?: number, b?: number, k?: number): void } } }) { const g = (id: string) => here.mover(id); this.rafts = g(ids.rafts); this.stage = g(ids.stage); this.rollers = [0, 1, 2, 3].map(i => g(ids.roller(i))); }
   step(w: Pick<Locks, 'level'>, dt: number) {
-    const t = (this.t += dt), y = Math.max(w.level(5), BEDS + 0.7), [X, Z] = F.out(0, 0), [sx, sz] = F.out(...V.stage.at); this.rafts.to(X, y + 0.015 * Math.sin(t * 0.7), Z, F.ry); this.stage.to(sx, y + 0.02 * Math.sin(t * 0.8 + 1), sz, F.ry, 0.006 * Math.sin(t * 0.9), 0);
+    const t = (this.t += dt), y = floats(w.level(5)), [X, Z] = F.out(0, 0), [sx, sz] = F.out(...V.stage.at); this.rafts.to(X, y + 0.015 * Math.sin(t * 0.7), Z, F.ry); this.stage.to(sx, y + 0.02 * Math.sin(t * 0.8 + 1), sz, F.ry, 0.006 * Math.sin(t * 0.9), 0);
     this.rollers.forEach((m, i) => { const [x, z] = F.out(V.pools[i], V.z); m.to(x, Q + V.roller, z, F.ry, this.turn[i], 0); });
-    /* the vats are emptied at five in the morning: then the new colour runs into the old one, for the time of a song */ const d = (((this.day ?? DAY.day - (DAY.hour < 5 ? 1 : 0)) % 7) + 7) % 7, to = DYES[d], q = this.was < 0 ? 1 : Math.min(1, dt / 12), m = this.mix; if (this.was === d && to.every((v, i) => v === m[i])) return; this.was = d; const near = to.every((v, i) => Math.abs(v - m[i]) < 0.005); for (let i = 0; i < 4; i++) m[i] = near ? to[i] : m[i] + (to[i] - m[i]) * q; const s = (v: number) => Math.round(v * 200) / 200; this.here.t.waters.dye(levelOf(5), s(m[0]), s(m[1]), s(m[2]), s(m[3]));
+    /* the vats are emptied at five in the morning: then the new colour runs into the old one, for the time of a song */ const d = (((this.day ?? DAY.day - (DAY.hour < 5 ? 1 : 0)) % 7) + 7) % 7, to = DYES[d], q = this.was < 0 ? 1 : Math.min(1, dt / 12), m = this.mix; if (this.was === d && to.every((v, i) => v === m[i])) return; this.was = d; const near = to.every((v, i) => Math.abs(v - m[i]) < 0.005); for (let i = 0; i < 4; i++) m[i] = near ? to[i] : m[i] + (to[i] - m[i]) * q; const s = (v: number) => Math.round(v * 200) / 200; for (const n of [levelOf(5), HATCHED]) this.here.t.waters.dye(n, s(m[0]), s(m[1]), s(m[2]), s(m[3]));
   }
-  close() { this.here.t.waters.dye(levelOf(5)); }
+  close() { for (const n of [levelOf(5), HATCHED]) this.here.t.waters.dye(n); }
 }
