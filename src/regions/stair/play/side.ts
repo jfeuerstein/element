@@ -18,11 +18,14 @@ import { AHEAD, PARTS } from './course';
 import { type Craft, lock, seen as view } from './lock';
 import { Aboard } from './aboard';
 import { Paper } from './paper';
+import { ring } from './ring';
+import { gate5 } from './gate5';
+import { ENDS, ENDS6, STOPS, STOPS6 } from '../ends';
 import { reading, type Say } from './voice';
 import { lay, stand } from './props';
 import { HOUSES } from '../rooms';
 import { quayDoors } from './doors';
-import { AFTER, AHEAD_OF, EYE, GATE, HATS, HEAR, LANE, LOOK, PASS, RINGS, SEAT, STAND, type Spot, inLock, LOCK } from './where';
+import { AFTER, AHEAD_OF, bell, EYE, GATE, HATS, HEAR, LANE, LOOK, PASS, RINGS, SEAT, STAND, type Spot, inLock, LOCK } from './where';
 /** The first chapter of the city as it is played: from the first step into the gorge to the wall in the Fourth. The words are in `story`, the places in `where.ts`; here is what the talks ask, what they do, and who stands where at which hour.
  * What has to be remembered lies in the flags of the save under `w_stair_…` (what the hands did) and `st_…` (what the talks know). Nothing is written half way: a haul that was left between two rests has only come as far as the last of them (`w_stair_haul`). */
 export function side(g: Game, T: Tales): Side {
@@ -42,6 +45,7 @@ export function side(g: Game, T: Tales): Side {
   const IS: Record<string, () => boolean> = {
     hauled: () => !!f().w_stair_hauled, gate1: () => !!f().w_stair_gate1, low4: () => water.mark[4] === 0, rest_1: () => resting(1), rest_2: () => resting(2), left_rock: () => !!f().w_stair_left, veck_by: () => now.get('veck') === STAND.veckHut || (stride >= 0 && stride < AHEAD_OF.from + 14),
     noon: () => noon() && bench(), yard: () => two() && yard(), hats: () => num('w_stair_hats') === 31 && HATS.some(q => near(q, 7)), rings: () => RINGS.some(q => near(q, 5.4, 1.2)),
+    rung: () => !!f().st_rung, low6: () => water.mark[6] === 0,
     gate_day: holding, gate_shut: () => !!f().st_g3 && (!way('first') || theDay()), gate_dark: () => theDay() && !!way('first') && h() >= 20.5 && near(GATE.peg, 26, 4),
   };
 
@@ -57,6 +61,7 @@ export function side(g: Game, T: Tales): Side {
     teel: () => (h() > 9.5 && h() < 17 ? { at: STAND.teel } : null),
     suri: () => (hers() && /* whoever was sold comes the night after the step was empty */ (num('st_door') !== 2 || (said('harrit_home') && day() > num('taken'))) && h() > 1 && h() < 5.2 ? sat(STEP) : null), harrit: () => (!hers() && num('st_door') !== 2 && h() > 1 && h() < 5.2 ? sat(STEP) : null),
     sela: () => ({ at: out ? STAND.selaOut : STAND.sela }),
+    gant: () => (!said('gant_first') ? { at: STAND.gant } : IS.rung() && !said('gant_rung') ? { at: STAND.gantSleep, pose: 'sit' } : { at: STAND.gantUp }), imrae: () => ({ at: STAND.imrae }),
   };
   /** The stones there may lie a hand higher or lower than the plan says. */ const floor = (q: Spot) => { const y = q[3] < -100 ? q[3] : w.ph.ground(q[0], q[1], q[3] + 0.6, 0.6).y; return Math.abs(y - q[3]) < 0.7 ? y : q[3]; };
   const now = new Map<string, Spot | null>(); let peopleT = 0, inside = false;
@@ -99,6 +104,10 @@ export function side(g: Game, T: Tales): Side {
   const opening = (who: number | 'boat' | null) => lock(g, first()!, { who, on: fast, open: !f().st_g1, say: over, dark: night });
   const letUp = (n: number) => T.scene(function* () { if (!(yield* opening(n - 1))) return fresh(); const k = [1, 2, 3].find(i => !f()['st_g' + i])!; yield* hours(k === 3 ? Math.max(1, 18.4 - h()) : 3.2, () => { f()['st_g' + k] = n; /* whoever takes days for it: the night of the gate is the one after the last of them */ if (k === 3) f().w_stair_gday = day(); fast(() => false, 90); }); fresh(); });
 
+  /** One hour is yours. Whoever puts the bucket down keeps what is in the lip, and may come back. */ const ringing = function* (): Co { let late = h() > 15.8; const r = yield* ring(g, { done: num('st_buckets'), clear: !!way('ninth'), keep: n => { f().st_buckets = n; }, dark: () => { if (late) { late = false; g.s.day++; } people(true); things(); } }); if (r) { f().st_rung = day(); f().st_late = r.late; f().st_buckets = 0; now.delete('gant'); people(true); begin = () => g.talk(idOf('gant')); } fresh(); };
+
+  /** Whether the beam is down, and with it how far the land goes. */ const wide = () => { const on = !!f().st_beam; w.regions.reach('stair', on ? ENDS6 : ENDS, on ? STOPS6 : STOPS); if (gate5.open !== +on && team.busy <= 0) gate5.set(+on, +on); };
+
   const paper = new Paper(g);
 
   // ── sitting
@@ -111,6 +120,7 @@ export function side(g: Game, T: Tales): Side {
     // the rope, between two parts of the haul
     if (between()) { const l = loopAt(part()), /* as long as somebody there has something new to say one has to step up to the loop */ r = said(part() === 1 ? 'rest_one' : f().w_stair_left ? 'rest_left' : 'rest_two') ? 2.6 : 1.4; if (light()) put(l, r, 'Put your arm through the loop', () => T.scene(hauling), 2); else put(l, 2.6, 'Lie down in the hut until it gets light', () => rest(SEAT.hut, 6.3), 2); if (h() > 17.5 || h() < 5) put(SEAT.hut, 2.6, 'Sleep here until it gets light', () => rest(SEAT.hut, 6.3), 1); }
     if (low && light()) put(LOW, 2.6, 'Another barge. Take your loop, and the stick', () => T.scene(hauling), 1);
+    if (said('gant_try') && !IS.rung()) put(bell(1.0, 0, 0), 2, /* TODO-WORDS */ 'Take the rope', () => T.scene(ringing), 2);
     // the gate of the First
     if (first()) { if (f().st_windle && !IS.gate1()) put(GATE.peg, 2.4, 'Put the windle on the peg', () => T.scene(function* () { if (yield* opening(null)) f().w_stair_gate1 = 1; fresh(); }), 1);
     if (holding()) for (const n of [1, 2, 3]) { const [at, id, label] = LOADS[n - 1]; if (!up(n) && said(id)) put(at, 2.4, label, () => letUp(n), 2); }
@@ -123,7 +133,7 @@ export function side(g: Game, T: Tales): Side {
   const told = (what: string) => {
     const [deed, page, word] = what.split(':');
     if (deed === 'settle') { give(g.s, 'stair', page, word); fresh(); if (page === 'fourth' && word !== 'eight' && A.by.get('stair.sela')) { out = true; const a = A.by.get('stair.sela')!, q = STAND.selaOut; if (w.regions.ready(q[0], q[1])) { a.hide = false; A.place(a, q[0], q[3], q[1], q[2]); now.set('sela', q); } } }
-    if (deed === 'give_loop') after(hauling);
+    if (deed === 'give_loop') after(hauling); if (deed === 'ring_one') after(ringing);
     if (deed === 'gate_day') { const late = h() > 9.5; f().w_stair_gday = late ? day() + 1 : day(); after(function* () { yield* T.until(late || h() < 7 ? 7 : h() + 0.1, () => { people(true); things(); fresh(); }); }); }
     if (deed === 'sold') f().taken = day();
   };
@@ -141,12 +151,12 @@ export function side(g: Game, T: Tales): Side {
       if (aside && g.state !== 'talk') { beside(aside); aside = null; } strides(); riding(dt); paper.tick(dt); team.tick(g, dt, IS.hauled() ? (low ? 0 : null) : part(), light());
       if (begin && g.state === 'play') { const b = begin; begin = null; b(); }
       boat(dt); if (g.state === 'play') pass(dt);
-      if ((peopleT -= dt) > 0) return; peopleT = 0.3; things(); /* through a door it is dark for a moment, and whoever has to be on the other side of it gets there */ const room = g.pl.p.y < -100, door = room !== inside; inside = room; if (out && g.state === 'play' && (door || !bench())) out = false; if (g.state === 'play' || g.state === 'menu') people(!now.size || door); if (g.state !== 'play') return;
+      if ((peopleT -= dt) > 0) return; peopleT = 0.3; wide(); things(); /* through a door it is dark for a moment, and whoever has to be on the other side of it gets there */ const room = g.pl.p.y < -100, door = room !== inside; inside = room; if (out && g.state === 'play' && (door || !bench())) out = false; if (g.state === 'play' || g.state === 'menu') people(!now.size || door); if (g.state !== 'play') return;
       HATS.forEach((q, i) => { if (near(q, 9)) f().w_stair_hats = num('w_stair_hats') | (1 << i); });
       passes(); asks();
       if (said('gate_boat') && !f().st_boat && !theDay()) f().st_boat = 2;
       if (!said('anka_size') && !IS.hauled()) { if (near(STAND.anka, 170, 60)) once('gorge_in'); if (f().w_stair_e_gorge_in && near(STAND.anka, 75, 40)) once('gorge_near'); } if (near(HEAR.bench, 14, 6)) once('bench');
     },
-    reset() { if (aside) aside.hide = false; aside = null; aboard?.drop(); aboard = null; team.reset(g); paper.away(); under = []; now.clear(); stride = -1; out = false; begin = null; dark = null; if (guest) A.leave(GUEST); guest = false; lay(null); moored = below = null; peopleT = 0; fresh(); }, peek: () => ({ now: [...now].map(([k, q]) => [k, !!q]), list: sights(ctx()).map(b => b.id), hour: h(), day: day() }),
+    reset() { if (aside) aside.hide = false; aside = null; aboard?.drop(); aboard = null; team.reset(g); paper.away(); under = []; now.clear(); stride = -1; out = false; begin = null; dark = null; if (guest) A.leave(GUEST); guest = false; lay(null); moored = below = null; peopleT = 0; fresh(); wide(); }, peek: () => ({ now: [...now].map(([k, q]) => [k, !!q]), list: sights(ctx()).map(b => b.id), hour: h(), day: day() }),
   }, { rope: team });
 }

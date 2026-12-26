@@ -13,7 +13,7 @@ export interface Close { d: number; x: number; z: number; nx: number; nz: number
  */
 export class Ends {
   private sides: Side[] = []; private box: [number, number, number, number]; private own: [number, number][];
-  constructor(private line: End[], sheets: Sheet[], /** the land of its neighbour is shut this far inside its own rim */ private lip = 14) {
+  constructor(readonly line: End[], sheets: Sheet[], /** the land of its neighbour is shut this far inside its own rim */ private lip = 14) {
     this.own = sheets.map(s => tileOf(s.id, 0, 0).map(edgeOf) as [number, number]);
     let turn = 0; line.forEach(([x, z], i) => { const b = line[(i + 1) % line.length]; turn += x * b[1] - b[0] * z; }); let near = 40;
     for (let i = 1; i < line.length; i++) { const a = line[i - 1], b = line[i], x = b[0] - a[0], z = b[1] - a[1], l = Math.hypot(x, z), s = turn > 0 ? 1 : -1; near = a[2] ?? near; this.sides.push({ ax: a[0], az: a[1], ex: x / l, ez: z / l, l, nx: (z / l) * s, nz: (-x / l) * s, near }); }

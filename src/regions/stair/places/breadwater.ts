@@ -98,12 +98,11 @@ function lower(use: Use) {
   k.part('sluice', -22, B.quay, 66.2, 0); k.part('sluice', L0 - 1.4, B.quay, 61.4, 0); k.part('gauge', -21, B.water, B.L - 0.3, PI);
 }
 const L0 = LOCK.x0;
-/** The gate at the Fifth, one on each quay, and both shut until the Hour Bell rings again: two leaves as high as a floor, a beam across them, a small roof. Over it one sees the cloths of the dyers. */
+/** The gate at the Fifth, one on each quay, and both shut until the Hour Bell rings again: two posts and a small roof. The leaves and the beam across them move, and are in play/gate5.ts. Over it one sees the cloths of the dyers. */
 export const SHUT = { z: -69.3, a: 70.4, b: 85.8, h: 4.4 };
 function shut(k: Kit, s: -1 | 1) {
   const g = k.g, y = B.up, { z, a, b, h } = SHUT, m = (a + b) / 2, w = b - a; for (const x of [a + 0.6, b - 0.6]) { k.solid(1.2, h + 0.9, 1.2, 0xa9a493, s * x, y, z, { surf: 'stone', climb: false }); g.box(1.5, 0.3, 1.5, 0xb9b4a2, s * x, y + h + 0.9, z); }
-  for (const e of [-1, 1]) for (let i = 0; i < 9; i++) g.box((w - 2.6) / 18 - 0.05, h - 0.25 - (i % 3) * 0.05, 0.16, [0x5f4a3a, 0x6b5442, 0x574436][(i * 2 + (e > 0 ? 1 : 0)) % 3], s * (m + e * ((i + 0.5) * (w - 2.6)) / 18), y + 0.1, z); for (const v of [0.7, 2.1, 3.5]) g.box(w - 2.5, 0.26, 0.12, 0x4a382c, s * m, y + v, z + 0.14); g.box(3.4, 0.34, 0.3, 0x8a6a49, s * m, y + 1.7, z + 0.34); for (const e of [-1, 1]) g.box(0.3, 0.7, 0.34, 0x4a4644, s * m + e * 1.1, y + 1.5, z + 0.28);
-  g.box(w + 0.8, 0.4, 0.5, WOOD5, s * m, y + h + 0.3, z); for (const f of [-1, 1]) g.quad([s * m - (w / 2 + 0.9) * f, y + h + 0.9, z + 1.3 * f], [s * m + (w / 2 + 0.9) * f, y + h + 0.9, z + 1.3 * f], [s * m + (w / 2 + 0.9) * f, y + h + 1.9, z], [s * m - (w / 2 + 0.9) * f, y + h + 1.9, z], 0x4b4744); k.col(w, h + 1.7, 0.4, s * m, y, z, { surf: 'wood', climb: false });
+  g.box(w + 0.8, 0.4, 0.5, WOOD5, s * m, y + h + 0.3, z); for (const f of [-1, 1]) g.quad([s * m - (w / 2 + 0.9) * f, y + h + 0.9, z + 1.3 * f], [s * m + (w / 2 + 0.9) * f, y + h + 0.9, z + 1.3 * f], [s * m + (w / 2 + 0.9) * f, y + h + 1.9, z], [s * m - (w / 2 + 0.9) * f, y + h + 1.9, z], 0x4b4744); k.col(w, 0.9, 0.4, s * m, y + h + 0.3, z, { surf: 'wood', climb: false });
 }
 const WOOD5 = 0x65503f;
 function upper(use: Use) {

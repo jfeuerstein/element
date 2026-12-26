@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { BETWEEN, Bucket, NONE, TOP, type Keys } from '../../src/game/bucket';
 import { Body, type Stand } from './body';
 import { Sound } from './sound';
-import { along, at, ball, box, city, DECK, disc, ease, END, facing, HEAD, HOLE, LIP, LOW, M, mesh, mix, rod, span, step, tower, turn, V, view, WATER, WHEEL, type Eye } from './tower';
+import { G0, along, at, ball, box, city, DECK, disc, ease, END, facing, HEAD, HOLE, LIP, LOW, M, mesh, mix, rod, span, step, tower, turn, V, view, WATER, WHEEL, type Eye } from './tower';
 // @ts-ignore a list of hands for the tools, plain JavaScript
 import { HANDS } from './hands.mjs';
 
@@ -17,7 +17,7 @@ const ROPE = M('#93805c'), ropes = [0, 1, 2, 3, 4].map(() => mesh(rod, ROPE, sc)
 const crew = Array.from({ length: 5 }, (_, i) => new Body(sc, ['#7d8387', '#8a7580', '#747b76', '#8d867d', '#6f747c'][i], 0.94 + 0.05 * (i % 3)));
 let H = new Bucket(), keys: Keys = { ...NONE }, bot: ((t: number) => Partial<Keys>) | null = null, still = 0, cutAt = '', clockT = 0, eye = { p: V(), l: V(), f: 46 };
 /** What moves on the water: the bit of day that falls through the hole, the bucket's shadow in it, three rings. */ const thin = (c: string, o = 1) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false }), day = mesh(box, thin('#c6d6d3', 0.55), sc, false), shade = mesh(disc, thin('#26302f'), sc, false), rings = [0, 1, 2].map(() => mesh(new THREE.RingGeometry(0.93, 1, 40).rotateX(-Math.PI / 2), thin('#eef4f2'), sc, false)); let ringT = 9, ringV = 1, flowT = 9;
-const HAND = V(), G0 = 16, gantAt = step(G0);
+const HAND = V(), gantAt = step(G0);
 function throwDrops(n: number, p: THREE.Vector3, v: THREE.Vector3, wide: number) { for (const d of drops) { if (n <= 0) break; if (d.on > 0) continue; n--; d.on = 3; d.o.visible = true; d.o.position.copy(p); d.o.scale.setScalar(0.016 + 0.028 * Math.random()); d.v.copy(v).add(V((Math.random() - 0.5) * wide, Math.random() * wide * 0.6, (Math.random() - 0.5) * wide)); } }
 function damp(p: THREE.Vector3, s: number) { const o = mesh(disc, DAMP, sc, false); o.position.copy(p).add(V(0, 0.012 + wet.length * 1e-5, 0)); o.scale.set(s, 1, s * (0.6 + 0.6 * Math.random())); wet.push(o); }
 /** Everybody for one moment, and the bucket, and the rope. */
@@ -67,7 +67,7 @@ function world(dt: number) {
 }
 const O = new THREE.Object3D(), WARM = new THREE.Color('#ffb877'), DUSK = new THREE.Color('#e8cfae');
 /** From where each part is seen (bellway.ts); only what the four strokes do down the river is seen from places of this page. */
-function look(): [string, Eye] { const [name, e] = view(H, pail.position), t = H.pt; if (H.phase !== 'ring' || t < 2.6) return [name, e]; const q = (n: number, x: number, z: number, y: number) => at(n, x, z, y + 1.8); if (t < 0.9 + BETWEEN - 0.35) return ['ring1', { p: q(6, -139.6, 51, 2.4), l: q(6, -144.2, 26, 1.6), f: 46 }]; if (t < 0.9 + 2 * BETWEEN - 0.35) return ['ring2', { p: q(6, -2, 69, 2.2), l: q(6, 30, 45, -1.4), f: 48 }]; if (t < 0.9 + 3 * BETWEEN - 0.5) return ['ring3', { p: q(4, -116, 43, 2), l: q(4, -126.5, 20, 1.6), f: 48 }]; const o = C.hut.position; return ['ring4', { p: V(o.x + 9.5, 2.2, 8.4), l: V(o.x + 1.4, 1.3, -0.5), f: 42 }]; }
+function look(): [string, Eye] { const [name, e] = view(H, pail.position, 0.35), t = H.pt; if (H.phase !== 'ring' || t < 2.6) return [name, e]; const q = (n: number, x: number, z: number, y: number) => at(n, x, z, y + 1.8); if (t < 0.9 + BETWEEN - 0.35) return ['ring1', { p: q(6, -139.6, 51, 2.4), l: q(6, -144.2, 26, 1.6), f: 46 }]; if (t < 0.9 + 2 * BETWEEN - 0.35) return ['ring2', { p: q(6, -2, 69, 2.2), l: q(6, 30, 45, -1.4), f: 48 }]; if (t < 0.9 + 3 * BETWEEN - 0.5) return ['ring3', { p: q(4, -116, 43, 2), l: q(4, -126.5, 20, 1.6), f: 48 }]; const o = C.hut.position; return ['ring4', { p: V(o.x + 9.5, 2.2, 8.4), l: V(o.x + 1.4, 1.3, -0.5), f: 42 }]; }
 const FAR: Record<string, number> = { ring1: 1.4, ring2: 0.5, ring3: 0.9, ring4: 1.6 };
 function draw(dt: number) {
   clockT = dt; world(dt); pose(dt); const [name, e] = look(), k = name === cutAt ? 1 - Math.exp(-dt / (e.k ?? 0.25)) : 1; cutAt = name; eye.p.lerp(e.p, k); eye.l.lerp(e.l, k); eye.f += (e.f - eye.f) * k; cam.position.copy(eye.p); cam.fov = eye.f; cam.updateProjectionMatrix(); cam.lookAt(eye.l);
