@@ -35,7 +35,7 @@ export function hung(use: Use, n: number, name = (s: number) => 'stair.' + n + (
 
 /** Breadwater, and the near end of the Fifth over its upper wall. */
 export function* build(kit: Get): Generator<void, Notes> {
-  const P = notes(), by = using(kit, 'stair.4.walls'), /* the bed and the two end walls are little to draw, and seen whole or not at all: one piece each and not eight */ use: Use = (id, f) => { const k = by(id, f); if (id === 'stair.4.bed' || id === 'stair.4.low' || id === 'stair.4.up') k.g.unit = '0,0'; return k; }, spot = (id: string, x: number, y: number, z: number, yaw = 0) => { const [X0, Z0] = F4.out(x, z); P.spots[id] = [X0, y, Z0, yaw + F4.ry]; };
+  const P = notes(), by = using(kit, 'stair.4.walls'), /* the bed and the two end walls are little to draw, and seen whole or not at all: one piece each and not eight; the left bank, in squares, was twenty-six */ use: Use = (id, f) => { const k = by(id, f); if (id === 'stair.4.bed' || id === 'stair.4.low' || id === 'stair.4.up' || id === 'stair.4.left') k.g.unit = '0,0'; return k; }, spot = (id: string, x: number, y: number, z: number, yaw = 0) => { const [X0, Z0] = F4.out(x, z); P.spots[id] = [X0, y, Z0, yaw + F4.ry]; };
   P.marks.hats = AUNTS.map(([, z]) => { const [a, b] = F4.out(B.W + 5, z); return [a, B.quay, b, 8]; }); P.marks.rings = GAP.z.map(z => { const [a, b] = F4.out(-B.W - GAP.d, z); return [a, B.quay, b, 7]; });
   banks(use); yield; lower(use); yield; upper(use); gap(use('stair.4.left')); warm(use('stair.4.left'), P); yield; aunts(use('stair.4.right')); road(use('stair.4.left')); yield; use('stair.5').asOne(() => next(use, 5)); solids(use('stair.5.houses'), 5); yield; solids(use('stair.4.houses'), 4); yield; moving(kit, P); room(use('stair.4.room'), P); yield;
   const [dx, dz] = F4.out(-124.4, WARM.door), [ix, iz] = F4.out(-131, WARM.door + 1.5); P.doors.push({ label: 'Go into the bakehouse', at: [dx, dz, F4.ry - H, B.quay], to: [ix, iz, F4.ry - H, ROOM] });
@@ -102,9 +102,9 @@ const L0 = LOCK.x0;
 export const SHUT = { z: -69.3, a: 70.4, b: 85.8, h: 4.4 };
 /** Small things that move are a call each, and one more for their shadow. From further off than `shade` they throw none, and from further than `gone` they are not drawn. */
 export class Faint {
-  private of: { m: Mover; near: number; dark: { castShadow: boolean }[] }[];
-  constructor(all: Mover[], private shade = 70, private gone = 230) { this.of = all.map(m => { const dark: { castShadow: boolean }[] = []; m.mesh?.traverse(o => { if (o.castShadow) dark.push(o); }); return { m, near: 0, dark }; }); }
-  look(eye: { x: number; z: number }) { for (const q of this.of) { const d = Math.hypot(eye.x - q.m.x, eye.z - q.m.z), n = d < this.shade ? 0 : d < this.gone ? 1 : 2; if (n === q.near) continue; q.near = n; if (q.m.mesh) q.m.mesh.visible = n < 2; for (const o of q.dark) o.castShadow = n < 1; } }
+  private of: { m: Pick<Mover, 'x' | 'z' | 'mesh'>; near: number; dark: { castShadow: boolean }[] }[];
+  constructor(all: Pick<Mover, 'x' | 'z' | 'mesh'>[], private shade = 70, private gone = 230, /** for a fleet, which is as wide as its basin: near is whoever stands in this one */ private basin?: Frame) { this.of = all.map(m => { const dark: { castShadow: boolean }[] = []; m.mesh?.traverse(o => { if (o.castShadow) dark.push(o); }); return { m, near: 0, dark }; }); }
+  look(eye: { x: number; z: number }) { const f = this.basin, at = f?.into(eye.x, eye.z), out = f && at ? Math.max(Math.abs(at[0]) - f.b.wide / 2 - 20, Math.abs(at[1]) - f.b.len / 2 - 6) : 0; for (const q of this.of) { const d = f ? (out < 0 ? 0 : this.shade + out) : Math.hypot(eye.x - q.m.x, eye.z - q.m.z), n = d < this.shade ? 0 : d < this.gone ? 1 : 2; if (n === q.near) continue; q.near = n; if (q.m.mesh) q.m.mesh.visible = n < 2; for (const o of q.dark) o.castShadow = n < 1; } }
 }
 /** The gate on the left, to which the Long Stair leads: two wings that turn on its posts, and a beam before them. Whoever tells the story says how far it is open (`Running.five`). */
 export const FIVE = { x: -(SHUT.a + SHUT.b) / 2, half: (SHUT.b - SHUT.a) / 2 - 1.2 };

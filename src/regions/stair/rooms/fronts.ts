@@ -1,6 +1,6 @@
 // The two doors in the street that lead into a room: a wooden porch before the wall of the soup square, and the door of the house with the long roof on the left quay of the Third. The leaves themselves slide, and are drawn by the houses (game/houses.ts); behind them is a painted hand's breadth of room, which one sees for half a second.
 import type { Kit } from '../../../models/kit';
-import { basin, FRAMES, QUAY } from '../places/plan';
+import { basin, FRAMES, GUILD, QUAY, SIX } from '../places/plan';
 type At = [number, number, number, number];
 const H = Math.PI / 2, POST = 0x5f4334, RAIL = 0x6e4f3c, q1 = basin(1).level + QUAY, q3 = basin(3).level + QUAY, put = (n: number, x: number, y: number, z: number, yaw: number): At => { const f = FRAMES[n - 1], [X, Z] = f.out(x, z); return [X, y, Z, yaw + f.ry]; };
 /** The front of the wall behind the soup square, and where along it the porch stands. */
@@ -9,8 +9,13 @@ export const KITCHEN = { at: put(1, WALL + DEEP - 0.1, q1 + 0.12, ALONG, H), w: 
 /** House A1 of the left quay: its middle, and its door to the left of it. */
 const LONG: [number, number] = [-79, 14.8], SIDE = -2.08, FRONT = 4.67;
 export const PANSHOP = { at: put(3, LONG[0] + FRONT, q3 + 0.09, LONG[1] - SIDE, H), w: 1.12, h: 1.98, tint: [0x7a4a38, 0x6b3a2c] };
+/** The office of the notes, on the right quay of the Sixth: the front is that of the guild (places/sixth.ts), its door stands a hand's breadth before it. */
+const GUILDS = FRAMES[5].b.wide / 2 + 4.6;
+export const OFFICE = { at: put(6, GUILDS - 0.3, SIX.quay + 0.32, GUILD.office[0], -H), w: 1.3, h: 2.05, tint: [0x4f6a66, 0x3f5653] };
 /** What one sees behind the leaves while they stand open. `z`: how far behind them, `x`: half its width. */
 function glow(k: Kit, w: number, h: number, z: number, c: [number, number, number]) { const L = k.lit; L.box(w, h, 0.02, c[0], 0, 0, z); L.box(w, h * 0.24, 0.022, c[2], 0, 0, z); L.box(w * 0.42, h * 0.8, 0.024, c[1], -w * 0.1, h * 0.06, z); for (const s of [-1, 1]) L.box(0.07, h, 0.026, c[2], s * w * 0.42, 0, z); L.box(w * 0.7, 0.05, 0.03, c[2], 0, h * 0.66, z); for (let i = 0; i < 4; i++) L.box(0.11, 0.12, 0.03, [0xd9a860, 0xb5653a][i % 2], -w * 0.26 + i * w * 0.17, h * 0.69, z); }
+/** Round the door of the office: two posts, a lintel, and the painted hand's breadth with the drawers in it. Frame of the Sixth. */
+export function desk(k: Kit) { const g = k.g, Q = SIX.quay, z = GUILD.office[0]; k.lit.push(GUILDS - 0.2, Q + 0.32, z, -H); glow(k, OFFICE.w, OFFICE.h, 0, [0xa88a58, 0xe0b872, 0x5f4a38]); k.lit.pop(); for (const s of [-1, 1]) g.box(0.42, 2.5, 0.24, POST, GUILDS - 0.21, Q, z + s * (OFFICE.w / 2 + 0.12)); g.box(0.46, 0.36, OFFICE.w + 0.62, POST, GUILDS - 0.22, Q + 0.32 + OFFICE.h, z); g.box(0.62, 0.09, OFFICE.w + 0.9, RAIL, GUILDS - 0.28, Q + 0.68 + OFFICE.h, z); }
 /** The porch of the kitchen, in the frame of the First: two posts, a sill of stone, boards, a lamp, and tiles over it like over every door here. */
 export function porch(k: Kit) {
   const g = k.g, W = KITCHEN.w, h = KITCHEN.h; g.push(WALL, q1, ALONG, H); k.lit.push(WALL, q1 + 0.12, ALONG, H); k.win.push(WALL, q1, ALONG, H); glow(k, W, h, 0.2, [0xb98a4e, 0xe0b068, 0x6e4c2f]); k.lit.pop();

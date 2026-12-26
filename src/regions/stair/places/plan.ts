@@ -46,6 +46,8 @@ export const WADE = { z0: -28, z1: 12, n: 15, tread: 0.55, rise: 0.42 } as const
 export const GUILD = { z0: -31, z1: 7.6, hall: [-17.6, 19], office: [0.2, 10] } as const;
 /** The Fifth, in its own frame: the terrace by the lock wall; its four pools by their middles, in one row (`z`), each open `open` to both sides of it; how high the curb is, how far the posts of a roller stand from the middle and how high the roller; where the stair to the water begins, and the stage that floats before it; the line on which the four cloths hang in the end; the rafts, which at bird reach both quays. */
 export const FIVE_AT = { terrace: { x0: -63, x1: -42, z0: 28.6, z1: 37.6 }, z: 33.2, pools: [-58.5, -54.7, -50.9, -47.1], open: [1.2, 0.8], curb: 0.45, post: 1.62, roller: 2.3, /** from the pool the water comes into to the one it leaves by */ blues: [0x1f3f74, 0x3a70a8, 0x7db0d0, 0xbfdde4], ladder: -61.5, stair: -48.6, stage: { at: [-52.4, 25.1], size: [8, 2.8] }, line: { x: [-48, -41], z: 44.5, h: 2.6 }, rafts: [[-69.6, -12], [-36, -22.4], [0, -28.4], [36, -31], [69.6, -29]] as [number, number][] } as const;
+/** On the right quay of the Sixth: the rack with the numbers, where one takes one's own and then waits. */
+export const TURN = { x: 144.1, z: 27.1, y: SIX.quay } as const;
 /** Metres from the edge of the quay become x. */
 export const X = (side: -1 | 1, d: number, wide = 220) => side * (wide / 2 + d);
 

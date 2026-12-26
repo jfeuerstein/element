@@ -25,7 +25,7 @@ export class Plants {
     const jump = Math.hypot(E.x - this.was.x, E.y - this.was.y, E.z - this.was.z) > 5; this.was.set(E.x, E.y, E.z); let spare = jump ? 99 : 2; this.turn++;
     for (let i = 0; i < this.kinds.length; i++) {
       const { type, f } = this.kinds[(i + this.turn) % this.kinds.length]; let list = false; for (const p of f.plots) { const d = Math.max(0, Math.hypot(p.x - E.x, p.z - E.z) - p.r), near = FINE[type] ?? 40, how = !f.far || d < near + (p.how < 1 ? 5 : 0) ? 0 : f.mid && d < MIDDLE + (p.how < 2 ? 6 : 0) ? 1 : 2, see = d < (SEEN[type] ?? 1e9) && E.sees(p.x, p.y + p.r * 0.3, p.z, p.r) > 0 ? 1 : 0, dark = d < (SHADE[type] ?? 110) && E.shaded(p.x, p.y, p.z, p.r, S) > 0 ? 2 : 0; p.want = see | dark; if (how !== p.how || p.want !== p.on) list = true; p.how = how; }
-      if (list && spare-- > 0) { for (const p of f.plots) p.on = p.want; [f.near, f.mid, f.far].forEach((m, h) => { if (m) m.visible = f.fill(m, p => !!(p.on & 1) && p.how === h) > 0; }); if (f.shade) { f.shade.castShadow = f.fill(f.shade, p => !!(p.on & 2)) > 0; f.shade.visible = false; } }
+      if (list && spare-- > 0) { for (const p of f.plots) p.on = p.want; /* a list is filled from the blocks that are said to be in it (field.ts) */ for (const b of f.blocks) b.hot = b.plots.some(p => p.on > 0); [f.near, f.mid, f.far].forEach((m, h) => { if (m) m.visible = f.fill(m, p => !!(p.on & 1) && p.how === h) > 0; }); if (f.shade) { f.shade.castShadow = f.fill(f.shade, p => !!(p.on & 2)) > 0; f.shade.visible = false; } }
     }
   }
 }
