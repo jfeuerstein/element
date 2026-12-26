@@ -107,7 +107,6 @@ The six, again from memory. **Kip**: Pippi, Mei, Toph, Kiki; one plait at the si
 - Im Rae: in the talk camera the picture ends at his plate, so his hands are never in it.
 - Nesu and Hask: a sheet, a pail and the rope itself are not modelled here; `pours` answers where the pail is.
 - Miryel: when she sits, the side of the last row of straw is pulled smooth over the thigh and shows no tufts there.
-- Miryel: her hand lies about 3 cm over the bed she feels; in front of the bed's edge one could see the gap.
 - Eda: her thumb points at each finger in turn but only reaches the first two. From the talking camera it reads as counting.
 
 ## Rules learned
