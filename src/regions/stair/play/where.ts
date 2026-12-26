@@ -1,6 +1,7 @@
 import { HUT, MOUTH, NAMED, path, POSTS } from '../places/gullet';
 import { AUNTS, B, basin, F4, FRAMES, GAP, HATCH, LOCK1, ONE, QUAY, YARD, type Frame } from '../places/plan';
 import { ROOM } from '../places/breadwater';
+import { AHEAD, PARTS } from './course';
 
 /** Where everything of the first chapter happens. This is the only place where that is written down: the talks do not know it, and whoever moves a post, a hut or a bench moves it here with it, because each spot is counted from the numbers the places are built from.
  * x, z, which way one looks, and the true height one stands at. */
@@ -15,7 +16,7 @@ const left = -B.W, L1 = LOCK1.x0;
 /** Where people stand. */
 export const STAND = {
   // before the haul by the First Post, afterwards before the hut
-  anka: tow(197.5, -0.3, PI), veck: tow(204.5, -1, PI), ankaHut: tow(HUT.door - 1.2, -0.5, PI), veckHut: tow(HUT.door - 3.8, -0.8, PI + 0.5),
+  anka: tow(197.5, -0.3, PI), veck: tow(204.5, -1, PI), /** at the second rest: in front of your loop, on her way down the row */ ankaRest: tow(PARTS[2].from + AHEAD + 3.1, -0.3, PI), ankaHut: tow(HUT.door - 1.2, -0.5, PI), veckHut: tow(HUT.door - 3.8, -0.8, PI + 0.5),
   // the First, on top of its wall, between the keeper's door and the lock. Whoever waits lies below in the river; he has come up to shout
   kip: at(F1, L1 - 4.4, 71.8, Q1, H), ilo: at(F1, L1 - 12, 76.6, Q1, 0.3),
   // Breadwater
@@ -38,6 +39,7 @@ const POST = (i: number) => tow(POSTS[NAMED[i]], 0.15), BENCH: Spot = at(F4, lef
 export const LOOK: Record<string, Spot> = {
   post1: POST(0), post2: POST(1), post3: POST(2), post4: POST(3), post5: POST(4), mouth: tow(MOUTH, -1.4), /** at the head of the stairs that come up beside the lock */ plate: at(F1, L1 - 1.8, 78.4, Q1 - 0.35, PI), kip_log: at(F1, L1 - 5.2, 75.6, Q1, -H),
   gate_chair: at(F1, L1 - 0.8, 77.1, Q1), gate_sheets: at(F1, L1 - 3.6, 77.1, Q1), gate_boat: at(F1, L1 - 2.2, 76.8, Q1), gate_through: at(F1, L1 - 2.2, 70, Q1),
+  /** a step behind your loop, at the first rest */ rest_one: tow(PARTS[1].from + AHEAD - 1.9, -0.7),
   noon: BENCH, shut: BENCH, asks: BENCH, eight: BENCH, down: PAGE, copied: PAGE, yard: GO, /** beside the step */ out: at(F4, left - YARD.step[0] + 1.3, YARD.step[1] + 0.2, B.two, -H), again: GO, nights: GO, harrit_no: GO, harrit_news: GO, harrit_home: GO, sold: GO, behind8: GO, behind5: GO, kind: GO, shared: GO,
 };
 /** What is seen in passing, and from how near; and where the things stand that are seen. */

@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import type { Pose } from '../../../models/people';
 import type { Actor } from '../../../game/actors';
 import type { Co, Game } from '../../../game/game';
@@ -9,13 +10,14 @@ import { direct } from '../../../models/face';
 import type { Sheet } from '../story/sheet';
 import { CALLED } from '../story/wall';
 import { water, type FirstLife } from '../places';
-import { barge, MOOR } from '../places/gullet';
+import { barge, MOOR, path } from '../places/gullet';
 import { B, F4, YARD } from '../places/plan';
 import { idOf, spawns } from './cast';
 import { haul, loopAt, team, UP } from './haul';
-import { PARTS } from './course';
+import { AHEAD, PARTS } from './course';
 import { type Craft, lock, seen as view } from './lock';
 import { Paper } from './paper';
+import { reading, type Say } from './voice';
 import { lay, stand } from './props';
 import { AFTER, EYE, GATE, HATS, HEAR, LANE, LOOK, PASS, RINGS, SEAT, STAND, type Spot, inLock, LOCK } from './where';
 /** The first chapter of the city as it is played: from the first step into the gorge to the wall in the Fourth. The words are in `story`, the places in `where.ts`; here is what the talks ask, what they do, and who stands where at which hour.
@@ -31,21 +33,21 @@ export function side(g: Game, T: Tales): Side {
   const noon = () => h() >= 11.8 && h() < 13.2, two = () => h() >= 1.9 && h() < 5;
 
   // ── the day on which one is the gate
-  const LOADS: [at: Spot, seen: string, label: string][] = [[STAND.ilo, 'gate_onions', 'Let the onions up'], [LOOK.gate_chair, 'gate_chair', 'Let the chair up'], [LOOK.gate_sheets, 'gate_sheets', 'Let the sheets up']];
+  const LOADS: [at: Spot, seen: string, label: string][] = [[STAND.ilo, 'gate_onions', 'Wave the onions in'], [LOOK.gate_chair, 'gate_chair', 'Wave the chair in'], [LOOK.gate_sheets, 'gate_sheets', 'Wave the sheets in']];
   const first = () => w.regions.place('stair', 'b1')?.life as FirstLife | undefined;
   const gate = () => !!f().st_gate && day() >= num('w_stair_gday'), up = (n: number) => [1, 2, 3].some(i => num('st_g' + i) === n), holding = () => gate() && !f().st_g3, theDay = () => gate() && day() === num('w_stair_gday');
   const IS: Record<string, () => boolean> = {
-    hauled: () => !!f().w_stair_hauled, gate1: () => !!f().w_stair_gate1, low4: () => water.mark[4] === 0,
+    hauled: () => !!f().w_stair_hauled, gate1: () => !!f().w_stair_gate1, low4: () => water.mark[4] === 0, rest_1: () => resting(1), rest_2: () => resting(2), left_rock: () => !!f().w_stair_left,
     noon: () => noon() && bench(), yard: () => two() && yard(), hats: () => num('w_stair_hats') === 31 && HATS.some(q => near(q, 7)), rings: () => RINGS.some(q => near(q, 5.4, 1.2)),
     gate_day: holding, gate_shut: () => !!f().st_g3 && (!way('first') || theDay()), gate_dark: () => theDay() && !!way('first') && h() >= 20.5 && near(GATE.peg, 26, 4),
   };
 
   // ── who stands where, and when
-  type At = { at: Spot; pose?: Pose['mode'] } | null; /** Which part of the haul comes next; `between`: it has begun and is not over. */ const part = () => Math.min(UP - 1, num('w_stair_haul')), between = () => !IS.hauled() && part() > 0, light = () => h() > 5.8 && h() < 20.4; /** Two days later another barge lies at the bottom, and there is something new to do: it is you who knocks. */ const another = () => IS.hauled() && day() >= num('w_stair_hday') + 2 && h() < 16.5;
+  type At = { at: Spot; pose?: Pose['mode'] } | null; /** Which part of the haul comes next; `between`: it has begun and is not over. */ const part = () => Math.min(UP - 1, num('w_stair_haul')), between = () => !IS.hauled() && part() > 0, light = () => h() > 5.8 && h() < 20.4, resting = (n: number) => between() && part() === n && light() && !team.course; /** Two days later another barge lies at the bottom, and there is something new to do: it is you who knocks. */ const another = () => IS.hauled() && day() >= num('w_stair_hday') + 2 && h() < 16.5;
   const sat = (q: Spot): At => ({ at: q, pose: 'sitlow' });
   /** She only comes out when somebody has written what everybody knows. */ let out = false;
   const WHO: Record<string, () => At> = {
-    anka: () => (between() ? null /* she walks in the first loop */ : { at: IS.hauled() ? STAND.ankaHut : STAND.anka }), veck: () => ({ at: IS.hauled() || between() ? STAND.veckHut : STAND.veck }),
+    anka: () => (between() ? (IS.rest_2() ? { at: STAND.ankaRest } : null) /* in the first loop, but for the second rest */ : { at: IS.hauled() ? STAND.ankaHut : STAND.anka }), veck: () => ({ at: IS.hauled() || between() ? STAND.veckHut : STAND.veck }),
     kip: () => (holding() ? null : { at: STAND.kip }),
     ilo: () => { if (Math.hypot(g.pl.p.x - STAND.ilo4[0], g.pl.p.z - STAND.ilo4[1]) < 110) return { at: way('fourth') === 'eight' && day() >= num('st_d_fourth') + 7 ? STAND.iloWet : STAND.ilo4 }; return up(1) ? null : { at: STAND.ilo }; },
     teel: () => (h() > 9.5 && h() < 17 ? { at: STAND.teel } : null),
@@ -65,11 +67,12 @@ export function side(g: Game, T: Tales): Side {
   const boat = (dt: number) => { if (!dark && IS.gate_dark() && !f().st_boat && first()) dark = { z: LANE.wait, to: LANE.wait }; if (!dark) return; const d = dark.to - dark.z; dark.z += Math.sign(d) * Math.min(Math.abs(d), (2.4 + 2 * towed) * dt); if ((dark.to === LANE.wait && !IS.gate_dark() && g.state === 'play') || dark.z <= LANE.gone) { dark = null; lay(null); return; } lay(inLock(LOCK.mid + drift[0], dark.z, dark.z > 75.5 ? water.level(0) : dark.z > 45.5 ? water.chamber(1).y : water.level(1))); };
 
   // ── what is heard and shown
-  const line = (e: Event) => { const l = overheard(ctx(), e)[0]; return l ? (l.who === 'you' ? l.text : `"${l.text}"`) : ''; }, hear = (e: Event, sec = 7) => { f()['w_stair_e_' + e] = 1; g.ui.hint(line(e), sec); }, once = (e: Event) => { if (!f()['w_stair_e_' + e]) hear(e); };
+  const line = (e: Event, i = 0) => { const l = overheard(ctx(), e)[i]; return l ? (l.who === 'you' ? l.text : `"${l.text}"`) : ''; }, hear = (e: Event, sec = 7) => { f()['w_stair_e_' + e] = 1; g.ui.hint(line(e), sec); }, once = (e: Event) => { if (!f()['w_stair_e_' + e]) hear(e); };
   let list: Beat[] = [], listT = 0; const fresh = () => { listT = newsT = 0; };
   /** There are five hats and three rings, and one looks from wherever one stands. */ const nearest = (l: Spot[]) => l.reduce((a, q) => (Math.hypot(q[0] - g.pl.p.x, q[1] - g.pl.p.z) < Math.hypot(a[0] - g.pl.p.x, a[1] - g.pl.p.z) ? q : a));
   const spot = (b: Beat): [number, number, number?] | undefined => { const q = b.id === 'hats' ? nearest(HATS) : b.id === 'rings' ? nearest(RINGS) : LOOK[b.id]; return q ? [q[0], q[1], q[3]] : b.at; };
   /** Looks at one thing: a talk with nobody. */ const watch = (b: Beat, then?: () => void) => { if (b.id === 'noon' || b.id === 'shut' || b.id === 'asks') f().w_stair_noon = day(); T.watch('stair', b.id, spot(b), look(b), () => { fresh(); then?.(); }); };
+  /** Down among the others, beside your loop: seen from low down, over your shoulder, so that the back in front is there as well. */ const MY = PARTS[1].from + AHEAD, low3 = (s: number, off: number, up: number) => { const q = path(s, off); return new THREE.Vector3(q.x, q.y + up, q.z); }, sitDown = (b: Beat) => { const q = path(MY - 0.1, -0.85); g.pl.place(q.x, q.y + 0.02, q.z, q.ry - 0.9); g.seated = true; { const m = g.s.ally && A.by.get(g.s.ally), o = path(MY - 4.2, -0.7); if (m) A.place(m, o.x, o.y, o.z, o.ry); } T.watch('stair', b.id, undefined, look(b), () => { g.camSnap = 0; g.yaw = q.ry + Math.PI; g.pitch = -0.08; fresh(); }); };
   /** A scene that begins by itself, because one is already sitting there. */ const begins = (...ids: string[]) => { const b = sights(ctx()).find(q => ids.includes(q.id)); if (b) watch(b); };
   /** What only happens once the talk is over. */ const after = (co: () => Co) => T.then(co);
   /** Hours go by in the dark. */ const hours = function* (n: number, also?: () => void): Co { const t = h() + n; yield* T.until(t % 24, () => { also?.(); people(true); things(); }); };
@@ -80,12 +83,13 @@ export function side(g: Game, T: Tales): Side {
   /** In how many days there is something new for whoever comes to the wall every noon. 0: today, or nothing within a week. */ const news = () => { const HERE = new Set(['you', 'teel', 'ilo', 'sela']), keep = day(), at = (d: number) => { g.s.day = keep + d; const c = ctx(), is = c.is; c.is = q => ((q as string) === 'noon' || (q as string) === 'yard' ? true : is(q)); const l = BEATS.filter(b => HERE.has(b.who) && !b.pass && !f()['t_st_' + b.id] && b.when(c)).map(b => b.id); g.s.day = keep; return l; }, had = new Set(at(0)); if (h() < 11.8 && ['noon', 'shut', 'asks'].some(q => had.has(q))) return 0; for (let d = 1; d <= 7; d++) if (at(d).some(q => !had.has(q))) return d; return 0; };
 
   // ── the haul, the lock
+  /** Overheard in the middle of work. On foot it goes where such things always stand. */ const over: Say = (e, i) => { const l = line(e, i), sec = l ? reading(l) : 0; if (l) { if (g.state === 'play') g.ui.hint(l, sec); else g.ui.say(l); } return sec; };
   const hauling = function* (): Co {
-    const again = IS.hauled(), n = yield* haul(g, { say: e => g.ui.say(line(e)), part: again ? 0 : part(), again }); if (n < UP) { f().w_stair_haul = n; people(true); things(); const a = g.s.ally && A.by.get(g.s.ally); if (a) beside(a); fresh(); return; }
+    const again = IS.hauled(), from = part(), n = yield* haul(g, { say: over, part: again ? 0 : from, again, dark: n => { f().w_stair_left = 0; if (n) f().w_stair_haul = n; people(true); } }); if (n < UP) { /* whoever did not come back to the rock */ if (n === from) f().w_stair_left = 1; f().w_stair_haul = n; people(true); things(); const a = g.s.ally && A.by.get(g.s.ally); if (a) beside(a); fresh(); return; }
     yield* g.cut(() => { f().w_stair_hauled = 1; f().w_stair_haul = UP; f().w_stair_hday = day(); const t = h() + 5; if (t >= 24) g.s.day++; w.hour = t % 24; g.cutCam = null; g.camSnap = 0; g.ui.letterbox(false); g.pl.place(AFTER[0], AFTER[3] + 0.05, AFTER[1], AFTER[2]); g.yaw = AFTER[2] + Math.PI; g.pitch = -0.08; barge.to(MOOR[2]); people(true); const a = g.s.ally && A.by.get(g.s.ally); if (a) beside(a); }, '#1d1820'); };
   /** Whoever walks along is set down beside the player: on the path there is no room behind. */ const beside = (a: Actor) => { const p = g.pl.p, s = Math.sin(g.pl.yaw + 2.2) * 1.6, c = Math.cos(g.pl.yaw + 2.2) * 1.6; a.hide = false; a.run = 0; A.place(a, p.x + s, w.ph.ground(p.x + s, p.z + c, p.y + 0.6, 0.8).y, p.z + c, g.pl.yaw); };
   /** The boat without a lamp, for whoever stands at the pegs. */ const night: Craft = { spot: () => [LOCK.mid + drift[0], dark?.z ?? LANE.gone, 0], come: () => { if (dark) dark.to = LANE.in; }, inside: () => dark?.z === LANE.in, leave: () => { if (dark) dark.to = LANE.gone; }, tow: k => { towed = k; }, sway: (x, roll) => { drift = [x, roll]; }, cleat: [-1, 0.5, 1.4] }; let drift: [number, number] = [0, 0], towed = 0;
-  const opening = (who: number | 'boat' | null) => lock(g, first()!, { who, on: fast, open: !f().st_g1, say: e => g.ui.say(line(e)), dark: night });
+  const opening = (who: number | 'boat' | null) => lock(g, first()!, { who, on: fast, open: !f().st_g1, say: over, dark: night });
   const letUp = (n: number) => T.scene(function* () { if (!(yield* opening(n - 1))) return fresh(); const k = [1, 2, 3].find(i => !f()['st_g' + i])!; yield* hours(k === 3 ? Math.max(1, 18.4 - h()) : 3.2, () => { f()['st_g' + k] = n; /* whoever takes days for it: the night of the gate is the one after the last of them */ if (k === 3) f().w_stair_gday = day(); fast(() => false, 90); }); fresh(); });
 
   const paper = new Paper(g);
@@ -96,9 +100,9 @@ export function side(g: Game, T: Tales): Side {
   type Use = { x: number; y: number; z: number; r: number; label: string; fn: () => void; pri?: number };
   const uses = (U: Use[]) => {
     team.uses(U); if (team.busy > 0) return; if (w.time > listT) { listT = w.time + 0.2; list = sights(ctx()); } const p = g.pl.p, put = (q: Spot, r: number, label: string, fn: () => void, pri = 0) => { if (Math.hypot(q[0] - p.x, q[1] - p.z) < r) U.push({ x: q[0], y: q[3], z: q[1], r, label, fn, pri }); };
-    for (const b of list) { const q = spot(b); if (!q || Math.hypot(q[0] - p.x, q[1] - p.z) > 3.6) continue; U.push({ x: q[0], z: q[1], y: q[2] ?? w.ph.ground(q[0], q[1], p.y + 1).y, /* what can be done again and again gives way to what is new, and to a seat beside it */ r: b.again === 'always' ? 2.6 : 3.4, label: b.label!, fn: () => watch(b), pri: b.now ? 3 : b.again === 'always' ? 0 : 1 }); }
+    for (const b of list) { const q = spot(b); if (!q || Math.hypot(q[0] - p.x, q[1] - p.z) > 3.6) continue; U.push({ x: q[0], z: q[1], y: q[2] ?? w.ph.ground(q[0], q[1], p.y + 1).y, /* what can be done again and again gives way to what is new, and to a seat beside it */ r: b.id === 'rest_one' ? 1.7 : b.again === 'always' ? 2.6 : 3.4, label: b.label!, fn: () => (b.id === 'rest_one' ? sitDown(b) : watch(b)), pri: b.now ? 3 : b.again === 'always' ? 0 : 1 }); }
     // the rope, between two parts of the haul
-    if (between()) { const l = loopAt(part()); if (light()) put(l, 2.6, 'Put your arm through the loop', () => T.scene(hauling), 2); else put(l, 2.6, 'Lie down in the hut until it gets light', () => rest(SEAT.hut, 6.3), 2); if (h() > 17.5 || h() < 5) put(SEAT.hut, 2.6, 'Sleep here until it gets light', () => rest(SEAT.hut, 6.3), 1); }
+    if (between()) { const l = loopAt(part()), /* as long as somebody there has something new to say one has to step up to the loop */ r = said(part() === 1 ? 'rest_one' : f().w_stair_left ? 'rest_left' : 'rest_two') ? 2.6 : 1.4; if (light()) put(l, r, 'Put your arm through the loop', () => T.scene(hauling), 2); else put(l, 2.6, 'Lie down in the hut until it gets light', () => rest(SEAT.hut, 6.3), 2); if (h() > 17.5 || h() < 5) put(SEAT.hut, 2.6, 'Sleep here until it gets light', () => rest(SEAT.hut, 6.3), 1); }
     if (low && light()) put(LOW, 2.6, 'Another barge. Take your loop, and the stick', () => T.scene(hauling), 1);
     // the gate of the First
     if (first()) { if (f().st_windle && !IS.gate1()) put(GATE.peg, 2.4, 'Put the windle on the peg', () => T.scene(function* () { if (yield* opening(null)) f().w_stair_gate1 = 1; fresh(); }), 1);
@@ -120,7 +124,7 @@ export function side(g: Game, T: Tales): Side {
   /* the tools look at the rope through this (tools/haul/film.mjs) */ return Object.assign<Side, { rope: unknown }>({
     is: {}, act: {}, asks: q => (q in ASKS ? IS[q]?.() ?? false : undefined), told, uses,
     give(c) { const was = c.page; c.page = p => (PAGE.has(p) ? (answer(g.s, 'stair', p).way || undefined) as ReturnType<typeof was> : was(p)); },
-    shot: b => (b === 'gate_chair' ? view(EYE.chair, 34) : b === 'gate_sheets' ? view(EYE.sheets, 34) : b === 'gate_boat' ? view(EYE.boat, 40) : null),
+    shot: b => (b === 'gate_chair' ? view(EYE.chair, 34) : b === 'gate_sheets' ? view(EYE.sheets, 34) : b === 'gate_boat' ? view(EYE.boat, 40) : b === 'rest_one' ? { p: low3(MY - 2.3, 0.1, 1.05), l: low3(MY + 2.4, -0.7, 0.75), f: 42 } : null),
     shows(what, read) { const s = what as Sheet; if (!s.sheet) return false; paper.show(s); read(); return true; },
     notes: () => { const c = ctx(), any = (...ids: string[]) => ids.some(said), K: Record<string, () => boolean> = { wall: () => !!f().w_stair_e_bench || any('noon', 'sela_first'), rope: () => !!f().w_stair_e_gorge_in || any('anka_size'), water: () => any('kip_first'), top: () => any('eda_first', 'sink'), tile: () => any('q_tile', 'tile'), stone: () => any('q_stone', 'ledger'), block: () => any('q_word', 'lowen_first'), night: () => Object.keys(f()).some(k => k.startsWith('t_st_five_')), table: () => any('sela_buns', 'table'), pull: () => !!f().st_table }; return NOTES.filter(n => K[n.id]?.()).map(n => ({ title: n.title, text: n.line(c), done: n.id === 'wall' && any('asks') })); },
     mum: id => id === 'suri' || id === 'harrit' || (id === 'teel' && !says(ctx(), 'teel')) || (id === 'stair.sela' && out) || (id === 'stair.ilo' && ((holding() && said('gate_onions')) || (guest && !BEATS.some(b => b.who === 'ilo' && b.now && !said(b.id) && b.when(ctx()))))),

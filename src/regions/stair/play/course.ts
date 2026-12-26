@@ -28,13 +28,13 @@ export class Course {
   private see(l: Look) { this.look = l; this.since = this.h.t; }
   step(dt: number, k: Keys) {
     const h = this.h; h.step(dt, k); const me = h.here, b = h.b, T = h.t; if (this.look !== 'back' && this.look !== 'rock' && this.look !== 'fall' && T - this.since > (this.look === 'bend' ? 9 : 6)) this.see('back');
-    if (this.again) { if (b > PARTS[0].from + 60) this.once('face', () => this.see('face')); return; }
+    if (this.again) { if (T > 0.4) this.once('start', () => this.says.push('rope_again')); if (b > PARTS[0].from + 60) this.once('face', () => this.see('face')); return; }
     if (this.part === 0) { if (T > 0.4) this.once('start', () => this.says.push('rope_start')); if (b > MOOR[0] + 26) this.once('face', () => this.see('face')); if (me > 306) this.once('bend', () => { this.says.push('rope_bend'); this.see('bend'); }); }
-    if (this.part === 1) { if (b > 372) this.once('face', () => this.see('face')); if (b > TRIP) this.once('trip', () => { h.trip(); this.see('fall'); }); }
+    if (this.part === 1) { if (b > 372) this.once('face', () => this.see('face')); if (h.path.loud(me) > 0.7) this.once('loud', () => this.says.push('rope_loud')); if (b > TRIP) this.once('trip', () => { h.trip(); this.see('fall'); }); }
     if (this.part === 2) {
       if (b > ROCK) this.once('rock', () => { h.stuck = true; h.vb = h.v = 0; this.says.push('rope_swing'); this.see('rock'); });
-      if (b > SHARE.at) this.once('share', () => { this.lent = h.beat.n; h.me.share = 1; h.out = SHARE.loop; }); if (this.lent >= 0 && h.beat.n > this.lent + SHARE.beats) { this.lent = -1; h.me.share = 0; h.out = 0; }
-      if (b > LEAD - 14) this.once('face', () => this.see('face')); if (b > LEAD) this.once('lead', () => { h.lead = true; });
+      if (b > SHARE.at) this.once('share', () => { this.lent = h.beat.n; h.me.share = 1; h.out = SHARE.loop; this.says.push('rope_share'); }); if (this.lent >= 0 && h.beat.n > this.lent + SHARE.beats) { this.lent = -1; h.me.share = 0; h.out = 0; }
+      if (b > LEAD - 14) this.once('face', () => this.see('face')); if (b > LEAD) this.once('lead', () => { h.lead = true; }); if (b > LEAD + 4) this.once('still', () => this.says.push('rope_still'));
     }
     /* they say it once a part, when it has gone wrong three times running */ if (h.order.length !== this.seen) { this.seen = h.order.length; const g = h.order[this.seen - 1]; this.missed = g === 'in' || g === 'near' ? 0 : this.missed + 1; if (this.missed > 2 && h.beat.n > 5) this.once('miss', () => this.says.push('rope_miss')); }
   }
