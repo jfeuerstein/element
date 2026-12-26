@@ -26,7 +26,7 @@ export class Felt {
       if (this.n >= PULLS && this.x > 0.97) this.go('hangs');
     } else if (p === 'waits') { /* he does not begin again before one has let go; then he leans when you lean */
       if (hit && this.pt > 0.45) { this.t = 0; this.go('beat'); this.said.push('lean'); this.both(); } else if (held && this.pt > 2.4) { this.stiff = 2; this.back(); this.carry(); } else if (this.free > 2.6) this.back();
-    } else if (p === 'sinks') { this.goal = Math.max(0, this.goal - dt / 6); if (this.goal <= 0 && this.x < 0.02) { this.n = 0; this.stiff = 0; this.back(); } }
+    } else if (p === 'sinks') { this.goal = Math.max(0, this.goal - dt / 6); if (this.goal <= 0 && this.x < 0.04 /* his own lean keeps it a little open */) { this.n = 0; this.stiff = 0; this.back(); } }
     else if (p === 'hangs' && this.pt >= HOLD) this.go('done');
     const u = this.t, pull = this.phase === 'beat', his = pull ? ease(u / 0.34) * (1 - ease((u - LEAN) / 0.42)) : this.phase === 'waits' ? 0.62 : this.phase === 'sinks' ? 0.4 : this.phase === 'hangs' ? 0.92 : 0.5, k = this.n || this.goal ? 1 : 0.45 /* before anybody helps he only tries it */;
     this.his = to(this.his, his * (pull ? k : 1), 1 - Math.exp(-dt * (pull ? 16 : 5))); this.breath = to(this.breath, pull && u > BEAT - 0.42 ? 1 : 0, 1 - Math.exp(-dt * (pull && u > BEAT - 0.42 ? 9 : 4)));
