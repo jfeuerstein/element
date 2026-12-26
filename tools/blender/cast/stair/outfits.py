@@ -6,9 +6,6 @@ from city import *
 PI2 = 2 * PI; F_ = PI / 2
 DENS = .66; THIN = dict(coat=.17, skirt=.99, apron=.99, trousers=.26, hands=.50, arms=.50, boots=.36, cuffA=.60, tie=.36, marks=.34, belt=.42, lapelL=.40, knot=.36, ends=.40, bag=.5, bagstrap=.4, cloth2=.4, throat=.4)
 LOW = (.046, .108)      # where a sash sits: a little under the waist, on the hips. Higher up, and with a skirt that opens at once, everybody was an hourglass
-def full(g, w=.015, at=.120, r=.085):
-    """Fills the waist: cloth goes from the chest to the hips in one line."""
-    return lambda P, s, a: g(P, s, a) + (1 - a) * w * np.exp(-((P[:, 2] - HY - at) / r) ** 2)
 def sashed(sf, h=LOW, gap=.0090, turned=.024): girdle('belt', sf, 'sash', *h, gap=gap, bulge=.004, out=True, even=.12, turned=turned, S=WOUND(*h), n=48); snug('belt', sf, *h, gap)
 def shoulder_cloth(name, sf, on, col, trim, s=1, low=.150, back=.215, w=.044):
     """A long folded cloth thrown over one shoulder: down the chest in front, a little shorter behind. Dropped onto the clothes, so it follows every fold of them."""
@@ -36,12 +33,6 @@ def bell_of(sf, legs, hem, col='coat', trim='th', flare=(.098, .090), fl=1., h0=
     """The closed skirt of a coat, front and back, hung by the same threads. hem: a height, or a height for every angle."""
     H = hem if callable(hem) else lambda a: hem; f = [(.30, .27, .016 * fl, .05), (.98, .24, .014 * fl, .10), (1.70, .25, .016 * fl, .06), (2.45, .26, .015 * fl, .09), (3.0, .22, .012 * fl, .04)]; kw = dict(legs=legs, flare=flare, h0=h0, band=band, hung=True, length=k.pop('length', .40), dens=DENS, fall=fall, **k)
     hang('skirtF', sf, -.12, PI + .12, lambda u: H(-.12 + (PI + .24) * u), col, trim, flutes=f, sides=(True, True), lay=.003, **kw); hang('skirtB', sf, PI - .10, PI2 + .10, lambda u: H(PI - .10 + (PI + .20) * u) - .006, col, trim, flutes=[(PI + a, w, g, s) for a, w, g, s in f], front=False, sides=(False, False), lay=-.005, **kw); closed('skirtF')
-def laid(c, d, x, r, spacing=.050, m=6, tw=2, stroke=.17):
-    """One turn of thick laid rope along a closed line c (d outwards, x across). The net itself runs slanting round the rope, so each stroke between two strands is one clean dark band; painted on a straight net it was a speckle."""
-    n = len(c); L = np.linalg.norm(np.roll(c, -1, 0) - c, axis=1).sum(); K = max(12, int(L / spacing)); rows = np.array([q + e for q in range(K) for e in (0, stroke)]); R = len(rows); at = lambda A_, u: A_[int(u) % n] * (1 - u % 1) + A_[(int(u) + 1) % n] * (u % 1)
-    P = np.array([(lambda u, a: at(c, u) + (at(d, u) * np.cos(a) + at(x, u) * np.sin(a)) * r)((q + tw * j / m) / K * n, j / m * PI2) for q in rows for j in range(m)]); id_ = lambda i, j: ((i + (2 * tw if j == m else 0)) % R) * m + j % m
-    F = np.array([[id_(i, j), id_(i, j + 1), id_(i + 1, j + 1), id_(i + 1, j)] for i in range(R) for j in range(m)]); mid = np.array([at(c, (q + tw * j / m) / K * n) for q in rows for j in range(m)]); a = (np.tile(np.arange(m), R) + .5) / m * PI2; dark = np.repeat(np.arange(R), m) % 2 == 0
-    return P, outward(P, F, mid), np.where(dark, PAL['#c9ad7a:55'], np.where(np.cos(a) < -.4, PAL['#c9ad7a:40'], PAL['#c9ad7a']))
 def coiled(sf, over, side=1, r=.0190):
     """Rope laid up in one long coil and worn over one shoulder, down to the other hip: four thick turns, two on two at the shoulder, looser at the hip, held together by a strip of cloth."""
     from folk import sling; s = side; m = (lambda a: a) if s > 0 else (lambda a: PI - a); f = F_
