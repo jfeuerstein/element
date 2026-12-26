@@ -35,7 +35,7 @@ import { AtSix } from './six';
 import { Softly } from './softly';
 import { lay, stand } from './props';
 import { HOUSES } from '../rooms';
-import { quayDoors, soldDoors } from './doors';
+import { quayDoors } from './doors';
 import { AFTER, AHEAD_OF, bell, EYE, GATE, HATS, HEAR, LANE, LOOK, PASS, RINGS, SEAT, STAND, type Spot, inLock, LOCK } from './where';
 /** The first chapter of the city as it is played: from the first step into the gorge to the wall in the Fourth. The words are in `story`, the places in `where.ts`; here is what the talks ask, what they do, and who stands where at which hour.
  * What has to be remembered lies in the flags of the save under `w_stair_…` (what the hands did) and `st_…` (what the talks know). Nothing is written half way: a haul that was left between two rests has only come as far as the last of them (`w_stair_haul`). */
@@ -143,7 +143,6 @@ export function side(g: Game, T: Tales): Side {
   /** The one coin of the Seventh. */ const haggling = new Haggling(g, T, () => w.regions.place('stair', 'b7')?.life as SeventhLife | undefined);
 
   /** The way up through the gate tower, shoes of felt, the tub, and the ears. */ const eighth = () => w.regions.place('stair', 'b8')?.life as EighthLife | undefined, ninth = () => w.regions.place('stair', 'b9')?.life as NinthLife | undefined, seventh = () => w.regions.place('stair', 'b7')?.life as SeventhLife | undefined, softly = new Softly(g, T, { seventh, eighth, ninth, beside: a => beside(a), under: l => { under.push(...l); underT = 0; }, fresh });
-  /** The five doors on the fourth boat: they are only there while it lies in the ring. */ let sale: (() => void) | null = null; const selling = () => { const R = seventh()?.run, on = !!R && R.doors(0).there; if (on && !sale) { const q = soldDoors(i => R.doors(i)); sale = g.homes?.doors.invite(q.list, q.words) ?? null; } else if (!on && sale) { sale(); sale = null; } };
 
   /** The end of it: at six on the upper wall. */ const six = new AtSix(g, T, { ninth, folk: () => ['b5', 'b6', 'b7', 'b8', 'b9', 'b10'].map(id => (w.regions.place('stair', id)?.life as { folk?: { still: boolean } } | undefined)?.folk).filter((q): q is { still: boolean } => !!q), after: l => { under.push(...l.map(t => direct(t.replace(/^\*/, '')).text)); underT = 2.4; } });
   /** Hask at the rope of the felt roof, and the block at Nesu's. */ const bathing = new Bathing(g, T, eighth, ctx), printing = new Printing(g, T, ctx);
@@ -184,7 +183,7 @@ export function side(g: Game, T: Tales): Side {
   /* the kitchen of the First and the kettle maker's of the Third (rooms/) */ const shut = g.homes?.invite(HOUSES);
   /* and all the others, at which one can knock */ const Q = quayDoors(HOUSES.map(h => [h.at[0], h.at[2]])), quiet = g.homes?.doors.invite(Q.list, Q.words);
   /* the tools look at the rope through this (tools/haul/film.mjs) */ return Object.assign<Side, { rope: unknown; rinse: Rinsing; haggle: Haggling; bath: Bathing; block: Printing; softly: Softly; six: AtSix }>({
-    close: () => { shut?.(); quiet?.(); washing.drop(); rinsing.drop(); haggling.drop(); softly.drop(); sale?.(); sale = null; bathing.drop(); printing.drop(); six.drop(); }, is: {}, act: {}, asks: q => (q in ASKS ? IS[q]?.() ?? false : undefined), told, uses,
+    close: () => { shut?.(); quiet?.(); washing.drop(); rinsing.drop(); haggling.drop(); softly.drop(); bathing.drop(); printing.drop(); six.drop(); }, is: {}, act: {}, asks: q => (q in ASKS ? IS[q]?.() ?? false : undefined), told, uses,
     give(c) { const was = c.page; c.page = p => (PAGE.has(p) ? (answer(g.s, 'stair', p).way || undefined) as ReturnType<typeof was> : was(p)); },
     shot: b => rinsing.shot(b) ?? (b === 'gate_chair' ? view(EYE.chair, 34) : b === 'gate_sheets' ? view(EYE.sheets, 34) : b === 'gate_boat' ? view(EYE.boat, 40) : b === 'rest_one' ? { p: low3(MY - 1.75, 0.35, 1.05) /* before the one who stands behind you */, l: low3(MY + 2.4, -0.7, 0.75), f: 46 } : null),
     shows(what, read) { const s = what as Sheet; if (!s.sheet) return false; if (s.paint) { paper.paint(s, read as (a: number[]) => void); return true; } paper.show(s); read(); return true; },
@@ -194,7 +193,7 @@ export function side(g: Game, T: Tales): Side {
       if (aside && g.state !== 'talk') { beside(aside); aside = null; } strides(); doze(); riding(dt); paper.tick(dt); team.tick(g, dt, IS.hauled() ? (low ? 0 : null) : part(), light());
       if (begin && g.state === 'play') { const b = begin; begin = null; b(); }
       boat(dt); washing.tick(dt); rinsing.tick(dt); haggling.tick(dt); softly.tick(dt); bathing.tick(dt); printing.tick(dt); six.tick(dt); if (g.state === 'play') pass(dt);
-      if ((peopleT -= dt) > 0) return; peopleT = 0.3; wide(); selling(); board(); hangs(); things(); /* through a door it is dark for a moment, and whoever has to be on the other side of it gets there */ const room = g.pl.p.y < -100, door = room !== inside; inside = room; if (out && g.state === 'play' && (door || !bench())) out = false; if (g.state === 'play' || g.state === 'menu') people(!now.size || door); if (g.state !== 'play') return;
+      if ((peopleT -= dt) > 0) return; peopleT = 0.3; wide(); board(); hangs(); things(); /* through a door it is dark for a moment, and whoever has to be on the other side of it gets there */ const room = g.pl.p.y < -100, door = room !== inside; inside = room; if (out && g.state === 'play' && (door || !bench())) out = false; if (g.state === 'play' || g.state === 'menu') people(!now.size || door); if (g.state !== 'play') return;
       HATS.forEach((q, i) => { if (near(q, 9)) f().w_stair_hats = num('w_stair_hats') | (1 << i); });
       passes(); asks(); dawning(0.3); hurry(); if (!f().st_wall6 && ends() && !begin && near(LOOKOUT, 8, 3)) looking();
       if (said('gate_boat') && !f().st_boat && !theDay()) f().st_boat = 2;
