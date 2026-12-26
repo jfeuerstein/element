@@ -66,6 +66,10 @@
   "src/models/work.ts": {
     "matrix": [3, "hand and tool of one body"]
   },
+  "src/regions/stair/play/crew.ts": {
+    "matrix": [1, "the shoulder a strap hangs from: comes back through trueAt()"],
+    "copies": [2, "rope and loops: built round a place of their own under the barge, and the mesh hangs there"]
+  },
   "src/render/falls.ts": {
     "pattern": [1, "a difference to the lens"],
     "picture": [1, "all of it runs along the water, in metres of the fall"],

@@ -47,7 +47,7 @@ export class Haul {
     // the knock, or, in the last stretch, you
     if (this.lead ? (hit && this.t - B.at > B.len * 0.45) || this.t - B.at > this.patience : this.t >= this.next) {
       const mine = this.lead && hit, was = this.t - B.at; if (!this.lead && B.n && this.judged < B.n) this.grade(m.was && m.press < B.at - 0.4 ? 'held' : 'carried'); B.n++; B.at = this.lead ? this.t : this.next;
-      if (this.lead) { this.grade(!mine ? 'carried' : was < B.len * 0.78 ? 'early' : 'in'); if (mine) { m.steps++; B.len = near(B.len, Math.min(2, Math.max(1.3, was)), 0.35); } }
+      if (this.lead) { this.grade(!mine ? 'carried' : was < B.len * 0.78 ? 'early' : 'in'); if (mine) { /* whoever is in a hurry gets it back in feet */ this.one = Math.max(0, this.one - 0.5 * Math.max(0, 1.5 - B.len)); m.steps++; B.len = near(B.len, Math.min(2, Math.max(1.3, was)), 0.35); } }
       else /* she knocks slower for somebody who stumbles, and faster when it goes by itself */ B.len += Math.max(-0.05, Math.min(0.05, 2 - 0.55 * this.one - B.len));
       this.next = B.at + B.len; this.say('knock', this.lead ? 0 : 1 - 0.95 * this.path.loud(this.here));
     }
