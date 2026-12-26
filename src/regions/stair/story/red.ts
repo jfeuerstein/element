@@ -5,7 +5,7 @@
 const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 export const RED = {
   use: { ladle: { blue: 'Take a ladle of blue', yellow: 'Take a ladle of yellow' }, back: 'Pour it back', pour: 'Pour it in', shut: 'Shut it with clay for good', pull: 'Pull down the stone', lid: 'Lift the lid', up: 'Somebody who looks up',
-    /* TODO-WORDS */ clay: 'Take a lump of clay', /* TODO-WORDS */ lay: 'Put the clay back', /* TODO-WORDS */ out: 'Let the water out', /* TODO-WORDS */ in: 'Let the water in', /* TODO-WORDS */ read: 'Read the stone', /* TODO-WORDS */ old: 'An old woman' },
+    clay: 'Take a lump of clay', lay: 'Put the clay back', out: 'Let the water out', in: 'Let the water in', read: 'Read the stone', old: 'An old woman' },
   /** The sentence of the proof, on a stone beside the tubs, and over its lines in the notebook. */ line: 'Colour tells where it has been.', sign: 'O. P.',
   chest: ['*~n It is dry in here, and it has been dark for a long time. In the chest lies one roll of cloth.', '*~n You turn back a corner. You have to look away, and then look again.', '*~n It is red.'], ally: { dao: '~n I heard that. ~w Did you hear that?', wick: "~p It's looking at me!" } as Record<string, string>,
   lid: '*~n On the lid somebody has scratched: "Not in the light. In the light it goes in a week."', answers: ['Take it up to the line.', 'Shut the lid.'],
