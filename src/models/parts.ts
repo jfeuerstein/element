@@ -1,6 +1,6 @@
 // Props and pieces of building modelled in Blender (tools/blender/props) and set down wherever the code asks for them. They are written into the same buffers as everything built by code.
 import * as THREE from 'three';
-import { unzlibSync } from 'three/examples/jsm/libs/fflate.module.js';
+import { Unzlib } from 'three/examples/jsm/libs/fflate.module.js';
 import type { Geo } from './geo';
 import { fewer } from './fewer';
 import { PARTS_HEAD, PARTS_Z } from './parts.data';
@@ -14,9 +14,9 @@ export const shared = () => SHARED, share = (p: Pack) => { SHARED = p; all = nul
 export function unpack(p: Pack = SHARED) { const it = unpacking(p); let r; do r = it.next(); while (!r.done); return r.value; }
 /** The same in steps, one part after the other, for a pack that comes while somebody plays. */
 export function* unpacking({ PARTS_HEAD, PARTS_Z }: Pack): Generator<void, Map<string, Part>> {
-  const z = bytes(PARTS_Z); yield; const b = unzlibSync(z), M = new Map<string, Part>(), H = Object.entries(PARTS_HEAD), cos = Array.from({ length: 181 }, (_, a) => Math.round(Math.cos((a * Math.PI) / 180) * 1000) / 1000);
+  const z = bytes(PARTS_Z); yield; const M = new Map<string, Part>(), H = Object.entries(PARTS_HEAD), cos = Array.from({ length: 181 }, (_, a) => Math.round(Math.cos((a * Math.PI) / 180) * 1000) / 1000);
   let nv = 0, nt = 0, ns = 0; for (const [, [v, m, s]] of H) { nv += v; nt += m[0] + m[1] + m[2] + m[3]; ns += s; }
-  const oi = nv * 6, os = oi + nt * 6, oc = os + ns, oa = oc + nt, zz = (o: number, n: number, i: number) => { const u = b[o + i] | (b[o + n + i] << 8); return u & 1 ? -((u + 1) >> 1) : u >> 1; }; let v0 = 0, t0 = 0, s0 = 0;
+  const oi = nv * 6, os = oi + nt * 6, oc = os + ns, oa = oc + nt, b = new Uint8Array(oa + nt); { let at = 0; const f = new Unzlib(c => { b.set(c, at); at += c.length; }), N = 12288; for (let i = 0; i < z.length; i += N) { f.push(z.subarray(i, i + N), i + N >= z.length); yield; } if (at !== b.length) console.warn('the parts did not unpack whole', at, b.length); } const zz = (o: number, n: number, i: number) => { const u = b[o + i] | (b[o + n + i] << 8); return u & 1 ? -((u + 1) >> 1) : u >> 1; }; let v0 = 0, t0 = 0, s0 = 0;
   for (const [name, [V, m, shades, step, lo, pal]] of H) { yield;
     const T = m[0] + m[1] + m[2] + m[3], Q = [0, 1, 2].map(k => { const a = new Int32Array(V); for (let i = 0, q = 0; i < V; i++) a[i] = q += zz(k * nv * 2, nv, v0 + i); return a; }), [X, Y, Z] = Q, c = new Uint16Array(T * 3), A = b.subarray(oa + t0, oa + t0 + T), C = b.subarray(oc + t0, oc + t0 + T);
     for (let i = 0, top = -1; i < T * 3; i++) { c[i] = top + 1 - (b[oi + t0 * 3 + i] | (b[oi + nt * 3 + t0 * 3 + i] << 8)); if (c[i] > top) top = c[i]; }

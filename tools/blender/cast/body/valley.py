@@ -17,8 +17,7 @@ def crossed(un, gap=.010, col='tn', V=None, end=.17, gapw=dict(), pull=.15, lift
     sf = still(shell('coat', fitted(gap, **gapw), 60)); v = wrap_neck(sf, un, **(V or {})); coat('coat', sf, 'coat', end=end, hem=.082, S=pulls(sf, pull), cuts=v, over=un, hole=.069, nape=(.026, .006), **k); under('shirt', 'coat'); settle('shirt', 'coat', .005, arm=.45); lapel('lapelR', sf, -1, 1.05, col, lift=lift, neck=neck); lapel('lapelL', sf, 1, 2.05, col, lift=lift + .0034, neck=neck); return sf
 def openfront(un, gap=.0100, col='trim', gapw=dict(), end=.215, x=(.062, .505, .040, .06), w=.0100, hole=.072, **k):
     """A coat worn open: two straight edges with a broad binding, the shirt between them."""
-    sf = still(shell('coat', fitted(gap, **gapw), 60, ball=.040)); coat('coat', sf, 'coat', end=end, hem=.082, S=pulls(sf, .15), cuts=opening(*x), over=un, hole=hole, nape=(-.020, .010), **k); under('shirt', 'coat', only=lambda p: np.hypot(p[0], p[1] - .012) > .087); settle('shirt', 'coat', .0065, arm=.45); nk = neckrim('coat', PI - .62, 2 * PI + .62)[0]; band('coatneck', nk, sf, w, .0038, col, n=60, lift=.0022)
-    for s in (1, -1): band('edge' + ('L' if s > 0 else 'R'), [nk[-1 if s > 0 else 0], *line_on(sf, s, x[0] - .004, x[1] + .008, x[2], .092, n=18, out=.007)[2:]], sf, w, .0038, col, n=40)
+    sf = still(shell('coat', fitted(gap, **gapw), 60, ball=.040)); coat('coat', sf, 'coat', end=end, hem=.082, S=pulls(sf, .15), cuts=opening(*x), over=un, hole=hole, nape=(-.020, .010), **k); under('shirt', 'coat', only=lambda p: np.hypot(p[0], p[1] - .012) > .087); settle('shirt', 'coat', .0065, arm=.45); nk = neckrim('coat', PI - .62, 2 * PI + .62)[0]; binding(sf, nk, x[0] - .004, x[1] + .008, x[2], .092, w, .0038, col)
     stayed('shirt', 'coat', 'shirtneck', 'coatneck', 'throat'); hidden('shirtneck', lambda P: (P[:, 1] < -.03) & (np.abs(P[:, 0]) < .056) | (P[:, 1] > .02)); seen(.070, .080, .05, 1.); return sf
 def braces(un, col='sash', w=.0110):
     """Two bands that cross on the breast."""
@@ -83,13 +82,18 @@ def rilla():
     for k in 'LR': cuff('cuff', sf, k, .150, .178, 'ts', gap=.0014, flare=.002, fold=.0022, lining='coat:50')
     hands('skin', .11, name='arms', kind=1); legs = trousers('trousers', 'pants', 'loose', rows=[(-.12, .064), (.10, .0700), (.30, .0730), (.60, .0740), (.85, .0760), (1.02, .0790), (1.20, .0830), (1.38, .0870), (1.44, .0875)], full=1.0); calves(1.38); sandals()
     girdle('belt', sf, 'sash', .056, .112, gap=.012, bulge=.004, S=WOUND(.056, .108), out=True); skirt(sf, legs, -.155, trim='th', lap=.30, inner=-.05, flare=(.042, .044), band=.012, dens=1., front=((.55, .34, .011, .03), (.70, .34, .011, .02)), back=((.80, .40, .012, .02), (2.20, .40, .012, .04))); tied(PS('belt'), 'trim', .066, [(-.026, -.165, .0135, .0210, 1, .020, 0), (.030, -.215, .0135, .0220, -1, .024, .004)], out=PS('skirtL', 'skirtR')); seen(); flatback('coat'); seedlings(PS('belt'))
+def rolled(name, cape, col, r=.0062, n=84):
+    """A rolled edge round the neck of a cape. The first row of the cape runs into the neck when the head leans, and a flat trim there looks torn; a roll lies on the skin and stays one line."""
+    q = PARTS['mantle']['P'][n:2 * n].copy(); c = np.array([0, .012, 0]); d = (q - c) * [1, 1, 0]; q += d / np.linalg.norm(d, axis=1, keepdims=True) * r * .35 + [0, 0, r * .45]
+    for _ in range(6): q[1:-1] = (q[:-2] + q[1:-1] * 2 + q[2:]) / 4
+    P, F = rope(q, [r * .55] * 2 + [r] * (n - 4) + [r * .55] * 2, n=n, m=8); add(name, P, F, np.full(len(F), PAL[col]), cape.weights(P), N=calm_normals(P, F, 1, .3), L=np.full(len(P), .75))
 def sool():
     """Runs the market. From afar a tall pale bell under a short dark cape, two sleeves like hanging wings; hers alone: the hoop of stall tokens."""
     un = blouse(.070, 'trim'); sf = crossed(un, .0080, 'trim', end=.215, V=dict(h1=.26), lift=.0030, neck=.494)
     for k in 'LR': bell('sleeve', PS('coat'), k, 'coat', 'trim', s0=.198, s1=.455, wide=.066, deep=.096, back=.040, slant=.050, band=.014, lining='trim:35'); snug('cuff', k, .345, .474, 'under')
     hands('skin', .455, name='hands', kind=1); legs = trousers('trousers', 'pants', 'slim', full=.96, folds=0, size=.0175); shoes('boots', 'boot', 'slim', top=1.72, trim=None, long=1.02, shaft=UP); hidden('trousers', lambda P: P[:, 2] < ty(.62))
     girdle('belt', sf, 'sash', .056, .122, gap=.008, bulge=.005, S=WOUND(.056, .122), out=True, even=.15); skirt(sf, legs, dn(1.88), lap=.60, flare=(.060, .066), band=.0150, round_=.070, length=.60); tied(PS('belt'), 'sash', .086, [(-.020, -.150, .0135, .0220, 1, .018, 0), (.040, -.205, .0135, .0220, -1, .022, .004)], out=PS('skirtL', 'skirtR'))
-    flatback('coat'); mantle('mantle', PS('coat'), 'mantle', 'trim', length=.165, deep=.004, r0=.058, rb=.050, rise=.008, filled=True); under('coat', 'mantle', only=lambda p: p[2] > HY + .455 and abs(p[0]) < SH * .75); seen(); tokens(PS('belt'), PS('skirtL', 'skirtR', 'skirtB'))
+    flatback('coat'); cape = mantle('mantle', PS('coat'), 'mantle', 'trim', length=.165, deep=.004, r0=.058, rb=.050, rise=.008, filled=True); rolled('mantleneck', cape, 'trim'); under('coat', 'mantle', only=lambda p: p[2] > HY + .455 and abs(p[0]) < SH * .75); seen(); tokens(PS('belt'), PS('skirtL', 'skirtR', 'skirtB'))
 def knot(surf, a, h, col='trim:20', out=.0085):
     """One cloth knot where a closing goes under the collar: it holds the two together and hides the end."""
     p = T(surf, (a, h), (a, h - .004)); q, n, _, _ = surf.near(np.asarray(p[0])); x = np.cross(n, [0, 0, 1.]); x /= np.linalg.norm(x); y = np.cross(n, x); P, F, C = join(*[(*rope([q + n * (out - .004) - x * .0145 + y * k, q + n * out + y * k * .3, q + n * (out - .004) + x * .0145 - y * k], [.0030] * 5 + [.0052] * 6 + [.0030] * 5, n=16, m=8), PAL[col]) for k in (-.004, .004)]); add('knot', P, F, C, surf.weights(P), N=calm_normals(P, F, 1, .3), L=np.full(len(P), .6))

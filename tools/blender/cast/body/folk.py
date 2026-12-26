@@ -156,7 +156,7 @@ def mantle(name, surf, col, trim, length=.150, r0=.080, gap=.010, flare=.020, fr
     def sect(a): j = (a % (2 * PI)) / (2 * PI) * 96; j0 = int(j) % 96; w = j - int(j); return SEC[j0] * (1 - w) + SEC[(j0 + 1) % 96] * w
     for j in range(n):
         u = j / (n - 1)
-        am = PI / 2 + front[1] + (2 * PI - 2 * front[1]) * u; h = sect(am); X, Y = np.cos(ph) * h, .352 + np.sin(ph) * h; k = np.maximum.accumulate(X) > X + 1e-9; X = np.maximum.accumulate(X); i0 = int(np.argmax(X >= r0 - (r0 - (rb or r0)) * max(0, -np.sin(am)) ** 2)); X, Y = X[i0:], Y[i0:]; s = np.concatenate([[0], np.cumsum(np.hypot(np.diff(X), np.diff(Y)))])
+        am = PI / 2 + front[1] + (2 * PI - 2 * front[1]) * u; h = sect(am); X, Y = np.cos(ph) * h, .352 + np.sin(ph) * h; k = np.maximum.accumulate(X) > X + 1e-9; X = np.maximum.accumulate(X); r_ = r0 - (r0 - (rb or r0)) * max(0, -np.sin(am)) ** 2; i0 = max(int(np.argmax(X >= r_)), 1); w_ = np.clip((r_ - X[i0 - 1]) / max(X[i0] - X[i0 - 1], 1e-6), 0, 1); X, Y = [np.concatenate([[q[i0 - 1] * (1 - w_) + q[i0] * w_], q[i0:]]) for q in (X, Y)]; s = np.concatenate([[0], np.cumsum(np.hypot(np.diff(X), np.diff(Y)))])
         for i, t in enumerate(ts):
             l = t * L; x, y = np.interp(l, s, X), np.interp(l, s, Y); fo = front[0] + (front[1] - front[0]) * t ** .8; a = PI / 2 + fo + (2 * PI - 2 * fo) * u; tx, ty_ = np.interp(l + .004, s, X) - np.interp(l - .004, s, X), np.interp(l + .004, s, Y) - np.interp(l - .004, s, Y); z = max(np.hypot(tx, ty_), 1e-6); nx, ny = -ty_ / z, tx / z; g = gap * sstep(-.05, .25, t) + rise * (1 - sstep(0, .2, t)); fl = 0; hv = 0
             for c, w in flutes: q = (a - c) / w; ridge = np.exp(-(q / .62) ** 2); val = np.exp(-((abs(q) - 1.1) / .42) ** 2); fl += ridge - .45 * val; hv = max(hv, val)

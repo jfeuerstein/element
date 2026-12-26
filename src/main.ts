@@ -15,7 +15,7 @@ async function boot() {
   const set = loadSettings(), g = new Game(w, set); await next(); try { await document.fonts.ready; } catch { /* system fonts will do */ }
   for (const [v, s] of w.build()) { g.ui.progress(v, s); await next(); }
   w.scale = set.quality || Math.min(1.5, Math.max(1, devicePixelRatio || 1)); w.resize(w.scale); addEventListener('resize', () => w.resize()); g.init(); g.ui.progress(0.84, 'Letting the ink dry'); await next(); w.r.compile(w.sc, w.cam); g.ui.progress(0.94); await next();
-  for (let i = 0; i < 6; i++) w.actors.pump(); g.frame(0.016); g.ui.progress(1, 'Done'); await next(); g.ui.loaded(); (window as any).__g = g; (window as any).__d = { LM, PAGES, PINS, CLUES, LIES, INKSTONES, HERDS, TUNNEL }; (window as any).__ch = CH; (window as any).__boot = Math.round(performance.now() - T0);
+  g.frame(0.016); for (const t0 = performance.now(); w.actors.pump() && performance.now() - t0 < 300;); /* the nearest people stand there before the curtain goes up */ g.ui.progress(1, 'Done'); await next(); g.ui.loaded(); (window as any).__g = g; (window as any).__d = { LM, PAGES, PINS, CLUES, LIES, INKSTONES, HERDS, TUNNEL }; (window as any).__ch = CH; (window as any).__boot = Math.round(performance.now() - T0);
   let last = performance.now(); const loop = (t: number) => { const dt = Math.max(0.0005, (t - last) / 1000); last = t; if (!(window as any).__hold) g.frame(dt); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
   (window as any).__step = (n: number, dt = 1 / 30, draw = true) => { const r = w.render; if (!draw) w.render = () => {}; for (let i = 0; i < n; i++) g.frame(dt); w.render = r; };
   tuningPanel(o => { if (o) g.inp.unlock(); else if (g.state === 'play') g.inp.lock(); });

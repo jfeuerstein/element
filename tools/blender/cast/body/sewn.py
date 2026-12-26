@@ -126,3 +126,23 @@ def opening(x0, h0, x1, h1):
     for s in (1, -1): d = np.array([s * (x1 - x0), 0, h1 - h0]); n = np.cross(d, [0, 1., 0]); n = n if n[0] * s < 0 else -n; r.append((B(s * x0, h0, 0), n, (lambda s: lambda c: c[1] < -.01 and c[0] * s > -1e-6 and c[2] > HY + .02)(s)))
     return r
 def line_on(surf, s, x0, h0, x1, h1, n=14, out=.004): return [on_front(surf, s * (x0 + (x1 - x0) * t + out), h0 + (h1 - h0) * t) for t in np.linspace(0, 1, n)]
+def tape(name, path, surf, w, th, col, n=80, lift=.0010, calm=8, paint=None, line=True, wide=6, by=None):
+    """A band sewn on that keeps one clean edge. It is laid on what is really there (the folded cloth, not the pattern it was cut by), as high all across as the highest point under it near by, so nothing of the cloth comes through and no edge waves."""
+    c = curve(path, n)
+    for _ in range(3):
+        q, nn = zip(*[surf.near(p)[:2] for p in c]); q, nn = np.array(q), np.array(nn); c = q.copy()
+        for _ in range(3): c[1:-1] = (c[:-2] + c[1:-1] * 2 + c[2:]) / 4
+    q = c; nn = np.array([by.near(p)[1] for p in q]) if by else nn      # by: the pattern it was cut from says which way is out, where the edge of the cloth is turned in
+    for _ in range(calm * 2): nn[1:-1] = (nn[:-2] + nn[1:-1] * 2 + nn[2:]) / 4
+    nn /= np.linalg.norm(nn, axis=1, keepdims=True); X = np.cross(nn, np.gradient(q, axis=0)); X /= np.linalg.norm(X, axis=1, keepdims=True); us = np.linspace(-1, 1, wide + 1); H = np.zeros((n, wide + 1))
+    for i in range(n):
+        for j, u in enumerate(us): h = surf.ray(q[i] + X[i] * u * w + nn[i] * .030, -nn[i], .060); H[i, j] = .030 - h if h is not None else -.004
+    H = np.maximum(H, (H.max(1, keepdims=True) * 2 + H) / 3); H = np.max([np.roll(H, k, 0) if 0 else np.concatenate([H[:1]] * max(k, 0) + [H[max(-k, 0):n - max(k, 0)]] + [H[-1:]] * max(-k, 0)) for k in (-2, -1, 0, 1, 2)], 0)
+    for _ in range(calm): H[1:-1] = (H[:-2] + H[1:-1] * 2 + H[2:]) / 4
+    us = np.concatenate([[-1 - .0016 / w, -1], us[1:-1], [1, 1 + .0016 / w]]); H = np.concatenate([H[:, :1], H, H[:, -1:]], 1) ; T_ = np.full(len(us), th); T_[[0, -1]] = 0; T_[[1, -2]] = th * .80; G = q[:, None] + X[:, None] * us[None, :, None] * w + nn[:, None] * (H + T_ + lift)[:, :, None]; m = len(us)
+    P, F = grid(G, False); F = F if (normals(P, F) * np.repeat(nn, m, 0)).sum() > 0 else F[:, ::-1]; cf = np.tile(np.arange(m - 1), n - 1); rf = np.repeat(np.arange(n - 1), m - 1); C = np.full(len(F), PAL[col]); C = paint(rf, cf, C) if paint else C
+    if line: C[(cf == 0) | (cf == m - 2)] = PAL['line']
+    return add(name, P, F, C, surf.weights(P), N=calm_normals(P, F, 2, .5), L=np.full(len(P), .8))
+def binding(sf, nk, x0, h0, x1, h1, w, th, col, n=130, out=.007):
+    """The bound edge of a coat worn open: one tape, up one side, round the neck, down the other. Two bands meeting at the neck show their ends and sink into the cloth there."""
+    side = lambda s: line_on(sf, s, x0, h0, x1, h1, n=18, out=out)[2:]; q = PARTS['coat']; return tape('coatneck', [*side(-1)[::-1], *nk, *side(1)], Surf(q['P'], q['F'], q['W']), w, th, col, n=n, by=sf)
