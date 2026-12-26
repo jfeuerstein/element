@@ -26,7 +26,8 @@ import { Meadow, twelfth } from './twelfth';
 import { TW } from './twelve';
 import { Hay, turf } from './hay';
 import { ninth, Paperwater } from './ninth';
-import { DAY, U } from '../../../render/ink';
+import * as THREE from 'three';
+import { DAY, inkMat, U } from '../../../render/ink';
 import { Smallfry, tenth } from './tenth';
 import { EIGHTH, NINTH, SEVENTH, TENTH } from './upriver';
 import { BELL, basin, F4, type Frame, FRAMES } from './plan';
@@ -43,6 +44,8 @@ export interface FourthLife extends Life { run: Running; notes: Notes; /** the s
 export function turn(here: Here, { kind, n }: Pick<Peg, 'kind' | 'n'>, up: boolean) { const did = kind === 'bell' ? (water.bell(n), true) : kind === 'lock' ? water.lift(n, up) : water.peg(n, up); if (did && kind !== 'lock') here.keep('water', water.kept); return did; }
 const MID = { x: 0, z: -1280 }, /** from where on the city can be seen at all */ SIGHT = 1300;
 
+/** Whether one looks down on the Fourth from the upper city. From the Bench it and the Third are the picture, and are there from six hundred metres off; from up here they lie behind and below everything else, a million triangles for two rows of roofs, so the plain model does as it does for every other basin. */
+const ABOVE = { now: false };
 type City = { streets: Street[]; far: Distant; plants: Plant[]; smoke: { x: number; y: number; z: number }[] };
 const city: Place = {
   id: 'city', at: [636, -1918], r: 640, near: SIGHT, later: true,
@@ -52,7 +55,7 @@ const city: Place = {
   *live(here): Generator<void, Life> {
     const D = here.data as City, N = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; water.put(here.kept('water')); here.level(levelOf(0), FOOT); const tell = () => { for (const n of N) here.level(levelOf(n), water.level(n)); here.level(HATCHED, HOLE.dry ? -99 : water.level(5)); for (const c of water.chambers) if (c.n < 12) here.level(chamberOf(c.n), c.y); }; tell(); for (const p of sheets()) here.pool(p); for (const w of weirs()) here.weir(w); for (const s of D.smoke) here.smoke(s.x, s.y, s.z); yield;
     for (const q of many(D.streets, D.far)) { here.many(q); yield; } const P = yield* Plants.make(D.plants, here.mid); here.show(P.group); yield;
-    return { step(dt) { water.step(dt); tell(); }, look(eye, sun) { P.look(eye, sun); } };
+    return { step(dt) { water.step(dt); tell(); }, look(eye, sun) { ABOVE.now = F4.into(eye.x, eye.z)[1] < -180; P.look(eye, sun); } };
   },
 };
 
@@ -65,6 +68,10 @@ const afar = (id: string, basins: number[], instead?: string): Place => ({
 
 /** The green lids on the Eleventh, seen from elsewhere. */
 const lidsAfar: Place = { id: 'far11l', at: FRAMES[10].out(0, 0), r: 170, near: SIGHT, later: true, instead: 'b11', *build(kit): Generator<void, null> { lids(kit('city.11l')); return null; }, *live(): Generator<void, void> {} };
+
+/** From below the river comes down in falls, one over the other, and over the topmost there is a gap that does not glitter: the wall at the back of the dry harbour, bleached. Near by it is as green as stone is that has stood under water, so the pale goes with the distance. */
+const gapAfar: Place = { id: 'far12gap', at: FRAMES[11].out(0, 0), r: 170, near: SIGHT, later: true, instead: 'b12', *build(): Generator<void, null> { return null; },
+  *live(here): Generator<void, Life> { const f = FRAMES[11], g = new THREE.PlaneGeometry(286, 12.4), far = { value: 0 }, m = new THREE.Mesh(g, inkMat({ paint: 0.1, key: 'dry wall', uniforms: { uFar: far }, pre: 'uniform float uFar;', colorFrag: 'diffuseColor.rgb = mix( vec3( .25, .31, .20 ), vec3( .97, .93, .82 ), uFar );' })), [x, z] = f.out(0, -f.b.len / 2 + 0.9); (m.material as THREE.Material).userData.region = true; m.position.set(x, 171.3, z); m.rotation.y = f.ry; m.name = 'the dry weir from afar'; here.show(m); return { look(eye) { const d = Math.hypot(eye.x - x, eye.z - z); far.value = Math.min(1, Math.max(0, (d - 420) / 380)); m.visible = d > 420; } }; } };
 
 /** What every basin one walks about in has in common: its own walls keep their broad stains, its plants, smoke, fires and lamps come out of the notes. */
 function* dressed(here: Here, kits: string[], N: Notes): Generator<void, Plants | null> { for (const k of kits) { calm(here.kit(k).mesh); yield; } for (const s of N.smoke) here.smoke(s.x, s.y, s.z, s.big); for (const f of N.fires) here.fire(f.x, f.y, f.z, f.s); for (const l of N.lamps) here.lamp(...l); for (const d of N.doors) here.door(d); if (!N.plants.length) return null; const P = yield* Plants.make(N.plants, here.mid); here.show(P.group); yield; return P; }
@@ -92,12 +99,12 @@ const b2: Place = {
   *live(here): Generator<void, Life | void> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes); let t = 0, d = 0; const C = yield* people(here, SECOND, () => 0, () => t), W = new Wardrobe(here.mover('the wardrobe'), C.folk); return { step(dt, me) { t += dt; d += dt; C.step(dt, me); }, look(eye, sun) { P?.look(eye, sun); C.look(eye, sun); W.look(d); d = 0; } }; },
 };
 const b3: Place = {
-  id: 'b3', at: FRAMES[2].out(0, 0), r: 130, near: 425,
+  id: 'b3', at: FRAMES[2].out(0, 0), r: 130, get near() { return ABOVE.now ? 250 : 425; },
   *build(kit): Generator<void, Built> { const kits: string[] = [], get = names(kit, kits), notes = yield* third(get), k = using(get, 'stair.3.walls', FRAMES[2])('stair.3.walls'); load(k); treads(k, 3); sign(k); k.at(0, 0, 0, 0); yield; /* the stair up from the Second lies on this wall: it goes with it, or there is none while one stands before it */ flight(get('city.3'), 3); yield; return { notes, kits }; },
   *live(here): Generator<void, Life | void> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes); let t = 0; const C = yield* people(here, THIRD, () => 0, () => t), [x, z] = b3.at, dark = new Faint(D.kits.map(k => ({ x, z, mesh: here.kit(k).mesh })), 180, 1e9), veil = yield* Veil.over(here, D.kits); return { step(dt, me) { t += dt; C.step(dt, me); }, look(eye, sun) { P?.look(eye, sun); C.look(eye, sun); dark.look(eye); veil.look(eye); } }; },
 };
 const b4: Place = {
-  id: 'b4', at: F4.out(0, 0), r: 170, /* from the Bench it is there; down in the gorge, where rock stands before it, it would be a million triangles for nothing */ near: 425,
+  id: 'b4', at: F4.out(0, 0), r: 170, /* from the Bench it is there; down in the gorge, where rock stands before it, it would be a million triangles for nothing */ get near() { return ABOVE.now ? 250 : 425; },
   *build(kit): Generator<void, Built> { const kits: string[] = []; const get = names(kit, kits), notes = yield* build(get); shut(kit('under cloth')); yield; return { notes, kits }; },
   *live(here): Generator<void, FourthLife> {
     const D = here.data as Built, N = D.notes, P = yield* dressed(here, D.kits, N), R = running(id => here.mover(id)); yield; let t = 0;
@@ -159,4 +166,4 @@ const b12: Place = {
   *build(kit): Generator<void, Built & { turf: Uint8Array }> { const kits: string[] = [], N = yield* twelfth(names(kit, kits)), T = yield* turf(); return { notes: N, kits, turf: T }; },
   *live(here): Generator<void, TwelfthLife> { const D = here.data as Built & { turf: Uint8Array }, P = yield* dressed(here, D.kits, D.notes); for (const [id, seams] of [['city.12', true], ['stair.12', true], ['stair.12.jetty', false]] as const) soaked(here.kit(id).mesh, stoodMat(TW.stood, seams)); yield; const H = new Hay(here, D.turf); yield; const R = new Meadow(here, U.uNight); return { notes: D.notes, run: R, step(dt, me) { R.step(dt); H.step(me); }, look(eye, sun) { P?.look(eye, sun); H.look(eye); }, close() { H.close(); } }; },
 };
-export const PLACES: Place[] = [city, b4, b3, b1, b2, b5, b6, b7, b8, b9, b10, b11, b12, gullet, afar('far4', [4, 5], 'b4'), afar('far3', [3], 'b3'), afar('far1', [1], 'b1'), afar('far2', [2], 'b2'), afar('far6', [6], 'b6'), afar('far7', [7], 'b7'), afar('far8', [8], 'b8'), afar('far9', [9], 'b9'), afar('far10', [10], 'b10'), afar('far11', [11]), lidsAfar, afar('far12', [12], 'b12')];
+export const PLACES: Place[] = [city, b4, b3, b1, b2, b5, b6, b7, b8, b9, b10, b11, b12, gullet, afar('far4', [4, 5], 'b4'), afar('far3', [3], 'b3'), afar('far1', [1], 'b1'), afar('far2', [2], 'b2'), afar('far6', [6], 'b6'), afar('far7', [7], 'b7'), afar('far8', [8], 'b8'), afar('far9', [9], 'b9'), afar('far10', [10], 'b10'), afar('far11', [11]), lidsAfar, gapAfar, afar('far12', [12], 'b12')];

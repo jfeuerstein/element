@@ -53,4 +53,4 @@ export const PUPILS: Person[] = wearing([
   P('tf.wet', 'low', X10(2.0), Y10 - 0.03, STEPS.z + 1.5, 2.6, vat(0x3f6f8c, 0xf0dca8, { ...fem }), { hours: [6, 23.5] }),
   /* the one who sits on the lid, so that nobody lifts it */ P('tf.lid', 'sit', tubAt(11)[0] + 0.3, LIDTOP - 0.33, tubAt(11)[2], PI / 2 + 0.15, { ...face({ ...kid, fem: 1 }), scale: 0.92 }, { hours: [16.5, 23.5] }),
 ]);
-export const TENTH: Crew = { people: PUPILS, walkers: [], walks: [], frame: 10 };
+export const TENTH: Crew = { task: 36, people: PUPILS, walkers: [], walks: [], frame: 10 };
