@@ -6,8 +6,8 @@ import type { V3 } from '../../../models/sdf';
 import { RIVER } from '../ground';
 import { band, boards, bollard, heavy, HEMP, hut as shed, kerb, marked, mouth as pipe, planks, ROCK, STICK, stick, stump, WOOD } from './haulway';
 export const LOOPS = 54, /** from one loop to the next */ STEP = 1.25;
-/** Which loops still have somebody, counted from the front as Veck counts them. The ones he names (2, 9, 12, 13, 20, 30, 31, 36, 40, 41, 53) belong to people who are gone, and seventeen walks. `YOURS` fits you. */
-export const TAKEN = [1, 3, 5, 7, 17, 19, 21, 23, 25, 27, 33, 35, 43, 45, 52, 54], YOURS = 48;
+/** Which loops still have somebody, counted from the front as Veck counts them. The others belong to people who are gone, and their names are in the story (`NAMES`, story/base.ts: tests/haul.test.mjs compares the two). `YOURS` was somebody's who went home. */
+export const TAKEN = [1, 4, 7, 8, 11, 14, 19, 23, 26, 29, 33, 38, 42, 46, 49, 54], YOURS = 17;
 /** The river as a line: where it is `s` metres up from the edge of the delta, how high, how wide to one side, and which way it comes from. */
 const LONG = [0]; for (let i = 1; i < RIVER.length; i++) LONG.push(LONG[i - 1] + Math.hypot(RIVER[i][0] - RIVER[i - 1][0], RIVER[i][1] - RIVER[i - 1][1]));
 export const END = LONG[LONG.length - 1];
@@ -27,8 +27,9 @@ export const POSTS = Array.from({ length: 26 }, (_, i) => (i < 12 ? 203 + i * 12
 const STRAP = 0x6e5138;
 /** Where the rock leaves no room and the path goes over the water, from and to. */
 const OVER: [number, number][] = [[214, 236], [292, 318], [430, 452], [548, 574], [690, 716]];
-function row(k: Kit, hauling: boolean) {
-  const g = k.g; k.at(0, 0, 0, 0);
+/** `l` takes the rope and its loops: they are not there while somebody pulls (play/crew.ts). */
+function row(k: Kit, l: Kit, hauling: boolean) {
+  const g = l.g; k.at(0, 0, 0, 0); l.at(0, 0, 0, 0);
   POSTS.forEach((s, i) => { const q = path(s, 1), tall = NAMED.includes(i); (tall ? heavy : stump)(k, q, i); k.col(tall ? 0.6 : 0.36, tall ? 2.6 : 0.7, tall ? 0.6 : 0.36, q.x, q.y - 0.3, q.z); });
   // thin forked sticks along the rock, one for every three or four loops: there the rope lies when nobody hauls
   const N = 16; for (let i = 0; i < N; i++) stick(k, path(FROM - ((i + 0.5) / N) * LOOPS * STEP, -1.2), i);
@@ -36,7 +37,7 @@ function row(k: Kit, hauling: boolean) {
   const held = hauling ? [...TAKEN.map(n => loopAt(n))] : Array.from({ length: N }, (_, i) => FROM - ((i + 0.5) / N) * LOOPS * STEP), hi = hauling ? 1.2 : 1.24, off = hauling ? 0.25 : -1.2, up = (s: number) => { let i = 0; while (i < held.length && held[i] > s) i++; if (!i || i === held.length) return hi; const a = held[i - 1], b = held[i], t = (a - s) / (a - b), deep = Math.min(0.46, 0.012 * (a - b) ** 1.9); return hi - deep * 4 * t * (1 - t); }, side = (s: number) => off + (hauling ? 0.3 * Math.max(0, 1 - Math.min(...held.map(h => Math.abs(h - s))) / 1.2) : 0);
   const line: V3[] = []; for (let s = held[0]; s >= ROPE; s -= 0.35) line.push(at(path(s, side(s)), up(s))); g.tube(line, 0.055, 0.055, 6, HEMP);
   if (hauling) { const a = line[line.length - 1], b = at(beside(ROPE - 34, 0.6, 2.4)), mid: V3[] = []; for (let i = 0; i <= 12; i++) { const t = i / 12; mid.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - 1.1 * Math.sin(Math.PI * t), a[2] + (b[2] - a[2]) * t]); } g.tube(mid, 0.055, 0.055, 6, HEMP); }
-  for (let n = 1; n <= LOOPS; n++) { const s = loopAt(n), q = path(s, side(s)); if (hauling && TAKEN.includes(n)) hauler(k, q, n); else band(k, q, up(s), n, n === YOURS ? 0.25 : Math.sin(n * 7.3) * 0.7, Math.min(0.86, up(s) - 0.12), TAKEN.includes(n), n === YOURS); if (n === YOURS && !hauling) marked(k, q, up(s)); }
+  for (let n = 1; n <= LOOPS; n++) { const s = loopAt(n), q = path(s, side(s)); if (hauling && TAKEN.includes(n)) hauler(l, q, n); else band(l, q, up(s), n, n === YOURS ? 0.25 : Math.sin(n * 7.3) * 0.7, Math.min(0.86, up(s) - 0.12), TAKEN.includes(n), n === YOURS); if (n === YOURS && !hauling) marked(l, q, up(s)); }
 }
 /** Somebody who pulls, as a plain shape: shirt, headcloth, two legs, the band across the chest and back to the rope. */
 function hauler(k: Kit, q: ReturnType<typeof path>, n: number) {
@@ -77,14 +78,14 @@ function mouth(k: Kit) { bank(k, MOUTH); const y = path(MOUTH).y; pipe(k, y + 1.
 export const MOOR = [174, 474, 760];
 function moor(k: Kit, s: number) { bank(k, s); const q = path(s), y = q.y, w = q.w; for (const z of [-5, 5]) { k.col(0.42, 0.95, 0.42, w + 1.5, y - 0.1, z); bollard(k, w + 1.5, y - 0.1, z, z > 0 ? 1 : 2); } k.ramp(2.2, w + 0.3, 1.4, y - 2.6, 5.2, y, ROCK); }
 
-/** The barge, for whoever hauls it: `to(s)` lays it `s` metres up the river (play/side.ts). */
-export const barge: { to(s: number): void } = { to() {} };
+/** The barge, for whoever hauls it: `to(s)` lays it `s` metres up the river (play/side.ts), if need be out of its lane and across the stream. `line`: whether the rope hangs on its sticks. */
+export const barge: { to(s: number, off?: number, turn?: number): void; line(on: boolean): void } = { to() {}, line() {} };
 
 /** The wind comes up the gorge and is pressed up where it narrows: from the Bench to the First Post is one breath, but only over these. */
 const LIFT = [500, 415];
 
 export const gullet: Place = {
   id: 'gullet', at: [240, -1050], r: 420, near: 700, later: true,
-  *build(kit): Generator<void, null> { const r = kit('gullet.rope'); row(r, false); yield; const w = kit('gullet.way'); w.at(0, 0, 0, 0); let from = MOOR[0] + 6.5; for (const [a, b] of [...OVER, [MOOR[2] - 8, 0]]) { kerb(w, path, from, a, 1.15); from = b; if (b) planks(w, path, a, b); yield; } bridge(kit('gullet.bridge')); yield; const k = kit('gullet.stairs'); down(k); up(k); yield; const h = kit('gullet.hut'); hut(h); mouth(h); for (const s of MOOR) moor(h, s); yield; const b = kit('the barge'); b.loose = true; b.at(0, 0, 0, 0); b.part('barge', 0, 0, 0, 0, 1, [0x6e5a44, 0x8a7355, 0x4f463c]); b.col(3.9, 1.65, 15.4, 0, -0.9, -0.6, { dyn: true, surf: 'wood' }); return null; },
-  *live(here): Generator<void, Life> { const m = here.mover('the barge'), q = beside(MOOR[0], 0.4); m.to(q.x, q.y, q.z, q.ry + Math.PI, 0, 0); barge.to = s => { const w = beside(s, 0.4); m.to(w.x, w.y, w.z, w.ry + Math.PI, 0, 0); }; for (const s of LIFT) { const w = beside(s, 0); here.updraft(w.x, w.y, w.z, 15, 46, 4.5); } { const y = path(HUT.s).y, c = beside(HUT.s, -13.25), d = beside(HUT.s - 3.2, -14.2), e = beside(HUT.s + 2.25, -13.25); here.smoke(e.x, y + 5.75, e.z); here.lamp(c.x, y + 1.6, c.z, 0.3); here.lamp(d.x, y + 1.9, d.z, 0.22); } return {}; },
+  *build(kit): Generator<void, null> { row(kit('gullet.rope'), kit('gullet.line'), false); yield; const w = kit('gullet.way'); w.at(0, 0, 0, 0); let from = MOOR[0] + 6.5; for (const [a, b] of [...OVER, [MOOR[2] - 8, 0]]) { kerb(w, path, from, a, 1.15); from = b; if (b) planks(w, path, a, b); yield; } bridge(kit('gullet.bridge')); yield; const k = kit('gullet.stairs'); down(k); up(k); yield; const h = kit('gullet.hut'); hut(h); mouth(h); for (const s of MOOR) moor(h, s); yield; const b = kit('the barge'); b.loose = true; b.at(0, 0, 0, 0); b.part('barge', 0, 0, 0, 0, 1, [0x6e5a44, 0x8a7355, 0x4f463c]); b.col(3.9, 1.65, 15.4, 0, -0.9, -0.6, { dyn: true, surf: 'wood' }); return null; },
+  *live(here): Generator<void, Life> { const m = here.mover('the barge'), q = beside(MOOR[0], 0.4); m.to(q.x, q.y, q.z, q.ry, 0, 0); barge.to = (s, off = 0.4, turn = 0) => { const w = beside(s, off); m.to(w.x, w.y, w.z, w.ry + turn, 0, 0); }; const line = here.kit('gullet.line').mesh; barge.line = on => { line.visible = on; }; for (const s of LIFT) { const w = beside(s, 0); here.updraft(w.x, w.y, w.z, 15, 46, 4.5); } { const y = path(HUT.s).y, c = beside(HUT.s, -13.25), d = beside(HUT.s - 3.2, -14.2), e = beside(HUT.s + 2.25, -13.25); here.smoke(e.x, y + 5.75, e.z); here.lamp(c.x, y + 1.6, c.z, 0.3); here.lamp(d.x, y + 1.9, d.z, 0.22); } return {}; },
 };
