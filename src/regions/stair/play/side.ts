@@ -146,7 +146,7 @@ export function side(g: Game, T: Tales): Side {
   /** The five doors on the fourth boat: they are only there while it lies in the ring. */ let sale: (() => void) | null = null; const selling = () => { const R = seventh()?.run, on = !!R && R.doors(0).there; if (on && !sale) { const q = soldDoors(i => R.doors(i)); sale = g.homes?.doors.invite(q.list, q.words) ?? null; } else if (!on && sale) { sale(); sale = null; } };
 
   /** The end of it: at six on the upper wall. */ const six = new AtSix(g, T, { ninth, folk: () => ['b5', 'b6', 'b7', 'b8', 'b9', 'b10'].map(id => (w.regions.place('stair', id)?.life as { folk?: { still: boolean } } | undefined)?.folk).filter((q): q is { still: boolean } => !!q), after: l => { under.push(...l.map(t => direct(t.replace(/^\*/, '')).text)); underT = 2.4; } });
-  /** Hask at the rope of the felt roof, and the block at Nesu's. */ const bathing = new Bathing(g, T, eighth), printing = new Printing(g, T, ctx);
+  /** Hask at the rope of the felt roof, and the block at Nesu's. */ const bathing = new Bathing(g, T, eighth, ctx), printing = new Printing(g, T, ctx);
 
   // ── sitting
   const seat = (q: Spot, r: number): Seat => ({ x: q[0], z: q[1], y: q[3], yaw: q[2], r }), rest = (q: Spot, to: number, o: { days?: number; also?: () => void; then?: () => void; /** how far off one sees oneself */ r?: number } = {}) => { T.scene(() => sit(g, { to, at: seat(q, o.r ?? 2.4), days: o.days, also: () => { out = false; o.also?.(); people(true); things(); fresh(); } })); begin = o.then ?? null; }; let begin: (() => void) | null = null;
@@ -183,7 +183,7 @@ export function side(g: Game, T: Tales): Side {
 
   /* the kitchen of the First and the kettle maker's of the Third (rooms/) */ const shut = g.homes?.invite(HOUSES);
   /* and all the others, at which one can knock */ const Q = quayDoors(HOUSES.map(h => [h.at[0], h.at[2]])), quiet = g.homes?.doors.invite(Q.list, Q.words);
-  /* the tools look at the rope through this (tools/haul/film.mjs) */ return Object.assign<Side, { rope: unknown; rinse: Rinsing; haggle: Haggling; bath: Bathing; block: Printing }>({
+  /* the tools look at the rope through this (tools/haul/film.mjs) */ return Object.assign<Side, { rope: unknown; rinse: Rinsing; haggle: Haggling; bath: Bathing; block: Printing; softly: Softly; six: AtSix }>({
     close: () => { shut?.(); quiet?.(); washing.drop(); rinsing.drop(); haggling.drop(); softly.drop(); sale?.(); sale = null; bathing.drop(); printing.drop(); six.drop(); }, is: {}, act: {}, asks: q => (q in ASKS ? IS[q]?.() ?? false : undefined), told, uses,
     give(c) { const was = c.page; c.page = p => (PAGE.has(p) ? (answer(g.s, 'stair', p).way || undefined) as ReturnType<typeof was> : was(p)); },
     shot: b => rinsing.shot(b) ?? (b === 'gate_chair' ? view(EYE.chair, 34) : b === 'gate_sheets' ? view(EYE.sheets, 34) : b === 'gate_boat' ? view(EYE.boat, 40) : b === 'rest_one' ? { p: low3(MY - 1.75, 0.35, 1.05) /* before the one who stands behind you */, l: low3(MY + 2.4, -0.7, 0.75), f: 46 } : null),
@@ -201,5 +201,5 @@ export function side(g: Game, T: Tales): Side {
       if (!said('anka_size') && !IS.hauled()) { if (near(STAND.anka, 170, 60)) once('gorge_in'); if (f().w_stair_e_gorge_in && near(STAND.anka, 75, 40)) once('gorge_near'); } if (near(HEAR.bench, 14, 6)) once('bench');
     },
     reset() { if (aside) aside.hide = false; aside = null; aboard?.drop(); aboard = null; team.reset(g); paper.away(); under = []; now.clear(); stride = -1; out = false; begin = null; dark = null; if (guest) A.leave(GUEST); guest = false; lay(null); moored = below = null; laid = null; washing.drop(); rinsing.reset(); haggling.reset(); softly.drop(); six.drop(); bathing.drop(); printing.drop(); peopleT = 0; fresh(); wide(); hurry(); }, peek: () => ({ now: [...now].map(([k, q]) => [k, !!q]), list: sights(ctx()).map(b => b.id), hour: h(), day: day() }),
-  }, { rope: team, rinse: rinsing, haggle: haggling, bath: bathing, block: printing });
+  }, { rope: team, rinse: rinsing, haggle: haggling, bath: bathing, block: printing, softly, six });
 }
