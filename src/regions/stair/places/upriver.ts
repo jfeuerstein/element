@@ -1,13 +1,13 @@
 // Who is about in the Seventh, the Eighth and the Ninth. In the frames of the basins (plan.ts), heights true; whoever stands on a boat is written where that boat lies apart.
 import { type Crew, faces, fem, kid, mill as baker, old, type Person, wearing } from './folk';
-import { aboard, DECK, facing, NINE, SELLER } from './nine';
+import { aboard, DECK, facing, NINE, SELLER, TIE } from './nine';
 import { BATH, FRAMES, MILK, NURSE, QUAY } from './plan';
 
 const face = faces(500), mill = (way: number, dye: number, o: Person['look'] = {}) => baker(way, dye, o, face);
 const PI = Math.PI, F7 = FRAMES[6], P = (id: string, does: Person['does'], x: number, y: number, z: number, yaw: number, look: Person['look'], o: Partial<Person> = {}): Person => ({ id, does, x, y, z, yaw, look, hours: [6, 20.5], ...o });
 /** Aboard boat `i`, at x, z of the boat, looking along `yaw` (0: to the end where one leaves). */
 export function on(i: number, now: number, x: number, z: number, yaw: number): [x: number, z: number, yaw: number] { const [u, v] = F7.into(...aboard(i, now, x, z)); return [u, v, facing(i, now, yaw) - F7.ry]; }
-const deck = (id: string, does: Person['does'], i: number, x: number, z: number, yaw: number, look: Person['look'], o: Partial<Person> = {}) => { const [u, v, w] = on(i, 0, x, z, yaw); return P(id, does, u, F7.b.level + DECK, v, w, look, { afloat: DECK, ...o }); };
+const deck = (id: string, does: Person['does'], i: number, x: number, z: number, yaw: number, look: Person['look'], o: Partial<Person> = {}) => { const [u, v, w] = on(i, 0, x, z, yaw); return P(id, does, u, F7.b.level + DECK, v, w, look, { afloat: DECK, aboard: [i, x, z, yaw], ...o }); };
 const robe = (coat: number, trim: number, o: Person['look'] = {}, id = 's_desk'): Person['look'] => ({ ...face(o), dress: { id, on: [0, 0], over: coat, shawl: trim, layer: 0 } });
 const sells = (n: number, does: Person['does'], look: Person['look']) => deck('hg.' + NINE[n].id, does, n, SELLER.x, SELLER.z, SELLER.yaw, look);
 export const HAGGLERS: Person[] = wearing([
@@ -37,3 +37,7 @@ export const PAPERERS: Person[] = wearing([
   P('pw.rinse', 'low', X9(4.6), Q9, 13.4, PI / 2, vat(0x4c7a9a, 0xe2b04a, { ...old, ...fem })), P('pw.stir', 'stir', X9(M.hill + 0.6), Q9, M.stamper + 1.5, -PI / 2, vat(0xd0a04a, 0x6a3f4c, { stout: 1.15 })), P('pw.talk1', 'talk', X9(1.5), Q9, 16.6, 2.4, face({ ...old })), P('pw.talk2', 'fold', X9(0.9), Q9, 15.6, -0.6, face({ ...fem, stout: 1.1 })), P('pw.sweeps', 'sweep', X9(5.7), Q9, -9.6, PI / 2, vat(0xa8703f, 0xe9e2cd, { ...old })), P('pw.kid', 'walk', X9(2.4), Q9, 0, 0, face(kid), { way: [[X9(2.1), -4], [X9(2.3), 8], [X9(2.0), 19.5]], pace: 2.7, rest: 3 }),
 ]);
 export const NINTH: Crew = { people: PAPERERS, walkers: [], walks: [], frame: 9 };
+
+// Whoever was added later stands last, or the faces of all who follow would change.
+/** She who has the end of the cord round her wrist: a better hat than coat. */
+HAGGLERS.push(...wearing([P('hg.cord', 'sit', TIE.seat[0], F7.b.level + QUAY, TIE.seat[1], TIE.yaw, robe(0x8a7f70, 0xa89c88, { ...fem, ...old, hat: 'cone', hatCol: 0xd23c2c }))]));

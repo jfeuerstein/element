@@ -18,6 +18,10 @@ export const NINE: readonly Boat[] = [
 export const DECK = 0.8, WAY = { z: 1.15, half: 0.8 } as const, SELLER = { x: 0.9, z: -0.15, yaw: 2.5 } as const;
 /** The jetty at which one comes in: its end is cut off slantwise, from (x1, z0) to (x2, z1), as the first boat lies before it; the gate tower of the Eighth, which stands in the water before the upper wall, with the stair inside; and its bridge: the middle of its hinge, how long and wide it is. Up, it is the door of the tower; down, it lies on the free end of the fifth boat. */
 export const JETTY = { x0: -60, x1: -46.25, x2: -43.35, z0: 18.7, z1: 22.3 } as const, TOWER = { x0: -6.4, x1: 3, z0: -29.4, z1: -22.4 } as const, BRIDGE = { x: -4.95, y: 132.6, z: -22.4, long: 5.9, wide: 2.2 } as const;
+/** The cord before the jetty: its post, how high it is tied and how long it is; where she sits who has its other end round her wrist, and looks along `yaw`. */
+export const TIE = { x: -60.3, z: 18.55, y: 1.0, long: 4.25, seat: [-60.95, 23.15], yaw: -2.0 } as const;
+/** Where the five doors stand that are for sale on the fourth boat: along x of the boat, their faces at z -1.7. */
+export const SALE = [-4.4, -3.08, -1.76, 0.66, 1.98] as const;
 const F = FRAMES[6], turn = (a: number, b: number, t: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
 /** The hull in true metres, `now` 0 apart and 1 in the ring. */
 export function berth(i: number, now: number): { x: number; z: number; ry: number } { const { apart: a, ring: b, bow = 0 } = NINE[i], u = b[0] - a[0], v = b[1] - a[1], s = (bow * Math.sin(Math.PI * now)) / Math.hypot(u, v), [x, z] = F.out(a[0] + u * now - v * s, a[1] + v * now + u * s); return { x, z, ry: F.ry + turn(a[2], b[2], now) }; }
@@ -25,3 +29,5 @@ export function berth(i: number, now: number): { x: number; z: number; ry: numbe
 export function aboard(i: number, now: number, x: number, z: number): [x: number, z: number] { const q = berth(i, now), c = Math.cos(q.ry), s = Math.sin(q.ry); return [q.x + x * c + z * s, q.z - x * s + z * c]; }
 /** The true yaw of somebody aboard who looks along `yaw` in the frame of the boat (SELLER). */
 export const facing = (i: number, now: number, yaw: number) => berth(i, now).ry + Math.PI / 2 - yaw;
+/** The colour of each sail; the hull has a band of it. */
+export const SAILS = [0xe2b23c, 0x2f8f88, 0xb5402c, 0x4a6496, 0xee8010, 0x7c4377, 0xa9c4d0, 0x8a9438, 0xf4efe0] as const;
