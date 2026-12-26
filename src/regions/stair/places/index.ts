@@ -4,7 +4,7 @@ import type { Here, Life, Place } from '../../../world/contract';
 import { PEOPLE } from '../people';
 import { calm, soaked, stoodMat, wallTop } from '../parts';
 import { Faint, build, type Leaf, running, settle, third, trees, using, type Get, type Notes, type Peg, type Running } from './breadwater';
-import { far, flight, gone, TONE } from './city';
+import { far, flight, gone, TONE, lids } from './city';
 import type { Plant } from './dress';
 import { first, second, Wetfoot } from './first';
 import { Shut, shut, TWO } from './night';
@@ -62,6 +62,9 @@ const afar = (id: string, basins: number[], instead?: string): Place => ({
   *build(kit): Generator<void, Plant[]> { const plants: Plant[] = []; for (const n of basins) { far(kit('city.' + n), n, plants); yield; } trees(kit('trees'), plants); return plants; },
   *live(here): Generator<void, Life | void> { const all = here.data as Plant[]; if (!all.length) return; const P = yield* Plants.make(all, here.mid); here.show(P.group); return { look(eye, sun) { P.look(eye, sun); } }; },
 });
+
+/** The green lids on the Eleventh, seen from elsewhere. */
+const lidsAfar: Place = { id: 'far11l', at: FRAMES[10].out(0, 0), r: 170, near: SIGHT, later: true, instead: 'b11', *build(kit): Generator<void, null> { lids(kit('city.11l')); return null; }, *live(): Generator<void, void> {} };
 
 /** What every basin one walks about in has in common: its own walls keep their broad stains, its plants, smoke, fires and lamps come out of the notes. */
 function* dressed(here: Here, kits: string[], N: Notes): Generator<void, Plants | null> { for (const k of kits) { calm(here.kit(k).mesh); yield; } for (const s of N.smoke) here.smoke(s.x, s.y, s.z, s.big); for (const f of N.fires) here.fire(f.x, f.y, f.z, f.s); for (const l of N.lamps) here.lamp(...l); for (const d of N.doors) here.door(d); if (!N.plants.length) return null; const P = yield* Plants.make(N.plants, here.mid); here.show(P.group); yield; return P; }
@@ -156,4 +159,4 @@ const b12: Place = {
   *build(kit): Generator<void, Built & { turf: Uint8Array }> { const kits: string[] = [], N = yield* twelfth(names(kit, kits)), T = yield* turf(); return { notes: N, kits, turf: T }; },
   *live(here): Generator<void, TwelfthLife> { const D = here.data as Built & { turf: Uint8Array }, P = yield* dressed(here, D.kits, D.notes); for (const [id, seams] of [['city.12', true], ['stair.12', true], ['stair.12.jetty', false]] as const) soaked(here.kit(id).mesh, stoodMat(TW.stood, seams)); yield; const H = new Hay(here, D.turf); yield; const R = new Meadow(here, U.uNight); return { notes: D.notes, run: R, step(dt, me) { R.step(dt); H.step(me); }, look(eye, sun) { P?.look(eye, sun); H.look(eye); }, close() { H.close(); } }; },
 };
-export const PLACES: Place[] = [city, b4, b3, b1, b2, b5, b6, b7, b8, b9, b10, b11, b12, gullet, afar('far4', [4, 5], 'b4'), afar('far3', [3], 'b3'), afar('far1', [1], 'b1'), afar('far2', [2], 'b2'), afar('far6', [6], 'b6'), afar('far7', [7], 'b7'), afar('far8', [8], 'b8'), afar('far9', [9], 'b9'), afar('far10', [10], 'b10'), afar('far11', [11]), afar('far12', [12], 'b12')];
+export const PLACES: Place[] = [city, b4, b3, b1, b2, b5, b6, b7, b8, b9, b10, b11, b12, gullet, afar('far4', [4, 5], 'b4'), afar('far3', [3], 'b3'), afar('far1', [1], 'b1'), afar('far2', [2], 'b2'), afar('far6', [6], 'b6'), afar('far7', [7], 'b7'), afar('far8', [8], 'b8'), afar('far9', [9], 'b9'), afar('far10', [10], 'b10'), afar('far11', [11]), lidsAfar, afar('far12', [12], 'b12')];

@@ -7,7 +7,7 @@ export const SINK = { x: 0.8, z: 20.1, r: 3.6, stone: 1.05, mown: 1.7, deep: 4.8
 /** Where the ladle is filled, and which way along it lies. */
 export const TROUGH = { x: 22, z: 66, ry: 0.5 } as const;
 /** One for every summer, the oldest first; the last still smokes, twenty metres from the trough. From the Lip they stand one beside the other in a single bow, near and green on the right, far and grey in the middle. */
-export const RICKS: readonly P[] = [[40.8, -19], [51.5, -16.8], [61.6, -12.7], [70.8, -6.7], [78, 1.5], [82.7, 11.6], [82.4, 23.2], [76.5, 34.7], [64, 43.1], [48.9, 46.9], [34.3, 50.6]];
+export const RICKS: readonly P[] = [[27.5, 1.5], [38.4, -3.6], [49.6, -6.4], [60.8, -5.6], [71, -1], [78, 7.6], [79.4, 18.8], [74, 29.6], [63.4, 37.8], [50.2, 43.4], [36.6, 49]];
 /** The keeper's house: it stands on what was the pier of the weir. `pier` and `house` are boxes (x0, x1, z0, z1), `y` its floor, `post` the doorpost; the stair somebody has added comes down along its upper side. */
 export const DOOR = { y: 176.6, pier: [-134, -116.6, 52.6, 70.4], house: [-129.4, -121.4, 56.5, 62.5], at: 59.5, post: [-121.3, 58.72], stair: { z: 51.5, x0: -101.6, x1: -116.9, wide: 1.5 } } as const;
 /** The mole: what is left of the middle of the wall, as high as the rim, close on the left of whoever comes over the Lip. On its end the gauge, on its side rings and a ladder that stops above one's head. */

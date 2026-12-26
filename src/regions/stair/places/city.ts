@@ -70,8 +70,11 @@ export function known1(k: Kit, near = false) {
 function marks(k: Kit, f: Frame) {
   const n = f.b.n, w = f.b.wide / 2, q = f.b.level + QUAY, g = k.g; if (n === 6) hour(k);
   if (n === 8) eight(k); if (n === 9) nine(k); if (n === 7) seven(k, SAILS);
-  if (n === 11) for (let i = 0; i < 16; i++) { const x = -w + 16 + ((i * 61) % 190), z = -40 + ((i * 29) % 78), s = 4 + (i % 3) * 2; g.box(s * 1.6, 0.5, s, [0x7a9a4a, 0x8aa656, 0x6b8a42, 0xa3ab5a][i % 4], x, f.b.level - 0.1, z); if (i % 2) g.blob(1.4, 0x5f8244, x, f.b.level + 0.9, z, 0.8, 0.2, 1); }
   if (n === 1) known1(k);
+}
+/** The gardens of the Eleventh as one sees them from other basins: green lids. A piece of their own, because they are away as soon as the real ones are there (greenlid.ts). */
+export function lids(k: Kit) {
+  whole(k); const f = FRAMES[10], w = f.b.wide / 2, g = k.g; k.at(f.b.x, f.b.z, f.ry, 0); k.asOne(() => { for (let i = 0; i < 16; i++) { const x = -w + 16 + ((i * 61) % 190), z = -40 + ((i * 29) % 78), s = 4 + (i % 3) * 2; g.box(s * 1.6, 0.5, s, [0x7a9a4a, 0x8aa656, 0x6b8a42, 0xa3ab5a][i % 4], x, f.b.level - 0.1, z); if (i % 2) g.blob(1.4, 0x5f8244, x, f.b.level + 0.9, z, 0.8, 0.2, 1); } });
 }
 /** A basin as one sees it from the others: quays, walls, terraces, its lower wall, and boxes for its houses, which are drawn from the lists in town.ts. */
 export function far(k: Kit, n: number, plants: Plant[]) {
