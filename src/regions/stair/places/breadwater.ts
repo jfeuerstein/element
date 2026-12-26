@@ -44,7 +44,7 @@ export function* build(kit: Get): Generator<void, Notes> {
   const peg = (kind: Peg['kind'], n: number, x: number, z: number, y: number) => { const [a, b] = F4.out(x, z); P.pegs.push({ kind, n, at: [a, b, 0, y] }); }; peg('basin', 4, -22, 65.2, B.quay); peg('lock', 4, L0 - 1.4, 60.4, B.quay); peg('lock', 5, L0 - 1.4, -67.6, B.up); peg('bell', 4, -111, 20, B.quay); return P;
 }
 /** The near end of the Third, under the lower wall, and the wall it ends in. */
-export function* third(kit: Get): Generator<void, Notes> { const P = notes(), use = using(kit, 'stair.3.walls'); next(use, 3); yield; solids(use('stair.3.houses'), 3); yield; hung(use, 3); wallOf(kit('city.3'), 3); return P; }
+export function* third(kit: Get): Generator<void, Notes> { const P = notes(), use = using(kit, 'stair.3.walls'); use('stair.3').asOne(() => next(use, 3)); yield; solids(use('stair.3.houses'), 3); yield; hung(use, 3); wallOf(kit('city.3'), 3); return P; }
 /** Stems of trees one runs into: the plants themselves are drawn from a list. How thick and how high at size 1, as in render/flora.ts, which the worker does not have. */
 const STEM: Record<string, [r: number, h: number]> = { broad: [0.42, 5], pine: [0.4, 7], blossom: [0.36, 4] };
 export function trees(k: Kit, all: Plant[]) { k.at(0, 0, 0, 0); for (const [kind, x, y, z, s] of all) { const q = STEM[kind]; if (q && s > 0.5) k.colCyl(q[0] * s, q[1] * s + 1, x, y - 1, z, { tag: 'tree' }); } }
