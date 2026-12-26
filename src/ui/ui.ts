@@ -40,7 +40,7 @@ export class UI {
   place(t: string, s: string, sec = 3.4) { clearTimeout(this.plT); if (this.speaking) { this.wait = [t, s, sec]; this.plAt = 0; return; } this.pl.innerHTML = `<h2>${esc(t)}</h2><p>${esc(s)}</p>`; this.pl.style.opacity = '1'; this.wait = [t, s, sec]; this.plAt = performance.now(); this.plT = window.setTimeout(() => { this.pl.style.opacity = '0'; this.wait = null; }, sec * 1000); }
   private speak(b: boolean) { this.speaking = b; clearTimeout(this.plT); if (b) { this.pl.style.opacity = '0'; if (this.plAt && performance.now() - this.plAt > READ) this.wait = null; } else if (this.wait) this.plT = window.setTimeout(() => { if (this.wait && !this.speaking) this.place(...this.wait); }, 500); }
   letterbox(b: boolean) { this.bars.classList.toggle('on', b); this.root.classList.toggle('boxed', b); this.hud.classList.toggle('off', b); if (b) this.hint(''); }
-  say(t: string) { this.cine.style.opacity = t ? '1' : '0'; if (t) this.cine.textContent = t; }
+  say(t: string) { this.cine.style.opacity = t ? '1' : '0'; this.root.classList.toggle('told', !!t); if (t) this.cine.textContent = t; }
   // ── conversation
   advance = false; private full = ''; private shown = 0; private sel = 0; private opts: string[] = []; private pick: ((i: number) => void) | null = null; done = true; blip = 0;
   line(name: string, role: string, text: string, nar = false) { if (!nar) this.speak(true); this.talk.style.display = 'block'; this.talk.className = 'talk' + (nar ? ' nar' : ''); this.talk.innerHTML = `<div class="box">${nar ? '' : `<h3>${esc(name)}${role ? `<small>${esc(role)}</small>` : ''}</h3>`}<p></p><div class="more"></div></div>`; this.full = text; this.shown = 0; this.done = false; this.opts = []; this.advance = false; }
