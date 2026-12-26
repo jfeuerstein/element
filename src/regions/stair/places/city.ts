@@ -74,7 +74,7 @@ function marks(k: Kit, f: Frame) {
 }
 /** A basin as one sees it from the others: quays, walls, terraces, its lower wall, and boxes for its houses, which are drawn from the lists in town.ts. */
 export function far(k: Kit, n: number, plants: Plant[]) {
-  whole(k); const f = FRAMES[n - 1], { b } = f; k.at(b.x, b.z, f.ry, 0); k.asOne(() => { banks(k, f, (kind, x, y, z, s) => { const [X, Z] = f.out(x, z); plants.push([kind, X, y - 0.1, Z, s]); }); dam(k, f); if (n === 12) meadow(k, f); else marks(k, f); }); if (n > 1) flight(k, n); k.at(0, 0, 0, 0); for (const h of homesOf(n)) k.col(6, wallTop(h.id) + 2, 9, h.x, h.y, h.z, { surf: 'wood' }, h.ry);
+  whole(k); const f = FRAMES[n - 1], { b } = f; k.at(b.x, b.z, f.ry, 0); k.asOne(() => { banks(k, f, (kind, x, y, z, s) => { const [X, Z] = f.out(x, z); plants.push([kind, X, y - 0.1, Z, s]); }); dam(k, f); if (n === 12) meadow(k, f); else marks(k, f); }); if (n > 1 && n !== 8 /* out of the Seventh one goes up inside a tower (seventh.ts) */) flight(k, n); k.at(0, 0, 0, 0); for (const h of homesOf(n)) k.col(6, wallTop(h.id) + 2, 9, h.x, h.y, h.z, { surf: 'wood' }, h.ry);
 }
 /** The high terraces at the back of a basin whose quays somebody else builds. */
 export const rear = (k: Kit, n: number, plant: Grow, from: number) => { whole(k); const f = FRAMES[n - 1]; k.at(f.b.x, f.b.z, f.ry, 0); k.asOne(() => banks(k, f, plant, from)); };

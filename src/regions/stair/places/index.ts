@@ -16,7 +16,11 @@ import { Blue, Dog } from './small';
 import { FIFTH, SIXTH } from './trades';
 import { gullet, tail } from './gullet';
 import { Blueing, fifth } from './fifth';
+import { Haggle, seventh } from './seventh';
 import { Hourwater, sixth } from './sixth';
+import { eighth, Softwater } from './eighth';
+import { ninth, Paperwater } from './ninth';
+import { EIGHTH, NINTH, SEVENTH } from './upriver';
 import { BELL, basin, F4, type Frame, FRAMES } from './plan';
 import { Plants } from './plants';
 import { type Distant, distant, homes, many, streets, type Street } from './town';
@@ -107,4 +111,22 @@ const b6: Place = {
   *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* sixth(names(kit, kits)), kits }; },
   *live(here): Generator<void, SixthLife> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Hourwater(here), few = R.boats, far = new Faint(few.sails, 60, 330), wide = new Faint([few.still, ...R.floats], 70, 330, FRAMES[5]), [bx, bz] = FRAMES[5].out(BELL.x, BELL.z), house = here.kit('stair.6.in').mesh, dark = here.kit('stair.6.dark').mesh; let inside: boolean | null = null; R.step(water, 0); yield; let t = 0; const C = yield* people(here, SIXTH, () => water.level(6), () => t), dog = new Dog(here); yield; return { notes: D.notes, run: R, folk: C.folk, dog, peg: near(D.notes), turn: (q, up) => turn(here, q, up), step(dt, me) { t += dt; R.step(water, dt, me); C.step(dt, me); dog.step(dt); }, look(eye, sun) { P?.look(eye, sun); C.look(eye, sun); dog.look(eye); R.look(eye); far.look(eye); wide.look(eye); const n = Math.hypot(eye.x - bx, eye.z - bz) < 62; if (n !== inside) { inside = n; house.visible = n; dark.visible = !n; } } }; },
 };
-export const PLACES: Place[] = [city, b4, b3, b1, b2, b5, b6, gullet, afar('far4', [4, 5], 'b4'), afar('far3', [3], 'b3'), afar('far1', [1], 'b1'), afar('far2', [2], 'b2'), afar('far6', [6], 'b6'), afar('far7', [7]), afar('far8', [8, 9, 10]), afar('far11', [11, 12])];
+export interface SeventhLife extends Life { notes: Notes; run: Haggle; folk: Folk }
+const b7: Place = {
+  id: 'b7', at: FRAMES[6].out(0, 0), r: 100, near: 170,
+  *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* seventh(names(kit, kits)), kits }; },
+  *live(here): Generator<void, SeventhLife> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Haggle(here, o => here.show(o)); R.step(water, 0); yield; const C = yield* people(here, SEVENTH, () => water.level(7), () => R.t); return { notes: D.notes, run: R, folk: C.folk, step(dt, me) { R.step(water, dt); C.step(dt, me); }, look(eye, sun) { P?.look(eye, sun); C.look(eye, sun); R.look(); }, close() { R.close(); } }; },
+};
+export interface EighthLife extends Life { notes: Notes; run: Softwater; folk: Folk }
+const b8: Place = {
+  id: 'b8', at: FRAMES[7].out(0, 0), r: 120, near: 90,
+  *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* eighth(names(kit, kits)), kits }; },
+  *live(here): Generator<void, EighthLife> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Softwater(here, o => here.show(o), id => here.kit(id).mesh); R.step(0); yield; const C = yield* people(here, EIGHTH, () => water.level(8), () => R.t); return { notes: D.notes, run: R, folk: C.folk, step(dt, me) { R.step(dt); C.step(dt, me); }, look(eye, sun) { P?.look(eye, sun); C.look(eye, sun); R.look(sun); }, close() { R.close(); } }; },
+};
+export interface NinthLife extends Life { notes: Notes; run: Paperwater; folk: Folk }
+const b9: Place = {
+  id: 'b9', at: FRAMES[8].out(0, 0), r: 110, near: 90,
+  *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* ninth(names(kit, kits)), kits }; },
+  *live(here): Generator<void, NinthLife> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Paperwater(here); R.step(0); yield; const C = yield* people(here, NINTH, () => water.level(9), () => R.t); return { notes: D.notes, run: R, folk: C.folk, step(dt, me) { R.step(dt); C.step(dt, me); }, look(eye, sun) { P?.look(eye, sun); C.look(eye, sun); R.look(); }, close() { R.close(); } }; },
+};
+export const PLACES: Place[] = [city, b4, b3, b1, b2, b5, b6, b7, b8, b9, gullet, afar('far4', [4, 5], 'b4'), afar('far3', [3], 'b3'), afar('far1', [1], 'b1'), afar('far2', [2], 'b2'), afar('far6', [6], 'b6'), afar('far7', [7], 'b7'), afar('far8', [8], 'b8'), afar('far9', [9], 'b9'), afar('far10', [10]), afar('far11', [11, 12])];
