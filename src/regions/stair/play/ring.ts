@@ -65,7 +65,7 @@ export function* ring(g: Game, o: Hour): Act<{ late: number } | null> {
   const hum = (dt: number) => { bell ??= g.au.bench && new Hourbell(g.au.bench.c, g.au.bench.out, g.au.bench.noise, o.clear); if (!bell) return; const p = H.phase, over = p === 'ring' || p === 'sleep' || p === 'end', v = Math.abs(H.v), k = p === 'stair' || p === 'up' || p === 'tip' || p === 'back' ? 1 : 0.6; still += ((over ? 0 : [1, 0.45, 0][H.round]) - still) * Math.min(1, dt / 1.5); bell.keep('town', (0.004 + 0.05 * still) * k * (p === 'tip' ? 1.6 : 1)); bell.keep('gutter', p === 'down' || p === 'fill' ? 0.03 + 0.05 * (H.rope / 29) : 0.012); bell.keep('rope', p === 'down' ? 0.012 * v + 0.05 * H.lean : p === 'up' ? 0.012 * v : 0, 700 + 240 * v); bell.keep('wheel', p === 'down' ? 0.006 * v : 0, 60 + 62 * v); bell.keep('pour', H.pour * 0.65, 1100 + 500 * (H.dish / 3)); bell.keep('hum', p === 'tip' || p === 'hang' ? 0.03 * H.dish : 0, 73 + H.dish); };
   /** Whoever walks along sits down by the rail, and looks at the river. */ const aside = () => { const a = mate(); if (!a) return; a.hide = false; a.run = 0; const [X, Y, Z] = out(5.9, 0, 6.6); w.actors.place(a, X, Y, Z, Math.PI / 2 + F6.ry); };
   try {
-    yield* g.cut(() => { g.ui.letterbox(true); g.seated = false; o.dark(); w.hour = 15.75; g.rope = me; aside(); last = w.time; show(1 / 60); eye(1 / 60); }, DARK); last = w.time;
+    yield* g.cut(() => { g.ui.letterbox(true); g.ui.hush(true); g.seated = false; o.dark(); w.hour = 15.75; g.rope = me; aside(); last = w.time; show(1 / 60); eye(1 / 60); }, DARK); last = w.time;
     yield () => {
       if (halt()) { last = w.time; return false; } const dt = Math.min(0.1, Math.max(0, w.time - last)); last = w.time; team.busy = 0.6; const k: Keys = { lean: I.down('fwd') || I.vy > 0.4, run: I.down('sprint') }, p0 = H.phase;
       for (acc += dt; acc >= STEP; acc -= STEP) { H.step(STEP, k); if (H.events.length) heard(); }
@@ -76,5 +76,5 @@ export function* ring(g: Game, o: Hour): Act<{ late: number } | null> {
     };
     yield* g.cut(() => { const [X, Y, Z] = gone ? out(0.4, 0, 1) : out(4.2, 0, -6.9); undo(); g.rope = null; g.cutCam = null; g.camSnap = 0; g.ui.letterbox(false); w.hour = gone ? Math.min(23.9, 15.75 + 0.1 * H.round) : 16 + H.late / 60; o.dark(); const yaw = (gone ? Math.PI / 2 : -Math.PI / 2) + F6.ry; g.pl.place(X, Y + 0.05, Z, yaw); g.yaw = yaw + Math.PI; g.pitch = -0.1; }, DARK);
     return gone ? null : { late: H.late };
-  } finally { undo(); team.busy = 0; g.cutCam = null; g.ui.letterbox(false); g.ui.say(''); g.fade(0, DARK); }
+  } finally { undo(); team.busy = 0; g.cutCam = null; g.ui.letterbox(false); g.ui.hush(false); g.ui.say(''); g.fade(0, DARK); }
 }

@@ -36,9 +36,11 @@ export class UI {
   showInset(sec = 5) { this.inset.style.opacity = '1'; this.insT = sec; }
   toast(t: string, s = '') { const d = E('div', '', `<b>${esc(t)}</b>${esc(s)}`); this.to.append(d); while (this.to.children.length > 4) this.to.firstChild!.remove(); setTimeout(() => { d.className = 'out'; setTimeout(() => d.remove(), 420); }, 5200); }
   // A place's title never lies over the face of somebody speaking: it waits until they are done. One that has been read (`READ` ms) does not come back after every line.
-  private plT = 0; private plAt = 0; private wait: [string, string, number] | null = null; private speaking = false;
-  place(t: string, s: string, sec = 3.4) { clearTimeout(this.plT); if (this.speaking) { this.wait = [t, s, sec]; this.plAt = 0; return; } this.pl.innerHTML = `<h2>${esc(t)}</h2><p>${esc(s)}</p>`; this.pl.style.opacity = '1'; this.wait = [t, s, sec]; this.plAt = performance.now(); this.plT = window.setTimeout(() => { this.pl.style.opacity = '0'; this.wait = null; }, sec * 1000); }
-  private speak(b: boolean) { this.speaking = b; clearTimeout(this.plT); if (b) { this.pl.style.opacity = '0'; if (this.plAt && performance.now() - this.plAt > READ) this.wait = null; } else if (this.wait) this.plT = window.setTimeout(() => { if (this.wait && !this.speaking) this.place(...this.wait); }, 500); }
+  private plT = 0; private plAt = 0; private wait: [string, string, number] | null = null; private speaking = false; private held = false;
+  place(t: string, s: string, sec = 3.4) { clearTimeout(this.plT); if (this.speaking || this.held) { this.wait = [t, s, sec]; this.plAt = 0; return; } this.pl.innerHTML = `<h2>${esc(t)}</h2><p>${esc(s)}</p>`; this.pl.style.opacity = '1'; this.wait = [t, s, sec]; this.plAt = performance.now(); this.plT = window.setTimeout(() => { this.pl.style.opacity = '0'; this.wait = null; }, sec * 1000); }
+  private speak(b: boolean) { this.speaking = b; this.still(b || this.held); }
+  /** While the hands are at work the key they need stands where a title would: as long as this is on, titles wait. */ hush(b: boolean) { if (b === this.held) return; this.held = b; this.still(b || this.speaking); }
+  private still(b: boolean) { clearTimeout(this.plT); if (b) { this.pl.style.opacity = '0'; if (this.plAt && performance.now() - this.plAt > READ) this.wait = null; } else if (this.wait) this.plT = window.setTimeout(() => { if (this.wait && !this.speaking && !this.held) this.place(...this.wait); }, 500); }
   letterbox(b: boolean) { this.bars.classList.toggle('on', b); this.root.classList.toggle('boxed', b); this.hud.classList.toggle('off', b); if (b) this.hint(''); }
   say(t: string) { this.cine.style.opacity = t ? '1' : '0'; this.root.classList.toggle('told', !!t); if (t) this.cine.textContent = t; }
   // ── conversation

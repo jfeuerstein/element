@@ -15,7 +15,7 @@ import { hers, notes } from './wall';
  * The pencil on the hill does the same: an answer in brackets there is a line that the player draws. */
 export const ASK = {
   gate_day: 'you are the gate of the First today, and three are waiting', gate_shut: 'all three have gone up, and it is evening', gate_dark: 'it is dark on that day, before the bell says twelve, and you are still at the gate',
-  rung: 'you have filled the bucket, carried it up, and rung one hour',
+  rung: 'you have filled the bucket, carried it up, and rung one hour', morning: 'it is before ten, by light, and Im Rae stands before the pages on his wall',
   ring_door: 'Ondai has walked along, and both of you stand in front of her door', ring_back: 'Ondai has walked along, and both of you stand among the herbs, at the back of the hill',
   line: 'the pegs stand from one edge of the cut to the other, and what lies inside is enough for a winter', line_house: 'the house of the stonehand lies inside the line',
 } as const;
@@ -51,10 +51,14 @@ export const scenes: Scene[] = [
   passing({ id: 'chair_again', who: 'you', when: c => later(c, 'first', 4) && c.f.st_g1 !== 2, *say(c) { yield c.f.st_g2 === 2 ? '*~n At the Third stand two chairs, side by side. The woman is folding a blanket. "She still knew me," she says.' : '*~n The chair stands at the Third, in front of a closed shutter. "I said that I could wait," says the woman.'; } }),
   { id: 'ilo_soft', who: 'ilo', now: true, when: c => !!way(c, 'first') && c.f.st_g3 === 1 && !at(c, 'gate_shut') && !done(c), *say() { yield "~d They were soft. I've thrown them in. ~n It took me until it was dark."; } },
 
+  // ── The morning on which it rings again
+  /** Whoever was in the delta that morning hears it at the rope, from the first person they speak to there. */
+  ...(['anka', 'veck'] as const).map((who): Scene => ({ id: 'beam_' + who, who, now: true, when: c => c.f.st_beamfar === 1 && !said(c, who === 'anka' ? 'beam_veck' : 'beam_anka') && !done(c), *say() { yield /* TODO-WORDS */ who === 'anka' ? '~n The bell rang. Not once. It would not stop. ~s They have taken the beam away, up at the Fifth.' : '~n Eight strokes in one go, this morning. I counted. It was not eight. ~s The beam at the Fifth is gone.'; } })),
+
   // ── The Sixth. You may leave it white. Nobody is for it, and nobody is against it
   { id: 'gant_try', who: 'gant', when: c => said(c, 'gant_page') && !done(c), *say(c) { yield '~q Can you carry? ~n Then carry.'; yield '*~n He puts the loop over your shoulder, sits down on the stair, and is asleep before the bucket is full.'; c.act('stair:ring_one'); } },
   { id: 'gant_rung', who: 'gant', now: true, when: c => at(c, 'rung') && said(c, 'gant_try'), *say(c) { yield '~n That was four. ~q Who did that?'; yield '*~n You show him your hands.'; yield '~n Good. ~s Do not tell anybody. If they know, they come up here and help.'; const i = yield ['Shall I put it on the page?', 'Not a word.']; if (i === 0) { c.f.st_gantno = 1; yield '~n No. ~n Then they thank me, and I lose count.'; } else yield '*~n He is asleep again.'; } },
-  { id: 'sixth_sheet', who: 'imrae', when: c => said(c, 'gant_page') && !way(c, 'sixth'), *say(c) {
+  { id: 'sixth_sheet', who: 'imrae', when: c => at(c, 'rung') && c.day > Number(c.f.st_rung) && at(c, 'morning') && !way(c, 'sixth'), *say(c) {
     yield '*~n He is hanging the finished pages on the wall by the Twelve Handles. One is not finished.'; yield { sheet: 'Hourwater, the Sixth', lines: ['The Hour Bell is rung by:  ____'] };
     yield '~n It says on the plate that it rings by itself, and I have always thought that people sleep well with that. ~w It is a fine morning, by the way.';
     const i = yield ['Gant.', 'It rings by itself.', pencil]; yield i === 0 ? '*~W You write: "Gant."' : i === 1 ? '*~W You write: "Itself."' : '*~n You put the pencil away. He waits for a little. Then he hangs it up as it is.'; settle(c, 'sixth', ['gant', 'self', 'white'][i as number]); } },
