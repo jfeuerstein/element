@@ -32,10 +32,18 @@ def eda(h):
             d = K[0] - a; m = (sg * (a + d * .5), min(.1935, lerp(y, K[1], .5) + .012 * float(a < 50)), .0070); r = 1 + float(h.R.uniform(-.10, .10)); h.lock([(sg * a, y, .002), m, (sg * K[0], K[1], .009)], [w * .55 * r, w * r, w * .42 * r], th=.0075, n=9, m=5)
     thistle(h, 106, .165, 1, (.95, .55, -.55)); thistle(h, -103, .169, -1, (.90, .72, -.50), L=.043)
     two(h, [(58, .134, .003), (66, .104, .009), (64, .080, .010), (70, .058, .016)], [.0028, .0044, .0034, .0004], th=.0035, wild=1., n=9, m=5); two(h, [(150, .050, .004), (158, .030, .010), (150, .012, .016)], [.005, .007, .0005], th=.005, wild=1., n=7, m=5)
-def patch(h, pts, w, n=22, m=5, c=SKIN, rag=0., up=0.):
-    """Another colour lying on the skin, with no edge of its own: a dab of flour. pts: (degrees, height) along it, w half its width in metres, up: over another one."""
+def patch(h, pts, w, n=22, m=5, c=SKIN, rag=0., up=0., dark=0.):
+    """Another colour lying on the skin, with no edge of its own: a dab of flour. pts: (degrees, height) along it, w half its width in metres, up: over another one, dark: how deep in shade (with c=SKIN: a fold)."""
     q = np.array(pts, float); t = np.linspace(0, 1, n); a, y = (np.interp(t, np.linspace(0, 1, len(q)), q[:, k]) for k in (0, 1)); a, y = (np.convolve(np.pad(v, 3, 'edge'), np.ones(7) / 7, 'valid') for v in (a, y)); r = w * np.sin(np.pi * np.clip(t * .97 + .015, 0, 1)) ** .55 * (1 + .22 * np.sin(t * 9)); e = lambda i, u: 1 + rag * (np.sin(i * 1.9 + (1.3 if u > 0 else 0)) * .6 + np.sin(i * 3.1 + (2.1 if u > 0 else 0)) * .4); ta, ty = np.gradient(a) * .00175, np.gradient(y); tl = np.hypot(ta, ty); G = np.array([[h.at(A - R * u * e(i, u) * ty[i] / tl[i] / .00175, Y + R * u * e(i, u) * ta[i] / tl[i], .0010 + up - .0006 * abs(u)) for u in np.linspace(-1, 1, m)] for i, (A, Y, R) in enumerate(zip(a, y, r))]); P, F = grid(G, False); N = normals(P, F); F = F if (N * (P - np.array([0, CY0, CZ]))).sum(1).mean() > 0 else F[:, ::-1]; N = unit(normals(P, F) * .4 + unit(P - np.array([0, CY0, CZ])) * .6)
-    k = len(P); W = np.zeros((k, 30)); W[:, 2] = 1; h.parts.append(dict(P=P, F=np.array(F), C=np.full(len(F), c), W=W, N=N, U=N, L=np.zeros(k), K=np.full(k, 2), G=np.zeros((k, 4)), S=np.zeros(k)))
+    k = len(P); W = np.zeros((k, 30)); W[:, 2] = 1; h.parts.append(dict(P=P, F=np.array(F), C=np.full(len(F), c), W=W, N=N, U=N, L=np.zeros(k), K=np.full(k, 2), G=np.zeros((k, 4)), S=np.full(k, float(dark))))
+def fold(h, pts, w=.0010, dark=.9):
+    """One line of an older face on both sides, as the pen would set it: thick where it begins, running out to nothing. pts in degrees and heights on her left."""
+    for sg in (1, -1): patch(h, [(sg * a, y) for a, y in pts], w * (1 if sg > 0 else .88), n=14, m=3, dark=dark)
+def skull(h):
+    """(direction, height above the skin) -> point: the head as seen from its middle, for hair that lies in any direction over the crown."""
+    c = np.array([0, .100, -.014]); P = np.asarray(h.d['H']) - c; r = np.linalg.norm(P, axis=1); D = P / r[:, None]
+    def at(d, off=0.): d = unit(np.array(d, float)); q = D @ d; i = np.argsort(-q)[:5]; w = np.maximum(q[i] - q[i[-1]] + 1e-5, 1e-6) ** 2; return c + d * ((r[i] * w).sum() / w.sum() + off)
+    return at
 STRAW, DUST, FLOUR = 12, 13, 14                                                 # three colours more, see `colours` in src/models/heads.ts
 def ring_(h, c, R, r, tilt=0., n=78, m=12, strands=3, turns=8, tied=(2.25, 2.85)):
     """The pad a load stands on: rice straw twisted into a thick rope and closed to a ring, narrower above than below, where it sits on the head. At one place it is bound with cord, whose end hangs down: by that end a hand steadies it."""
@@ -73,19 +81,24 @@ def twisted(h, C_, r, col=STRAW, closed=True, spacing=.022, m=7, stroke=.20, to=
     S = np.where(np.repeat(np.arange(R), m) % 2 == 0, .75, .0); h.add(P, F, col, N=unit(P - mid), to=to, K=0, S=S, L=.9, cen=np.array([0, .1, -.014]), sway=sway)
 @who('stair.anka')
 def anka(h):
-    # sheared by whoever had the shears: close at the sides, and on top a grey brush, all of one length, that no weather lays flat
-    e, l = h.p.ey, h.p.low; carve(h, [(.0600, e + .024, .014, .018, -.0022, -.01), (.0460, l(.0400), .0120, .0170, -.0024, .0), (.0560, e - .0205, .013, .0080, .0016, .0), (.0330, e - .0150, .0110, .0036, .0012, .03), (.0220, l(.0420), .0050, .0100, -.0018, .03)])
-    inked(h, [[(.0225, h.p.ny - .0020, .0002), (.0275, h.p.my + .0040, .0010), (.0290, h.p.my - .0060, .0)]])
-    h.cap([(0, .1560), (20, .1570), (36, .1530), (48, .1400), (57, .1240), (64, .1080), (70, .0960), (76, .0940), (82, .0980), (86, .1090), (100, .1100), (114, .1050), (122, .0860), (131, .0680), (146, .0560), (163, .0510), (180, .0480)], th=.0050, K=(180, .190), nphi=66, nth=8)
-    c0 = np.array([0, .100, -.014]); top = lambda x, z: .2200 - 2.6 * x * x - 2.6 * (z + .006) ** 2; R = h.R
-    for i, (zz, xs) in enumerate((( .058, (-.030, -.010, .011, .031)), (.036, (-.046, -.024, -.001, .022, .045)), (.012, (-.056, -.034, -.011, .012, .035, .056)), (-.014, (-.058, -.036, -.012, .011, .035, .058)), (-.040, (-.055, -.033, -.010, .013, .034, .055)), (-.064, (-.044, -.022, .001, .023, .045)), (-.084, (-.024, .000, .024)))):
-        for j, x in enumerate(xs):
-            d = unit(np.array([x * .55, 1., (zz + .014) * .45])); z = zz + float(R.uniform(-.003, .003)); az = np.degrees(np.arctan2(x, z + .014)); lo, hi = .10, .20
-            for _ in range(16):      # the height on the skull above which x, z lie
-                y = (lo + hi) / 2; q = np.array(h.at(az, y, 0)); lo, hi = (y, hi) if np.hypot(q[0], q[2] + .014) > np.hypot(x, z + .014) else (lo, y)
-            q = np.array(h.at(az, y, -.004)); t = top(x, z) + float(R.uniform(-.0025, .0025)); L = max(.016, (t - q[1]) / d[1]); h.tail([q, q + d * L * .5, q + d * L], .0165, .0135, prof=((0, .82), (.55, 1.), (.90, .80), (1, .42)), n=5, m=6, up=(0, 0, -1), cen=c0, rad=.55, L=.86)
-    patch(h, [(6.0, h.p.my + .0025), (6.8, h.p.my + .0070), (6.4, h.p.my + .0120)], .0011, n=9, m=3, c=TRIM, up=.0002); patch(h, [(-4.0, h.p.my - .0075), (-4.6, h.p.my - .0130)], .0010, n=8, m=3, c=TRIM, up=.0002)      # the wind up there splits a lip, and it splits again in the same place
-    for a, y in ((74, .108), (-75, .110)): h.lock([(a, y + .012, .002), (a + 1, y - .004, .0045), (a + 2, y - .022, .0010)], [.010, .010, .001], th=.0045, n=7, m=5)
+    # she cuts it herself, with the knife that cuts rope: short tufts of any length, all lying forward, thin at the temples, and no two of them end on one line
+    e, l = h.p.ey, h.p.low; carve(h, [(.0600, e + .024, .014, .018, -.0030, -.01), (.0470, l(.0420), .0125, .0170, -.0030, .0), (.0560, e - .0205, .013, .0080, .0020, .0), (.0370, e + .0150, .0170, .0050, .0026, .03), (.0220, l(.0420), .0050, .0100, -.0022, .03),
+        (.0450, l(.0205), .0130, .0110, .0072, .0), (.0290, l(.0120), .0060, .0080, -.0034, .02), (.0560, l(.0060), .0200, .0060, -.0040, -.02)])
+    fold(h, [(35.5, e - .0035), (39.5, e - .0080), (43, e - .0150), (44, e - .0215)], .0011); fold(h, [(38, e + .0010), (43, e - .0015), (47.5, e - .0070)], .0009)      # from the outer corner of the eye down: thirty years of looking up a river into the light
+    fold(h, [(15.5, h.p.ny - .0010), (20.5, h.p.ny - .0075), (24.0, h.p.my + .0010), (24.5, h.p.my - .0085), (22.5, h.p.my - .0165)], .0015)      # one line from the nose round the mouth and down, over which the cheek begins to hang
+    at = skull(h); R = h.R; g = np.array([0, -1., 0]); C = np.array([0, .1, -.014])
+    h.cap([(0, .1730), (18, .1700), (32, .1610), (46, .1500), (56, .1370), (62, .1200), (67, .1090), (74, .1070), (82, .1120), (90, .1180), (100, .1180), (114, .1110), (122, .0900), (131, .0700), (146, .0570), (163, .0520), (180, .0490)], th=.0030, K=(180, .190), nphi=66, nth=8, c=STUB)      # at the temples only what is left there
+    h.cap([(0, .1750), (16, .1735), (30, .1700), (44, .1730), (58, .1640), (72, .1420), (86, .1300), (100, .1270), (114, .1180), (124, .0960), (134, .0760), (148, .0640), (164, .0580), (180, .0550)], th=lambda d: .0105 + .0028 * float(np.sin(d[0] * 13 + d[2] * 9)) + .0020 * float(np.sin(d[2] * 21 - d[0] * 6)), K=(180, .186), nphi=60, nth=9, soft_=.5)
+    def cut(a, y, way, L, w, up=.0115, foot=.0070, th=.34, tip=.06):      # one tuft: from a place on the head (degrees round, degrees up) along `way` (degrees on the skin: 0 down, 90 to the front on her left)
+        a, el = np.radians([a, y]); d = np.array([np.sin(a) * np.cos(el), np.sin(el), np.cos(a) * np.cos(el)]); dn = unit(g - d * (g @ d)); sd = np.cross(d, dn); w_ = np.radians(way); t = dn * np.cos(w_) + sd * np.sin(w_)
+        h.tail([at(unit(d + t * L * k / .100), o) for k, o in ((0, foot - .004), (.35, up), (.72, up * .86), (1, up * .40))], w, w * th, prof=((0, .7), (.25, 1.), (.62, .74), (1, tip)), n=7, m=6, up=d, cen=C, rad=.62, L=.86)
+    for a, y, way, L, w in ((-45, 50, 30, .036, .0100), (-31, 57, -16, .054, .0145), (-15, 58, 30, .045, .0120), (-2, 61, -20, .062, .0160), (12, 57, 14, .040, .0110), (24, 58, -28, .058, .0145), (39, 51, 6, .032, .0095)): cut(a, y, way, L, w)      # single ends over the brow, with skin between them, some short and some long, two of them crossed
+    for a, y, way, L, w in ((-64, 70, 30, .046, .0170), (6, 80, 8, .050, .0180), (72, 68, -34, .044, .0165), (-160, 74, 6, .046, .0175), (150, 66, -12, .044, .0165)): cut(a, y, way, L, w, up=.0165, foot=.0110, tip=.45)      # what sticks up a little on the crown
+    for sg in (1, -1):
+        for a, y, way, L, w in ((66, 39, -46, .024, .0085), (80, 31, -34, .030, .0110), (97, 29, -22, .027, .0120), (114, 22, -8, .032, .0130), (131, 5, -10, .030, .0125), (150, -8, 6, .028, .0135), (171, -14, 10, .026, .0125)): cut(a * sg, y + float(R.uniform(-3, 3)), way * sg + float(R.uniform(-9, 9)), L * float(R.uniform(.85, 1.2)), w, up=.0105)
+    # the wind up there split a lip once, to the teeth: a pale seam from the nose to the chin that crosses the mouth, and a dark notch where the lip never closed again
+    for pts in ([(5.0, h.p.my + .0010), (7.6, h.p.my + .0080), (8.6, h.p.my + .0165)], [(4.4, h.p.my - .0030), (2.6, h.p.my - .0100), (3.4, h.p.my - .0185)]): patch(h, pts, .0034, n=12, m=5, c=DUST, up=.0002); patch(h, pts, .0013, n=12, m=3, c=FLOUR, up=.0004)
+    patch(h, [(6.2, h.p.my + .0046), (5.4, h.p.my + .0006), (4.6, h.p.my - .0036)], .0019, n=9, m=4, c=SLINE, up=.0006)
 @who('stair.veck')
 def veck(h):
     # nut-brown and bare, and on the very top four white hairs, each with a mind of its own
