@@ -38,7 +38,7 @@ export function side(g: Game, T: Tales): Side {
   const first = () => w.regions.place('stair', 'b1')?.life as FirstLife | undefined;
   const gate = () => !!f().st_gate && day() >= num('w_stair_gday'), up = (n: number) => [1, 2, 3].some(i => num('st_g' + i) === n), holding = () => gate() && !f().st_g3, theDay = () => gate() && day() === num('w_stair_gday');
   const IS: Record<string, () => boolean> = {
-    hauled: () => !!f().w_stair_hauled, gate1: () => !!f().w_stair_gate1, low4: () => water.mark[4] === 0, rest_1: () => resting(1), rest_2: () => resting(2), left_rock: () => !!f().w_stair_left, veck_by: () => now.get('veck') === STAND.veckHut,
+    hauled: () => !!f().w_stair_hauled, gate1: () => !!f().w_stair_gate1, low4: () => water.mark[4] === 0, rest_1: () => resting(1), rest_2: () => resting(2), left_rock: () => !!f().w_stair_left, veck_by: () => now.get('veck') === STAND.veckHut || (stride >= 0 && stride < AHEAD_OF.from + 14),
     noon: () => noon() && bench(), yard: () => two() && yard(), hats: () => num('w_stair_hats') === 31 && HATS.some(q => near(q, 7)), rings: () => RINGS.some(q => near(q, 5.4, 1.2)),
     gate_day: holding, gate_shut: () => !!f().st_g3 && (!way('first') || theDay()), gate_dark: () => theDay() && !!way('first') && h() >= 20.5 && near(GATE.peg, 26, 4),
   };
