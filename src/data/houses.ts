@@ -177,6 +177,7 @@ export const ROOM = {
     marks: ['*~n How tall everybody was, in chalk, in four colours. Each year a stroke.', '*~n The lowest is at the height of your knee, and next to it: "with hat".'],
     sit: '*~h You sit with your back to the hole. Look at the door, or at the wall. Just not round.', dry: '*~n There is only mud down there. She will come when the water is in, if she comes.',
     there: ['*~h She is there.', '*~n She looks at you for about as long as one needs to count to three. One of her whiskers is bent.', '*~n Then the floor is only a floor again, with a hole in it, and the water in the hole goes up and down.'],
+    fell: ['Everybody, once. Your boots are full of sea.', 'Everybody, once. Your boots are full of mud.'],
     away: 'Behind you something breathed out. You turned too soon.', bed: '*~n The bed is too short, and it smells of salt and biscuits. Under you the sea turns over.',
   },
   border: {

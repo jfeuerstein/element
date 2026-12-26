@@ -100,7 +100,7 @@ export class Homes {
   home(id: string) { const o = HOMES[id].host, h = this.g.w.hour; return !!o && (!o.hours || (h >= o.hours[0] && h < o.hours[1])); }
   /** What was done in a house is talked about in the street, once, by somebody who can know it. */
   private said = new Map<string, [Who, string[] | undefined]>();
-  private talked() { const g = this.g, f = g.s.flags; for (const q of TALKED) { if (this.said.has(q.who) || Number(f[q.flag] ?? 0) < q.from || (q.hours && this.now - Number(f[q.hours] ?? 0) < 10)) continue; const a = g.w.actors.by.get(q.who); if (a) { this.said.set(q.who, [a.who, a.who.bark]); a.who = { ...a.who, bark: [...q.lines, ...(a.who.bark ?? []).slice(0, 1)] }; } } }
+  private talked() { const g = this.g, f = g.s.flags; for (const q of TALKED) { const done = Number(f[q.flag] ?? 0) >= q.from; if (this.said.has(q.who)) { if (!done) /* another atlas */ this.hush(); continue; } if (!done || (q.hours && this.now - Number(f[q.hours] ?? 0) < 10)) continue; const a = g.w.actors.by.get(q.who); if (a) { this.said.set(q.who, [a.who, a.who.bark]); a.who = { ...a.who, bark: [...q.lines, ...(a.who.bark ?? []).slice(0, 1)] }; } } }
   private hush() { for (const [id, [w]] of this.said) { const a = this.g.w.actors.by.get(id); if (a) a.who = { ...a.who, bark: w.bark }; } this.said.clear(); }
   /** Hours since the story began. */
   get now() { return this.g.s.day * 24 + this.g.w.hour; }

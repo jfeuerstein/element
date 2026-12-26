@@ -190,7 +190,7 @@ export function buildPlaces(t: Terrain, ph: Physics, /** who makes the kits, and
     k.lanternString([-10, 4.6, -8], [10, 4.8, -6], 9); k.lanternString([-10, 4.6, -8], [-11, 4.4, 10], 8); k.lanternString([10, 4.8, -6], [11, 4.4, 9], 7); for (const [x, z] of [[-10, -8], [10, -6], [-11, 10], [11, 9]]) k.g.cyl(0.09, 0.07, 5, 6, DARK, x, -0.1, z);
     k.at(-78, 334, 0, 0); dock(k, 4, 6, 22, 5, 1.9); dock(k, 11, 18, 5, 26, 1.9); dock(k, -4, -10, 10, 4, 1.9); k.ramp(3, -7.2, 6, 1.95, 6.05, 1.95, WOOD, false); 
     for (const [x, z] of [[8, 4], [9, 3.2], [-2, 7.8]]) crate(k, x, z, 0.8, 1.9); barrel(k, 0, 4.2, 1.9); barrel(k, 0.9, 4.0, 1.9); barrel(k, 13, 28, 1.9); k.lantern(13.2, 4.2, 6, 0.24); k.g.cyl(0.07, 0.07, 2.4, 5, DARK, 13.2, 1.9, 6.0);
-    moored(k, 2, 12, 0.3, TEAL, CORAL); moored(k, -1, -14.5, 1.5, CORAL); moored(k, 6, -13, 1.2, OCHRE, INDIGO); moored(k, 30, -22, 0.7, PLUM, OCHRE);
+    /* four boats off the end of the dock, in water at every tide but the lowest; one of them has no sail (Orrit asks for it, data/houses.ts) */ moored(k, 17.4, 0.5, 0.15, TEAL, CORAL); moored(k, 18.2, -9.5, -0.2, CORAL); moored(k, 20, -19, 0.3, OCHRE, INDIGO); moored(k, 30, -22, 0.7, PLUM, OCHRE);
     // twin cranes
     k.at(-84, 366, 0.2); for (const s of [-1, 1]) { const x = s * 4; k.part('crane', x, 0, 0, s * 0.2); k.col(2.4, 13.3, 2.4, x, 0, 0); }
     // lantern tower on the hill: tiers climbed by an outside stair
