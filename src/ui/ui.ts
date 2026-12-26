@@ -9,6 +9,7 @@ import type { Choice, Save, Settings } from '../game/state';
 import type { MapView } from './map';
 
 const E = <K extends keyof HTMLElementTagNameMap>(t: K, cls = '', html = ''): HTMLElementTagNameMap[K] => { const e = document.createElement(t); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+/** how long a title has to have stood to count as read, in ms */ const READ = 1200;
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export interface Hud { obj: string; sub: string; prompt: string; key: string; stam: number; tired: boolean; yaw: number; goal: { x: number; y: number; d: number; on: boolean } | null; marks: { a: number; k: 'goal' | 'lm' }[]; disc: string; ally: string; /** whoever is asked is out of breath for a moment */ spent: boolean; seen: { x: number; y: number; d: number; t: string; mid: boolean }[]; tide: string; fps: string; scope: boolean }
 export class UI {
@@ -34,10 +35,10 @@ export class UI {
   hint(t: string, sec = 6) { this.hi.innerHTML = t; this.hi.style.opacity = t ? '1' : '0'; this.hintT = sec; }
   showInset(sec = 5) { this.inset.style.opacity = '1'; this.insT = sec; }
   toast(t: string, s = '') { const d = E('div', '', `<b>${esc(t)}</b>${esc(s)}`); this.to.append(d); while (this.to.children.length > 4) this.to.firstChild!.remove(); setTimeout(() => { d.className = 'out'; setTimeout(() => d.remove(), 420); }, 5200); }
-  // A place's title never lies over the face of somebody speaking: it waits until they are done.
-  private plT = 0; private wait: [string, string, number] | null = null; private speaking = false;
-  place(t: string, s: string, sec = 3.4) { clearTimeout(this.plT); if (this.speaking) { this.wait = [t, s, sec]; return; } this.pl.innerHTML = `<h2>${esc(t)}</h2><p>${esc(s)}</p>`; this.pl.style.opacity = '1'; this.wait = [t, s, sec]; this.plT = window.setTimeout(() => { this.pl.style.opacity = '0'; this.wait = null; }, sec * 1000); }
-  private speak(b: boolean) { this.speaking = b; clearTimeout(this.plT); if (b) this.pl.style.opacity = '0'; else if (this.wait) this.plT = window.setTimeout(() => { if (this.wait && !this.speaking) this.place(...this.wait); }, 500); }
+  // A place's title never lies over the face of somebody speaking: it waits until they are done. One that has been read (`READ` ms) does not come back after every line.
+  private plT = 0; private plAt = 0; private wait: [string, string, number] | null = null; private speaking = false;
+  place(t: string, s: string, sec = 3.4) { clearTimeout(this.plT); if (this.speaking) { this.wait = [t, s, sec]; this.plAt = 0; return; } this.pl.innerHTML = `<h2>${esc(t)}</h2><p>${esc(s)}</p>`; this.pl.style.opacity = '1'; this.wait = [t, s, sec]; this.plAt = performance.now(); this.plT = window.setTimeout(() => { this.pl.style.opacity = '0'; this.wait = null; }, sec * 1000); }
+  private speak(b: boolean) { this.speaking = b; clearTimeout(this.plT); if (b) { this.pl.style.opacity = '0'; if (this.plAt && performance.now() - this.plAt > READ) this.wait = null; } else if (this.wait) this.plT = window.setTimeout(() => { if (this.wait && !this.speaking) this.place(...this.wait); }, 500); }
   letterbox(b: boolean) { this.bars.classList.toggle('on', b); this.root.classList.toggle('boxed', b); this.hud.classList.toggle('off', b); if (b) this.hint(''); }
   say(t: string) { this.cine.style.opacity = t ? '1' : '0'; if (t) this.cine.textContent = t; }
   // ── conversation
