@@ -1,0 +1,8 @@
+/** The haul without a picture: eight kinds of hands on the same rope, each way of pulling. usage: node tools/haul/try.mjs [way,way] [seed]
+ *  The hands are guesses at people (reaction 230 ms, a trained beat is off by 45 ms, an untrained one by 90), not people. */
+import { createServer } from 'vite'; const v = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] } });
+const { Haul, NONE } = await v.ssrLoadModule('/src/game/haul.ts'), { HANDS } = await import('./hands.mjs'); const ways = (process.argv[2] ?? 'knock,feet,line').split(','), DT = 1 / 120;
+for (const way of ways) { console.log('\n' + way); for (const [name, make] of Object.entries(HANDS)) {
+  const h = new Haul(way), play = make(h, +(process.argv[3] ?? 1)); let one = 0, n = 0, peak = 0, stop = 0, presses = 0, was = false; while (!h.done && h.t < 400) { const k = { ...NONE, ...play(h.t) }; const d = k.lean || k.left || k.right; if (d && !was) presses++; was = d; h.step(DT, k); one += h.one; n++; peak = Math.max(peak, h.pull); if (h.vb < 0.05 && h.t > 4) stop++; h.events.length = 0; }
+  const all = Object.values(h.tally).reduce((a, b) => a + b, 0); console.log(name.padEnd(10), `${h.t.toFixed(0)} s`.padEnd(7), `${(h.path.long / h.t).toFixed(2)} m/s`, `in step ${((h.tally.in ?? 0) / all * 100).toFixed(0)}%`.padEnd(13), `as one ${(one / n).toFixed(2)}`, `keys/min ${(presses / h.t * 60).toFixed(0)}`.padEnd(13), `peak ${(peak / 1000).toFixed(1)} kN`, `barge stands ${(stop * DT).toFixed(0)} s`, JSON.stringify(h.tally)); } }
+await v.close();
