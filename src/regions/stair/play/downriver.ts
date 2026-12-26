@@ -34,7 +34,7 @@ const BOATS: { part: string; x: number; z: number; ry: number; draught: number; 
 export function boats(kit: (id: string) => Kit) { BOATS.forEach((b, i) => { const k = kit('waits ' + i); k.loose = true; k.at(0, 0, 0, 0); k.asOne(() => { k.part(b.part, 0, 0, 0, 0, 1, i % 2 ? [0x8c5a3c] : [0x5f7f7c]); const [x, z] = b.lamp; k.g.box(0.06, 2.1, 0.06, 0x54453a, x, 0.6, z); k.lit.blob(0.2, 0xffb45a, x, 2.75, z, 1.2, 0, 1); }); }); }
 
 /** Small figures, one call for all of them. */
-class Few {
+export class Few {
   mesh: THREE.InstancedMesh; private go: THREE.InstancedBufferAttribute; private cols: THREE.InstancedBufferAttribute[]; private n = 0; private C = new THREE.Color(); private E = new THREE.Euler();
   constructor(private most = 14) { const g = small(), m = (this.mesh = new THREE.InstancedMesh(g, folkMat(), most)); this.go = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4); g.setAttribute('aGo', this.go); this.cols = [0, 1, 2, 3].map(c => { const a = new THREE.InstancedBufferAttribute(new Float32Array(most * 3), 3); g.setAttribute('aC' + c, a); return a; }); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.userData.region = true; m.count = 0; }
   begin(at: THREE.Vector3) { this.n = 0; this.mesh.position.copy(at); }

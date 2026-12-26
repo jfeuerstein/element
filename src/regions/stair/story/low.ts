@@ -72,7 +72,7 @@ export const beats: Beat[] = [
 
 export const idle: Record<string, Idle> = {
   kip: c => {
-    const d = done(c), s = c.page('sixth'), pages = [...(s ? [by(c, 'sixth', "~t Everybody goes and helps him with the buckets, and he says thank you, and then he does it again properly when they've gone.", "~d He's still up there at three, I wave, he waves.", "~p It's so quiet from midnight to six that I can hear him snore, all the way down here, on the hour.")!] : [])];
+    const d = done(c), s = c.page('sixth'), pages = [...(s ? [by(c, 'sixth', "~t Everybody goes and helps him with the buckets, and he says thank you, and then he does it again properly when they've gone.", "~d He's still up there at three, I wave, he waves.", "~d He's still up there at three, I wave, he waves.")!] : [])];
     if (d === 'publish') return ['~t I read some of them out, and there was one with a basket, and Veck said, take your time with that one, so I did.', ...pages];
     if (d === 'seal') return ["~J All twelve, I ran all the way up, and they all GLITTER, and Nesu didn't come and look, she was the only one!", ...pages];
     if (d === 'amend') return ['~J I held the STICK, and everybody went quiet, and I said the number, and they had to believe it, and next spring I do it again!', ...pages];

@@ -34,7 +34,7 @@ export const team = {
   get(g: Game) { return (this.crew ??= new Crew(g)); },
   /** `part`: which part comes next, or null when there is nobody at the rope. */
   tick(g: Game, dt: number, part: number | null, day: boolean) {
-    if (this.busy > 0) { this.busy -= Math.max(dt, 1e-3); if (this.busy <= 0) { if (g.state !== 'play') { this.busy = 0.3; return; } /* whoever played it was sent somewhere else in the middle */ this.hung = this.course = null; this.undo?.(); g.rope = g.cutCam = null; g.ui.letterbox(false); g.ui.say(''); this.crew?.hide(); const a = g.s.ally && g.w.actors.by.get(g.s.ally); if (a) a.hide = false; } return; }
+    if (this.busy > 0) { this.busy -= Math.max(dt, 1e-3); if (this.busy <= 0) { if (g.state !== 'play') { this.busy = 0.3; return; } /* whoever played it was sent somewhere else in the middle */ this.hung = this.course = null; this.undo?.(); g.rope = g.cutCam = null; g.ui.letterbox(false); g.ui.hush(false); g.ui.say(''); this.crew?.hide(); const a = g.s.ally && g.w.actors.by.get(g.s.ally); if (a) a.hide = false; } return; }
     const p = g.pl.p, s = part === null ? 0 : PARTS[part].from + AHEAD, q = path(s), d = Math.hypot(p.x - q.x, p.z - q.z); if (part === null || d > 260) { if (this.crew && this.crew.mode !== 'away') { this.crew.hide(); if (part === null || part === 0) barge.line(true); } return; }
     const c = this.get(g); if (c.left > 0) c.pump(); /* whoever is ready is there at once, while you are still far off: so nobody has to be handed to the drawing all in one picture */ barge.line(part === 0); c.rest(dt, PARTS[part].from, p, day, part > 0, part === 2 ? 1 : 0);
   },
@@ -48,7 +48,7 @@ export function* haul(g: Game, o: Haul): Act<number> {
   const I = g.inp, w = g.w, crew = team.get(g), c = new Course(o.part ?? 0, o.again), h = c.h, /** whoever walks along just now */ mate = () => (g.s.ally ? w.actors.by.get(g.s.ally) : undefined), wood = (x: number, y: number, z: number) => w.ph.ground(x, z, y + 0.4, 0.8).col?.surf === 'wood';
   let last = w.time, acc = 0, bump = 0, down = 0, fallen = 0, knock = 0, view: Course['look'] | '' = '', idle = 0, told = 0, breath = false, roar = 0, off = 0.4, yaw = 0, wet = 0, slow = 1; const ear = new THREE.Vector3();
   const halt = menus(g);
-  const time = () => { const dt = Math.min(0.1, Math.max(0, w.time - last)); last = w.time; team.busy = 0.6; voice.tick(dt); return dt; }, voice = new Voice(o.say, t => g.ui.say(t)), help = (t: string) => voice.help(t);
+  const time = () => { const dt = Math.min(0.1, Math.max(0, w.time - last)); last = w.time; team.busy = 0.6; voice.tick(dt); return dt; }, voice = new Voice(o.say, t => { g.ui.hush(!!t); g.ui.say(t); }), help = (t: string) => voice.help(t);
   const my = () => h.here + 0.55, side = () => -0.08 + 0.46 * h.me.side, mine = new THREE.Vector3(); let stay = 0, close = 0, lean0 = false;
   const set = () => { const s = h.fall?.let ? stay : my(), q = path(s, side()); mine.set(q.x, q.y, q.z); g.pl.place(q.x, q.y + 0.02, q.z, q.ry); return s; };
   const show = (dt: number, on = true) => { const s = on ? set() : my(); crew.show(dt, { x: h.x, b: h.b, v: h.v, pull: h.pull, folk: h.folk, stuck: h.stuck, down, bump, you: { on, lean: h.me.lean, steps: h.me.steps, side: h.me.side, s, pull: h.pull, stick: o.again }, knock: h.lead || h.stuck ? -1 : knock, bargeAt: { off, yaw } }, n => (h.out === n ? 0.7 : 0)); knock = 0; };
@@ -73,9 +73,9 @@ export function* haul(g: Game, o: Haul): Act<number> {
       };
       if (!h.stuck) break; const went = yield* rock(); if (!went) return 2;
     }
-    g.ui.say(''); if (!o.again && c.part < UP - 1) { yield* g.cut(() => { team.busy = 0; g.rope = null; g.cutCam = null; g.camSnap = 0; g.ui.letterbox(false); /* at the first rest one stands where the others sit down, at the second in front of whoever looks after the straps */ const q = path(my() + (c.part ? 1.1 : -2.3), -0.2); g.pl.place(q.x, q.y + 0.05, q.z, q.ry); g.yaw = q.ry + Math.PI; g.pitch = -0.08; team.course = null; o.dark(c.part + 1); }, DARK); return c.part + 1; }
+    g.ui.hush(false); g.ui.say(''); if (!o.again && c.part < UP - 1) { yield* g.cut(() => { team.busy = 0; g.rope = null; g.cutCam = null; g.camSnap = 0; g.ui.letterbox(false); /* at the first rest one stands where the others sit down, at the second in front of whoever looks after the straps */ const q = path(my() + (c.part ? 1.1 : -2.3), -0.2); g.pl.place(q.x, q.y + 0.05, q.z, q.ry); g.yaw = q.ry + Math.PI; g.pitch = -0.08; team.course = null; o.dark(c.part + 1); }, DARK); return c.part + 1; }
     yield* glide(); return UP;
-  } finally { g.rope = null; team.hung = team.course = null; team.busy = 0; crew.hide(); const a = mate(); if (a) a.hide = false; g.ui.say(''); }
+  } finally { g.rope = null; team.hung = team.course = null; team.busy = 0; crew.hide(); const a = mate(); if (a) a.hide = false; g.ui.hush(false); g.ui.say(''); }
 
   /** The barge lies across the stream and on a rock. The others hold it; somebody has to go back along the rope, past all of them, and that is whoever is in the last loop but the dead. True when it is free. */
   function* rock(): Act<boolean> {

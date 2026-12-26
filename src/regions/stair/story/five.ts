@@ -10,7 +10,7 @@ export const beats: Beat[] = [
   { id: 'five_plane', who: 'imrae', when: c => said(c, 'imrae_first') && before(c), *say() {
     yield "*~n On his table, between two weights, lies a carpenter's plane. There is still a curl of pear wood in it, no longer than a finger."; yield '~n I borrowed that on the night of the fire, from a man who has never asked for it back, and so I have never had to tell him what it was for.';
     const i = yield ['What was it for?', 'I can take it back to him.']; yield i === 0 ? '~n For one line, which was true, and quite short, and I was surprised how quickly it went.' : '~n You are very kind, but he would look at the blade, and then he would know that it was not a door.'; } },
-  { id: 'five_bolt', who: 'gant', when: c => said(c, 'gant_first') && before(c), *say() {
+  { id: 'five_bolt', who: 'gant', when: c => said(c, 'gant_first') && c.is('gant_hinge' as any) && before(c), *say() {
     yield '*~n In a hollow in the stone, beside the hinge, lies an iron bolt. It is as long as your arm, and you need both hands for it.'; yield '~n That held the whole stair, that night. They all pushed from above. They wanted to see the fire. ~n It held.';
     const i = yield ['Until when?', '(Give it to him.)']; yield i === 0 ? '~n Until six. ~n It is always until six.' : '*~n He lays it back into the hollow. It fits exactly.'; } },
   { id: 'five_handle', who: 'eda', when: c => said(c, 'eda_meadow') && said(c, 'sink') && before(c), *say() {
