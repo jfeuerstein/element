@@ -68,12 +68,12 @@ const b2: Place = {
   *live(here): Generator<void, Life | void> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes); if (P) return { look(eye, sun) { P.look(eye, sun); } }; },
 };
 const b3: Place = {
-  id: 'b3', at: FRAMES[2].out(0, 0), r: 130,
+  id: 'b3', at: FRAMES[2].out(0, 0), r: 130, near: 425,
   *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* third(names(kit, kits)), kits }; },
   *live(here): Generator<void, Life | void> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes); if (P) return { look(eye, sun) { P.look(eye, sun); } }; },
 };
 const b4: Place = {
-  id: 'b4', at: F4.out(0, 0), r: 170,
+  id: 'b4', at: F4.out(0, 0), r: 170, /* from the Bench it is there; down in the gorge, where rock stands before it, it would be a million triangles for nothing */ near: 425,
   *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* build(names(kit, kits)), kits }; },
   *live(here): Generator<void, FourthLife> {
     const D = here.data as Built, N = D.notes, P = yield* dressed(here, D.kits, N), R = running(id => here.mover(id)); yield; let t = 0, late = 0, who = { x: 0, y: 0, z: 0 };
