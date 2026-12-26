@@ -13,7 +13,7 @@ const soft = (u: number) => { u = Math.max(0, Math.min(1, u)); return u * u * (3
 export class Swing {
   phase: Phase = 'near'; t = 0; /** which way the pole points, and how fast it turns; plus is to the left */ w = 0; /** the basket beside the end of the pole, metres along the way it goes, and its speed */ x = 0; v = 0; /** 0 at the post, 1 at the end */ slide = 0; /** 0 the tail lies down and the end points up, 1 carried level over the heads */ hold = 0; /** 0 up, 1 as low as a deck */ low = 0; push = 0; wet = 0; said: string[] = [];
   /** `over`: whether there is a deck under the basket when the pole points there, and where it would come down on it; null over the water */
-  /** 0 in hand, 1 it lies: slid out through its post, its end in the water */ lay = 0; private from = 0; private goal = 0;
+  /** 0 in hand, 1 it lies: slid out through its post, its end in the water */ lay = 0; private from = 0; private goal = 0; /** a key pressed a moment too early still counts */ private asked = 0;
   /** `ends`: as far as one can walk round with it, smallest and greatest angle; `skill`: 1 for whoever does it for the first time, more for whoever knows it */
   constructor(public a: number, private over: (a: number) => { a: number } | null, private ends?: readonly [number, number], private skill = 1) {}
   private to(p: Phase) { this.phase = p; this.t = 0; this.said.push(p); }
@@ -23,12 +23,12 @@ export class Swing {
   /** He thinks better of it: the basket comes home with what is in it, and the pole goes back to where it waited. */ home(goal: number) { if (this.phase === 'up') { this.from = this.a; this.goal = goal; this.to('back'); } }
   /** Where the middle of the basket is over the ground: which way from the post, and how far. */ get at() { return this.a + this.x / POLE.out; }
   step(dt: number, k: Turn) {
-    this.t += dt; const free = this.phase === 'up' || this.phase === 'dip', u = free ? +k.left - +k.right : 0, was = this.w;
+    this.t += dt; this.asked = k.down ? 0.35 : this.asked - dt; const free = this.phase === 'up' || this.phase === 'dip', u = free ? +k.left - +k.right : 0, was = this.w;
     this.push = near(this.push, u, 1 - Math.exp(-dt / 0.12)); const heavy = this.phase === 'dip' ? 0.25 : 1; this.w += (FEEL.push * this.skill * heavy * u - (u ? FEEL.run : this.phase === 'up' ? FEEL.stop : 7) * this.w) * dt; this.a += this.w * dt; if (this.ends && free) { const [lo, hi] = this.ends, a = Math.max(lo, Math.min(hi, this.a)); if (a !== this.a) { this.a = a; this.w = 0; } }
     /* the basket is pulled along by the end of the pole, and hangs behind it */ const pull = (this.w - was) / dt; this.v += (-FEEL.cord * FEEL.cord * this.x - (this.phase === 'up' ? FEEL.calm : 3.2) * this.v - FEEL.lag * POLE.out * this.slide * pull) * dt; this.x += this.v * dt;
     this.wet = Math.max(0, this.wet - dt / 2.5);
     if (this.phase === 'out') { this.slide = soft(this.t / RUN); this.hold = near(this.hold, this.t < RUN * 0.8 ? /* the end goes right down, and it runs */ 2.1 : 1, 1 - Math.exp(-dt / 0.12)); if (this.t > RUN) { this.slide = 1; if (this.t > RUN + LIFT * 0.4) this.to('up'); } }
-    else if (this.phase === 'up') { this.hold = near(this.hold, 1, 1 - Math.exp(-dt / 0.15)); this.low = near(this.low, 0, 1 - Math.exp(-dt / 0.18)); if (k.down && this.t > 0.2) { this.to('down'); } }
+    else if (this.phase === 'up') { this.hold = near(this.hold, 1, 1 - Math.exp(-dt / 0.15)); this.low = near(this.low, 0, 1 - Math.exp(-dt / 0.18)); if (this.asked > 0 && this.t > 0.2) { this.asked = 0; this.to('down'); } }
     else if (this.phase === 'down') { this.low = soft(this.t / FALL); const d = this.over(this.at); if (d) /* it is taken a little to where there is room for it */ this.a += (d.a - this.at) * (1 - Math.exp(-dt / 0.14)); if (this.t >= FALL) { if (d) { this.low = 1; this.to('held'); } else { this.wet = 1; this.to('dip'); } } }
     else if (this.phase === 'dip') { this.low = 1 + 0.8 * Math.sin((Math.min(1, this.t / DIP) * Math.PI)); if (this.t >= DIP) this.to('up'); }
     else if (this.phase === 'off') { this.w = 0; this.hold = 1; this.low = near(this.low, 0, 1 - Math.exp(-dt / 0.16)); this.a = near(this.from, this.goal, soft((this.t - 0.3) / 1.5)); this.slide = 1 - soft((this.t - 0.6) / 0.9); const was = this.lay; this.lay = soft((this.t - 1.35) / 0.9); if (was < 1 && this.lay >= 1) this.said.push('lies'); }
