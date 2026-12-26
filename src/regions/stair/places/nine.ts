@@ -9,7 +9,7 @@ export const NINE: readonly Boat[] = [
   { id: 'wheels', long: 12, wide: 4.8, apart: [-38.38,-10.05,0.67], ring: [-30.03,-4.85,0.85], stand: [-36.27,0.81] },
   { id: 'doors', long: 10.4, wide: 4.6, apart: [-21.5,-19.08,0.02], ring: [-20.65,-12.14,0.46], stand: [-27.93,-9.8] },
   { id: 'oranges', long: 11.6, wide: 4.4, apart: [-2.82,-15.23,-0.48], ring: [-9.35,-15.08,0.08], stand: [-16.18,-12.59] },
-  { id: 'signs', long: 11.6, wide: 4.8, apart: [-3.46,0.07,-1.1], ring: [-4.11,-6.47,-1.81], stand: [-5.34,-13.89] },
+  { id: 'signs', long: 11.6, wide: 4.8, apart: [-3.46,0.07,-1.1], ring: [-4.11,-6.47,-1.81], stand: [-5.4,-14.4] },
   { id: 'fish', long: 11, wide: 4.6, apart: [-14.46,10.13,-2.29], ring: [-9.28,4.33,-2.22], stand: [-6.92,-2.11] },
   { id: 'ends', long: 12, wide: 4.4, apart: [-22.32,2.86,-2.29], ring: [-18.57,12.18,-2.63], stand: [-11.58,4.72], bow: 0.75 },
   { id: 'change', long: 11, wide: 4.6, apart: [-29.53,23.91,3.01], ring: [-30.17,15.87,-3.04], stand: [-22.29,15.99] },
