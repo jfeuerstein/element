@@ -18,7 +18,7 @@ import { draw, HANG, type Stand, Tread } from './carry';
 import { menus, team } from './haul';
 import { Soft } from './soft';
 import type { Spot } from './where';
-import { seat } from '../places/afloat';
+import { seat } from '../places/bathers';
 /** Softwater as it is played: he who has the rope of the felt roof, and the roof that goes up when somebody leans with him. The rule is in game/felt.ts, the roof itself in places/eighth.ts (`Softwater`), what his body does in chores.ts, the words in story/upper.ts. In a save: `st_roof` the day on which it went up with you; what became of him `st_hask` since `st_d_hask` (story/upper.ts). */
 type P3 = THREE.Vector3; type Put = (q: Spot, r: number, label: string, fn: () => void, pri?: number) => void;
 const F = FRAMES[7], Q = F.b.level + QUAY, STEP = 1 / 120, HER = 'stair.hask';

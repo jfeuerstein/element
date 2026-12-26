@@ -11,7 +11,7 @@ import type { Here } from '../../../world/contract';
 import type { V3 } from '../../../models/sdf';
 import { behind, crane, type Crew, doing, type Doing, PACE, type Person, within, WORK } from './folk';
 import { BATH, FRAMES } from './plan';
-import { afloat } from './afloat';
+import { afloat } from './bathers';
 /** Within how many metres of the eye a walker is a full figure, and how much further before they are a small one again. */
 export const NEAR = 30, BACK = 5, /** beyond this whoever has a task is a small figure too */ TASK = 48, /** beyond this the shadow of a full figure is thrown by a small one, all of them in one call */ DARK = 17;
 /** A small figure: a coat, a head with hair or a hat, two arms and two legs that swing. aK: how far a part swings (legs and arms go against each other) and which colour it takes: 0 coat, 1 skin, 2 hair, 3 legs, 4 what is carried. */
