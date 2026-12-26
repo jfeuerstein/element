@@ -6,6 +6,7 @@ import { inkMat } from '../../../render/ink';
 import type { Here } from '../../../world/contract';
 import type { Get, Notes } from './breadwater';
 import { notes, using } from './breadwater';
+import { flight } from './city';
 import { bench } from './dress';
 import { BED, DOWN11, GARDENS, gardenId, GR, LAND, OLDBED, outline } from './green';
 import { ROPE, SILVER, WOOD } from './hourwater';
@@ -57,7 +58,7 @@ function oldbed(k: Kit) {
   /* the fig: low, broad, grey, as old as the bed */ const fx = x + 4.6, fz = z + 2.0; for (let i = 0; i < 5; i++) { const a = i * 1.26 + 0.4; g.tube([[fx, y - 0.1, fz], [fx + Math.cos(a) * 0.7, y + 1.0, fz + Math.sin(a) * 0.7], [fx + Math.cos(a) * 1.7, y + 1.9, fz + Math.sin(a) * 1.5]], 0.22, 0.09, 6, 0x9a9486); g.blob(0.95, [0x4f7f3e, 0x5f8f48, 0x437238][i % 3], fx + Math.cos(a) * 1.7, y + 2.2, fz + Math.sin(a) * 1.5, 0.62, 0.26, 2, 0.32); } g.blob(1.1, 0x5f8f48, fx, y + 2.7, fz, 0.6, 0.26, 2, 0.32); k.colCyl(0.35, 2, fx, y, fz, { surf: 'wood' }); bench(k, x - 3.6, z + 3.2, y - 0.1, PI, 1.9); g.box(0.1, 2.2, 0.1, WOOD, x - 6.2, y, z + 2.6); k.lantern(x - 6.2, y + 1.95, z + 2.9, 0.2, 0xffb45a, 0.2); g.beam([x - 6.2, y + 2.15, z + 2.6], [x - 6.2, y + 2.2, z + 3.0], 0.05, WOOD); for (let i = 0; i < 24; i++) { const [X, Z] = at(i * 1.27, 0.72); leaf(g, X, y - 0.02, Z, i * 2.4, 0.34, 0.06, 0.3, LEAF[i % 4], LEAF[2]); }
 }
 export function* greenlid(kit: Get): Generator<void, Notes> {
-  const P = notes(), use = using(kit, 'stair.11', F), k = use('stair.11'); k.asOne(() => { down(k); oldbed(k); }); yield; const u = use('stair.11.land', F12); u.asOne(() => under(u)); yield;
+  const P = notes(), use = using(kit, 'stair.11', F), k = use('stair.11'); k.asOne(() => { down(k); oldbed(k); }); yield; /* on along the left quay, up to the rim of the Twelfth */ flight(kit('city.11'), 12); yield; const u = use('stair.11.land', F12); u.asOne(() => under(u)); yield;
   for (let i = 0; i < 8; i++) { const m = kit(gardenId(i)); m.loose = true; m.at(0, 0, 0, 0); m.asOne(() => { lid(m.g, i, false); TOP[i](m.g, BED.y + 0.1); }); const O = BED.cut * 0.62; for (const [w, d] of [[BED.w - 2 * O, BED.d], [BED.w, BED.d - 2 * O]]) m.col(w, 0.7, d, 0, BED.y - 0.7, 0, { surf: 'wood', dyn: true }); if (i === 2) m.col(2.4, 2.3, 1.8, -2.1, BED.y, -0.6, { surf: 'wood', climb: false, dyn: true }); if (i === 3) m.colCyl(0.4, 2.4, 0.4, BED.y, 0, { surf: 'wood', climb: false, dyn: true }); yield; } return P;
 }
 
