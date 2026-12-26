@@ -2,6 +2,9 @@
   "src/game/acts.ts": {
     "uniform": [1, "how bright the lamp in the water is, not a place"]
   },
+  "src/game/acts2.ts": {
+    "copies": [1, "the bells in wool: counted from the middle of their own room, whose group carries the place"]
+  },
   "src/game/airs.ts": {
     "matrix": [2, "only which way a head leans"],
     "copies": [1, "seat() before the first one, and P - O"]

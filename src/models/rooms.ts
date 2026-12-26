@@ -8,6 +8,7 @@ import { KNOCKS } from '../data/knocks';
 import { addPack, type Pack } from './parts';
 import * as HOME from './home.data';
 import { border, hatch, sail, tide } from './plans';
+import { bells, goose, oven, root, ship } from './plans2';
 export type V3 = [number, number, number];
 
 /** A window at the front of a house: the middle of its sill in the world, and how large the paper is. */
@@ -112,9 +113,9 @@ export function* bowls(k: Kit): Generator<void, Room> {
   return r;
 }
 
-const PLANS: Record<string, (k: Kit) => Generator<void, Room>> = { bowls, tide, sail, hatch, border };
+const PLANS: Record<string, (k: Kit) => Generator<void, Room>> = { bowls, tide, sail, hatch, border, root, bells, oven, ship, goose };
 /** Which door leads into which room: the place, and the how manieth house of it. */
-const ROOMS: Record<string, string> = { harbour2: 'bowls', harbour19: 'tide', harbour1: 'sail', flats0: 'hatch', tollgate0: 'border' };
+const ROOMS: Record<string, string> = { harbour2: 'bowls', harbour19: 'tide', harbour1: 'sail', flats0: 'hatch', tollgate0: 'border', terns6: 'root', mirror0: 'bells', fold13: 'oven', fold4: 'ship', windharp0: 'goose' };
 export const planned = (id: string) => id in PLANS;
 /** The parts of `tools/blender/props/homes`: asked for before the first house is built. */
 export const furnish = () => addPack('homes', HOME as Pack);
