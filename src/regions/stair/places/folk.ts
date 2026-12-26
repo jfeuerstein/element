@@ -85,6 +85,7 @@ export const WORK: Record<'knead' | 'haul' | 'lean' | 'count' | 'offer' | 'queue
   lean: [{ h: 0.965, by: [0.04, -0.2], hip: [-0.1, 0.34, -0.1], chest: [0.08, 0.34, 0.06], head: [0.1, -0.42, 0], l: F(0.09, -0.12, 0.3), r: F(-0.14, -0.02, -0.4, 0, -0.1), arm: 24, turn: 1, L: SILL, R: other({ ...SILL, at: [-0.36, -0.5, 0.5] }) }, { h: 0.965, by: [0.04, -0.2], hip: [-0.1, 0.34, -0.1], chest: [0.1, 0.32, 0.06], head: [-0.25, -0.38, 0.05], l: F(0.09, -0.12, 0.3), r: F(-0.14, -0.02, -0.4, 0, -0.1), arm: 24, turn: 1, L: SILL, R: other({ ...SILL, at: [-0.36, -0.5, 0.5] }) }],
 };
 /** Is it between these two hours? Over midnight too. */
+/** How fast everybody goes who walks about: 1. While the Hour Bell sounds, 0, and for some steps afterwards more than 1. */ export const PACE = { now: 1 };
 export const within = (h: number, [a, b]: [number, number]) => (a < b ? h >= a && h < b : h >= a || h < b);
 const OTHER = new Map<Person, Person>();
 /** What somebody does at this hour; null: they are not to be seen. */
