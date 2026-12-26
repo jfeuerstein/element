@@ -43,7 +43,8 @@ export class Homes {
   at(d: DoorAt, x: number, z: number, room = true): [number, number] { const c = Math.cos(d.ry), s = Math.sin(d.ry), q = room ? -2.5 : 0; return [d.x + x * c + (z + q) * s, d.z - x * s + (z + q) * c]; }
 
   // ── building, a little in each frame
-  private want(d: DoorAt) { let q = this.live.get(d.id); if (!q) { const i = DOORS.indexOf(d); q = { d, i, job: null, name: 'room/' + d.id, stage: new THREE.Group(), pair: this.pair(), used: 0, bits: {}, lamps: [], n: {} }; q.job = this.build(q); this.live.set(d.id, q); if (this.live.size > KEPT) { const old = [...this.live.values()].filter(o => o !== q && o !== this.in).sort((a, b) => a.used - b.used)[0]; if (old) this.drop(old); } } q.used = this.g.w.time; return q; }
+  /** the room he is on his way into: never the one that makes room for another */ private next: Live | null = null;
+  private want(d: DoorAt) { let q = this.live.get(d.id); if (!q) { const i = DOORS.indexOf(d); q = { d, i, job: null, name: 'room/' + d.id, stage: new THREE.Group(), pair: this.pair(), used: 0, bits: {}, lamps: [], n: {} }; q.job = this.build(q); this.live.set(d.id, q); if (this.live.size > KEPT) { const old = [...this.live.values()].filter(o => o !== q && o !== this.in && o !== this.next).sort((a, b) => a.used - b.used)[0]; if (old) this.drop(old); } } q.used = this.g.w.time; return q; }
   private *build(q: Live): Generator<void, void> {
     const w = this.g.w, { t, ph } = w, room = yield* roomOf(q.d, q.i, t, ph), k = room.kit, it = k.cutting(); let c = it.next(); while (!c.done) { yield; c = it.next(); } yield; const mesh = k.take(c.value); yield;
     const S = q.stage, Y = deepOf(q.i), [X, Z] = this.at(q.d, 0, 0), H = HOMES[q.d.id], P = room.spots, put = (n: string, o: THREE.Object3D, s: [number, number, number, number]) => { o.position.set(s[0], s[1], s[2]); o.rotation.y = s[3]; S.add(o); q.bits[n] = o; }, lit = ACTS[q.d.id].lamp; S.position.set(X, Y, Z); S.rotation.y = q.d.ry; S.visible = false;
@@ -70,7 +71,7 @@ export class Homes {
   private hold: (() => void) | null = null;
   private *dark(f: () => void): Co { const F = this.g.ui.fade.style; F.transition = 'opacity .14s linear'; this.g.fade(1, '#2a1d14'); yield 0.15; f(); yield () => true; this.g.fade(0, '#2a1d14'); }
   enter(o: Out) {
-    const g = this.g, p = g.pl, d = o.d, q = this.want(d), me = this; g.state = 'cine'; g.dismount(); g.w.fx.clear();
+    const g = this.g, p = g.pl, d = o.d, q = this.want(d), me = this; this.next = q; g.state = 'cine'; g.dismount(); g.w.fx.clear();
     g.run((function* (): Co {
       me.eye = { yaw: d.ry, pitch: -0.16 }; const s0 = me.at(d, 0.04, 0.5, false); yield* me.walk(s0, 2.4, d.ry + Math.PI, d.y, front(me.doors.from(d, p.p.x, p.p.z), [0.04, 0.5]).slice(0, -1).map(q => me.at(d, q[0], q[1], false))); yield* me.open(o.L, d, false, 0, d.y); o.col.y0 = -900; o.col.y1 = -899; me.finish(q); yield* me.walk(me.at(d, 0, -0.35, false), 2.5, undefined, d.y);
       yield* me.dark(() => { me.hold = null; grab.w = 0; me.arrive(q); const [x, z] = me.at(d, 0, q.room!.d / 2 - 0.85); p.place(x, deepOf(q.i) + 0.02, z, d.ry + Math.PI); /* the eye comes round from beside him: behind him is the wall */ const s = me.side(q); g.yaw = d.ry + s * TU.inFrom; g.pitch = -0.16; g.camSnap = 0; me.eye = { yaw: d.ry + s * TU.inTo, pitch: -0.2 }; q.pair.L.a = 1; swing(q.pair.L, 0, 0.62); o.L.a = o.L.to = 0; o.L.t = 1; o.col.y0 = d.y; o.col.y1 = d.y + d.h; });
@@ -89,7 +90,7 @@ export class Homes {
   /** On which side of him the eye has more room while he walks in: 1 or -1. A post or a hanging cloth may stand in the way on one. */
   private side(q: Live) { const g = this.g, a = TU.inFrom, b = TU.inTo, of = (s: number) => Math.min(...[[0.85, a], [1.45, (a + b) / 2], [2.05, b]].map(([back, y]) => { const [x, z] = this.at(q.d, 0, q.room!.d / 2 - back), yaw = q.d.ry + s * y, p = -0.18, v = new THREE.Vector3(Math.sin(yaw) * Math.cos(p), -Math.sin(p), Math.cos(yaw) * Math.cos(p)); return g.room({ x, y: deepOf(q.i), z }, TU.camHeight, yaw, v, g.dist * 0.7, new THREE.Vector3()); })); return of(-1) > of(1) + 0.25 ? -1 : 1; }
   /** Inside: nothing of the open country is drawn any more, and whoever is along stands where he is in nobody's way. */
-  private arrive(q: Live) { const g = this.g, w = g.w; this.in = q; q.used = w.time; w.ph.indoor = true; w.inside = q.name; q.stage.visible = true; this.sunT = 0; w.relight(); const h = HOMES[q.d.id].host, home = h && w.actors.by.get(h.id); if (home) w.actors.ensure(home); const a = g.s.ally ? w.actors.by.get(g.s.ally) : null, s = q.room!.spots.ally; if (a) { const [x, z] = this.at(q.d, s[0], s[2]); w.actors.place(a, x, deepOf(q.i), z, s[3] + q.d.ry); a.hide = false; a.tx = x; a.tz = z; a.run = 0; } }
+  private arrive(q: Live) { const g = this.g, w = g.w; this.in = q; this.next = null; q.used = w.time; w.ph.indoor = true; w.inside = q.name; q.stage.visible = true; this.sunT = 0; w.relight(); const h = HOMES[q.d.id].host, home = h && w.actors.by.get(h.id); if (home) w.actors.ensure(home); const a = g.s.ally ? w.actors.by.get(g.s.ally) : null, s = q.room!.spots.ally; if (a) { const [x, z] = this.at(q.d, s[0], s[2]); w.actors.place(a, x, deepOf(q.i), z, s[3] + q.d.ry); a.hide = false; a.tx = x; a.tz = z; a.run = 0; } }
   private part() { const g = this.g, q = this.in!; q.stage.visible = false; this.in = null; g.w.inside = ''; g.w.ph.indoor = false; g.w.relight(); if (g.s.ally) { const a = g.w.actors.by.get(g.s.ally); if (a) a.hide = true; } }
 
   // ── each frame, after the world has moved and before anybody is drawn
