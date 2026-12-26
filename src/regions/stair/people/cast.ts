@@ -3,7 +3,7 @@ import type { Who } from '../../../data/cast';
 import type { Bearing } from '../../../models/bearing';
 import type { Stance } from '../../../models/stance';
 import type { Look } from '../../../models/people';
-import { mirror, type Draw, type Hand } from '../../../models/moves';
+import type { Draw, Foot, Hand } from '../../../models/moves';
 const who = (id: string, name: string, role: string, at: [number, number, number?, number?], look: Look, o: Partial<Who> = {}): Who => ({ id: `stair.${id}`, name, role, at, look: { id: `stair.${id}`, seed: [...id].reduce((a, q) => (a * 31 + q.charCodeAt(0)) % 997, 7), ...look }, ...o });
 export const PEOPLE: Who[] = [
   who('eda', 'Eda', 'Keeper of the Twelfth', [798, -2371], { edge: 'neck', fore: 'bare', foot: 'boot', stand: 4, build: 'reed', scale: 1.045, legs: 'bare', rest: 0, face: 2, own: { wd: -0.075, len: 0.085, hol: 1, ck: 0.007, jw: 0.002, ch: 0.004, cd: 0.004, nl: 0.0072, hump: 0.75, nt: -0.0045, nw: 0.002, ex: -0.0006, eh: -0.44, ew: -0.06, et: -0.0022, by: -0.0016, er: 0.32, mw: 0.24, nk: -0.003, mid: 1.8, mc: 0.6, ms: 1.6, mp: -0.4 }, bangs: 'up', brow: 1.5, skin: 0x935f3e, hair: 0xf1ede3, eye: 0x7f9a92, fem: 1, age: 'elder', hairStyle: 'bun', sleeve: 'wide', cut: 'robe', length: 'knee', neck: 'cross', belt: 'wide', coat: 0xbfae72, trim: 0x23616b, under: 0xe4dbc4, pants: 0x5d564b, sash: 0x4d463c, boot: 0x3b3733, panel: 0xd9d2bf, scarf: 0, piece: ['stair.eda.ladle'] }, { pitch: 0.8, pose: 'idle' }),
@@ -20,6 +20,9 @@ const RIM: Hand = { at: [0.2, 0.56, 0.12], el: [1, -0.3, -0.1], fist: 0.12, f: [
 const HOLD: Hand = { at: [-0.08, -0.3, 0.42], el: [1, -0.9, -0.1], fist: 0.9, f: [-0.8, 0.5, 0], p: [0, 0, -1] };
 /** One forearm up the other sleeve. */
 const CUFF: Hand = { at: [-0.35, -0.5, 0.36], el: [1, -0.6, -0.15], fist: 0.5, f: [-1, 0, 0.05], p: [0, -0.3, -1] };
+/** `mirror` of moves.ts once more: this script also starts in the worker, where nothing of what draws people is there to be called (`tools/pack.mjs`). */
+type T3 = [number, number, number]; const mv = (v: T3): T3 => [-v[0], v[1], v[2]], mt = (v: T3): T3 => [-v[0], v[1], -v[2]], mh = (h: Hand): Hand => ({ ...h, at: mv(h.at), to: h.to && mv(h.to), el: mv(h.el), f: h.f && mv(h.f), p: h.p && mv(h.p) }), mf = (f: Foot): Foot => ({ ...f, at: [-f.at[0], f.at[1]], ball: f.ball && [-f.ball[0], f.ball[1]], yaw: -f.yaw, knee: f.knee && -f.knee });
+const mirror = (d: Draw): Draw => ({ ...d, by: [-d.by[0], d.by[1]], hip: mt(d.hip), chest: mt(d.chest), head: mt(d.head), L: mh(d.R), R: mh(d.L), l: mf(d.r), r: mf(d.l) });
 /** A drawing and the same turned over, for the next one who wears these clothes; the coil of rope lies on one shoulder only, so there the hands stay and the legs change. */
 const both = (id: string, s: Stance, hands = true): Record<string, Stance> => { const m = mirror({ ...s, L: s.L!, R: s.R!, sk: 0 }); return { [id]: s, [`${id}-`]: { ...s, by: m.by, hip: hands ? m.hip : [-0.12, s.hip[1], m.hip[2]], chest: hands ? m.chest : [0.1, s.chest[1], m.chest[2]], head: m.head, l: m.l, r: m.r, L: hands ? m.L : s.L, R: hands ? m.R : s.R } }; };
 export const STANCES: Record<string, Stance> = {
