@@ -53,7 +53,7 @@ export const officeActs: Act = {
   *make(h, q, put) {
     const F: THREE.InstancedMesh[] = []; for (const c of [0, 2]) { const m = meshOf(own(h, k => front(k, FRONT[c]))), i = new THREE.InstancedMesh(m.geometry, m.material, N / 2); i.frustumCulled = false; q.stage.add(i); F.push(i); yield; } ALL.set(q, { L: F, a: new Float32Array(N), v: new Float32Array(N), at: new Float32Array(N), t: -1 }); put('long', own(h, long), [L.x, LY, LZ, 0]); q.n.out = 0; yield;
   },
-  tick(h, q, dt) {
+  tick(h, q, dt) { frame = dt;
     const g = h.g, C = ALL.get(q)!; if (g.state === 'play' || g.state === 'title') { h.busy = false; if (q.n.out > 0 && !q.n.back) q.n.back = 0.001; }
     /* let go of, it runs home by itself: slowly at first, and then not */ if (q.n.back) { q.n.back += dt * (0.6 + 3.4 * q.n.back); q.n.out = Math.max(0, q.n.out - q.n.back * dt); if (q.n.out === 0) { q.n.back = 0; bang(h, q, C); } } q.bits.long.position.x = L.x + q.n.out;
     if (C.t >= 0) { const was = C.t; C.t += dt; let open = 0, shut = 0; for (let i = 0; i < N; i++) { if (i === ONE) continue; const far = Math.hypot((i % L.n) - L.long[0], Math.floor(i / L.n) - L.long[1]), t0 = 0.016 * far; if (was < t0 && C.t >= t0) C.v[i] = 1.5 + 1.1 * (((i * 37) % 11) / 11); if (C.t > C.at[i]) { C.v[i] = 0; const a = C.a[i]; C.a[i] = Math.max(0, a - dt * (0.12 + 1.2 * (C.t - C.at[i]))); if (a > 0 && !C.a[i]) shut = i + 1; } else if (C.v[i] > 0) { C.a[i] += C.v[i] * dt; C.v[i] = Math.max(0, C.v[i] - 6.5 * dt); } if (C.a[i] > 0) open++; }
@@ -64,13 +64,14 @@ export const officeActs: Act = {
 };
 /** It is home. Every other one jumps open, the near ones first; then they go to again, one after another, and the last one takes its time. */
 function bang(h: Homes, q: Live, C: Case) { const g = h.g, p = spot(h, q, [L.x, LY + 0.2, LZ]); g.au.play('close', p.x, p.y, p.z, 1.2); g.au.play('knock', p.x, p.y, p.z, 1.2); g.w.fx.puff(p.x + 0.1, p.y, p.z, 9, 0xe9dfc8, { v: 0.9, up: 0.4, s: 0.05, life: 0.9 }); C.t = 0; const last = (L.m - 1) * L.n + 1; for (let i = 0; i < N; i++) C.at[i] = i === last ? 4.6 : 1.0 + 2.3 * (((i * 61) % N) / N); }
+/** How long this picture is: the act goes by the clock, not by how often the screen is drawn. */ let frame = 1 / 60;
 function pull(h: Homes, q: Live) {
   const g = h.g, n = q.n, P = q.room!.spots.pull, wide = view(h, q, [1.7, 2.25, 3.35], [-2.3, 0.95, -0.1], 56), end = view(h, q, [L.x + 0.85, LY + 1.2, LZ - 0.06], [L.x + 0.2, LY + 0.05, LZ + 0.01], 48), flank = view(h, q, [0.7, 1.95, 3.5], [-3.1, 1.15, -0.5], 58), along = view(h, q, [L.x + 0.35, LY + 0.62, LZ - 0.05], [L.x + L.reach, LY + 0.25, LZ + 0.06], 50); h.busy = true; g.state = 'cine'; g.ui.letterbox(true); g.skip = false;
   g.run((function* (): Co {
     g.cutCam = wide; yield* h.walk(h.at(q.d, P[0], P[2]), 1.7, P[3] + q.d.ry); let t = 0, grip = 0; const hold = (dt: number) => { grip += dt; const p = spot(h, q, [L.x + n.out + 0.09, LY + 0.14, LZ]); h.doors.touch(smooth(0, 0.25, grip), p.x, p.y, p.z, grip <= dt * 1.5); }, follow = (dt: number) => { hold(dt); const [x, z] = h.at(q.d, L.x + n.out + 0.62, P[2]), p = g.pl; p.p.x = x; p.p.z = z; p.prev.copy(p.p); };
-    yield () => { const dt = 1 / 60; t += dt; hold(dt); return t > 0.35 || !!g.skip; }; g.au.play('peg'); t = 0; let was = 0;
-    /* a drawer; he thinks that this is it; it is not */ yield () => { const dt = 1 / 60; t += dt; const to = 0.52 * smooth(0, 0.7, t) + (L.reach - 0.52) * clamp((t - 1.25) / 3.6) ** 1.15; n.out = to; follow(dt); if (Math.floor(to / 0.35) > was) { was = Math.floor(to / 0.35); const p = spot(h, q, [L.x, LY, LZ]); g.au.play('tick', p.x, p.y, p.z, 0.4); } if (t > 3.3 && t < 4.4) g.cutCam = along; else g.cutCam = wide; return t > 5.0 || !!g.skip; }; n.out = L.reach; follow(1 / 60);
-    t = 0; g.cutCam = end; yield () => { t += 1 / 60; hold(1 / 60); return t > 2.2 || !!g.skip; }; g.cutCam = flank; t = 0; yield () => { t += 1 / 60; hold(1 / 60); return t > 0.7 || !!g.skip; }; h.doors.touch(0, 0, 0, 0); n.back = 0.05; t = 0; yield () => { t += 1 / 60; return (n.out === 0 && ALL.get(q)!.t < 0) || t > 11 || !!g.skip; }; g.skip = false; yield 0.35;
+    yield () => { t += frame; hold(frame); return t > 0.35 || !!g.skip; }; g.au.play('peg'); t = 0; let was = 0;
+    /* a drawer; he thinks that this is it; it is not */ yield () => { t += frame; const to = 0.52 * smooth(0, 0.7, t) + (L.reach - 0.52) * clamp((t - 1.15) / 3.1) ** 1.15; n.out = to; follow(frame); if (Math.floor(to / 0.35) > was) { was = Math.floor(to / 0.35); const p = spot(h, q, [L.x, LY, LZ]); g.au.play('tick', p.x, p.y, p.z, 0.4); } if (t > 2.9 && t < 3.9) g.cutCam = along; else g.cutCam = wide; return t > 4.3 || !!g.skip; }; n.out = L.reach; follow(frame);
+    t = 0; g.cutCam = end; yield () => { t += frame; hold(frame); return t > 1.8 || !!g.skip; }; g.cutCam = flank; t = 0; yield () => { t += frame; hold(frame); return t > 0.7 || !!g.skip; }; h.doors.touch(0, 0, 0, 0); n.back = 0.05; t = 0; yield () => { t += frame; const w = ALL.get(q)!.t; /* the last of them open and close while he may walk again */ return (n.out === 0 && (w < 0 || w > 1.9)) || t > 8 || !!g.skip; }; g.skip = false; yield 0.35;
     h.busy = false; g.cutCam = null; g.camSnap = 0.6; g.ui.letterbox(false); g.state = 'play'; g.inp.flush(); g.save();
   })());
 }
