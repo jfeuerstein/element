@@ -63,7 +63,7 @@ const city: Place = {
 const afar = (id: string, basins: number[], instead?: string): Place => ({
   id, at: FRAMES[basins[0] - 1].out(0, 0), r: 170, near: SIGHT, later: true, instead,
   *build(kit): Generator<void, Plant[]> { const plants: Plant[] = []; for (const n of basins) { far(kit('city.' + n), n, plants); yield; } trees(kit('trees'), plants); return plants; },
-  *live(here): Generator<void, Life | void> { const all = here.data as Plant[]; if (!all.length) return; const P = yield* Plants.make(all, here.mid); here.show(P.group); return { look(eye, sun) { P.look(eye, sun); } }; },
+  *live(here): Generator<void, Life | void> { for (const n of basins) calm(here.kit('city.' + n).mesh); const all = here.data as Plant[]; if (!all.length) return; const P = yield* Plants.make(all, here.mid); here.show(P.group); return { look(eye, sun) { P.look(eye, sun); } }; },
 });
 
 /** The green lids on the Eleventh, seen from elsewhere. */
