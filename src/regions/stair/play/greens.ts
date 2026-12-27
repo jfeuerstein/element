@@ -1,6 +1,6 @@
 import { clamp } from '../../../core/math';
 import { edge, into, type Fix, type Man, type P2, out, type Poling, push, Rafts, type Slab, speedAt } from '../../../game/gardens';
-import { BED, DOWN11, GR, LAND, OLDBED } from '../places/green';
+import { BED, DOWN11, GR, JETTY, LAND, OLDBED } from '../places/green';
 import { FRAMES } from '../places/plan';
 /** The gardens of the Eleventh as they lie and go: what stands round them, where each of them belongs by day and by night, how they make room for whoever comes with a pole, and how Miryel would do it. In the frame of the Eleventh, metres, 0 the water; no picture and no clock but `step`. The rule of the pole itself is in src/game/gardens.ts. */
 const F = FRAMES[10], F12 = FRAMES[11], PI = Math.PI, Q = GR.quay - GR.water, up = (x: number, z: number): P2 => F.into(...F12.out(x, z)), box = (x0: number, x1: number, z0: number, z1: number, by: (x: number, z: number) => P2 = (x, z) => [x, z]): P2[] => [by(x0, z0), by(x1, z0), by(x1, z1), by(x0, z1)];
@@ -11,11 +11,11 @@ export const STILL: Fix[] = [
   { name: 'the lower wall', y: Q, p: box(-GR.w - 12, GR.w + 12, GR.l, GR.l + 12) }, { name: 'the left quay', y: Q, p: box(-GR.w - 12, -GR.w, -GR.l, GR.l) }, { name: 'the right quay', y: Q, p: box(GR.w, GR.w + 12, -GR.l, GR.l) },
   { name: 'the meadow', y: 1.5, p: box(-135, LAND.x0, 50, LAND.z0, up) }, { name: 'the landing', y: LAND.y - GR.water, p: box(LAND.x0, LAND.x1, LAND.z0 - 3, LAND.z1, up) }, { name: 'the wall beside it', y: 12, p: box(6, GR.w + 12, -GR.l - 12, -GR.l) },
   { name: 'the Old Bed', y: OLDBED.y - GR.water, p: (() => { const w = OLDBED.w / 2 - 0.2, d = OLDBED.d / 2 - 0.2, c = 1.4; return ([[-w, -d + c], [-w + c, -d], [w - c, -d], [w, -d + c], [w, d - c], [w - c, d], [-w + c, d], [-w, d - c]] as P2[]).map(([x, z]): P2 => [x + OLDBED.x, z + OLDBED.z]); })() },
-  { name: 'the lock', y: Q, p: box(49.5, 74.5, 24.5, GR.l) }, { name: 'the stair', y: 0, p: box(DOWN11.x - DOWN11.wide / 2 - 0.5, DOWN11.x + DOWN11.wide / 2 + 0.5, GR.l - DOWN11.n * DOWN11.run, GR.l) } ];
+  { name: 'the lock', y: Q, p: box(49.5, 74.5, 24.5, GR.l) }, { name: 'the stair', y: JETTY.y - GR.water, p: box(DOWN11.x - DOWN11.wide / 2 - 0.5, DOWN11.x + DOWN11.wide / 2 + 0.5, JETTY.z0, GR.l) } ];
 export const LANDS = STILL.findIndex(q => q.name === 'the landing') + 100, PEAR = 3, HERS = 0;
 /** On the stair down one steps from a garden without a jump. */ export const ashore = (x: number, z: number) => z > GR.l - 5.2 && Math.abs(x - DOWN11.x) < DOWN11.wide / 2;
 /** Who lies where: at the stair, and with the long side against the landing. */
-export const DOCK = { stair: [DOWN11.x, 42.36, 0] as [number, number, number], land: [...up(-3.2, LAND.z1 + BED.d / 2 + 0.12), SKEW] as [number, number, number] };
+export const DOCK = { stair: [DOWN11.x, JETTY.z0 - BED.d / 2 - 0.1, 0] as [number, number, number], land: [...up(-3.2, LAND.z1 + BED.d / 2 + 0.12), SKEW] as [number, number, number] };
 /** By day: hers at the stair, three beside the way, and at the end two that are tied up, left and right of the last gap; across the gap lies the pear. The eight are called as in places/green.ts. */
 const DAY: [x: number, z: number, a: number][] = [DOCK.stair, [-45, 27, 0.35], [-26, 33, -0.5], [...up(-3.4, LAND.z1 + 9.6), SKEW - 0.1], [...up(13.6, LAND.z1 + 5.4), SKEW + 1.3], [-37, -19, -0.3], [...up(-20.4, LAND.z1 + 4.6), SKEW + 0.25], [-31, 7, 1.2]], TIED = [4, 6];
 /** By night they all lie along the left quay, one behind the other. */ const NIGHT = DAY.map((d, i): [number, number, number] => i === HERS ? d : [-GR.w + BED.d / 2 + 0.25, 37 - (i - 1) * 10.9 - (i > 4 ? 0 : 0), PI / 2]);
@@ -88,6 +88,7 @@ export class Helm {
 }
 /** Once round the boards, for whoever wants to get to the other side. */
 const RING: P2[] = [[-4.3, -2.2], [-3.4, -2.9], [-1.2, -2.95], [1.2, -2.95], [3.4, -2.9], [4.3, -2.2], [4.45, 0], [4.3, 2.2], [3.4, 2.9], [1.2, 2.95], [-1.2, 2.95], [-3.4, 2.9], [-4.3, 2.2], [-4.45, 0]], ringOf = (x: number, z: number) => { let b = 0, d = 1e9; RING.forEach(([a, c], i) => { const e = hyp(a - x, c - z); if (e < d) { d = e; b = i; } }); return b; };
+/** Which way to go next, from one place on a garden to another: along the boards, round what grows. */ export const next = (x: number, z: number, u: number, v: number): P2 => { if (hyp(u - x, v - z) < 1.75 || clear(x, z, u, v)) return [u, v]; const k = ringOf(x, z), n = ringOf(u, v), e = RING[k]; if (k === n) return [u, v]; if (hyp(e[0] - x, e[1] - z) > 0.9) return e; const s = ((n - k + RING.length) % RING.length) <= RING.length / 2 ? 1 : -1; return RING[(k + s + RING.length) % RING.length]; };
 /** Nothing of the bed lies between two places on the boards. */ const clear = (x: number, z: number, u: number, v: number) => { for (let i = 1; i < 8; i++) { const k = i / 8, X = x + (u - x) * k, Z = z + (v - z) * k; if (Math.abs(X) < 3.75 && Math.abs(Z) < 2.3) return false; } return true; };
 /** Somebody who walks on the gardens without a body: for her, and for tests. */
 export class Walker implements Man { y = BED.y; yaw = 0; speed = 0; mode = 'ground'; constructor(public x: number, public z: number) {} go(x: number, z: number) { this.x = x; this.z = z; } stop() { this.speed = 0; } add() {}

@@ -31,6 +31,8 @@ export const TU = {
   bedSoft: 18000, bedCalm: 40000,
   /** The eye: how far off, how high, and how much of the garden's turning it takes along. */
   bedDist: 7.4, bedHigh: 2.6, bedLook: 0.35,
+  /** From how fast on a landing counts as hard, metres a second; her pace on foot, and how fast she lets the garden go when it is she who poles. */
+  bedHard: 0.42, bedWalk: 0.9, bedHers: 1.05,
   /** Width of the light along a figure's edge, and of the line round it, in metres. */
   rim: 0.0125, line: 0.0030, /** how much heavier that line gets in a close-up */ lineClose: 0.8,
 };

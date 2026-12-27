@@ -5,6 +5,10 @@ const F = FRAMES[10];
 export const GR = { water: F.b.level, quay: F.b.level + QUAY, l: F.b.len / 2, w: F.b.wide / 2 } as const;
 /** The lower stair: its middle, how wide, how many steps; the last ones lie under water. */
 export const DOWN11 = { x: -64.5, wide: 3.4, n: 9, run: 0.44, rise: 0.29 } as const;
+/** Planks over the steps that lie under water, as high as a garden. */
+export const JETTY = { z0: 46.08, z1: 47.74, y: GR.water + 0.42 } as const;
+/** The bench at its head, on the wall: one looks out over the water. */
+export const SEAT11 = { x: -68.9, z: 51.7 } as const;
 /** The landing under the Lip, in the frame of the Twelfth: from the edge of the weir down to where a garden touches. `y` its floor. */
 export const LAND = { x0: -10, x1: 3.6, z0: 78, z1: 83.4, y: GR.water + 0.5, steps: [-6.6, 0.2] } as const;
 /** The Old Bed, the only one that stays where it is. */

@@ -54,3 +54,14 @@ export const PUPILS: Person[] = wearing([
   /* the one who sits on the lid, so that nobody lifts it */ P('tf.lid', 'sit', tubAt(11)[0] + 0.3, LIDTOP - 0.33, tubAt(11)[2], PI / 2 + 0.15, { ...face({ ...kid, fem: 1 }), scale: 0.92 }, { hours: [16.5, 23.5] }),
 ]);
 export const TENTH: Crew = { task: 36, people: PUPILS, walkers: [], walks: [], frame: 10 };
+
+const F11 = FRAMES[10], BEDTOP = 0.52, WALKS = 0.42;
+/** On garden `i` of the Eleventh (places/green.ts), at x, z of it. Where the garden is says whoever moves it, so the place written here is only where it lies in the morning. `high`: on the earth in the middle, a hand over the boards. */
+const grows = (id: string, does: Person['does'], i: number, x: number, z: number, yaw: number, look: Person['look'], o: Partial<Person> = {}, high = false) => P(id, does, [-64, -45, -26, 6, 18, -37, -12, -31][i] + x, F11.b.level + (high ? BEDTOP : WALKS), [42, 27, 33, -30, -36, -19, -32, 7][i] + z, yaw, look, { afloat: high ? BEDTOP : WALKS, aboard: [i, x, z, yaw], hours: [4.5, 21.5], ...o });
+/** One on every garden, three under the pear, and on Miryel's a young man in a guild coat, who is careful not to look at the water. */
+export const GARDENERS: Person[] = wearing([
+  grows('gl.guild', 'stand', 0, -3.62, -2.12, 0.95, robe(0x3b4a63, 0xe3c873, { build: 'slight' }, 's_desk'), {}, true),
+  grows('gl.pear1', 'low', 3, 1.75, 0.95, 0.75, vat(0x7d8f4a, 0xf0dca8, { ...kid, fem: 1, scale: 0.94 }), {}, true), grows('gl.pear2', 'low', 3, 1.7, -0.95, 2.35, vat(0xb9743c, 0x35608c, { ...fem }), {}, true), grows('gl.pear3', 'low', 3, -0.75, -1.2, -2.7, vat(0x5f7f86, 0xe6c88a, { ...old, stout: 1.1 }), {}, true),
+  grows('gl.cabbage', 'rake', 1, 1.2, 3.02, PI, vat(0x4f7f6a, 0xf0dca8, { ...fem, stout: 1.12 })), grows('gl.hens', 'stand', 2, 2.5, 3.0, -2.6, vat(0xc9a03c, 0x7a3f34, { ...kid })), grows('gl.pumpkin', 'offer', 4, -2.4, 3.0, PI, vat(0xb8553f, 0xe8dcc0, { ...old })), grows('gl.bees', 'count', 5, -0.8, -3.0, 0, vat(0x6b6f9a, 0xe6c88a, { ...fem, ...old })), grows('gl.sun', 'sweep', 6, 0.6, 3.0, PI, vat(0x35706f, 0xe9c04a, {})), grows('gl.chair', 'sit', 7, -0.4, 0.02, PI / 2, vat(0x8a7f70, 0xc8523a, { ...fem, ...old, stout: 1.15 }), {}, true),
+]);
+export const ELEVENTH: Crew = { people: GARDENERS, walkers: [], walks: [], frame: 11 };
