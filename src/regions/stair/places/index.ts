@@ -32,7 +32,7 @@ import { Smallfry, tenth } from './tenth';
 import { EIGHTH, NINTH, SEVENTH, TENTH } from './upriver';
 import { BELL, basin, F4, type Frame, FRAMES } from './plan';
 import { Plants } from './plants';
-import { type Distant, distant, homes, many, streets, type Street } from './town';
+import { type Distant, distant, fronts, homes, laid, many, streets, type Street } from './town';
 import { bob, FIRST } from './waiting';
 import { chamberOf, FOOT, HATCHED, levelOf, sheets, weirs } from './wet';
 import { Locks } from './water';
@@ -46,15 +46,15 @@ const MID = { x: 0, z: -1280 }, /** from where on the city can be seen at all */
 
 /** Whether one looks down on the Fourth from the upper city. From the Bench it and the Third are the picture, and are there from six hundred metres off; from up here they lie behind and below everything else, a million triangles for two rows of roofs, so the plain model does as it does for every other basin. */
 const ABOVE = { now: false };
-type City = { streets: Street[]; far: Distant; plants: Plant[]; smoke: { x: number; y: number; z: number }[] };
+type City = { streets: Street[]; wares: Street[]; far: Distant; plants: Plant[]; smoke: { x: number; y: number; z: number }[] };
 const city: Place = {
   id: 'city', at: [636, -1918], r: 640, near: SIGHT, later: true,
   *build(): Generator<void, City> {
-    const plants: Plant[] = []; gone(plants); yield; const S = yield* streets(MID, n => TONE[n].wash); return { streets: S, far: distant(S), plants, smoke: homes().flatMap(({ h, n }, i) => ((i * 7 + 3) % (n === 4 ? 9 : 15) ? [] : [{ x: h.x + Math.sin(h.ry) * -1.4, y: h.y + wallTop(h.id) + 3.4, z: h.z + Math.cos(h.ry) * -1.4 }])) };
+    const plants: Plant[] = []; gone(plants); yield; const S = yield* streets(MID, n => TONE[n].wash); return { streets: S, wares: yield* fronts(MID), far: distant(S), plants, smoke: homes().flatMap(({ h, n }, i) => ((i * 7 + 3) % (n === 4 ? 9 : 15) ? [] : [{ x: h.x + Math.sin(h.ry) * -1.4, y: h.y + wallTop(h.id) + 3.4, z: h.z + Math.cos(h.ry) * -1.4 }])) };
   },
   *live(here): Generator<void, Life> {
     const D = here.data as City, N = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; water.put(here.kept('water')); here.level(levelOf(0), FOOT); const tell = () => { for (const n of N) here.level(levelOf(n), water.level(n)); here.level(HATCHED, HOLE.dry ? -99 : water.level(5)); for (const c of water.chambers) if (c.n < 12) here.level(chamberOf(c.n), c.y); }; tell(); for (const p of sheets()) here.pool(p); for (const w of weirs()) here.weir(w); for (const s of D.smoke) here.smoke(s.x, s.y, s.z); yield;
-    for (const q of many(D.streets, D.far)) { here.many(q); yield; } const P = yield* Plants.make(D.plants, here.mid); here.show(P.group); yield;
+    for (const q of [...many(D.streets, D.far), ...laid(D.wares)]) { here.many(q); yield; } const P = yield* Plants.make(D.plants, here.mid); here.show(P.group); yield;
     return { step(dt) { water.step(dt); tell(); }, look(eye, sun) { ABOVE.now = F4.into(eye.x, eye.z)[1] < -180; P.look(eye, sun); } };
   },
 };

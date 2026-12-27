@@ -104,35 +104,45 @@ def interior(p, x0, x1, y0, y1, d=.95, col=0x4a3a2e): # the room behind an open 
     quad(p, (x0, y0, -d), (x1, y0, -d), (x1, y1, -d), (x0, y1, -d), col); quad(p, (x0, y0, 0), (x1, y0, 0), (x1, y0, -d), (x0, y0, -d), 0x7a624c); face(p, [(x0, y0, 0), (x0, y0, -d), (x0, y1, -d), (x0, y1, 0)], [[0, 1, 2, 3]], (1, 0, 0), dim(col, 1.1)); face(p, [(x1, y0, 0), (x1, y0, -d), (x1, y1, -d), (x1, y1, 0)], [[0, 1, 2, 3]], (-1, 0, 0), dim(col, 1.1)); face(p, [(x0, y1, 0), (x1, y1, 0), (x1, y1, -d), (x0, y1, -d)], [[0, 1, 2, 3]], (0, -1, 0), dim(col, .7))
 def flatbread(p, x, y, z, r=.21, rx=0., under=False): # wide as a tray, its rim blown up and dark, the middle pressed down with the fingertips; under: one in a pile, of which only the edge is seen
     p.push(x, y, z, rx, p.r.random() * TAU); w = 1 + p.j(.03); was, p.fine = p.fine, 0 # these are drawn as finely as they need to be
-    if under: p.lathe([(r * .95 * w, .0), (r * w, .02), (r * .95 * w, .044), (r * .84 * w, .05)], 11, [0xa06a36, 0xc08a4c, 0xd09c58], ang=60, wob=.02)
+    if under: p.lathe([(r * .95 * w, .0), (r * w, .024), (r * .92 * w, .05)], 10, [0xa06a36, 0xc48e4e], ang=60, wob=.02)
     else:
-        p.lathe([(r * .94 * w, 0), (r * w, .018), (r * .95 * w, .044), (r * .82 * w, .05), (r * .70 * w, .034), (0, .036)], 11, [0xa06a36, 0xb07a42, 0xcf9850, 0xc08a48, 0xe6bd78], ang=60, wob=.02)
+        p.lathe([(r * .95 * w, 0), (r * w, .022), (r * .86 * w, .05), (r * .70 * w, .034), (0, .036)] if rx < 1 else [(r * w, .012), (r * .86 * w, .05), (r * .70 * w, .034), (0, .036)], 10, [0xa06a36, 0xcf9850, 0xc08a48, 0xe6bd78] if rx < 1 else [0xb07a42, 0xc08a48, 0xe6bd78], ang=60, wob=.02)
         for i in range(5 if rx < 1 else 0): a = i / 5 * TAU; face(p, [(math.sin(a) * r * .40 + math.sin(b) * r * .09, .0385, math.cos(a) * r * .40 + math.cos(b) * r * .09) for b in [q / 5 * TAU for q in range(5)]], [list(range(5))], (0, 1, 0), 0xb8803f)
     p.pop(); p.fine = was
 def steamer(p, x, y, z, lid=False, r=.21): # one tier of a tower of baskets in which buns are steamed: a split-cane band above and below; the topmost has its lid on
-    was, p.fine = p.fine, 0; p.lathe([(r * 1.03, .0), (r * 1.03, .034), (r * .98, .036), (r * .98, .102), (r * 1.03, .104), (r * 1.03, .134), (r * .95, .142)], 12, [0xb8955a, 0x8f6f3e, 0xc9a869, 0x8f6f3e, 0xb8955a, 0xa8864c], x, y, z, ang=40)
-    if lid: p.lathe([(r * .97, .138), (r * .93, .158), (r * .55, .178), (r * .16, .184), (r * .16, .206), (0, .21)], 12, [0x9a7a46, 0xd6bd86, 0xc9ac72, 0x8f6f3e, 0xb8955a], x, y, z, ang=48)
+    was, p.fine = p.fine, 0; p.lathe([(r * 1.03, .0), (r * 1.03, .036), (r * .98, .04), (r * .98, .106), (r * 1.03, .11), (r * 1.03, .142)], 10, [0xb8955a, 0x8f6f3e, 0xc9a869, 0x8f6f3e, 0xb8955a], x, y, z, ang=40)
+    if lid: p.lathe([(r * 1.03, .142), (r * .92, .16), (r * .16, .182), (r * .14, .208), (0, .21)], 10, [0x9a7a46, 0xd6bd86, 0x8f6f3e, 0xb8955a], x, y, z, ang=48)
     p.fine = was
 def leaf(p, kind, x, w, y0, y1, z, ry=0., panel=.62): # one folding or sliding leaf: boards below, lattice above
     p.push(x, 0, z, 0, ry); f = .055; a = w / 2; ring(p, rect(-a, a, y0, y1), rect(-a + f, a - f, y0 + f, y1 - f), .0, .05, TIM); front(p, w - .06, .07, .045, TIM, 0, y0 + panel, 0, .01, sides=''); quad(p, (-a + f, y0 + f, .012), (a - f, y0 + f, .012), (a - f, y0 + panel, .012), (-a + f, y0 + panel, .012), T2(.92)); lattice(p, kind, -a + f, a - f, y0 + panel + .07, y1 - f, .035, .36 if kind == 'scale' else .22); p.pop()
-@part('quayA', fine=1, seed=205, reach=.5, ground=True, gutter=.8)                    # a baker or any other shop: the front is folded away, a counter stands in it, short cloth hangs over it
+@part('quayA', seed=205, reach=.5, ground=True, gutter=.8)                    # a baker or any other shop: the front is folded away, a counter stands in it, short cloth hangs over it
 def _(p):
     arcade(p); foot(p, ((-3, -2.62), (-1.52, 3))); lime(p, -3, 3, 0, Q - .5, 0, ((-2.62, -1.52, 0, 2.16), (-1.2, 2.62, .46, 2.16)))
     quad(p, (-2.62, .02, .01), (-1.52, .02, .01), (-1.52, 2.16, .01), (-2.62, 2.16, .01), OLD); leaf(p, 'scale', -2.36, .56, .06, 2.14, .02); leaf(p, 'scale', -1.80, .56, .06, 2.14, .05); p.box(1.3, .14, .5, STONE1, -2.07, 0, .30, bev=.03); ring(p, rect(-2.72, -1.42, .0, 2.26), rect(-2.62, -1.52, .0, 2.16), 0, .10, TIM)
     interior(p, -1.2, 2.62, .46, 2.16); ring(p, rect(-1.3, 2.72, .40, 2.26), rect(-1.2, 2.62, .46, 2.16), 0, .10, TIM)
-    for y in (1.18, 1.62): p.box(3.7, .05, .34, 0x7a624c, .71, y, -.76, bev=0); [flatbread(p, -.86 + i * .78 + p.j(.10), y + .24, -.70, .21, 1.25) for i in range(5)]
+    for y in (1.18, 1.62): p.box(3.7, .05, .34, 0x7a624c, .71, y, -.76, bev=0)
     p.box(3.86, .07, .62, RAW, .71, .92, .08, bev=.015); front(p, 3.8, .46, .12, T2(.92), .71, .46, .12, .015, sides='')
-    for x, n in ((-.80, 3), (-.30, 2), (2.25, 3)):                              # buns steam in towers of baskets
-        for k in range(n): steamer(p, x + p.j(.012), .99 + k * .145, .14 + p.j(.012), k == n - 1)
-    for i, (x, k) in enumerate(((.35, 4), (.86, 3), (1.40, 4), (1.80, 1))):
-        for j in range(k): flatbread(p, x + p.j(.03), .99 + j * .05, .14 + p.j(.03), .22, 0, j < k - 1)
     curtain(p, -1.2, 2.62, 2.18, .46, .13, 6, [T3(1)])
-@part('quayC', fine=1, seed=223, reach=.5, ground=True, gutter=.8)                    # somebody lives here: five folding leaves, one of them open; a bench, a jar of water, plants
+@part('quayC', seed=223, reach=.5, ground=True, gutter=.8)                    # somebody lives here: five folding leaves, one of them open; a bench, a jar of water, plants
 def _(p):
     arcade(p, lamps=(-1.9, 1.9)); foot(p, ((-3, -2.60), (1.32, 3))); lime(p, -3, 3, 0, Q - .5, 0, ((-2.60, 1.32, 0, 2.16),)); interior(p, -2.6, 1.32, .06, 2.16, .7); ring(p, rect(-2.70, 1.42, 0, 2.26), rect(-2.60, 1.32, .06, 2.16), 0, .10, TIM); w = 3.92 / 5
     for i in range(5): x = -2.6 + (i + .5) * w; (leaf(p, 'wave', x, w - .02, .08, 2.14, .02) if i != 3 else leaf(p, 'wave', -2.6 + 4 * w - .02, w - .02, .08, 2.14, .34, -1.25))
     window(p, 'wave', 1.72, 2.62, 1.12, 1.74, 0); p.box(4.1, .16, .46, STONE1, -.64, 0, .28, bev=.03)
     p.box(1.2, .06, .34, RAW, 2.12, .40, .36, bev=.012); [p.box(.08, .40, .28, OLD, 2.12 + s * .48, 0, .36, bev=0) for s in (-1, 1)]
+# ---- what stands and lies in the open fronts: parts of their own, drawn only beside a house one can walk up to (town.ts). They may be fine, the houses keep to their triangles
+@part('waresA', fine=1, seed=271, reach=.3, gutter=.8)                        # bread on the shelves and in piles on the counter, buns that steam in towers of baskets
+def _(p):
+    for y in (1.18, 1.62): [flatbread(p, -.86 + i * .78 + p.j(.10), y + .24, -.70, .21, 1.25) for i in range(5)]
+    for x, n in ((-.80, 3), (-.30, 2), (2.25, 3)):                              # buns steam in towers of baskets
+        for k in range(n): steamer(p, x + p.j(.012), .99 + k * .145, .14 + p.j(.012), k == n - 1)
+    for i, (x, k) in enumerate(((.35, 4), (.86, 3), (1.40, 4), (1.80, 1))):
+        for j in range(k): flatbread(p, x + p.j(.03), .99 + j * .05, .14 + p.j(.03), .22, 0, j < k - 1)
+@part('waresB', fine=1, seed=272, reach=.3, gutter=.8, ground=True)           # two jars and three sacks under the posts
+def _(p):
+    for x, z, r, h in ((-2.30, .16, .27, .74), (-2.62, .62, .20, .52)): p.lathe([(r * .62, 0), (r, h * .42), (r * .92, h * .72), (r * .55, h * .94), (r * .62, h), (0, h * .97)], 8, [0x7f6a5c, 0x8a7463, 0x86705f, 0x7a6455, 0xb7a27c], x, 0, z, ang=60); hoopy = h * .5; p.lathe([(r * 1.0, hoopy), (r * 1.04, hoopy + .03), (r * .98, hoopy + .06)], 8, CORD, x, 0, z)
+    for x, y, z, a in ((2.28, 0, .26, .2), (2.30, .27, .22, 1.4), (2.66, 0, .62, .7)): p.push(x, y, z, 0, a); p.blob(.30, [0xcfc0a0, 0xbfae8c, 0xd6c9ac][int(a * 5) % 3], 0, .16, 0, sy=.55, sx=1.2, det=1, lump=.07); p.pop()
+@part('waresC', fine=1, seed=273, reach=.3, gutter=.8, ground=True)           # a jar of water, plants in pots
+def _(p):
     p.lathe([(.18, 0), (.30, .20), (.32, .42), (.22, .58), (.25, .64), (.19, .62), (0, .56)], 8, [0x7f6a5c, 0x86705f, 0x7a6455, 0x8a7463, 0x8a7463, 0x86a3a6], -2.82, 0, .92, ang=60); pot(p, 1.55, 0, .80, .17, .26, green=6, L=.5); pot(p, -2.45, 0, 1.02, .11, .18, col=0x8d9a94, green=5, L=.32)
 # ---- the upper floors
 def banner(p, x, y, out): # what is sold here, said by a shape and not by a word: it hangs across the street, so one sees it from far along the quay
@@ -181,16 +191,14 @@ def leaves(p, x0, x1, y0, y1, z, n=2, light=.55): # tall doors of boards that sl
         front(p, w - .14, .09, .035, OLD, a + w / 2, y0 + .55, k + .01, .01, sides='')
         for q in range(1, m): u = lerp(a + .07, a + w - .07, q / m); quad(p, (u - .008, y0 + .07, k + .014), (u + .008, y0 + .07, k + .014), (u + .008, y1 - light, k + .014), (u - .008, y1 - light, k + .014), T2(.52)) # the joints
         if w > 1: # a gate for carts: three straps with nails in them, the foot worn pale where it is kicked, a ring to pull it by, a mended board
-            for y in (y0 + .22, y0 + .98, y1 - light - .16): p.box(w - .16, .055, .02, IRN, a + w / 2, y, k + .02, bev=.006); [p.cyl(.016, .010, .014, 6, 0x6d6962, lerp(a + .14, a + w - .14, j / 4), y + .027, k + .03, math.pi / 2, bev=.003) for j in range(5)]
+            for y in (y0 + .22, y0 + .98, y1 - light - .16): p.box(w - .16, .055, .02, IRN, a + w / 2, y, k + .02, bev=0); [(p.push(lerp(a + .14, a + w - .14, j / 4), y + .027, k + .03, math.pi / 2), p.lathe([(.017, 0), (.013, .010), (0, .013)], 5, 0x6d6962, ang=60), p.pop()) for j in range(5)]
             for q in range(m): u, v, h = lerp(a + .07, a + w - .07, q / m) + .012, lerp(a + .07, a + w - .07, (q + 1) / m) - .012, .10 + .07 * ((q * 3 + i) % 3); quad(p, (u, y0 + .07, k + .016), (v, y0 + .07, k + .016), (v, y0 + .07 + h * .8, k + .016), (u, y0 + .07 + h, k + .016), T2(1.16))
             e = a + (w - .20 if i == 0 else .20); p.tube([(e + math.sin(t) * .06, y0 + .80 - math.cos(t) * .07, k + .055) for t in [j / 10 * TAU for j in range(11)]], .011, 5, IRN, cap=False); p.box(.05, .05, .03, IRN, e, y0 + .85, k + .03, bev=.008)
             if i: q = (m // 2 + .5) / m; p.push(lerp(a + .07, a + w - .07, q), y0 + 1.10, k + .018, 0, 0, .02); p.box((w - .14) / m - .015, .46, .018, RAW, bev=.004); p.pop()
-@part('quayB', fine=1, seed=222, reach=.5, ground=True, gutter=.8)                    # a store: stone, a gate of two leaves wide enough for a cart, jars and sacks under the posts
+@part('quayB', seed=222, reach=.5, ground=True, gutter=.8)                    # a store: stone, a gate of two leaves wide enough for a cart, jars and sacks under the posts
 def _(p):
     arcade(p, (-2.86, -1.72, 1.72, 2.86), (-1.15, 1.15)); masonry(p, -3, 3, [0, .52, 1.02, 1.52, 2.02, 2.66], [(-1.42, 1.42, 0, 2.36)], lay=1.05, d=.07); ring(p, rect(-1.52, 1.52, 0, 2.40), rect(-1.36, 1.36, .02, 2.26), 0, .14, TIM); leaves(p, -1.36, 1.36, .04, 2.26, .02, 2, .5); p.box(3.0, .10, .5, STONE1, 0, 0, .22, bev=.03)
     front(p, 6, .22, .10, TIM, 0, Q - .26, J, .015); window(p, 'rope', 1.98, 2.62, 1.30, 1.86, .06, .08, sill=False)
-    for x, z, r, h in ((-2.30, .16, .27, .74), (-2.62, .62, .20, .52)): p.lathe([(r * .62, 0), (r, h * .42), (r * .92, h * .72), (r * .55, h * .94), (r * .62, h), (0, h * .97)], 8, [0x7f6a5c, 0x8a7463, 0x86705f, 0x7a6455, 0xb7a27c], x, 0, z, ang=60); hoopy = h * .5; p.lathe([(r * 1.0, hoopy), (r * 1.04, hoopy + .03), (r * .98, hoopy + .06)], 8, CORD, x, 0, z)
-    for x, y, z, a in ((2.28, 0, .26, .2), (2.30, .27, .22, 1.4), (2.66, 0, .62, .7)): p.push(x, y, z, 0, a); p.blob(.30, [0xcfc0a0, 0xbfae8c, 0xd6c9ac][int(a * 5) % 3], 0, .16, 0, sy=.55, sx=1.2, det=1, lump=.07); p.pop()
 @part('upB', seed=242, reach=.5, gutter=1, ao=.85)                            # a loft: lime, two sliding leaves to load through, a small window of rope lattice on either side
 def _(p):
     lime(p, -3, 3, 0, U, 0); ring(p, rect(-1.0, 1.0, .02, 2.24), rect(-.88, .88, .10, 2.12), 0, .11, TIM); leaves(p, -.88, .88, .10, 2.12, .02, 2, .62); front(p, 2.3, .11, .34, TIM, 0, -.03, 0, .02)

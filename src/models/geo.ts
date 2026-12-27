@@ -87,7 +87,7 @@ export class Geo {
     this.grain = 0; return this.back(pl);
   }
   lathe(pts: [number, number][], seg: number, col: number | number[], x = 0, y = 0, z = 0, sx = 1, sz = 1, arc = TAU, a0 = 0) {
-    const N: [number, number][] = pts.map((_, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dy / l, -dx / l]; });
+    const slopes = (): [number, number][] => pts.map((_, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dy / l, -dx / l]; }); let N = slopes();
     const pl = this.aside(); const ring = (g: Geo, k: number, k1: number, seg: number, f: number) => { for (let i = 0; i < seg; i++) {
       const a = a0 + (i / seg) * arc, b = a0 + ((i + 1) / seg) * arc, P = (q: number, an: number): V3 => [x + Math.sin(an) * pts[q][0] * f * sx, y + pts[q][1], z + Math.cos(an) * pts[q][0] * f * sz], M = (q: number, an: number): V3 => [Math.sin(an) * N[q][0] / sx, N[q][1], Math.cos(an) * N[q][0] / sz];
       const cc = Array.isArray(col) ? col[Math.min(k, col.length - 1)] : col; g.quad(P(k, a), P(k, b), P(k1, b), P(k1, a), cc, [M(k, a), M(k, b), M(k1, b), M(k1, a)], [0.92, 0.92, 1, 1]);
@@ -95,7 +95,8 @@ export class Geo {
     const R = this.round && seg > 4 && seg < 30 ? Math.max(...pts.map(q => q[0])) * Math.max(Math.abs(sx), Math.abs(sz)) * this.size() : 0;
     if (R > 0.025 && R < 7) { const n = around(seg, R); for (const q of curved(pts, 58)) { const cc = Array.isArray(col) ? col[Math.min(q.of, col.length - 1)] : col, lo = lerp(0.92, 1, q.s), hi = lerp(0.92, 1, q.t); for (let i = 0; i < n; i++) { const an = a0 + (i / n) * arc, bn = a0 + ((i + 1) / n) * arc, P = (p: number[], w: number): V3 => [x + Math.sin(w) * Math.max(0, p[0]) * sx, y + p[1], z + Math.cos(w) * Math.max(0, p[0]) * sz], M = (u: number[], w: number): V3 => [(Math.sin(w) * u[1]) / sx, -u[0], (Math.cos(w) * u[1]) / sz]; this.quad(P(q.a, an), P(q.a, bn), P(q.b, bn), P(q.b, an), cc, [M(q.u, an), M(q.u, bn), M(q.v, bn), M(q.v, an)], [lo, lo, hi, hi]); } } }
     else for (let k = 0; k < pts.length - 1; k++) ring(this, k, k + 1, seg, 1);
-    if (pl) { const r = Math.max(...pts.map(q => q[0])) * Math.max(sx, sz), n = Math.max(arc < TAU ? 2 : 3, Math.min(seg, Math.ceil((sides(r, 99) * arc) / TAU))), on = keepLine(pts, 0.02, Array.isArray(col) ? i => col[Math.min(i, col.length - 1)] !== col[Math.min(i - 1, col.length - 1)] : undefined); for (let i = 1; i < on.length; i++) ring(pl, on[i - 1], on[i], n, n < seg ? swell(n) : 1); }
+    /* what throws the shadow of something large follows the finer line too: where that is hollow, the old one would stand out of it and lay teeth of shadow on it */ const big = R > 0.8 && R < 7; if (pl && big) { const L = curved(pts, 58), c = col; pts = [L[0].a, ...L.map(q => q.b)].map(q => [Math.max(0, q[0]), q[1]]); if (Array.isArray(c)) col = L.map(q => c[Math.min(q.of, c.length - 1)]); N = slopes(); }
+    if (pl) { const r = Math.max(...pts.map(q => q[0])) * Math.max(sx, sz), n = Math.max(arc < TAU ? 2 : 3, Math.min(seg, Math.ceil((sides(r, 99) * arc) / TAU))), on = keepLine(pts, 0.02, Array.isArray(col) ? i => col[Math.min(i, col.length - 1)] !== col[Math.min(i - 1, col.length - 1)] : undefined); for (let i = 1; i < on.length; i++) ring(pl, on[i - 1], on[i], n, big ? 1 : n < seg ? swell(n) : 1); }
     return this.back(pl);
   }
   /** Lumpy ball; good for canopies, rocks and heads. */
