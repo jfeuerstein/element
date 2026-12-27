@@ -1,6 +1,6 @@
 import type { Beat, SC, Say } from './base';
 /** The third chapter, "It was not raining": words of Smallfry (Tenth). Lines as in the other files of this folder: `*` told, `~x` a face, `@` whoever came along. The Tenth shortens; told lines never do.
- *  Flags: `st_open10` the gate may be knocked at (tools, and later the end of the third chapter); `st_ten_in` they have let you in; `st_fish` in which tub the fish are, 0 to 10; `st_ten_fish` all of them are in the eleventh; `st_ten_lid` the lid is off; `st_ten_put` everybody has had his hands in the bowl; `st_ten` what you said, 1 all, 2 one is hay, 3 nothing; `st_d_ten` on which day; `st_d_now` when somebody last walked beside you. */
+ *  Flags: `st_open10` the gate may be knocked at (the end of the third chapter); `st_ten_in` they have let you in; `st_fish` in which tub the fish are, 0 to 10; `st_ten_fish` all of them are in the eleventh; `st_ten_lid` the lid is off; `st_ten_put` everybody has had his hands in the bowl; `st_ten` what you said, 1 all, 2 one is hay, 3 nothing; `st_d_ten` on which day; `st_d_now` when somebody last walked beside you. */
 export const SMALL = {
   keeper: { name: 'The keeper of the tubs', role: 'Wet sleeves', pitch: 0.92 }, lid: { name: 'The child on the lid', pitch: 1.4 },
   use: { listen: 'Listen', wait: 'Sit here until the evening', talk: 'Talk to the keeper of the tubs', lift: 'Hold up the board', lid: 'Look at the lid', hands: 'Hold out both hands', bowl: 'Put your hands into the water', ask: 'Talk to the keeper of the tubs' },
@@ -13,7 +13,7 @@ export const SMALL = {
   run: '*~n "Not so fast," says somebody beside your knee. "They get sick."',
   hands: '*~n You have six of them in your hands, and one is Pim.',
   open: '*~n You put your hands into the water and open them. They stay where they are for a moment. Then they are gone.',
-  notes: { tubs: 'In Smallfry they keep the city in tubs. The twelfth has a lid.', pim: 'I carried one of them up. His name is Pim.' },
+  notes: { gate: 'At the top of Paperwater there is a gate with chalk on it. Closed, it says, and that they are practising.', tubs: 'In Smallfry they keep the city in tubs. The twelfth has a lid.', pim: 'I carried one of them up. His name is Pim.' },
 } as const;
 
 /** What the pictures do between the lines. */ export type Cue = (what: 'say' | 'quiet' | 'run' | 'again' | 'open' | 'row' | 'all' | 'you' | 'sneeze' | 'slide' | 'grass' | 'near') => void;

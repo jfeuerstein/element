@@ -23,7 +23,7 @@ import type { Spot } from './where';
 import { draw, Tread } from './carry';
 import type { Pull } from '../../../models/pull';
 /** Smallfry as it is played: the gate, the row, the fish up through the tubs, the lid, one handful each up the stair, and the question. The rule is in game/tubs.ts, the words in story/small.ts, the numbers of the tubs in places/ten.ts, the fish in shoal.ts. Everything is told in the frame of the Tenth.
- * In a save: `st_open10` it may begin (tools, later the end of the third chapter); `st_ten_in` they have let you in; `st_fish` the tub all of them are in; `st_ten_fish`, `st_ten_lid`; `st_ten` 1 to 3 and `st_d_ten`. Whoever is called away finds the evening where he left it. */
+ * In a save: `st_open10` it may begin (the end of the third chapter, side.ts); `st_ten_in` they have let you in; `st_fish` the tub all of them are in; `st_ten_fish`, `st_ten_lid`; `st_ten` 1 to 3 and `st_d_ten`. Whoever is called away finds the evening where he left it. */
 type Put = (q: Spot, r: number, label: string, fn: () => void, pri?: number) => void; type P2 = [number, number]; type P3 = [number, number, number];
 const F = FRAMES[9], Q = Y10 - 0.03, S = flightOf(11), PI = Math.PI, KEEP = 'small.keeper', N = 41 /* forty, and the man of sixty */;
 const V = (p: P3) => { const [x, z] = F.out(p[0], p[2]); return new THREE.Vector3(x, p[1], z); }, clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a: number, b: number, t: number) => a + (b - a) * t, soft = (t: number) => { t = clamp(t); return t * t * (3 - 2 * t); }, wrap = (a: number) => a - 2 * PI * Math.round(a / (2 * PI)), plain = (t: string) => t.replace(/[*]?~\S /g, ''), secs = (t: string) => 1.4 + plain(t).length * 0.05;
@@ -219,7 +219,7 @@ export class Smallplay {
   /** Everything of ours that stands about is put away. */
   drop() { const g = this.g; this.hush(); if (this.L && this.kids.length) this.home(this.L); if (this.him) { g.w.actors.drop(this.him); this.him = null; } this.kids = []; this.seat = null; this.shoal?.drop(); this.shoal = null; this.palms?.drop(); this.palms = null; this.rule = null; this.day = -1; this.near = false; this.head = -1; this.go = this.asks = false; this.full = 0; this.held = 0; this.busy = false; this.end = 0; this.told.clear(); this.calls = []; this.lines = []; this.said = 0; this.gone = 0; g.pl.most = 0; g.rig.hold = undefined; if (this.eye) { this.eye = false; g.cutCam = null; } if (this.quiet) { this.quiet = false; g.ui.work(false); } this.step = ''; }
   reset() { this.drop(); this.gateK = this.f.st_ten_in ? 1 : 0; this.helped = false; this.spilled = false; }
-  notes() { const f = this.f; if (!f.st_ten_in) return []; return [{ title: 'The tubs', text: f.st_ten ? W.notes.pim : W.notes.tubs, done: !!f.st_ten }]; }
+  notes() { const f = this.f; if (!f.st_ten_in) return f.st_open10 ? [{ title: 'The gate above', text: W.notes.gate, done: false }] : []; return [{ title: 'The tubs', text: f.st_ten ? W.notes.pim : W.notes.tubs, done: !!f.st_ten }]; }
   /** For the tools. */ peek() { return { part: this.part, step: this.step, kids: this.kids.length, low: this.low, held: this.held, at: this.at, head: this.head, full: this.full, told: [...this.told], next: this.rule?.next, level: this.rule ? [...this.rule.level] : [], whole: this.rule?.whole }; }
   get tubs() { return this.rule; }
 }
