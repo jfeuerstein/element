@@ -179,6 +179,12 @@ def leaves(p, x0, x1, y0, y1, z, n=2, light=.55): # tall doors of boards that sl
         for q in range(m): u, v = lerp(a + .07, a + w - .07, q / m), lerp(a + .07, a + w - .07, (q + 1) / m); quad(p, (u, y0 + .07, k + .01), (v, y0 + .07, k + .01), (v, y1 - light, k + .01), (u, y1 - light, k + .01), T2([.90, .98, .86, 1.02][q % 4]))
         if light > .2: lattice(p, 'rope', a + .07, a + w - .07, y1 - light + .07, y1 - .07, k + .045, .32); front(p, w, .07, .055, TIM, a + w / 2, y1 - light, k, .01, sides='')
         front(p, w - .14, .09, .035, OLD, a + w / 2, y0 + .55, k + .01, .01, sides='')
+        for q in range(1, m): u = lerp(a + .07, a + w - .07, q / m); quad(p, (u - .008, y0 + .07, k + .014), (u + .008, y0 + .07, k + .014), (u + .008, y1 - light, k + .014), (u - .008, y1 - light, k + .014), T2(.52)) # the joints
+        if w > 1: # a gate for carts: three straps with nails in them, the foot worn pale where it is kicked, a ring to pull it by, a mended board
+            for y in (y0 + .22, y0 + .98, y1 - light - .16): p.box(w - .16, .055, .02, IRN, a + w / 2, y, k + .02, bev=.006); [p.cyl(.016, .010, .014, 6, 0x6d6962, lerp(a + .14, a + w - .14, j / 4), y + .027, k + .03, math.pi / 2, bev=.003) for j in range(5)]
+            for q in range(m): u, v, h = lerp(a + .07, a + w - .07, q / m) + .012, lerp(a + .07, a + w - .07, (q + 1) / m) - .012, .10 + .07 * ((q * 3 + i) % 3); quad(p, (u, y0 + .07, k + .016), (v, y0 + .07, k + .016), (v, y0 + .07 + h * .8, k + .016), (u, y0 + .07 + h, k + .016), T2(1.16))
+            e = a + (w - .20 if i == 0 else .20); p.tube([(e + math.sin(t) * .06, y0 + .80 - math.cos(t) * .07, k + .055) for t in [j / 10 * TAU for j in range(11)]], .011, 5, IRN, cap=False); p.box(.05, .05, .03, IRN, e, y0 + .85, k + .03, bev=.008)
+            if i: q = (m // 2 + .5) / m; p.push(lerp(a + .07, a + w - .07, q), y0 + 1.10, k + .018, 0, 0, .02); p.box((w - .14) / m - .015, .46, .018, RAW, bev=.004); p.pop()
 @part('quayB', fine=1, seed=222, reach=.5, ground=True, gutter=.8)                    # a store: stone, a gate of two leaves wide enough for a cart, jars and sacks under the posts
 def _(p):
     arcade(p, (-2.86, -1.72, 1.72, 2.86), (-1.15, 1.15)); masonry(p, -3, 3, [0, .52, 1.02, 1.52, 2.02, 2.66], [(-1.42, 1.42, 0, 2.36)], lay=1.05, d=.07); ring(p, rect(-1.52, 1.52, 0, 2.40), rect(-1.36, 1.36, .02, 2.26), 0, .14, TIM); leaves(p, -1.36, 1.36, .04, 2.26, .02, 2, .5); p.box(3.0, .10, .5, STONE1, 0, 0, .22, bev=.03)

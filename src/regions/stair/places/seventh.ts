@@ -14,6 +14,7 @@ import { block, OLD, parapet, pave, PI, rim, wall } from './lay';
 import { aboard, berth, BOARD, BRIDGE, byPost, DECK, facing, JETTY, LADEN, LEAN, NINE, POSTS, SAILS, SALE, TIE, TOWER, yawOf } from './nine';
 import { backOf, BED, FRAMES, QUAY, rowsOf, THICK, X } from './plan';
 import { levelOf } from './wet';
+import { lived, retain } from './walls';
 type P3 = [number, number, number];
 const F = FRAMES[6], W = F.b.wide / 2, L = F.b.len / 2, LEVEL = F.b.level, Q = LEVEL + QUAY - 0.03, BEDS = LEVEL - BED, H = PI / 2, Z0 = -L - 1, /** where the left quay begins on which one comes in */ LAND = 14;
 const mix = (a: number, b: number, t: number) => [16, 8, 0].reduce((o, q) => o | (Math.round(((a >> q) & 255) + (((b >> q) & 255) - ((a >> q) & 255)) * t) << q), 0);
@@ -118,7 +119,7 @@ function across(k: Kit) { const g = k.g, l = TIE.long, P: P3[] = Array.from({ le
 const ids = { boat: (i: number) => 'boat ' + NINE[i].id, bridge: 'the felt bridge', cord: 'the cord' };
 export function* seventh(kit: Get): Generator<void, Notes> {
   const P = notes(), use = using(kit, 'stair.7', F), back = kit('city.7'); rear(back, 7, (kind, x, y, z, s) => { const [a, b] = F.out(x, z); P.plants.push([kind, a, y - 0.1, b, s]); }, 1); yield; wallOf(back, 7); flight(back, 7); yield; const k = use('stair.7'); k.asOne(() => { fronts(k); landing(k); }); yield; k.asOne(() => gate(k)); yield;
-  for (let i = 0; i < 9; i++) { const b = kit(ids.boat(i)); b.loose = true; b.at(0, 0, 0, 0); b.asOne(() => craft(b, i)); yield; } const d = kit(ids.bridge); d.loose = true; d.at(0, 0, 0, 0); d.asOne(() => drawbridge(d)); const c = kit(ids.cord); c.loose = true; c.at(0, 0, 0, 0); c.asOne(() => across(c)); yield; solids(use('stair.7.houses'), 7); hung(use, 7); return P;
+  for (let i = 0; i < 9; i++) { const b = kit(ids.boat(i)); b.loose = true; b.at(0, 0, 0, 0); b.asOne(() => craft(b, i)); yield; } const d = kit(ids.bridge); d.loose = true; d.at(0, 0, 0, 0); d.asOne(() => drawbridge(d)); const c = kit(ids.cord); c.loose = true; c.at(0, 0, 0, 0); c.asOne(() => across(c)); yield; solids(use('stair.7.houses'), 7); hung(use, 7); { const w = use('stair.7'); w.asOne(() => retain(w, 7)); w.asOne(() => lived(w, 7)); } return P;
 }
 
 /** The board at the near end of every boat, from its hinge outwards (-x): it stands up as long as the boat is loose, and falls across to the one before it when it is tied. */

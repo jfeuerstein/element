@@ -14,6 +14,7 @@ import { block, DRY, pave, PI, rim, wall } from './lay';
 import { TOWER } from './nine';
 import { backOf, BATH as V, BED, FRAMES, NURSE as N, QUAY, THICK } from './plan';
 import { levelOf } from './wet';
+import { lived, retain } from './walls';
 type P3 = [number, number, number];
 const F = FRAMES[7], W = F.b.wide / 2, L = F.b.len / 2, LEVEL = F.b.level, Q = LEVEL + QUAY - 0.03, BEDS = LEVEL - BED, Z0 = -L - 1;
 /** Felt: grey, thick, with darker edges. */
@@ -92,7 +93,7 @@ export const grip = (lean: number): P3 => { const [a, b] = N.grip; return [N.him
 const ids = { hat: 'the felt roof', lid: 'its lid' };
 /** Where one comes out of the tower, in the frame of the Eighth. */ export const GATE: [x: number, z: number] = (() => { const [a, b] = FRAMES[6].out((TOWER.x0 + TOWER.x1) / 2, TOWER.z0 - 3.4); return F.into(a, b); })();
 export function* eighth(kit: Get): Generator<void, Notes> {
-  const P = notes(), use = using(kit, 'stair.8', F), back = kit('city.8'); rear(back, 8, (kind, x, y, z, s) => { const [a, b] = F.out(x, z); P.plants.push([kind, a, y - 0.1, b, s]); }, 1); yield; wallOf(back, 8); flight(back, 9); yield; const k = use('stair.8'); k.asOne(() => quays(k)); yield; k.asOne(() => { bath(k); mast(k); }); yield; const y = use('stair.8.yard'); y.asOne(() => { tubs(y); fire(y); towels(y); shoes(y); }); { const [a, b] = F.out(N.fire.x - 1.6, N.fire.z + 1.6); P.smoke.push({ x: a, y: Q + 11.2, z: b, big: true }); } yield; solids(use('stair.8.houses'), 8); hung(use, 8); yield;
+  const P = notes(), use = using(kit, 'stair.8', F), back = kit('city.8'); rear(back, 8, (kind, x, y, z, s) => { const [a, b] = F.out(x, z); P.plants.push([kind, a, y - 0.1, b, s]); }, 1); yield; wallOf(back, 8); flight(back, 9); yield; const k = use('stair.8'); k.asOne(() => quays(k)); yield; k.asOne(() => { bath(k); mast(k); }); yield; const y = use('stair.8.yard'); y.asOne(() => { tubs(y); fire(y); towels(y); shoes(y); }); { const [a, b] = F.out(N.fire.x - 1.6, N.fire.z + 1.6); P.smoke.push({ x: a, y: Q + 11.2, z: b, big: true }); } yield; solids(use('stair.8.houses'), 8); hung(use, 8); { const w = use('stair.8'); w.asOne(() => retain(w, 8)); w.asOne(() => lived(w, 8)); } yield;
   for (const [id, f] of [[ids.hat, hat], [ids.lid, lid]] as const) { const m = kit(id); m.loose = true; m.at(0, 0, 0, 0); m.asOne(() => f(m)); yield; } return P;
 }
 

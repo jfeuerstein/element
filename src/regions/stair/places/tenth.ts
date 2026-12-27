@@ -12,6 +12,7 @@ import { SILVER, WOOD } from './hourwater';
 import { block, DRY, pave, rim, slope, wall } from './lay';
 import { backOf, BED, flightOf, FRAMES, RISE, THICK } from './plan';
 import { beside, chuteAt, chuteLong, LIFT, poleAt, STEPS, TREADS, TUBS, tubAt, waterAt, X10 as X, Y10 } from './ten';
+import { lived, retain } from './walls';
 type P3 = [number, number, number];
 const PI = Math.PI, F = FRAMES[9], W = F.b.wide / 2, L = F.b.len / 2, LEVEL = F.b.level, Q = Y10 - 0.03, BEDS = LEVEL - BED, Z0 = -L - 1, STONES = [0xb3ae9d, 0xa9a493, 0xbab5a4, 0xa39e8e, 0xb0a996], BAMBOO = [0xb7b06a, 0xa8a45c, 0xc2ba78];
 
@@ -71,7 +72,7 @@ function yard(k: Kit) {
 export const LID = 'the lid of the twelfth tub';
 export function* tenth(kit: Get): Generator<void, Notes> {
   const P = notes(), use = using(kit, 'stair.10', F), back = kit('city.10'); rear(back, 10, (kind, x, y, z, s) => { const [a, b] = F.out(x, z); P.plants.push([kind, a, y - 0.1, b, s]); }, 1); yield; wallOf(back, 10); flight(back, 11); yield; const k = use('stair.10'); k.asOne(() => { quays(k); up(k); }); yield; const s = use('stair.10.steps'); s.asOne(() => { steps(s); pipe(s); for (let i = 0; i < 12; i++) { const [x, y, z] = tubAt(i); s.g.push(x, y - 0.03, z); tub(s.g, i); if (i === 11) twelfth(s.g); s.g.pop(); s.colCyl(TUBS[i].r, TUBS[i].h, x, y - 0.03, z, { surf: 'wood' }); } lamps(s); forks(s); }); yield; const y = use('stair.10.yard'); y.asOne(() => yard(y)); yield;
-  { const m = kit(LID); m.loose = true; m.at(0, 0, 0, 0); m.asOne(() => { const g = m.g; const R = TUBS[11].r + 0.05; for (let i = 0; i < 7; i++) { const z = R * (-1 + (2 * i + 1) / 7), w = 2 * Math.sqrt(Math.max(0.12, R * R - z * z)); g.box(w, 0.05, (2 * R) / 7 - 0.015, SILVER[i % 4], 0, 0, z); } for (const u of [-0.42, 0.42]) g.box(0.11, 0.045, 1.6, WOOD, u, 0.05, 0); }); } yield; solids(use('stair.10.houses'), 10); hung(use, 10); return P;
+  { const m = kit(LID); m.loose = true; m.at(0, 0, 0, 0); m.asOne(() => { const g = m.g; const R = TUBS[11].r + 0.05; for (let i = 0; i < 7; i++) { const z = R * (-1 + (2 * i + 1) / 7), w = 2 * Math.sqrt(Math.max(0.12, R * R - z * z)); g.box(w, 0.05, (2 * R) / 7 - 0.015, SILVER[i % 4], 0, 0, z); } for (const u of [-0.42, 0.42]) g.box(0.11, 0.045, 1.6, WOOD, u, 0.05, 0); }); } yield; solids(use('stair.10.houses'), 10); hung(use, 10); { const w = use('stair.10'); w.asOne(() => retain(w, 10)); w.asOne(() => lived(w, 10)); } return P;
 }
 
 /** What moves in the Tenth: the water in eleven tubs and the boards between them. Whoever plays them writes the numbers, 0 to 1. */
