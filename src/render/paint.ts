@@ -46,11 +46,19 @@ export function cloudTexture(n = 256) {
 export function heapTexture(W = 512, H = 256) {
   const d = new Uint8Array(W * 4 * H * 2 * 4), FOOT = 0.13 * H;
   // towers: where, how high, how wide; then how far it leans
-  const KIND: [[number, number, number][], number][] = [[[[0.46, 0.74, 0.25], [0.29, 0.42, 0.19], [0.66, 0.46, 0.2], [0.83, 0.2, 0.11], [0.13, 0.16, 0.09]], 0.05], [[[0.33, 0.6, 0.21], [0.62, 0.76, 0.22], [0.48, 0.4, 0.2], [0.83, 0.3, 0.13], [0.14, 0.2, 0.1]], -0.04], [[[0.62, 0.7, 0.22], [0.42, 0.5, 0.2], [0.25, 0.3, 0.15], [0.8, 0.34, 0.14], [0.11, 0.13, 0.08]], 0.16], [[[0.2, 0.22, 0.13], [0.38, 0.36, 0.17], [0.56, 0.28, 0.16], [0.74, 0.34, 0.15], [0.88, 0.14, 0.08]], 0.06],
-    [[[0.24, 0.34, 0.15], [0.44, 0.24, 0.14], [0.66, 0.44, 0.18], [0.84, 0.18, 0.1]], -0.05], [[[0.5, 0.42, 0.2], [0.34, 0.24, 0.13], [0.67, 0.26, 0.13]], 0.05], [[[0.14, 0.1, 0.07], [0.3, 0.17, 0.1], [0.48, 0.2, 0.11], [0.66, 0.15, 0.1], [0.84, 0.09, 0.07]], 0.12], [[[0.4, 0.8, 0.19], [0.56, 0.58, 0.19], [0.27, 0.36, 0.16], [0.74, 0.3, 0.15], [0.88, 0.14, 0.08]], 0.1]];
+  // the mass of it: a wide body, its towers no more than half as high again as they are wide, each leaning on the next
+  const KIND: [[number, number, number][], number][] = [
+    [[[0.44, 0.7, 0.34], [0.3, 0.44, 0.28], [0.6, 0.5, 0.3], [0.74, 0.32, 0.22], [0.18, 0.24, 0.17], [0.88, 0.14, 0.09], [0.08, 0.1, 0.07]], 0.05],
+    [[[0.36, 0.56, 0.3], [0.6, 0.74, 0.33], [0.48, 0.42, 0.3], [0.76, 0.4, 0.23], [0.2, 0.26, 0.17], [0.9, 0.17, 0.09], [0.08, 0.1, 0.06]], -0.04],
+    [[[0.66, 0.66, 0.31], [0.5, 0.52, 0.29], [0.34, 0.34, 0.23], [0.8, 0.38, 0.2], [0.19, 0.2, 0.13], [0.92, 0.15, 0.07], [0.08, 0.1, 0.06]], 0.16],
+    [[[0.2, 0.22, 0.15], [0.36, 0.38, 0.23], [0.54, 0.3, 0.2], [0.7, 0.36, 0.2], [0.86, 0.16, 0.1], [0.08, 0.1, 0.06]], 0.06],
+    [[[0.24, 0.34, 0.2], [0.42, 0.26, 0.17], [0.62, 0.42, 0.24], [0.8, 0.22, 0.14], [0.92, 0.1, 0.06], [0.1, 0.13, 0.08]], -0.05],
+    [[[0.5, 0.4, 0.25], [0.34, 0.26, 0.17], [0.67, 0.28, 0.17], [0.2, 0.12, 0.08], [0.82, 0.12, 0.08]], 0.05],
+    [[[0.14, 0.1, 0.07], [0.3, 0.18, 0.12], [0.48, 0.21, 0.13], [0.66, 0.16, 0.11], [0.84, 0.09, 0.07]], 0.12],
+    [[[0.42, 0.78, 0.3], [0.57, 0.6, 0.29], [0.29, 0.44, 0.25], [0.73, 0.38, 0.23], [0.87, 0.17, 0.1], [0.14, 0.2, 0.12]], 0.1]];
   KIND.forEach(([T, lean], kind) => {
     const r = new RNG(71 + kind * 13), L: number[][] = [], Z = new Float32Array(W * H).fill(-1e3), S = new Float32Array(W * H).fill(-1e3), N = new Float32Array(W * H * 2), up = (n: number) => { const p = L[n]; return p[4] < 0 ? p : L[p[4]]; };
-    for (const [x, h, w] of T) for (let y = 0; y < h; y += w * 0.42) { const q = w * (1 - 0.42 * (y / h) ** 1.4) * r.range(0.86, 1.1), px = (x + lean * y * 0.5) * W + (r.next() - 0.5) * w * H * 0.5; L.push([px, FOOT + Math.min(y, h - q * 0.7) * H, (r.next() - 0.5) * w * H * 0.5, q * H, -1]); }
+    for (const [x, h, w] of T) for (let y = 0; y < h; y += w * 0.42) { const q = w * (1 - 0.42 * (y / h) ** 1.4) * r.range(0.86, 1.1), px = (x + lean * y * 0.5) * W + (r.next() - 0.5) * w * H * 0.75; L.push([px, FOOT + Math.min(y, h - q * 0.7) * H, (r.next() - 0.5) * w * H * 0.5, q * H, -1]); }
     const grow = (from: number, to: number, n: number, a: number, b: number) => { for (let i = 0; i < n; i++) { const k = from + Math.floor(r.next() * (to - from)), p = L[k], t = r.next() * TAU, z = r.range(-0.15, 0.95), s = Math.sqrt(1 - z * z) * 0.86, q = p[3] * r.range(a, b), y = p[1] + Math.sin(t) * s * p[3]; if (y < FOOT - q * 0.3) continue; L.push([p[0] + Math.cos(t) * s * p[3] * 1.06, y, p[2] + z * 0.86 * p[3], q, k]); } };
     const n0 = L.length; grow(0, n0, 60, 0.36, 0.6); const n1 = L.length; grow(n0, n1, 190, 0.32, 0.56); const n2 = L.length; grow(n1, n2, 260, 0.34, 0.6);
     L.forEach(([x, y, z, q], n) => { const o = 14, P = up(n), G = up(P === L[n] ? n : L[n][4]); for (let j = Math.max(0, Math.ceil(y - q - o)); j < Math.min(H, y + q + o); j++) for (let i = Math.max(0, Math.ceil(x - q - o)); i < Math.min(W, x + q + o); i++) { const e = Math.hypot(i - x, j - y), k = j * W + i; S[k] = Math.max(S[k], q - e); if (e >= q) continue; const h = z + Math.sqrt(q * q - e * e); if (h <= Z[k]) continue; Z[k] = h; const of = (c: number[], a: number) => { const m = Math.max(1, Math.hypot((i - c[0]) / c[3], (j - c[1]) / c[3])); return ((a ? j - c[1] : i - c[0]) / c[3]) / m; }; N[k * 2] = of(L[n], 0) * 0.42 + of(P, 0) * 0.3 + of(G, 0) * 0.28; N[k * 2 + 1] = of(L[n], 1) * 0.42 + of(P, 1) * 0.3 + of(G, 1) * 0.28; } });

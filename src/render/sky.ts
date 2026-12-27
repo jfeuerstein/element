@@ -48,7 +48,7 @@ export class Sky {
       void main(){
         vec3 d = normalize(vD); float y = d.y, az = atan(d.x, -d.z)/6.2831853; if(fwidth(az) > .4) az = fract(az); /* due south the angle jumps by a whole turn; the pixels on the jump would read the smallest copy of every texture, and dashes hang in the clouds */
         float bn = (texture2D(uNoise, vec2(az*3., y*.4)).r-.5)*.05;
-        float ws = pow(.5+.5*dot(normalize(vec2(d.x,d.z)+1e-4), normalize(uSunDir.xz)), 1.6); vec3 sl = mix(uSkyLow, mix(uSkyMid, uSkyLow*vec3(.86,.62,.80), .55), uLow*.8*(1.-ws)); vec3 col = mix(sl, uSkyMid, smoothstep(-.02,.2-.05*uLow*(1.-ws),y+bn)); /* with a low sun the horizon burns on its side alone and is rose and violet on the other */ col = mix(col, uSkyTop, smoothstep(.12,.62,y+bn));
+        float ws = pow(.5+.5*dot(normalize(vec2(d.x,d.z)+1e-4), normalize(uSunDir.xz)), 1.6); vec3 sl = mix(mix(uSkyLow, uSkyMid, .26*(1.-uNight)*(1.-uLow)) /* by day the edge of the sky is pale blue, not paper */, mix(uSkyMid, uSkyLow*vec3(.86,.62,.80), .55), uLow*.8*(1.-ws)); vec3 col = mix(sl, uSkyMid, smoothstep(-.02,.2-.05*uLow*(1.-ws),y+bn)); /* with a low sun the horizon burns on its side alone and is rose and violet on the other */ col = mix(col, uSkyTop, smoothstep(.12,.62,y+bn));
         // stars
         // cells on a cube face, so stars stay round everywhere
         vec3 ad = abs(d); vec2 sp = ad.y>max(ad.x,ad.z) ? d.xz/ad.y : ad.x>ad.z ? d.yz/ad.x+7.3 : d.xy/ad.z+3.7; sp *= 34.; vec2 si = floor(sp);
