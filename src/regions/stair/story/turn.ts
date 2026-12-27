@@ -93,13 +93,8 @@ function* twelfth(c: SC, ch: Choice): Say {
   const a = c.ally; if (a === 'dao') yield { publish: '@dao ~t Meadow. ~W M. E. A. ~n I can read most of that.', seal: '@dao ~n It holds. I looked.', amend: '@dao ~w Hands and thumbs. ~p I can read that.' }[ch]; if (a === 'tavik') yield { publish: '@tavik ~n A basin with no water in it, and it says so. ~q Is that allowed?', seal: '@tavik ~n I helped to lift it. ~D It was easy.', amend: '@tavik ~n I have never seen water go uphill because it was asked.' }[ch];
   if (a === 'hanzei') yield { publish: '@hanzei ~n One word. And it is the right one.', seal: '@hanzei ~D I know this silence.', amend: '@hanzei ~n A figure, with a date on it.' }[ch]; if (a === 'wick') yield { publish: "@wick ~n It's still a good field. ~p You could land on it.", seal: "@wick ~j It's so shiny! ~d ...I thought it'd feel better.", amend: '@wick ~q Is that it? It only comes up to my knees!' }[ch];
 }
-/** What happens when one of the pages is done that are still asked in the old form (the Gullet, the First, the Fourth, the Sixth and the Ninth have scenes of their own: sheet.ts, asked.ts, wall.ts). The line in print comes first. Then somebody does something, or nobody says anything. */
+/** What happens when one of the pages is done that are still asked in the old form (the Gullet, the First, the Fourth, the Sixth, the Ninth and the Eleventh have scenes of their own: sheet.ts, asked.ts, wall.ts). The line in print comes first. Then somebody does something, or nobody says anything. */
 export const REACT: Record<string, Record<Choice, string[]>> = {
-  eleventh: {
-    publish: ['*~W You write: "Gardens. Land."', '*~n Miryel fetches a peg, walks to the edge of her land, and puts it in. It goes straight through.'],
-    seal: ['*~W You write: "Gardens. Water."', '*~n Miryel reads it. Then she moves over, so that there is room on it for you.'],
-    amend: ['*~W You write: "Land from spring to autumn. Water from autumn to spring."', '*~n Miryel stands and looks at it for so long that the raft goes down a little.', '@miryel ~n ...Both.'],
-  },
   kilnback: {
     publish: ['*~W You write: "The fire: eleven years old."', '*~n Tull takes the sign down himself. The wall behind it is much lighter. He stays up on the ladder for a while.'],
     seal: ['*~W You write: "The fire: two hundred years old."', '*~n Tull reads it out to everybody on the Dinner Stair. Kori has put her gloves on again, and gone in.'],
