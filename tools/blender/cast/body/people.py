@@ -84,6 +84,7 @@ def wick():
     hands('skin', .105, name='arms', kind=1); legs = bagged('pants', at=1.40, leg=.0790, bag=.0890, low=.0520); calves(1.36); sandal('boot')
     b = girdle('sash', sf, 'sash', .056, .114, gap=.006, bulge=.005, S=WOUND(.056, .114), even=.3); even(sf, legs, -.098, trim='tn', flare=.030, side=.020, front='lap', split=.52, round_=0., band=.020, hemcol='coat', folds=((.62, .20, .5, .30),), back=((.9, .26, .5, .2), (2.2, .26, .6, .1)), deep=.012); slim('trousers', .14, .02)
     p = knot('knot', b, 'sash', .046, .086, r=(.0155, .0175, .0125), ears=1); tails('ends', p, 'sash', [(-.016, -.150, .0140, .0210, 1, .020, 0), (.022, -.120, .0140, .0200, -1, .024, .004)], out=PARTSURF('skirtL', 'skirtR', 'trousers'))
+    lean(skirt=.70, coat=.75, trousers=.70, arms=.80, shirt=.7)
 TALL = [(1.18, .0535, .0560), (1.30, .0540, .0575), (1.42, .0535, .0585), (1.55, .0480, .0530), (1.68, .0420, .0460), (1.80, .0378, .0415), (1.90, .0362, .0415), (2.0, .0345, .0440), (2.11, .034, .044)]
 def PARTSURF(*n): P, F, _ = join(*[(PARTS[k]['P'], PARTS[k]['F'], 0) for k in n]); return Surf(P, F)
 SHELLSURF = PARTSURF
