@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { fbm, noise2, RNG, clamp } from '../core/math';
 import { HOME, LAID, ORIGIN_U, Spot, Spots } from '../core/origin';
-import { HALF, RING } from '../world/layout';
+import { HALF, RING, TERN, TERRACE } from '../world/layout';
 import { KNOLLS } from '../world/knolls';
 import { cloudTexture, heapTexture, rockTexture, strokeTexture } from './paint';
 
 const c = (hex: number) => new THREE.Color(hex);
+/** From one row of a field to the next, metres. */ export const ROW = '.80';
 export const glsl3 = (hex: number) => { const k = c(hex); return `vec3(${k.r.toFixed(4)},${k.g.toFixed(4)},${k.b.toFixed(4)})`; };
 
 function noiseTexture() {
@@ -285,6 +286,13 @@ vec2 tufts(vec2 p, float S, float sp){
   return vec2(smoothstep(aa,-aa*.4,D), smoothstep(aa,-aa*.4,L));
 }
 #endif
+/** A field: x is where a point lies across the rows (one row is ${ROW} m), y which plot it belongs to, z how far it is from the balk of grass round the plot, in metres. On the terraced hill the rows run round the hill, as the terraces do, and each terrace is cut into plots; elsewhere they run straight. */
+vec3 rows(vec2 p, float h){ vec2 q = p+uOrg-vec2(${TERN.x.toFixed(1)},${TERN.z.toFixed(1)}); float r = length(q*vec2(1.,1.05)); if(r < 175.){ float lv = floor(h/${TERRACE.toFixed(1)}+.12), a = atan(q.y,q.x)*${(9 / Math.PI / 2 * 2).toFixed(4)}+fract(lv*.618)*3., k = floor(a), f = a-k; return vec3(r/${ROW}, lv*7.+mod(k, 9.), min(f,1.-f)*r/${(9 / Math.PI).toFixed(4)}); }
+  float u = p.x/34.+fract(uOrg.x/34.), k = floor(u), f = u-k; return vec3(p.y/${ROW}+fract(uOrg.y/${ROW}), k+floor(uOrg.x/34.)+3., min(f,1.-f)*34.); }
+/** On the side of the hill that is cut in terraces. */
+bool terraced(vec2 p){ vec2 q = p+uOrg-vec2(${TERN.x.toFixed(1)},${TERN.z.toFixed(1)}); return dot(q,q) < 22500. && dot(q, vec2(.829,.559)) > -.12*length(q); }
+/** What stands in a plot: its colour, and in w how high it is, in metres: ripe barley, green barley, young shoots, or nothing but earth and a few weeds. */
+vec4 crop(float plot){ float k = fract(sin(plot*12.98+1.7)*43758.5); return k < .34 ? vec4(${glsl3(0xb79f58)},.62) : k < .62 ? vec4(${glsl3(0x8e9a50)},.54) : k < .84 ? vec4(${glsl3(0x6f8b46)},.30) : vec4(${glsl3(0x8a7f58)},.0); }
 vec3 groundColor(vec2 p, float h, vec3 n, float tide, out float grassy, out float rocky){
   vec4 m = texture2D(uMat, inWin(p, uWin));
   float a = texture2D(uNoise, laid(p,173.)).r, b = texture2D(uNoise, laid(p,37.)).r, d = texture2D(uNoise, laid(p,8.3)).r;
@@ -298,11 +306,12 @@ vec3 groundColor(vec2 p, float h, vec3 n, float tide, out float grassy, out floa
   float wet = smoothstep(1.15, .1, h - tide + (b-.5)*.5);
   vec3 sand = mix(${glsl3(0xc9bfaa)}, ${glsl3(0xb1a690)}, smoothstep(.38,.64,b)); sand = mix(sand, ${glsl3(0x8a7862)}, wet*.75);
   float e2 = texture2D(uNoise, laid(p,2.1)).r-.5; float sv = m.r+(b-.5)*.5+(d-.5)*.26+e2*.10, pv = m.b+(d-.5)*.34+(b-.5)*.2+e2*.14, tf = 0.; if((sv > .28 && sv < .63) || (pv > .28 && pv < .63)) /* the frayed edge is only looked up where there can be one */ tf = (texture2D(uNoise, laidK(p,vec2(.93,.61))).r-.5)*.30+(texture2D(uNoise, laidK(p,vec2(2.3,1.4))).r-.5)*.16; float s = smoothstep(.485,.515,sv+tf*.42); sand = mix(sand, ${glsl3(0xbfad8d)}, smoothstep(1.2,3.6,h-tide)*.6); g = mix(g, mix(g, ${glsl3(0xaca578)}, .72), smoothstep(.405,.43,sv+tf*.5)); g = mix(g, sand, s);
-  vec3 pad = mix(${glsl3(0x90945c)}, ${glsl3(0xaca26c)}, smoothstep(.42,.58,b)); float rf = fract(p.y*.36+fract(uOrg.y*.36)+a*4.+(d-.5)*.07), rw = abs(rf-.5)*2.; pad = mix(pad, mix(${glsl3(0x6f764e)}, ${glsl3(0x8f7f5c)}, smoothstep(.4,.6,d)*.6), smoothstep(.5,.4,rw)*smoothstep(.95,.985,n.y)*(1.-smoothstep(70.,130.,distance(p,uCam.xz))*.7));
+  vec3 pad = mix(${glsl3(0x9a8c69)}, ${glsl3(0x84775a)}, smoothstep(.42,.58,b)); float balk = 0.;
 #ifdef DRAWN
- if(m.g > .2){ /* each step is drawn: a lit lip, and under it a pen line that breaks off here and there */ float ra = clamp(length(fwidth(p))*.36, .004, .12), lv = smoothstep(.95,.985,n.y)*(1.-smoothstep(110.,190.,distance(p,uCam.xz))); pad *= 1.+.17*lv*smoothstep(.13-ra,.13+ra,rf)*smoothstep(.262+ra,.262-ra,rf); pad *= 1.-.52*lv*smoothstep(.020+ra,.020,abs(rf-.272))*min(1.,.034/ra)*smoothstep(.36,.42,texture2D(uNoise, laidK(p,vec2(.055,.12))+.4).r); }
+ if(m.g > .2){ /* earth thrown up in ridges with what grows on it; from further off only the plants are seen, combed into rows, and from very far one colour */ float cd = distance(p,uCam.xz); vec3 rw = rows(p, h); vec4 cr = crop(rw.y); float wb = (d-.5)*.16, f = abs(fract(rw.x+wb)-.5)*2., fa = clamp(fwidth(rw.x+wb)*1.6, .03, 1.), fr = 1.-smoothstep(.55, 1., fa), full = smoothstep(.0,.25,cr.w), up = smoothstep(9., 26., cd)*full;
+   vec3 soil = pad*mix(1., mix(.70, 1.16, smoothstep(.75+fa*.4, .35-fa*.4, f)), fr), top = cr.rgb*mix(.80, mix(.50, 1.04, smoothstep(.86+fa*.4, .50-fa*.4, f)), fr)*(1.+.10*(smoothstep(.45,.55,texture2D(uNoise, laid(p,5.7)).r)-.5)); pad = mix(mix(soil, soil*mix(vec3(1.), vec3(.62,.70,.60), smoothstep(.7,.2,f)*fr), full), top, up); balk = smoothstep(.62,.50, rw.z+(d-.5)*.5)*smoothstep(170.,90.,cd); }
 #endif
- float pd = smoothstep(.36,.42,m.g+(d-.5)*.05+(b-.5)*.24)*smoothstep(.84,.92,n.y+(d-.5)*.02); g = mix(g, pad, pd);
+ float pd = smoothstep(.36,.42,m.g+(d-.5)*.05+(b-.5)*.24)*smoothstep(.84,.92,n.y+(d-.5)*.02); pd *= 1.-balk; g = mix(g, pad, pd);
   float pt = smoothstep(.485,.515,pv+tf*.42); g = mix(g, mix(g, ${glsl3(0xae9b62)}, .7), smoothstep(.40,.425,pv+tf*.5)*(1.-pd)); g = mix(g, mix(${glsl3(0xc1b59f)}, ${glsl3(0xac9f89)}, smoothstep(.40,.60,b*.6+d*.4)), pt);
   /* on the hills that fall in steps (world/knolls.ts) every step is rock; the ground itself carries the measure (terrainMesh.ts), what only asks for it works it out */
 #ifdef DRAWN
@@ -310,7 +319,7 @@ vec3 groundColor(vec2 p, float h, vec3 n, float tide, out float grassy, out floa
 #else
   float kn = 0.; { vec4 KN[${KNOLLS.length}]; ${KNOLLS.map((k, i) => `KN[${i}] = vec4(${k.x.toFixed(1)},${k.z.toFixed(1)},${k.r1.toFixed(1)},${(0.13 + (k.bare ?? 0)).toFixed(2)});`).join(' ')} for(int i=0;i<${KNOLLS.length};i++) kn = max(kn, KN[i].w*(1.-smoothstep(KN[i].z-6., KN[i].z+4., distance(p+uOrg, KN[i].xy)))); }
 #endif
-  float bk = n.y < .93 && n.y > .60 ? smoothstep(.585,.620, texture2D(uNoise, laid(p,67.)+.17).r+(b-.5)*.22+(d-.5)*.05) : 0.; /* here and there the rock comes through the grass of a slope */ float rk = smoothstep(.655,.605, n.y + (b-.5)*.20 + (d-.5)*.09 - kn - .235*bk)*(1.-pt*step(.01,kn));
+  float bk = n.y < .93 && n.y > .60 && !(kn < .001 && terraced(p)) /* a hill that is farmed has its rock in the banks, in level bands, and nowhere else */ ? smoothstep(.585,.620, texture2D(uNoise, laid(p,67.)+.17).r+(b-.5)*.22+(d-.5)*.05) : 0.; /* here and there the rock comes through the grass of a slope */ float rk = smoothstep(.655,.605, n.y + (b-.5)*.20 + (d-.5)*.09 - kn - .235*bk)*(1.-pt*step(.01,kn));
 #ifdef DRAWN
   if(rk > .004 && rk < .996){ /* close to, grass ends on rock in tongues and crumbs, never in a breath of the airbrush */ float rn = 1.-smoothstep(16., 38., distance(p, uCam.xz)); if(rn > .01){ float q = (texture2D(uNoise, laid(p, 2.3)).r-.5)*1.1+(texture2D(uNoise, laid(p, .61)+h*.13).r-.5)*.8; rk = mix(rk, smoothstep(.43,.57, rk+q), rn); } }
   if(rk < .995){ // where rock covers it all, none of this is worth painting
@@ -326,7 +335,7 @@ vec3 groundColor(vec2 p, float h, vec3 n, float tide, out float grassy, out floa
   // drawn, not smeared: broken cracks in bare ground and loose stones with a lit top
   { float cd = distance(p, uCam.xz), nr = 1.-smoothstep(26.,95.,cd), bare = max(s*(1.-wet), pt)*nr; if(bare > .01){ vec4 k1 = texture2D(uRock, laidK(p,vec2(.085,.055))+a*.3), k2 = texture2D(uRock, laidK(p,vec2(.12,.19)).yx+.3); float brk = smoothstep(.60,.68,texture2D(uNoise, laid(p,11.)+.4).r); g *= 1.-bare*brk*.26*max(smoothstep(.35,.8,k1.b), smoothstep(.45,.9,k2.b)*.6*(1.-smoothstep(18.,40.,cd)));
       vec2 q = laidK(p,.8), ci = floor(q)+floor(uOrg*.8); float h = fract(sin(dot(ci,vec2(12.98,78.23)))*43758.5), h2 = fract(h*71.3), h3 = fract(h*317.7); vec2 l = (fract(q)-.5-(vec2(h2,h3)-.5)*.6)*vec2(1.,1.35); float r0 = (.035+.075*h2*h2)*step(.80,h); float dd = length(l)-r0; g = mix(g, g*.55, smoothstep(.03,.0,length(l-vec2(.02,.03))-r0)*step(.001,r0)*bare*.6); g = mix(g, mix(${glsl3(0x8f8578)}, ${glsl3(0xc9bda6)}, smoothstep(.01,-.02,l.y+l.x*.4)), smoothstep(.008,-.008,dd)*step(.001,r0)*bare);
-      float fn = 1.-smoothstep(9.,26.,cd); if(fn > .01){ /* close to: the wind has combed the dust, and there is grit in it */ float bf = max(s, pt)*fn*smoothstep(.80,.92,n.y), rb = texture2D(uPaint, laidK(p,vec2(.21,.83))+.2).b, gb = texture2D(uPaint, laidK(p,1.15)+.7).g, ro = smoothstep(.44,.54,texture2D(uNoise, laid(p,6.7)+.8).r); g *= 1.+bf*(.095*ro*(smoothstep(.555,.60,rb)-smoothstep(.445,.40,rb))+.07*(smoothstep(.60,.63,gb)-smoothstep(.40,.37,gb)));
+      float fn = 1.-smoothstep(9.,26.,cd); if(fn > .01){ /* close to: the wind has combed the dust, and there is grit in it */ float bf = max(s, pt)*fn*smoothstep(.80,.92,n.y), rb = texture2D(uPaint, laidK(p,vec2(.21,.83))+.2).b, gb = texture2D(uPaint, laidK(p,1.15)+.7).g, ro = smoothstep(.44,.54,texture2D(uNoise, laid(p,6.7)+.8).r); { /* trodden earth is uneven: what leans to the sun is lighter, what leans away is darker */ vec2 su = normalize(uSunDir.xz+1e-4)*.035; float rl = (texture2D(uNoise, laid(p-su,2.9)).r-texture2D(uNoise, laid(p+su,2.9)).r)*1.1; g *= 1.+clamp(rl*1.2, -.15, .11)*max(max(s,pt),pd)*fn*(1.-.5*uNight); } g *= 1.+bf*(.095*(1.-.72*pt)*ro*(smoothstep(.555,.60,rb)-smoothstep(.445,.40,rb))+.07*(smoothstep(.60,.63,gb)-smoothstep(.40,.37,gb)));
         vec2 q2 = laidK(p,2.6), c2 = floor(q2)+floor(uOrg*2.6); float j1 = fract(sin(dot(c2,vec2(39.35,11.14)))*24634.6), j2 = fract(j1*71.3), j3 = fract(j1*317.7); vec2 l2 = (fract(q2)-.5-(vec2(j2,j3)-.5)*.62)*vec2(1.,1.4); float ri = (.030+.085*j2*j2*j2)*step(.52,j1); if(ri > 0.){ vec2 sn = normalize(uSunDir.xz+1e-4); g = mix(g, g*.52, smoothstep(.04,.0,length(l2+sn*.035)-ri)*bf*.65); g = mix(g, mix(${glsl3(0x857b70)}, ${glsl3(0xd6cbb4)}, smoothstep(-.02,.03,dot(l2,sn)))*(.82+.36*j3), smoothstep(.012,-.012,length(l2)-ri)*bf); } } } }
   // tidal sand: broken lines where each tide stopped, and standing pools: small and few, a flat piece of sky in a ring of wet sand, with one drawn edge. They are darker than the dry sand at every hour, or they are milk by day and snow by night
   { float up = h-tide, fl = s*smoothstep(.955,.985,n.y) /* water lies on level ground */*smoothstep(3.6,2.4,up)*smoothstep(.08,.3,up)*(1.-smoothstep(120.,260.,distance(p,uCam.xz))); if(fl > .01){ float wn = (texture2D(uNoise, laid(p,13.)).r-.5)*.9+(e2)*.10, ln = abs(fract(up*1.35+wn)-.5), on = smoothstep(.46,.54,texture2D(uNoise, laid(p,9.7)+.31).r); g = mix(g, g*vec3(.70,.66,.64), fl*on*smoothstep(.055,.035,ln)); g = mix(g, g*1.09, fl*on*smoothstep(.055,.075,ln)*smoothstep(.13,.10,ln));

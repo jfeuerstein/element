@@ -105,6 +105,12 @@ float mane( vec3 w, vec3 n, float S ){ bool ax = abs( n.x )+( texture2D( uNoise,
     let v = n * n; const edge = (f: (k: number) => [number, number], flip: boolean) => { for (let k = 0; k < n - 1; k++) { const [i, j] = f(k), [p, q] = f(k + 1), a = j * n + i, b = q * n + p, c = v + k, d = v + k + 1; flip ? ix.push(a, b, c, b, d, c) : ix.push(a, c, b, b, c, d); } v += n; };
     edge(k => [k, 0], true); edge(k => [k, n - 1], false); edge(k => [0, k], false); edge(k => [n - 1, k], true); this.nets.set(step, (r = new THREE.BufferAttribute(new Uint16Array(ix), 1))); return r;
   }
+  /** The same for one piece that is near: here every square is cut along the diagonal that falls less, as `split` (math.ts) has it for whoever walks on it. */
+  private cut(step: number, pos: Float32Array) {
+    const net = this.net(step), a = (net.array as Uint16Array).slice(), n = Q / step + 1; let o = 0;
+    for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++, o += 6) { const p = j * n + i, h = (k: number) => pos[k * 3 + 1]; if (Math.abs(h(p) - h(p + n + 1)) < Math.abs(h(p + 1) - h(p + n))) { a[o] = p; a[o + 1] = p + n; a[o + 2] = p + n + 1; a[o + 3] = p; a[o + 4] = p + n + 1; a[o + 5] = p + 1; } }
+    return new THREE.BufferAttribute(a, 1);
+  }
   private geo(c: Piece, step: number) {
     const { ci, cj, land: { h, row, at, x: LX, z: LZ, delta } } = c, T = this.t.tiles, out = (i: number, j: number, k: number) => (delta && T ? T.point(i, j) : null) ?? h[k], n = Q / step + 1, i0 = ci * Q, j0 = cj * Q, vc = n * n + n * 4, pos = new Float32Array(vc * 3), nor = new Float32Array(vc * 3), kn = new Float32Array(vc), X0 = LX + i0 * CELL, Z0 = LZ + j0 * CELL, W = Q * CELL, bare = !delta ? [] : KNOLLS.filter(q => { const r = q.r1 + 5; return q.x > X0 - r && q.x < X0 + W + r && q.z > Z0 - r && q.z < Z0 + W + r; }); let lo = 1e9, hi = -1e9;
     const put = (v: number, i: number, j: number, drop: number) => {
@@ -114,7 +120,7 @@ float mane( vec3 w, vec3 n, float S ){ bool ax = abs( n.x )+( texture2D( uNoise,
     };
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) put(j * n + i, i0 + i * step, j0 + j * step, 0);
     let v = n * n; for (let e = 0; e < 4; e++) { for (let k = 0; k < n; k++) put(v + k, i0 + (e < 2 ? k : e === 2 ? 0 : n - 1) * step, j0 + (e > 1 ? k : e ? n - 1 : 0) * step, step * 1.6); v += n; }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('aKn', new THREE.BufferAttribute(kn, 1)); g.setIndex(this.net(step)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(X0 + W / 2, (lo + hi) / 2, Z0 + W / 2), Math.hypot(W / 2, W / 2, (hi - lo) / 2)); return g;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('aKn', new THREE.BufferAttribute(kn, 1)); g.setIndex(step > 2 ? this.net(step) : this.cut(step, pos)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(X0 + W / 2, (lo + hi) / 2, Z0 + W / 2), Math.hypot(W / 2, W / 2, (hi - lo) / 2)); return g;
   }
   private x = 1e9; private z = 1e9;
   update(x: number, z: number) {

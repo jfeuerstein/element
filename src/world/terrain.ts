@@ -1,10 +1,10 @@
-import { clamp, fbm, lerp, noise2, ridged, segDist, smooth, spline, TAU } from '../core/math';
+import { clamp, fbm, lerp, noise2, ridged, segDist, smooth, spline, split, TAU } from '../core/math';
 import { cut, drift, KNOLLS } from './knolls';
 import { type Course, cutRiver } from './river';
 import { type Hear, Tiles } from './tiles';
 import { Waters } from './waters';
 import type { Ground, Tint } from './contract';
-import { CELL, FLATS, FOLD, HALF, HARP, LAKES, N, RAMPS, RIVERS, ROADS, SITES, TERN } from './layout';
+import { CELL, FLATS, FOLD, HALF, HARP, LAKES, N, RAMPS, RIVERS, ROADS, SITES, TERN, TERRACE } from './layout';
 
 export { CELL, N };
 const idx = (i: number, j: number) => j * N + i, PAINT: Tint[] = ['sand', 'field', 'path', 'wood'];
@@ -74,6 +74,7 @@ export class Terrain implements Ground {
       let h = lerp(H[k], 66, w * w * (3 - 2 * w));
       const a = Math.atan2(z - TERN.z, x - TERN.x), sec = smooth(-1.25, -0.75, a) * (1 - smooth(2.0, 2.5, a)) * smooth(18, 34, d) * (1 - smooth(120, 150, d));
       const step = 3.4, q = h / step, fl = Math.floor(q), fr = q - fl, th = (fl + smooth(0.72, 1, fr)) * step;
+      if (sec > 0) this.steps.set(k, [h, sec, lerp(h, th, sec)]);
       h = lerp(h, th, sec);
       if (sec > 0.6 && fr < 0.7) this.field[k] = clamp((sec - 0.6) * 4) * (1 - smooth(0.6, 0.7, fr));
       H[k] = h;
@@ -191,12 +192,23 @@ export class Terrain implements Ground {
   /** The land as it was before the hills were cut in steps. What grows is dealt out on this, so that cutting one hill does not move every tree in the delta. */
   plain!: Terrain;
   private knolls() {
-    const o: Terrain = Object.create(this); o.h = this.h.slice(); o.path = this.path.slice(); this.plain = o;
+    const o: Terrain = Object.create(this); o.h = this.h.slice(); o.path = this.path.slice(); o.field = this.field.slice(); this.plain = o; /* and by the old cut of every square: the dice for all that grows were thrown on that */ o.height = (x, z) => o.bed(o.h, x, z); this.terraces();
     for (const k of KNOLLS) this.near(k.x, k.z, k.r1, (x, z, i) => { this.h[i] = cut(k, x, z, o.h[i], o.path[i]); });
     this.near(-440, 400, 58, (x, z, i) => { const d = drift(x, z); if (d > 0 && o.h[i] > 0.1 && o.path[i] < 0.3) this.h[i] = o.h[i] + d; });
     for (const k of KNOLLS) if (k.path) for (let s = 0; s < k.path.length - 1; s++) { const [ax, az] = k.path[s], [bx, bz] = k.path[s + 1]; this.near((ax + bx) / 2, (az + bz) / 2, 10, (x, z, i) => { const d = segDist(x, z, ax, az, bx, bz)[0]; this.path[i] = Math.max(this.path[i], 1 - smooth(0.5, 1.7, d)); this.h[i] = lerp(o.h[i], this.h[i], smooth(1.2, 2.8, d)); }); }
     for (const k of KNOLLS) for (const [x0, z0, y, r, R] of k.flat ?? []) this.near(x0, z0, R, (x, z, i) => { this.h[i] = lerp(y, this.h[i], smooth(r, R, Math.hypot(x - x0, z - z0))); });
   }
+  /** What the terraced hill was before it was cut: height, how much of it is terrace, and the height it was given then. */
+  private steps = new Map<number, [number, number, number]>();
+  /** The terraces of the hill, cut anew: a flat piece wide enough for a few rows of barley, then a bank. On a grid of two metres a bank as short as it was before came out as teeth. Where a road, a yard or a river has been laid since, nothing is moved, and round it less and less. */
+  private terraces() {
+    const S = this.steps, off = (k: number) => { const q = S.get(k); return !q || Math.abs(this.plain.h[k] - q[2]) > 1e-3; };
+    for (const [k, [h, sec, was]] of S) { if (off(k)) continue; let far = 4; for (let b = -4; b <= 4; b++) for (let a = -4; a <= 4; a++) { const d = Math.hypot(a, b); if (d < far && S.has(k + b * N + a) && off(k + b * N + a)) far = d; }
+      const q = h / TERRACE, fl = Math.floor(q), fr = q - fl, w = smooth(0.5, 3.6, far); this.h[k] += (lerp(h, (fl + smooth(0.5, 1, fr)) * TERRACE, sec) - was) * w; this.field[k] = sec > 0.6 && fr < 0.52 ? clamp((sec - 0.6) * 4) * (1 - smooth(0.42, 0.52, fr)) * w : 0; if (this.field[k] > 0.2) this.wood[k] = 0; }
+    S.clear();
+  }
+  /** Nothing is sown where a house, a fence or a pot stands, nor right beside it. Gives the points that were changed. */
+  unsow(x: number, z: number, r: number) { const out: number[] = []; this.near(x, z, r + 2, (X, Z, k) => { if (this.field[k] > 0) { const v = this.field[k] * smooth(r, r + 2, Math.hypot(X - x, Z - z)); if (v < this.field[k]) { this.field[k] = v; out.push(k); } } }); return out; }
   /** The height as far as the ground has got, for a road or a river that is being laid: it reads along its whole length. */
   asks(x: number, z: number): number { const s = this.said; if (s && !s.note) return s.list[s.at++]; const h = this.height(x, z); if (s) (s.list as number[]).push(h); return h; }
 
@@ -210,7 +222,9 @@ export class Terrain implements Ground {
   hear(f: Hear) { if (this.tiles) this.tiles.hear(f); else this.ears.push(f); }
   private outside(x: number, z: number) { return x < -HALF || x > HALF || z < -HALF || z > HALF; }
 
-  height(x: number, z: number): number { return this.bed(this.h, x, z); }
+  height(x: number, z: number): number { return this.lie(x, z); }
+  /** The delta's height as it is drawn and walked on. */
+  lie(x: number, z: number): number { const fx = clamp((x + HALF) / CELL, 0, N - 1.001), fz = clamp((z + HALF) / CELL, 0, N - 1.001), i = fx | 0, j = fz | 0, k = idx(i, j), a = this.h; return split(a[k], a[k + 1], a[k + N], a[k + N + 1], fx - i, fz - j); }
   /** How much higher the wide land lies here than in the delta: 0 everywhere in the delta, to the last digit, then more and more over 240 m. Out of nine heights 130 m apart, so a gorge or a tower does not shake it. What counts height from the sea (how high a glider may go, how strong the wind is up there) counts from this. */
   lift(x: number, z: number): number {
     const d = Math.max(Math.abs(x), Math.abs(z)) - HALF; if (d <= 0 || !this.tiles) return 0; let s = 0, n = 0; for (let i = -130; i <= 130; i += 130) for (let j = -130; j <= 130; j += 130) if (this.ready(x + i, z + j)) { s += this.height(x + i, z + j); n++; }
@@ -220,10 +234,9 @@ export class Terrain implements Ground {
   sample(a: Float32Array, x: number, z: number): number {
     if (this.tiles && this.outside(x, z)) for (const k of PAINT) if (a === this[k]) return this.tiles.tint(k, x, z); return this.bed(a, x, z);
   }
-  /** The look-up itself: the delta and nothing else. Outside of it the edge goes on for ever. */
+  /** The look-up itself, for paint: the delta and nothing else. Outside of it the edge goes on for ever. */
   bed(a: Float32Array, x: number, z: number): number {
     const fx = clamp((x + HALF) / CELL, 0, N - 1.001), fz = clamp((z + HALF) / CELL, 0, N - 1.001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = idx(i, j);
-    // match the mesh split (a,c,b)(b,c,d)
     const A = a[k], B = a[k + 1], C = a[k + N], D = a[k + N + 1];
     return u + v <= 1 ? A + (B - A) * u + (C - A) * v : D + (C - D) * (1 - u) + (B - D) * (1 - v);
   }

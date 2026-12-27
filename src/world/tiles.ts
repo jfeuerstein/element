@@ -1,3 +1,4 @@
+import { split } from '../core/math';
 import type { Tile, Tint } from './contract';
 import { CELL, HALF } from './layout';
 import type { Terrain } from './terrain';
@@ -72,14 +73,14 @@ export class Tiles {
 
   height(x: number, z: number): number {
     const fx = (x + HALF) / CELL, fz = (z + HALF) / CELL, i = ((fx + BIAS) | 0) - BIAS, j = ((fz + BIAS) | 0) - BIAS; if ((i - this.i0) >>> 0 >= WIN || (j - this.j0) >>> 0 >= WIN) return this.far(x, z);
-    const u = fx - i, v = fz - j, w = this.win, a = (j & (WIN - 1)) << BITS, b = ((j + 1) & (WIN - 1)) << BITS, p = i & (WIN - 1), q = (i + 1) & (WIN - 1), A = w[a | p], B = w[a | q], C = w[b | p], D = w[b | q], h = u + v <= 1 ? A + (B - A) * u + (C - A) * v : D + (C - D) * (1 - u) + (B - D) * (1 - v); /* the split of the mesh, as in the delta */ return h === h ? h : this.far(x, z);
+    const u = fx - i, v = fz - j, w = this.win, a = (j & (WIN - 1)) << BITS, b = ((j + 1) & (WIN - 1)) << BITS, p = i & (WIN - 1), q = (i + 1) & (WIN - 1), A = w[a | p], B = w[a | q], C = w[b | p], D = w[b | q], h = split(A, B, C, D, u, v); return h === h ? h : this.far(x, z);
   }
   private far(x: number, z: number): number {
-    if (x >= -HALF && x <= HALF && z >= -HALF && z <= HALF) return this.t.bed(this.t.h, x, z); const fx = (x + HALF) / CELL, fz = (z + HALF) / CELL, a = Math.floor(fx / OWN), b = Math.floor(fz / OWN), q = this.tab[at(a, b)]; if (q) return this.of(q.t.h, fx - a * OWN + 1, fz - b * OWN + 1);
-    const p = this.nearest(x, z), h = p.h; return h ? this.of(h.t.h, (p.x + HALF) / CELL - h.a * OWN + 1, (p.z + HALF) / CELL - h.b * OWN + 1) : this.t.bed(this.t.h, p.x, p.z);
+    if (x >= -HALF && x <= HALF && z >= -HALF && z <= HALF) return this.t.lie(x, z); const fx = (x + HALF) / CELL, fz = (z + HALF) / CELL, a = Math.floor(fx / OWN), b = Math.floor(fz / OWN), q = this.tab[at(a, b)]; if (q) return this.of(q.t.h, fx - a * OWN + 1, fz - b * OWN + 1);
+    const p = this.nearest(x, z), h = p.h; return h ? this.of(h.t.h, (p.x + HALF) / CELL - h.a * OWN + 1, (p.z + HALF) / CELL - h.b * OWN + 1) : this.t.lie(p.x, p.z);
   }
   /** A place in the heights of one tile, counted from its first point. */
-  private of(h: Float32Array, gx: number, gz: number) { const i = gx | 0, j = gz | 0, u = gx - i, v = gz - j, k = j * ROW + i, B = h[k + 1], C = h[k + ROW]; if (u + v <= 1) { const A = h[k]; return A + (B - A) * u + (C - A) * v; } const D = h[k + ROW + 1]; return D + (C - D) * (1 - u) + (B - D) * (1 - v); }
+  private of(h: Float32Array, gx: number, gz: number) { const i = gx | 0, j = gz | 0, u = gx - i, v = gz - j, k = j * ROW + i; return split(h[k], h[k + 1], h[k + ROW], h[k + ROW + 1], u, v); }
   /** The nearest place that has ground, and whose it is (null: the delta's). */
   nearest(x: number, z: number): { x: number; z: number; h: Held | null } {
     const X = (a: number, n: number) => Math.min(Math.max(x, a * TILE - HALF), (a + n) * TILE - HALF), Z = (b: number, n: number) => Math.min(Math.max(z, b * TILE - HALF), (b + n) * TILE - HALF); let p = { x: X(0, ACROSS), z: Z(0, ACROSS), h: null as Held | null }, d = (p.x - x) ** 2 + (p.z - z) ** 2;
