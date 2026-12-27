@@ -329,9 +329,16 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - Low plants give way to the camera as one plant that sinks (`low()` in `flora.ts`); single leaves of it left standing look like cut-out stars.
 - On banks too steep to stand on, grass hangs as real blades (`HANG` in `flora.ts`). Where it ends on rock, close to, it ends in tongues with a hard edge.
 
+## Paper: title, menus, journal, pictures one takes
+- Every screen is the same sheet of paper, lighter where one reads. Menus over the game cover only their own side of it; the game stays visible beside them. Buttons are words in ink, the chosen one is red. The sliders are a line with a red diamond, the boxes a square with a red tick: nothing the browser draws by itself.
+- The title is a real place seen from a roof (`opening.ts`): it begins as white paper and the colour runs into it.
+- The journal holds no pictures: the game makes them while it is open, one small step per frame (`sketch.ts`). A person or an animal is drawn twice, before white and before black, which gives a clean cut-out; behind it goes a pool of water colour whose hue keeps away from the coat (`ui/brush.ts`). A place is seen from the eye and at the hour set down in `VIEWS`, with the brush's ragged edge. Whatever is put into the scene for this is aimed with `aim()`, or it is missing far from the delta. Places are painted only while one is in the delta: elsewhere their land is not loaded.
+- "Take a picture" (`photo.ts`) stops the world and lets the eye go. The hour chosen there is only for the picture. What is saved is drawn once more, up to 3200 points wide.
+
 ## How to judge a change
 - Put four people in the square at eye height and compare with the goal at the same scale, side by side. Then look at real play, night, indoors and a conversation.
 - Judge motion from a row of frames, people from all sides.
 - A blow bursts on the body, not in front of it, and the picture freezes on the recoil, never on the stance before it (`hold` in `chapters.ts`).
 - If a face or a coat looks busy, take something away first.
+- Go close to the ground as well: pictures people take have grass and earth right in front of the lens.
 - Chosen views flatter. Before a version goes out, draw two dozen random places near the roads, at random hours, from the player's own camera, and mend what shows there first.

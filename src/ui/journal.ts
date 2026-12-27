@@ -25,10 +25,10 @@ export function notebook(S: HTMLElement, s: Save, on: Notebook, inp: Input, tick
 
   if (tab === 'Pages') {
     const list = E('div', 'list'), items = PAGES.map(p => { const L = LM.filter(l => l.page === p.id), k = L.filter(l => s.fixed.includes(l.id)).length, seen = k > 0 || L.some(l => s.bearings.some(b => b.l === l.id)) || !!s.pages[p.id], ch = s.pages[p.id], b = E('button', seen ? '' : 'white', `<b>${esc(p.title)}</b><i>${ch ? esc(p[ch][0]) : seen ? `${k} of ${L.length} marks` : 'Still white'}</i>`); list.append(b); return { id: p.id, b }; });
-    c.append(E('h2', '', 'Pages')); pair(list, items, on.at.page ?? on.here ?? PAGES[0].id, (id, r) => {
+    c.append(E('h2', '', 'Pages')); pair(list, items, on.at.page ?? on.here ?? ([...PAGES].reverse().find(p => s.pages[p.id]) ?? PAGES[0]).id, (id, r) => {
       const p = page(id), L = LM.filter(l => l.page === id), v = s.flags.case_open ? COVERS[id] : null, ch = s.pages[id]; if (v) r.append(E('p', 'cover', `<b>${esc(v.text)}</b><span>${esc(v.hand)}</span>`)); r.append(E('h3', 'head', `${esc(p.title)} <span class="war">${esc(p.war)}</span>`));
-      if (!L.some(l => s.bearings.some(b => b.l === l.id)) && !ch) r.append(E('p', 'soft', 'Still white.')); else r.append(E('p', '', p.blurb));
-      const f = E('div', 'views'); for (const l of L) { const g = E('figure'), has = s.fixed.includes(l.id); g.append(has ? pic('at:' + l.id, 'view-p') : E('div', 'blank'), E('figcaption', '', !has ? '<span class="soft">Not fixed yet</span>' : s.named.includes(l.id) ? `<b>${esc(l.id === 'bridge' && s.flags.mercy ? "Guo's Mercy" : l.name)}</b>. ${esc(l.note)}` : `${esc(l.crown)}. Nobody has told you its real name yet.`)); f.append(g); } r.append(f);
+      if (!L.some(l => s.fixed.includes(l.id) || s.bearings.some(b => b.l === l.id)) && !ch) r.append(E('p', 'soft', 'Still white.')); else r.append(E('p', '', p.blurb));
+      const f = E('div', 'views'); for (const l of L) { const g = E('figure'), has = s.fixed.includes(l.id); g.append(has ? pic('at:' + l.id, 'view-p') : E('div', 'blank'), E('figcaption', '', !has ? '<span class="soft">Not fixed yet</span>' : s.named.includes(l.id) ? `<b>${esc(l.id === 'bridge' && s.flags.mercy ? "Guo's Mercy" : l.name)}</b>. ${esc(l.note)}` : `${esc(l.crown)}. Nobody has told you its real name yet.`)); f.append(g); } r.append(f, E('p', 'soft away', 'Too far away to paint it from here. Open this page again in the delta.'));
       if (ch) r.append(E('p', 'chose', `You chose: <b>${esc(p[ch][0])}</b>. ${esc(p[ch][1])}`)); else if (s.flags['c_' + p.clue]) r.append(E('p', 'chose', `Something you found: ${esc(p.clueText)}`));
     }, id => (on.at.page = id));
   }

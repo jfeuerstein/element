@@ -4,6 +4,8 @@ import { CREW, NPCS, PLAYER } from '../data/cast';
 import { beast, animBeast, type Beast } from '../models/animals';
 import { animate, growing, type Rig, unmake } from '../models/people';
 import { RNG } from '../core/math';
+import { aim, trueAt } from '../core/origin';
+import { outside } from '../world/layout';
 import { footing, lifted, wash } from '../ui/brush';
 import type { World } from './world';
 
@@ -59,7 +61,7 @@ export class Sketcher {
   step(at: THREE.Vector3) {
     this.asks = this.asks.filter(a => a.to.isConnected); const a = this.asks[0]; if (!a) { this.grow = null; return; }
     const [kind, id] = a.key.split(':'), t0 = performance.now();
-    if (kind === 'at') { const q = VIEWS[id]; if (!q) { this.asks.shift(); return; } this.keep(a.key, this.place(q)); return; }
+    if (kind === 'at') { const q = VIEWS[id]; if (!q) { this.asks.shift(); return; } if (outside(at.x, at.z) > 0) { /* the land it shows is not there: only what lies round the player is */ this.asks.shift(); a.to.classList.add('far'); return; } this.keep(a.key, this.place(q)); return; }
     if (kind === 'beast') { const b = beast(id); this.stand(b.root, at, () => { for (let i = 0; i < 20; i++) animBeast(b, 3 + i / 30, 0, 0.4); }, r => { this.keep(a.key, this.lay(this.cut(r, this.round(b), 720, 540), id, 'beast')); }); b.root.removeFromParent(); return; }
     if (this.grow?.id !== id) { const L = id === 'player' ? { id, ...PLAYER } : [...CREW, ...NPCS].find(n => n.id === id)?.look; if (!L) { this.asks = this.asks.filter(q => q !== a); return; } this.grow = { id, g: growing(L as any) }; }
     do { const n = this.grow.g.next(); if (!n.done) continue; const r = n.value; this.grow = null; r.u.uShade.value = 1;
@@ -69,12 +71,12 @@ export class Sketcher {
   // ── how each is looked at
   private whole(o: THREE.Object3D, head: number): Shot { const h = Math.max(1.2, head + 0.36), m = h * 0.49, p = o.position; return { eye: V(p.x + 2.6, p.y + m + 0.18, p.z + 6), at: V(p.x, p.y + m, p.z), fov: (Math.atan((h * 0.55) / 6.54) * 360) / Math.PI }; }
   private bust(o: THREE.Object3D, head: number): Shot { const p = o.position, y = p.y + head + 0.03; return { eye: V(p.x - 1.35, y + 0.05, p.z + 3.4), at: V(p.x, y, p.z), fov: 10.4 }; }
-  private round(b: Beast): Shot { b.root.updateMatrixWorld(true); const q = new THREE.Box3().setFromObject(b.root), c = q.getCenter(V(0, 0, 0)), s = q.getSize(V(0, 0, 0)), r = Math.max(s.y * 0.62, Math.hypot(s.x, s.z) * 0.44, 0.2); return { eye: V(c.x + r * 4.4, c.y + r * 1.3, c.z + r * 4.8), at: c, fov: (Math.atan(1.06 / 6.6) * 360) / Math.PI }; }
+  private round(b: Beast): Shot { b.root.updateMatrixWorld(true); const q = new THREE.Box3().setFromObject(b.root), c = trueAt(q.getCenter(V(0, 0, 0))), s = q.getSize(V(0, 0, 0)), r = Math.max(s.y * 0.62, Math.hypot(s.x, s.z) * 0.44, 0.2); return { eye: V(c.x + r * 4.4, c.y + r * 1.3, c.z + r * 4.8), at: c, fov: (Math.atan(1.06 / 6.6) * 360) / Math.PI }; }
   /** Everything else steps aside, the figure is lit as on a clear morning, and afterwards all is as it was. */
   private stand(root: THREE.Object3D, at: THREE.Vector3, pose: () => void, take: (root: THREE.Object3D) => void) { const w = this.w; root.position.copy(at); root.rotation.set(0, 0, 0); w.alone(root, 9.2, pose, () => take(root)); }
   /** The figure without the sheet. */
   private cut(root: THREE.Object3D, s: Shot, W: number, H: number) {
-    const w = this.w, m = this.sheet, shots = [0.9, 0].map(c => { (m.material as THREE.ShaderMaterial).uniforms.c.value = c; const far = s.eye.distanceTo(s.at) + 6; m.position.copy(s.eye).lerp(s.at, far / s.eye.distanceTo(s.at)); m.lookAt(s.eye); m.scale.setScalar(far * 3); w.sc.add(m); w.shoot(s.eye, s.at, s.fov); m.removeFromParent(); return this.grab(W, H); });
+    const w = this.w, m = this.sheet, shots = [0.9, 0].map(c => { (m.material as THREE.ShaderMaterial).uniforms.c.value = c; const far = s.eye.distanceTo(s.at) + 6; m.position.copy(s.eye).lerp(s.at, far / s.eye.distanceTo(s.at)); aim(m, s.eye); m.scale.setScalar(far * 3); w.sc.add(m); w.shoot(s.eye, s.at, s.fov); m.removeFromParent(); return this.grab(W, H); });
     const [a, b] = shots.map(c => c.getContext('2d')!.getImageData(0, 0, W, H)), A = a.data, B = b.data; let hi = 1; for (let i = 0; i < 40; i++) hi = Math.max(hi, A[i * 4 + 1] - B[i * 4 + 1]);
     for (let i = 0; i < A.length; i += 4) { const k = Math.min(1, Math.max(0, 1.05 - (1.1 * (A[i + 1] - B[i + 1])) / hi)); for (let j = 0; j < 3; j++) A[i + j] = k > 0.02 ? Math.min(255, B[i + j] / k) : 0; A[i + 3] = k * 255; }
     shots[0].getContext('2d')!.putImageData(a, 0, 0); return shots[0];
