@@ -80,7 +80,7 @@
   },
   "src/regions/stair/floors.ts": {
     "picture": [5, "inside one stone or along one board of a floor: counted from the middle of its basin, vWP.xz+uOrg less that"],
-    "chance": [1, "asked by the number of a stone in its basin, which stays the same wherever the drawing has its middle"]
+    "hash": [1, "asked by the number of a stone in its basin, which stays the same wherever the drawing has its middle"]
   },
   "src/regions/stair/play/crew.ts": {
     "matrix": [1, "the shoulder a strap hangs from: comes back through trueAt()"],
