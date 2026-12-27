@@ -47,3 +47,20 @@ export function smoke(at: Chimney[], mid: { x: number; z: number }) {
 export function fires(at: Fire[], mid: { x: number; z: number }) {
   const m = cards([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], at.length, at, mid, 2, 'fires', stuff('fires', flames, flame)); m.geometry.setAttribute('aAt', new THREE.InstancedBufferAttribute(new Float32Array(at.flatMap(f => [f.x - mid.x, f.y, f.z - mid.z, f.s])), 4)); m.geometry.setAttribute('aK', new THREE.InstancedBufferAttribute(new Float32Array(at.map((_, i) => (i * 0.381) % 1)), 1)); return m;
 }
+/** Steam, all at once: water has come down on something hot. It shoots out, swells, and is gone in three seconds. As many as `n` clouds at a time, one mesh, one call. */
+const hot = `attribute vec4 aAt; attribute vec3 aP; varying vec2 vQ; varying vec4 vS; varying vec3 vWP, vSun; uniform float uT; uniform vec3 uSunDir; uniform vec4 uBreeze;
+void main(){
+  float s = fract(sin(aP.x*12.9+aP.y*91.7)*437.5), s2 = fract(s*17.3), a = clamp((uT-aP.y-s2*.55)/(1.5+1.7*s), 0., 1.), k = 1.-pow(1.-a, 2.6); vec2 wd = normalize(uBreeze.xy+vec2(1e-4, 0.)), out2 = vec2(cos(aAt.w), sin(aAt.w)); float side = (s2-.5)*2.;
+  vec3 c = aAt.xyz; c.xz += out2*(.18+.75*s)*k+vec2(-out2.y, out2.x)*side*(.15+.6*k)+wd*.9*a*a; c.y += (.25+1.9*fract(s*5.7))*k+.9*a*a; float r = (.10+.62*k)*(.7+.6*s)*aP.z*step(.001, a)*step(a, .999);
+  vS = vec4(.04+.96*a, s, s2, r); vec4 w = modelMatrix*vec4(c, 1.), v = viewMatrix*w; float an = s*6.28; mat2 R = mat2(cos(an), sin(an), -sin(an), cos(an)); vQ = R*position.xy; v.xy += vQ*r; vWP = w.xyz; vSun = mat3(viewMatrix)*normalize(uSunDir); gl_Position = projectionMatrix*v;
+}`;
+export class Steam {
+  readonly mesh: THREE.Mesh; private uT = { value: 0 }; private at: THREE.InstancedBufferAttribute; private p: THREE.InstancedBufferAttribute; private i = 0; private last = -9;
+  constructor(private mid: { x: number; z: number }, private n = 4, private each = 16) {
+    const g = new THREE.InstancedBufferGeometry(), all = n * each; g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.instanceCount = all; this.at = new THREE.InstancedBufferAttribute(new Float32Array(all * 4), 4); this.p = new THREE.InstancedBufferAttribute(new Float32Array(all * 3).map((_, i) => (i % 3 === 1 ? -99 : 1)), 3); g.setAttribute('aAt', this.at); g.setAttribute('aP', this.p);
+    this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ ...SOFT, uniforms: { ...U, uForce: { value: 0 }, uT: this.uT } as any, vertexShader: hot, fragmentShader: puff })); this.mesh.position.set(mid.x, 0, mid.z); this.mesh.name = 'steam'; this.mesh.frustumCulled = false; this.mesh.renderOrder = 4.6; this.mesh.visible = false;
+  }
+  /** `way`: the angle in the ground plane it comes out at (0 east, a quarter turn south). */ burst(x: number, y: number, z: number, way: number, size = 1) { for (let j = 0; j < this.each; j++) { const q = this.i * this.each + j; this.at.setXYZW(q, x - this.mid.x, y, z - this.mid.z, way); this.p.setXYZ(q, j + this.i * 31, this.uT.value, size); } this.at.needsUpdate = this.p.needsUpdate = true; this.i = (this.i + 1) % this.n; this.last = this.uT.value; }
+  step(dt: number) { this.uT.value += dt; this.mesh.visible = this.uT.value - this.last < 4; }
+  drop() { this.mesh.removeFromParent(); this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); }
+}
