@@ -2,7 +2,7 @@
 // `city`: the houses and the water of all twelve basins, and what grows on them; it is there as soon as anybody can see the city. `b3`, `b4`: basins one walks about in. `far…`: a basin as it looks from the others; it steps aside while the real one stands.
 import type { Here, Life, Place } from '../../../world/contract';
 import { PEOPLE } from '../people';
-import { calm, soaked, stoodMat, wallTop } from '../parts';
+import { calm, isShut, soaked, stoodMat, wallTop } from '../parts';
 import { Faint, build, type Leaf, running, settle, third, trees, using, type Get, type Notes, type Peg, type Running } from './breadwater';
 import { far, flight, gone, TONE, lids } from './city';
 import type { Plant } from './dress';
@@ -50,7 +50,7 @@ type City = { streets: Street[]; wares: Street[]; far: Distant; plants: Plant[];
 const city: Place = {
   id: 'city', at: [636, -1918], r: 640, near: SIGHT, later: true,
   *build(): Generator<void, City> {
-    const plants: Plant[] = []; gone(plants); yield; const S = yield* streets(MID, n => TONE[n].wash); return { streets: S, wares: yield* fronts(MID), far: distant(S), plants, smoke: homes().flatMap(({ h, n }, i) => ((i * 7 + 3) % (n === 4 ? 9 : 15) ? [] : [{ x: h.x + Math.sin(h.ry) * -1.4, y: h.y + wallTop(h.id) + 3.4, z: h.z + Math.cos(h.ry) * -1.4 }])) };
+    const plants: Plant[] = []; gone(plants); yield; const S = yield* streets(MID, n => TONE[n].wash); return { streets: S, wares: yield* fronts(MID), far: distant(S), plants, smoke: homes().flatMap(({ h, n }, i) => (isShut(h.id) || (i * 7 + 3) % (n === 4 ? 9 : 15) ? [] : [{ x: h.x + Math.sin(h.ry) * -1.4, y: h.y + wallTop(h.id) + 3.4, z: h.z + Math.cos(h.ry) * -1.4 }])) };
   },
   *live(here): Generator<void, Life> {
     const D = here.data as City, N = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; water.put(here.kept('water')); here.level(levelOf(0), FOOT); const tell = () => { for (const n of N) here.level(levelOf(n), water.level(n)); here.level(HATCHED, HOLE.dry ? -99 : water.level(5)); for (const c of water.chambers) if (c.n < 12) here.level(chamberOf(c.n), c.y); }; tell(); for (const p of sheets()) here.pool(p); for (const w of weirs()) here.weir(w); for (const s of D.smoke) here.smoke(s.x, s.y, s.z); yield;

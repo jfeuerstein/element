@@ -37,6 +37,17 @@ def longwin(p, a, y0, y1, n): R_(p, -3, 3, 0, U, 0, T0(1), keep=True); pane(p, -
 def _(p): longwin(p, 2.45, .74, 1.76, 6); [p.add([(q - .66, .66, .10), (q + .66, .66, .10), (q + .66, .58, .60), (q - .66, .58, .60)], [[0, 1, 2, 3], [3, 2, 1, 0]], T2(.95), 10) for q in (-1.63, 1.63)]
 @part('upDM', seed=4, gutter=1)
 def _(p): longwin(p, 1.72, .78, 1.74, 4); R_(p, .5, 1.3, .24, .76, .16, T3(1))
+def shutM(p, x0, x1, y0, y1, z=.03, frame=True): # shutters closed: paint, a joint in the middle, two battens
+    if frame: R_(p, x0 - .09, x1 + .09, y0 - .14, y1 + .09, z, TIM)
+    m = (x0 + x1) / 2; R_(p, x0, m - .015, y0, y1, z + .04, T2(.98)); R_(p, m + .015, x1, y0, y1, z + .04, T2(.92)); [R_(p, x0 + .04, x1 - .04, y0 + (y1 - y0) * q, y0 + (y1 - y0) * q + .10, z + .07, T3(1.)) for q in (.17, .76)]
+@part('quayEM', seed=1, gutter=.8, ground=True)
+def _(p): arcadeM(p, (-2.86, -.95, .95, 2.86)); foot_(p, 6); R_(p, -2.70, 1.42, 0, 2.26, .12, OLD); [shutM(p, -2.58 + i * 1.306, -2.58 + i * 1.306 + 1.28, .06, 2.14, .11, False) for i in range(3)]; R_(p, -2.79, 1.51, 1.02, 1.17, .24, 0x9a8a72); shutM(p, 1.72, 2.62, 1.02, 1.80, .03)
+@part('upEM', seed=4, gutter=1)
+def _(p): R_(p, -3, 3, 0, U, 0, T0(1), keep=True); [shutM(p, x - .78, x + .78, .70, 1.86) for x in (-1.45, 1.45)]
+@part('backQEM', seed=7, gutter=.8, ground=True)
+def _(p): foot_(p, 6); R_(p, -3, 3, 0, Q, 0, T0(1), keep=True); shutM(p, -1.7, -.6, .04, 2.0, .11); shutM(p, .7, 1.8, 1.14, 1.90)
+@part('backUEM', seed=8, gutter=1)
+def _(p): R_(p, -3, 3, 0, U, 0, T0(1), keep=True); shutM(p, -1.9, -.7, .86, 1.72); shutM(p, .7, 1.9, .86, 1.72); E = [(-3.04, -.24, .5), (0, -.34, .5), (3.04, -.24, .5)]; grid(p, [E, [(x, .06, 0) for x in (-3.04, 0, 3.04)]], (0, 1, 0), tone(p, 2), 30, True); face(p, [E[0], E[1], E[2], A3(3.04, -.38, .5), A3(-3.04, -.38, .5)], [[0, 1, 4], [1, 2, 3], [1, 3, 4]], (0, 0, 1), GL)
 @part('sideQM', seed=5, gutter=.8, ground=True)
 def _(p): foot_(p, 9); R_(p, -4.5, 4.5, 0, Q, 0, T0(1), keep=True)
 @part('sideUM', seed=6, gutter=1)
@@ -124,7 +135,7 @@ def _(p):
 UPPER = {k: re.findall(r"'(\w*)'", v) for k, v in re.findall(r'(\w): \[([^\]]*)\]', re.search(r'export const UPPER = \{(.*?)\}', open(os.path.join(HERE, '..', '..', '..', 'src', 'regions', 'stair', 'parts.ts')).read()).group(1))}
 def far(kind, n, ups):
     def f(p):
-        ys = Q + n * U; z0 = 4.5; z1 = z0 + J; step = kind in 'AC' and n > 1; hip = kind in 'AK'; yt = ys + .32; yu = ys + (.62 if hip else .32); ym = ys - U if step else yt; yn = ym if step else yu; # the walls go up into the roof: from below one must not see the sky between them
+        ys = Q + n * U; z0 = 4.5; z1 = z0 + J; step = kind in 'AC' and n > 1; hip = kind in 'AK' or kind == 'E' and n > 1; yt = ys + .32; yu = ys + (.62 if hip else .32); ym = ys - U if step else yt; yn = ym if step else yu; # the walls go up into the roof: from below one must not see the sky between them
         W = lambda a, b, c, d, o, col: face(p, [a, b, c, d], [[0, 1, 2, 3]], o, col, 10, True); up = z1 if n else z0; R = lambda x0, x1, y0, y1, z, col, m=0: quad(p, (x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z), col, mat=m)
         R(-3, 3, 0, 2.6, z0, T0(.62) if kind != 'B' else dim(STONE2, .8)); [W((s * 3, 0, -z0), (s * 3, 0, up), (s * 3, yn, up), (s * 3, yn, -z0), (s, 0, 0), T0(.97)) for s in (-1, 1)]; W((-3, 0, -z0), (3, 0, -z0), (3, ym, -z0), (-3, ym, -z0), (0, 0, -1), T0(.95))
         if n: R(-3, 3, 2.6, ym, z1, T0(1.))
@@ -135,9 +146,10 @@ def far(kind, n, ups):
             if kind == 'K': face(p, [(3.05, y + .8, 4.2), (3.05, y + .8, -1.0), (3.05, y + 1.8, -1.0), (3.05, y + 1.8, 4.2)], [[0, 1, 2, 3]], (1, 0, 0), dim(PAPER_[1], .66), 10, True, 2)
             if u == 'A': R(-2.76 * k, 2.76 * k, y + .1, y + 2.1, z, dim(TIM, .82)); R(-2.2 * k, 2.2 * k, y + .9, y + 1.8, z + .05, dim(PAPER_[1], .62), 2)
             elif u == 'B': R(-1., 1., y, y + 2.2, z, T2(.9))
+            elif u == 'E': [R(x - .82, x + .82, y + .66, y + 1.9, z, T2(1.)) for x in (-1.45, 1.45)]
             else: R(-2.45 * k, 2.45 * k, y + .74, y + 1.76, z, dim(PAPER_[2], .66), 2)
             w = 3.3 if last else 3.05; zf = (z0 if last else z1) + out; V = [(-w, y + lo + .2, zf), (0, y + lo, zf), (w, y + lo + .2, zf), (-w * (k if last else 1), y + hi, z), (w * (k if last else 1), y + hi, z)]; p.add(V, [[0, 1, 3], [1, 4, 3], [1, 2, 4]], TILE, 10, 0, True)
-            for s in (-1, 1): a = 3 * (k if last else 1); W((s * a, y + .16, -z0), (s * a, y + .16, z), (s * (a + .8), y - .84, zf), (s * (a + .8), y - .84, -z0), (s, .6, 0), dim(TILE, .74)); q = -s * .9 + .4 * (-1) ** i; face(p, [(s * (a + .04), y + b, q + c) for b, c in ((.86, -1.15), (.86, 1.15), (1.72, 1.15), (1.72, -1.15))], [[0, 1, 2, 3]], (s, 0, 0), dim(PAPER_[1], .6), 10, True, 2) # from far off every side wears its eaves: nobody can see there whether a neighbour hides them
+            for s in (-1, 1): a = 3 * (k if last else 1); W((s * a, y + .16, -z0), (s * a, y + .16, z), (s * (a + .8), y - .84, zf), (s * (a + .8), y - .84, -z0), (s, .6, 0), dim(TILE, .74)); q = -s * .9 + .4 * (-1) ** i; None if kind == 'E' else face(p, [(s * (a + .04), y + b, q + c) for b, c in ((.86, -1.15), (.86, 1.15), (1.72, 1.15), (1.72, -1.15))], [[0, 1, 2, 3]], (s, 0, 0), dim(PAPER_[1], .6), 10, True, 2) # from far off every side wears its eaves: nobody can see there whether a neighbour hides them
         r = RG if hip else RE; k = .86 if step else 1; kz = .9524 if step else 1; dz = -.214 if step else 0; p.push(0, ys, dz + r['z'] * kz); w, d, h, L = r['W'] * k, r['D'] * kz, r['h'] - .15, r['L']; e = r['V'] * k if hip else w
         for s in (-1, 1): # each slope is folded in the middle: that is the sheer
             V = [(-w, -.15 + L, s * d), (0, -.15, s * d), (w, -.15 + L, s * d), (-e, h + .35, 0), (0, h, 0), (e, h + .35, 0)]; face(p, V, [[0, 1, 4, 3], [1, 2, 5, 4]], (0, 1, 0), [dim(TILE, .94), TILE], 10, True); q = .09; V2 = [(-w, -.38 + L, s * d), (0, -.40, s * d), (w, -.38 + L, s * d), (-w, .06 + L, s * (d - .3)), (0, .04, s * (d - .3)), (w, .06 + L, s * (d - .3))]; face(p, [(a, b + .04, c + s * .03) for a, b, c in V2], [[0, 1, 4, 3], [1, 2, 5, 4]], (0, 0, s), T1(.82), 10, True)
@@ -148,5 +160,5 @@ def far(kind, n, ups):
             face(p, [(3.05, .1, 4.2), (3.05, .1, -1.2), (3.05, 2.2, -1.2), (3.05, 2.2, 4.2)], [[0, 1, 2, 3]], (1, 0, 0), dim(PAPER_[0], .62), 10, True, 2); c = A3(3.0, ys, z1 - .1); q = [c + A3(a, 0, b) for a, b in ((-.9, 1.1), (.6, 1.1), (1.1, .6), (1.1, -.9))]; g = [c + (v - c) * 1.6 + A3(0, .35, 0) for v in q]; top = c + A3(0, 2.6, 0)
             for i in range(3): o = (q[i] + q[i + 1]) / 2 - c; face(p, [q[i] - A3(0, 1.7, 0), q[i + 1] - A3(0, 1.7, 0), q[i + 1] + A3(0, .6, 0), q[i] + A3(0, .6, 0)], [[0, 1, 2, 3]], o, dim(PAPER_[2], .74), 10, True, 2); face(p, [g[i], g[i + 1], top], [[0, 1, 2]], o + A3(0, 1, 0), [TILE, dim(TILE, .9), dim(TILE, .82)][i], 10, True)
     return f
-for kd in 'ABCK':
+for kd in 'ABCKE':
     for n, ups in enumerate(UPPER[kd]): part(f'far{kd}{len(ups) + 1}', seed=20 + n, ao=.5, gutter=1)(far(kd, len(ups), ups))

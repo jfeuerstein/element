@@ -290,3 +290,36 @@ def _(p):
         for u, tt in ((.16, .42), (.5, .94), (.84, .42)): roll(p, [P(u, 0), P(u, .22), P(lerp(u, .5, tt * .35 if u != .5 else 0), tt)] if tt > .5 else [P(u, 0), P(lerp(u, .5, tt * .35), tt)], s, .10, .09, T1(1.05), band=1)
         c = P(1, 0); d = A3(math.sin(b), 0, math.cos(b)); horn(p, [c + d * .24 + A3(0, .20, 0), c + d * .06 + A3(0, .05, 0), P(1, .22) + A3(0, .04, 0), P(1, .98) + A3(0, .03, 0)], .08, .13)
     p.lathe([(.16, H + 1.36), (.10, H + 1.62), (.08, H + 1.78), (.30, H + 1.88), (.41, H + 2.04), (.35, H + 2.04), (.25, H + 1.95), (0, H + 1.94)], 8, [dim(TILE, .8), T1(1), dim(TILE, .9), T1(.9), T1(1.1), T1(.7), 0x86a3a6], ang=40); p.pop()
+# ---- the houses round the Twelfth: nobody has lived in them for eleven years, and every spring somebody comes and paints their shutters. T2 is the paint, T3 the lighter coat on battens and rims. No lamp, no paper, no pot
+def shut(p, x0, x1, y0, y1, z=.0, n=2, frame=True, hook=True): # a window with its shutters closed: boards that do not quite meet, two battens on each, an iron hook over the middle
+    if frame: ring(p, rect(x0 - .09, x1 + .09, y0 - .09, y1 + .09), rect(x0, x1, y0, y1), z, z + .09, TIM); front(p, x1 - x0 + .36, .07, .20, TIM, (x0 + x1) / 2, y0 - .16, z, .015)
+    w = (x1 - x0) / n; k = z + .035
+    for i in range(n):
+        a = x0 + i * w + .012; b = a + w - .024; m = max(2, round((b - a) / .19)); t = [.93, 1.05, .87, 1.0, .96]
+        for q in range(m): u, v = lerp(a, b, q / m), lerp(a, b, (q + 1) / m); quad(p, (u, y0 + .015, k), (v, y0 + .015, k), (v, y1 - .015, k), (u, y1 - .015, k), T2(t[(q * 2 + i * 3) % 5])); (quad(p, (u - .006, y0 + .015, k + .003), (u + .006, y0 + .015, k + .003), (u + .006, y1 - .015, k + .003), (u - .006, y1 - .015, k + .003), T2(.5)) if q else None)
+        for y in (y0 + (y1 - y0) * .17, y0 + (y1 - y0) * .76): front(p, b - a - .05, .085, .03, T3(1.), (a + b) / 2, y, k, .008, sides='')
+        e = a + .03 if i % 2 == 0 else b - .03                                  # the hinges are on the outside
+        for y in (y0 + (y1 - y0) * .19, y0 + (y1 - y0) * .78): front(p, .16, .035, .012, IRN, e + (.07 if i % 2 == 0 else -.07), y, k + .03, 0, sides='')
+    if hook and n > 1: x = x0 + w; p.tube([(x - .13, y0 + (y1 - y0) * .50, k + .02), (x, y0 + (y1 - y0) * .515, k + .035), (x + .12, y0 + (y1 - y0) * .50, k + .02)], .011, 5, IRN, cap=False)
+@part('quayE', seed=281, reach=.5, ground=True, gutter=.8)                    # five leaves, all shut, and a bar of grey wood across them in two iron hooks; what drips when one paints lies on the step
+def _(p):
+    arcade(p, lamps=()); foot(p, ((-3, -2.60), (1.32, 3))); lime(p, -3, 3, 0, Q - .5, 0, ((-2.60, 1.32, 0, 2.16),)); ring(p, rect(-2.70, 1.42, 0, 2.26), rect(-2.60, 1.32, .06, 2.16), 0, .10, TIM); quad(p, (-2.6, .03, .005), (1.32, .03, .005), (1.32, 2.16, .005), (-2.6, 2.16, .005), OLD, keep=True); w = 3.92 / 5
+    for i in range(5): shut(p, -2.6 + i * w + .02, -2.6 + (i + 1) * w - .02, .07, 2.14, .0 + .012 * (i % 2), 1, False)
+    p.box(4.3, .15, .085, 0x9a8a72, -.64, 1.02, .15, bev=.018)
+    for x in (-2.30, 1.02): p.tube([(x, 1.00, .06), (x, .985, .24), (x, 1.10, .255), (x, 1.16, .245)], .020, 6, IRN)
+    shut(p, 1.72, 2.62, 1.02, 1.80); p.box(4.1, .16, .46, STONE1, -.64, 0, .28, bev=.03)
+    for i in range(16): x, z, r = -2.5 + 3.75 * ((i * .618) % 1), .16 + .34 * ((i * .377 + .2) % 1), .012 + .020 * ((i * .73) % 1); p.add([(x + math.cos(k / 6 * TAU) * r * 1.2, .1635, z + math.sin(k / 6 * TAU) * r) for k in range(6)], [[5, 4, 3, 2, 1, 0]], T2(1.05) if i % 3 else T3(1.), 10)
+@part('upE', seed=282, reach=.5, gutter=1, ao=.85)                            # two wide windows with their shutters closed, and under the eave the pole washing hung on
+def _(p):
+    lime(p, -3, 3, 0, U, 0); front(p, 6, .10, .06, TIM, 0, -.02, 0, .012)
+    for x in (-1.45, 1.45): shut(p, x - .78, x + .78, .70, 1.86)
+    for x in (-2.72, 0, 2.72): bracket(p, x, 2.06, .34, .20, .0, .05, TIM, .06)
+    p.tube([(-2.95, 2.10, .30), (0, 2.085, .30), (2.95, 2.10, .30)], .026, 6, 0x9a8a72)
+@part('backQE', seed=283, reach=.5, gutter=.8, ground=True)                   # the kitchen door nailed up with one board, the window shut
+def _(p):
+    foot(p, ((-3, -1.7), (-.6, 3))); lime(p, -3, 3, 0, Q, 0); ring(p, rect(-1.8, -.5, 0, 2.1), rect(-1.7, -.6, .02, 2.0), 0, .09, TIM); shut(p, -1.7, -.6, .04, 2.0, .0, 1, False); p.push(-1.15, 1.30, .10, 0, 0, .13); p.box(1.5, .15, .03, 0x9a8a72, bev=.008); p.pop(); shut(p, .70, 1.80, 1.14, 1.90)
+@part('backUE', seed=284, reach=.5, gutter=1)                                 # a floor from behind: two shut windows, the narrow eave
+def _(p):
+    lime(p, -3, 3, 0, U, 0); shut(p, -1.9, -.7, .86, 1.72); shut(p, .7, 1.9, .86, 1.72)
+    X = (-3.04, -1.7, 0, 1.7, 3.04); e = lambda x: .10 * abs(x / 3) ** 2.6; S = lambda x, t: A3(x, -.34 + .38 * t + e(x) * (1 - .7 * t), .50 * (1 - t)); grid(p, [[S(x, t) for x in X] for t in (0, .34, 1)], (0, 1, 0), [T1(.62)] * 4 + [BED] * 4, 40, True); grid(p, [[S(x, 0) for x in X], [S(x, 0) - A3(0, .12, 0) for x in X]], (0, 0, 1), TIM); grid(p, [[S(x, 0) - A3(0, .12, 0) for x in X], [(x, -.44, 0) for x in X]], (0, -1, 0), dim(SOFF, .8))
+    [roll(p, [S(x, 0), S(x, 1)], (1, 0, 0), .10, .09, T1(1.05), band=1) for x in [lerp(-2.84, 2.84, i / 8) for i in range(9)]]; [face(p, [S(s * 3.04, 0) - A3(0, .12, 0), S(s * 3.04, 0), S(s * 3.04, 1), A3(s * 3.04, -.44, 0)], [[0, 1, 2, 3]], (s, 0, 0), TIM) for s in (-1, 1)]

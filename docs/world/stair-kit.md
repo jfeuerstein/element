@@ -60,7 +60,7 @@ An ordinary quay: `lockwall` with its foot at quay − 4, `quayrim` on its edge,
 
 ## Houses
 
-Sixteen stamps: `A1`–`A5` shops, `B1`–`B5` stores with a hoist, `C1`–`C5` homes, `K3` the corner. The number is the floors. Origin: the middle of 6 × 9 m at street height, looking along +z. Set them 6 m apart (the sides are plain, neighbours hide them) or leave a lane of 2.4 to 3 m.
+Twenty-two stamps: `A1`–`A5` shops, `B1`–`B5` stores with a hoist, `C1`–`C5` homes, `K3` the corner, and six shut houses for the rim of the Twelfth: `E1`–`E3`, `F1`, `F2`, `G2` (`isShut(id)`: painted shutters, a bar across the door, no wares, no lamp, no smoke; their paint is `PAINT` in `parts.ts`). The number is the floors. Origin: the middle of 6 × 9 m at street height, looking along +z. Set them 6 m apart (the sides are plain, neighbours hide them) or leave a lane of 2.4 to 3 m.
 
 | | |
 |---|---|

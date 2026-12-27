@@ -3,12 +3,12 @@ import * as THREE from 'three';
 import { MATS } from '../../../models/kit';
 import { Joint, rows, type Many, type Rows } from '../../../render/copies';
 import { bareOf, geoOf, houseGeo, LIMES, STAMPS, wallMat, wares, wrapped, type Bare, type Form } from '../parts';
-import { BASINS, FRAMES, housesOf, ROWS, rowsOf, type House } from './plan';
+import { BASINS, FRAMES, headRow, housesOf, ROWS, rowsOf, type House } from './plan';
 /** Up to where a house is drawn finely, and plainly, and throws a shadow: metres from the edge of the ball round it. */
 export const SWAP = { near: 27, middle: 113, shade: 100 };
 const FORMS: Form[] = ['near', 'middle', 'far'], known = new Map<number, House[]>();
 /** The houses of a basin, always the same ones. */
-export const homesOf = (n: number) => { let q = known.get(n); if (!q) known.set(n, (q = housesOf(n === 4 ? ROWS : rowsOf(n), FRAMES[n - 1]))); return q; };
+export const homesOf = (n: number) => { let q = known.get(n); if (!q) known.set(n, (q = [...housesOf(n === 4 ? ROWS : rowsOf(n), FRAMES[n - 1]), ...headRow(n)])); return q; };
 /** Every house of the city with the basin it stands in, Breadwater's first. */
 export const homes = () => [4, 3, 5, ...BASINS.map(b => b.n).filter(n => n < 3 || n > 5)].flatMap(n => homesOf(n).map(h => ({ h, n })));
 /** One stamp: where it stands, in which colours, and its three forms as walls and panes. */
