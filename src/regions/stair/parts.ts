@@ -49,13 +49,17 @@ export function rows(id: string, form: Form): Row[] {
   if (K) { put('quayA', 3, 0, 1.5, H); put('sideK', 3, 0, -3, H); put('underK', 3, Q, FRONT); [...up].forEach((u, i) => { const y = Q + i * UP; put(u === 'C' ? 'upA' : 'up' + u, 3 + JETTY, y, F - 3, H); put('sideKU', 3 + JETTY, y, F - 6 - 1.725, H); }); put('bay', 3 + JETTY, top - UP, F); }
   return R;
 }
+/** What stands and lies in the open front of a house: bread and baskets, jars and sacks, pots. It is no part of the stamp: only close to is it there at all (town.ts). A corner house has a shop to the side as well. */
+export const wares = (id: string): Row[] => (id[0] === 'K' ? [['waresC', 0, 0, FRONT, 0], ['waresA', 3, 0, 1.5, Math.PI / 2]] : [['wares' + id[0], 0, 0, FRONT, 0]]);
 /** What a side that can be seen wears besides: an eave of tiles at every floor. s: 1 for the right side, -1 for the left; beside: how many floors the neighbour on that side has, whose roof hides the lower ones (-1: nobody stands there). The far form has its eaves already. */
 export const freeSide = (id: string, s: 1 | -1, form: Form = 'near', beside = -1): Row[] => form === 'far' ? [] : [...floors(id)].flatMap((_, i, a) => (i <= beside || (steps(id) && i === a.length - 1) ? [] : [['pent' + (form === 'middle' ? 'M' : ''), s * 3, Q + i * UP, JETTY / 2, (s * Math.PI) / 2] as Row]));
 /** How much a roof is stretched across and along, and moved, to lie on the walls of this house. */
 export const roofFit = (id: string): [number, number, number] => { if (id[0] === 'K') return [1 + JETTY / 6, 1, 0]; if (id[0] === 'B') return [0.9, 1, 0]; if (!steps(id)) return [1, 1, 0]; const d = (2 * FRONT) / (2 * FRONT + JETTY); return [1 - STEP / 3, d, FRONT * (d - 1)]; };
 /** One stamp in one form, poured into as many geometries as it has surfaces: walls and roof, and the panes that light up at night. For InstancedMesh with WALLS and MATS.win. */
-export function houseGeo(id: string, form: Form, glaze: readonly number[] = GLAZES.fourth) {
-  const to = [new Geo(), new Geo(), new Geo(), new Geo()], M = new THREE.Matrix4(), N = new THREE.Matrix3(), T = [LIME, ...glaze, CLOTHS[(id.charCodeAt(0) + +id[1]) % 5]]; for (const [n, x, y, z, ry, w = 1, d = 1] of rows(id, form)) { M.makeRotationY(ry).scale(new THREE.Vector3(w, 1, d)).setPosition(x, y, z); N.getNormalMatrix(M); stamp(to, n, M, N, T); }
+export const houseGeo = (id: string, form: Form, glaze: readonly number[] = GLAZES.fourth) => geoOf(rows(id, form), id, glaze);
+/** Some parts, each where it stands, as walls and as panes. */
+export function geoOf(R: Row[], id = 'A1', glaze: readonly number[] = GLAZES.fourth) {
+  const to = [new Geo(), new Geo(), new Geo(), new Geo()], M = new THREE.Matrix4(), N = new THREE.Matrix3(), T = [LIME, ...glaze, CLOTHS[(id.charCodeAt(0) + +id[1]) % 5]]; for (const [n, x, y, z, ry, w = 1, d = 1] of R) { M.makeRotationY(ry).scale(new THREE.Vector3(w, 1, d)).setPosition(x, y, z); N.getNormalMatrix(M); stamp(to, n, M, N, T); }
   const pour = poured; return { solid: pour(to[0]), win: pour(to[2]) };
 }
 /** Which way a corner looks and its colour; the fourth number of each says which board it belongs to and how that one lies (models/grain.ts). */

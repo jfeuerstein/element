@@ -45,7 +45,7 @@ export class Kit {
   /** from where on it is drawn how */ swap: Swap = PLAIN; private rowsOf = new Map<string, { name: string; tint: number[]; at: number[] }>(); copies: Copies | null = null;
   constructor(public t: Terrain, public ph: Physics, public name = '') { this.g.fine = () => this.near().a; this.g.thin = new Geo(); this.g.runs = []; }
   /** It is a room far under the ground: drawn only for whoever is in it. */ deep = false;
-  private near() { const e = this.g.m.elements, k = this.g.unit || squareOf(e[12], e[14]); let q = this.small.get(k); if (!q) this.small.set(k, q = { a: new Geo(), b: new Geo(), f: new Geo(), s: new Geo(), l: new Geo() }); return q; }
+  private near() { const e = this.g.m.elements, k = this.g.unit || squareOf(e[12], e[14]); let q = this.small.get(k); if (!q) this.small.set(k, q = { a: new Geo(this.g.round), b: new Geo(this.g.round), f: new Geo(), s: new Geo(), l: new Geo() }); return q; }
   /** Whatever `f` builds stays in one piece and is drawn in full, or plainly, all at once. */
   asOne(f: () => void) { const g = this.g, was = g.unit; g.unit ||= squareOf(this.x - this.mid.x, this.z - this.mid.z); f(); g.unit = was; return this; }
   at(x: number, z: number, ry = 0, y?: number) { this.x = x; this.z = z; this.ry = ry; this.y = y ?? this.t.height(x, z); for (const g of [this.g, this.lit, this.win, this.cloth]) { g.m.identity(); g.nm.identity(); g.push(x - this.mid.x, this.y, z - this.mid.z, ry); } return this; }

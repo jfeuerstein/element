@@ -74,7 +74,7 @@ def shelf(p, x, y, w, z, dep=.50, green=True): # the lower shutter let down on t
     for s in (-1, 1): p.tube([[x + s * (w / 2 - .04), y - .01, z + dep - .04], [x + s * (w / 2 - .02), y + .62, z + .01]], .010, 3, CORD, cap=False)
     if green: pot(p, x - w * .22, y + .02, z + dep * .5, .09, .13, green=4, L=.30, seg=5); pot(p, x + w * .20, y + .02, z + dep * .45, .07, .11, col=0x8d9a94, green=4, L=.22, droop=1.8, seg=5)
 def lantern(p, x, y, z, r=.17, cord=.3): # paper between two broad bands of glaze: by day the bands are what one sees
-    k = r / .17; p.lathe([(r, -.29 * k), (r * 1.04, -.12 * k)], 6, 0xf0c98a, x, y, z, ang=50, mat=2); p.lathe([(r * 1.05, -.12 * k), (r * .62, .02 * k), (0, .06 * k)], 6, [T1(1.05), T1(.8)], x, y, z, ang=20); p.lathe([(0, -.42 * k), (r * .55, -.42 * k), (r * 1.02, -.29 * k)], 6, [T1(.7), T1(1.)], x, y, z, ang=20)
+    k = r / .17; n = 10; was, p.fine = p.fine, 0; p.lathe([(r * .98, -.29 * k), (r * 1.08, -.21 * k), (r * 1.03, -.12 * k)], n, 0xf0c98a, x, y, z, ang=50, mat=2); p.lathe([(r * 1.07, -.125 * k), (r * 1.0, -.07 * k), (r * .56, .02 * k), (r * .18, .065 * k), (0, .07 * k)], n, [T1(1.05), T1(1.), T1(.85), OLD], x, y, z, ang=48); p.lathe([(0, -.43 * k), (r * .52, -.42 * k), (r * .86, -.36 * k), (r * 1.04, -.285 * k)], n, [T1(.7), T1(.9), T1(1.)], x, y, z, ang=48); p.fine = was
     if cord: bar(p, x, y + .04, x, y + cord, .02, z, z + .005, OLD)
 def curtain(p, x0, x1, y, h, z, n, cols, gap=.05, tilt=.10): # short cloth over a door, slit from below
     for i in range(n):

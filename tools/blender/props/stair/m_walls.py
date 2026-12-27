@@ -133,7 +133,7 @@ def _(p):
 BOARDS2 = [0x85735c, 0x79684f, 0x907e66, 0x6f5f4b]
 def arrow(p, x, y, z, s, up):                                               # brass, broad, no writing
     k = 1 if up else -1; P = [(0, .15), (.11, .03), (.045, .03), (.045, -.13), (-.045, -.13), (-.045, .03), (-.11, .03)]; P = [(x + a * s, y + b * s * k) for a, b in P]; plate(p, P if not up else P[::-1], z, .025, BRASS, .008)
-@part('sluice', seed=209, reach=.25, gutter=.7, ground=True)                 # 1.6 x 2.4 x .8. Two square pegs to put the windle on, at the height of the chest: arrow up lets water in, arrow down lets it out
+@part('sluice', fine=1, seed=209, reach=.25, gutter=.7, ground=True)                 # 1.6 x 2.4 x .8. Two square pegs to put the windle on, at the height of the chest: arrow up lets water in, arrow down lets it out
 def _(p):
     thrift(p)
     p.box(1.6, .26, .8, STONE1, 0, 0, 0, bev=.05); p.box(1.34, .10, .58, STONE2, 0, .26, 0, bev=.03)
@@ -152,7 +152,7 @@ def _(p):
 FISH = [(-.34, .02), (-.20, .115), (.0, .135), (.15, .07), (.22, .03), (.36, .15), (.33, .0), (.36, -.13), (.22, -.03), (.12, -.08), (-.02, -.13), (-.20, -.10)]
 HAND = [(-.10, -.20), (.10, -.20), (.13, -.03), (.21, .06), (.175, .11), (.10, .06), (.105, .20), (.06, .205), (.05, .07), (.035, .245), (-.015, .245), (-.02, .07), (-.045, .225), (-.09, .215), (-.075, .05), (-.125, .13), (-.16, .10), (-.12, -.06)]
 BIRD = [(-.33, .03), (-.22, .10), (-.10, .055), (.0, .10), (.10, .27), (.16, .26), (.13, .09), (.22, .05), (.36, .11), (.30, -.02), (.12, -.09), (-.05, -.10), (-.18, -.02)]
-@part('gauge', seed=210, reach=.25, gutter=1)                               # .5 x 7 x .5, from -4.4 to 2.6: y = 0 is the water at Standing. Fish at -4, hand at 0, bird at 1.6, a small bell on top. The marks look along +z
+@part('gauge', fine=1, seed=210, reach=.25, gutter=1)                               # .5 x 7 x .5, from -4.4 to 2.6: y = 0 is the water at Standing. Fish at -4, hand at 0, bird at 1.6, a small bell on top. The marks look along +z
 def _(p):
     thrift(p)
     for a, b, c in ((-4.4, -.02, 0x4b463d), (-.02, 1.58, 0x5d5142), (1.58, 2.36, TIM)): p.box(.34, b - a, .34, c, 0, a, 0, bev=.045)

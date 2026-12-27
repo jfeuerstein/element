@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { MATS } from '../../../models/kit';
 import { Joint, rows, type Many, type Rows } from '../../../render/copies';
-import { bareOf, houseGeo, LIMES, STAMPS, wallMat, wrapped, type Bare, type Form } from '../parts';
+import { bareOf, geoOf, houseGeo, LIMES, STAMPS, wallMat, wares, wrapped, type Bare, type Form } from '../parts';
 import { BASINS, FRAMES, housesOf, ROWS, rowsOf, type House } from './plan';
 /** Up to where a house is drawn finely, and plainly, and throws a shadow: metres from the edge of the ball round it. */
 export const SWAP = { near: 27, middle: 113, shade: 100 };
@@ -31,3 +31,9 @@ export function* streets(mid: { x: number; z: number }, wash: (n: number) => rea
 }
 /** The same in the page, as `Here.many` takes it. */
 export const many = (S: Street[], D: Distant): Many[] => { const of = new Joint([{ geo: wrapped(D.solid), mat: wallMat(), ends: D.ends[0] }, { geo: wrapped(D.win), mat: MATS.win, ends: D.ends[1] }]), to = [SWAP.near, SWAP.middle]; let from = 0; return S.map(({ rows, forms }) => { const F = forms.slice(0, 2).map(f => ({ solid: wrapped(f.solid), win: f.win && wrapped(f.win) })), first = from; from += rows.at.length / 16; return { rows, forms: [...F.map((f, i) => ({ to: to[i], bits: [{ geo: f.solid, mat: wallMat() }, ...(f.win ? [{ geo: f.win, mat: MATS.win }] : [])] })), { to: Infinity, bits: [] }], dark: { geo: F[1].solid, mat: wallMat(), to: SWAP.shade }, joint: { of, from: first } }; }); };
+/** What stands in the open fronts, one list for each kind: only as near as a house is drawn finely, and nothing beyond. */
+export function* fronts(mid: { x: number; z: number }): Generator<void, Street[]> {
+  const out: Street[] = [], M = new THREE.Matrix4(), L = new THREE.Matrix4(); for (const n of ['waresA', 'waresB', 'waresC']) { const at: number[] = [], tint: number[] = []; for (const { h } of homes()) for (const [part, x, y, z, ry] of wares(h.id)) if (part === n) { M.makeRotationY(h.ry).setPosition(h.x, h.y, h.z).multiply(L.makeRotationY(ry).setPosition(x, y, z)); at.push(...M.elements); tint.push(1, 1, 1); } const g = geoOf([[n, 0, 0, 0, 0]]).solid; g.computeBoundingSphere(); const { center: c, radius } = g.boundingSphere!; out.push({ rows: rows(at, [c.x, c.y, c.z, radius], 0, tint, mid), forms: [{ solid: bareOf(g), win: null }] }); yield; }
+  return out;
+}
+export const laid = (S: Street[]): Many[] => S.map(({ rows, forms: [f] }) => ({ rows, forms: [{ to: SWAP.near, bits: [{ geo: wrapped(f.solid), mat: MATS.solid }] }, { to: Infinity, bits: [] }] }));

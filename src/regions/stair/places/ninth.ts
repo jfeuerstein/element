@@ -12,6 +12,7 @@ import { block, DRY, pave, rim, wall } from './lay';
 import { inside } from '../rooms/fronts';
 import { backOf, BED, FRAMES, LAMP, LAMP_Y, MILK as V, QUAY, SIX, THICK, UPPER } from './plan';
 import { levelOf } from './wet';
+import { lived, retain } from './walls';
 type P3 = [number, number, number];
 const PI = Math.PI, F = FRAMES[8], W = F.b.wide / 2, L = F.b.len / 2, LEVEL = F.b.level, Q = LEVEL + QUAY - 0.03, BEDS = LEVEL - BED, Z0 = -L - 1, X = (d: number) => -W - d, SEAT = 'the bench by the pool';
 /** What hangs there: red from madder, blue, brown from walnut, each in three strengths, and the raw sheet. */
@@ -86,7 +87,7 @@ function stand(k: Kit) {
 }
 export function* ninth(kit: Get): Generator<void, Notes> {
   const P = notes(), use = using(kit, 'stair.9', F), back = kit('city.9'); rear(back, 9, (kind, x, y, z, s) => { const [a, b] = F.out(x, z); P.plants.push([kind, a, y - 0.1, b, s]); }, 1); yield; wallOf(back, 9); flight(back, 10); yield; const k = use('stair.9'); k.asOne(() => quays(k)); yield;
-  const h = use('stair.9.lofts'); for (let i = 0; i < 7; i++) { h.asOne(() => loft(h, i)); yield; } h.asOne(() => climb(h)); yield; k.asOne(() => { shop(k); stamper(k); pool(k); pages(k); bench(k, X(5.9), -16.4, Q, PI / 2); for (const [d, z] of [[0.9, 34], [0.9, -20], [5.9, 21]] as const) post(k, X(d), z, Q, d < 3 ? PI / 2 : -PI / 2); }); yield; const u = use('stair.9.gate', FRAMES[9]); u.asOne(() => { tenth(u); stand(u); }); yield; { const m = kit(SEAT); m.loose = true; m.at(0, 0, 0, 0); m.asOne(() => seat(m)); yield; } for (let i = 0; i < 3; i++) { const m = kit(GATE10[i]); m.loose = true; m.at(0, 0, 0, 0); m.asOne(() => leaf(m, i)); } yield; solids(use('stair.9.houses'), 9); hung(use, 9); return P;
+  const h = use('stair.9.lofts'); for (let i = 0; i < 7; i++) { h.asOne(() => loft(h, i)); yield; } h.asOne(() => climb(h)); yield; k.asOne(() => { shop(k); stamper(k); pool(k); pages(k); bench(k, X(5.9), -16.4, Q, PI / 2); for (const [d, z] of [[0.9, 34], [0.9, -20], [5.9, 21]] as const) post(k, X(d), z, Q, d < 3 ? PI / 2 : -PI / 2); }); yield; const u = use('stair.9.gate', FRAMES[9]); u.asOne(() => { tenth(u); stand(u); }); yield; { const m = kit(SEAT); m.loose = true; m.at(0, 0, 0, 0); m.asOne(() => seat(m)); yield; } for (let i = 0; i < 3; i++) { const m = kit(GATE10[i]); m.loose = true; m.at(0, 0, 0, 0); m.asOne(() => leaf(m, i)); } yield; solids(use('stair.9.houses'), 9); hung(use, 9); { const w = use('stair.9'); w.asOne(() => retain(w, 9)); w.asOne(() => lived(w, 9)); } return P;
 }
 
 /** One hammer: its pin at 0, its head out along +x, its tail behind it over the shaft. */
