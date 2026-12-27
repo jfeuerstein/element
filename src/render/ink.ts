@@ -168,6 +168,7 @@ const EDGE = `{ vec3 ev = normalize( vViewPosition ); float nv = max( dot( norma
   rim *= 1.-smoothstep( .66, .84, nv ); // it belongs to the edge: a crease on the chest is none
   if( vFace.z > .2 && vFace.z < .3 ) rim *= .25*smoothstep( .1, .5, up ); // leather takes a glint on the toe, never along the sole
   float day = max( uSunCol.r, uSunCol.g )*mix( 1., .42, uNight )*mix( .35, 1., uShade ); float rl = dot( diffuseColor.rgb, vec3( .3, .55, .15 ) ); vec3 rc = mix( diffuseColor.rgb*( hr ? 1.5 : 1.75 )+.012, vec3( .82, .90, .95 ), hr ? .06 : .06+.16*smoothstep( .01, .12, rl ) )*( .55+.45*day ); // the darker the cloth, the more of its own colour in the light
+  if( hr ) outgoingLight *= 1.+( .34*( 1.-gL0 )-.09*gL0 )*smoothstep( .34, .62, rl ); // white hair is still white in the shade
   if( hr ){ // hair is a flat colour with one lighter band laid across it, cut hard like paper: its edges run to points where the clumps part, and it stops on the far side from the light
     float ls = sl.x < 0. ? -1. : 1., ha = atan( vFace.x, ( vFace.z-.5 )/.3+.03 ), hi = vFace.y; vec3 hv = normalize( vSide )*sin( ha )+normalize( vFwd )*cos( ha ); float who = fract( uHair.x*7.3+.5 );
     /* one shape and no more, and not the same on everybody: a third have none, some a long sliver laid along the crown on the side the light is, the rest a band whose lower edge is torn into teeth where the clumps part */ float cx = hv.x*ls, md = .1800+( uHair.y-.17 )*1.5, ew = max( fwidth( hi )*.7, .0003 ), wd2 = .30+.16*fract( uHair.x*3.7 ), a1 = ( cx-.30-.12*who )/wd2, bow = max( 0., 1.-a1*a1 ), y1 = md-.0050*a1*a1+.0040*a1;
@@ -225,6 +226,13 @@ export function inkMat(o: InkOpts = {}) {
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, { uForce: force }, o.cel ? { uShade: o.cel } : {}, o.uniforms ?? {});
     if (wallish) s.vertexShader = s.vertexShader.replace('#include <shadowmap_vertex>', THREE.ShaderChunk.shadowmap_vertex.replace('directionalLightShadows[ i ].shadowNormalBias', '( directionalLightShadows[ i ].shadowNormalBias+uEave*( 1.-smoothstep( .1, .4, abs( shadowWorldNormal.y ) ) ) )')).replace('#include <common>', '#include <common>\nuniform float uEave;');
+    if (o.cel) s.vertexShader = s.vertexShader.replace('#include <shadowmap_vertex>', `#ifdef USE_SHADOWMAP
+      vec4 wpKeep = worldPosition; if( aFace.z > .4 && aFace.z < .6 ) worldPosition.xyz += uSunDir*.13*smoothstep( uMu.z+.012, uMu.z-.006, aFace.y )*smoothstep( -.02, .02, dot( worldPosition.xz-modelMatrix[3].xz, normalize( vFwd ).xz ) ); /* a beard is never in the shadow of its own chin, it would be grey for good */
+    #endif
+    #include <shadowmap_vertex>
+    #ifdef USE_SHADOWMAP
+      worldPosition = wpKeep;
+    #endif`).replace('#include <common>', `#include <common>\nuniform vec3 uSunDir;${/uniform[^;]*\buMu\b/.test((o.vertPars ?? '') + (o.vertFns ?? '') + (o.vertPost ?? '')) ? '' : ' uniform vec4 uMu;'}`);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP; uniform float uTime, uWind; uniform vec4 uBreeze, uPass;\n${wood ? WOOD_V : ''}${o.vertPars ?? ''}`)
       .replace('#include <skinning_pars_vertex>', `#include <skinning_pars_vertex>\n${o.vertFns ?? ''}`)
       .replace('#include <skinning_vertex>', `#include <skinning_vertex>\n${o.vertPost ?? ''}`)

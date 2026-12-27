@@ -51,6 +51,7 @@ def mould(p, Y, F4, E, headv, ears, nosev, m, tip):
         by, bz = G(m['back']); C = cloud(); zb = np.array([C[np.abs(C[:, 1] - y) < .003][:, 2].min(initial=0) for y in by]); k = np.interp(Y[:, 1], by, (bz + .012) / np.minimum(zb + .012, -.01)); Y[:, 2] = np.where(Y[:, 2] < -.012, -.012 + (Y[:, 2] + .012) * lerp(1, k, hd * sstep(.055, .075, at(Y[:, 1]))), Y[:, 2])
     for i in range(8): [f() for k, f in (('spots', spots), ('turn', turn), ('front', front), ('line', line)) if k in m and (i < 6 or k in ('front', 'line'))]
     e_ = np.abs(Y[:, 0]); soft_ = hd * np.exp(-(((e_ - eyex) / .017) ** 2 + ((Y[:, 1] - p.ey) / .014) ** 2) ** 2) * (Y[:, 2] > .02); Y[:] = smooth_field(Y, E, n, 26, .5, 1 - soft_)          # the ball of the eye is one calm swelling: the eye is drawn on it, and a dent would show it twice
+    if 'crown' in m: Y[:, 1] += m['crown'] / 1000 * hd * sstep(.135, .1965, Y[:, 1])                # a bald head that stands higher than the rest
     if '-v' in sys.argv: [print('mould', k, np.round(v[::1 if k == 'spots' else 4] * 1000, 1).tolist()) for k, v in said.items()]
     return Y
 def make(p):

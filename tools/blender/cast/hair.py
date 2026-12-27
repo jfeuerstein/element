@@ -72,6 +72,7 @@ class Do:
     def l(s, z, y, off=2., air=False): return s.see(np.array([.18, y / 1000, z / 1000]), np.array([-1., 0, 0]), off / 1000, air)         # their left side, z + towards the face
     def r(s, z, y, off=2., air=False): return s.see(np.array([-.18, y / 1000, z / 1000]), np.array([1., 0, 0]), off / 1000, air)         # their right side
     def add(s, P, F, c=HAIR, N=None, G=None, sway=None, L=.85, to='parts', K=3, S=None, rad=.45, cen=None):
+        if cen is None and to == 'beard': y = np.asarray(P)[:, 1]; cen = np.stack([y * 0, np.minimum(y, .030) - .020, y * 0 + .005], 1)      # a beard is round about its own middle, not about that of the head, or it looks at the ground
         n = len(P); N0 = normals(P, F); o = unit(P - (np.array([0, .100, -.012]) if cen is None else cen)); N = unit(N0 * (1 - rad) + o * rad) if N is None else N; W = np.zeros((n, 30)); sw = np.zeros(n) if sway is None else sway; W[:, J['tail']] = sw; W[:, J['head']] = 1 - sw
         if to == 'beard': W = s.jaww(P)
         if to == 'stache': t = clamp((np.abs(P[:, 0]) - .001) / .006); W[:] = 0; W[:, J['head']] = 1 - t; W[P[:, 0] > 0, J['mL']] = t[P[:, 0] > 0]; W[P[:, 0] <= 0, J['mR']] = t[P[:, 0] <= 0]; to = 'beard'
@@ -212,6 +213,19 @@ class Do:
             a = (i + .5) / n * np.pi
             for j in range(m): b = j / m * 2 * np.pi; v = np.array([np.sin(a) * np.cos(b), np.cos(a), np.sin(a) * np.sin(b)]) * r; G[i, j] = np.array(c) + [v[0] * ct - v[1] * st, v[0] * st + v[1] * ct, v[2]]
         P, F = grid(G); F = F if (normals(P, F) * (P - np.array(c))).sum() > 0 else F[:, ::-1]; s.add(P, F, col, rad=.1, sway=np.full(len(P), sway), cen=np.array(c))
+    def turn(s, rows, c=(0, 0, 0), rx=1., rz=1., tilt=0., m=40, clear=.0025, wave=None, to='parts', step=.012, close=True):
+        """A hat, turned like a pot. rows: (height, half width, colour) from the inside of the brim, up over the outside, to the top; heights and widths in metres over c, rx and rz how broad and how deep it is, tilt how far it leans back (degrees). A row standing twice makes a hard edge. Where the head is bigger, the hat gives way. wave(angle in rad, height, r) -> (height, r)."""
+        t = np.radians(tilt); R_ = np.array([[1, 0, 0], [0, np.cos(t), np.sin(t)], [0, -np.sin(t), np.cos(t)]]); c = np.array(c, float); A = np.arange(m) / m * 2 * np.pi; Q = []
+        for i, (y, r, col) in enumerate(rows[:-1]):
+            y1, r1 = rows[i + 1][:2]; k = max(1, int(np.ceil(np.hypot(y1 - y, r1 - r) / step))); Q += [(lerp(y, y1, u / k), lerp(r, r1, u / k), col) for u in range(k)]
+        Q.append(rows[-1]); G = np.zeros((len(Q), m, 3))
+        for i, (y, r, col) in enumerate(Q):
+            for j, a in enumerate(A):
+                yy, rr = wave(a, y, r) if wave else (y, r); q = c + R_ @ np.array([np.sin(a) * rr * rx, yy, np.cos(a) * rr * rz]); G[i, j] = q
+                if clear is not None and q[1] > .06:
+                    d = q - np.array([0, CY0, CZ]); g = float(np.degrees(np.arctan2(d[0], d[2]))); b = s.at(g, min(q[1], .185), clear) - np.array([0, CY0, CZ]); need = np.linalg.norm(b); have = np.linalg.norm(d)
+                    if have < need: G[i, j] = np.array([0, CY0, CZ]) + d / have * need
+        P, F = grid(G); n = len(F) // (len(Q) - 1); C = np.repeat([q[2] for q in Q[:-1]], n); out = (normals(P, F) * (P - c - np.array([0, np.mean([q[0] for q in Q]), 0])))[-m * 3:].sum() > 0; F = F if out else F[:, ::-1]; s.num += 1; s.add(P, F, C, rad=0, K=0, cen=c, L=.85, to=to)
     # ---- things round the head
     def strap(s, y, off, hh, th=.0022, c=STRAP, n=48, press=True, now=True):
         """A band round the head at height y(angle), standing `off` from the skin; locks made after it go under it unless they are laid outside."""
