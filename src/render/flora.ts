@@ -6,7 +6,7 @@ import { RNG, TAU, clamp, fbm, smooth } from '../core/math';
 import { Geo } from '../models/geo';
 import { addPack, part } from '../models/parts';
 import * as TREES from '../models/trees.data';
-import { BEHIND, HALF, outside, LAKES, SITES, HARP, FOLD, RING } from '../world/layout';
+import { BEHIND, CELL, HALF, outside, LAKES, SITES, HARP, FOLD, RING } from '../world/layout';
 import type { Physics } from '../world/physics';
 import { forShadow } from '../models/kit';
 import { Field, Sight, type Plot } from './field';
@@ -25,6 +25,8 @@ const BARK = 0x74584a, BARK2 = 0x64544e, BARK3 = 0x83644c;
 class Tree extends Geo {
   card: number[] = []; leafy: number[] = [];
   /** What has been put down so far is wood (-1): it is drawn with bark. Or stone (-2): that has its beds drawn. */
+  /** a low plant: what is near the lens or before the hero goes down as one bush, not leaf by leaf (CARD_OUT) */
+  low() { this.fill(); this.leafy = this.leafy.map(v => (v > 0.5 ? v + 0.5 : v)); return this; }
   bark(kind = -1) { while (this.leafy.length < this.p.length / 3) { this.leafy.push(kind); this.card.push(0, 0, 0, 0); } return this; }
   private fill() { while (this.leafy.length < this.p.length / 3) { this.leafy.push(0); this.card.push(0, 0, 0, 0); } }
   leafCard(x: number, y: number, z: number, n: P3, size: number, tile: number, col: number, k = 1, up = 0.5) {
@@ -74,9 +76,9 @@ const MODELS: Record<string, { hi: () => THREE.BufferGeometry; lo: () => THREE.B
       const A: P3 = [-w, 0, 0], B: P3 = [w, 0, 0], C: P3 = [w * 1.3, h * 0.55, l * 0.4], D: P3 = [-w * 1.3, h * 0.55, l * 0.4], E: P3 = [w, h * 0.9, l], F: P3 = [-w, h * 0.9, l]; g.quad(A, B, C, D, c); g.quad(B, A, D, C, c); // narrow at the foot, widest half way, and every fourth one has snapped over
       if (bent) { const T: P3 = [w * 2, h * 0.66, l + 0.36]; g.quad(D, C, E, F, c2); g.quad(C, D, F, E, c2); g.tri(F, E, T, c2); g.tri(E, F, T, c); } else { const T: P3 = [0, h * 1.08, l * 1.35]; g.tri(D, C, T, c2); g.tri(C, D, T, c2); }
       if (i % 4 === 0) { g.tube([[0, 0, 0], [0.02, h * 0.6, 0.03], [0.06, h * 1.2, 0.09]], 0.014, 0.009, 3, 0x8a8a54); g.cyl(0.028, 0.02, 0.2, 5, 0x8a7a4c, 0.06, h * 1.2 - 0.06, 0.09) /* near the colour of the stems: from afar those are too thin to draw, and dark heads would hang in the air */; } g.pop(); } }), lo: () => G(g => { g.cyl(0.4, 0.1, 1.2, 4, 0x9c9d66, 0, 0, 0, false); }) },
-  bush: { hi: () => G(g => { for (const [x, y, z, r, c] of [[0, 0.5, 0, 0.85, 0x64824f], [0.75, 0.35, 0.2, 0.6, 0x768f57], [-0.65, 0.35, -0.3, 0.65, 0x58764c]]) g.crown(x, y, z, r, 0.8, c, 0, 8, 0.7); }), lo: () => G(g => { g.crown(0, 0.45, 0, 0.95, 0.7, 0x64824f, 0, 4, 0.85); }) },
+  bush: { hi: () => G(g => { for (const [x, y, z, r, c] of [[0, 0.5, 0, 0.85, 0x64824f], [0.75, 0.35, 0.2, 0.6, 0x768f57], [-0.65, 0.35, -0.3, 0.65, 0x58764c]]) g.crown(x, y, z, r, 0.8, c, 0, 8, 0.7); g.low(); }), lo: () => G(g => { g.crown(0, 0.45, 0, 0.95, 0.7, 0x64824f, 0, 4, 0.85); g.low(); }) },
   /** a bush of the hills that fall in steps (outcrops.ts): darker than the grass, so it is seen as one shape */
-  thicket: { hi: () => G(g => { for (const [x, y, z, r, c] of [[0, 0.5, 0, 0.85, 0x4a6a44], [0.7, 0.35, 0.2, 0.6, 0x55744a]]) g.crown(x, y, z, r, 0.8, c, 0, 8, 0.75); }), lo: () => G(g => { g.crown(0, 0.45, 0, 0.95, 0.75, 0x4a6a44, 0, 4, 0.85); }) },
+  thicket: { hi: () => G(g => { for (const [x, y, z, r, c] of [[0, 0.5, 0, 0.85, 0x4a6a44], [0.7, 0.35, 0.2, 0.6, 0x55744a]]) g.crown(x, y, z, r, 0.8, c, 0, 8, 0.75); g.low(); }), lo: () => G(g => { g.crown(0, 0.45, 0, 0.95, 0.75, 0x4a6a44, 0, 4, 0.85); g.low(); }) },
   rock: { r: 1.1, h: 1.2, hi: () => G(g => { g.part('rockA'); g.bark(-2); }), lo: () => G(g => { g.blob(1.2, 0xa99583, 0, 0.25, 0, 0.75, 0.2, 0, 0.35, true); }) },
   crag: { r: 1.1, h: 1.4, hi: () => G(g => { g.part('rockB'); g.bark(-2); }), lo: () => G(g => { g.blob(1.1, 0xa08d7d, 0, 0.35, 0, 0.95, 0.2, 0, 0.35, true); }) },
   cliffA: crag('cliffA'), cliffB: crag('cliffB'), cliffC: crag('cliffC'), scree: crag('scree'),
@@ -190,18 +192,26 @@ export class Flora {
 }
 
 const CARD_PARS = 'attribute vec4 aCard; attribute float aLeaf; varying vec2 vLuv; varying float vLeaf;';
-const CARD_UV = 'vLeaf = aLeaf; { float tl = max( floor( aLeaf )-1., 0. ); vLuv = ( aCard.xy*.49+.5 + vec2( mod( tl, 2. ), 1.-floor( tl*.5 ) ) )*.5; }';
+const CARD_UV = '/* a card of a low plant carries half a step more: low plants give way whole, see CARD_OUT */ float lowP = aLeaf > .5 && fract( aLeaf ) > .45 ? 1. : 0.; vLeaf = aLeaf-.5*lowP; { float tl = max( floor( aLeaf )-1., 0. ); vLuv = ( aCard.xy*.49+.5 + vec2( mod( tl, 2. ), 1.-floor( tl*.5 ) ) )*.5; }';
 /** Spread the card in the plane of the eye (or of the sun, for its shadow). */
 const CARD_OUT = `if( aLeaf > .5 ){ float cs = length( modelMatrix[0].xyz );
   #ifdef USE_INSTANCING
     cs *= length( instanceMatrix[0].xyz );
   #endif
-  float rl = aCard.w + sin( uTime*1.1 + position.x*2.1 + position.z*1.7 )*.045; vec2 q = mat2( cos( rl ), sin( rl ), -sin( rl ), cos( rl ) )*aCard.xy*aCard.z*cs*( .12+.88*smoothstep( .8, 3.4, -mvPosition.z ) ) /* what comes close to the lens draws in, so from inside a crown one sees leaves and not one leaf */;
+  float rl = aCard.w + sin( uTime*1.1 + position.x*2.1 + position.z*1.7 )*.045; vec2 q = mat2( cos( rl ), sin( rl ), -sin( rl ), cos( rl ) )*aCard.xy*aCard.z*cs*( lowP > .5 ? 1. : .12+.88*smoothstep( .8, 3.4, -mvPosition.z ) ) /* what comes close to the lens draws in, so from inside a crown one sees leaves and not one leaf */;
   #ifdef REACH
     { float h = fract( abs( aCard.w )*17.31 )*.6; q *= smoothstep( h, h+.4, gIn ); }
   #endif
   #ifdef SEE
-    vec3 hv = ( viewMatrix*vec4( uSee.xyz, 1. ) ).xyz; float ht = dot( mvPosition.xyz, hv )/max( .01, dot( hv, hv ) ); vec3 hd = ( mvPosition.xyz-hv*ht )*vec3( 1., .66, 1. ); q *= 1.-uSee.w*step( 0., ht )*smoothstep( 1.02, .9, ht )*smoothstep( .75, .1, length( hd )-.62*ht-aCard.z*cs*.5 ); /* and what stands between the lens and the hero shrinks to nothing, in a cone as wide as a person */
+    vec3 hv = ( viewMatrix*vec4( uSee.xyz, 1. ) ).xyz, on = mvPosition.xyz; float wide = aCard.z*cs*.5, whole = 1.;
+    #ifdef USE_INSTANCING
+      vec3 foot = ( viewMatrix*modelMatrix*vec4( instanceMatrix[3].xyz, 1. ) ).xyz, up = ( viewMatrix*vec4( 0., 1., 0., 0. ) ).xyz; if( lowP > .5 ){ on = foot+up*.45*cs; wide = .95*cs; whole = smoothstep( .9, 2.1, length( on )-.8*cs ); }
+    #endif
+    float ht = dot( on, hv )/max( .01, dot( hv, hv ) ); vec3 hd = ( on-hv*ht )*vec3( 1., .66, 1. ); float keep = 1.-uSee.w*step( 0., ht )*smoothstep( 1.02, .9, ht )*smoothstep( .75, .1, length( hd )-.62*ht-wide );
+    #ifdef USE_INSTANCING
+      if( lowP > .5 ){ keep = min( keep, mix( 1., whole, uSee.w ) ); keep = smoothstep( .15, .85, keep ); mvPosition.xyz = mix( foot-up*.3*cs, mvPosition.xyz, keep ); }
+    #endif
+    q *= keep; /* and what stands between the lens and the hero shrinks to nothing, in a cone as wide as a person */
   #endif
   mvPosition.xy += q; gl_Position = projectionMatrix*mvPosition; }`;
 let LEAF: THREE.Texture | null = null; const leafTex = () => (LEAF ??= leafTexture());
@@ -258,6 +268,10 @@ export class Grass {
   look(cam: THREE.Camera) { for (const k of this.kinds) k.look(cam); }
   /** Who walks through it presses it down. */ foot(x: number, y: number, z: number) { for (const k of this.kinds) k.foot.set(x, y, z); }
 }
+/** Grass on a bank too steep to stand on: each blade leaves the ground straight out and hangs downhill, some to one side and some to the other. `onLand` is the height of the ground between its points as it is drawn, in triangles: on a bank the smoothed one lies up to half a metre beside it. */
+const HANG = `float onLand(vec2 w){ vec2 f = fract(w/${CELL.toFixed(1)}+fract(uOrg/${CELL.toFixed(1)})), a = w-f*${CELL.toFixed(1)}; float B = lieAt(uHeight, a+vec2(${CELL.toFixed(1)},0.)).r, C = lieAt(uHeight, a+vec2(0.,${CELL.toFixed(1)})).r; if(f.x+f.y <= 1.){ float A = lieAt(uHeight, a).r; return A+(B-A)*f.x+(C-A)*f.y; } float D = lieAt(uHeight, a+${CELL.toFixed(1)}).r; return D+(C-D)*(1.-f.x)+(B-D)*(1.-f.y); }
+float bank(float ny){ return (1.-smoothstep(.76,.86,ny))*smoothstep(.26,.40,ny); }
+vec3 hangs(vec3 n, float x, float y, float s, float k, vec2 wd){ vec2 dh = n.xz/max(length(n.xz), .02); vec3 dn = vec3(dh.x*n.y, -length(n.xz), dh.y*n.y), sd = vec3(-dh.y, 0., dh.x); float a = (k-.5)*1.3+dot(wd, sd.xz)*.5; return sd*x+(dn*cos(a)+sd*sin(a))*s*(.14*y+.86*y*y)+n*s*(.62*y-.44*y*y); }`;
 /** Blades that follow the camera; presence, colour and height come from the ground itself. `turf`: short, thin, bent and close together, for the nearest fifteen metres. */
 class Blades {
   mesh: THREE.Mesh; foot: THREE.Vector3; private S: number; private o: THREE.InstancedBufferAttribute; private all: Float32Array; private eye = new Sight(); /** the blades by squares of the 84 m they repeat in: where a square lies in that, where it starts and how many it has, and whether it is handed to the card */ private beds: { x: number; z: number; at: number; n: number; on: boolean; want: boolean }[] = [];
@@ -267,11 +281,11 @@ class Blades {
     const B = 12, W2 = this.S / B, bed: number[][] = Array.from({ length: B * B }, () => []); for (let i = 0; i < count; i++) { const x = R.next() * this.S, z = R.next() * this.S; bed[Math.min(B - 1, Math.floor(x / W2)) * B + Math.min(B - 1, Math.floor(z / W2))].push(x, z, R.next() * TAU, R.next()); }
     this.all = new Float32Array(count * 4); let at = 0; bed.forEach((l, i) => { this.all.set(l, at * 4); this.beds.push({ x: (Math.floor(i / B) + 0.5) * W2, z: ((i % B) + 0.5) * W2, at, n: l.length / 4, on: true, want: true }); at += l.length / 4; }); this.o = new THREE.InstancedBufferAttribute(this.all.slice(), 4); this.o.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aO', this.o); g.instanceCount = count;
     const foot = new Spot(new THREE.Vector3()); const mat = inkMat({
-      key: turf ? 'turf' : 'grass', upNormal: true, ink: 0.35, paint: 0, side: THREE.DoubleSide, uniforms: { uMat: U.uMat, uHeight: U.uHeight, uTide: U.uTide, uCam: U.uCam, uFoot: foot }, vertPars: `attribute vec4 aO; uniform sampler2D uHeight,uNoise; uniform vec3 uCam, uFoot; uniform float uTide; varying vec3 vG; varying float vT, vGust, vOne; ${GROUND}`,
+      key: turf ? 'turf' : 'grass', upNormal: true, ink: 0.35, paint: 0, side: THREE.DoubleSide, uniforms: { uMat: U.uMat, uHeight: U.uHeight, uTide: U.uTide, uCam: U.uCam, uFoot: foot }, vertPars: `attribute vec4 aO; uniform sampler2D uHeight,uNoise; uniform vec3 uCam, uFoot; uniform float uTide; varying vec3 vG; varying float vT, vGust, vOne; ${GROUND}${HANG}`,
       vert: turf ? TURF(this.S) : `{ vec2 c = uCam.xz; vec2 w = mod(aO.xy - c - mod(uOrg, ${this.S.toFixed(1)}), ${this.S.toFixed(1)}) - ${(this.S / 2).toFixed(1)} + c; float tuft = 0.; { vec2 cf = fract(uOrg/3.1), cl = floor(w/3.1+cf), ct = cl+floor(uOrg/3.1); vec2 hv = fract(sin(vec2(dot(ct,vec2(12.98,78.23)), dot(ct,vec2(39.3,11.7))))*43758.5); vec2 tc = (cl-cf+.5+(hv-.5)*.62)*3.1; vec4 tm = texture2D(uMat, inWin(tc, uWin)); float th = lieAt(uHeight, tc).r; if(length(w-tc) < .95 && fract(hv.x*7.3) > .42 && max(tm.r, tm.b) > .45 && tm.b < .72 && tm.r < .97 && th > uTide+1.25){ w = tc+(w-tc)*.2; tuft = 1.; } } vec4 hh = lieAt(uHeight, w); vec3 n = hh.ywz; float gr, rk; vG = groundColor(w, hh.x, n, uTide, gr, rk); if(tuft > .5){ vG = mix(vec3(.17,.20,.055), vec3(.33,.27,.085), fract(aO.w*7.)); }
         float pn = texture2D(uNoise, laid(w, 41.)).r; float d = length(w-c); float s = max(step(.45, gr), tuft)*smoothstep(.76, .88, n.y)*smoothstep(${(this.S / 2).toFixed(1)}, ${(this.S / 2 - 16).toFixed(1)}, d)*step(11.2, length(w+uOrg-vec2(${RING.x.toFixed(1)},${RING.z.toFixed(1)}))) /* none between the paving stones of the ring */*(.4+.75*aO.w)*mix(.18+1.15*smoothstep(.42,.72,pn), .95, tuft); float y = position.y; vT = y;
         float ca = cos(aO.z), sa = sin(aO.z); vec3 p = vec3(position.x*ca*(1.+d*.035), y*s*.46, position.x*sa*(1.+d*.035)); /* the wind goes through it in waves (GUSTS in ink.ts) */ vec2 wd = uBreeze.xy, gu = gusts(w); float gust = gu.x; vGust = smoothstep(.42,.62,gust)*(.30+.70*y)-.30*gu.y; float bend = (.26+1.25*gust)*uWind*y*y*s*.62; p.y *= 1.-.30*gust; p.xz += wd*bend + vec2(sa, ca)*.10*y*y*s;
-        vec2 fd = w - uFoot.xz; float fl = length(fd); p.xz += normalize(fd+.001)*smoothstep(1.1,.2,fl)*y*.45*s; p.y *= 1.-.6*smoothstep(1.,.2,fl); if(s<.02) p = vec3(0.,-3.,0.); transformed = vec3(w.x, hh.x-.03, w.y) + p; }`,
+        vec2 fd = w - uFoot.xz; float fl = length(fd); p.xz += normalize(fd+.001)*smoothstep(1.1,.2,fl)*y*.45*s; p.y *= 1.-.6*smoothstep(1.,.2,fl); if(s<.02) p = vec3(0.,-3.,0.); transformed = vec3(w.x, hh.x-.03, w.y) + p; float bk = bank(n.y)*smoothstep(.45,.6,gr)*smoothstep(${(this.S / 2).toFixed(1)}, ${(this.S / 2 - 14).toFixed(1)}, d); if(bk > .02 && tuft < .5){ float lg = bk*(.22+.46*aO.w)*mix(.45, 1.25, smoothstep(.40,.62,texture2D(uNoise, laid(w, 6.3)).r)); vGust *= .4; transformed = vec3(w.x, onLand(w)-.02, w.y)+hangs(n, position.x*(1.15+d*.03), y, lg, fract(aO.w*37.), wd*gust*uWind); } }`,
       pre: 'varying vec3 vG; varying float vT, vGust, vOne;', colorFrag: turf ? TURF_COLOUR : 'vec4 ga = texture2D(uPaint, laidK(vWP.xz, .085)); diffuseColor.rgb = painted(vG, ga, vec4(.5), 1.)*mix(vec3(.86,.88,.92), vec3(1.2,1.16,1.), vT*vT)*(1.+vec3(.78,.68,.55)*vGust); /* where a gust has laid it over one sees its paler side, and the hollow behind it is dark: so the waves run as broad bands, as if cut from paper */',
     });
     this.foot = foot.at; this.mesh = new THREE.Mesh(g, mat); this.mesh.frustumCulled = false; this.mesh.receiveShadow = true; this.mesh.castShadow = false;
@@ -285,12 +299,12 @@ class Blades {
   private first = true;
 }
 /** One blade of turf. It grows in tussocks half a pace wide that lean on each other, is higher where the meadow is rich, and at the edge of its ring sinks into the ground, which takes over its tone (`DRAWN` in ink.ts). */
-const TURF = (S: number) => `{ vec2 c = uCam.xz; vec2 w = mod(aO.xy - c - mod(uOrg, ${S.toFixed(1)}), ${S.toFixed(1)}) - ${(S / 2).toFixed(1)} + c; float d = length(w-c), in1 = smoothstep(${(S / 2 - 0.5).toFixed(1)}, ${(S / 2 - 6).toFixed(1)}, d); vec3 p = vec3(0.,-3.,0.); vG = vec3(0.); vGust = 0.; vT = position.y; vOne = fract(aO.w*61.7+aO.z); float y = position.y;
+const TURF = (S: number) => `{ vec2 c = uCam.xz; vec2 w = mod(aO.xy - c - mod(uOrg, ${S.toFixed(1)}), ${S.toFixed(1)}) - ${(S / 2).toFixed(1)} + c; float d = length(w-c), in1 = smoothstep(${(S / 2 - 0.5).toFixed(1)}, ${(S / 2 - 6).toFixed(1)}, d); vec3 p = vec3(0.,-3.,0.); vG = vec3(0.); vGust = 0.; vT = position.y; vOne = fract(aO.w*61.7+aO.z); float y = position.y, steep = 0.;
   if(in1 > 0.){ vec4 hh = lieAt(uHeight, w); vec3 n = hh.ywz; float gr, rk; vG = groundColor(w, hh.x, n, uTide, gr, rk); float pn = texture2D(uNoise, laid(w, 41.)).r, tu = texture2D(uNoise, laid(w, 3.3)).r, sh = texture2D(uNoise, laid(w, 9.1)+.4).r;
-    float s = smoothstep(.35,.75,gr)*in1*step(11.2, length(w+uOrg-vec2(${RING.x.toFixed(1)},${RING.z.toFixed(1)})))*(.55+.45*aO.w)*mix(.085, .30, smoothstep(.40,.72,pn))*mix(.62, 1.45, smoothstep(.34,.66,tu))*smoothstep(.76,.88,n.y); /* on a steep bank it lies flat: the ground itself is painted there */
+    float s = smoothstep(.35,.75,gr)*in1*step(11.2, length(w+uOrg-vec2(${RING.x.toFixed(1)},${RING.z.toFixed(1)})))*(.55+.45*aO.w)*mix(.085, .30, smoothstep(.40,.72,pn))*mix(.62, 1.45, smoothstep(.34,.66,tu))*smoothstep(.76,.88,n.y); steep = bank(n.y)*smoothstep(.45,.6,gr)*in1; if(steep > .02){ p = hangs(n, position.x*1.5, y, steep*(.10+.22*aO.w), vOne, vec2(0.)); s = 0.; }
     if(s > .008){ float a = aO.z+(sh-.5)*5., ca = cos(a), sa = sin(a), wd1 = 1.+d*.10; vec2 gu = gusts(w), wd = uBreeze.xy; float gust = gu.x; vGust = smoothstep(.42,.62,gust)*(.30+.70*y)-.30*gu.y; p = vec3(position.x*ca*wd1, 0., position.x*sa*wd1); /* it bends in a bow, and however hard it blows a blade keeps its length */ vec2 lean = vec2(-sa, ca)*(.16+.34*vOne)+vec2(cos(tu*19.), sin(tu*19.))*.26+wd*(.10+.55*gust)*uWind; float bend = min(length(lean), 1.05); p.y = s*y*cos(bend*y*.9); p.xz += normalize(lean+1e-4)*s*y*sin(bend*y*.9);
       vec2 fd = w-uFoot.xz; float fl = length(fd); p.xz += normalize(fd+.001)*smoothstep(.62,.12,fl)*y*s*1.1; p.y *= 1.-.72*smoothstep(.55,.12,fl); } }
-  transformed = vec3(w.x, in1 > 0. ? lieAt(uHeight, w).r-.01 : 0., w.y) + p; }`;
+  transformed = vec3(w.x, steep > .02 ? onLand(w)-.01 : in1 > 0. ? lieAt(uHeight, w).r-.01 : 0., w.y) + p; }`;
 /** Dark at the root, where one blade shades the next; its own green further up; pale and a little yellow at the tip, and more so against the sun. */
 const TURF_COLOUR = `{ float up = smoothstep(0.,.9,vT); vec3 v = normalize(vWP-uCam); float thr = pow(clamp(dot(normalize(v.xz+1e-4), normalize(uSunDir.xz+1e-4)), 0., 1.), 3.)*(1.-uNight); float nr = 1.-.55*smoothstep(5., 14., distance(vWP.xz, uCam.xz)), dk = max(uLow, uNight); diffuseColor.rgb = vG*mix(vec3(1.), mix(mix(vec3(.56,.64,.66), vec3(.82), dk), mix(vec3(1.22,1.17,1.0), vec3(1.52,1.38,.92), thr*.8), up)*(.86+.30*vOne), nr)*(1.+vec3(.62,.54,.42)*vGust); }`;
 export { INK_PARS };

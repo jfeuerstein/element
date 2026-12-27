@@ -317,9 +317,13 @@ What we aim for: a hand-drawn fighting game seen from inside. People are drawing
 - The garrison wears a padded coat with upright channels, and the same steel plate on both shoulders. One of steel and one of padded cloth, as it was, looked like a fault of the light.
 - People differ first in build: shoulder width, depth of chest, thickness of forearm and calf. Clothes follow the build and have few folds, each where cloth is pulled: armpit, inside of the elbow, above the belt, back of the knee.
 - A belt stands out over the skirt below it.
+- Deep in a wood the eye opens (`uDeep`, set in `game.ts` from twelve places round the hero): the darks come up, the lights stay, the people hardly change. Shade under trees is a deep green one can walk through, never black.
+- Low plants give way to the camera as one plant that sinks (`low()` in `flora.ts`); single leaves of it left standing look like cut-out stars.
+- On banks too steep to stand on, grass hangs as real blades (`HANG` in `flora.ts`). Where it ends on rock, close to, it ends in tongues with a hard edge.
 
 ## How to judge a change
 - Put four people in the square at eye height and compare with the goal at the same scale, side by side. Then look at real play, night, indoors and a conversation.
 - Judge motion from a row of frames, people from all sides.
 - A blow bursts on the body, not in front of it, and the picture freezes on the recoil, never on the stance before it (`hold` in `chapters.ts`).
 - If a face or a coat looks busy, take something away first.
+- Chosen views flatter. Before a version goes out, draw two dozen random places near the roads, at random hours, from the player's own camera, and mend what shows there first.
