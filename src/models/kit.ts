@@ -11,7 +11,7 @@ import { FAR, stamp, stampPlain } from './parts';
 import { gableOver, hipOver, type Over } from './rooftop';
 
 /** How far off, from the edge of a square, its houses are drawn plainly, how much of that has to be walked back before they are drawn in full again, from where on small things are drawn in fewer triangles, from where on they throw only a plain shadow, and from where on a whole place is one piece. */
-export const PLAIN = { from: 38, back: 0.07, props: 16, small: 30, whole: 150, /** what is set down with `many` throws a shadow up to here */ shade: 105 };
+export const PLAIN = { from: 38, back: 0.07, props: 14, small: 30, whole: 150, /** what is set down with `many` throws a shadow up to here */ shade: 105 };
 /** A region may have distances of its own (`Region.swap`). */
 export type Swap = typeof PLAIN;
 /** What throws a shadow in a place is drawn for that alone and is never seen. */
@@ -43,6 +43,9 @@ export class Kit {
   /** Its buffers are built round this place, or far from the middle of the world their numbers would be too coarse. Whoever uses a kit goes on writing true metres. */ mid = { x: 0, z: 0 };
   /** It moves: it is built round 0, 0, 0 and set down by whoever moves it, and its solids stay single objects. To be said before anything is built. */ private free = false; get loose() { return this.free; } set loose(b: boolean) { this.free = b; if (b) this.mid = { x: 0, z: 0 }; }
   /** from where on it is drawn how */ swap: Swap = PLAIN; private rowsOf = new Map<string, { name: string; tint: number[]; at: number[] }>(); copies: Copies | null = null;
+  /** bushes that belong to it: kind, place, size. Whoever shows the kit plants them (render/hedge.ts). */ green: [string, number, number, number, number][] = [];
+  grow(kind: string, x: number, y: number, z: number, s: number) { const p = new THREE.Vector3(x, y, z).applyMatrix4(this.g.m); this.green.push([kind, p.x + this.mid.x, p.y, p.z + this.mid.z, s]); }
+  /** flames: place and size */ burn: [number, number, number, number][] = [];
   constructor(public t: Terrain, public ph: Physics, public name = '') { this.g.fine = () => this.near().a; this.g.thin = new Geo(); this.g.runs = []; }
   /** It is a room far under the ground: drawn only for whoever is in it. */ deep = false;
   private near() { const e = this.g.m.elements, k = this.g.unit || squareOf(e[12], e[14]); let q = this.small.get(k); if (!q) this.small.set(k, q = { a: new Geo(this.g.round), b: new Geo(this.g.round), f: new Geo(), s: new Geo(), l: new Geo() }); return q; }
