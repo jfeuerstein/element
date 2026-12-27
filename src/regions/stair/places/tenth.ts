@@ -9,14 +9,15 @@ import { flight, rear, wallOf } from './city';
 import { bench, post } from './dress';
 import { inside } from '../rooms/fronts';
 import { SILVER, WOOD } from './hourwater';
-import { block, DRY, pave, rim, slope, wall } from './lay';
+import { block, rim, slope, wall, stones } from './lay';
 import { backOf, BED, flightOf, FRAMES, RISE, THICK } from './plan';
 import { beside, chuteAt, chuteLong, LIFT, poleAt, STEPS, TREADS, TUBS, tubAt, waterAt, X10 as X, Y10 } from './ten';
+import { floorOf, LIE, QUAYSIDE } from '../floors';
 import { lived, retain } from './walls';
 type P3 = [number, number, number];
 const PI = Math.PI, F = FRAMES[9], W = F.b.wide / 2, L = F.b.len / 2, LEVEL = F.b.level, Q = Y10 - 0.03, BEDS = LEVEL - BED, Z0 = -L - 1, STONES = [0xb3ae9d, 0xa9a493, 0xbab5a4, 0xa39e8e, 0xb0a996], BAMBOO = [0xb7b06a, 0xa8a45c, 0xc2ba78];
 
-function quays(k: Kit) { const g = k.g; for (const s of [-1, 1] as const) { const x = s * W, face = s < 0 ? 'e' : 'w', back = backOf(10, s), [a, b] = s < 0 ? [x - back, x] : [x, x + back]; block(k, a, b, Z0, L + THICK, BEDS - 8, Q); wall(k, face, x, Z0, L, BEDS, Q, LEVEL, { rung: [20] }); rim(k, face, x, Z0, L, Q); const [u, v] = s < 0 ? [x - 4.6, x - 0.9] : [x + 0.9, x + 4.6]; pave(k, u, v, Z0, L, Q, DRY, 'flags'); g.box(11.3, 0.3, L + THICK - Z0, s < 0 ? 0xaaa38f : 0x9d9886, x + s * 10.25, Q - 0.31, (Z0 + L + THICK) / 2); } block(k, -W, W, Z0, L + 1, BEDS - 8, BEDS); g.box(2 * W, 0.3, L + 1 - Z0, 0x7f8780, 0, BEDS - 0.3, (Z0 + L + 1) / 2); }
+function quays(k: Kit) { { const s = flightOf(11); stones(k, s.x - 1.75, s.x + 1.3, s.foot + 0.05, s.foot + 1.45, Q + LIE, 1.02, 2); } const g = k.g; for (const s of [-1, 1] as const) { const x = s * W, face = s < 0 ? 'e' : 'w', back = backOf(10, s), [a, b] = s < 0 ? [x - back, x] : [x, x + back]; block(k, a, b, Z0, L + THICK, BEDS - 8, Q); wall(k, face, x, Z0, L, BEDS, Q, LEVEL, { rung: [20] }); rim(k, face, x, Z0, L, Q); const [u, v] = s < 0 ? [x - 15.9, x - 0.9] : [x + 0.9, x + 15.9]; g.ground(floorOf(10, QUAYSIDE), u, v, Z0, L + THICK, Q + LIE, 0xbab4a2); } stones(k, X(STEPS.d - 0.05), X(STEPS.d - 0.85), STEPS.z - STEPS.wide / 2, STEPS.z + STEPS.wide / 2, Q + LIE, 1.05); block(k, -W, W, Z0, L + 1, BEDS - 8, BEDS); g.box(2 * W, 0.3, L + 1 - Z0, 0x7f8780, 0, BEDS - 0.3, (Z0 + L + 1) / 2); }
 /** One tub, standing on the origin: a wall one can see is thick, bands or a rim, and on the side towards the next lower one a slot in which its board runs. */
 function tub(g: Geo, i: number) {
   const { r, foot, h, of, a, b } = TUBS[i], n = 18, dark = (c: number, t: number) => [16, 8, 0].reduce((o, s) => o | (Math.round(((c >> s) & 255) * t) << s), 0), th = of === 3 ? 0.09 : of === 1 ? 0.03 : 0.05, at = (q: number, R: number, y: number): P3 => { const c = (q / n) * 2 * PI + PI / n; return [Math.cos(c) * R, y, Math.sin(c) * R]; };

@@ -7,6 +7,7 @@ import type { Over } from '../../models/rooftop';
 import type { Solid } from '../../world/contract';
 import type { Col } from '../../world/physics';
 import { inkMat } from '../../render/ink';
+import { FLOOR_PARS, FLOORS } from './floors';
 import * as PACK from './parts.data';
 /** For `Region.packs`: the engine puts it where everybody finds it, and takes it away again. */
 export const PACKS = { stair: PACK as Pack };
@@ -71,7 +72,8 @@ export const wrapped = ({ p, n, c }: Bare) => { const o = new THREE.BufferGeomet
 /** A finished list of triangles as the graphics card takes it. */
 export function poured(g: Geo) { const n = g.p.length / 3, P = g.p.done, S = new Int8Array(n * 4), C = new Uint16Array(n * 4), a = g.n.a, c = g.c.a, w = g.w.a; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { S[i * 4 + k] = Math.round(a[i * 3 + k] * 127); C[i * 4 + k] = Math.min(65535, c[i * 3 + k] * 65535); S[i * 4 + 3] = w[i] >>> 16; C[i * 4 + 3] = w[i] & 65535; } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.BufferAttribute(P, 3)); dress(o, S, C); return o; }
 /** The surface of these houses: large lime walls keep a few broad stains and no specks. Shared by all of them; made at the first call. */
-let walls: THREE.Material | null = null; export const wallMat = () => (walls ??= inkMat({ vertexColors: true, key: 'solid', calm: true }));
+let walls: THREE.Material | null = null; export const wallMat = () => (walls ??= floored(inkMat({ vertexColors: true, key: 'solid', calm: true, pre: FLOOR_PARS, colorFrag: FLOORS })));
+/** It also draws the floors of the upper basins (floors.ts), so it is a program of its own. */ const floored = (m: THREE.Material) => { const key = m.customProgramCacheKey(); m.customProgramCacheKey = () => key + ':floors'; return m; };
 /** The same for what is set down with `k.part`: call it with what `k.mesh()` gave. */
 export const calm = <O extends THREE.Object3D>(o: O): O => { o.traverse((m: any) => { if (m.material === MATS.solid) m.material = wallMat(); }); return o; };
 /** The same for what stood in a harbour that is dry now: up to the height `to` (true metres) dark, green and streaked, over it pale, and between them an edge as wide as a hand, at one height on whatever there is. `seams` draws the courses of plain walls. */

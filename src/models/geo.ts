@@ -60,6 +60,8 @@ export class Geo {
     this.open(); this.v(a, ns ? ns[0] : f, col, ks[0]); this.v(b, ns ? ns[1] : f, col, ks[1]); this.v(c, ns ? ns[2] : f, col, ks[2]); this.shut(); return this;
   }
   quad(a: V3, b: V3, c: V3, d: V3, col: number, ns?: V3[], ks = [1, 1, 1, 1]) { this.open(); this.tri(a, b, c, col, ns && [ns[0], ns[1], ns[2]], [ks[0], ks[1], ks[2]]); this.tri(a, c, d, col, ns && [ns[0], ns[2], ns[3]], [ks[0], ks[2], ks[3]]); this.shut(); return this; }
+  /** One large level face to walk on, whose surface is drawn and not modelled: `of` says what is drawn on it (the region's own surface knows, 1 to 127), 0 is plain. The number goes where a board's goes, below nothing, so for every other surface it is no wood and no more. */
+  ground(of: number, x0: number, x1: number, z0: number, z1: number, y: number, col: number) { this.grain = of ? (256 - of) << 16 : 0; this.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], col); this.grain = 0; return this; }
   /** Box standing on y=0. taper scales the top. */
   box(w: number, h: number, d: number, col: number, x = 0, y = 0, z = 0, taper = 1, top?: number) {
     const a = w / 2, b = d / 2, t = taper, lo = 1 - this.shade, j = 1 + (this.rng.next() - 0.5) * 0.06;

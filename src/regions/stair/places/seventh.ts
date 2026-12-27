@@ -10,10 +10,11 @@ import { type Get, hung, type Notes, notes, solids, using } from './breadwater';
 import { flight, rear, wallOf } from './city';
 import { bench } from './dress';
 import { DARK, PALE, ROPE, SILVER, STONE, WOOD } from './hourwater';
-import { block, OLD, parapet, pave, PI, rim, wall } from './lay';
+import { block, parapet, PI, rim, wall, stones } from './lay';
 import { aboard, berth, BOARD, BRIDGE, byPost, DECK, facing, JETTY, LADEN, LEAN, NINE, POSTS, SAILS, SALE, TIE, TOWER, yawOf } from './nine';
 import { backOf, BED, FRAMES, QUAY, rowsOf, THICK, X } from './plan';
 import { levelOf } from './wet';
+import { floorOf, LIE, QUAYSIDE, TERRACE } from '../floors';
 import { lived, retain } from './walls';
 type P3 = [number, number, number];
 const F = FRAMES[6], W = F.b.wide / 2, L = F.b.len / 2, LEVEL = F.b.level, Q = LEVEL + QUAY - 0.03, BEDS = LEVEL - BED, H = PI / 2, Z0 = -L - 1, /** where the left quay begins on which one comes in */ LAND = 14;
@@ -25,7 +26,7 @@ const DOORS = [0x3f7f86, 0xa8503a, 0xc4953a, 0x5c7a48, 0x6d5580, 0x35608c, 0xb06
 /** The fronts in the water: the wall under each house, the door in it, two rings, a step that is wet, and how high the water has been. */
 function fronts(k: Kit) {
   const g = k.g, bed = BEDS; for (const s of [-1, 1] as const) {
-    const x = s * W, face = s < 0 ? 'e' : 'w', back = backOf(7, s), [a, b] = s < 0 ? [x - back, x] : [x, x + back], n = (d: number) => x - s * d; block(k, a, b, Z0, L + THICK, bed - 8, Q, { climb: false }); wall(k, face, x, Z0, L, bed, Q, LEVEL); g.box(back, 0.3, L + THICK - Z0, 0x8f8a7c, (a + b) / 2, Q - 0.31, (Z0 + L + THICK) / 2);
+    const x = s * W, face = s < 0 ? 'e' : 'w', back = backOf(7, s), [a, b] = s < 0 ? [x - back, x] : [x, x + back], n = (d: number) => x - s * d; block(k, a, b, Z0, L + THICK, bed - 8, Q, { climb: false }); wall(k, face, x, Z0, L, bed, Q, LEVEL); g.ground(floorOf(7, TERRACE), a, b, Z0, L + THICK, Q - 0.02, 0x8f8a7c);
     /* a sill of timber on which the fronts stand: over it paint, under it stone */ g.box(0.5, 0.34, (s < 0 ? LAND : L) - Z0, WOOD, n(0.12), Q - 0.3, (Z0 + (s < 0 ? LAND : L)) / 2);
     for (const r of rowsOf(7)) if (r.side === s && r.front < 1) r.at.forEach(([z, id], i) => {
       const c = DOORS[(i * 3 + (s > 0 ? 1 : 0)) % 8], o = i % 2 ? 1.05 : -1.05, w = 0.82, y0 = LEVEL - 0.5, y1 = LEVEL + 1.12; void id; /* the hole, its frame, two leaves, a rounded head */
@@ -38,7 +39,7 @@ function fronts(k: Kit) {
 }
 /** Where one comes in: twelve metres of quay on the left with a seat, and the jetty. */
 function landing(k: Kit) {
-  const g = k.g, { x0, x1, x2, z0, z1 } = JETTY, x = -W; rim(k, 'e', x, LAND, L, Q, z => z > z0 - 1 && z < z1 + 1); pave(k, x - 5.4, x - 0.9, LAND, L, Q, OLD, 'setts'); g.box(10.6, 0.3, L - LAND, 0x94907f, x - 10.7, Q - 0.31, (LAND + L) / 2);
+  const g = k.g, { x0, x1, x2, z0, z1 } = JETTY, x = -W; rim(k, 'e', x, LAND, L, Q, z => z > z0 - 1 && z < z1 + 1); g.ground(floorOf(7, QUAYSIDE), x - 15.9, x - 0.9, LAND, L, Q + LIE, 0xa39884); stones(k, x - 15.6, x - 0.9, L - 0.62, L - 0.02, Q + LIE, 1.55); stones(k, x - 1.65, x - 0.9, z0 - 0.2, z1 + 0.2, Q + LIE, 1.1);
   /* closed towards the houses: a wall as high as a man, with somebody's back door in it */ k.solid(15.9, 2.5, 0.5, 0xc9c0a6, x - 7.95, Q, LAND - 0.1, { surf: 'stone', climb: false }); g.box(16.2, 0.2, 0.8, 0x6b625a, x - 7.95, Q + 2.5, LAND - 0.1); g.box(1.1, 2, 0.1, DOORS[2], x - 9.6, Q, LAND + 0.2);
   parapet(k, 'e', x, LAND, z0 - 0.4, Q); parapet(k, 'e', x, z1 + 0.4, L, Q); bench(k, x - 1.2, 25.6, Q, 0, 1.7); /* her stool beside the way in, and what she has with her */ { const [sx, sz] = TIE.seat; g.box(0.5, 0.08, 0.5, 0x9a7a54, sx, Q + 0.38, sz); for (const a of [-1, 1]) for (const b of [-1, 1]) g.box(0.07, 0.38, 0.07, WOOD, sx + a * 0.19, Q, sz + b * 0.19); k.part('basket', sx - 0.1, Q, sz + 0.75, 0.4, 1, [ROPE]); g.box(0.4, 0.3, 0.28, 0x8a5a3c, sx + 0.35, Q, sz + 0.7); }
   const n = 26, top = Q; for (let i = 0; i < n; i++) { const z = (t: number) => z0 + (z1 - z0) * t, w = (z1 - z0) / 8; void w; const xa = x0 + ((x2 - x0) * i) / n, xb = x0 + ((x2 - x0) * (i + 1)) / n - 0.05, cut = (q: number) => z0 + ((q - x1) / (x2 - x1)) * (z1 - z0), a = Math.max(z(0), cut(xa)), b = z(1); if (b - a < 0.2) continue; const low = xb > x1 - 0.4 ? (xb > x1 + 1.1 ? 0.62 : 0.31) : 0; g.box(xb - xa, 0.1, b - a, SILVER[(i * 3) % 4], (xa + xb) / 2, top - 0.1 - low, (a + b) / 2); }
