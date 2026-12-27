@@ -56,10 +56,10 @@ def bagged(col='pants', at=1.50, leg=.0700, bag=.0830, full=1., size=.0150, fold
             o += [(V(sf, s, (at - .012, a), (at - .075, a + b * .35), (at - .165 * k, a + b)), .0105, .0082 * g, .35, .45) for a, b, k in ((1.62, .34, 1.15), (.62, .30, .80), (2.50, -.32, .95), (-.35, .35, 1.), (-1.35, -.30, .85), (-2.35, .34, 1.1))]
         return o
     return trousers(name, col, 'gather', full=full, hips=hips, size=size, folds=0, rows=rows, S=S, end=at + .030)
-def even(sf, legs, hem, col='coat', trim='trim', flare=.105, side=None, split=.05, gap=.0, front='meet', fl=1., h0=.058, band=.0135, round_=.015, corner=.0, lining=None, over=None, length=None, floor=None, clear=.012, lay=0., names='skirt', deep=.020, folds=None, back=None, dens=1., rise=0., nofront=False, slit=False, bottom=None, sides=None, dip=.010):
+def even(sf, legs, hem, col='coat', trim='trim', flare=.105, side=None, split=.05, gap=.0, front='meet', fl=1., h0=.058, band=.0135, round_=.015, corner=.0, lining=None, over=None, length=None, floor=None, clear=.012, lay=0., names='skirt', deep=.020, folds=None, back=None, dens=1., rise=0., nofront=False, slit=False, bottom=None, sides=None, dip=.010, hemcol=None):
     """A skirt that opens evenly from the belt to the hem, in cloth with a few long folds that begin somewhere down and grow (hang(even=True)). front: 'meet' two fronts that part from `split` beside the middle and leave `gap` more at the hem, 'lap' the left one far over the right, 'open' (then split is where each front ends, as an angle from the middle). corner: how much the front corners are cut away."""
     L = length or max(.28, .08 - hem); side = flare if side is None else side; fo = folds or ((.42, .26, 1., .22), (1.02, .22, .8, .36)); bk = back or ((.62, .30, 1., .25), (1.50, .26, .8, .40), (2.25, .30, 1., .16), (2.85, .22, .7, .34)); Ln = h0 + .01 - hem
-    F = lambda s: [((a if s > 0 else PI - a), w, deep * g * fl, st * Ln, s) for a, w, g, st in fo]; cut_ = lambda u: hem + round_ * max(0, 1 - 4 * (1 - u)) ** 2 + corner * max(0, 1 - 6 * (1 - u)); kw = dict(legs=legs, flare=(flare, side), h0=h0, length=L, lining=lining, hung=True, even=True, clear=clear, dens=dens, over=over, rise=rise, tw=band, band=bottom or band, slit=slit)
+    F = lambda s: [((a if s > 0 else PI - a), w, deep * g * fl, st * Ln, s) for a, w, g, st in fo]; cut_ = lambda u: hem + round_ * max(0, 1 - 4 * (1 - u)) ** 2 + corner * max(0, 1 - 6 * (1 - u)); kw = dict(legs=legs, flare=(flare, side), h0=h0, length=L, lining=lining, hung=True, even=True, clear=clear, dens=dens, over=over, rise=rise, tw=band, band=bottom or band, slit=slit, hemcol=hemcol)
     if not nofront:
         if front == 'lap': aL, aR, kw2 = PI / 2 + split, PI / 2 - .22, dict(wrap=split > .2)
         elif front == 'open': aL, aR, kw2 = PI / 2 - split, PI / 2 + split, {}
@@ -97,6 +97,20 @@ def pouch(over, belt, a, h, w=.040, tall=.085, d=.024, col='leather', flap='leat
     P, F, C = join(*A_); W = np.tile(belt.weights(np.array([c]))[0], (len(P), 1)); return rides_(name, P, F, C, belt, c)
 def rides_(name, P, F, C, belt, p, **k): add(name, P, F, C, np.tile(belt.weights(np.array([p])), (len(P), 1)), G=np.zeros((len(P), 4)), N=calm_normals(P, F, 1, .35), L=np.full(len(P), .85), **k); return PARTSURF_(name)
 def PARTSURF_(*n): return PS(*n)
+def fasten(surf, col, pts, w=.0052, bars=(), bar=(.0125, .0025), th=.0030, lift=.0022, name='closing', knob=None, turn=.012):
+    """How a jacket is done up, in places in front (across, height): a trim that runs straight and turns in corners, and bars across it at these heights."""
+    q = np.array(pts, float); o = [q[0]]
+    for i in range(1, len(q) - 1): u, v = q[i - 1] - q[i], q[i + 1] - q[i]; u, v = u / np.linalg.norm(u), v / np.linalg.norm(v); o += [q[i] + u * turn, q[i] + (u + v) * turn * .22, q[i] + v * turn]
+    o.append(q[-1]); o = np.array(o); L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(o, axis=0), axis=1))]); n = max(24, int(L[-1] / .006)); t = np.linspace(0, L[-1], n); P = [on_front(surf, x, h) for x, h in zip(np.interp(t, L, o[:, 0]), np.interp(t, L, o[:, 1]))]; band(name, P, surf, w, th, col, n=n, lift=lift, smooth=2); out = []; c = np.array(P)
+    for h in bars:
+        i = min(max(int(np.argmin(np.abs(c[:, 2] - HY - h))), 1), len(c) - 2); a, m, _, _ = surf.near(c[i]); d = c[i + 1] - c[i - 1]; d /= np.linalg.norm(d); x = np.cross(m, d); k, f = rope([a + m * .0046 - x * bar[0], a + m * .0064, a + m * .0046 + x * bar[0]], [bar[1]] * 6 + [bar[1] * 1.5] * 4 + [bar[1]] * 6, n=16, m=7); out.append((k, f, PAL[knob or col]))
+    if out: P, F, C = join(*out); add(name + 'T', P, F, C, surf.weights(P), N=calm_normals(P, F, 1, .3), L=np.full(len(P), .6))
+def sandal(col='boot', sole='sole', th=.0165, wide=1.):
+    """A sandal one can see: a thick sole, a broad strap over the toes, one over the instep, a loop round the ankle and what ties it down behind."""
+    n0 = set(PARTS); sandals(col, None, sole, th); [PARTS.pop(k) for k in list(PARTS) if k not in n0 and k.startswith('strap')]; f = D_['F'][np.isin(D_['tag'], [288, 316, 317, 318, 319, 320, 321, 322])]; ft = Surf(D_['P'], f, D_['W']); q = D_['P'][np.unique(f)]
+    for k, s in (('L', 1), ('R', -1)):
+        heel, toe = q[:, 1].max(), q[:, 1].min(); a = lambda t, z=0: np.array([s * .088, heel + (toe - heel) * t, .030 + z]); m = dict(m=36, far=.09)
+        band('strapA' + k, round_path(ft, a(.71), (0, -1, .12), **m), ft, .0092 * wide, .0040, col, n=36, smooth=1); band('strapB' + k, round_path(ft, a(.50, .006), (0, -.93, .38), **m), ft, .0082 * wide, .0040, col, n=36, smooth=1); band('strapC' + k, round_path(D_['body'], B2(s * .080, ANK + .014, -.012), (0, .12, 1), m=32, far=.08), D_['body'], .0075 * wide, .0042, col, n=32, smooth=1)
 def turncuff(name, surf, k, s0, s1, col, trim=None, gap=.006, flare=.006, fold=.0045, lining=None, tw=.010):
     """A sleeve's end turned back wide: the cuff, and a trim along the edge that points to the elbow."""
     cuff(name, surf, k, s0, s1, col, gap=gap, flare=flare, fold=fold, lining=lining)
