@@ -222,7 +222,7 @@ function floraMat() {
   const m = inkMat({
     vertexColors: true, key: 'flora', wind: 0.018, side: THREE.DoubleSide, uniforms: { uLeaf: { value: leafTex() }, uSee: U.uSee }, vertPars: `#define SEE
 #define REACH
-uniform vec4 uSee; attribute vec4 aReach; float gIn = 1.; ${CARD_PARS} varying vec3 vLn; flat varying vec3 vTree;`,
+uniform vec4 uSee; uniform vec3 uSunDir; uniform float uLow; attribute vec4 aReach; float gIn = 1.; ${CARD_PARS} varying vec3 vLn; flat varying vec3 vTree;`,
     vert: `${CARD_UV} vLn = normal;
       #ifdef USE_INSTANCING
         /* a far shape turns into a near one by size: the leaves of one shrink away card by card while those of the other grow, and wood and stone of the one that goes sink into the one that has come. Nothing changes from one picture to the next */
@@ -254,7 +254,7 @@ uniform vec4 uSee; attribute vec4 aReach; float gIn = 1.; ${CARD_PARS} varying v
         diffuseColor.rgb = mix( mix( sh, md, smoothstep( .36, .43, tn ) ), hi, smoothstep( .66, .73, tn ) ); /* and where a tuft stands right in the sun, its leaves one by one */ diffuseColor.rgb = mix( diffuseColor.rgb, sn, smoothstep( .80, .86, tn )*smoothstep( .52, .60, lt.r )*( 1.-uFore ) ); gDim = mix( 1., smoothstep( .60, .64, lt.r*.8+( lm-.5 )*.9+( wv-.5 )*.14+.10 ), uLow ); /* a low sun lights one side of a crown, cut hard by the drawing of the leaves */ }`,
     normalFrag: 'if( vLeaf > .5 ) normal = normalize( ( viewMatrix*vec4( normalize( uSunDir + vec3( 0., .35, 0. ) ), 0. ) ).xyz ); else if( vLeaf < -1.5 ){ vec3 wn = inverseTransformDirection( normal, viewMatrix ); normal = normalize( ( viewMatrix*vec4( normalize( wn+vec3( wn.z, 0., -wn.x )*gTl.x*.62+vec3( 0., gTl.y*.5, 0. ) ), 0. ) ).xyz ); }',
   });
-  const ob = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { ob.call(m, s, r); s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n${CARD_OUT}`); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\nif( vLeaf > .5 || diffuseColor.g > diffuseColor.r*.95 ) gl_FragColor.a = .35;'); };
+  const ob = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { ob.call(m, s, r); s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n${CARD_OUT}`).replace('#include <shadowmap_vertex>', '#ifdef USE_SHADOWMAP\n/* where a crown is in its own shade is painted (gDim). Its shadow on itself, thrown by a low sun, left no leaf in the light: so it looks for shadow a crown\'s breadth nearer to the sun */ if( aLeaf > .5 ) worldPosition.xyz += uSunDir*uLow*( lowP > .5 ? 1.2 : 4.5 );\n#endif\n#include <shadowmap_vertex>'); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\nif( vLeaf > .5 || diffuseColor.g > diffuseColor.r*.95 ) gl_FragColor.a = .35;'); };
   return m;
 }
 function floraDepth() {
