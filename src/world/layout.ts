@@ -72,6 +72,9 @@ export const RAMPS: { id: string; w: number; pts: number[][] }[] = [
   { id: 'bridge-west', w: 5.4, pts: [[-14, -249, 39.6], [-4, -247, 38.9], [5, -246, 38.2], [13, -246, 38]] },
   { id: 'bridge-east', w: 5.4, pts: [[80, -246, 38], [90, -246, 38.1], [100, -247, 38.6], [108, -250, 39]] },
 ];
+/** The salt pans on the Long Flats: middle, dry or still wet, and how many quarters round. They stand on the firm sand over the tide line; nothing grows on them. */
+export const PANS: number[][] = [[262.4, 281.4, 0, 0], [268.8, 281.4, 1, 1], [275.2, 281.4, 0, 2], [262.4, 287.8, 1, 3], [268.8, 287.8, 0, 1], [275.2, 287.8, 0, 0]];
+export const onPans = (x: number, z: number) => PANS.some(p => Math.abs(x - p[0]) < 4.4 && Math.abs(z - p[1]) < 4.4);
 export const HARP = { x: -396, z: -396, top: 142, base: 34, r0: 20, r1: 88, turns: 2.25 };
 {
   const H = HARP, n = 46, p: number[][] = [];

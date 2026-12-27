@@ -33,7 +33,7 @@ export class Terrain implements Ground {
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) f(-HALF + i * CELL, -HALF + j * CELL, idx(i, j));
   }
   /** Everything in a square round a place. For a part only the circle in it is walked, if whoever asks looks no farther than that (`round`). */
-  private near(x: number, z: number, r: number, f: (x: number, z: number, k: number) => void, round = false) {
+  near(x: number, z: number, r: number, f: (x: number, z: number, k: number) => void, round = false) {
     const i0 = Math.max(0, Math.floor((x - r + HALF) / CELL)), i1 = Math.min(N - 1, Math.ceil((x + r + HALF) / CELL));
     const j0 = Math.max(0, Math.floor((z - r + HALF) / CELL)), j1 = Math.min(N - 1, Math.ceil((z + r + HALF) / CELL));
     const w = this.want; if (w) { for (let j = j0; j <= j1; j++) { let a = Math.max(i0, w.from[j]), e = Math.min(i1, w.to[j]); if (round && a <= e) { const dz = j * CELL - HALF - z, q = r * r - dz * dz; if (q <= 0) continue; const l = Math.sqrt(q); a = Math.max(a, Math.ceil((x - l + HALF) / CELL)); e = Math.min(e, Math.floor((x + l + HALF) / CELL)); } for (let i = a, k = idx(a, j); i <= e; i++, k++) if (w.need[k]) f(-HALF + i * CELL, -HALF + j * CELL, k); } return; }

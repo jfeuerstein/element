@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mix } from './skin';
 import { RNG, TAU, lerp } from '../core/math';
 import { CREW, NPCS } from '../data/cast';
-import { HARP, LAKES } from '../world/layout';
+import { HARP, LAKES, PANS } from '../world/layout';
 import type { Col, Physics } from '../world/physics';
 import type { Terrain } from '../world/terrain';
 import { FRONT, Geo, LEFT, OVER, REAR, RIGHT } from './geo';
@@ -228,8 +228,9 @@ export function buildPlaces(t: Terrain, ph: Physics, /** who makes the kits, and
     k.at(98, 300, 0); k.part('ferrypole'); k.colCyl(0.4, 14); k.colCyl(1.1, 0.4, 0, 13.4, 0); k.flag(0.1, 13.5, 0, 2.4, 1.2, CORAL); k.lantern(0, 14.6, 0, 0.4); // ferry pole
     k.at(252, 278, 0); dock(k, -6, 8, 3.4, 18, 1.7); // ferry stage east
     k.at(104, 318, 0, 0); dock(k, -2, 0, 9, 3.4, 1.7);
-    // salt pans and racks on firmer mud
-    k.at(300, 330, 0.3); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { k.g.box(5.4, 0.24, 5.4, 0xb8a27c, i * 6.4, k.gy(i * 6.4, j * 6.4) - 0.08, j * 6.4); k.g.box(4.7, 0.04, 4.7, i === j ? 0xe9efe9 : 0xa9d0cf, i * 6.4, k.gy(i * 6.4, j * 6.4) + 0.14, j * 6.4); } for (let i = 0; i < 4; i++) { k.g.cyl(0.8, 0.05, 1.1, 8, 0xf5f4ec, 21 + (i % 2) * 2, k.gy(21, i * 2), i * 2); }
+    // the salt works: pans of beaten clay on the firm sand over the tide line, each level in itself, the lower ones walled up on the side to the sea; and what was raked together, some of it under a hat of straw
+    k.at(0, 0, 0, 0); PANS.forEach(([x, z, dry, turn]) => { let y = -9; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) y = Math.max(y, k.gy(x + a * 1.3, z + b * 1.3)); k.part(dry ? 'panDry' : 'panBrine', x, y - 0.05, z, (turn * Math.PI) / 2); k.col(5.7, 1.24, 5.7, x, y - 1.2, z, { climb: false, tag: 'pan' }); });
+    for (const [n, x, z, r, s] of [['saltHeap', 286.4, 286.2, 0, 1.15], ['saltHat', 288.7, 284.4, 1.2, 1.1], ['saltHeap', 291, 285.4, 2, 0.9], ['saltHat', 285.3, 288.8, 0.4, 1.2], ['saltHeap', 288.6, 287.6, 4.1, 1.05]] as [string, number, number, number, number][]) { const y = k.gy(x, z); k.part(n, x, y - 0.1, z, r, s); k.colCyl(0.7 * s, 0.95 * s, x, y - 0.1, z, { climb: false, tag: 'pan' }); } k.part('saltRake', 284.4, k.gy(284.4, 285.6) + 0.03, 285.6, 1.9); k.part('basket', 290.1, k.gy(290.1, 287.3), 287.3, 0.4); k.part('basket', 287.4, k.gy(287.4, 285.1), 285.1, 2);
     // Heron Rock
     k.at(214, 420, 0.4); k.part('heron', -1.7, -1.05, 0, 0, [1, 0.85, 1]); k.colCyl(4.9, 2.9, -1.7, -1.5, 0); k.colCyl(2.5, 7.2, -1.5, -1, 0.2); k.colCyl(1.3, 11.2, 0.92, -1, 0.39); /* its head is flat enough to stand on: an ink stone lies there */
     // ford stones, dry at low water
