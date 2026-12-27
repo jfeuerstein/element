@@ -15,7 +15,7 @@ export type Event = { k: 'set' | 'up' | 'gone' | 'touch' | 'in' | 'out' | 'over'
 export interface Pole { bed: number; x: number; z: number; t: number; /** how long he has stood at the end of the deck */ end: number; /** the way he leans on it, 0 to 1, and what goes into the garden, newtons */ lean: number; f: number; fx: number; fz: number }
 /** Posts and the tree, in a garden's own frame: one goes round them. */
 export const POSTS: P2[] = [[-2.7, -0.9], [-0.9, -0.9], [0.9, -0.9], [2.7, -0.9], [-2.7, 0.9], [-0.9, 0.9], [0.9, 0.9], [2.7, 0.9]], TREE: P2 = [0.4, 0.2];
-const IN = outline(0.32), OUTSIDE = 0.3, SIDE = 0.42, REACH = 2;
+const IN = outline(0.32), OUTSIDE = 0.16, SIDE = 0.34, REACH = 2;
 /** Eight small boxes make a garden with its corners cut off. */
 const parts = (() => { const { w, d, cut: c } = BED, L = [[0, 0, w / 2, d / 2 - c, 0], [0, 0, w / 2 - c, d / 2, 0]], h = (c * Math.SQRT2) / 2; for (const s of [1, -1]) for (const t of [1, -1]) L.push([s * (w / 2 - c / 2 - h * Math.SQRT1_2), t * (d / 2 - c / 2 - h * Math.SQRT1_2), h, h, Math.PI / 4]); return L; })();
 

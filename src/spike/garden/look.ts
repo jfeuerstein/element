@@ -1,9 +1,10 @@
 import * as THREE from 'three';
-import { RNG } from '../../core/math';
+import { clamp, RNG } from '../../core/math';
 import { Geo } from '../../models/geo';
 import { inkMat } from '../../render/ink';
 import { Cord } from '../sag/look';
 import { BED, BEDS, DEEP, HALF, LAND, LONG, OLD, outline, QUAY, STAIR, STILL } from './basin';
+import { edge, into, out } from './raft';
 import { POSTS, TREE, type Garden } from './sim';
 
 type V3 = [number, number, number];
@@ -39,9 +40,9 @@ export class Look {
     B.rafts.beds.forEach((b, i) => { const g = this.beds[i], k = 1 - al, x = b.x + (b.was[0] - b.x) * k, z = b.z + (b.was[1] - b.z) * k, a = b.a + (b.was[2] - b.a) * k; g.position.set(x, 0.015 * Math.sin(t * 0.8 + i * 1.9), z); g.rotation.set(0.004 * Math.sin(t * 0.7 + i), a, 0.004 * Math.sin(t * 0.6 + i * 2.1)); this.u.uBeds.value[i].set(x, z, Math.sin(a), Math.cos(a)); const v = Math.hypot(b.vx, b.vz) || 1, ex = b.vx / v, ez = b.vz / v; let w = 0; for (const [px, pz] of outline()) w = Math.max(w, Math.abs((px * Math.cos(a) + pz * Math.sin(a)) * ez - (-px * Math.sin(a) + pz * Math.cos(a)) * ex)); this.u.uGo.value[i].set(b.vx, b.vz, w * 0.92, 0); });
     const o = B.pole, P = this.pole; this.rest += ((o ? 1 : 0) - this.rest) * (1 - Math.exp(-dt * 12)); const s = Math.sin(yaw), c = Math.cos(yaw); if (!o && (B.swim || B.hauling)) { P.mesh.visible = false; return; } P.mesh.visible = true;
     // on his shoulder while he walks, across him while it comes up, on the bottom while he stands to it: bent by what goes into it
-    const up: V3 = [at.x - c * 0.2 - s * 1.7, at.y + 1.95, at.z + s * 0.2 - c * 1.7], down: V3 = [at.x - c * 0.26 + s * 2.6, at.y + 0.98, at.z + s * 0.26 + c * 2.6]; let a: V3 = down, b: V3 = up; const bend = o ? o.lean * 0.62 : 0, fl = Math.hypot(o?.fx ?? 0, o?.fz ?? 0) || 1, bx = o ? -o.fx / fl : 0, bz = o ? -o.fz / fl : 0;
-    if (o) { this.last.set(o.x, o.z); } const k = this.rest, X = this.last.x, Z = this.last.y; if (k > 0.02) { const hx = at.x + s * 0.42 + (X - at.x) * 0.25, hz = at.z + c * 0.42 + (Z - at.z) * 0.25, base: V3 = [X, DEEP * k + (1 - k) * 0.3, Z], tx = hx + (hx - X) * 0.35, tz = hz + (hz - Z) * 0.35, top: V3 = [tx, at.y + 2.7, tz]; a = a.map((v, i) => v + (base[i] - v) * k) as V3; b = b.map((v, i) => v + (top[i] - v) * k) as V3; }
-    P.start(); const n = 14; for (let i = 0; i <= n; i++) { const q = i / n, m = Math.sin(q * Math.PI) * bend; P.point(a[0] + (b[0] - a[0]) * q + bx * m, a[1] + (b[1] - a[1]) * q, a[2] + (b[2] - a[2]) * q + bz * m); } P.end(); this.hold.forEach((h, i) => { const y = o || k > 0.5 ? at.y + (i ? 1.02 : 1.42) : 0, q = k > 0.5 ? (y - a[1]) / (b[1] - a[1]) : i ? 0.3 : 0.44, m = Math.sin(q * Math.PI) * bend; h.set(a[0] + (b[0] - a[0]) * q + bx * m, a[1] + (b[1] - a[1]) * q, a[2] + (b[2] - a[2]) * q + bz * m); }); this.u.uPole.value.set(X, Z, k > 0.6 ? 1 : 0);
+    const k = this.rest, up: V3 = [at.x - c * 0.2 - s * 1.7, at.y + 1.95, at.z + s * 0.2 - c * 1.7], down: V3 = [at.x - c * 0.26 + s * 2.6, at.y + 0.98, at.z + s * 0.26 + c * 2.6], fl = Math.hypot(o?.fx ?? 0, o?.fz ?? 0) || 1; this.lean = o ? o.lean * 0.5 : this.lean * Math.exp(-dt * 9); if (o) { this.last.set(o.x, o.z); this.way.set(-o.fx / fl, -o.fz / fl); /* it never goes through the deck: where the edge has come up to it, it stands bent round the edge */ const b = B.rafts.beds[o.bed], [u, v] = into(b, o.x, o.z), e = edge(u, v), m = Math.max(0, e.d + 0.09), [ex, ez] = out(b, u + e.nx * m, v + e.nz * m); this.side.set(ex, ez); }
+    const X = this.last.x, Z = this.last.y, x1 = this.side.x, z1 = this.side.y, head = 2.5, hx = (at.x - x1) * 0.2, hz = (at.z - z1) * 0.2, P3 = (y: number): V3 => { const deck = at.y, w = y < deck ? (y - DEEP) / (deck - DEEP) : 1, h = y > deck ? (y - deck) / 1.0 : 0, m = Math.sin(clamp((y - DEEP) / (deck + head - DEEP)) * Math.PI) * this.lean * (y < deck ? 1 : 1 - 0.8 * clamp(h)); return [X + (x1 - X) * w + hx * h + this.way.x * m * w * (1 - w * 0.9), y, Z + (z1 - Z) * w + hz * h + this.way.y * m * w * (1 - w * 0.9)]; };
+    const mix = (q: number): V3 => { const w = P3(DEEP + (at.y + head - DEEP) * q); return [0, 1, 2].map(i => { const r = down[i] + (up[i] - down[i]) * q; return r + (w[i] - r) * k; }) as V3; }; P.start(); for (let i = 0; i <= 22; i++) P.point(...mix(i / 22)); P.end(); const span = at.y + head - DEEP; this.hold.forEach((h, i) => h.set(...mix(k > 0.5 ? (at.y + (i ? 0.86 : 1.14) - DEEP) / span : i ? 0.3 : 0.44))); this.u.uPole.value.set(X, Z, k > 0.6 ? 1 : 0);
   }
-  private last = new THREE.Vector2();
+  private last = new THREE.Vector2(); private side = new THREE.Vector2(); private way = new THREE.Vector2(); private lean = 0;
 }
