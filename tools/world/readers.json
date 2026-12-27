@@ -35,6 +35,10 @@
   "src/game/proofs/honest.ts": {
     "picture": [1, "chalk: laid on the letters' own piece"]
   },
+  "src/game/sketch.ts": {
+    "square": [1, "the places in the journal are places of the delta, and are painted only while the player is there"],
+    "matrix": [1, "only how high the head is"]
+  },
   "src/game/survey.ts": {
     "square": [13, "package 6: the survey picture covers the one square; the shader already asks WIN.survey"]
   },
@@ -161,7 +165,7 @@
     "hash": [1, "the number of a needle, no place"]
   },
   "src/ui/map.ts": {
-    "square": [24, "package 6: the map of the one square, and one page cut out of it (`sheet`)"]
+    "square": [25, "package 6: the map of the one square, and one page cut out of it (`sheet`)"]
   },
   "src/regions/stair/rooms/pans.ts": {
     "copies": [2, "what hangs from the beams, and the dents in the kettle: counted from the middle of their own room, whose group carries the place"]

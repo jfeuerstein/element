@@ -1,7 +1,6 @@
 // Taking a picture: the world stands still, the eye comes off its hook and can be walked round, another hour can be tried. What is taken is drawn once more, larger, and handed over as a file.
 import * as THREE from 'three';
 import { clamp } from '../core/math';
-import { outside } from '../world/layout';
 import { U } from '../render/ink';
 import type { Game } from './game';
 
@@ -13,7 +12,7 @@ export class Photo {
   step(dt: number) {
     const I = this.g.inp, z = this.fov / 60, P = this.g.pl.p, w = this.g.w; this.yaw -= I.lookX * z; this.pitch = clamp(this.pitch - I.lookY * z, -1.5, 1.5); this.fov = clamp(this.fov * Math.exp(I.wheelNow * 0.0012), 12, 90); const v = PACE * (I.down('sprint') ? 3 : 1) * dt, s = Math.sin(this.yaw), c = Math.cos(this.yaw), up = (I.down('rise') ? 1 : 0) - (I.down('down') ? 1 : 0), fl = Math.cos(this.pitch);
     const q = this.p.clone(); q.x += (-s * I.ly * fl + c * I.lx) * v; q.z += (-c * I.ly * fl - s * I.lx) * v; q.y += (Math.sin(this.pitch) * I.ly + up) * v;
-    const inn = w.ph.indoor, R = inn ? ROOM : REACH, o = q.clone().sub(P); if (o.length() > R) q.copy(P).add(o.setLength(R)); const lo = inn ? P.y + 0.1 : Math.max(w.t.height(q.x, q.z), w.level(q.x, q.z), P.y - (outside(q.x, q.z) > 0 ? 4 : 40)) + 0.22; q.y = Math.max(q.y, lo); this.p.copy(q);
+    const inn = w.ph.indoor, R = inn ? ROOM : REACH, o = q.clone().sub(P); if (o.length() > R) q.copy(P).add(o.setLength(R)); const lo = inn ? P.y + 0.1 : Math.max(w.t.height(q.x, q.z), w.level(q.x, q.z), P.y - 20) + 0.22; q.y = Math.max(q.y, lo); this.p.copy(q);
   }
   look(c: THREE.PerspectiveCamera) { this.g.hidePl = this.hid || !this.me; c.position.copy(this.p); c.rotation.set(this.pitch, this.yaw, this.roll, 'YXZ'); c.near = 0.08; c.fov = this.fov; c.updateProjectionMatrix(); c.updateMatrixWorld(true); U.uSee.at.w = 0; }
   /** The other hour is only for the picture: the day goes on where it stood. */

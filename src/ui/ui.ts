@@ -2,7 +2,7 @@ import './style.css';
 import { ACTION_NAMES, DEFAULT_KEYS, Input, keyName } from '../core/input';
 import { wrapAngle } from '../core/math';
 import { LM, Page, PAGES } from '../data/landmarks';
-import { ATLAS, X } from '../data/lexicon'; import { FOR } from '../data/near';
+import { ATLAS, X } from '../data/lexicon';
 import type { Choice, Save, Settings } from '../game/state';
 import { type Notebook, notebook } from './journal';
 import type { MapView } from './map';
