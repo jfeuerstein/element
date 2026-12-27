@@ -13,6 +13,8 @@ export const isWood = (hex: number) => { let q = had.get(hex); if (q === undefin
 /** The same for a colour as the light counts it. */ export const isWoodLin = (c: ArrayLike<number>) => { C.setRGB(c[0], c[1], c[2]).convertLinearToSRGB(); return brown(C.r, C.g, C.b); };
 /** Direction and board as one number: 1 to 127 for the board, so that no two neighbours are drawn alike, and twice eight bits for the way it lies. */
 export function mark(x: number, y: number, z: number, nth: number) { const l = (Math.abs(x) + Math.abs(y) + Math.abs(z)) * (y < 0 ? -1 : 1) || 1; x /= l; z /= l; return ((1 + (nth * 47) % 127) << 16) | (Math.round((x + z + 1) * 127) << 8) | Math.round((x - z + 1) * 127); }
+/** A round tile on a roof, for the shader (`TILES` in render/ink.ts), which draws where each lies over the next, from near and from far alike: in place of a board it says how many tiles up the slope this corner is (to 22), and in which row (0 to 31). */
+export const TILED = 129, tileAt = (up: number, row: number) => (TILED << 16) | ((row & 31) << 11) | (8 + Math.round(Math.min(22, Math.max(0, up)) * 90));
 /** The boards of a part from Blender: which one each corner belongs to (-1: to none), and which way each lies. A board is a piece of its own that is at least half as long again as it is wide. */
 export interface Boards { of: Int16Array; ax: Float32Array }
 export function boardsOf(p: Float32Array, i: ArrayLike<number>): Boards {

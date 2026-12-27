@@ -39,7 +39,7 @@ vec3 boards( vec3 c, vec2 p, vec2 fw, vec2 sd, float near, float w, float j ){
   float gx = gapIn( x, .012/L, fw.x/L ), gy = gapIn( y, .016/w, fw.y/w ); return c*mix( vec3( 1. ), vec3( .30, .26, .24 ), ( gx+gy-gx*gy )*( 1.-.35*uNight ) ); }
 `;
 /** The drawing itself, put together when the first wall asks for its surface: the plan asks parts.ts how high a house is, so nothing here may ask the plan before that. */
-export const floors = () => /* glsl */`{ vec2 fdx = dFdx( vWP.xz ), fdy = dFdy( vWP.xz ); if( vWood.w < -.5 ){
+export const floors = () => /* glsl */`{ vec2 fdx = dFdx( vWP.xz ), fdy = dFdy( vWP.xz ); if( vWood.w < -.5 && vWood.w > -126.5 ){
   float kd = -vWood.w, bn = floor( kd/8. ), wh = kd-8.*bn; vec4 C = ${all('vec4', b => `vec4( ${f(b.b.x)}, ${f(b.b.z)}, ${f(Math.cos(-b.ry))}, ${f(Math.sin(-b.ry))} )`)}; vec2 S = ${all('vec2', b => `vec2( ${f(b.b.wide / 2)}, ${f(b.b.len / 2)} )`)}, r = vWP.xz+uOrg-C.xy; mat2 M = mat2( C.z, -C.w, C.w, C.z );
   vec2 q = M*r, fw = abs( M*fdx )+abs( M*fdy ), sd = normalize( M*uSunDir.xz+1e-4 ); float bank = sign( q.x ), d = abs( q.x )-S.x, z = q.y, D = distance( cameraPosition, vWP ), near = ( 1.-smoothstep( 9., 26., D ) )*( 1.-.4*uNight ), pen = ( 1.-.38*uNight )*mix( .62, 1., smoothstep( .38, .50, texture2D( uNoise, laid( vWP.xz, 2.9 ) ).r ) ), n1 = texture2D( uNoise, laid( vWP.xz, 5.7 ) ).r, n2 = texture2D( uNoise, laid( vWP.xz, 1.3 ) ).r-.5; vec3 c = diffuseColor.rgb, J = vec3( .30, .26, .25 ); vec2 sa = vec2( sd.x*bank, sd.y ); float green = 0., wet = 0.; Stone t;
   if( wh > 1.5 && wh < 2.5 ){ /* the top of a lock wall: long stones along both edges, in the nearer one the groove of a hundred years of tow rope, between them blocks set across the way, pale where everybody walks */

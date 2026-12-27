@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RNG, TAU, lerp } from '../core/math';
 import { stamp, stampPlain } from './parts';
-import { isWood, mark, Marks } from './grain';
+import { isWood, mark, Marks, tileAt } from './grain';
 import { around, curved } from './round';
 
 type V3 = [number, number, number];
@@ -28,7 +28,7 @@ export class Nums { a = new Float32Array(144); length = 0;
 }
 /** Tiny mesh builder: everything ends up in one vertex-coloured buffer. */
 export class Geo {
-  p = new Nums(); n = new Nums(); c = new Nums(); /** which way the wood runs, by corner (grain.ts) */ w = new Marks(); private grain = 0; private nth = 0;
+  p = new Nums(); n = new Nums(); c = new Nums(); /** which way the wood runs, by corner (grain.ts) */ w = new Marks(); private grain = 0; private nth = 0; private rows = 0;
   /** What is made next is one piece of wood that lies along this axis: 0 x, 1 y, 2 z, -1 none. */ private along(k: number, col: number) { if (k < 0 || !isWood(col)) return (this.grain = 0); const e = this.m.elements; return (this.grain = mark(e[k * 4], e[k * 4 + 1], e[k * 4 + 2], ++this.nth)); }
   m = new THREE.Matrix4(); private st: THREE.Matrix4[] = []; nm = new THREE.Matrix3(); rng = new RNG(11); shade = 0.1;
   /** `round`: what is turned, bent or blown here is looked at from close by and gets its curves drawn out (round.ts), 1 as finely as its size asks for, less as if it were that much smaller; from afar and in the shadow it stays as it was. */ constructor(public round = 0) {}
@@ -123,14 +123,16 @@ export class Geo {
   /** Fired clay is duller than paint: roofs take the asked-for hue and weather it. */
   /** Fired and weathered: every roof leans to its own colour but sits in one dusty family. */
   private clay(col: number, k = 0.4) { C.setHex(col); const l = C.r * 0.3 + C.g * 0.55 + C.b * 0.15; C.r = lerp(C.r, l * 1.06 + 0.012, k); C.g = lerp(C.g, l + 0.01, k); C.b = lerp(C.b, l * 0.92 + 0.01, k); C.getHSL(HS); C.setHSL(HS.h, HS.s * 0.72, Math.min(HS.l * 0.86, 0.3)); return C.multiplyScalar(0.92).getHex(); }
+  /** Says to the last face that was made that it is tiles, from the `lo`th to the `hi`th. */ private lay(g: Geo, n: number, lo: number, hi: number, row: number) { const w = g.w; if (w.length !== n + 6) return; const a = tileAt(lo, row), b = tileAt(hi, row); w.a[n] = w.a[n + 1] = w.a[n + 3] = a; w.a[n + 2] = w.a[n + 4] = w.a[n + 5] = b; }
   /** One course of rounded cover tiles running down a slope, each tile lapping the next, ending in a round face. */
   private tiles(pts: V3[], side: V3, up: V3, w: number, h: number, col: number, face: number) {
-    const det = this.small(), pl = this.aside();
+    const det = this.small(), pl = this.aside(), row = this.rows++, go = [pts[1][0] - pts[0][0], pts[1][2] - pts[0][2]];
+    /* seen from outside the slope climbs away from us, and `side` has to point to our right: the other way round every tile would show its inside, that is nothing */ if (side[0] * go[1] - side[2] * go[0] > 0) side = [-side[0], -side[1], -side[2]];
     const sN = new THREE.Vector3(...side), uN = new THREE.Vector3(...up), nl: V3 = [uN.x * 0.5 - sN.x, uN.y * 0.5 - sN.y, uN.z * 0.5 - sN.z], nr: V3 = [uN.x * 0.5 + sN.x, uN.y * 0.5 + sN.y, uN.z * 0.5 + sN.z], j = 0.9 + this.rng.next() * 0.16;
     for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], lo = 1.12, L: V3 = [a[0] - side[0] * w * lo, a[1] - side[1] * w * lo, a[2] - side[2] * w * lo], R: V3 = [a[0] + side[0] * w * lo, a[1] + side[1] * w * lo, a[2] + side[2] * w * lo], T: V3 = [a[0] + up[0] * h * lo, a[1] + up[1] * h * lo, a[2] + up[2] * h * lo], L2: V3 = [b[0] - side[0] * w, b[1] - side[1] * w, b[2] - side[2] * w], R2: V3 = [b[0] + side[0] * w, b[1] + side[1] * w, b[2] + side[2] * w], T2: V3 = [b[0] + up[0] * h * 0.86, b[1] + up[1] * h * 0.86, b[2] + up[2] * h * 0.86], k = [j * 1.06, j * 1.06, j * 0.74, j * 0.74];
-      this.quad(L, T, T2, L2, col, [nl, up, up, nl], k); this.quad(T, R, R2, T2, col, [up, nr, nr, up], k); if (!i) det.quad(R, L, L2, R2, col, undefined, [0.55, 0.55, 0.55, 0.55]); }
-    const a = pts[0], b = pts[1], o: V3 = [a[0] - b[0], 0, a[2] - b[2]], l = Math.hypot(o[0], o[2]) || 1, c: V3 = [a[0] + (o[0] / l) * 0.062, a[1] + h * 0.1, a[2] + (o[2] / l) * 0.062]; /* the round face, clear of the board under the eaves: a disc, and near by a rim before it with a step down to the stamped middle */ const N = 10, f: V3 = [(o[0] / l) * 0.012, 0, (o[2] / l) * 0.012], q = (k: number, r: number, out = 0): V3 => { const an = (k / N) * TAU; return [c[0] + side[0] * Math.cos(an) * w * r + f[0] * out, c[1] + Math.sin(an) * h * r * 1.03, c[2] + side[2] * Math.cos(an) * w * r + f[2] * out]; }; for (let i = 0; i < N; i++) { if (i > 1) { this.tri(q(0, 1.12), q(i - 1, 1.12), q(i, 1.12), face); det.tri(q(0, 1.12), q(i, 1.12), q(i - 1, 1.12), face); } det.quad(q(i, 1.12), q(i + 1, 1.12), q(i + 1, 0.86, 1), q(i, 0.86, 1), face); det.quad(q(i, 0.86, 1), q(i + 1, 0.86, 1), q(i + 1, 0.7, 0.1), q(i, 0.7, 0.1), face, undefined, [0.62, 0.62, 0.62, 0.62]); }
-    if (pl) { const on = pts.length > 2 ? keepLine(pts, 0.035) : [0, 1]; for (let i = 1; i < on.length; i++) { const A = pts[on[i - 1]], B = pts[on[i]], e = (p: V3, v: V3, k: number): V3 => [p[0] + v[0] * k, p[1] + v[1] * k, p[2] + v[2] * k], T = e(A, up, h), T2 = e(B, up, h * 0.93), k = [j * 0.9, j * 0.9, j * 0.9, j * 0.9]; pl.quad(e(A, side, -w * 1.06), T, T2, e(B, side, -w * 1.06), col, [nl, up, up, nl], k); pl.quad(T, e(A, side, w * 1.06), e(B, side, w * 1.06), T2, col, [up, nr, nr, up], k); }
+      let q = this.w.length; this.quad(L, T, T2, L2, col, [nl, up, up, nl], k); this.lay(this, q, i, i + 1, row); q = this.w.length; this.quad(T, R, R2, T2, col, [up, nr, nr, up], k); this.lay(this, q, i, i + 1, row); if (!i) det.quad(R, L, L2, R2, col, undefined, [0.55, 0.55, 0.55, 0.55]); }
+    const a = pts[0], b = pts[1], o: V3 = [a[0] - b[0], 0, a[2] - b[2]], l = Math.hypot(o[0], o[2]) || 1, c: V3 = [a[0] + (o[0] / l) * 0.062, a[1] + h * 0.1, a[2] + (o[2] / l) * 0.062]; /* the round face, clear of the board under the eaves: a disc, and near by a rim before it with a step down to the stamped middle */ const N = 10, f: V3 = [(o[0] / l) * 0.012, 0, (o[2] / l) * 0.012], q = (k: number, r: number, out = 0): V3 => { const an = (k / N) * TAU; return [c[0] + side[0] * Math.cos(an) * w * r + f[0] * out, c[1] + Math.sin(an) * h * r * 1.03, c[2] + side[2] * Math.cos(an) * w * r + f[2] * out]; }; for (let i = 0; i < N; i++) { if (i > 1) { this.tri(q(0, 1.12), q(i - 1, 1.12), q(i, 1.12), face); } det.quad(q(i, 1.12), q(i + 1, 1.12), q(i + 1, 0.86, 1), q(i, 0.86, 1), face); det.quad(q(i, 0.86, 1), q(i + 1, 0.86, 1), q(i + 1, 0.7, 0.1), q(i, 0.7, 0.1), face, undefined, [0.62, 0.62, 0.62, 0.62]); }
+    if (pl) { const on = pts.length > 2 ? keepLine(pts, 0.035) : [0, 1]; for (let i = 1; i < on.length; i++) { const A = pts[on[i - 1]], B = pts[on[i]], e = (p: V3, v: V3, k: number): V3 => [p[0] + v[0] * k, p[1] + v[1] * k, p[2] + v[2] * k], T = e(A, up, h), T2 = e(B, up, h * 0.93), k = [j * 0.9, j * 0.9, j * 0.9, j * 0.9]; let n = pl.w.length; pl.quad(e(A, side, -w * 1.06), T, T2, e(B, side, -w * 1.06), col, [nl, up, up, nl], k); this.lay(pl, n, on[i - 1], on[i], row); n = pl.w.length; pl.quad(T, e(A, side, w * 1.06), e(B, side, w * 1.06), T2, col, [up, nr, nr, up], k); this.lay(pl, n, on[i - 1], on[i], row); }
       const q = (u: number, v: number): V3 => [c[0] + side[0] * u * w * 1.25, c[1] + v * h * 1.3, c[2] + side[2] * u * w * 1.25]; pl.quad(q(1, 0), q(0, 1), q(-1, 0), q(0, -1), face); }
     this.back(pl);
   }
