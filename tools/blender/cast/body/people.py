@@ -12,7 +12,7 @@ def garrison(trap=.012, belly=.016, n=14, own=False):
         if own: guard(k, col='#73523c', strap='#73523c:22')
         else: gauntlet('glove', k, .318, .492, 'glove', flare=.014)
     hands(*(('skin', .440) if own else ('glove', .478, .0012)))
-    for k in 'LR': pauldron('plateB', sf, k, '#8f9798', 'trim', t0=.008, t1=.108, half=1.85, lift=(.012, .024, .035, .046), thick=.0065); pauldron('plate', sf, k, '#8f9798', 'trim', t0=-.062, t1=.036, half=1.85, lift=(-.007, .028, .038, .044), thick=.0065, lines=(), rim=True, edge=.0050)
+    for k in 'LR': pauldron('plateB', sf, k, '#8f9798', 'trim', t0=.008, t1=.108, half=1.85, lift=(.012, .024, .035, .046) if own else (.014, .032, .042, .050), thick=.0065, cap=(.120, .064, .056) if own else (.128, .076, .068)); pauldron('plate', sf, k, '#8f9798', 'trim', t0=-.062, t1=.036, half=1.85, lift=(-.007, .028, .038, .044), thick=.0065, lines=(), rim=True, edge=.0050)
     b = girdle('belt', jk, 'sash', .064, .122, gap=.010, bulge=.003, line=True, out=True); clasp('clasp', b, *(('#a98a4e', 'sash:30', .094) if own else ('trim', 'trim:30', .094)), w=.026 if own else .037, t=.026 if own else .036); kw = dict(legs=lg, h0=.036, over=0)
     if own: even(jk, lg, -.315, trim='trim', flare=.040, side=.034, front='lap', split=.18, band=.0125, round_=0., folds=((.62, .20, .6, .30),), back=((.9, .26, .4, .2), (2.2, .26, .4, .1)), deep=.012, h0=.036, over=0, slit=True, dens=.72)
     else: even(jk, lg, -.320, trim='coat+8', flare=.044, side=.038, front='meet', split=.012, gap=.10, band=.0125, round_=.008, folds=((.62, .20, .6, .30),), back=((.9, .26, .5, .2), (2.2, .26, .5, .1)), deep=.012, h0=.036, over=0, slit=True, dens=.72)
