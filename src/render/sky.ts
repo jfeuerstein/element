@@ -97,6 +97,7 @@ export class Sky {
     const w = breezeAt(U.uTime.value), l = Math.hypot(w[0], w[1]), x = w[0] / l, z = w[1] / l; U.uWay.value.x += w[0] * SHADE * s; U.uWay.value.y += w[1] * SHADE * s;
     this.banks.forEach((b, i) => { const g = (this.age[i] += s / LIFE[i]); if (g >= 1 || Number.isNaN(b.x)) { if (g >= 1) b.w = (b.w + 0.618 * Math.ceil(g)) % 1; const a = (this.age[i] = g % 1), k = PACE[i] * LIFE[i] * (a - 0.5); b.x = x * k; b.y = z * k; } else { b.x += x * PACE[i] * s; b.y += z * PACE[i] * s; } b.z = smooth(0, 0.16, this.age[i]) * (1 - smooth(0.84, 1, this.age[i])); });
   }
+  /** The light of another hour for one picture. No cloud moves on for it, and the next frame finds the way back by itself. */ still(hour: number, focus: THREE.Vector3) { const w = U.uWay.value.clone(), d = DAY.hour; this.last = NaN; this.set(hour, focus, 0); this.last = NaN; U.uWay.value.copy(w); DAY.hour = d; }
   set(hour: number, focus: THREE.Vector3, skyInk: number, dt = 0) {
     if (hour < 6 && this.last > 18) DAY.day++; DAY.hour = hour; this.blow(dt + (Number.isNaN(this.last) ? 0 : ((hour - this.last + 24) % 24) * 32)); this.last = hour; // the clouds move on with the day too
     let i = 0; while (i < K.length - 2 && K[i + 1].h <= hour) i++;
