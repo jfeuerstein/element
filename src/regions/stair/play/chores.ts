@@ -43,7 +43,7 @@ const thing = (g: Geo): THREE.Mesh => { const q = g.build(), m = new THREE.Mesh(
 export class Pencil {
   private m: THREE.Mesh | null = null; constructor(private r: Rig) {}
   /** true: in her hand; false: back in her hair */
-  take(on: boolean) { this.r.mL.scale.setScalar(on ? 0.001 : 1); if (on && !this.m) { const g = new Geo(); g.push(0, 0, 0, 0, 0, Math.PI / 2); g.cyl(0.0075, 0.0075, 0.13, 6, 0xcfb06a, 0, -0.05, 0); g.cyl(0.002, 0.0075, 0.02, 6, 0x2a2528, 0, 0.08, 0); g.pop(); this.m = thing(g); this.m.rotation.set(0.35, 0.5, 0.1); this.m.position.set(0.012, 0.012, 0.03); } if (this.m) { if (on) this.r.hand.add(this.m); else this.m.removeFromParent(); } }
+  take(on: boolean) { this.r.mL.scale.setScalar(on ? 0.001 : 1); if (on && !this.m) { const g = new Geo(1); g.push(0, 0, 0, 0, 0, Math.PI / 2); g.cyl(0.0075, 0.0075, 0.13, 6, 0xcfb06a, 0, -0.05, 0); g.cyl(0.002, 0.0075, 0.02, 6, 0x2a2528, 0, 0.08, 0); g.pop(); this.m = thing(g); this.m.rotation.set(0.35, 0.5, 0.1); this.m.position.set(0.012, 0.012, 0.03); } if (this.m) { if (on) this.r.hand.add(this.m); else this.m.removeFromParent(); } }
   close() { this.take(false); if (this.m) { this.m.geometry.dispose(); (this.m.children[0] as THREE.Mesh).geometry.dispose(); this.m = null; } }
 }
 /** The towel of his that is no longer wrung: white, a loop at the top to hang it up by, and at its foot, small, a word in orange thread. While he holds it open the roll on his shoulder is away (it hangs on the joint of a scarf). */

@@ -124,6 +124,7 @@ export interface Here {
  */
 export interface Region {
   id: string; places: Place[]; people: Spawn[]; pages: Page[]; talk: Record<string, Talk>; proofs: Proof[]; fires: Record<string, At>; keys: unknown; air: unknown; landmarks?: Landmark[];
+  /** one walks right up to its small things: what is turned or bent in its places gets its curves drawn out (`Geo.round`) */ round?: boolean;
   /** models of its own, by name, on both sides (`addPack`) */ packs?: Record<string, Pack>; /** roofs one stands on, by name: they are made from their numbers where they are needed, since a function cannot cross */ roofs?: Record<string, (...n: number[]) => Over>; /** what grows on its sheets */ grow?: Grow; /** from how far off its places are drawn plainly, and so on: what differs from the delta (`PLAIN` in kit.ts) */ swap?: Partial<Swap>;
   open?(): unknown; close?(): void;
   /** Its part in what is played: answers the questions of its talks, does what they tell the world, shows its papers, says lines in passing. The same form as a tale of the delta (`Side` in game/tales/index.ts), and there as long as the region is. */ side?(g: Game, t: Tales): Side;

@@ -9,7 +9,7 @@ type P3 = THREE.Vector3; const R = 0.095;
 export class Bird {
   g = new THREE.Group(); phase: 'home' | 'comes' | 'sits' | 'goes' = 'home'; t = 0; private wings: THREE.Mesh[]; private from = V(); private flap = 0; private yaw = 0; private mat = inkMat({ vertexColors: true, paint: 0.12, side: THREE.DoubleSide, key: 'bird7' });
   constructor(sc: THREE.Object3D) {
-    const mesh = (f: (g: Geo) => void) => { const g = new Geo(); f(g); const m = new THREE.Mesh(g.build(), this.mat); m.castShadow = true; m.userData.region = true; m.frustumCulled = false; this.g.add(m); return m; };
+    const mesh = (f: (g: Geo) => void) => { const g = new Geo(1); f(g); const m = new THREE.Mesh(g.build(), this.mat); m.castShadow = true; m.userData.region = true; m.frustumCulled = false; this.g.add(m); return m; };
     mesh(g => { g.beam([0, 0.13, -0.16], [0, 0.2, 0.08], 0.17, 0x2f8f88, 0.15); g.beam([0, 0.1, -0.02], [0, 0.17, 0.12], 0.13, 0xf2c14e, 0.1); g.lathe([[0.01, 0.17], [0.075, 0.21], [0.085, 0.27], [0.05, 0.33], [0.01, 0.35]], 8, [0xf2c14e, 0x2f8f88, 0x2f8f88, 0xb5402c], 0, 0, 0.12); g.beam([0, 0.26, 0.19], [0, 0.23, 0.28], 0.045, 0x3a2f28, 0.05); g.beam([0, 0.14, -0.15], [0, 0.04, -0.42], 0.11, 0xb5402c, 0.02); for (const s of [-1, 1]) { g.beam([s * 0.04, 0.1, 0.02], [s * 0.05, 0, 0.04], 0.02, 0x3a2f28); g.box(0.012, 0.03, 0.03, 0x2a2430, s * 0.078, 0.255, 0.15); } });
     this.wings = [1, -1].map(s => mesh(g => { g.quad([0, 0, -0.14], [0, 0, 0.09], [s * 0.2, 0.01, 0.08], [s * 0.22, 0.01, -0.16], 0x277a74); g.quad([s * 0.22, 0.01, -0.16], [s * 0.2, 0.01, 0.08], [s * 0.4, 0, -0.02], [s * 0.36, 0, -0.17], 0xf2c14e); })); this.wings.forEach((m, i) => m.position.set(i ? -0.07 : 0.07, 0.2, -0.02)); sc.add(this.g);
   }
@@ -28,7 +28,7 @@ export class Oranges {
   mesh: THREE.InstancedMesh; private p: P3[]; private v: P3[]; private q: THREE.Quaternion[]; private wet: boolean[] = []; private t = 0; private M = new THREE.Matrix4(); private Q = new THREE.Quaternion(); private one = V(1, 1, 1); base = V();
   /** `p`, `v`: where each begins, and how fast. `ground`: how high it is there, and whether that is wood */
   constructor(sc: THREE.Object3D, p: P3[], v: P3[], private ground: (x: number, z: number) => { y: number; wood: boolean }, private splash: (x: number, z: number) => void) {
-    this.p = p; this.v = v; this.q = p.map(() => new THREE.Quaternion()); const g = new Geo(); g.lathe([[0.01, -R], [R * 0.72, -R * 0.7], [R, 0], [R * 0.72, R * 0.7], [0.01, R]], 9, [0xd86f1c, 0xee8a22, 0xf59a2c, 0xee8a22]); g.beam([0, R * 0.9, 0], [0, R * 1.15, 0], 0.03, 0x4f7a3a);
+    this.p = p; this.v = v; this.q = p.map(() => new THREE.Quaternion()); const g = new Geo(1); g.lathe([[0.01, -R], [R * 0.72, -R * 0.7], [R, 0], [R * 0.72, R * 0.7], [0.01, R]], 9, [0xd86f1c, 0xee8a22, 0xf59a2c, 0xee8a22]); g.beam([0, R * 0.9, 0], [0, R * 1.15, 0], 0.03, 0x4f7a3a);
     const m = (this.mesh = new THREE.InstancedMesh(g.build(), inkMat({ vertexColors: true, paint: 0.1, key: 'oranges' }), p.length)); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.userData.region = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.base.set(Math.round(p[0].x), 0, Math.round(p[0].z)); m.position.copy(this.base); sc.add(m); this.step(0);
   }
   step(dt: number) {
