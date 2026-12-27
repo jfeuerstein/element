@@ -10,6 +10,7 @@ import { direct } from '../../../models/face';
 import type { Sheet } from '../story/sheet';
 import { CALLED } from '../story/wall';
 import { type EighthLife, type EleventhLife, type FifthLife, type FirstLife, type FourthLife, type NinthLife, type SeventhLife, type SixthLife, type TenthLife, water } from '../places';
+import { PRINTER } from '../rooms/hosts';
 import { barge, MOOR, path } from '../places/gullet';
 import { B, F4, YARD } from '../places/plan';
 import { idOf, spawns } from './cast';
@@ -55,7 +56,7 @@ export function side(g: Game, T: Tales): Side {
   const first = () => w.regions.place('stair', 'b1')?.life as FirstLife | undefined;
   const gate = () => !!f().st_gate && day() >= num('w_stair_gday'), up = (n: number) => [1, 2, 3].some(i => num('st_g' + i) === n), holding = () => gate() && !f().st_g3, theDay = () => gate() && day() === num('w_stair_gday');
   const IS: Record<string, () => boolean> = {
-    hauled: () => !!f().w_stair_hauled, gate1: () => !!f().w_stair_gate1, low4: () => water.mark[4] === 0, rest_1: () => resting(1), rest_2: () => resting(2), left_rock: () => !!f().w_stair_left, veck_by: () => now.get('veck') === STAND.veckHut || (stride >= 0 && stride < AHEAD_OF.from + 14),
+    nesu_out: () => g.w.hour >= PRINTER.hours[1] || g.w.hour < PRINTER.hours[0], hauled: () => !!f().w_stair_hauled, gate1: () => !!f().w_stair_gate1, low4: () => water.mark[4] === 0, rest_1: () => resting(1), rest_2: () => resting(2), left_rock: () => !!f().w_stair_left, veck_by: () => now.get('veck') === STAND.veckHut || (stride >= 0 && stride < AHEAD_OF.from + 14),
     noon: () => noon() && bench(), yard: () => two() && yard(), hats: () => num('w_stair_hats') === 31 && HATS.some(q => near(q, 7)), rings: () => RINGS.some(q => near(q, 5.4, 1.2)),
     rung: () => !!f().st_rung, morning: () => h() > 5.8 && h() < 10, gant_hinge: () => now.get('gant') === STAND.gant, low6: () => water.mark[6] === 0,
     gate_day: holding, gate_shut: () => !!f().st_g3 && (!way('first') || theDay()), gate_dark: () => theDay() && !!way('first') && h() >= 20.5 && near(GATE.peg, 26, 4),

@@ -128,6 +128,7 @@ export class Doors {
   }
   /** Called by the game in each frame of a cut, before anybody is drawn. */
   late() { if (this.slow) this.g.pl.speed = this.slow; this.each?.(); }
+  /** The door of a room that is shut at this hour (`Home.shut`): one knocks, and reads what one hears. */ shut(d: DoorAt) { this.knock(this.made(d, 0)); }
   knock(D: Door) {
     const g = this.g, d = D.d, me = this, k = KNOCKS[d.id], night = this.asleep(D), n = D.times++; g.state = 'cine'; g.dismount(); knocked(g.homes, d.id);
     const text = d.shed ? SHEDS[(D.i * 5 + n * 0) % SHEDS.length] : !k ? OTHERS[(D.i + n) % OTHERS.length] : night && k.how !== 'none' ? (k.night ?? [GRUMBLES[(D.i * 3 + n) % GRUMBLES.length]])[Math.min(n, (k.night?.length ?? 1) - 1)] : (n === 1 || (n === 0 && D.i % 3 === 0)) && k.page?.[g.s.pages[d.place] as 'seal'] ? k.page[g.s.pages[d.place] as 'seal']! : k.day[Math.min(k.page?.[g.s.pages[d.place] as 'seal'] && n > 1 ? n - 1 : n, k.day.length - 1)];

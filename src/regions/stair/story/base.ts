@@ -35,6 +35,7 @@ export const WORLD = {
   table: 'it is past midnight after the buns went round, and five people sit in the bakehouse',
   next_day: 'a night has gone by since the table',
   raft: 'the round stone lies on its raft in the foot pool, it is dusk, and the rope is laid out',
+  nesu_out: 'it is between ten at night and six, and the door of the printers is shut',
   stone_up: 'the round stone lies on the grass beside the Sink',
   dawn: 'it is the sunrise after the pull, and Eda, Im Rae, Anka and Kip stand at the Sink',
   first_day: 'it is still the day on which the last page was printed',
