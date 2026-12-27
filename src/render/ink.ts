@@ -168,7 +168,7 @@ const EDGE = `{ vec3 ev = normalize( vViewPosition ); float nv = max( dot( norma
   rim *= 1.-smoothstep( .66, .84, nv ); // it belongs to the edge: a crease on the chest is none
   if( vFace.z > .2 && vFace.z < .3 ) rim *= .25*smoothstep( .1, .5, up ); // leather takes a glint on the toe, never along the sole
   float day = max( uSunCol.r, uSunCol.g )*mix( 1., .42, uNight )*mix( .35, 1., uShade ); float rl = dot( diffuseColor.rgb, vec3( .3, .55, .15 ) ); vec3 rc = mix( diffuseColor.rgb*( hr ? 1.5 : 1.75 )+.012, vec3( .82, .90, .95 ), hr ? .06 : .06+.16*smoothstep( .01, .12, rl ) )*( .55+.45*day ); // the darker the cloth, the more of its own colour in the light
-  if( hr ) outgoingLight *= 1.+( .34*( 1.-gL0 )-.09*gL0 )*smoothstep( .34, .62, rl ); // white hair is still white in the shade
+  if( hr ) outgoingLight *= 1.+( .52*( 1.-gL0 )-.13*gL0 )*smoothstep( .34, .62, rl ); // white hair is still white in the shade
   if( hr ){ // hair is a flat colour with one lighter band laid across it, cut hard like paper: its edges run to points where the clumps part, and it stops on the far side from the light
     float ls = sl.x < 0. ? -1. : 1., ha = atan( vFace.x, ( vFace.z-.5 )/.3+.03 ), hi = vFace.y; vec3 hv = normalize( vSide )*sin( ha )+normalize( vFwd )*cos( ha ); float who = fract( uHair.x*7.3+.5 );
     /* one shape and no more, and not the same on everybody: a third have none, some a long sliver laid along the crown on the side the light is, the rest a band whose lower edge is torn into teeth where the clumps part */ float cx = hv.x*ls, md = .1800+( uHair.y-.17 )*1.5, ew = max( fwidth( hi )*.7, .0003 ), wd2 = .30+.16*fract( uHair.x*3.7 ), a1 = ( cx-.30-.12*who )/wd2, bow = max( 0., 1.-a1*a1 ), y1 = md-.0050*a1*a1+.0040*a1;

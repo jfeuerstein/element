@@ -51,9 +51,9 @@ class Do:
         c, dd, R, r = s.foot(t); y = CY0 + RT * float(np.sin(np.arcsin(clamp((t[1] - CY0) / max(1e-6, r)))) ) if t[1] >= CY0 else t[1]
         return (float(np.degrees(np.arctan2(t[0], t[2] - (c[2])))), float(y), float(max(0., r - R)))
     # ---- the volume of the hair as it was drawn: the cap itself takes it, and locks lie a little over the cap
-    def drawn(s, under=2.5, most=60., less=None):
-        """From outlines.py: how far the hair stands from the skull, seen from the front and from the side. `under` mm are left for the locks; less(direction) takes away more."""
-        front, side = OUTLINE[s.p.id]; C0 = np.array([0, CY0, CZ]); v = s.HV[s.d['ear'] < .5] - C0
+    def drawn(s, under=2.5, most=60., less=None, own=None):
+        """From outlines.py: how far the hair stands from the skull, seen from the front and from the side. `under` mm are left for the locks; less(direction) takes away more; own is an outline given by hand (somebody under a hat)."""
+        front, side = own or OUTLINE[s.p.id]; C0 = np.array([0, CY0, CZ]); v = s.HV[s.d['ear'] < .5] - C0
         def table(T, x):
             a = np.degrees(np.arctan2(x, v[:, 1])); q = np.hypot(x, v[:, 1]); t = np.array([p[0] for p in T], float); e = np.array([r - 1000 * q[np.abs(a - A) < 7].max(initial=0.) for A, r in T]); e = np.clip(e, 1., most); e = np.convolve(np.pad(e, 1, mode='edge'), [.25, .5, .25], 'valid'); return t, e
         F, S = table(front, v[:, 0]), table(side, -v[:, 2])
@@ -215,7 +215,14 @@ class Do:
         P, F = grid(G); F = F if (normals(P, F) * (P - np.array(c))).sum() > 0 else F[:, ::-1]; s.add(P, F, col, rad=.1, sway=np.full(len(P), sway), cen=np.array(c))
     def turn(s, rows, c=(0, 0, 0), rx=1., rz=1., tilt=0., m=40, clear=.0025, wave=None, to='parts', step=.012, close=True):
         """A hat, turned like a pot. rows: (height, half width, colour) from the inside of the brim, up over the outside, to the top; heights and widths in metres over c, rx and rz how broad and how deep it is, tilt how far it leans back (degrees). A row standing twice makes a hard edge. Where the head is bigger, the hat gives way. wave(angle in rad, height, r) -> (height, r)."""
-        t = np.radians(tilt); R_ = np.array([[1, 0, 0], [0, np.cos(t), np.sin(t)], [0, -np.sin(t), np.cos(t)]]); c = np.array(c, float); A = np.arange(m) / m * 2 * np.pi; Q = []
+        fin = []; rows = [tuple(q) for q in rows]; run = lambda i: 0 < i < len(rows) - 2 and rows[i - 1][2] == rows[i][2] == rows[i + 1][2]
+        for i, q in enumerate(rows[:-1]):
+            fin.append(q)
+            if run(i) and rows[i + 1][0] > rows[i][0] + .004:
+                a_, b_, c_, d_ = [np.array(rows[max(0, min(len(rows) - 1, k))][:2]) for k in (i - 1, i, i + 1, i + 2)]
+                if rows[min(len(rows) - 1, i + 2)][2] == q[2]:
+                    for u in (.25, .5, .75): v = .5 * ((2 * b_) + (-a_ + c_) * u + (2 * a_ - 5 * b_ + 4 * c_ - d_) * u * u + (-a_ + 3 * b_ - 3 * c_ + d_) * u ** 3); fin.append((float(v[0]), float(max(v[1], .0004)), q[2]))
+        rows = fin + [rows[-1]]; t = np.radians(tilt); R_ = np.array([[1, 0, 0], [0, np.cos(t), np.sin(t)], [0, -np.sin(t), np.cos(t)]]); c = np.array(c, float); A = np.arange(m) / m * 2 * np.pi; Q = []
         for i, (y, r, col) in enumerate(rows[:-1]):
             y1, r1 = rows[i + 1][:2]; k = max(1, int(np.ceil(np.hypot(y1 - y, r1 - r) / step))); Q += [(lerp(y, y1, u / k), lerp(r, r1, u / k), col) for u in range(k)]
         Q.append(rows[-1]); G = np.zeros((len(Q), m, 3))
@@ -259,6 +266,38 @@ class Do:
                 q = s.at(a, c[i][1], .0034); c[i] = q if np.hypot(q[0], q[2] - .01) > np.hypot(c[i][0], c[i][2] - .01) else c[i]
             G.append(c)
         G = np.array(G).transpose(1, 0, 2); m = len(A); P = G.reshape(-1, 3); F = [[i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j] for i in range(n - 1) for j in range(m - 1)]; N = normals(P, np.array(F)); F = F if (N * (P - np.array([0, .02, .02]))).sum() > 0 else [f[::-1] for f in F]; s.num += 1; s.under = (top, end, chin); tt = np.repeat(np.linspace(0, 1, n), m); G4 = np.zeros((len(P), 4)); s.add(P, F, HAIR, G=G4, to='beard', rad=.35, cen=np.array([0, .04, .01]))
+    def mass(s, top, hem, out, cuts, jaw=None, n=17, step=3.4, point=.008, groove=.0022, full=.005, cut=.0030, from_=.42, L=.85):
+        """A beard as it is drawn: one body with a clean edge on the cheek, a hem cut into points of unequal length, and a few short lines running up from between them. top: (angle, height) of its upper edge; hem: (angle, half width, height, depth) of its lower edge; out: (angle, how far it stands off at the jaw), all without the sign of the angle; cuts: signed angles where one point ends and the next begins; full how round it is between the jaw and the hem."""
+        p = s.p; tab = lambda T, x, k=1: float(np.interp(abs(x), [q[0] for q in T], [q[k] for q in T])); end = max(abs(cuts[0]), abs(cuts[-1])); s.under = (lambda b: tab(top, b), end, p.cy); jaw = jaw or [(0, p.cy + .004), (30, p.cy + .007), (55, p.cy + .022), (75, p.cy + .038), (90, p.cy + .046)]
+        cols, G, idn = [], [], []; rnd = np.random.default_rng(len(cuts) * 7 + 3)
+        for i, (a0, a1) in enumerate(zip(cuts[:-1], cuts[1:])):
+            s.num += 1; m = max(4, int(np.ceil((a1 - a0) / step)) + 1); ln = rnd.uniform(-.45, .45); pt = point * (a1 - a0) / 15 * rnd.uniform(.75, 1.25)
+            for u in np.linspace(-1, 1, m):
+                a = lerp(a0, a1, (u + 1) / 2); sg = 1 if a >= 0 else -1; b = abs(a); d = abs(u - ln) / (1 + ln if u < ln else 1 - ln); edge = float(clamp((end - b) / 6)); yt = tab(top, b) + cut * (abs(((a / 6.5 + 50) % 1) * 2 - 1) - .5) * float(clamp((b - 24) / 10)); o = tab(out, b) * (.25 + .75 * edge); yj = min(tab(jaw, b), yt - .004)
+                h = np.array([sg * tab(hem, b, 1), tab(hem, b, 2) + pt * d ** 1.25, tab(hem, b, 3)]); q0 = s.at(a, yt, -.0006); q1 = s.at(a, lerp(yt, yj, .22), o * .55 + .0008); q2 = s.at(a, lerp(yt, yj, .62), o * .92); q3 = s.at(a, yj, o); w = unit(np.array([q3[0], 0, q3[2] - .015])); q4 = lerp(np.array(q3), h, .5) + w * full * edge; inn = s.at(a, max(yj - .004, -.03), -.004); c = curve([q0, q1, q2, q3, q4, h, lerp(h, np.array(inn), .4) + [0, .001, -.002], inn], 3 * n)[::3]; c = np.array(c)
+                k = int(np.argmin(np.abs(c - h).sum(1))); c[k] = h; T = np.arange(n) / max(1, k)
+                for j in range(1, k + 1):
+                    if c[j][1] > p.cy + .001: g_ = s.at(a, c[j][1], .0030); c[j] = g_ if np.hypot(g_[0], g_[2] - .01) > np.hypot(c[j][0], c[j][2] - .01) else c[j]
+                    c[j] = c[j] - w * groove * abs(u) ** 6 * float(sstep(from_, .8, T[j])) * (0 if (i == 0 and u < 0) or (i == len(cuts) - 2 and u > 0) else 1)
+                cols.append(c); idn.append((s.num, u, T))
+        M = len(cols); P = np.array(cols).transpose(1, 0, 2).reshape(-1, 3); F = [[r_ * M + j, r_ * M + j + 1, (r_ + 1) * M + j + 1, (r_ + 1) * M + j] for r_ in range(n - 1) for j in range(M - 1) if not (idn[j][0] != idn[j + 1][0])]; N = normals(P, np.array(F)); F = F if (N * (P - np.array([0, .02, .02]))).sum() > 0 else [f[::-1] for f in F]
+        G4 = np.zeros((len(P), 4))
+        for j, (k, u, T) in enumerate(idn): G4[j::M, 0] = np.minimum(T, 1); G4[j::M, 1] = k * 4 + u * .98
+        s.add(P, F, HAIR, G=G4, to='beard', rad=.55, L=L)
+    def wool(s, top, low, cuts, n=15, step=4.2, point=.010, cut=0., groove=.0020, L=.85, rad=.80, lo=.0045, hi=.024, lift=8., body=None):
+        """Short thick hair as one body: from its upper edge down to a hem that is cut into points of unequal length. top and low: (angle without its sign, height); cuts: angles from one side of the head round behind to the other (74 .. 286) where one point ends and the next begins; it stands off as the drawing says (h.drawn first), lift mm below its upper edge it has reached its body; cut lets the upper edge run in small points too."""
+        tab = lambda T, x: float(np.interp(x, [q[0] for q in T], [q[1] for q in T])); arc = lambda y: y - CY0 if y < CY0 else RT * float(np.arcsin(min(1, (y - CY0) / RT))); inv = lambda g: CY0 + g if g < 0 else CY0 + RT * float(np.sin(min(np.pi / 2, g / RT))); un = lambda a: a if a <= 180 else 360 - a; rnd = np.random.default_rng(len(cuts) * 5 + 1); cols, idn = [], []
+        body = body or (lambda a, y: s.vol(s.at(a, y)) if s.vol else .010)
+        for i, (a0, a1) in enumerate(zip(cuts[:-1], cuts[1:])):
+            s.num += 1; m = max(4, int(np.ceil((a1 - a0) / step)) + 1); ln = rnd.uniform(-.5, .5); pt = point * (a1 - a0) / 17 * rnd.uniform(.7, 1.3)
+            for u in np.linspace(-1, 1, m):
+                a = lerp(a0, a1, (u + 1) / 2); b = un(a); d = abs(u - ln) / (1 + ln if u < ln else 1 - ln); q = (a / 11.) % 1; y0 = tab(top, b) + cut * ((q / .75 if q < .75 else (1 - q) / .25) - .5); y1 = min(tab(low, b) + pt * d ** 1.3, y0 - .006); en = .22 + .78 * float(sstep(0, 9, min(a - cuts[0], cuts[-1] - a))); g0, g1 = arc(y0), arc(y1); c = []
+                T = np.linspace(0, 1, n - 2) ** 1.25
+                for t in T: y = inv(lerp(g0, g1, t)); o = float(clamp(body(a, y), lo, hi)) * en * float(sstep(-.25, 1., (g0 - lerp(g0, g1, t)) * 1000 / lift)) * (1 - .30 * float(sstep(.72, 1., t))); c.append(s.at(a, y, o - groove * abs(u) ** 6 * float(sstep(.45, .85, t)) if t > 0 else -.0008))
+                c += [s.at(a, y1 + .0025, .0022), s.at(a, y1 + .012, -.003)]; cols.append(c); idn.append((s.num, u, np.append(T, [1, 1])))
+        M = len(cols); P = np.array(cols).transpose(1, 0, 2).reshape(-1, 3); F = [[r_ * M + j, r_ * M + j + 1, (r_ + 1) * M + j + 1, (r_ + 1) * M + j] for r_ in range(n - 1) for j in range(M - 1) if idn[j][0] == idn[j + 1][0]]; N = normals(P, np.array(F)); F = F if (N * (P - np.array([0, .10, -.012]))).sum() > 0 else [f[::-1] for f in F]; G4 = np.zeros((len(P), 4))
+        for j, (k, u, T) in enumerate(idn): G4[j::M, 0] = T; G4[j::M, 1] = k * 4 + u * .98
+        s.add(P, F, HAIR, G=G4, rad=rad, L=L)
     def stache(s, pts, r, flat=.62, L=.8):
         """Both halves of a moustache: points (x, height over the mouth, off the face), r their half height along the way. It follows the lip all the way, not only where a point is given."""
         if all(len(q) < 4 for q in pts): t = np.linspace(0, 1, len(pts)); u = np.linspace(0, 1, 3 * len(pts) - 2); r = np.interp(u, t, r); pts = [(x, y, o + .0018) for x, y, o in curve(pts, len(u))]
