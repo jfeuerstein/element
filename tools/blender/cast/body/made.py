@@ -3,7 +3,7 @@ from folk import *
 import hang as _h
 SHAFT = [(1.18, .0560, .0590), (1.30, .0565, .0605), (1.42, .0545, .0590), (1.55, .0505, .0550), (1.68, .0465, .0505), (1.79, .0440, .0480), (1.87, .0398, .0440), (1.95, .0378, .0450), (2.0, .0370, .0455), (2.11, .036, .046)]
 def _foot(): q = D_['P'][np.unique(D_['F'][np.isin(D_['tag'], [288, 316, 317, 318, 319, 320, 321, 322])])]; q = q[q[:, 0] > 0]; return q[:, 1].max(), q[:, 1].min()
-def boots(col='boot', top=1.55, shaft=None, wide=1., long=1., sole='sole', out=.036, folds=1., cuff=None, edge=None, back=True, size=.0092, tall=1., th=.0165, name='boots'):
+def boots(col='boot', top=1.55, shaft=None, wide=1., long=1., sole='sole', out=.036, folds=1., cuff=None, edge=None, strap=None, back=True, size=.0092, tall=1., th=.0165, name='boots'):
     """A boot as it is drawn: the shaft straight, two creases where the ankle bends, a round low toe, the sole a slab of its own that stands out all round and is notched before the heel. out: how far the toes turn out (m from heel to toe). cuff: dict(h, out, split, col, trim) turns the top of the shaft over, split: the angle of a V cut into it. edge: colour of a bound edge."""
     heel, toe = _foot(); mid = heel * .72 + toe * .28; heel, toe = mid + (heel - mid) * long, mid + (toe - mid) * long; L = heel - toe + .024; sh = np.array(sorted(shaft or SHAFT)); yt0 = ty(top); outp = []; SV = []; US = []
     xs = lambda z: np.interp(z, [0, .3, .6, .85, 1], [.080, .080 + out * .12, .080 + out * .46, .080 + out * .80, .080 + out]); hw_ = lambda z: np.interp(z, [0, .03, .10, .28, .46, .66, .82, .93, 1], (.012, .026, .0355, .0370, .0385, .0475, .0460, .0350, .0130)) * wide; yy = lambda z: heel + .008 - z * L
@@ -33,6 +33,9 @@ def boots(col='boot', top=1.55, shaft=None, wide=1., long=1., sole='sole', out=.
         for q, sg in (('L', 1), ('R', -1)): k = P[:, 0] * sg > 0; W[k, J['s' + q]] = (1 - N_[k]) * (1 - kn[k]); W[k, J['l' + q]] = (1 - N_[k]) * kn[k]; W[k, J['t' + q]] = N_[k]
         return W
     sf = add(name, P, F, C, wt(P), N=calm_normals(P, F, 4, .6), U=normals(P, F), L=np.clip(1 - .7 * v, .3, 1)); Ps, Fs, Cs = join(*US); add(name + 'sole', Ps, Fs, Cs, wt(Ps), N=calm_normals(Ps, Fs, 1, .3), L=np.full(len(Ps), .7))
+    if strap:
+        t, w, c_ = strap
+        for s in (1, -1): band(name + 'strap' + ('L' if s > 0 else 'R'), round_path(sf, np.array([xs(t) * s, yy(t), .046]), (0, -.80, .60), m=40, far=.10), sf, w, .0036, c_, n=40, smooth=1)
     if cuff:
         c = dict(h=.055, out=.011, split=None, col=col + '+12', trim=None, gap=.24, low=0.); c.update(cuff); parts = []; X = []
         for s in (1, -1):
@@ -79,7 +82,7 @@ def rises(sf, top=.116, n=1., less=()):
 def buckled(surf, h0=.066, h1=.110, col='leather', metal='trim', x=.0, tongue=.105, side=1, gap=.007, loop=True, even=.5, w=.0225, name='belt', out=True, end=.062):
     """A leather belt: an even band, the frame of a buckle with its pin, and the free end pushed through a loop and hanging."""
     b = girdle(name, surf, col, h0, h1, gap=gap, bulge=.0015, line=True, out=out, even=even); hm, t = (h0 + h1) / 2, (h1 - h0) / 2 + .0035; q = []
-    for i in range(33): a = i / 32 * 2 * PI; c, s = np.cos(a), np.sin(a); e = lambda v: np.sign(v) * abs(v) ** .42; q.append(on_front(b, x + e(c) * w, hm + e(s) * t) + B2(0, 0, .0045))
+    for i in range(33): a = i / 32 * 2 * PI; c, s = np.cos(a), np.sin(a); e = lambda v: np.sign(v) * abs(v) ** .42; u = e(s) * .62; p0, p1 = on_front(b, x + e(c) * w, hm + u * (h1 - h0) / 2), on_front(b, x + e(c) * w, hm); q.append(np.array([p1[0], p1[1] + (p0[1] - p1[1]) / .62, HY + hm + e(s) * t]) + B2(0, 0, .0052))
     P, F = rope(np.array(q[:-1]), .0036, m=8, closed=True); W = W0(len(P)); W[:, 0] = .65; W[:, 1] = .35; add(name + 'frame', P, F, metal, W, N=calm_normals(P, F, 1, .4), L=np.full(len(P), .85))
     P, F = rope([on_front(b, x - w * .9 * side, hm) + B2(0, 0, .0060), on_front(b, x, hm) + B2(0, 0, .0075), on_front(b, x + w * .95 * side, hm) + B2(0, 0, .0060)], .0024, n=8, m=6); W = W0(len(P)); W[:, 0] = .65; W[:, 1] = .35; add(name + 'pin', P, F, metal, W, N=calm_normals(P, F, 1, .4), L=np.full(len(P), .85))
     pt = [on_front(b, x + side * (w * .6 + (end - w * .6) * i / 9), hm + .001) for i in range(10)]; band(name + 'end', pt, b, t - .0045, .0040, col, n=16, lift=.0016, smooth=1)
@@ -111,6 +114,15 @@ def sandal(col='boot', sole='sole', th=.0165, wide=1.):
     for k, s in (('L', 1), ('R', -1)):
         heel, toe = q[:, 1].max(), q[:, 1].min(); a = lambda t, z=0: np.array([s * .088, heel + (toe - heel) * t, .030 + z]); m = dict(m=36, far=.09)
         band('strapA' + k, round_path(ft, a(.71), (0, -1, .12), **m), ft, .0092 * wide, .0040, col, n=36, smooth=1); band('strapB' + k, round_path(ft, a(.50, .006), (0, -.93, .38), **m), ft, .0082 * wide, .0040, col, n=36, smooth=1); band('strapC' + k, round_path(D_['body'], B2(s * .080, ANK + .014, -.012), (0, .12, 1), m=32, far=.08), D_['body'], .0075 * wide, .0042, col, n=32, smooth=1)
+def lean(**k):
+    """thin() for several parts at once, by the start of their names: lean(skirt=.6, coat=.7)."""
+    from folk import thin
+    for a, v in k.items(): [thin(n, v) for n in list(PARTS) if n.startswith(a) and len(PARTS[n]['F']) > 200]
+def guard(k, s0=.300, s1=.462, col='leather', strap='leather:22', flare=.010):
+    """A leather guard on the forearm over a sleeve, the hand bare: one shell with a turned edge at both ends and two straps round it."""
+    g = gauntlet('guard', k, s0, s1 + .004, col, flare=flare, gap=.0050); kw = dict(gap=.0010, flare=0., fold=.0020, line=False)
+    for i, (a, w) in enumerate(((s0 + .052, .0135), (s1 - .040, .0125), (s1 - .010, .0140))): cuff('guard%d' % i, g, k, a, a + w, strap if i < 2 else col, **kw)
+    return g
 def turncuff(name, surf, k, s0, s1, col, trim=None, gap=.006, flare=.006, fold=.0045, lining=None, tw=.010):
     """A sleeve's end turned back wide: the cuff, and a trim along the edge that points to the elbow."""
     cuff(name, surf, k, s0, s1, col, gap=gap, flare=flare, fold=fold, lining=lining)
