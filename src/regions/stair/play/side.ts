@@ -36,6 +36,7 @@ import { AtSix } from './six';
 import { Softly } from './softly';
 import { lay, stand } from './props';
 import { Smallplay } from './small';
+import { Greenplay } from './green';
 import { HOUSES } from '../rooms';
 import { quayDoors } from './doors';
 import { AFTER, AHEAD_OF, bell, EYE, GATE, HATS, HEAR, LANE, LOOK, PASS, RINGS, SEAT, STAND, type Spot, inLock, LOCK } from './where';
@@ -149,6 +150,7 @@ export function side(g: Game, T: Tales): Side {
   /** The end of it: at six on the upper wall. */ const six = new AtSix(g, T, { ninth, folk: () => ['b5', 'b6', 'b7', 'b8', 'b9', 'b10'].map(id => (w.regions.place('stair', id)?.life as { folk?: { still: boolean } } | undefined)?.folk).filter((q): q is { still: boolean } => !!q), after: l => { under.push(...l.map(t => direct(t.replace(/^\*/, '')).text)); underT = 2.4; } });
   /** Hask at the rope of the felt roof, and the block at Nesu's. */ const bathing = new Bathing(g, T, eighth, ctx), printing = new Printing(g, T, ctx);
   /** The twelve tubs of the Tenth. */ const small = new Smallplay(g, T, () => w.regions.place('stair', 'b10')?.life as TenthLife | undefined, () => w.regions.place('stair', 'b9')?.life as NinthLife | undefined, () => w.regions.place('stair', 'b11')?.life as EleventhLife | undefined);
+  /** The gardens of the Eleventh. */ const green = new Greenplay(g, T, () => w.regions.place('stair', 'b11')?.life as EleventhLife | undefined, ctx, fresh);
 
   // ── sitting
   const seat = (q: Spot, r: number): Seat => ({ x: q[0], z: q[1], y: q[3], yaw: q[2], r }), rest = (q: Spot, to: number, o: { days?: number; also?: () => void; then?: () => void; /** how far off one sees oneself */ r?: number } = {}) => { T.scene(() => sit(g, { to, at: seat(q, o.r ?? 2.4), days: o.days, also: () => { out = false; o.also?.(); people(true); things(); fresh(); } })); begin = o.then ?? null; }; let begin: (() => void) | null = null;
@@ -156,7 +158,7 @@ export function side(g: Game, T: Tales): Side {
   type Use = { x: number; y: number; z: number; r: number; label: string; fn: () => void; pri?: number };
   const uses = (U: Use[]) => {
     team.uses(U); if (team.busy > 0) return; if (w.time > listT) { listT = w.time + 0.2; list = sights(ctx()); } const p = g.pl.p, put = (q: Spot, r: number, label: string, fn: () => void, pri = 0) => { if (Math.hypot(q[0] - p.x, q[1] - p.z) < r) U.push({ x: q[0], y: q[3], z: q[1], r, label, fn, pri }); };
-    if (small.laden) { small.uses(put); return; }
+    if (small.laden) { small.uses(put); return; } if (green.laden) { green.uses(put); return; }
     for (const b of list) { const q = spot(b); if (!q || Math.hypot(q[0] - p.x, q[1] - p.z) > 3.6) continue; U.push({ x: q[0], z: q[1], y: q[2] ?? w.ph.ground(q[0], q[1], p.y + 1).y, /* what can be done again and again gives way to what is new, and to a seat beside it */ r: b.id === 'rest_one' ? 1.7 : b.again === 'always' ? 2.6 : 3.4, label: b.label!, fn: () => (b.id === 'rest_one' ? sitDown(b) : watch(b)), pri: b.now ? 3 : b.id === 'rest_one' ? 2 /* the loop lies beside it: whichever one looks at */ : b.again === 'always' ? 0 : 1 }); }
     // the rope, between two parts of the haul
     if (between()) { const l = loopAt(part()), /* as long as somebody there has something new to say one has to step up to the loop */ r = said(part() === 1 ? 'rest_one' : f().w_stair_left ? 'rest_left' : 'rest_two') ? 2.6 : 1.4; if (light()) put(l, r, 'Put your arm through the loop', () => T.scene(hauling), 2); else put(l, 2.6, 'Lie down in the hut until it gets light', () => rest(SEAT.hut, 6.3), 2); if (h() > 17.5 || h() < 5) put(SEAT.hut, 2.6, 'Sleep here until it gets light', () => rest(SEAT.hut, 6.3), 1); }
@@ -170,7 +172,7 @@ export function side(g: Game, T: Tales): Side {
     if (first()) { if (f().st_windle && !IS.gate1()) put(GATE.peg, 2.4, 'Put the windle on the peg', () => T.scene(function* () { if (yield* opening(null)) f().w_stair_gate1 = 1; fresh(); }), 1);
     if (holding()) for (const n of [1, 2, 3]) { const [at, id, label] = LOADS[n - 1]; if (!up(n) && said(id)) put(at, 2.4, label, () => letUp(n), 2); }
     if (theDay() && f().st_g3 && way('first')) { if (h() < 20.5 && h() > 12) put(SEAT.gate, 2.4, 'Sit here until it is dark', () => rest(SEAT.gate, 21)); else if (IS.gate_dark()) { if (said('gate_boat') && !f().st_boat) put(GATE.peg, 2.6, 'Open the gate', () => T.scene(function* () { if (!(yield* opening('boat'))) return; f().st_boat = 1; begin = () => begins('gate_through'); }), 2); put(SEAT.gate, 2.4, said('gate_boat') && !f().st_boat ? 'Leave it shut, and sit here until it gets light' : 'Sit here until it gets light', () => rest(SEAT.gate, 6.2)); } } }
-    rinsing.uses(put); haggling.uses(put); softly.uses(put); bathing.uses(put); printing.uses(put); six.uses(put); small.uses(put);
+    rinsing.uses(put); haggling.uses(put); softly.uses(put); bathing.uses(put); printing.uses(put); six.uses(put); small.uses(put); green.uses(put);
     // the bench and the yard
     if (bench()) { if (w.time > newsT) { newsT = w.time + 1; days = news(); } const until = (label: string, days?: number) => put(SEAT.bench, 2.2, label, () => rest(SEAT.bench, 11.95, { days, then: () => begins('noon', 'shut', 'asks', 'eight') })); if (days > 1) until('Come back here every noon', days); else if (!noon()) until('Sit in the sun until noon'); else if (days) until('Come back here at noon tomorrow', 1); if (said('noon') && !two()) put(SEAT.late, 2.2, 'Sit here until the bell says two', () => rest(SEAT.late, 1.95)); }
     if (yard() && (h() < 5.6 || h() > 22)) put(SEAT.yard, 1.6, 'Sit here until it gets light', () => rest(SEAT.yard, 6));
@@ -186,23 +188,23 @@ export function side(g: Game, T: Tales): Side {
 
   /* the kitchen of the First and the kettle maker's of the Third (rooms/) */ const shut = g.homes?.invite(HOUSES);
   /* and all the others, at which one can knock */ const Q = quayDoors(HOUSES.map(h => [h.at[0], h.at[2]])), quiet = g.homes?.doors.invite(Q.list, Q.words);
-  /* the tools look at the rope through this (tools/haul/film.mjs) */ return Object.assign<Side, { rope: unknown; rinse: Rinsing; haggle: Haggling; bath: Bathing; block: Printing; softly: Softly; six: AtSix; small: Smallplay }>({
-    close: () => { shut?.(); quiet?.(); washing.drop(); rinsing.drop(); haggling.drop(); softly.drop(); bathing.drop(); printing.drop(); six.drop(); small.drop(); }, is: {}, act: {}, asks: q => (q in ASKS ? IS[q]?.() ?? false : undefined), told, uses,
+  /* the tools look at the rope through this (tools/haul/film.mjs) */ return Object.assign<Side, { rope: unknown; rinse: Rinsing; haggle: Haggling; bath: Bathing; block: Printing; softly: Softly; six: AtSix; small: Smallplay; green: Greenplay }>({
+    close: () => { shut?.(); quiet?.(); washing.drop(); rinsing.drop(); haggling.drop(); softly.drop(); bathing.drop(); printing.drop(); six.drop(); small.drop(); green.drop(); }, is: {}, act: {}, asks: q => (q in ASKS ? IS[q]?.() ?? false : undefined), told, uses,
     give(c) { const was = c.page; c.page = p => (PAGE.has(p) ? (answer(g.s, 'stair', p).way || undefined) as ReturnType<typeof was> : was(p)); },
     shot: b => rinsing.shot(b) ?? (b === 'gate_chair' ? view(EYE.chair, 34) : b === 'gate_sheets' ? view(EYE.sheets, 34) : b === 'gate_boat' ? view(EYE.boat, 40) : b === 'rest_one' ? { p: low3(MY - 1.75, 0.35, 1.05) /* before the one who stands behind you */, l: low3(MY + 2.4, -0.7, 0.75), f: 46 } : null),
     shows(what, read) { const s = what as Sheet; if (!s.sheet) return false; if (s.paint) { paper.paint(s, read as (a: number[]) => void); return true; } paper.show(s); read(); return true; },
-    notes: () => { const c = ctx(), any = (...ids: string[]) => ids.some(said), K: Record<string, () => boolean> = { bell: () => !!f().st_beam && (!f().st_beamfar || any('beam_anka', 'beam_veck', 'gant_first')), wall: () => !!f().w_stair_e_bench || any('noon', 'sela_first'), rope: () => !!f().w_stair_e_gorge_in || any('anka_size'), water: () => any('kip_first'), top: () => any('eda_first', 'sink'), tile: () => any('q_tile', 'tile'), stone: () => any('q_stone', 'ledger'), block: () => any('q_word', 'lowen_first'), night: () => Object.keys(f()).some(k => k.startsWith('t_st_five_')), table: () => any('sela_buns', 'table'), roof: () => !!f().st_roof, pull: () => !!f().st_table }; return [...NOTES.filter(n => K[n.id]?.()).map(n => ({ title: n.title, text: n.line(c), done: n.id === 'wall' && any('asks') })), ...rinsing.notes(), ...small.notes()]; },
+    notes: () => { const c = ctx(), any = (...ids: string[]) => ids.some(said), K: Record<string, () => boolean> = { bell: () => !!f().st_beam && (!f().st_beamfar || any('beam_anka', 'beam_veck', 'gant_first')), wall: () => !!f().w_stair_e_bench || any('noon', 'sela_first'), rope: () => !!f().w_stair_e_gorge_in || any('anka_size'), water: () => any('kip_first'), top: () => any('eda_first', 'sink'), tile: () => any('q_tile', 'tile'), stone: () => any('q_stone', 'ledger'), block: () => any('q_word', 'lowen_first'), night: () => Object.keys(f()).some(k => k.startsWith('t_st_five_')), table: () => any('sela_buns', 'table'), roof: () => !!f().st_roof, pull: () => !!f().st_table }; return [...NOTES.filter(n => K[n.id]?.()).map(n => ({ title: n.title, text: n.line(c), done: n.id === 'wall' && any('asks') })), ...rinsing.notes(), ...small.notes(), ...green.notes()]; },
     mum: id => id === 'suri' || id === 'harrit' || (id === 'teel' && !says(ctx(), 'teel')) || (id === 'stair.sela' && out) || (id === 'stair.ilo' && ((holding() && said('gate_onions')) || (guest && !BEATS.some(b => b.who === 'ilo' && b.now && !said(b.id) && b.when(ctx()))))),
     tick(dt) {
       if (aside && g.state !== 'talk') { beside(aside); aside = null; } strides(); doze(); riding(dt); paper.tick(dt); team.tick(g, dt, IS.hauled() ? (low ? 0 : null) : part(), light());
       if (begin && g.state === 'play') { const b = begin; begin = null; b(); }
-      boat(dt); washing.tick(dt); rinsing.tick(dt); haggling.tick(dt); softly.tick(dt); bathing.tick(dt); printing.tick(dt); six.tick(dt); small.tick(dt); if (g.state === 'play') pass(dt);
+      boat(dt); washing.tick(dt); rinsing.tick(dt); haggling.tick(dt); softly.tick(dt); bathing.tick(dt); printing.tick(dt); six.tick(dt); small.tick(dt); green.tick(dt); if (g.state === 'play') pass(dt);
       if ((peopleT -= dt) > 0) return; peopleT = 0.3; wide(); board(); hangs(); things(); /* through a door it is dark for a moment, and whoever has to be on the other side of it gets there */ const room = g.pl.p.y < -100, door = room !== inside; inside = room; if (out && g.state === 'play' && (door || !bench())) out = false; if (g.state === 'play' || g.state === 'menu') people(!now.size || door); if (g.state !== 'play') return;
       HATS.forEach((q, i) => { if (near(q, 9)) f().w_stair_hats = num('w_stair_hats') | (1 << i); });
       passes(); asks(); dawning(0.3); hurry(); if (!f().st_wall6 && ends() && !begin && near(LOOKOUT, 8, 3)) looking();
       if (said('gate_boat') && !f().st_boat && !theDay()) f().st_boat = 2;
       if (!said('anka_size') && !IS.hauled()) { if (near(STAND.anka, 170, 60)) once('gorge_in'); if (f().w_stair_e_gorge_in && near(STAND.anka, 75, 40)) once('gorge_near'); } if (near(HEAR.bench, 14, 6)) once('bench');
     },
-    reset() { if (aside) aside.hide = false; aside = null; aboard?.drop(); aboard = null; team.reset(g); paper.away(); under = []; now.clear(); stride = -1; out = false; begin = null; dark = null; if (guest) A.leave(GUEST); guest = false; lay(null); moored = below = null; laid = null; washing.drop(); rinsing.reset(); haggling.reset(); softly.drop(); six.drop(); bathing.drop(); printing.drop(); small.reset(); peopleT = 0; fresh(); wide(); hurry(); }, peek: () => ({ now: [...now].map(([k, q]) => [k, !!q]), list: sights(ctx()).map(b => b.id), hour: h(), day: day() }),
-  }, { rope: team, rinse: rinsing, haggle: haggling, bath: bathing, block: printing, softly, six, small });
+    reset() { if (aside) aside.hide = false; aside = null; aboard?.drop(); aboard = null; team.reset(g); paper.away(); under = []; now.clear(); stride = -1; out = false; begin = null; dark = null; if (guest) A.leave(GUEST); guest = false; lay(null); moored = below = null; laid = null; washing.drop(); rinsing.reset(); haggling.reset(); softly.drop(); six.drop(); bathing.drop(); printing.drop(); small.reset(); green.reset(); peopleT = 0; fresh(); wide(); hurry(); }, peek: () => ({ now: [...now].map(([k, q]) => [k, !!q]), list: sights(ctx()).map(b => b.id), hour: h(), day: day() }),
+  }, { rope: team, rinse: rinsing, haggle: haggling, bath: bathing, block: printing, softly, six, small, green });
 }

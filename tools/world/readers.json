@@ -225,7 +225,10 @@
     "picture": [4, "the streaks under the old water line: `q1` and `q2` come from laidK just before, the other number is a height"]
   },
   "src/regions/stair/places/greenlid.ts": {
-    "copies": [2, "the mist of the morning and the gardens seen from afar: counted from the middle of the Eleventh, where the meshes themselves stand"]
+    "copies": [4, "the mist of the morning, the gardens seen from afar, the hens and the lamps by night: counted from the middle of the Eleventh, where the meshes themselves stand"]
+  },
+  "src/regions/stair/play/pole.ts": {
+    "picture": [4, "what a garden does to the water: counted in the frame of the Eleventh, from its middle (vF is handed over with uMid)"]
   },
   "src/regions/stair/places/twelfth.ts": {
     "hash": [2, "the mist over the hole and the glowing places in the rick: counted from their middle, where the meshes stand"]

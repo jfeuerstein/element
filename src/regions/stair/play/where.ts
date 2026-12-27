@@ -53,6 +53,8 @@ export const LOOK: Record<string, Spot> = {
   /** where the Watch has laid down the beam (places/breadwater.ts, `five`) */ beam_read: at(F4, FIVE.x - FIVE.half - 0.3, SHUT.z + 1.9, B.up, PI),
   /** the left one of the two hinges, on the stair to the Seventh: at the right one kneels Gant */ hinge: at(F6, -143.4, -57.2, 125.8), /** before his chair */ queue: at(F6, -23, 0.5, 124.8), queue2: at(F6, -23, 0.5, 124.8), /** in Milk Street, under one of the lofts on the side of the hill */ loft_after: at(FRAMES[8], -76.2, -6.4, basin(9).level + QUAY),
 };
+/** On her garden at the lower stair of the Eleventh; where that goes, play/green.ts takes her along. */
+Object.assign(STAND, { miryel: at(FRAMES[10], -62.8, 45.46, 164.42, -0.35) });
 /** What is seen in passing, and from how near; and where the things stand that are seen. */
 export const PASS: Record<string, Spot> = { /** half way along the wall of the Second, over the First */ gorge_again: at(FRAMES[1], SIGHT[0], SIGHT[1], basin(2).level + QUAY), order_after: at(F1, L1 - 14, 74, Q1), chair_again: at(F3, -F3.b.wide / 2 - 2.5, 8, Q3), /** at the gate of the Stamper; beside the big bath; at the rope of the felt roof; before the nurses' hut */ mill_after: at(FRAMES[8], -75, 6.6, basin(9).level + QUAY), baths_after: at(FRAMES[7], -88, -2, basin(8).level + QUAY), baths_two: at(FRAMES[7], -80.4, -15, basin(8).level + QUAY), baths_veck: at(FRAMES[7], -80, -8, basin(8).level + QUAY), hut_towel: at(FRAMES[7], -81.3, -29.5, basin(8).level + QUAY) }, STANDS = { row: at(F1, L1 - 15.6, 71.2, Q1), third: at(F3, -F3.b.wide / 2 - 3.5, 8, Q3, H) };
 /** The five granaries as one walks past them, and the three black rings. */

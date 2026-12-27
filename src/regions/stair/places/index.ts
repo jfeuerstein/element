@@ -29,7 +29,7 @@ import { ninth, Paperwater } from './ninth';
 import * as THREE from 'three';
 import { DAY, inkMat, U } from '../../../render/ink';
 import { Smallfry, tenth } from './tenth';
-import { EIGHTH, NINTH, SEVENTH, TENTH } from './upriver';
+import { EIGHTH, NINTH, SEVENTH, TENTH, ELEVENTH } from './upriver';
 import { BELL, basin, F4, type Frame, FRAMES } from './plan';
 import { Plants } from './plants';
 import { type Distant, distant, fronts, homes, laid, many, streets, type Street } from './town';
@@ -153,12 +153,12 @@ const b10: Place = {
   *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* tenth(names(kit, kits)), kits }; },
   *live(here): Generator<void, TenthLife> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes), R = new Smallfry(here), bits = new Faint(R.little, 40, 110); R.step(0); yield; const C = yield* people(here, TENTH, () => water.level(10), () => R.t); return { notes: D.notes, run: R, folk: C.folk, step(dt, me) { R.step(dt); C.step(dt, me); }, look(eye, sun) { P?.look(eye, sun); C.look(eye, sun); R.look(); bits.look(eye); } }; },
 };
-export interface EleventhLife extends Life { notes: Notes; run: Gardens }
+export interface EleventhLife extends Life { notes: Notes; run: Gardens; folk: Folk }
 /** The banks of the Eleventh and its gardens as pieces. What one sees of the basin itself stays the plain model until somebody lays the gardens out. */
 const b11: Place = {
   id: 'b11', at: FRAMES[10].out(0, 0), r: 125, near: 60,
   *build(kit): Generator<void, Built> { const kits: string[] = []; return { notes: yield* greenlid(names(kit, kits)), kits }; },
-  *live(here): Generator<void, EleventhLife> { const D = here.data as Built; yield* dressed(here, D.kits, D.notes); const R = new Gardens(here, U.uNight); R.step(0); yield; return { notes: D.notes, run: R, step(dt) { R.step(dt); }, look(eye) { R.look(DAY.hour); void eye; } }; },
+  *live(here): Generator<void, EleventhLife> { const D = here.data as Built, P = yield* dressed(here, D.kits, D.notes); const R = new Gardens(here, U.uNight); R.level = () => water.level(11); R.step(0); yield; const C = yield* people(here, { ...ELEVENTH, ride: ([i, x, z, yaw]) => { const q = R.near[i], c = Math.cos(q.ry), s = Math.sin(q.ry); return [q.x + x * c + z * s, q.z - x * s + z * c, q.ry + yaw]; } }, () => water.level(11), () => R.t); return { notes: D.notes, run: R, folk: C.folk, step(dt, me) { R.step(dt); C.step(dt, me); }, look(eye, sun) { P?.look(eye, sun); C.look(eye, sun); R.look(DAY.hour, eye); } }; },
 };
 export interface TwelfthLife extends Life { notes: Notes; run: Meadow }
 const b12: Place = {
