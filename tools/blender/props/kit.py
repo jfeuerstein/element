@@ -2,7 +2,7 @@
 A Part collects pieces; every piece is a closed little mesh with a colour, a material and an angle under which its edges are shaded round.
 At the end hidden faces are taken out, and how shut-in each corner lies (nooks, undersides, the foot) is baked in as shade, the way a background painter would put it.
 Colours: a number is a colour; ('T0', k) is a colour given when the part is placed, times k.
-A part with fine=1 stands where one walks right up to it: what is turned or bent in it gets its curves drawn out, with more points round and along, and corners that are meant stay corners."""
+A part with fine=1 stands where one walks right up to it: what is turned or bent in it gets its curves drawn out, with more points round and along, and corners that are meant stay corners. Of what stands about by the dozen (jars, baskets) fine=.5 is enough: half the points, and no outline is off by more than two millimetres."""
 import bpy, bmesh, math, os, sys
 import numpy as np
 from mathutils import Vector, Matrix, Euler
@@ -62,7 +62,7 @@ class Part:
     def lathe(s, prof, seg, col, x=0, y=0, z=0, ang=60, wob=0, mat=0, sx=1, sz=1, flute=0, a0=0, arc=TAU, bend=None):
         """prof: (radius, height) from the foot up, a radius of 0 closes it. col: one colour or one for each ring of faces. flute: how far every other point is drawn in."""
         if s.fine and seg > 6 and not a0:
-            q, of = curved(prof, min(ang, 55)); prof = [(max(0, float(r)), float(h)) for r, h in q]; seg = seg if flute else max(seg, round(seg * 1.7 / 2) * 2)
+            q, of = curved(prof, min(ang, 55), 7 / s.fine); prof = [(max(0, float(r)), float(h)) for r, h in q]; seg = seg if flute else max(seg, round(seg * (1 + .7 * s.fine) / 2) * 2)
             if isinstance(col, list): col = [col[min(k, len(col) - 1)] for k in of]
         n = len(prof); V, F, C = [], [], []; full = arc > TAU - 1e-6; ph = s.r.random(4) * TAU
         for (r, h) in prof:
@@ -79,7 +79,7 @@ class Part:
         """A round bar along points P; r one radius or one for each point. flat squeezes it."""
         P = np.array(P, float); n = len(P); R = np.broadcast_to(np.asarray(r, float), n) if np.ndim(r) else np.full(n, r)
         if s.fine and n > 2 and not lump:
-            q, of = curved(np.column_stack([P, R]), 80); P, R, m, was = q[:, :3], q[:, 3], n - 1, seg; n = len(P); seg = max(seg, 6 if R.max() < .02 else round(seg * 1.4))
+            q, of = curved(np.column_stack([P, R]), 80, 7 / s.fine); P, R, m, was = q[:, :3], q[:, 3], n - 1, seg; n = len(P); seg = max(seg, 6 if R.max() < .02 else round(seg * (1 + .4 * s.fine)))
             if isinstance(col, list): col = [col[min(k * was + i * was // seg, len(col) - 1)] for k in of for i in range(seg)] + col[m * was:]                # one colour a face, then the two ends
         D = np.gradient(P, axis=0); D /= np.maximum(np.linalg.norm(D, axis=1, keepdims=True), 1e-9)
         u = np.array(ref if ref is not None else ([0, 1, 0] if abs(D[0][1]) < .9 else [1, 0, 0]), float); u = u - D[0] * (u @ D[0]); u /= np.linalg.norm(u); V, F = [], []

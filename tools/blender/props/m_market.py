@@ -10,14 +10,14 @@ def jar(p, prof, seg=24, glaze=(4, 7), drip=.05, wob=.03, lip=None):
         d = drip * (.55 + .45 * math.sin(a * 2 + ph[0])) + drip * .9 * max(0, math.sin(a * 5 + ph[1])) ** 2 + drip * .35 * max(0, math.sin(a * 3 + ph[2])) ** 2; w = max(0, 1 - abs(h - k) / max(.16, 2.2 * drip)); d *= w * w * (3 - 2 * w)
         return (r, h) if d < 1e-4 or h > max(H) * .97 else (r + at(h - d) - at(h), h - d)
     p.lathe(prof, seg, cols, ang=75, wob=wob, bend=bend)
-@part('jarA', seed=3, fine=1, ground=True)                                         # wide, broad in the shoulder, a flared neck
+@part('jarA', seed=3, fine=.5, ground=True)                                         # wide, broad in the shoulder, a flared neck
 def _(p): jar(p, [(0, .02), (.15, 0), (.19, .02), (.27, .13), (.325, .27), (.335, .36), (.30, .455), (.215, .54), (.155, .575), (.15, .61), (.185, .665), (.205, .685), (.2, .70), (.17, .69), (.135, .62), (.13, .50), (0, .46)], glaze=(6, 9))
-@part('jarB', seed=4, fine=1, ground=True)                                         # tall, with two ears and a cloth tied over its mouth
+@part('jarB', seed=4, fine=.5, ground=True)                                         # tall, with two ears and a cloth tied over its mouth
 def _(p):
     jar(p, [(0, .02), (.13, 0), (.165, .015), (.215, .16), (.26, .36), (.27, .52), (.235, .66), (.165, .74), (.14, .765), (.14, .80), (0, .82)], glaze=(6, 9), drip=.07)
     p.lathe([(.225, .715), (.20, .765), (.165, .79), (.165, .815), (.15, .865), (.09, .895), (0, .90)], 16, 0xd9cdb4, ang=70, wob=.22, bend=lambda a, r, h: (-.035 * abs(math.sin(a * 4)) if r > .19 else 0)); p.lathe([(.17, .775), (.182, .79), (.17, .805)], 14, ROPE, ang=80)
     for q in (.6, .6 + math.pi): c, z = math.sin(q), math.cos(q); p.tube([[c * .235, .64, z * .235], [c * .31, .665, z * .31], [c * .325, .60, z * .325], [c * .262, .54, z * .262]], [.022, .024, .024, .02], 6, T(.8))
-@part('jarC', seed=5, fine=1, ground=True)                                         # squat, with a wooden lid
+@part('jarC', seed=5, fine=.5, ground=True)                                         # squat, with a wooden lid
 def _(p):
     jar(p, [(0, .02), (.2, 0), (.24, .02), (.315, .13), (.33, .23), (.30, .33), (.245, .395), (.235, .43), (0, .43)], glaze=(5, 7), drip=.03)
     p.cyl(.262, .255, .045, 16, WOOD, 0, .43, 0, wob=.02); p.box(.4, .035, .07, DARK, 0, .474, 0, ry=.4); p.cyl(.035, .045, .06, 8, DARK, 0, .5, 0)
@@ -35,7 +35,7 @@ def _(p):
     for i in range(5): p.box(.19 + p.j(.008), .045, 1.0 + p.j(.03), T(.9 + .22 * p.r.random()), -.402 + i * .201, .925 + p.j(.006), 0, ry=p.j(.012), bev=.012)
     for z in (-.33, .33): p.box(.99, .035, .10, T(.7), 0, .968, z, bev=.012)
 # ------------------------------------------------------------------ barrel
-@part('barrel', seed=7, fine=1, ground=True, reach=.3)
+@part('barrel', seed=7, fine=.5, ground=True, reach=.3)
 def _(p):
     R = lambda h: .292 + .088 * math.sin(math.pi * (h / .9 * .84 + .08)) ** 1.0; hs = [0, .1, .3, .45, .6, .8, .9]; n = 13
     for i in range(n):
@@ -76,12 +76,12 @@ def fruit(p, kind, r, col, x, y, z, lean=.5, seg=14, leaf=False):
         p.tube([[0, top, 0], [.02, top + .28, 0]], .07, 5, 0x5a4634)
     if leaf: p.push(.08, top + .32, .03, 0, p.r.random() * TAU); p.sheet([[[0, 0, -.02], [0, -.02, 0], [0, 0, .02]], [[.34, .24, -.24], [.36, .13, 0], [.34, .24, .24]], [[.74, .24, -.26], [.78, .12, 0], [.74, .24, .26]], [[1.16, .02, -.03], [1.2, -.03, 0], [1.16, .02, .03]]], 0x6f8a48, ang=20); p.pop()
     p.pop(); p.fine = f
-@part('goodsA', seed=11, fine=1, reach=.12)                                        # a basket heaped with round fruit
+@part('goodsA', seed=11, fine=.5, reach=.12)                                        # a basket heaped with round fruit
 def _(p):
     basket(p, .235, .13); n = 0
     for ring, m, y in ((.155, 7, .150), (.085, 4, .215), (0, 1, .262)):
         for i in range(m): a = i / m * TAU + ring * 9; r = .068 + p.j(.006); fruit(p, 'kaki' if ring == .085 and i == 1 else 'apple', r, T([1, .86, 1.1][n % 3]), math.cos(a) * ring, y, math.sin(a) * ring, leaf=n % 4 == 0); n += 1
-@part('goodsE', seed=18, fine=1, reach=.12)                                        # a basket of buns, each pinched together on top
+@part('goodsE', seed=18, fine=.5, reach=.12)                                        # a basket of buns, each pinched together on top
 def _(p):
     basket(p, .235, .10); n = 0
     for ring, m, y in ((.158, 6, .130), (.062, 3, .195)):
@@ -94,22 +94,22 @@ def _(p):
     for i in range(5):
         z = -.125 + i * .062; y = .078 + (i % 2) * .018; s = 1 if i % 3 else -1; P = [[s * x, y + .012 * math.sin(x * 9 + i), z + .014 * math.sin(x * 7 + i)] for x in (-.2, -.16, -.08, .02, .11, .155, .175)]; p.tube(P, [.006, .028, .040, .038, .020, .010, .012], 7, T([1, .84, 1.1][i % 3]), flat=1.0, ang=80)
         p.sheet([[[s * .165, y + .012, z - .004], [s * .165, y - .006, z + .006]], [[s * .235, y + .04, z - .012], [s * .235, y - .02, z + .014]]], T(.7)); 
-@part('goodsC', seed=13, fine=1, reach=.12)                                        # rolls of cloth
+@part('goodsC', seed=13, fine=.5, reach=.12)                                        # rolls of cloth
 def _(p):
     for i, (x, y, z, c) in enumerate(((-.09, .055, 0, T()), (.04, .055, .01, T1()), (.165, .05, -.01, T(.75)), (-.02, .148, 0, T1(.86)), (.10, .145, .012, T(1.12)))):
         L = .2 + p.j(.015); p.push(x, y, z, math.pi / 2, p.j(.06)); E = [(0, .03), (.012, .03), (.014, .001), (.022, 0), (.024, .008), (.031, .006), (.032, .010), (.039, .007), (.040, .011), (.047, .008), (.054, .015)]; e = [dim(CREAM, .4), dim(CREAM, .6), CREAM, dim(CREAM, .6), dim(c, .84), dim(c, .62), dim(c, .84), dim(c, .62), dim(c, .84), c]     # rolled up: one sees the turns at the end
-        p.fine = 0; p.lathe([(q, h - L) for q, h in E] + [(q, L - h) for q, h in E[::-1]], 18, e + [c] + e[::-1], ang=50); p.fine = 1; p.pop()
+        p.fine = 0; p.lathe([(q, h - L) for q, h in E] + [(q, L - h) for q, h in E[::-1]], 18, e + [c] + e[::-1], ang=50); p.fine = .5; p.pop()
         p.sheet([[[x + .05, y + .02, z - L * .9], [x + .05, y + .02, z + L * .9]], [[x + .062, y - .02, z - L * .88], [x + .062, y - .02, z + L * .88]]], c if i % 2 else (c[0], c[1] * .9))
-@part('goodsD', seed=14, fine=1, reach=.12)                                        # stacked bowls and a small jar
+@part('goodsD', seed=14, fine=.5, reach=.12)                                        # stacked bowls and a small jar
 def _(p):
     for x, z, m, r in ((-.13, .02, 4, .1), (.09, .08, 3, .085)):
         for i in range(m): p.push(x + p.j(.006), i * .034, z + p.j(.006), p.j(.05), 0, p.j(.05)); p.lathe([(0, .012), (r * .42, 0), (r * .48, .012), (r * .92, .055), (r, .085), (r * .95, .088), (r * .8, .05), (0, .03)], 13, [CREAM, CREAM, T(), T(), T(.7), CREAM, dim(CREAM, .8)], ang=70); p.pop()
     p.push(.06, 0, -.1, k=.42); jar(p, [(0, .02), (.13, 0), (.165, .015), (.215, .16), (.26, .36), (.27, .52), (.235, .66), (.165, .74), (.12, .8), (.13, .86), (.1, .87), (0, .8)], seg=16, glaze=(6, 9)); p.pop()
-@part('basket', seed=15, fine=1, ground=True)                                      # a big carrying basket with a handle, half full
+@part('basket', seed=15, fine=.5, ground=True)                                      # a big carrying basket with a handle, half full
 def _(p):
     basket(p, .27, .32, rows=6, seg=20); p.tube([[-.265, .31, 0], [-.27, .5, .01], [-.16, .66, .015], [0, .70, .01], [.16, .66, 0], [.27, .5, .01], [.265, .31, 0]], .021, 6, 0x9a7a4c); n = 0
     for i in range(9): a = i * 2.4; q = .05 + .16 * math.sqrt(i / 9); fruit(p, ['apple', 'pear', 'apple'][i % 3], .082, T([1, .86, 1.1][i % 3]), math.cos(a) * q, .325 + .04 * (1 - q / .2), math.sin(a) * q, lean=.8, leaf=i % 5 == 1)
-@part('sack', seed=16, fine=1, ground=True)
+@part('sack', seed=16, fine=.5, ground=True)
 def _(p):
     P = [(0, .01), (.2, 0), (.272, .05), (.298, .16), (.285, .29), (.235, .41), (.14, .495), (.082, .525), (.075, .545), (.10, .575), (.145, .635), (.162, .668), (.14, .668), (.06, .59), (0, .575)]; ph = p.r.random(4) * TAU
     def bend(a, r, h):                                                           # gathered at the neck: folds run down from the cord and up into the mouth, and the belly sags to one side
@@ -125,11 +125,11 @@ def lantern(p, n, sg):
     for i in range(n + 1):
         t = i / n * 2 - 1; pr.append((f(t), t * H))
         if i < n: t2 = (i + .5) / n * 2 - 1; pr.append((f(t2) - .013, t2 * H))
-    p.lathe(pr, sg, T(), ang=80, mat=1)
+    q = p.fine; p.fine = 0; p.lathe(pr, 14 if q else sg, T(), ang=80, mat=1); p.fine = q                      # the paper is flat between the ribs: more points along it would show nothing
     for i in range(1, n): t = i / n * 2 - 1; r = f(t) + .004; p.lathe([(r, t * H - .006), (r, t * H + .006)], sg, 0x7a4b30, ang=60)
     r = R * .48; p.lathe([(r + .02, H - .012), (r + .02, H + .032), (0, H + .05)], sg, 0x3a2a24, ang=40); p.lathe([(0, -H - .04), (r + .018, -H - .03), (r + .018, -H + .010)], sg, 0x3a2a24, ang=40)
     p.tube([[0, H + .03, 0], [0, H + .29, 0]], .010, 3, 0x4a382c, cap=False); p.lathe([(0, -H - .235), (.03, -H - .235), (.024, -H - .15), (0, -H - .03)], 6, T(.6), ang=50)
-@part('lantern', seed=21, fine=1, ao=.5, gutter=1)
+@part('lantern', seed=21, fine=.5, ao=.5, gutter=1)
 def _(p): lantern(p, 6, 10)
 @part('lanternS', seed=21, ao=.5, gutter=1)                                # the same for the strings, which hang higher and farther off
 def _(p): lantern(p, 4, 8)
