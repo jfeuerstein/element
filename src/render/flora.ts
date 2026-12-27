@@ -25,6 +25,8 @@ const BARK = 0x74584a, BARK2 = 0x64544e, BARK3 = 0x83644c;
 class Tree extends Geo {
   card: number[] = []; leafy: number[] = [];
   /** What has been put down so far is wood (-1): it is drawn with bark. Or stone (-2): that has its beds drawn. */
+  /** a low plant: what is near the lens or before the hero goes down as one bush, not leaf by leaf (CARD_OUT) */
+  low() { this.fill(); this.leafy = this.leafy.map(v => (v > 0.5 ? v + 0.5 : v)); return this; }
   bark(kind = -1) { while (this.leafy.length < this.p.length / 3) { this.leafy.push(kind); this.card.push(0, 0, 0, 0); } return this; }
   private fill() { while (this.leafy.length < this.p.length / 3) { this.leafy.push(0); this.card.push(0, 0, 0, 0); } }
   leafCard(x: number, y: number, z: number, n: P3, size: number, tile: number, col: number, k = 1, up = 0.5) {
@@ -74,9 +76,9 @@ const MODELS: Record<string, { hi: () => THREE.BufferGeometry; lo: () => THREE.B
       const A: P3 = [-w, 0, 0], B: P3 = [w, 0, 0], C: P3 = [w * 1.3, h * 0.55, l * 0.4], D: P3 = [-w * 1.3, h * 0.55, l * 0.4], E: P3 = [w, h * 0.9, l], F: P3 = [-w, h * 0.9, l]; g.quad(A, B, C, D, c); g.quad(B, A, D, C, c); // narrow at the foot, widest half way, and every fourth one has snapped over
       if (bent) { const T: P3 = [w * 2, h * 0.66, l + 0.36]; g.quad(D, C, E, F, c2); g.quad(C, D, F, E, c2); g.tri(F, E, T, c2); g.tri(E, F, T, c); } else { const T: P3 = [0, h * 1.08, l * 1.35]; g.tri(D, C, T, c2); g.tri(C, D, T, c2); }
       if (i % 4 === 0) { g.tube([[0, 0, 0], [0.02, h * 0.6, 0.03], [0.06, h * 1.2, 0.09]], 0.014, 0.009, 3, 0x8a8a54); g.cyl(0.028, 0.02, 0.2, 5, 0x8a7a4c, 0.06, h * 1.2 - 0.06, 0.09) /* near the colour of the stems: from afar those are too thin to draw, and dark heads would hang in the air */; } g.pop(); } }), lo: () => G(g => { g.cyl(0.4, 0.1, 1.2, 4, 0x9c9d66, 0, 0, 0, false); }) },
-  bush: { hi: () => G(g => { for (const [x, y, z, r, c] of [[0, 0.5, 0, 0.85, 0x64824f], [0.75, 0.35, 0.2, 0.6, 0x768f57], [-0.65, 0.35, -0.3, 0.65, 0x58764c]]) g.crown(x, y, z, r, 0.8, c, 0, 8, 0.7); }), lo: () => G(g => { g.crown(0, 0.45, 0, 0.95, 0.7, 0x64824f, 0, 4, 0.85); }) },
+  bush: { hi: () => G(g => { for (const [x, y, z, r, c] of [[0, 0.5, 0, 0.85, 0x64824f], [0.75, 0.35, 0.2, 0.6, 0x768f57], [-0.65, 0.35, -0.3, 0.65, 0x58764c]]) g.crown(x, y, z, r, 0.8, c, 0, 8, 0.7); g.low(); }), lo: () => G(g => { g.crown(0, 0.45, 0, 0.95, 0.7, 0x64824f, 0, 4, 0.85); g.low(); }) },
   /** a bush of the hills that fall in steps (outcrops.ts): darker than the grass, so it is seen as one shape */
-  thicket: { hi: () => G(g => { for (const [x, y, z, r, c] of [[0, 0.5, 0, 0.85, 0x4a6a44], [0.7, 0.35, 0.2, 0.6, 0x55744a]]) g.crown(x, y, z, r, 0.8, c, 0, 8, 0.75); }), lo: () => G(g => { g.crown(0, 0.45, 0, 0.95, 0.75, 0x4a6a44, 0, 4, 0.85); }) },
+  thicket: { hi: () => G(g => { for (const [x, y, z, r, c] of [[0, 0.5, 0, 0.85, 0x4a6a44], [0.7, 0.35, 0.2, 0.6, 0x55744a]]) g.crown(x, y, z, r, 0.8, c, 0, 8, 0.75); g.low(); }), lo: () => G(g => { g.crown(0, 0.45, 0, 0.95, 0.75, 0x4a6a44, 0, 4, 0.85); g.low(); }) },
   rock: { r: 1.1, h: 1.2, hi: () => G(g => { g.part('rockA'); g.bark(-2); }), lo: () => G(g => { g.blob(1.2, 0xa99583, 0, 0.25, 0, 0.75, 0.2, 0, 0.35, true); }) },
   crag: { r: 1.1, h: 1.4, hi: () => G(g => { g.part('rockB'); g.bark(-2); }), lo: () => G(g => { g.blob(1.1, 0xa08d7d, 0, 0.35, 0, 0.95, 0.2, 0, 0.35, true); }) },
   cliffA: crag('cliffA'), cliffB: crag('cliffB'), cliffC: crag('cliffC'), scree: crag('scree'),
@@ -190,18 +192,26 @@ export class Flora {
 }
 
 const CARD_PARS = 'attribute vec4 aCard; attribute float aLeaf; varying vec2 vLuv; varying float vLeaf;';
-const CARD_UV = 'vLeaf = aLeaf; { float tl = max( floor( aLeaf )-1., 0. ); vLuv = ( aCard.xy*.49+.5 + vec2( mod( tl, 2. ), 1.-floor( tl*.5 ) ) )*.5; }';
+const CARD_UV = '/* a card of a low plant carries half a step more: low plants give way whole, see CARD_OUT */ float lowP = aLeaf > .5 && fract( aLeaf ) > .45 ? 1. : 0.; vLeaf = aLeaf-.5*lowP; { float tl = max( floor( aLeaf )-1., 0. ); vLuv = ( aCard.xy*.49+.5 + vec2( mod( tl, 2. ), 1.-floor( tl*.5 ) ) )*.5; }';
 /** Spread the card in the plane of the eye (or of the sun, for its shadow). */
 const CARD_OUT = `if( aLeaf > .5 ){ float cs = length( modelMatrix[0].xyz );
   #ifdef USE_INSTANCING
     cs *= length( instanceMatrix[0].xyz );
   #endif
-  float rl = aCard.w + sin( uTime*1.1 + position.x*2.1 + position.z*1.7 )*.045; vec2 q = mat2( cos( rl ), sin( rl ), -sin( rl ), cos( rl ) )*aCard.xy*aCard.z*cs*( .12+.88*smoothstep( .8, 3.4, -mvPosition.z ) ) /* what comes close to the lens draws in, so from inside a crown one sees leaves and not one leaf */;
+  float rl = aCard.w + sin( uTime*1.1 + position.x*2.1 + position.z*1.7 )*.045; vec2 q = mat2( cos( rl ), sin( rl ), -sin( rl ), cos( rl ) )*aCard.xy*aCard.z*cs*( lowP > .5 ? 1. : .12+.88*smoothstep( .8, 3.4, -mvPosition.z ) ) /* what comes close to the lens draws in, so from inside a crown one sees leaves and not one leaf */;
   #ifdef REACH
     { float h = fract( abs( aCard.w )*17.31 )*.6; q *= smoothstep( h, h+.4, gIn ); }
   #endif
   #ifdef SEE
-    vec3 hv = ( viewMatrix*vec4( uSee.xyz, 1. ) ).xyz; float ht = dot( mvPosition.xyz, hv )/max( .01, dot( hv, hv ) ); vec3 hd = ( mvPosition.xyz-hv*ht )*vec3( 1., .66, 1. ); q *= 1.-uSee.w*step( 0., ht )*smoothstep( 1.02, .9, ht )*smoothstep( .75, .1, length( hd )-.62*ht-aCard.z*cs*.5 ); /* and what stands between the lens and the hero shrinks to nothing, in a cone as wide as a person */
+    vec3 hv = ( viewMatrix*vec4( uSee.xyz, 1. ) ).xyz, on = mvPosition.xyz; float wide = aCard.z*cs*.5, whole = 1.;
+    #ifdef USE_INSTANCING
+      vec3 foot = ( viewMatrix*modelMatrix*vec4( instanceMatrix[3].xyz, 1. ) ).xyz, up = ( viewMatrix*vec4( 0., 1., 0., 0. ) ).xyz; if( lowP > .5 ){ on = foot+up*.45*cs; wide = .95*cs; whole = smoothstep( .9, 2.1, length( on )-.8*cs ); }
+    #endif
+    float ht = dot( on, hv )/max( .01, dot( hv, hv ) ); vec3 hd = ( on-hv*ht )*vec3( 1., .66, 1. ); float keep = 1.-uSee.w*step( 0., ht )*smoothstep( 1.02, .9, ht )*smoothstep( .75, .1, length( hd )-.62*ht-wide );
+    #ifdef USE_INSTANCING
+      if( lowP > .5 ){ keep = min( keep, mix( 1., whole, uSee.w ) ); keep = smoothstep( .15, .85, keep ); mvPosition.xyz = mix( foot-up*.3*cs, mvPosition.xyz, keep ); }
+    #endif
+    q *= keep; /* and what stands between the lens and the hero shrinks to nothing, in a cone as wide as a person */
   #endif
   mvPosition.xy += q; gl_Position = projectionMatrix*mvPosition; }`;
 let LEAF: THREE.Texture | null = null; const leafTex = () => (LEAF ??= leafTexture());
