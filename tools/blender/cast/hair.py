@@ -71,12 +71,12 @@ class Do:
     def b(s, x, y, off=2., air=False): return s.see(np.array([x / 1000, y / 1000, -.22]), np.array([0, 0, 1.]), off / 1000, air)         # from behind
     def l(s, z, y, off=2., air=False): return s.see(np.array([.18, y / 1000, z / 1000]), np.array([-1., 0, 0]), off / 1000, air)         # their left side, z + towards the face
     def r(s, z, y, off=2., air=False): return s.see(np.array([-.18, y / 1000, z / 1000]), np.array([1., 0, 0]), off / 1000, air)         # their right side
-    def add(s, P, F, c=HAIR, N=None, G=None, sway=None, L=.85, to='parts', K=3, S=None, rad=.45, cen=None):
+    def add(s, P, F, c=HAIR, N=None, G=None, sway=None, L=.85, to='parts', K=3, S=None, rad=.45, cen=None, U=None):
         if cen is None and to == 'beard': y = np.asarray(P)[:, 1]; cen = np.stack([y * 0, np.minimum(y, .030) - .020, y * 0 + .005], 1)      # a beard is round about its own middle, not about that of the head, or it looks at the ground
         n = len(P); N0 = normals(P, F); o = unit(P - (np.array([0, .100, -.012]) if cen is None else cen)); N = unit(N0 * (1 - rad) + o * rad) if N is None else N; W = np.zeros((n, 30)); sw = np.zeros(n) if sway is None else sway; W[:, J['tail']] = sw; W[:, J['head']] = 1 - sw
         if to == 'beard': W = s.jaww(P)
         if to == 'stache': t = clamp((np.abs(P[:, 0]) - .001) / .006); W[:] = 0; W[:, J['head']] = 1 - t; W[P[:, 0] > 0, J['mL']] = t[P[:, 0] > 0]; W[P[:, 0] <= 0, J['mR']] = t[P[:, 0] <= 0]; to = 'beard'
-        getattr(s, to).append(dict(air=cen is not None or s.loose, P=P, F=np.array([list(f) + [-1] * (4 - len(f)) for f in F]), C=(np.full(len(F), c) if np.isscalar(c) else np.asarray(c)) + 16 * s.opt, W=W, N=N, U=N0, L=np.full(n, L) if np.isscalar(L) else L, K=np.full(n, K), G=np.zeros((n, 4)) if G is None else G, S=np.zeros(n) if S is None else S))
+        getattr(s, to).append(dict(air=cen is not None or s.loose, P=P, F=np.array([list(f) + [-1] * (4 - len(f)) for f in F]), C=(np.full(len(F), c) if np.isscalar(c) else np.asarray(c)) + 16 * s.opt, W=W, N=N, U=N0 if U is None else U, L=np.full(n, L) if np.isscalar(L) else L, K=np.full(n, K), G=np.zeros((n, 4)) if G is None else G, S=np.zeros(n) if S is None else S))
     def jaww(s, P):
         p = s.p; f = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(clamp((x - a) / (b - a))); jw = f(p.my - .0005, p.my - .013, P[:, 1]) * f(.012, .048, P[:, 2] + np.abs(P[:, 0]) * .12 + np.maximum(0, p.cy - P[:, 1]) * .6); W = np.zeros((len(P), 30)); W[:, J['jaw']] = jw; W[:, J['head']] = 1 - jw; return W
     def face(s, x, y, off=0.):
@@ -266,15 +266,19 @@ class Do:
                 q = s.at(a, c[i][1], .0034); c[i] = q if np.hypot(q[0], q[2] - .01) > np.hypot(c[i][0], c[i][2] - .01) else c[i]
             G.append(c)
         G = np.array(G).transpose(1, 0, 2); m = len(A); P = G.reshape(-1, 3); F = [[i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j] for i in range(n - 1) for j in range(m - 1)]; N = normals(P, np.array(F)); F = F if (N * (P - np.array([0, .02, .02]))).sum() > 0 else [f[::-1] for f in F]; s.num += 1; s.under = (top, end, chin); tt = np.repeat(np.linspace(0, 1, n), m); G4 = np.zeros((len(P), 4)); s.add(P, F, HAIR, G=G4, to='beard', rad=.35, cen=np.array([0, .04, .01]))
-    def mass(s, top, hem, out, cuts, jaw=None, n=17, step=3.4, point=.008, groove=.0022, full=.005, cut=.0030, from_=.42, L=.85):
-        """A beard as it is drawn: one body with a clean edge on the cheek, a hem cut into points of unequal length, and a few short lines running up from between them. top: (angle, height) of its upper edge; hem: (angle, half width, height, depth) of its lower edge; out: (angle, how far it stands off at the jaw), all without the sign of the angle; cuts: signed angles where one point ends and the next begins; full how round it is between the jaw and the hem."""
+    def mass(s, top, hem, out, cuts, jaw=None, n=17, step=3.4, point=.008, groove=.0022, full=.005, cut=.0030, from_=.42, L=.85, brim=False):
+        """A beard as it is drawn: one body with a clean edge on the cheek, a hem cut into points of unequal length, and a few short lines running up from between them. top: (angle, height) of its upper edge; hem: (angle, half width, height, depth) of its lower edge; out: (angle, how far it stands off at the jaw), all without the sign of the angle; cuts: signed angles where one point ends and the next begins; full how round it is between the jaw and the hem. brim: top holds a drawn, frayed edge (h.brim), so every corner of it is kept."""
         p = s.p; tab = lambda T, x, k=1: float(np.interp(abs(x), [q[0] for q in T], [q[k] for q in T])); end = max(abs(cuts[0]), abs(cuts[-1])); s.under = (lambda b: tab(top, b), end, p.cy); jaw = jaw or [(0, p.cy + .004), (30, p.cy + .007), (55, p.cy + .022), (75, p.cy + .038), (90, p.cy + .046)]
         cols, G, idn = [], [], []; rnd = np.random.default_rng(len(cuts) * 7 + 3)
         for i, (a0, a1) in enumerate(zip(cuts[:-1], cuts[1:])):
             s.num += 1; m = max(4, int(np.ceil((a1 - a0) / step)) + 1); ln = rnd.uniform(-.45, .45); pt = point * (a1 - a0) / 15 * rnd.uniform(.75, 1.25)
-            for u in np.linspace(-1, 1, m):
-                a = lerp(a0, a1, (u + 1) / 2); sg = 1 if a >= 0 else -1; b = abs(a); d = abs(u - ln) / (1 + ln if u < ln else 1 - ln); edge = float(clamp((end - b) / 6)); yt = tab(top, b) + cut * (abs(((a / 6.5 + 50) % 1) * 2 - 1) - .5) * float(clamp((b - 24) / 10)); o = tab(out, b) * (.25 + .75 * edge); yj = min(tab(jaw, b), yt - .004)
-                h = np.array([sg * tab(hem, b, 1), tab(hem, b, 2) + pt * d ** 1.25, tab(hem, b, 3)]); q0 = s.at(a, yt, -.0006); q1 = s.at(a, lerp(yt, yj, .22), o * .55 + .0008); q2 = s.at(a, lerp(yt, yj, .62), o * .92); q3 = s.at(a, yj, o); w = unit(np.array([q3[0], 0, q3[2] - .015])); q4 = lerp(np.array(q3), h, .5) + w * full * edge; inn = s.at(a, max(yj - .004, -.03), -.004); c = curve([q0, q1, q2, q3, q4, h, lerp(h, np.array(inn), .4) + [0, .001, -.002], inn], 3 * n)[::3]; c = np.array(c)
+            us = np.linspace(-1, 1, m)
+            if brim: us = np.unique(np.round(np.concatenate([us, [(z * g - a0) / (a1 - a0) * 2 - 1 for z, _ in top for g in (1, -1)]]), 4)); us = us[(us >= -1) & (us <= 1)]
+            for u in us:
+                a = lerp(a0, a1, (u + 1) / 2); sg = 1 if a >= 0 else -1; b = abs(a); d = abs(u - ln) / (1 + ln if u < ln else 1 - ln); edge = float(clamp((end - b) / 6)); yt = tab(top, b) + cut * (abs(((a / 6.5 + 50) % 1) * 2 - 1) - .5) * float(clamp((b - 24) / 10)); o = tab(out, b) * (.25 + .75 * edge); yj = min(tab(jaw, b), yt - .004); o *= float(clamp((yt - yj) / .024, .35, 1)) if brim else 1
+                h = np.array([sg * tab(hem, b, 1), tab(hem, b, 2) + pt * d ** 1.25, tab(hem, b, 3)]); q0 = s.at(a, yt, -.0006); q1 = s.at(a, lerp(yt, yj, .22), o * .55 + .0008); q2 = s.at(a, lerp(yt, yj, .62), o * .92); q3 = s.at(a, yj, o)
+                if brim and b < 62: j_ = s.at(a, max(yj, p.cy + .012), o); q3 = X(max(abs(j_[0]), abs(q3[0])) * sg, yj, max(j_[2], q3[2]))      # hair does not follow the chin in under itself
+                w = unit(np.array([q3[0], 0, q3[2] - .015])); q4 = lerp(np.array(q3), h, .5) + w * full * edge; inn = s.at(a, max(yj - .004, -.03), -.004); c = curve([q0, q1, q2, q3, q4, h, lerp(h, np.array(inn), .4) + [0, .001, -.002], inn], 3 * n)[::3]; c = np.array(c)
                 k = int(np.argmin(np.abs(c - h).sum(1))); c[k] = h; T = np.arange(n) / max(1, k)
                 for j in range(1, k + 1):
                     if c[j][1] > p.cy + .001: g_ = s.at(a, c[j][1], .0030); c[j] = g_ if np.hypot(g_[0], g_[2] - .01) > np.hypot(c[j][0], c[j][2] - .01) else c[j]
@@ -283,7 +287,7 @@ class Do:
         M = len(cols); P = np.array(cols).transpose(1, 0, 2).reshape(-1, 3); F = [[r_ * M + j, r_ * M + j + 1, (r_ + 1) * M + j + 1, (r_ + 1) * M + j] for r_ in range(n - 1) for j in range(M - 1) if not (idn[j][0] != idn[j + 1][0])]; N = normals(P, np.array(F)); F = F if (N * (P - np.array([0, .02, .02]))).sum() > 0 else [f[::-1] for f in F]
         G4 = np.zeros((len(P), 4))
         for j, (k, u, T) in enumerate(idn): G4[j::M, 0] = np.minimum(T, 1); G4[j::M, 1] = k * 4 + u * .98
-        s.add(P, F, HAIR, G=G4, to='beard', rad=.55, L=L)
+        s.add(P, F, HAIR, G=G4, to='beard', rad=.92 if brim else .55, L=L)
     def wool(s, top, low, cuts, n=15, step=4.2, point=.010, cut=0., groove=.0020, L=.85, rad=.80, lo=.0045, hi=.024, lift=8., body=None):
         """Short thick hair as one body: from its upper edge down to a hem that is cut into points of unequal length. top and low: (angle without its sign, height); cuts: angles from one side of the head round behind to the other (74 .. 286) where one point ends and the next begins; it stands off as the drawing says (h.drawn first), lift mm below its upper edge it has reached its body; cut lets the upper edge run in small points too."""
         tab = lambda T, x: float(np.interp(x, [q[0] for q in T], [q[1] for q in T])); arc = lambda y: y - CY0 if y < CY0 else RT * float(np.arcsin(min(1, (y - CY0) / RT))); inv = lambda g: CY0 + g if g < 0 else CY0 + RT * float(np.sin(min(np.pi / 2, g / RT))); un = lambda a: a if a <= 180 else 360 - a; rnd = np.random.default_rng(len(cuts) * 5 + 1); cols, idn = [], []
@@ -298,6 +302,50 @@ class Do:
         M = len(cols); P = np.array(cols).transpose(1, 0, 2).reshape(-1, 3); F = [[r_ * M + j, r_ * M + j + 1, (r_ + 1) * M + j + 1, (r_ + 1) * M + j] for r_ in range(n - 1) for j in range(M - 1) if idn[j][0] == idn[j + 1][0]]; N = normals(P, np.array(F)); F = F if (N * (P - np.array([0, .10, -.012]))).sum() > 0 else [f[::-1] for f in F]; G4 = np.zeros((len(P), 4))
         for j, (k, u, T) in enumerate(idn): G4[j::M, 0] = T; G4[j::M, 1] = k * 4 + u * .98
         s.add(P, F, HAIR, G=G4, rad=rad, L=L)
+    def brim(s, pts, more=()):
+        """The upper edge of a beard read off the front of a drawing: (x, height) in mm on one half of the face -> (angle, height) for mass(); more: what follows round the side."""
+        o = []
+        for x, y in pts: q = s.face(x / 1000, y / 1000); o.append((float(np.degrees(np.arctan2(q[0], q[2] - CZ))), y / 1000))
+        for i in range(1, len(o)): o[i] = (max(o[i][0], o[i - 1][0] + .15), o[i][1])
+        return o + [q for q in more if q[0] > o[-1][0] + 1]
+    def strip(s, up, lo, th=.0060, n=30, rows=8, to='stache', hang=None, cuts=None, groove=.0014, dent=.45, L=.8, rad=.35, side=.12):
+        """Hair cut out as it is drawn from the front: up and lo are its two edges, (x, height) in mm from the middle outwards on one half of the face, with every point and notch of a frayed edge written down. It lies on the face and is th thick in the middle. A moustache runs along the strip; with hang (|x| mm, depth m) of the lower edge it is a beard that runs from one edge to the other and hangs free below the chin; cuts: where one lock ends and the next begins, 0 middle .. 1 outer end."""
+        p = s.p; U, W = np.array(up, float) / 1000, np.array(lo, float) / 1000
+        def par(Q):
+            q = Q.copy()
+            for _ in range(3): q[1:-1] = q[1:-1] * .5 + (q[:-2] + q[2:]) * .25
+            d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]); return d / d[-1]
+        cu, cw = par(U), par(W); t = np.unique(np.round(np.concatenate([cu, cw, np.linspace(0, 1, n)]), 4)); keep = set(np.round(np.concatenate([cu, cw]), 4)); t = np.array([a for i, a in enumerate(t) if a in keep or not any(abs(a - b) < .35 / n for b in keep)]); m = len(t); R = np.linspace(0, 1, rows); beard = hang is not None; yc = p.cy + .006; cuts = list(cuts or [])
+        def soft(Q, c, sig):                                                # the run of an edge without its teeth
+            g = np.linspace(0, 1, 121); q = np.stack([np.interp(g, c, Q[:, k]) for k in (0, 1)], 1); e = np.arange(-30, 31); w = np.exp(-(e / sig) ** 2 / 2); w /= w.sum(); a = np.concatenate([2 * q[0] - q[30:0:-1], q, 2 * q[-1] - q[-2:-32:-1]]); a = np.stack([np.convolve(a[:, k], w, 'valid') for k in (0, 1)], 1); return lambda t: np.array([np.interp(t, g, a[:, 0]), np.interp(t, g, a[:, 1])])
+        us, ws = soft(U, cu, 2.4 if beard else 5.), soft(W, cw, 2.4 if beard else 5.)
+        for sg in (1, -1):
+            P = np.zeros((rows + 3, m, 3)); G4 = np.zeros((rows + 3, m, 4)); NN = np.zeros((rows + 3, m, 3)); OO = np.zeros((rows + 3, m, 3)); LL = np.full((rows + 3, m), L); zl = np.zeros(rows + 3); s.num += 1; nk = s.num; s.num += len(cuts) + 1
+            for j, a in enumerate(t):
+                A = np.array([np.interp(a, cu, U[:, 0]), np.interp(a, cu, U[:, 1])]); B = np.array([np.interp(a, cw, W[:, 0]), np.interp(a, cw, W[:, 1])]); As, Bs = us(a), ws(a); wd = float(np.linalg.norm(B - A)); end = float(clamp((1 - a) / side)) ** .5; k = sum(a >= c for c in cuts); ends = [0] + cuts + [1]; v = (a - ends[k]) / max(1e-6, ends[k + 1] - ends[k]) * 2 - 1
+                zc = zo = None
+                for i, r in enumerate(R):
+                    a_, b_ = lerp(A, As, min(1, r / .22)), lerp(B, Bs, min(1, (1 - r) / .16)); x, y = a_ + (b_ - a_) * r; d0, d1 = r * wd, (1 - r) * wd
+                    if not beard: h = th * min(1, wd / .010) ** .6 * (float(np.sin(np.pi * clamp(r * .92 + .04))) ** .62) * (.35 + .65 * end) * (1 - dent * float(np.exp(-(a / .055) ** 2))); h = -.0007 if i in (0, rows - 1) else h + .0008
+                    else:
+                        h = th * float(clamp(d0 / .012)) ** .5 * (.30 + .70 * float(clamp(d1 / .022)) ** .7) * (.25 + .75 * end); h -= groove * abs(v) ** 5 * float(sstep(.25, .7, r)) * (0 if (k == 0 and v < 0) or (k == len(cuts) and v > 0) else 1); h = -.0007 if i == 0 else h
+                    if y > yc or not beard: q = s.face(x, y); z = q[2]; z = max(z, zo - 1.1 * abs(y - yo)) if beard and zo is not None else z; zc = (y, z); zo, yo = z, y
+                    else:
+                        if zc is None: zc = (yc, max(s.face(x, yc)[2], s.face(x * .96, yc + .009)[2] - .004))
+                        f = clamp((zc[0] - y) / max(.004, zc[0] - B[1])); z = lerp(zc[1], float(np.interp(abs(B[0]) * 1000, [e[0] for e in hang], [e[1] for e in hang])), f * f * (3 - 2 * f)) + .004 * float(np.sin(np.pi * f))
+                    if j and a > .4 and (not beard or y > yc - .012): z = max(z, zl[i] - (.35 if beard else .15) * float(np.hypot(x - P[i, j - 1, 0], y - P[i, j - 1, 1])))
+                    zl[i] = z; w = unit(np.array([x * 1.1, 0, max(.012, z - CZ - .012)])); P[i, j] = np.array([x, y, z]) + w * h; dr = unit(np.append(Bs - As, 0.)); f_ = lerp(-1, 1, r)
+                    NN[i, j] = unit(w + dr * f_ * .85 - dr * .10) if not beard else unit(unit(np.array([x * 1.5, 0, .045])) + np.array([0, -1, 0]) * (.55 * max(0, r - .45) - .30 * max(0, .2 - r) * 5)); OO[i, j] = unit(w * .55 + dr * f_ * 1.) if abs(f_) > .6 else unit(w + dr * f_ * .5); LL[i, j] = L * (.0 if i == rows - 1 and not beard else 1)
+                    G4[i, j, 0] = a if not beard else r; G4[i, j, 1] = (nk + (k if beard else 0)) * 4 + (v if beard else r * 2 - 1) * .98
+                a0, b0 = P[0, j].copy(), P[rows - 1, j].copy(); w = np.array([0, 0, -1.])
+                for e, r in enumerate((.92, .5, .04)):
+                    x, y = A + (B - A) * r; q = lerp(a0, b0, r)
+                    if beard: i0 = min(rows - 1, int(round(r * (rows - 1)))); q = P[i0, j].copy(); q[2] -= th * (.5 if r > .9 else 1.5) if y < yc else th + .003
+                    else: q = q + w * .005
+                    P[rows + e, j] = q; NN[rows + e, j] = NN[min(rows - 1, int(round(r * (rows - 1)))), j]; OO[rows + e, j] = unit(np.array([x, 0, -.03])) if beard else unit(np.array([0, 0, -1.])); LL[rows + e, j] = L if beard else 0; G4[rows + e, j] = G4[min(rows - 1, int(round(r * (rows - 1)))), j]
+            P[:, :, 0] *= sg; NN[:, :, 0] *= sg; OO[:, :, 0] *= sg; Q = P.reshape(-1, 3); H = rows + 3; F = [[(i % H) * m + j, (i % H) * m + j + 1, ((i + 1) % H) * m + j + 1, ((i + 1) % H) * m + j] for i in range(H) for j in range(m - 1)]; N = normals(Q, np.array(F)); fr = N[m:(rows - 1) * m]; F = F if (fr[:, 2]).sum() > 0 else [f[::-1] for f in F]
+            s.add(Q, F, HAIR, G=G4.reshape(-1, 4), to=to, L=LL.reshape(-1), N=NN.reshape(-1, 3), U=OO.reshape(-1, 3), cen=np.array([0, p.my + .01, .03]) if to == 'stache' else None)
+        if beard and s.under is None: s.under = (lambda b, T=s.brim([(max(.5, x), y) for x, y in up]): float(np.interp(b, [q[0] for q in T], [q[1] for q in T])), float(np.degrees(np.arctan2(U[-1, 0], .06))), p.cy)
     def stache(s, pts, r, flat=.62, L=.8):
         """Both halves of a moustache: points (x, height over the mouth, off the face), r their half height along the way. It follows the lip all the way, not only where a point is given."""
         if all(len(q) < 4 for q in pts): t = np.linspace(0, 1, len(pts)); u = np.linspace(0, 1, 3 * len(pts) - 2); r = np.interp(u, t, r); pts = [(x, y, o + .0018) for x, y, o in curve(pts, len(u))]
