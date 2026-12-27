@@ -18,7 +18,7 @@ export const HAGGLERS: Person[] = wearing([
 ]);
 export const SEVENTH: Crew = { people: HAGGLERS, walkers: [], walks: [], frame: 7 };
 
-const F8 = FRAMES[7], Q8 = F8.b.level + QUAY, V = BATH, TINTS = [0xe8e2d0, 0xcfdcd6, 0xe6d3c0, 0xd6d8c2, 0xdcd3dc], EDGES = [0x7fa8a0, 0xb5654a, 0x6d7a9a, 0xc9953f, 0x7a5f7e];
+const F8 = FRAMES[7], Q8 = F8.b.level + QUAY, V = BATH, TINTS = [0xa9c6dc, 0xa3cdc4, 0xbcc2e4, 0xb3d2b4, 0xcdbfe0], EDGES = [0x7fa8a0, 0xb5654a, 0x6d7a9a, 0xc9953f, 0x7a5f7e];
 /** Whoever sits in the bath: in a long shirt that is shut at the neck, with sleeves to the wrists. Nobody goes in without one, and nobody is drawn without one. */
 const shirt = (n: number, o: Person['look'] = {}): Person['look'] => robe(TINTS[n % 5], EDGES[n % 5], o);
 const bathes = (n: number, a: number, r: number, does: Person['does'], o: Person['look'] = {}, up = 0, turn = 0) => P('sw.in' + n, does, V.x + Math.sin(a) * r, V.water - 0.86 + up, V.z + Math.cos(a) * r, a + PI + turn, shirt(n, o), { mood: n % 2 ? 17 : undefined, hours: [5, 23], dim: true });
