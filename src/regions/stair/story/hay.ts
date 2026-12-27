@@ -9,13 +9,12 @@ export const HAY = {
   /** Whoever has come along says one thing: on the way, or at the water. */ ally: { dao: '@dao ~n You said "a hand" as if it was a name.', tavik: '@tavik ~n At home we say, wet hay burns twice.', wick: '@wick ~J Again! ~n ...No? No.' } as Record<string, string>,
   bell: '*~n She counts the strokes. She does it the way one tries a door in the evening.', out: '~n Out, before it had finished. ~D It is good, when it is like that.',
   /** At the hole, by night. */ stalk: '*~n There is hay on your sleeve. One stalk falls in. You do not hear it arrive.', heard: '*~D You stand still. A very long way down somebody is counting. "Fifty-three," he says. "Fifty-four."', three: '"Fifty-three," he says.', four: '"Fifty-four."', title: 'A very good meadow',
-  use: { noon: 'Sit here until noon', night: 'Sit here until it is night', trough: 'Fill the ladle', rick: 'Tip it in', sink: 'Stand at the edge of the Sink', rest: 'Take the ladle' },
-  /** How one does it, once. */ help: (key: string) => `Hold <b>${key}</b> and the water rises. Let go, and it stands.`,
+  use: { noon: 'Sit here until noon', night: 'Sit here until it is night', trough: 'Fill the ladle', rick: 'Tip it in', sink: 'Stand at the edge of the Sink', rest: 'Take the ladle', lift: 'Lift the ladle', water: 'Hold: the water rises' },
   notes: { smoke: 'The youngest rick went in too green, and is cooking. It takes water from the trough, a hand at a time.', done: 'She lifted it all the way. It ran until it was light. I know now where it ran to.' },
 } as const;
 const smokes = (c: SC) => !!c.f.st_asked && !said(c, 'eda_meadow');
 export const beats: Beat[] = [
-  { id: 'ring_high', who: 'you', pass: true, when: () => true, *say() { yield '*~n High over your head there are iron rings in the wall, for boats. A swallow has built in one of them.'; } },
+  { id: 'ring_high', who: 'you', pass: true, when: c => !!c.f.st_lip, *say() { yield '*~n High over your head there are iron rings in the wall, for boats. A swallow has built in one of them.'; } },
   /** Her door, once one has been asked not to come. Before she can say what the hole is for there is something to be done. */
   { id: 'eda_ladle', who: 'eda', when: c => smokes(c) && !c.f.st_ladle, *say(c) {
     if (once(c, 'eda_hello')) yield '*~n The door opens before you have knocked. She is leaning on a ladle that is longer than she is.';

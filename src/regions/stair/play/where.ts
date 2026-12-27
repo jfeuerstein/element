@@ -29,7 +29,7 @@ export const STAND = {
   // Breadwater
   sela: at(F4, -136.2, 33.4, ROOM, H), selaOut: at(F4, left - 13.8, 29.6, B.quay, H), ilo4: at(F4, left - 13.6, 13.6, B.quay, H), iloWet: at(F4, left - 3.2, 9, B.quay, -H), teel: at(F4, left - 12.4, 25.3, B.quay, H), step: at(F4, left - YARD.step[0] + 0.3, YARD.step[1] - 0.2, B.two + 0.37, H),
   // the Sixth: on the stair with his can, up by the rope, and asleep on the third step of the first flight
-  gant: at(F6, -141.28, -57.3, 125.8, H), gantUp: bell(0.5, 0, -1.7, H * 0.6), gantSleep: bell(step(G0).x, step(G0).y - 0.2, step(G0).z - 0.45, facing(G0) + PI), imrae: at(F6, -26.4, -1.9, 124.8, H), /** in the morning, beside the page that is not finished: the sixth on the wall behind the Handles */ imraeWall: stone(2.3, -13.4, H),
+  gant: at(F6, -141.28, -57.3, 125.8, H), gantUp: bell(0.5, 0, -1.7, H * 0.6), gantSleep: bell(step(G0).x, step(G0).y - 0.2, step(G0).z - 0.45, facing(G0) + PI), imrae: at(F6, -26.4, -1.9, 124.8, H), /** before the Last Door, over her meadow: where else she is says play/hay.ts */ eda: at(FRAMES[11], -118.67, 56.67, 176.6, 1.45), /** in the morning, beside the page that is not finished: the sixth on the wall behind the Handles */ imraeWall: stone(2.3, -13.4, H),
 } as const;
 
 /** The gate of the First: the peg where the windle goes on, and where one stands to turn it. */
@@ -60,4 +60,6 @@ export const HATS: Spot[] = AUNTS.map(([, z]) => at(F4, B.W + 5, z, B.quay)), RI
 /** The places where one hears something before anybody speaks to one: how far up the river, or a spot. */
 export const HEAR = { gorge_in: 62, gorge_near: 150, bench: [300, -1180, 0, 118] as Spot };
 /** In Smallfry: on the street before its gate, and in the yard. */
+/** What is left of the landing place: rings and a ladder, high in the side of the mole. */
+Object.assign(PASS, { ring_high: at(FRAMES[11], -5.4, 60, 165) });
 Object.assign(PASS, { ten_all: at(F10, -61.8, 34, Y10), ten_aunts: at(F10, -62, 17, Y10), ten_hay: at(F10, -62, 17, Y10), ten_now: at(F10, -62, 4, Y10) });
