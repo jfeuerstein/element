@@ -210,7 +210,7 @@
     "picture": [2, "the water in the gutter: counted from the middle of the gutter"]
   },
   "src/regions/stair/places/hay.ts": {
-    "picture": [2, "the tones of the hay: counted from the middle of the meadow, where its mesh stands"]
+    "picture": [4, "the tones of the hay, and how high the short grass under it stands: counted from the middle of the meadow, where their meshes stand"]
   },
   "src/regions/stair/play/shoal.ts": {
     "copies": [1, "the water in forty pairs of hands: counted from where the hero stands, and there the mesh itself is put before each picture"]
