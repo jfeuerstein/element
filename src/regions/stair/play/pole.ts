@@ -5,7 +5,7 @@ import { inkMat } from '../../../render/ink';
 import { BED, GR } from '../places/green';
 import { FRAMES } from '../places/plan';
 /** The pole of the Eleventh as it bends, and what the gardens draw into the water. The rule is in game/gardens.ts, whoever holds it in play/green.ts. */
-type V3 = [number, number, number]; const F = FRAMES[10], LONG = 6.6, N = 26;
+type V3 = [number, number, number]; const F = FRAMES[10], LONG = 7.2, N = 26;
 /** A stem as long as three people: grey wood with its knots, a wrapping of green cloth where the hands go, a fork of horn below. It is built upright and laid along any curve. */
 export class Stem {
   mesh: THREE.Mesh; private parts: { P: THREE.BufferAttribute; O: THREE.BufferAttribute | null; of: Float32Array; out: Float32Array | null }[] = []; private C = Array.from({ length: N + 1 }, () => new THREE.Vector3()); private A = Array.from({ length: N + 1 }, () => new THREE.Vector3()); private B = Array.from({ length: N + 1 }, () => new THREE.Vector3());

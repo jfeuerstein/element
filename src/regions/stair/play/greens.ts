@@ -69,7 +69,7 @@ export const WAY: P2[] = [[-49, 14], [-23, -6], [-5, -22], [...up(-3.2, LAND.z1 
 export class Helm {
   i = 0; private plan: { s: P2; wx: number; wz: number; go: boolean; t: number; o: number } | null = null; private stuck: P2 | null = null; private wait = 0; private T = 0; wx = 0; wz = 0; mag = 0; held = false; /** pace on foot */ pace = 1.25;
   constructor(private w: Water, private p: Poling, private o: { brake?: boolean; think?: number; top?: number; way?: P2[]; /** how gently at the end */ soft?: number } = {}) { this.pace = o.brake === false ? 3.2 : 1.25; }
-  get way() { return this.o.way ?? WAY; }
+  get way() { return this.o.way ?? WAY; } /** Whoever takes the pole half way goes on from there. */ here() { const W = this.way, b = this.w.beds[Math.max(0, this.p.on)]; this.i = 0; while (this.i < W.length - 1 && hyp(W[this.i + 1][0] - b.x, W[this.i + 1][1] - b.z) < hyp(W[this.i + 1][0] - W[this.i][0], W[this.i + 1][1] - W[this.i][1])) this.i++; return this; }
   /** What she wants to do now; it lies in `wx`, `wz`, `mag` and `held`. */
   think(dt: number) {
     this.T += dt; this.wx = this.wz = this.mag = 0; this.held = false; const P = this.p, m = P.man, on = P.on; if (on < 0) return; const b = this.w.beds[on], W = this.way, brake = this.o.brake !== false; while (this.i < W.length - 1 && hyp(W[this.i][0] - b.x, W[this.i][1] - b.z) < 7) this.i++;
