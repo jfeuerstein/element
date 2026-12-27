@@ -1,16 +1,15 @@
 // What one walks on in the upper city, drawn in the surface of the ground and not modelled: each basin has the floor that its work has given it. The Seventh is boards over water, the Eighth big worn slabs with a runnel, the Ninth small setts with ink in the joints and the track of the hand carts, the Tenth stone that somebody scrubs every morning. One large face in the kit carries a number instead of a board (`Geo.ground`), and here the number says what is drawn on it.
 // Every joint is counted as the part of a pixel that it covers, so far off it goes over into the mean tone by itself and never flickers.
 import { BATH, FRAMES } from './places/plan';
-import { STEPS } from './places/ten';
 /** What a face is: the quay with the floor of its basin, a terrace or the lane behind the houses, the top of a lock wall, boards. */
 export const QUAYSIDE = 0, TERRACE = 1, CREST = 2, BOARDS = 3;
 /** So far a drawn floor lies over the height one walks on: the stones of the quay walls end there too, and not all of them level. */
 export const LIE = 0.014;
 /** The number for the kit: basins 7 to 10 have a floor of their own, all the others none. */
 export const floorOf = (n: number, what: number) => (n > 6 && n < 11 ? (n - 6) * 8 + what : 0);
-const f = (v: number) => v.toFixed(3), B = [7, 8, 9, 10].map(n => FRAMES[n - 1]), pick = (of: (b: (typeof B)[number]) => string) => `( bn < 1.5 ? ${of(B[0])} : bn < 2.5 ? ${of(B[1])} : bn < 3.5 ? ${of(B[2])} : ${of(B[3])} )`;
+const f = (v: number) => v.toFixed(3), pick = (of: (b: (typeof FRAMES)[number]) => string, B = [7, 8, 9, 10].map(n => FRAMES[n - 1])) => `( bn < 1.5 ? ${of(B[0])} : bn < 2.5 ? ${of(B[1])} : bn < 3.5 ? ${of(B[2])} : ${of(B[3])} )`;
 /** Where the runnel lies in the Eighth, the middle of the cart track in the Ninth (left bank, right bank), the boards before the houses of the Tenth: metres from the edge of the quay. And what the children have chalked beside the flight of tubs: the ten basins they know, one behind the other, to hop up and down. */
-const RUN = 3.5, CART = [5.35, 2.35], WALKS = [3.3, 4.5], CHALK = { d: 4.3, step: 0.86, z: STEPS.z - STEPS.wide / 2 - 3.1 };
+const RUN = 3.5, CART = [5.35, 2.35], WALKS = [3.3, 4.5]; export const CHALK = { d: 4.3, step: 0.86, z: -3.5 } as const;
 export const FLOOR_PARS = /* glsl */`
 float fh( vec2 c ){ return fract( sin( dot( c, vec2( 12.98, 78.23 ) ) )*43758.5453 ); }
 /* how much of a pixel that is f wide lies in a joint that is w wide; one joint in every metre of x */
@@ -39,7 +38,8 @@ vec3 boards( vec3 c, vec2 p, vec2 fw, vec2 sd, float near, float w, float j ){
     vec2 nq = vec2( ( abs( fract( p.x/j )-.5 )-.5 )*j+.045, ( abs( u-.5 )-.26 )*w ); float a = max( length( fw )*.6, .002 ); c *= 1.-.6*smoothstep( .012+a, .012-a, length( nq ) )*smoothstep( .02, .008, a ); }
   float gx = gapIn( x, .012/L, fw.x/L ), gy = gapIn( y, .016/w, fw.y/w ); return c*mix( vec3( 1. ), vec3( .30, .26, .24 ), ( gx+gy-gx*gy )*( 1.-.35*uNight ) ); }
 `;
-export const FLOORS = /* glsl */`{ vec2 fdx = dFdx( vWP.xz ), fdy = dFdy( vWP.xz ); if( vWood.w < -.5 ){
+/** The drawing itself, put together when the first wall asks for its surface: the plan asks parts.ts how high a house is, so nothing here may ask the plan before that. */
+export const floors = () => /* glsl */`{ vec2 fdx = dFdx( vWP.xz ), fdy = dFdy( vWP.xz ); if( vWood.w < -.5 ){
   float kd = -vWood.w, bn = floor( kd/8. ), wh = kd-8.*bn; vec4 C = ${pick(b => `vec4( ${f(b.b.x)}, ${f(b.b.z)}, ${f(Math.cos(-b.ry))}, ${f(Math.sin(-b.ry))} )`)}; vec2 S = ${pick(b => `vec2( ${f(b.b.wide / 2)}, ${f(b.b.len / 2)} )`)}, r = vWP.xz+uOrg-C.xy; mat2 M = mat2( C.z, -C.w, C.w, C.z );
   vec2 q = M*r, fw = abs( M*fdx )+abs( M*fdy ), sd = normalize( M*uSunDir.xz+1e-4 ); float bank = sign( q.x ), d = abs( q.x )-S.x, z = q.y, D = distance( cameraPosition, vWP ), near = ( 1.-smoothstep( 9., 26., D ) )*( 1.-.4*uNight ), pen = ( 1.-.38*uNight )*mix( .62, 1., smoothstep( .38, .50, texture2D( uNoise, laid( vWP.xz, 2.9 ) ).r ) ), n1 = texture2D( uNoise, laid( vWP.xz, 5.7 ) ).r, n2 = texture2D( uNoise, laid( vWP.xz, 1.3 ) ).r-.5; vec3 c = diffuseColor.rgb, J = vec3( .30, .26, .25 ); vec2 sa = vec2( sd.x*bank, sd.y ); float green = 0., wet = 0.; Stone t;
   if( wh > 1.5 && wh < 2.5 ){ /* the top of a lock wall: long stones along both edges, in the nearer one the groove of a hundred years of tow rope, between them blocks set across the way, pale where everybody walks */
