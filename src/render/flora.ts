@@ -273,7 +273,7 @@ const HANG = `float onLand(vec2 w){ vec2 f = fract(w/${CELL.toFixed(1)}+fract(uO
 float bank(float ny){ return (1.-smoothstep(.76,.86,ny))*smoothstep(.26,.40,ny); }
 vec3 hangs(vec3 n, float x, float y, float s, float k, vec2 wd){ vec2 dh = n.xz/max(length(n.xz), .02); vec3 dn = vec3(dh.x*n.y, -length(n.xz), dh.y*n.y), sd = vec3(-dh.y, 0., dh.x); float a = (k-.5)*1.3+dot(wd, sd.xz)*.5; return sd*x+(dn*cos(a)+sd*sin(a))*s*(.14*y+.86*y*y)+n*s*(.62*y-.44*y*y); }`;
 /** Turf nearer than this has all its corners, metres. */
-const FULL = 6.5;
+const FULL = 5.5;
 /** Blades that follow the camera; presence, colour and height come from the ground itself. `turf`: short, thin, bent and close together, for the nearest fifteen metres. */
 class Blades {
   mesh = new THREE.Group(); foot: THREE.Vector3; private S: number; /** the blades close by, and those farther off, which have fewer corners */ private sets: { m: THREE.Mesh; o: THREE.InstancedBufferAttribute }[]; private all: Float32Array; private eye = new Sight(); /** the blades by squares of the 84 m they repeat in: where a square lies in that, where it starts and how many it has, whether it is handed to the card and whether with all corners */ private beds: { x: number; z: number; at: number; n: number; on: boolean; want: boolean; full: boolean; d: number }[] = [];
