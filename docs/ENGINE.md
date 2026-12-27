@@ -358,9 +358,12 @@ So neither the door nor eleven more regions cost anything that can be told from 
 | Ring, looking out | 3.42 M, 712 | 2.29 M, 219 |
 | Bout | 2.86 M, 478 | 1.84 M, 162 |
 
+After the graphics round (turf, second shadow, finer trunks, yards, 27 December), worst of six directions at 10 and at 21 o'clock: harbour 2.89 M, 234; the banyan where they listen 2.87 M, 168; square 2.72 M, 243; magpie 2.45 M, 257; ship 2.34 M, 272; mirror 2.28 M, 200; fold 2.25 M, 214; forest 2.23 M, 182; terns 1.83 M, 216. A room with its people is 0.3 to 0.55 M and 33 to 71 calls.
+
 How it works now:
-- **Places** (`kit.ts`, `geo.ts`, `parts.ts`, `fewer.ts`): every builder call writes a second, plain version, off by 2 cm at most. It is the shadow map's only source, and stands in for a square of 34 m beyond 38 m. Small things are thinned from 16 m.
+- **Places** (`kit.ts`, `geo.ts`, `parts.ts`, `fewer.ts`): every builder call writes a second, plain version, off by 2 cm at most. It is the shadow map's only source, and stands in for a square of 34 m beyond 38 m. Small things are thinned from 16 m; they are switched by quarters of a square (17 m, `Bits`), so a stall behind you is not drawn because one in front of you is.
 - **Plants** (`flora.ts`, `field.ts`): three lists for each kind, by plots of 40 m, holding only what is in view. In a walk at most two lists a frame are written ahead of time; after a jump or a cut all of them at once.
+- **Ground**: a square of two metres is cut along the diagonal that falls less (`split` in `core/math.ts`), and everybody who asks for a height cuts it the same way: `Terrain`, `Tiles`, the mesh (`TerrainMesh.cut`) and the grass in its shader (`onLand`). Only what grows is dealt out on the old cut (`Terrain.bed`).
 - **Shadows**: nothing is drawn into the map whose shadow misses the picture.
 
 New parts: a block that is laid against a wall may set `g.only` to the sides that show. The outline test in `tests/` fails if a plain version loses a slat. After any change here run `golden.mjs` (nothing moved), `weigh.mjs` (the weight) and `same.mjs` (the picture).
