@@ -12,7 +12,7 @@ import { edge, into, out, push, Rafts, speedAt } from './raft';
 export type Hands = Pick<Input, 'lx' | 'ly' | 'down' | 'hit'>;
 export type Event = { k: 'set' | 'up' | 'gone' | 'touch' | 'in' | 'out' | 'over' | 'there'; x: number; z: number; v: number };
 /** The pole on the bottom. `gone`: why it came up by itself. */
-export interface Pole { bed: number; x: number; z: number; t: number; /** the way he leans on it, 0 to 1, and what goes into the garden, newtons */ lean: number; f: number; fx: number; fz: number }
+export interface Pole { bed: number; x: number; z: number; t: number; /** how long he has stood at the end of the deck */ end: number; /** the way he leans on it, 0 to 1, and what goes into the garden, newtons */ lean: number; f: number; fx: number; fz: number }
 /** Posts and the tree, in a garden's own frame: one goes round them. */
 export const POSTS: P2[] = [[-2.7, -0.9], [-0.9, -0.9], [0.9, -0.9], [2.7, -0.9], [-2.7, 0.9], [-0.9, 0.9], [0.9, 0.9], [2.7, 0.9]], TREE: P2 = [0.4, 0.2];
 const IN = outline(0.32), OUTSIDE = 0.3, SIDE = 0.42, REACH = 2;
@@ -57,19 +57,21 @@ export class Garden {
   near() { if (this.on < 0) return 9; const p = this.pl.p, [x, z] = into(this.rafts.beds[this.on], p.x, p.z); return edge(x, z).d; }
   private put(i: number, wx: number, wz: number, mag: number) {
     const p = this.pl.p, b = this.rafts.beds[i], [x, z] = into(b, p.x, p.z), e = edge(x, z); if (e.d > TU.poleEdge) return; const fx = mag > 0.2 ? wx / mag : Math.sin(this.pl.yaw), fz = mag > 0.2 ? wz / mag : Math.cos(this.pl.yaw), [ax, az] = into({ x: 0, z: 0, a: b.a }, fx, fz); let X = x + ax * TU.poleAhead, Z = z + az * TU.poleAhead; const q = edge(X, Z); X += q.nx * (q.d + OUTSIDE); Z += q.nz * (q.d + OUTSIDE);
-    const [PX, PZ] = out(b, X, Z); this.pole = { bed: i, x: PX, z: PZ, t: 0, lean: 0, f: 0, fx: 0, fz: 0 }; this.pl.v.set(0, 0, 0); this.log.sets++; this.say('set', 0, PX, PZ);
+    const [PX, PZ] = out(b, X, Z); this.pole = { bed: i, x: PX, z: PZ, t: 0, end: 0, lean: 0, f: 0, fx: 0, fz: 0 }; this.pl.v.set(0, 0, 0); this.log.sets++; this.say('set', 0, PX, PZ);
   }
   private lift(k: 'up' | 'gone') { if (!this.pole) return; if (k === 'gone') { this.log.gone++; this.want = -1; } this.say(k, 0, this.pole.x, this.pole.z); this.pole = null; this.up = TU.poleUp; const b = this.rafts.beds[this.on]; if (!b) return; this.pl.v.set(0, 0, 0); }
   /** He walks, and what his feet do goes into the garden. He himself stays with the pole: it is the deck that goes away under him. */
   private lean(dt: number, wx: number, wz: number, mag: number) {
-    const o = this.pole!, pl = this.pl, p = pl.p, b = this.rafts.beds[o.bed]; o.t += dt; this.log.set += dt; const [px, pz] = into(b, o.x, o.z), e = edge(px, pz); if (e.d > 0.35 || e.d < -1.35) return this.lift('gone');
+    const o = this.pole!, pl = this.pl, p = pl.p, b = this.rafts.beds[o.bed]; o.t += dt; this.log.set += dt; const [px, pz] = into(b, o.x, o.z), e = edge(px, pz); if (e.d > 0.5 || e.d < -1.35) return this.lift('gone');
     if (mag > 0.15) { wx /= mag; wz /= mag; pl.yaw = dampAngle(pl.yaw, Math.atan2(wx, wz), 9, dt); } else wx = wz = 0; const fx = Math.sin(pl.yaw), fz = Math.cos(pl.yaw), [ax, az] = into({ x: 0, z: 0, a: b.a }, fx, fz);
     // where he belongs: behind his hands, a step in from the edge
     let x = px + e.nx * (e.d - SIDE) - ax * TU.poleAhead, z = pz + e.nz * (e.d - SIDE) - az * TU.poleAhead, stop = 0; for (let k = 0; k < 3; k++) { const q = edge(x, z, IN); if (q.d >= 0) break; x += q.nx * q.d; z += q.nz * q.d; stop = Math.max(stop, q.nx * ax + q.nz * az); }
     const [X, Z] = out(b, x, z), pace = TU.run * TU.polePace, [ux, uz] = speedAt(b, p.x, p.z), dx = X - p.x, dz = Z - p.z, d = Math.hypot(dx, dz), s = Math.min(d, (pace + Math.hypot(ux, uz)) * dt); if (d > 1e-5) { p.x += (dx / d) * s; p.z += (dz / d) * s; } this.round(o.bed); p.y = BED.y; if (Math.hypot(p.x - o.x, p.z - o.z) > REACH) return this.lift('gone');
+    if (stop > 0.5 && mag > 0.15) { if ((o.end += dt) > 0.5) return this.lift('gone'); } else o.end = 0; // the deck is at its end: the stroke is over
     // what goes into the deck: a man's push against his walk, and beside it what he holds by standing there
     const v = ux * wx + uz * wz /* more than 0: it goes the way he walks, and he stops it */, at = o.t < 1 ? TU.poleFirst : TU.poleForce + (TU.poleFirst - TU.poleForce) * Math.exp(-(o.t - 1) * 2.5), tired = v > 0 ? TU.poleBrake : Math.max(0, 1 - (v / pace) ** 2), near = clamp(1 - (d - 0.25) * 2); let f = mag > 0.15 ? at * tired * near * (stop > 0.5 ? 0 : 1) * clamp(o.t / 0.25) : 0; o.lean = damp(o.lean, mag > 0.15 ? f / TU.poleFirst : 0.15, 8, dt); o.f = f;
     let gx = -wx * f, gz = -wz * f; const sx = ux - wx * v, sz = uz - wz * v, sl = Math.hypot(sx, sz), h = (TU.poleHold * (mag > 0.15 ? 0.6 : 1)) / Math.max(sl, 0.18); gx -= sx * h; gz -= sz * h; o.fx = gx; o.fz = gz; push(b, gx, gz, p.x, p.z, dt);
+    if (e.d > -0.05) { /* the edge has come up against the pole: it slides along it, and is held off */ const [nx, nz] = out({ x: 0, z: 0, a: b.a }, e.nx, e.nz), [qx, qz] = speedAt(b, o.x, o.z), k = clamp((e.d + 0.05) * 4 + Math.max(0, qx * nx + qz * nz) * 2.5) * TU.poleSide; push(b, -nx * k, -nz * k, o.x, o.z, dt); o.lean = Math.max(o.lean, (k / TU.poleSide) * 0.7); }
     const r = -(ux * fx + uz * fz); this.gait = Math.abs(r) < 0.35 && mag > 0.15 ? 0.35 : r; pl.speed = Math.abs(this.gait); pl.v.set(0, 0, 0); pl.mode = 'ground';
   }
   /** Out of the water, over the nearest edge he swims against. */
