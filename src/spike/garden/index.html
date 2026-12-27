@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Unfinished Atlas: garden test</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b0d11;color:#dfe3e8;font:17px/1.5 Georgia,'Times New Roman',serif;overflow:hidden} canvas{display:block;position:fixed;inset:0;width:100vw;height:100vh;filter:grayscale(1);outline:none}
+  #say{position:fixed;left:0;right:0;bottom:13vh;text-align:center;pointer-events:none;opacity:0;transition:opacity .5s} #say span{background:#0b0d11b8;padding:7px 18px;border-radius:3px}
+  #key span{margin:0 .5em;background:#0b0d11b8;padding:6px 14px 6px 8px;border-radius:3px;white-space:nowrap} #key{position:fixed;left:0;right:0;bottom:5vh;text-align:center;pointer-events:none} kbd{font:inherit;border:1px solid #dfe3e8aa;border-radius:4px;padding:1px 9px;margin:0 6px 0 0;background:#0b0d11b8}
+  .card{position:fixed;inset:0;background:#0b0d11e8;overflow:auto;display:flex} .card[hidden]{display:none} .card>div{max-width:34em;padding:4vh 24px;margin:auto} h1{font-size:26px;font-weight:normal;margin:0 0 .6em}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:.35em 1.2em;margin:1.4em 0} dt{text-align:right} dd{margin:0;opacity:.85}
+  button{font:inherit;padding:8px 22px;border:1px solid #dfe3e8;background:none;color:inherit;border-radius:3px;cursor:pointer;margin:0 12px 0 0} button:focus-visible{outline:2px solid #dfe3e8;outline-offset:3px} textarea{font:inherit;width:100%;box-sizing:border-box;background:#161a20;color:inherit;border:1px solid #dfe3e866;border-radius:3px;padding:10px} pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,Menlo,monospace;background:#161a20;padding:12px;border-radius:3px;user-select:all} label{display:block;margin:1.2em 0 .4em}
+  .tune{position:fixed;right:0;top:0;bottom:0;width:340px;overflow:auto;background:#0b0d11ee;padding:14px 16px;font-size:14px;z-index:9} .tune label{display:grid;grid-template-columns:92px 1fr 68px;gap:8px;align-items:center;margin:.2em 0} .tune b{text-align:right;font-weight:normal}
+</style></head>
+<body><div id="key"></div>
+<div class="card" id="start"><div><h1>Eight tons of beans</h1><p>No quay leads across. Miryel has given you a pole. Take the first garden over to the landing under the wall: past the others, or through them, they do not mind. A garden with a tree lies in the last gap.</p>
+<dl><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>walk, and the mouse to look</dd><dt><kbd>E</kbd></dt><dd>hold it at the edge: the pole stands on the bottom. Walk now, and the garden goes the other way under your feet</dd><dt><kbd>Space</kbd></dt><dd>jump, also over to the next garden</dd><dt><kbd>`</kbd></dt><dd>every number, to change while you play</dd><dt><kbd>Esc</kbd></dt><dd>stop</dd></dl>
+<p>Three minutes, with sound if you can.</p><button id="go" disabled>One moment</button></div></div>
+<div class="card" id="rest" hidden><div><h1 id="head">Stopped</h1><p id="out"></p><button id="on">Go on</button><button id="again">From the stair again</button></div></div>
+<script type="module" src="./page.ts"></script></body></html>

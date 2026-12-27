@@ -1,0 +1,14 @@
+import type { AudioSys } from '../../audio/audio';
+import { clamp } from '../../core/math';
+/** Water along the slab, the pole on the bottom, wood on wood. */
+export class Voices {
+  private noise: AudioBuffer | null = null; private run: { g: GainNode; f: BiquadFilterNode } | null = null; private low: { g: GainNode; f: BiquadFilterNode } | null = null;
+  constructor(private au: AudioSys) {} private get c() { return this.au.ctx?.state === 'running' ? this.au.ctx : null; }
+  private wake(c: AudioContext) { if (this.noise) return; const n = (this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate)), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const loop = (q: number) => { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = n; s.loop = true; f.type = 'bandpass'; f.Q.value = q; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(this.au.sfx); s.start(); return { g, f }; }; this.run = loop(0.8); this.low = loop(3); }
+  private hiss(f: number, q: number, at: number, len: number, v: number) { const c = this.c; if (!c) return; this.wake(c); const t = c.currentTime + at, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.noise; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(b); b.connect(g); g.connect(this.au.sfx); s.start(t, Math.random()); s.stop(t + len); }
+  private tone(f0: number, f1: number, len: number, v: number, at = 0) { const c = this.c; if (!c) return; this.wake(c); const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len * 0.6); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g); g.connect(this.au.sfx); o.start(t); o.stop(t + len); }
+  set() { this.hiss(700, 1, 0, 0.25, 0.3); this.tone(120, 70, 0.2, 0.35, 0.14); } up() { this.hiss(1500, 1, 0, 0.35, 0.16); for (let i = 0; i < 4; i++) this.tone(900 + Math.random() * 700, 1500, 0.06, 0.05, 0.25 + i * 0.11 + Math.random() * 0.06); }
+  touch(v: number) { const k = clamp(v / 1.1); this.tone(95 - 25 * k, 48, 0.4, 0.2 + 0.5 * k); this.hiss(420, 1.5, 0.02, 0.5, 0.12 + 0.3 * k); }
+  /** `v`: how fast it goes, `f`: how hard he pushes, 0 to 1. */
+  hold(v: number, f: number, t: number) { const c = this.c; if (!c) return; this.wake(c); const n = c.currentTime; this.run!.g.gain.setTargetAtTime(clamp(v / 1.6) * 0.16 * (0.8 + 0.2 * Math.sin(t * 2.1)), n, 0.2); this.run!.f.frequency.setTargetAtTime(420 + v * 520, n, 0.2); this.low!.g.gain.setTargetAtTime(f * 0.10 * (0.6 + 0.4 * Math.sin(t * 5.3)), n, 0.1); this.low!.f.frequency.setTargetAtTime(190 + 60 * Math.sin(t * 1.7), n, 0.1); }
+}

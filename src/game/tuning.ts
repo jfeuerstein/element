@@ -21,6 +21,16 @@ export const TU = {
   stage: 1,
   /** how much light hangs in the air towards the sun, with gaps behind trees and eaves; 0 none */
   air: 1,
+  /** Walking a garden (src/spike/garden, docs in kit order M4g). Its mass, kilos; what the water takes, newtons at a metre a second, straight and squared; the same for turning, at a radian a second. */
+  bedMass: 8000, bedDrag: 60, bedDrag2: 130, bedTurn: 5200, bedTurn2: 60000,
+  /** The force of whoever walks against the pole, newtons, and for the first second; how much more against the way it goes; what he holds just by standing there. */
+  poleForce: 520, poleFirst: 950, poleBrake: 1.35, poleHold: 300,
+  /** His pace at the pole, as a part of a run; how far ahead of him his hands are, and with them the pole; how near the edge one has to be; seconds it needs to come up. */
+  polePace: 0.5, poleAhead: 0.6, poleEdge: 0.9, poleUp: 0.4,
+  /** Two that touch: newtons for a metre one is in the other, and what takes the bounce out. */
+  bedSoft: 18000, bedCalm: 24000,
+  /** The eye: how far off, how high, and how much of the garden's turning it takes along. */
+  bedDist: 8.2, bedHigh: 2.7, bedLook: 0.35,
   /** Width of the light along a figure's edge, and of the line round it, in metres. */
   rim: 0.0125, line: 0.0030, /** how much heavier that line gets in a close-up */ lineClose: 0.8,
 };
