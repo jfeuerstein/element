@@ -40,8 +40,7 @@ function courtWall(k: Kit, ax: number, az: number, bx: number, bz: number, roof 
   for (const i of on) {
     const t = (i + 0.5) / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t, d = L / n, y = k.t.height(x, z), q = Math.abs(Math.sin(i * 12.9 + ax) * 43758.5) % 1, a = !on.includes(i - 1), b = !on.includes(i + 1); g.push(x - k.x, y - k.y, z - k.z, ry);
     g.box(0.42, 0.62, d + 0.02, [0x9a8d7c, 0x8c8072, 0xa69985][(i * 5) % 3], 0, -0.3, 0); g.box(0.28, h - 0.3, d + 0.02, q > 0.8 ? 0xc9b795 : q > 0.5 ? 0xd6c6a4 : 0xdccdad, 0, 0.3, 0); if (q > 0.86) g.box(0.31, 0.3, d * 0.5, 0xa58a6c, 0, 0.34, 0);
-    for (const s of [-1, 1]) { g.push(s * 0.2, h + 0.06, 0, 0, 0, -s * 0.5); g.box(0.46, 0.07, d + 0.05, roof, 0, 0, 0); g.only = OVER; for (let j = 0; j < 3; j++) g.box(0.48, 0.05, 0.11, ((roof & 0xfefefe) >> 1) + ((roof & 0xf8f8f8) >> 3) * 5, s * 0.01, 0.065, (j - 1) * d * 0.33); g.only = 0; g.pop(); } g.box(0.17, 0.15, d + 0.06, ((roof & 0xfefefe) >> 1) + ((roof & 0xfcfcfc) >> 2), 0, h + 0.17, 0);
-    for (const [e, s] of [[a, -1], [b, 1]] as [boolean, number][]) if (e) { g.box(0.44, h + 0.34, 0.4, 0x968a7a, 0, -0.3, s * d * 0.5); g.box(0.58, 0.12, 0.54, 0xaca08c, 0, h + 0.04, s * d * 0.5); g.box(0.3, 0.3, 0.3, 0x8a7e6e, 0, h + 0.16, s * d * 0.5, 0.7); }
+    k.part('cope', 0, h - 0.02, 0, 0, [1, 1, (d + 0.02) / 0.9], [roof]); for (const [e, s] of [[a, -1], [b, 1]] as [boolean, number][]) if (e) k.part('copePost', 0, h - 1.29, s * d * 0.5, 0, 1, [roof]);
     g.pop(); k.cols.push(k.ph.add({ x, z, y0: y - 0.3, y1: y + h + 0.2, hw: 0.2, hd: d / 2, s: Math.sin(ry), c: Math.cos(ry), climb: true, group: k.name }));
   }
 }
