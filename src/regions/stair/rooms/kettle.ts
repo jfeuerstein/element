@@ -56,7 +56,7 @@ export function* kettle(k: Kit): Generator<void, Room> {
   r.view = [[3.3, 2.3, 3.5], [-0.5, 0.9, -1.3], [2.7, 2.5, 3.6], [-0.4, 1.0, -1.2]]; k.lamps.length = 0; S.ally = [-1.9, 0, 2.7, 2.5]; S.in = [0, 0, Z - 1.5, PI]; return r;
 }
 
-const COLOURS = [0xc29a48, 0xa03a3e, 0x7f9444, 0xd9962e], V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), spot = (h: Homes, q: Live, s: V3) => { const [x, z] = h.at(q.d, s[0], s[2]); return V(x, deepOf(q.i) + s[1], z); }, own = (h: Homes, f: (k: Kit) => void) => part(h, '', [], k => { k.g.unit = '0'; f(k); });
+const COLOURS = [0xc29a48, 0xa03a3e, 0x7f9444, 0xd9962e], V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), spot = (h: Homes, q: Live, s: V3) => { const [x, z] = h.at(q.d, s[0], s[2]); return V(x, deepOf(q.i) + s[1], z); }, own = (h: Homes, f: (k: Kit) => void) => part(h, '', [], k => { k.g.unit = '0'; k.g.round = 1; f(k); });
 /** A view of its own, from one place of the room to another. */
 export const view = (h: Homes, q: Live, p: V3, l: V3, f = 50) => ({ p: spot(h, q, p), l: spot(h, q, l), f, k: 1e3, own: true });
 /** He looks at something: the picture is of that, as he sees it, and then of him again. One view for the whole of it: a talk reads its next line before the last one has been read. */

@@ -214,7 +214,7 @@ def _(p):
     for i, s in ((0, -1), (-1, 1)): z = Z[i]; quad(p, *[(a, b, z) for a, b in (((-.17, foot_(z)), (.17, foot_(z)), (.17, top(z)), (-.17, top(z)))[::s])], T0(.95)); z1 = Z[1 if i == 0 else -2]; q = [(-.17, foot_(z1), z1), (.17, foot_(z1), z1), (.17, foot_(z), z), (-.17, foot_(z), z)]; face(p, q, [[0, 1, 2, 3]], (0, -1, 0), T0(.7)); [p.box(.38, .16, .20 + .14 * k, STONE1, 0, -.12 + .17 * k - .1, (z1 if s > 0 else z1) + s * (.02 + .07 * k), bev=0) for k in range(3)]
     for s in (-1, 1): G = [[(s * .34, top(z) - .06, z) for z in Z], [(s * .02, top(z) + .20, z) for z in Z]]; grid(p, G, (s, 1, 0), BED, 40, True); grid(p, [G[0], [(s * .15, top(z) - .10, z) for z in Z]], (0, -1, 0), SOFF); [roll(p, [(s * .36, top(z) - .05, z), (s * .04, top(z) + .20, z)], (0, 0, 1), .10, .08, T1(1)) for z in [lerp(Z[0] + .1, Z[-1] - .1, i / 15) for i in range(16)]]
     ridge(p, [(0, top(z) + .16, z) for z in Z], (1, 0, 0), .62)
-@part('hoist', seed=263, reach=.3, gutter=1)                                  # .3 x .6 x 2.4: out of the wall at z = 0 along +z. It ends in a wooden fist that holds the rope
+@part('hoist', fine=1, seed=263, reach=.3, gutter=1)                                  # .3 x .6 x 2.4: out of the wall at z = 0 along +z. It ends in a wooden fist that holds the rope
 def _(p):
     p.box(.20, .24, 1.62, TIM, 0, -.12, .74, bev=0); bracket(p, 0, -.12, .52, .50, 0, .12)
     p.push(0, 0, 1.56); p.box(.27, .27, .20, PALE, 0, -.135, .20, bev=.05)

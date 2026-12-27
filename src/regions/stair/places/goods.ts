@@ -41,3 +41,5 @@ export function sheave(g: Geo, r: number, t: number, c: number, hub = 0x4a4644) 
   const h = t / 2, q = r * 0.17; g.lathe([[r - q * 2, -h * 0.8], [r - q * 0.3, -h], [r, -h * 0.8], [r, -h * 0.5], [r - q * 0.8, -h * 0.15], [r - q * 0.8, h * 0.15], [r, h * 0.5], [r, h * 0.8], [r - q * 0.3, h], [r - q * 2, h * 0.8], [r - q * 2, -h * 0.8]], 16, c); g.lathe([[0, -h * 1.25], [r * 0.2, -h * 1.25], [r * 0.24, -h], [r * 0.24, h], [r * 0.2, h * 1.25], [0, h * 1.25]], 10, hub);
   for (let i = 0; i < 5; i++) { const a = (i / 5) * 2 * PI; g.push(0, 0, 0, a); g.box(r * 0.15, t * 0.62, r * 0.62, dark(c, 0.9), 0, -t * 0.31, r * 0.44, 1); g.pop(); }
 }
+/** A mug of clay with a thick lip and an ear, tea in it. */
+export function cup(g: Geo, x: number, y: number, z: number, c: number, ry = 0) { g.push(x, y, z, ry); g.lathe([[0.038, 0], [0.047, 0.012], [0.051, 0.05], [0.047, 0.096], [0.05, 0.106], [0.043, 0.106], [0.041, 0.085], [0, 0.085]], 10, [dark(c, 0.75), c, c, dark(c, 1.12), dark(c, 1.12), dark(c, 0.7), 0x6a4a30]); g.tube([[0.047, 0.09, 0], [0.078, 0.082, 0], [0.082, 0.05, 0], [0.05, 0.026, 0]], 0.008, 0.008, 6, c); g.pop(); }

@@ -51,3 +51,5 @@ export function lived(k: Kit, n: number) {
       if (w === 0 || w === 5) at(front * 2.2, () => { g.push(0, 1.5, 0); bare(g, 1.7, 1.15, S); g.pop(); }); if (w === 1) at(front * 1.7, () => pegs(g, i % 5)); if (w === 2 || w === 5) at(0, () => ties(g, S)); if (w === 3) { at(front * 3.7, () => pipe(g)); at(front * -0.6, () => { g.push(0, 0.95, 0); bare(g, 1.3, 0.7, S); g.pop(); }); } if (w === 4) at(front * 2.4, () => tall(g, i)); if (w === 6) at(front * 1.9, () => sign(g, i, [0xa9b5ad, 0xbf9f8c, 0xb5a888][i % 3]));
     g.pop(); g.pop(); } });
 }
+/** The side of the bell house towards the lock, its middle at the origin: the stones of its foot, lime gone in two places, iron ties for the frame in which the bell hangs, and on pegs what one needs to grease it. */
+export function housed(g: Geo) { for (const [x, y, w, h, n] of [[-3.6, 2.2, 2.3, 1.3, 4], [4.9, 3.6, 1.5, 0.9, 9]]) { g.push(x, y, 0); bare(g, w, h, n); g.pop(); } g.push(0, 1.7, 0, 0, 0, 0, 1.25); ties(g, 5); g.pop(); g.push(2.2, 0.35, 0); pegs(g, 2); g.pop(); }

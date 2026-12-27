@@ -19,7 +19,7 @@ def _(p):
             o = A3(math.sin((i + .5) / n * TAU), 0, math.cos((i + .5) / n * TAU)); grid(p, [[S(i, t), S(i + 1, t)] for t in (0, .22, 1)], o + A3(0, 1, 0), [T1(.62), BED], 40, True); s = A3(o[2], 0, -o[0]); roll(p, [S(i + .5, 0), S(i + .5, .22), S(i + .5, 1)], s, .13, .12, T1(1.05), band=1); grid(p, [[S(i, 0), S(i + 1, 0)], [S(i, 0) - A3(0, .16, 0), S(i + 1, 0) - A3(0, .16, 0)]], o, TIM); a, b = i / n * TAU, (i + 1) / n * TAU; face(p, [S(i, 0) - A3(0, .16, 0), S(i + 1, 0) - A3(0, .16, 0), (math.sin(b) * r0, y - .10, math.cos(b) * r0), (math.sin(a) * r0, y - .10, math.cos(a) * r0)], [[0, 1, 2, 3]], (0, -1, 0), dim(SOFF, .8))
     eaves(8.62, 3.0, 4.72, 21); eaves(15.58, 2.52, 4.10, 18)
     for i in range(9): # feet of stone with wide heads: no rat climbs over them
-        a = (i + .5) / 9 * TAU; p.lathe([(.42, 0), (.30, .72), (.34, .92), (.74, 1.02), (.66, 1.22), (.2, 1.32)], 6, [dim(STONE2, [.95, 1.05, 1][i % 3])] * 3 + [STONE1] * 2, math.sin(a) * 2.72, 0, math.cos(a) * 2.72, ang=40)
+        a = (i + .5) / 9 * TAU; p.lathe([(.44, 0), (.36, .3), (.30, .72), (.34, .92), (.70, .98), (.76, 1.06), (.70, 1.2), (.46, 1.29), (.2, 1.32)], 11, [dim(STONE2, [.95, 1.05, 1][i % 3])] * 4 + [STONE1] * 4, math.sin(a) * 2.72, 0, math.cos(a) * 2.72, ang=40)
     for i in range(3): a = i / 3 * math.pi; p.beam([math.sin(a) * 3.3, 1.54, math.cos(a) * 3.3], [-math.sin(a) * 3.3, 1.54, -math.cos(a) * 3.3], .32, OLD, h=.34, bev=0)
     # her hat: a low cone of straw, wider than she is, a little askew
     p.push(0, 22.2, 0, .035, 0, .045); H = [(5.35, -.35), (4.2, .62), (3.05, 1.72), (1.95, 2.95), (.95, 4.25), (.30, 5.25), (.12, 5.75)]; n = 24
@@ -41,7 +41,7 @@ def _(p):
         for r0, r1, c in ((2.30, 2.66, TIM), (.96, 1.16, OLD)): p.push(0, 0, z * (1.5 if r0 > 1.5 else 1), math.pi / 2); m = n if r0 > 1.5 else 14; p.lathe([(r0, -.06), (r1, -.06), (r1, .06), (r0, .06), (r0, -.06)], m, c, ang=30); p.pop()
     for i in range(n): a = (i + .5) / n * TAU; p.push(0, 0, 0, 0, 0, a); p.box(.12, .11, 1.36, OLD, 0, 2.36, 0, bev=0); [p.box(.17, 1.45, .10, TIM, 0, 1.02, e * .66, bev=0) for e in (-1, 1) if i % 3 == 0]; p.pop() if i % 2 else p.pop()
     p.push(0, 0, 0, math.pi / 2); p.lathe([(0, -.80), (.16, -.80), (.16, -.42), (.34, -.40), (.38, -.2), (.38, .2), (.34, .40), (.16, .42), (.16, .80), (0, .80)], 10, [IRN, IRN, OLD, TIM, dim(TIM, 1.1), TIM, OLD, IRN, IRN], ang=40); p.pop()
-@part('pontoon', seed=303, reach=.4, gutter=1)                                # 3 x 1.2 x 8, water at y = 0, deck at .45. It floats on sealed jars
+@part('pontoon', fine=1, seed=303, reach=.4, gutter=1)                                # 3 x 1.2 x 8, water at y = 0, deck at .45. It floats on sealed jars
 def _(p):
     thrift(p)
     for i in range(12): p.box(3.0 - .10 * p.r.random(), .07, .645, BOARD3[(i * 5) % 4], p.j(.04), .38, -3.67 + i * .667, bev=0)
@@ -138,7 +138,7 @@ def _(p):
 def _(p):
     for a, b in ((-2, -.86), (-.86, .52), (.52, 2)): p.box(b - a - .015, .34, 1.0, pick(p, [dim(STONE1, .90), dim(STONE1, .84), dim(STONE1, .96)]), (a + b) / 2, -.30, -.40, bev=.045)
     p.push(-.2, -.12, .11, .35); P = [[math.sin(i / 10 * TAU) * .13, -.13 + math.cos(i / 10 * TAU) * .13, 0] for i in range(11)]; p.tube(P, .020, 4, IRN, cap=False); p.pop(); p.box(.12, .12, .06, IRN, -.2, -.18, .11, bev=.01)
-@part('auntsrim', seed=322, reach=.45, gutter=1, ao=.8)                       # the Aunts' loading quay, 8 x 4.6 x 1.8: y = 0 is the paving. A heavy kerb with grooves worn by ropes, fenders of whole trunks down to -4.2, a post to moor to, and slots where spilled grain is swept through to the fish
+@part('auntsrim', fine=1, seed=322, reach=.45, gutter=1, ao=.8)                       # the Aunts' loading quay, 8 x 4.6 x 1.8: y = 0 is the paving. A heavy kerb with grooves worn by ropes, fenders of whole trunks down to -4.2, a post to moor to, and slots where spilled grain is swept through to the fish
 def _(p):
     X = [-4, -2.55, -1.1, .4, 1.85, 4]; n = 17
     for a, b in zip(X, X[1:]): p.box(b - a - .02, .52, 1.25, pick(p, [STONE1, dim(STONE1, .93), dim(STONE1, 1.05), STONE2]), (a + b) / 2, -.36, -.48, bev=.05)

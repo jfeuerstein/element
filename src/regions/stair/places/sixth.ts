@@ -16,7 +16,7 @@ import { block, DRY, drain, lanes, OLD, parapet, pave, PI, rim, slope, wall } fr
 import { backOf, basin, BELL, FLOATS, FRAMES, GUILD, LILY, PIER, QUAY, SIX, square, squareAt, THICK, TURN, WADE, X } from './plan';
 import { weirOf } from './wet';
 import type { Locks } from './water';
-import { lived, retain } from './walls';
+import { housed, lived, retain } from './walls';
 
 const F = FRAMES[5], W = F.b.wide / 2, L = F.b.len / 2, Q = SIX.quay, BEDS = SIX.bed, H = PI / 2, Z0 = -L - 1, Z1 = L;
 /** The quay of one bank: the wall over the water, its rim, the paving, and the ground the houses stand on. */
@@ -74,7 +74,7 @@ function moving(kit: Get) { const make = (id: string, f: (k: Kit) => void) => { 
 
 export function* sixth(kit: Get): Generator<void, Notes> {
   const P = notes(), use = using(kit, 'stair.6.walls', F), back = kit('city.6'); rear(back, 6, (kind, x, y, z, s) => { const [a, b] = F.out(x, z); P.plants.push([kind, a, y - 0.1, b, s]); }, 1); yield; wallOf(back, 6); flight(back, 6); yield;
-  const m = use('stair.6.marks'); m.asOne(() => hour(m, true)); yield; /* one piece for the whole of it: in squares it was thirty things to draw */ const k = use('stair.6'); k.asOne(() => { quay(k, -1); quay(k, 1); wade(k); pier(k); }); yield; k.asOne(() => { guild(k); dress(k, P); dolphins(k); }); yield; solids(use('stair.6.houses'), 6); yield; { const w = use('stair.6'); w.asOne(() => retain(w, 6, [BELL.z - BELL.wide / 2, BELL.z + BELL.wide / 2])); w.asOne(() => lived(w, 6)); } yield; for (const n of ['stair.6']) use(n).asOne(() => hung(use, 6)); yield; const t = use('stair.6.walls'); treads(t, 6); treads(t, 7); t.at(F.b.x, F.b.z, F.ry, 0); yield;
+  const m = use('stair.6.marks'); m.asOne(() => hour(m, true)); yield; /* one piece for the whole of it: in squares it was thirty things to draw */ const k = use('stair.6'); k.asOne(() => { quay(k, -1); quay(k, 1); wade(k); pier(k); }); yield; k.asOne(() => { guild(k); dress(k, P); dolphins(k); }); yield; solids(use('stair.6.houses'), 6); yield; { const w = use('stair.6'); w.asOne(() => retain(w, 6, [BELL.z - BELL.wide / 2, BELL.z + BELL.wide / 2])); w.asOne(() => lived(w, 6)); /* the side of the bell house, thirteen metres of lime */ w.at(F.b.x, F.b.z, F.ry, 0); w.asOne(() => { w.g.push(BELL.x, Q, BELL.z + BELL.wide / 2 + 0.005); housed(w.g); w.g.pop(); }); } yield; for (const n of ['stair.6']) use(n).asOne(() => hung(use, 6)); yield; const t = use('stair.6.walls'); treads(t, 6); treads(t, 7); t.at(F.b.x, F.b.z, F.ry, 0); yield;
   { const bed = use('stair.6'); block(bed, -W, W, Z0, L + 1, BEDS - 8, BEDS); bed.asOne(() => bed.g.box(2 * W, 0.3, L + 1 - Z0, 0x5d5f52, 0, BEDS - 0.3, (Z0 + L + 1) / 2)); }
   { const h = use('stair.6.in'); h.g.unit = '0,0'; hollow(h); yield; yield* rooms(h); within(h); yield; const d = use('stair.6.dark'); d.asOne(() => panes(d)); yield; }
   moving(kit); yield; boats(kit); yield; const peg = (kind: 'basin' | 'bell', x: number, z: number, yy: number) => { const [a, b] = F.out(x, z); P.pegs.push({ kind, n: 6, at: [a, b, 0, yy] }); }; k.at(F.b.x, F.b.z, F.ry, 0); k.asOne(() => { k.part('sluice', 47, Q, L + 6, 0); k.part('gauge', -W + 0.3, SIX.water, 16, H); }); peg('basin', 47, L + 5, Q); peg('bell', -W - 0.8, 16, Q); return P;
