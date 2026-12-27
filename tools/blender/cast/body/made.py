@@ -63,11 +63,12 @@ def even(sf, legs, hem, col='coat', trim='trim', flare=.105, side=None, split=.0
     """A skirt that opens evenly from the belt to the hem, in cloth with a few long folds that begin somewhere down and grow (hang(even=True)). front: 'meet' two fronts that part from `split` beside the middle and leave `gap` more at the hem, 'lap' the left one far over the right, 'open' (then split is where each front ends, as an angle from the middle). corner: how much the front corners are cut away."""
     L = length or max(.28, .08 - hem); side = flare if side is None else side; fo = folds or ((.42, .26, 1., .22), (1.02, .22, .8, .36)); bk = back or ((.62, .30, 1., .25), (1.50, .26, .8, .40), (2.25, .30, 1., .16), (2.85, .22, .7, .34)); Ln = h0 + .01 - hem
     F = lambda s: [((a if s > 0 else PI - a), w, deep * g * fl, st * Ln, s) for a, w, g, st in fo]; cut_ = lambda u: hem + round_ * max(0, 1 - 4 * (1 - u)) ** 2 + corner * max(0, 1 - 6 * (1 - u)); kw = dict(legs=legs, flare=(flare, side), h0=h0, length=L, lining=lining, hung=True, even=True, clear=clear, dens=dens, over=over, rise=rise, tw=band, band=bottom or band, slit=slit, hemcol=hemcol)
+    lapped = front == 'lap' and split > .2
     if not nofront:
         if front == 'lap': aL, aR, kw2 = PI / 2 + split, PI / 2 - .22, dict(wrap=split > .2)
         elif front == 'open': aL, aR, kw2 = PI / 2 - split, PI / 2 + split, {}
         else: aL, aR, kw2 = PI / 2 - split, PI / 2 + split * .6, {}
-        hang(names + 'L', sf, -.24 if not slit else -.06, aL, cut_, col, trim, flutes=F(1), sides=(bool(slit), True), lay=lay + .004, swing=(0, -gap), **kw2, **kw); hang(names + 'R', sf, PI + (.24 if not slit else .06), aR, cut_, col, trim, flutes=F(-1), sides=(bool(slit), True), lay=lay - .002, swing=(0, gap), **kw2, **kw)
+        hang(names + 'L', sf, -.24 if not slit else -.06, aL, cut_, col, trim, flutes=F(1), sides=(bool(slit), True), lay=lay + (.0065 if lapped else .004), swing=(0, -gap), **kw2, **kw); hang(names + 'R', sf, PI + (.24 if not slit else .06), aR, cut_, col, trim, flutes=F(-1), sides=(bool(slit), True), lay=lay - (.0035 if lapped else .002), swing=(0, gap), **kw2, **{**kw, **(dict(over=0) if lapped and over is None else {})})      # where the fronts lap far, the right one stays under the left round a raised thigh too
     hang(names + 'B', sf, PI - .30, 2 * PI + .30, lambda u: hem - .004 + dip * np.cos((u - .5) * PI), col, trim, flutes=[(PI + a, w, deep * g * fl, st * Ln, 1 if a > PI / 2 else -1) for a, w, g, st in bk], front=False, sides=(False, False), lay=lay - .005, **kw)
     if floor: underskirt('underskirt', tuple(names + k for k in 'LRB'), hem + floor, col + ':28')
 def blouse(amount=.012, top=.116, wide=.030, n=1.):
