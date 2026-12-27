@@ -15,7 +15,7 @@ const puffs = `attribute vec4 aAt; attribute vec2 aP; varying vec2 vQ; varying v
 void main(){
   float t = floor(uTime*${DRAWN}.)/${DRAWN}., sd = fract(aAt.w*7.13), a = fract(t*(.085+.02*sd)+aP.x/${PUFFS.toFixed(1)}+sd), s = fract(sin(aP.x*12.9+aAt.w*91.7)*437.5), h = aAt.w > 1. ? 1.5 : 1.; vec2 wd = normalize(uBreeze.xy+vec2(1e-4, 0.));
   vec3 c = aAt.xyz; c.y += (.2+7.5*a-1.6*a*a)*h; c.xz += wd*(.5*a+4.6*a*a)*h+vec2(sin(a*7.+s*6.), cos(a*6.+s*5.))*.28*a; float r = (.26+1.35*pow(a, .75))*(.8+.45*s)*h;
-  vQ = position.xy; vS = vec4(a, s, sd, r); vec4 w = modelMatrix*vec4(c, 1.); vec4 v = viewMatrix*w; float an = s*6.28; v.xy += mat2(cos(an), sin(an), -sin(an), cos(an))*position.xy*r; vWP = w.xyz; vQ = mat2(cos(an), sin(an), -sin(an), cos(an))*position.xy; vSun = mat3(viewMatrix)*normalize(uSunDir); gl_Position = projectionMatrix*v;
+  vQ = position.xy; vS = vec4(a, s, sd, r); vec4 w = modelMatrix*vec4(c, 1.); vec4 v = viewMatrix*w; r *= smoothstep(.5, 1.9, -v.z) /* it never fills the eye */; float an = s*6.28; v.xy += mat2(cos(an), sin(an), -sin(an), cos(an))*position.xy*r; vWP = w.xyz; vQ = mat2(cos(an), sin(an), -sin(an), cos(an))*position.xy; vSun = mat3(viewMatrix)*normalize(uSunDir); gl_Position = projectionMatrix*v;
 }`;
 const puff = `varying vec2 vQ; varying vec4 vS; varying vec3 vWP, vSun; ${INK_PARS} ${SMOKE}
 void main(){
