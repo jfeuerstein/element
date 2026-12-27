@@ -312,6 +312,7 @@ vec3 groundColor(vec2 p, float h, vec3 n, float tide, out float grassy, out floa
 #endif
   float bk = n.y < .93 && n.y > .60 ? smoothstep(.585,.620, texture2D(uNoise, laid(p,67.)+.17).r+(b-.5)*.22+(d-.5)*.05) : 0.; /* here and there the rock comes through the grass of a slope */ float rk = smoothstep(.655,.605, n.y + (b-.5)*.20 + (d-.5)*.09 - kn - .235*bk)*(1.-pt*step(.01,kn));
 #ifdef DRAWN
+  if(rk > .004 && rk < .996){ /* close to, grass ends on rock in tongues and crumbs, never in a breath of the airbrush */ float rn = 1.-smoothstep(16., 38., distance(p, uCam.xz)); if(rn > .01){ float q = (texture2D(uNoise, laid(p, 2.3)).r-.5)*1.1+(texture2D(uNoise, laid(p, .61)+h*.13).r-.5)*.8; rk = mix(rk, smoothstep(.43,.57, rk+q), rn); } }
   if(rk < .995){ // where rock covers it all, none of this is worth painting
   // hard-edged dabs: a darker and a lighter green over the wash, long level sweeps over sand and dust
   { float gd = distance(p, uCam.xz), kp = 1.-.65*smoothstep(50.,220.,gd), gz = (1.-s)*(1.-pd)*(1.-pt); /* the dabs lie along the slope, long and level: round ones look like camouflage */ vec2 lie = vec2((p.x-p.y)*.71, (p.x+p.y)*.71+h*.55), lo = vec2(uOrg.x-uOrg.y, uOrg.x+uOrg.y)*.71; /* no more of the height than this: on a steep bank the paint is drawn out into hairs, and they bend at every triangle */ float bz = max(s,pt);
