@@ -19,7 +19,7 @@ const LOOKS = (): Record<string, Look> => ({
   miryel: PEOPLE.find(p => p.id === 'stair.miryel')!.look as Look,
   imrae: dressAs({ ...base, build: 'reed', scale: 1.09, face: 2, age: 'elder', skin: 0xd6a57c, hair: 0xe6e0d4, hairStyle: 'crop', coat: 0x3e4a55, trim: 0xb9925c }, 'o_robe', 1),
 });
-const PITCH: Record<string, number> = { anka: 0.85, veck: 1.05, kip: 1.5, ilo: 1.1, teel: 0.7, suri: 1.1, harrit: 0.75, gant: 0.8, imrae: 0.72 };
+const PITCH: Record<string, number> = { anka: 0.85, veck: 1.05, kip: 1.5, ilo: 1.1, teel: 0.7, suri: 1.1, harrit: 0.75, gant: 0.8, imrae: 0.72, eda: 0.8 };
 PITCH.miryel = 0.9;
 /** The names under which the game knows them: people of the city carry its name, strangers keep theirs. */
 export const idOf = (id: string) => (STRANGERS.some(s => s.id === id) ? id : 'stair.' + id);
@@ -27,6 +27,6 @@ let made: Spawn[] | null = null;
 /** They are dressed when the region comes into the page. In the worker, where the script runs as well, there are no clothes. */
 export function spawns(): Spawn[] {
   if (made) return made; const looks = LOOKS(), sheet = ([x, z]: Spot) => `${6 + Math.round(x / 1280)},${5 + Math.round(z / 1280)}`, at = STAND as Record<string, Spot>;
-  return (made = ['sela', ...Object.keys(looks)].map(id => { const q = [...CAST, ...STRANGERS].find(p => p.id === id), spot = at[id] ?? STAND.step, mine = PEOPLE.find(p => p.id === 'stair.' + id), n = [...id].reduce((a, q) => (a * 31 + q.charCodeAt(0)) % 997, 7), who: Who = { id: idOf(id), name: q?.name ?? '', role: q?.role ?? '', at: [spot[0], spot[1], spot[2], spot[3]], look: mine?.look ?? { ...looks[id], id: idOf(id), seed: n }, pose: 'idle', pitch: mine?.pitch ?? PITCH[id] ?? 1 };
+  return (made = ['sela', 'eda', ...Object.keys(looks)].map(id => { const q = [...CAST, ...STRANGERS].find(p => p.id === id), spot = at[id] ?? STAND.step, mine = PEOPLE.find(p => p.id === 'stair.' + id), n = [...id].reduce((a, q) => (a * 31 + q.charCodeAt(0)) % 997, 7), who: Who = { id: idOf(id), name: q?.name ?? '', role: q?.role ?? '', at: [spot[0], spot[1], spot[2], spot[3]], look: mine?.look ?? { ...looks[id], id: idOf(id), seed: n }, pose: 'idle', pitch: mine?.pitch ?? PITCH[id] ?? 1 };
     return { id: who.id, kind: 'person' as const, sheet: sheet(spot), at: [spot[0], spot[1], spot[2], spot[3]] as [number, number, number, number], who }; }));
 }

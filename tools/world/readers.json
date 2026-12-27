@@ -148,7 +148,7 @@
   },
   "src/render/smoke.ts": {
     "picture": [2, "the place in the puff itself, no place in the world"],
-    "hash": [1, "the number of the puff and of its chimney"]
+    "hash": [2, "the number of the puff and of its chimney; of a puff of steam and of its cloud"]
   },
   "src/render/surface.ts": {
     "picture": [3, "laid on the mark itself"],
@@ -214,6 +214,9 @@
   },
   "src/regions/stair/play/shoal.ts": {
     "copies": [1, "the water in forty pairs of hands: counted from where the hero stands, and there the mesh itself is put before each picture"]
+  },
+  "src/regions/stair/play/handful.ts": {
+    "copies": [1, "the drops of one ladle of water: counted from the first of them, whose place the mesh is set to"]
   },
   "src/regions/stair/play/small.ts": {
     "matrix": [2, "the middle between two hands: both go through trueAt before anybody reads them"]

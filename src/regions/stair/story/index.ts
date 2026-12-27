@@ -5,6 +5,7 @@ import * as five from './five';
 import * as low from './low';
 import * as hour from './hour';
 import * as high from './high';
+import * as hay from './hay';
 import * as top from './top';
 import * as out from './out';
 import * as turn from './turn';
@@ -26,7 +27,7 @@ export { PROPS } from './things';
 import { REACT } from './turn';
 
 /** The turn goes first, so that nobody chats while something waits, and then the pages that have scenes of their own: the Gullet, the First, the Fourth, the Sixth, the Ninth, the Eleventh (green.ts). The scenes of the other two wait in asked.ts until their people come; until then those pages are asked in the old form (`VOICE`). */
-export const BEATS: Beat[] = [...turn.beats, ...[...sheet.scenes, ...wall.scenes, ...asked.scenes.filter(b => /^(kip_away|gate_|order_after|chair_again|ilo_soft|beam_|gant_|sixth_|wall_white|ninth_|mill_after|baths_after|loft_after|notes_after|nesu_after)/.test(b.id))] as unknown as Beat[], ...[upper, gullet, five, low, hour, high, top, out, things, small, green].flatMap(m => m.beats)];
+export const BEATS: Beat[] = [...turn.beats, ...[...sheet.scenes, ...wall.scenes, ...asked.scenes.filter(b => /^(kip_away|gate_|order_after|chair_again|ilo_soft|beam_|gant_|sixth_|wall_white|ninth_|mill_after|baths_after|loft_after|notes_after|nesu_after)/.test(b.id))] as unknown as Beat[], ...[upper, gullet, five, low, hour, high, hay, top, out, things, small, green].flatMap(m => m.beats)];
 export const IDLE: Record<string, Idle> = { ...gullet.idle, ...low.idle, ...hour.idle, ...high.idle, ...top.idle, ...out.idle };
 /** A page can be finished with either voice, as in the delta. But what happens then happens at the first one's place, so you take it there. */
 const THERE: Record<string, string> = { 'kori:halfmountain': '*~n You take it over to the quarry.' };

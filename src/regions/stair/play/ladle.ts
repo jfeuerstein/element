@@ -8,7 +8,7 @@ import { HANG, type Foot3, type Stand } from './carry';
 /** The long ladle of the Twelfth, and what two hands do with it: Eda's and the hero's, the same moves for both. Everything is told from where they stand (`p`, `yaw`), in metres; `size` is how large they are (`rig.root.scale.y`). Each move also says where the bowl is, for the water that stands a hand high above it is not in here. */
 type P3 = THREE.Vector3; type V3 = [number, number, number];
 interface At { p: P3; yaw: number }
-export interface Held { q: Stand; /** the middle of the bowl, level with its rim: water stands over this */ bowl: P3; /** the way of the shaft, from the hands to the bowl */ way: P3 }
+export interface Held { q: Stand; /** the middle of the bowl, level with its rim: water stands over this */ bowl: P3; /** the way of the shaft, from the hands to the bowl */ way: P3; /** how far it is turned over */ roll?: number }
 const from = ({ p, yaw }: At, x: number, y: number, z: number): P3 => { const c = Math.cos(yaw), s = Math.sin(yaw); return V(p.x + x * c + z * s, p.y + y, p.z - x * s + z * c); };
 const feet = (o: At, l: [number, number], r: [number, number]): [Foot3, Foot3] => [{ p: from(o, l[0], 0, l[1]), on: true, heel: 0 }, { p: from(o, r[0], 0, r[1]), on: true, heel: 0 }];
 const put = (size: number, v: V3, el: V3, fist: number, f: V3, p: V3): Hand => ({ at: [0, 0, 0], to: [v[0] / size, v[1] / size, v[2] / size], el, fist, f, p });
@@ -18,6 +18,8 @@ const grip = (size: number, v: V3, el: V3, fist: number, f: V3, p: V3): Hand => 
 export const SHAFT = { lies: 0.7, holds: 1.02, end: 1.62 } as const;
 /** How high the water stands in the trough. */ const WATER = 0.52;
 
+/** He holds it out to where it glows, and turns it over. `u` 0: as he has carried it, 1: the bowl hangs with its edge down. `roll` is for `Ladle.set`. */
+export function tips(o: At, size: number, u: number): Held { const out = ease(u / 0.45), over = ease((u - 0.35) / 0.5), a = LEVEL(size); return { ...hold(o, size, [a[0], a[1] + 0.16 * over, a[2] + 0.16 * out], 0.16 * over, mix(TURN, 0.1, out), { h: 0.985 - 0.02 * out, tilt: 0.03 + 0.13 * out, nod: 0.12, look: 0.12, twist: -0.3, feet: feet(o, [0.11, 0.1 + 0.16 * out], [-0.11, -0.09]) }), roll: 2.25 * over }; }
 /** The two hands of one ladle. `rear`: the hand at the hip; `down`: how far the bowl hangs below it (radians); `turn`: to the left. */
 function hold(o: At, size: number, rear: V3, down: number, turn: number, body: Omit<Stand, 'p' | 'yaw' | 'hands'>): Held {
   const w: V3 = [Math.sin(turn) * Math.cos(down), -Math.sin(down), Math.cos(turn) * Math.cos(down)], at = (d: number): V3 => [rear[0] + w[0] * d, rear[1] + w[1] * d, rear[2] + w[2] * d], l = at(SHAFT.holds - SHAFT.lies), b = at(SHAFT.holds), O = { p: V(), yaw: o.yaw };
@@ -49,7 +51,7 @@ export class Ladle {
   readonly m: THREE.Mesh;
   constructor() { const g = new Geo(1), W = 0x8d7650, D = 0x7a4a30, I = 0x4a2c22, L = SHAFT.end - 0.09; g.push(0, -0.014, -SHAFT.end, 0, Math.PI / 2); g.cyl(0.0125, 0.0132, L, 8, W, 0, 0, 0); for (const y of [0.03, 0.62]) g.cyl(0.0152, 0.0152, 0.012, 8, 0x6d5a3c, 0, y, 0); for (let i = 0; i < 5; i++) g.cyl(0.0158, 0.0158, 0.008, 8, 0x4f6a63, 0, SHAFT.end - 0.525 + 0.09 * i, 0); g.pop();
     g.lathe([[0, -0.098], [0.05, -0.094], [0.088, -0.064], [0.107, -0.022], [0.112, 0], [0.102, 0.001], [0.097, -0.022], [0.079, -0.058], [0.045, -0.082], [0, -0.086]], 20, [D, D, D, D, D, I, I, I, I]); g.box(0.034, 0.02, 0.05, D, 0, -0.026, -0.112); const q = g.build(); this.m = new THREE.Mesh(q, MATS.held); this.m.castShadow = true; this.m.add(new THREE.Mesh(ownLine(q), HELD_LINE)); this.m.renderOrder = this.m.children[0].renderOrder = 1; }
-  /** Where the hands have it. */ set(h: Omit<Held, 'q'>) { this.m.position.copy(h.bowl); this.m.rotation.set(-Math.asin(h.way.y), Math.atan2(h.way.x, h.way.z), 0, 'YXZ'); }
+  /** Where the hands have it. */ set(h: Omit<Held, 'q'>) { this.m.position.copy(h.bowl); this.m.rotation.set(-Math.asin(h.way.y), Math.atan2(h.way.x, h.way.z), h.roll ?? 0, 'YXZ'); }
   close() { this.m.removeFromParent(); this.m.geometry.dispose(); (this.m.children[0] as THREE.Mesh).geometry.dispose(); }
 }
 /** Her own ladle comes off her shoulders: it hangs on a joint that only a scarf would need. */
