@@ -124,6 +124,7 @@ export interface Here {
  */
 export interface Region {
   id: string; places: Place[]; people: Spawn[]; pages: Page[]; talk: Record<string, Talk>; proofs: Proof[]; fires: Record<string, At>; keys: unknown; air: unknown; landmarks?: Landmark[];
+  /** one walks right up to its small things: what is turned or bent in its places gets its curves drawn out (`Geo.round`) */ round?: boolean;
   /** models of its own, by name, on both sides (`addPack`) */ packs?: Record<string, Pack>; /** roofs one stands on, by name: they are made from their numbers where they are needed, since a function cannot cross */ roofs?: Record<string, (...n: number[]) => Over>; /** what grows on its sheets */ grow?: Grow; /** from how far off its places are drawn plainly, and so on: what differs from the delta (`PLAIN` in kit.ts) */ swap?: Partial<Swap>;
   /** What the place is called in which one stands, where it has borders of its own; without an answer the page counts whose marks are near. Its id begins with that of the region and a dot, unless it is a page. */ called?(x: number, z: number, y?: number): { id: string; title: string; blurb: string } | null;
   open?(): unknown; close?(): void;

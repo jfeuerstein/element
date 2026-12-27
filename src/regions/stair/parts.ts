@@ -7,6 +7,7 @@ import type { Over } from '../../models/rooftop';
 import type { Solid } from '../../world/contract';
 import type { Col } from '../../world/physics';
 import { inkMat } from '../../render/ink';
+import { FLOOR_PARS, floors as drawn } from './floors';
 import * as PACK from './parts.data';
 /** For `Region.packs`: the engine puts it where everybody finds it, and takes it away again. */
 export const PACKS = { stair: PACK as Pack };
@@ -49,13 +50,17 @@ export function rows(id: string, form: Form): Row[] {
   if (K) { put('quayA', 3, 0, 1.5, H); put('sideK', 3, 0, -3, H); put('underK', 3, Q, FRONT); [...up].forEach((u, i) => { const y = Q + i * UP; put(u === 'C' ? 'upA' : 'up' + u, 3 + JETTY, y, F - 3, H); put('sideKU', 3 + JETTY, y, F - 6 - 1.725, H); }); put('bay', 3 + JETTY, top - UP, F); }
   return R;
 }
+/** What stands and lies in the open front of a house: bread and baskets, jars and sacks, pots. It is no part of the stamp: only close to is it there at all (town.ts). A corner house has a shop to the side as well. */
+export const wares = (id: string): Row[] => (id[0] === 'K' ? [['waresC', 0, 0, FRONT, 0], ['waresA', 3, 0, 1.5, Math.PI / 2]] : [['wares' + id[0], 0, 0, FRONT, 0]]);
 /** What a side that can be seen wears besides: an eave of tiles at every floor. s: 1 for the right side, -1 for the left; beside: how many floors the neighbour on that side has, whose roof hides the lower ones (-1: nobody stands there). The far form has its eaves already. */
 export const freeSide = (id: string, s: 1 | -1, form: Form = 'near', beside = -1): Row[] => form === 'far' ? [] : [...floors(id)].flatMap((_, i, a) => (i <= beside || (steps(id) && i === a.length - 1) ? [] : [['pent' + (form === 'middle' ? 'M' : ''), s * 3, Q + i * UP, JETTY / 2, (s * Math.PI) / 2] as Row]));
 /** How much a roof is stretched across and along, and moved, to lie on the walls of this house. */
 export const roofFit = (id: string): [number, number, number] => { if (id[0] === 'K') return [1 + JETTY / 6, 1, 0]; if (id[0] === 'B') return [0.9, 1, 0]; if (!steps(id)) return [1, 1, 0]; const d = (2 * FRONT) / (2 * FRONT + JETTY); return [1 - STEP / 3, d, FRONT * (d - 1)]; };
 /** One stamp in one form, poured into as many geometries as it has surfaces: walls and roof, and the panes that light up at night. For InstancedMesh with WALLS and MATS.win. */
-export function houseGeo(id: string, form: Form, glaze: readonly number[] = GLAZES.fourth) {
-  const to = [new Geo(), new Geo(), new Geo(), new Geo()], M = new THREE.Matrix4(), N = new THREE.Matrix3(), T = [LIME, ...glaze, CLOTHS[(id.charCodeAt(0) + +id[1]) % 5]]; for (const [n, x, y, z, ry, w = 1, d = 1] of rows(id, form)) { M.makeRotationY(ry).scale(new THREE.Vector3(w, 1, d)).setPosition(x, y, z); N.getNormalMatrix(M); stamp(to, n, M, N, T); }
+export const houseGeo = (id: string, form: Form, glaze: readonly number[] = GLAZES.fourth) => geoOf(rows(id, form), id, glaze);
+/** Some parts, each where it stands, as walls and as panes. */
+export function geoOf(R: Row[], id = 'A1', glaze: readonly number[] = GLAZES.fourth) {
+  const to = [new Geo(), new Geo(), new Geo(), new Geo()], M = new THREE.Matrix4(), N = new THREE.Matrix3(), T = [LIME, ...glaze, CLOTHS[(id.charCodeAt(0) + +id[1]) % 5]]; for (const [n, x, y, z, ry, w = 1, d = 1] of R) { M.makeRotationY(ry).scale(new THREE.Vector3(w, 1, d)).setPosition(x, y, z); N.getNormalMatrix(M); stamp(to, n, M, N, T); }
   const pour = poured; return { solid: pour(to[0]), win: pour(to[2]) };
 }
 /** Which way a corner looks and its colour; the fourth number of each says which board it belongs to and how that one lies (models/grain.ts). */
@@ -67,7 +72,8 @@ export const wrapped = ({ p, n, c }: Bare) => { const o = new THREE.BufferGeomet
 /** A finished list of triangles as the graphics card takes it. */
 export function poured(g: Geo) { const n = g.p.length / 3, P = g.p.done, S = new Int8Array(n * 4), C = new Uint16Array(n * 4), a = g.n.a, c = g.c.a, w = g.w.a; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { S[i * 4 + k] = Math.round(a[i * 3 + k] * 127); C[i * 4 + k] = Math.min(65535, c[i * 3 + k] * 65535); S[i * 4 + 3] = w[i] >>> 16; C[i * 4 + 3] = w[i] & 65535; } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.BufferAttribute(P, 3)); dress(o, S, C); return o; }
 /** The surface of these houses: large lime walls keep a few broad stains and no specks. Shared by all of them; made at the first call. */
-let walls: THREE.Material | null = null; export const wallMat = () => (walls ??= inkMat({ vertexColors: true, key: 'solid', calm: true }));
+let walls: THREE.Material | null = null; export const wallMat = () => (walls ??= floored(inkMat({ vertexColors: true, key: 'solid', calm: true, pre: FLOOR_PARS, colorFrag: drawn() })));
+/** It also draws the floors of the upper basins (floors.ts), so it is a program of its own. */ const floored = (m: THREE.Material) => { const key = m.customProgramCacheKey(); m.customProgramCacheKey = () => key + ':floors'; return m; };
 /** The same for what is set down with `k.part`: call it with what `k.mesh()` gave. */
 export const calm = <O extends THREE.Object3D>(o: O): O => { o.traverse((m: any) => { if (m.material === MATS.solid) m.material = wallMat(); }); return o; };
 /** The same for what stood in a harbour that is dry now: up to the height `to` (true metres) dark, green and streaked, over it pale, and between them an edge as wide as a hand, at one height on whatever there is. `seams` draws the courses of plain walls. */

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { castPlain, Kit, MATS } from '../../src/models/kit';
 import { PARTS } from '../../src/models/places';
 import { animate, person } from '../../src/models/people'; import { CREW, NPCS, PLAYER } from '../../src/data/cast';
+import { furnish } from '../../src/models/rooms';
 import { FLORA } from '../../src/render/flora';
 import { mixPaint, U } from '../../src/render/ink';
 import { Post } from '../../src/render/post';
@@ -12,6 +13,7 @@ const r = new THREE.WebGLRenderer({ antialias: false }); document.body.style.mar
 const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.12, 2400); mixPaint(); const sky = new Sky(sc), post = new Post(r, innerWidth, innerHeight, 4); r.setSize(innerWidth, innerHeight, false); post.resize(innerWidth, innerHeight); U.uColorAll.value = 1; U.uFog.value = 0.0011;
 sky.set(10, new THREE.Vector3(), 1);
 const fl = new Kit(T, P, 'floor'); fl.at(0, 0); fl.g.quad([-60, 0, 60], [60, 0, 60], [60, 0, -60], [-60, 0, -60], 0xb3a184); sc.add(fl.mesh()); let cur: THREE.Object3D | null = null, kit: Kit | null = null, tris = 0;
+furnish(); // what stands in rooms can be looked at as well
 const api = {
   PARTS, FLORA, Kit, THREE, MATS, U, hour(h: number) { sky.set(h, new THREE.Vector3(), 1); },
   /** `f` builds into a kit standing on flat ground at x, z (houses vary by where they stand). */

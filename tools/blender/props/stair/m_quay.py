@@ -1,6 +1,6 @@
 """What stands and floats along the water: granaries, the mill wheel, boats, the Warm Wall and the edges of the quays. What floats has the water line at y = 0; what turns has its axle at the origin."""
 from family import *
-from m_house import moon, leaves, flatbread, verge
+from m_house import moon, leaves, flatbread, steamer, verge
 STRAW1, STRAW2 = 0xb7a070, 0xa58e60
 def turned(p, n, L, cols, ang=12, a0=0, a1=TAU, z=0., inward=False, mat=0): # staves: L gives (radius, height) from the foot up; every stave has a tone of its own and stands a finger in or out
     for i in range(n):
@@ -19,7 +19,7 @@ def _(p):
             o = A3(math.sin((i + .5) / n * TAU), 0, math.cos((i + .5) / n * TAU)); grid(p, [[S(i, t), S(i + 1, t)] for t in (0, .22, 1)], o + A3(0, 1, 0), [T1(.62), BED], 40, True); s = A3(o[2], 0, -o[0]); roll(p, [S(i + .5, 0), S(i + .5, .22), S(i + .5, 1)], s, .13, .12, T1(1.05), band=1); grid(p, [[S(i, 0), S(i + 1, 0)], [S(i, 0) - A3(0, .16, 0), S(i + 1, 0) - A3(0, .16, 0)]], o, TIM); a, b = i / n * TAU, (i + 1) / n * TAU; face(p, [S(i, 0) - A3(0, .16, 0), S(i + 1, 0) - A3(0, .16, 0), (math.sin(b) * r0, y - .10, math.cos(b) * r0), (math.sin(a) * r0, y - .10, math.cos(a) * r0)], [[0, 1, 2, 3]], (0, -1, 0), dim(SOFF, .8))
     eaves(8.62, 3.0, 4.72, 21); eaves(15.58, 2.52, 4.10, 18)
     for i in range(9): # feet of stone with wide heads: no rat climbs over them
-        a = (i + .5) / 9 * TAU; p.lathe([(.42, 0), (.30, .72), (.34, .92), (.74, 1.02), (.66, 1.22), (.2, 1.32)], 6, [dim(STONE2, [.95, 1.05, 1][i % 3])] * 3 + [STONE1] * 2, math.sin(a) * 2.72, 0, math.cos(a) * 2.72, ang=40)
+        a = (i + .5) / 9 * TAU; p.lathe([(.44, 0), (.36, .3), (.30, .72), (.34, .92), (.70, .98), (.76, 1.06), (.70, 1.2), (.46, 1.29), (.2, 1.32)], 11, [dim(STONE2, [.95, 1.05, 1][i % 3])] * 4 + [STONE1] * 4, math.sin(a) * 2.72, 0, math.cos(a) * 2.72, ang=40)
     for i in range(3): a = i / 3 * math.pi; p.beam([math.sin(a) * 3.3, 1.54, math.cos(a) * 3.3], [-math.sin(a) * 3.3, 1.54, -math.cos(a) * 3.3], .32, OLD, h=.34, bev=0)
     # her hat: a low cone of straw, wider than she is, a little askew
     p.push(0, 22.2, 0, .035, 0, .045); H = [(5.35, -.35), (4.2, .62), (3.05, 1.72), (1.95, 2.95), (.95, 4.25), (.30, 5.25), (.12, 5.75)]; n = 24
@@ -32,7 +32,7 @@ def _(p):
     y = 11.3; r0 = rad(y); p.push(0, y, r0 - .04); ring(p, rect(-.92, .92, 0, 1.92), rect(-.78, .78, .06, 1.78), 0, .24, TIM); leaves(p, -.78, .78, .06, 1.78, .06, 2, .45); p.box(2.1, .12, .85, TIM, 0, -.14, .38, bev=0); [bracket(p, s * .8, -.14, .72, .62) for s in (-1, 1)]; p.pop()                                              # the door where the grain goes in
     r0 = rad(4.2); p.beam([0, 4.6, r0 - .3], [0, 2.75, r0 + 1.35], .62, 0x85735c, h=.10, bev=0); [p.beam([s * .32, 4.72, r0 - .3], [s * .32, 2.87, r0 + 1.35], .07, TIM, h=.26, bev=0) for s in (-1, 1)]; p.box(.86, .75, .36, TIM, 0, 4.3, r0 - .02, bev=.03); p.box(.09, 1.0, .06, TIM, 0, 4.9, r0 + .14, bev=0)   # and the chute where it comes out
     a = .98; p.push(math.sin(a) * rad(3), 1.95, math.cos(a) * rad(3), .06, a); ring(p, rect(-.6, .6, 0, 1.94), rect(-.48, .48, .05, 1.82), -.2, .22, TIM); leaves(p, -.48, .48, .05, 1.82, .06, 1, .4); p.box(1.3, .10, 1.2, TIM, 0, -.12, .55, bev=0); [p.box(1.0, .07, .28, RAW, 0, -.50 - i * .36, 1.15 + i * .26, bev=0) for i in range(4)]; [p.beam([s * .52, -.05, 1.0], [s * .52, -1.95, 2.35], .08, OLD, h=.2, bev=0) for s in (-1, 1)]; p.pop()
-@part('mill', seed=302, reach=.45, gutter=1, ao=.8)                           # moves: 6 x 6 x 1.6, turns about z. Every paddle is a baker's shovel set a little aslant, so that it shows its face to the front; the rims are twelve straight boards each
+@part('mill', fine=1, seed=302, reach=.45, gutter=1, ao=.8)                           # moves: 6 x 6 x 1.6, turns about z. Every paddle is a baker's shovel set a little aslant, so that it shows its face to the front; the rims are twelve straight boards each
 def _(p):
     n = 12
     for i in range(n):
@@ -41,7 +41,7 @@ def _(p):
         for r0, r1, c in ((2.30, 2.66, TIM), (.96, 1.16, OLD)): p.push(0, 0, z * (1.5 if r0 > 1.5 else 1), math.pi / 2); m = n if r0 > 1.5 else 14; p.lathe([(r0, -.06), (r1, -.06), (r1, .06), (r0, .06), (r0, -.06)], m, c, ang=30); p.pop()
     for i in range(n): a = (i + .5) / n * TAU; p.push(0, 0, 0, 0, 0, a); p.box(.12, .11, 1.36, OLD, 0, 2.36, 0, bev=0); [p.box(.17, 1.45, .10, TIM, 0, 1.02, e * .66, bev=0) for e in (-1, 1) if i % 3 == 0]; p.pop() if i % 2 else p.pop()
     p.push(0, 0, 0, math.pi / 2); p.lathe([(0, -.80), (.16, -.80), (.16, -.42), (.34, -.40), (.38, -.2), (.38, .2), (.34, .40), (.16, .42), (.16, .80), (0, .80)], 10, [IRN, IRN, OLD, TIM, dim(TIM, 1.1), TIM, OLD, IRN, IRN], ang=40); p.pop()
-@part('pontoon', seed=303, reach=.4, gutter=1)                                # 3 x 1.2 x 8, water at y = 0, deck at .45. It floats on sealed jars
+@part('pontoon', fine=1, seed=303, reach=.4, gutter=1)                                # 3 x 1.2 x 8, water at y = 0, deck at .45. It floats on sealed jars
 def _(p):
     thrift(p)
     for i in range(12): p.box(3.0 - .10 * p.r.random(), .07, .645, BOARD3[(i * 5) % 4], p.j(.04), .38, -3.67 + i * .667, bev=0)
@@ -51,7 +51,7 @@ def _(p):
             z = -3.2 + i * 1.6; p.push(s * .78, -.18, z, math.pi / 2, 0, 0); p.lathe([(0, -.70), (.18, -.68), (.43, -.28), (.43, .22), (.19, .62), (0, .64)], 6, [0x8a6e5c, 0x957763, 0x9c7e6a, 0x957763, 0xc9b78a], ang=60); p.pop(); p.tube([[s * 1.36, .34, z], [s * 1.24, -.10, z], [s * .98, -.52, z]], .024, 3, CORD, cap=False)
     for s in (-1, 1): p.cyl(.11, .09, .50, 7, TIM, s * 1.2, .44, s * 3.5, bev=.02); p.lathe([(.15, .58), (.16, .62), (.15, .66)], 8, CORD, s * 1.2, 0, s * 3.5)
 BOARD3 = [0x85735c, 0x79684f, 0x907e66, 0x6f5f4b]
-@part('barge', seed=304, reach=.5, gutter=1, ao=.8)                           # 16 x 2.6 x 4, bow along +z, water at y = 0. Folded, not bent: flat sides and sharp creases, a bow like the flap of a letter
+@part('barge', fine=1, seed=304, reach=.5, gutter=1, ao=.8)                           # 16 x 2.6 x 4, bow along +z, water at y = 0. Folded, not bent: flat sides and sharp creases, a bow like the flap of a letter
 def _(p):
     Z = [-7.6, -5.6, 0., 4.2, 8.0]; top = [(1.55, 1.12), (1.92, .92), (2.0, .84), (1.86, 1.0), (.04, 2.05)]; bot = [(1.05, -.62), (1.42, -.74), (1.52, -.74), (1.30, -.70), (.02, .10)]; zt = [-7.95, -5.7, 0, 4.4, 8.05]; zb = [-7.1, -5.5, 0, 4.0, 6.4]; m = 5; c = [0x5a5145, 0x675b4c, 0x7a6b57, 0x877660, T1(.98)]
     L = [[(lerp(bot[i][0], top[i][0], k / m), lerp(bot[i][1], top[i][1], k / m), lerp(zb[i], zt[i], k / m)) for k in range(m + 1)] for i in range(5)]
@@ -78,9 +78,9 @@ def _(p):
         for (a, u), (b, v) in zip(K, K[1:]): r = 1.55; V = [(s * a * r, 1.68 + u * .95, 1.95), (s * b * r, 1.68 + v * .95 - .05, 1.95), (s * b * r, 1.68 + v * .95 - .05, -1.85), (s * a * r, 1.68 + u * .95, -1.85)]; V += [(x, y - .10, z) for x, y, z in V]; F = [[0, 1, 2, 3], [4, 5, 1, 0], [3, 2, 6, 7], [7, 6, 5, 4]]; F += [[1, 5, 6, 2]] if b == 1. else []; p.add(V, F if s > 0 else [f[::-1] for f in F], [dim(TILE, [1., 1.10, .94, 1.04][K.index((a, u))]), TIM, TIM, 0x5d4f40, T1(1)][:len(F)], 12)
     p.box(.14, .12, 3.9, OLD, 0, 2.62, .05, bev=0); p.pop()
     p.tube([[.0, 1.35, -7.2], [.25, 1.55, -8.0], [.7, .4, -9.3], [.95, -.35, -9.9]], [.05, .055, .05, .045], 6, RAW); p.push(.95, -.35, -9.9, .5, -.3); p.box(.10, .75, .5, 0x7d6c56, 0, -.5, 0, bev=.02); p.pop()
-@part('tub', seed=305, reach=.3, gutter=1)                                    # 2 x .9 x 1.4, water at y = 0: half a barrel with one oar
+@part('tub', fine=1, seed=305, reach=.3, gutter=1)                                    # 2 x .9 x 1.4, water at y = 0: half a barrel with one oar
 def _(p):
-    sx, sz, n = 1.0, .70, 18; R = [(.80, -.32), (.92, .05), (.97, .50)]
+    sx, sz, n = 1.0, .70, 25; R = [(.80, -.32), (.92, .05), (.97, .50)]
     for i in range(n):
         a, b = i / n * TAU, (i + 1) / n * TAU; c = [0x85735c, 0x79684f, 0x907e66, 0x6f5f4b][(i * 3) % 4]; V = [(math.sin(t) * r * sx, h + (.05 if i % 5 == 0 and h > .4 else 0), math.cos(t) * r * sz) for r, h in R for t in (a, b)] + [(math.sin(t) * (r - .06) * sx, h + (.05 if i % 5 == 0 and h > .4 else 0), math.cos(t) * (r - .06) * sz) for r, h in ((.97, .50), (.80, -.24)) for t in (a, b)]; p.add(V, [[0, 1, 3, 2], [2, 3, 5, 4], [4, 5, 7, 6], [6, 7, 9, 8]], [c, c, dim(c, 1.1), dim(c, .85)], 14)
     p.add([(math.sin(i / n * TAU) * .76, -.24, math.cos(i / n * TAU) * .53) for i in range(n)], [list(range(n))], 0x5d4f40, 10); p.add([(math.sin(i / n * TAU) * .80, -.32, math.cos(i / n * TAU) * .56) for i in range(n)], [list(range(n))[::-1]], OLD, 10)
@@ -120,10 +120,10 @@ def ovenwall(p, open_, w=4., h=4.05):
     for s, y1, z1 in ((1, h - .10, .80), (-1, h - .10, -1.45)):
         z_ = -.35; S = lambda x, t: A3(x, y1 + .80 * rise(t) + .10 * abs(x / 2) ** 2.4, lerp(z1, z_, t)); X = [-2, -1.2, 0, 1.2, 2]; grid(p, [[S(x, t) for x in X] for t in (0, .22, 1)], (0, 1, 0), [T1(.62)] * 4 + [BED] * 4, 40, True); [roll(p, [S(x, 0), S(x, .22), S(x, .97)], (1, 0, 0), disc=T1(1.05) if s > 0 else None, band=1) for x in [lerp(-1.8, 1.8, i / 9) for i in range(10)]]; eave(p, [S(x, 0) - A3(0, .02, 0) for x in X], [A3(x, y1 + .05, 0 if s > 0 else -.9) for x in X], (0, 0, s), 6 if s > 0 else 0, .13)
     ridge(p, [(x, h + .68 + .10 * abs(x / 2) ** 2.4, -.35) for x in (-2, -1, 0, 1, 2)], k=.8); [quad(p, (x - .16, h - .36, .012), (x + .16, h - .36, .012), (x + .16, h - .18, .012), (x - .16, h - .18, .012), 0x3a2e28) for x in (-1.7, 1.7)]
-@part('warmA', seed=311, reach=.6, gutter=.8, ground=True, ao=.8)             # one bay of the Warm Wall, 4 x 5.2: an oven at work. Set them side by side, 4 m apart; z = 0 is the wall, the belly comes forward 1.46
+@part('warmA', fine=1, seed=311, reach=.6, gutter=.8, ground=True, ao=.8)             # one bay of the Warm Wall, 4 x 5.2: an oven at work. Set them side by side, 4 m apart; z = 0 is the wall, the belly comes forward 1.46
 def _(p):
     ovenwall(p, True); p.push(-1.62, 0, 1.0, -.16, 0, .06); p.tube([[0, 0, 0], [0, 2.1, 0]], .028, 4, RAW); p.box(.34, .46, .03, PALE, 0, 2.05, 0, bev=0); p.pop()                # the long hook and the paddle
-    [flatbread(p, .50 + p.j(.02), .725 + i * .05, 1.58, .22, 0, i < 3) for i in range(4)]; p.lathe([(.23, 0), (.235, .15), (.2, .16), (0, .17)], 8, [0xc9a869, 0xb08f55, 0xd6bd86], -.52, .72, 1.58, ang=40)
+    [flatbread(p, .50 + p.j(.02), .725 + i * .05, 1.58, .22, 0, i < 3) for i in range(4)]; steamer(p, -.52, .72, 1.58, True, .235)
 @part('warmB', seed=312, reach=.6, gutter=.8, ground=True, ao=.8)             # the same with its lid on: bread is in. A bench for those who come at five
 def _(p):
     ovenwall(p, False)
@@ -138,7 +138,7 @@ def _(p):
 def _(p):
     for a, b in ((-2, -.86), (-.86, .52), (.52, 2)): p.box(b - a - .015, .34, 1.0, pick(p, [dim(STONE1, .90), dim(STONE1, .84), dim(STONE1, .96)]), (a + b) / 2, -.30, -.40, bev=.045)
     p.push(-.2, -.12, .11, .35); P = [[math.sin(i / 10 * TAU) * .13, -.13 + math.cos(i / 10 * TAU) * .13, 0] for i in range(11)]; p.tube(P, .020, 4, IRN, cap=False); p.pop(); p.box(.12, .12, .06, IRN, -.2, -.18, .11, bev=.01)
-@part('auntsrim', seed=322, reach=.45, gutter=1, ao=.8)                       # the Aunts' loading quay, 8 x 4.6 x 1.8: y = 0 is the paving. A heavy kerb with grooves worn by ropes, fenders of whole trunks down to -4.2, a post to moor to, and slots where spilled grain is swept through to the fish
+@part('auntsrim', fine=1, seed=322, reach=.45, gutter=1, ao=.8)                       # the Aunts' loading quay, 8 x 4.6 x 1.8: y = 0 is the paving. A heavy kerb with grooves worn by ropes, fenders of whole trunks down to -4.2, a post to moor to, and slots where spilled grain is swept through to the fish
 def _(p):
     X = [-4, -2.55, -1.1, .4, 1.85, 4]; n = 17
     for a, b in zip(X, X[1:]): p.box(b - a - .02, .52, 1.25, pick(p, [STONE1, dim(STONE1, .93), dim(STONE1, 1.05), STONE2]), (a + b) / 2, -.36, -.48, bev=.05)

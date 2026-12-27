@@ -171,9 +171,13 @@ def wrap_neck(sf, un, x0=.068, h0=.506, x1=.016, h1=.27, right=1.05, left=2.05, 
 def stick_to(name, P, F, C, parts, up=0., **k):
     """Things sewn to hanging cloth or caught in it take the marks of the cloth next to them, so they go wherever it goes. up: 50 lays them one layer further out."""
     Q, W, G = (np.concatenate([PARTS[q][x] for q in parts]) for x in 'PWG'); from mathutils.kdtree import KDTree as KD; t = KD(len(Q)); [t.insert(Vector(q), i) for i, q in enumerate(Q)]; t.balance(); i = np.array([t.find(Vector(p))[1] for p in P]); g = G[i].copy(); g[:, 0] += up; g[:, 1] = np.maximum(TOP - P[:, 2], .002); k.setdefault('N', calm_normals(P, F, 1, .3)); return add(name, P, F, C, W[i], G=g, L=k.pop('L', np.full(len(P), .85)), **k)
+def level(q, k):
+    """The back of a hanging cloth does not follow its flutes: it lies as far in as the deepest of them near by, or its long triangles come out through the hollows. At the hem and at bound edges it meets the face."""
+    P = q['P']; r = np.hypot(P[k:, 0], P[k:, 1]); a = np.arctan2(P[k:, 1], P[k:, 0]); z = P[k:, 2]; n = np.empty(k)
+    for i in range(k): m = (np.abs(np.angle(np.exp(1j * (a - a[i])))) < .17) & (np.abs(z - z[i]) < .045); n[i] = r[m].min()
+    d = (n - .0015 - r) * sstep(.012, .050, z - np.array([z[np.abs(np.angle(np.exp(1j * (a - b)))) < .06].min() for b in a])); P[k:, 0] += np.cos(a) * d; P[k:, 1] += np.sin(a) * d
 def backed(*names):
     """The back of a piece that hangs in front lies a layer further in than its face (hung.ts), or a raised knee brings it out on top, black."""
-    from town import level
     for n in names: q = PARTS[n]; k = len(q['P']) // 2; q['G'][k:, 0] = -65; level(q, k)
 def bindings(name, k, s0, s1, turns=5, n=14, lift=.0044):
     """Cloth wound round a forearm, the way `shins` winds it round a leg."""

@@ -78,10 +78,19 @@ export function* shell(k: Kit, r: Room, win: ['n' | 's' | 'e' | 'w', number, num
   // each wall is built with its inside looking along +z, and then turned
   wall(w, 0, Z, 's'); yield; wall(w, Math.PI, Z, 'n'); yield; wall(d, -Math.PI / 2, X, 'e'); yield; wall(d, Math.PI / 2, X, 'w'); yield;
   for (const [cw, cd, x, z] of [[w + 1.2, 0.6, 0, -Z - 0.3], [0.6, d, -X - 0.3, 0], [0.6, d, X + 0.3, 0], [w + 1.2, 0.6, 0, Z + 0.3]]) k.col(cw, h + 0.5, cd, x, 0, z, { climb: false, surf: 'wood' });
-  g.box(w, 0.08, d, 0x6a5442, 0, h, 0); for (let i = 0; i < 4; i++) { const z = -Z + (i + 0.5) * d / 4; g.box(w, 0.24, 0.2, i % 2 ? 0x54412f + 0x060606 : DARK, 0, h - 0.24, z); } for (const x of [-w * 0.24, w * 0.24]) g.box(0.16, 0.16, d, OLD, x, h - 0.1, 0);
+  g.box(w + 0.3, 0.08, d + 0.3, 0x6a5442, 0, h, 0); /* over the tops of the walls: a crack of one centimetre let the sky in as a row of white dashes */ for (let i = 0; i < 4; i++) { const z = -Z + (i + 0.5) * d / 4; g.box(w, 0.24, 0.2, i % 2 ? 0x54412f + 0x060606 : DARK, 0, h - 0.24, z); } for (const x of [-w * 0.24, w * 0.24]) g.box(0.16, 0.16, d, OLD, x, h - 0.1, 0);
   g.push(0, 0, Z); k.part('doorway', 0, 0, 0.02, Math.PI); g.pop();
 }
 
+/** What of `m_ware.py` stands on the floor, and how much of it: width, height, depth. The rest hangs. */
+const STANDS: Record<string, V3> = { screen: [1.9, 1.65, 0.5], drawers: [1.5, 1.44, 0.44], nested: [0.8, 0.5, 0.5], fern: [0.34, 0.9, 0.36], besom: [0.2, 1.2, 0.24] };
+/** Household things against a wall: which wall, what, how far along it (counted as `win` in `shell`), at what height it hangs (its top; a carved board: its foot), its colours. */
+export function against(k: Kit, r: Room, L: ['n' | 's' | 'e' | 'w', string, number, number?, number[]?][]) {
+  for (const [side, name, c, y = 0, tint = []] of L) {
+    const ry = { s: 0, n: Math.PI, e: -Math.PI / 2, w: Math.PI / 2 }[side], half = (side === 'n' || side === 's' ? r.d : r.w) / 2, at = (o: number): [number, number] => [c * Math.round(Math.cos(ry)) + o * Math.round(Math.sin(ry)), -c * Math.round(Math.sin(ry)) + o * Math.round(Math.cos(ry))], [x, z] = at(-half + (y ? 0.012 : 0.03)), b = STANDS[name];
+    k.part(name, x, y, z, ry, 1, tint); if (b) { const [cx, cz] = at(-half + 0.03 + b[2] / 2), turned = side === 'e' || side === 'w'; k.col(turned ? b[2] : b[0], b[1], turned ? b[0] : b[2], cx, 0, cz, { climb: false }); }
+  }
+}
 /** Glazes: the bowl, and where it has run. No two neighbours alike. */
 const GLAZE: [number, number][] = [[0xc2b48e, 0x4f7f86], [0x5f927c, 0x2f5a54], [0xc06a3a, 0x5b3226], [0x3f6388, 0x9fbcc4], [0xdcc58a, 0xb0602e], [0x54464a, 0xcf9d50], [0x7fb0ae, 0xe2d6b2], [0x9a4030, 0xe0ad58], [0x66793f, 0xc9c27c]];
 export const bowl = (k: Kit, i: number, x: number, y: number, z: number, over = false, s = 1.5) => { const [a, b] = GLAZE[(i * 5 + (i >> 3)) % 9]; over ? k.part(['bowlA', 'bowlB', 'bowlC'][(i * 7) % 3], x, y + 0.08 * s, z, i, s, [a, b], Math.PI) : k.part(['bowlA', 'bowlB', 'bowlC'][(i * 7) % 3], x, y, z, i, s, [a, b]); };
@@ -110,6 +119,7 @@ export function* bowls(k: Kit): Generator<void, Room> {
   g.box(1.3, 0.05, 0.26, 0x86664c, 1.55, 1.95, -Z + 0.17); for (let i = 0; i < 4; i++) k.part('teabox', 1.1 + i * 0.3, 1.99, -Z + 0.17, 0.08 * (i % 2 ? 1 : -1), 0.92, [[0x4d6864, 0x8a4a38, 0xc9a25e, 0x5a6a80][i]]); k.part('jarC', -X + 0.42, 0, 0.35, 1, 0.9, [0x8a7560]); k.part('jarA', 1.75, 0, Z - 0.4, 0.3, 0.8, [0x6d7f7a]); k.part('sack', 2.45, 0, Z - 0.4, 0.3, 0.75, [0xc9b48c]);
   { const x = 0.98, z = Z - 0.09; g.box(0.5, 0.07, 0.05, OLD, x + 0.25, 1.78, z); for (const q of [0.1, 0.4]) g.cyl(0.014, 0.014, 0.11, 5, 0x8a6a49, x + q, 1.8, z - 0.06, false); g.box(0.46, 1.05, 0.1, 0x46586a, x + 0.1, 0.72, z - 0.07, 0.62); g.box(0.44, 0.06, 0.11, 0xc9a25e, x + 0.1, 0.74, z - 0.075); } // the coat
   for (const [x, z, n] of [[-3.3, -1.0, 7], [-3.05, 1.0, 5], [1.1, -1.9, 6]] as V3[]) { g.beam([x, 3.28, z], [x + 0.02, 2.35, z], 0.012, 0xb5a272); for (let i = 0; i < n; i++) g.blob(0.055 + 0.012 * (i % 2), [0xb4532f, 0xc98a4a, 0xa9603f][i % 3], x + 0.05 * (i % 2 ? 1 : -1), 2.36 + i * 0.12, z + 0.02 * (i % 3), 1.15, 0.06, 1); }
+  against(k, r, [['s', 'scrollA', 3.1, 2.72, [0x4d6864]], ['s', 'herbs', -3.25, 2.78], ['e', 'wallshelf', 2.78, 2.2, [0x5f927c, 0xc06a3a]], ['n', 'garlic', 1.45, 2.3], ['w', 'scrollC', 0.95, 2.6, [0x7a4636]]]); yield;
   r.view = [[-3.6, 2.5, 2.9], [1.5, 0.7, -0.4], [-3.2, 2.3, 3.0], [1.7, 0.7, -0.3]]; k.lamps.length = 0; r.spots.host = [bx - 0.35, 0, -Z + 1.35, 0.25]; r.spots.ally = [1.05, 0, -0.55, -1.9]; r.spots.in = [0, 0, Z - 1.5, Math.PI];
   return r;
 }

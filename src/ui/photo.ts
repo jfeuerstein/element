@@ -1,0 +1,13 @@
+// The slip of paper beside the picture one is taking.
+export interface Lens { hour: number; fov: number; roll: number; me: boolean }
+const E = <K extends keyof HTMLElementTagNameMap>(t: K, cls = '', html = ''): HTMLElementTagNameMap[K] => { const e = document.createElement(t); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+const clock = (h: number) => `${Math.floor(h)}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`;
+export function photoSlip(S: HTMLElement, q: Lens, keys: { k: string; t: string }[], on: { take: (f: (b: Blob | null) => void) => void; back: () => void; tick: () => void; name: () => string; hero: boolean }) {
+  S.innerHTML = ''; const a = E('aside', '', '<h2>Take a picture</h2>'), g = E('div', 'set'), prints = E('div', 'prints'); let url = '';
+  const rng = (n: string, k: 'hour' | 'fov' | 'roll', lo: number, hi: number, st: number, show: (v: number) => string) => { const l = E('label', '', n), o = E('i', '', show(q[k])), i = E('input'); i.type = 'range'; i.min = String(lo); i.max = String(hi); i.step = String(st); i.value = String(q[k]); i.ariaLabel = n; i.oninput = () => { q[k] = +i.value; o.textContent = show(q[k]); }; i.onchange = () => i.blur(); l.append(o); g.append(l, i); return () => { if (document.activeElement !== i && Math.abs(+i.value - q[k]) > st) { i.value = String(q[k]); o.textContent = show(q[k]); } }; };
+  rng('Hour', 'hour', 5, 23.9, 0.1, clock); const back = rng('Lens', 'fov', 12, 90, 1, v => `${Math.round(v)}°`); rng('Tilt', 'roll', -0.5, 0.5, 0.01, v => `${Math.round((v * 180) / Math.PI)}°`);
+  if (on.hero) { const l = E('label', '', 'Stand in it'), i = E('input'); i.type = 'checkbox'; i.checked = q.me; i.ariaLabel = 'Stand in it'; i.onchange = () => { q.me = i.checked; i.blur(); on.tick(); }; g.append(l, i); }
+  const m = E('div', 'menu'), add = (t: string, f: () => void) => { const b = E('button', '', t); b.onclick = () => { b.blur(); on.tick(); f(); }; m.append(b); return b; };
+  const take = add('Take it', () => { take.disabled = true; on.take(b => { take.disabled = false; if (!b) return; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(b); prints.innerHTML = ''; const f = E('figure'), i = E('img'), s = E('a', '', 'Save the picture'); i.src = url; i.alt = 'The picture just taken'; s.href = url; s.download = `${on.name()}.png`; f.append(i, s); prints.append(f); }); }); add('Back', () => { if (url) URL.revokeObjectURL(url); on.back(); });
+  a.append(g, m, E('p', 'soft', keys.map(k => `<span><kbd>${k.k}</kbd>${k.t}</span>`).join('') + '<span>Drag to look. Scroll to zoom.</span>')); S.append(a, prints); const t = setInterval(() => { if (!a.isConnected) clearInterval(t); else back(); }, 200); return { take: () => take.click() };
+}

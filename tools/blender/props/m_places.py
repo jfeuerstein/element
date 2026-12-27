@@ -23,10 +23,10 @@ BONE = 0xe6dbc2
 def _(p):
     w = Wood(5); P = [[2.0, -.9, 0], [3.7, 1.3, .15], [4.95, 3.6, .45], [4.75, 5.9, .75], [3.3, 7.7, 1.0], [1.5, 8.7, 1.15], [.28, 9.0, 1.2]]; w.limb(P, [.50, .47, .42, .36, .30, .27, .36], 10, groove=.05, lobes=2, turn=.3); w.knot([.55, 8.98, 1.2], .36); w.knot([1.7, 8.88, 1.15], .28)
     for i, v in enumerate(w.V): w.V[i] = np.array([v[0], v[1], v[2] + (v[2] - .12 * v[1]) * .35])
-    melt(p, w, .14, 330, lambda c, n: 0xcdbf9f if math.sin(c[1] * 2.3 + c[0]) > .82 else BONE if c[1] > .7 else 0xb7a988, 60)
+    melt(p, w, .11, 900, lambda c, n: 0xcdbf9f if math.sin(c[1] * 2.3 + c[0]) > .82 else BONE if c[1] > .7 else 0xb7a988, 60)
 @part('vertebra', seed=103, reach=.5, gutter=1)                             # one, along z; the ribs hang on its wings
 def _(p):
-    p.push(0, 0, 0, math.pi / 2); p.lathe([(0, -.5), (.40, -.5), (.47, -.42), (.36, -.12), (.35, .12), (.47, .42), (.40, .5), (0, .5)], 10, [0xcdbf9f, BONE, BONE, BONE, BONE, BONE, 0xcdbf9f], ang=48); p.pop()
+    p.push(0, 0, 0, math.pi / 2); p.lathe([(0, -.5), (.40, -.5), (.47, -.42), (.36, -.12), (.35, .12), (.47, .42), (.40, .5), (0, .5)], 18, [0xcdbf9f, BONE, BONE, BONE, BONE, BONE, 0xcdbf9f], ang=48); p.pop()
     p.slab([(-.34, .30), (.30, .30), (.18, .75), (.36, 1.30), (.24, 1.42), (-.02, 1.38), (-.22, .85)], .17, BONE, 0, 0, 0, ry=math.pi / 2, bev=.035)
     for s in (-1, 1): p.tube([[s * .3, .12, 0], [s * .72, .22, .06], [s * 1.08, .12, .16]], [.20, .13, .09], 6, BONE, flat=.6)
 @part('skull', seed=104, reach=1.2, gutter=.7, ground=True)                 # it faces -z
@@ -38,7 +38,7 @@ def _(p):
             d = v - np.array(c); L = np.linalg.norm(d)
             if L < r: v = v - d / max(L, 1e-6) * (r - L) * 0 + np.array([-np.sign(c[0]) * (r - L) * .95, -(r - L) * .9 if c[0] == 0 else 0, 0])
         return v
-    w.V = [dent(np.array(v)) for v in w.V]; melt(p, w, .17, 1150, lambda c, n: 0x7a6d5a if any(np.linalg.norm(c - np.array(q)) < r for q, r in (([1.75, 1.65, -1.9], .62), ([-1.75, 1.65, -1.9], .62), ([0, 3.45, -1.9], .42))) else 0xcdbf9f if n[1] < -.2 else BONE if c[1] > .5 else 0xb7a988, 48)
+    w.V = [dent(np.array(v)) for v in w.V]; melt(p, w, .13, 3600, lambda c, n: 0x7a6d5a if any(np.linalg.norm(c - np.array(q)) < r for q, r in (([1.75, 1.65, -1.9], .62), ([-1.75, 1.65, -1.9], .62), ([0, 3.45, -1.9], .42))) else 0xcdbf9f if n[1] < -.2 else BONE if c[1] > .5 else 0xb7a988, 48)
 # ------------------------------------------------------------------ the mouth of the tunnel: +z looks out
 @part('portal', seed=105, reach=.9, gutter=.75, ground=False)
 def _(p):

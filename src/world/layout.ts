@@ -86,6 +86,8 @@ export const LAKES = [{ id: 'mirror', x: 392, z: 14, r: 66, level: 16, depth: 9 
 export const FLATS = { x: 236, z: 392, rx: 190, rz: 128 };
 export const FOLD = { x: 420, z: -410 };
 export const TERN = { x: -372, z: 44 };
+/** How high one terrace of that hill stands above the next, metres. */
+export const TERRACE = 5.1;
 
 export interface District { id: string; x: number; z: number }
 export const DISTRICTS: District[] = [

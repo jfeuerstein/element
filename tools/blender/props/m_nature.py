@@ -20,6 +20,10 @@ class Wood:
     def skin(s, voxel, tris, relax=2):
         me = bpy.data.meshes.new('w'); me.from_pydata([tuple(v) for v in s.V], [], s.F); me.update(); ob = bpy.data.objects.new('w', me); bpy.context.scene.collection.objects.link(ob); m = ob.modifiers.new('r', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = voxel; m = ob.modifiers.new('s', 'SMOOTH'); m.iterations = relax; m.factor = .5
         dg = bpy.context.evaluated_depsgraph_get(); n = sum(len(f.vertices) - 2 for f in ob.evaluated_get(dg).to_mesh().polygons); m = ob.modifiers.new('d', 'DECIMATE'); m.ratio = min(1, tris / max(n, 1)); m.use_collapse_triangulate = True; dg = bpy.context.evaluated_depsgraph_get(); e = ob.evaluated_get(dg).to_mesh(); V = [v.co[:] for v in e.vertices]; F = [list(q.vertices) for q in e.polygons]; bpy.data.objects.remove(ob); return V, F
+def snag(w, P, R, seg=11):                                                 # a dead branch: thick where it leaves, broken off aslant, with two thin twigs that go on from it
+    P = [np.array(q, float) for q in P]; w.limb(P, R, seg, groove=.07); a, d = P[-1], P[-1] - P[-2]; L = np.linalg.norm(d); s = np.cross(d, [0, 1, 0]); s /= max(np.linalg.norm(s), 1e-6)
+    w.limb([a - d * .25, a + d * .45 + s * L * .22 + [0, L * .10, 0], a + d * .85 + s * L * .30 + [0, L * .42, 0], a + d * 1.0 + s * L * .55 + [0, L * .55, 0]], [R[-1] * .85, R[-1] * .7, .032, .026], 7)
+    w.limb([P[-2] + d * .35, P[-2] + d * .62 - s * L * .30 + [0, L * .28, 0], P[-2] + d * .85 - s * L * .42 + [0, L * .62, 0]], [R[-1] * .75, .038, .028], 7)
 def roots(w, n, r, R, seed, y=-.35, up=.75):
     g = np.random.default_rng(seed)
     for i in range(n): a = i / n * TAU + g.random() * .7; q = r * (.8 + .45 * g.random()); c, s = math.cos(a), math.sin(a); c2, s2 = math.cos(a + .3 * (g.random() - .5)), math.sin(a + .3 * (g.random() - .5)); w.limb([[c * R * .35, up, s * R * .35], [c * R * .95, up * .38, s * R * .95], [c * q * .72, .03, s * q * .72], [c2 * q, y, s2 * q]], [R * .55, R * .50, R * .30, R * .12], 9)
@@ -34,27 +38,27 @@ def tree(name, col, dark, seed, build, hi, lo, voxel=.055):
 def broad(w, near):                                                        # a short twisted trunk that opens like a hand
     w.limb([[0, -.55, 0], [.10, .4, .04], [.36, 1.25, .10], [.20, 2.1, -.04], [.02, 2.75, .04]], [.50, .40, .33, .31, .27], groove=.10, turn=1.0); B = [[.02, 2.6, .04]]
     for P, R in (([[.1, 2.35, 0], [.75, 3.0, .32], [1.35, 3.25, .45], [2.25, 4.0, .85]], [.24, .19, .15, .06]), ([[.1, 2.2, 0], [-.62, 2.95, -.16], [-1.25, 3.5, -.18], [-2.3, 4.35, -.45]], [.25, .20, .15, .06]), ([[.03, 2.5, .04], [.12, 3.2, .7], [.38, 3.35, 1.35], [.5, 3.75, 2.2]], [.20, .16, .13, .05]), ([[.03, 2.5, 0], [-.10, 3.4, -.55], [-.35, 3.75, -1.2], [-.4, 4.4, -2.15]], [.21, .17, .13, .05]), ([[.02, 2.6, .02], [.28, 3.6, .10], [.12, 4.4, .14], [.35, 5.6, .1]], [.22, .18, .14, .06])): w.limb(P, R, 10, groove=.05)
-    if near: w.limb([[.3, 1.55, .1], [.75, 1.85, .28], [1.12, 1.82, .5]], [.13, .09, .05], 8); w.knot([.42, 1.15, .32], .13); w.knot([-.02, 2.05, -.28], .13); [w.limb(P, R, 7) for P, R in (([[1.3, 3.25, .45], [1.6, 3.75, .05], [1.75, 4.3, -.2]], [.09, .07, .03]), ([[-1.2, 3.45, -.18], [-1.45, 3.75, .45], [-1.5, 4.2, .95]], [.09, .07, .03]))]
+    if near: snag(w, [[.3, 1.50, .1], [.72, 1.80, .27], [1.10, 1.80, .47]], [.155, .105, .062]); w.knot([.42, 1.15, .32], .13); w.knot([-.02, 2.05, -.28], .13); [w.limb(P, R, 7) for P, R in (([[1.3, 3.25, .45], [1.6, 3.75, .05], [1.75, 4.3, -.2]], [.09, .07, .03]), ([[-1.2, 3.45, -.18], [-1.45, 3.75, .45], [-1.5, 4.2, .95]], [.09, .07, .03]))]
     roots(w, 6, 1.15, .42, 4)
-tree('broad', 0x74584a, 0x5a443b, 81, broad, 1000, 110)
+tree('broad', 0x74584a, 0x5a443b, 81, broad, 2300, 110, .046)
 def pine(w, near):                                                         # swept to and fro by wind, bare up to the first pad
     w.limb([[0, -.5, 0], [.12, .5, .02], [.62, 1.7, .10], [.42, 2.75, .32], [-.22, 3.8, .28], [-.30, 4.9, .08], [.26, 5.9, -.06], [.30, 7.5, 0]], [.42, .34, .29, .26, .22, .18, .14, .06], groove=.08, turn=.7)
     for P, R in (([[.45, 2.6, .28], [1.05, 2.85, .30], [1.45, 3.25, .36], [1.95, 3.32, .42]], [.15, .12, .09, .04]), ([[-.18, 3.7, .28], [-.9, 3.85, .42], [-1.4, 4.28, .5], [-2.05, 4.34, .62]], [.15, .12, .09, .04]), ([[-.28, 4.6, .1], [.0, 4.85, -.7], [.3, 5.05, -1.2], [.5, 5.12, -1.8]], [.12, .10, .07, .04]), ([[.05, 5.5, 0], [.7, 5.6, .3], [1.1, 5.92, .55], [1.7, 5.96, .8]], [.11, .09, .07, .03]), ([[.28, 6.1, -.05], [-.2, 6.4, -.2], [-.8, 6.75, -.4]], [.09, .07, .03])): w.limb(P, R, 9, groove=.04)
-    if near: w.limb([[.6, 1.9, .1], [.98, 2.05, -.12], [1.25, 1.98, -.2]], [.09, .07, .035], 7); w.knot([.56, 1.6, .32], .10)
+    if near: snag(w, [[.58, 1.85, .1], [.96, 2.02, -.10], [1.28, 2.0, -.2]], [.11, .08, .05]); w.knot([.56, 1.6, .32], .10)
     roots(w, 5, .95, .34, 6)
-tree('pine', 0x83644c, 0x634938, 82, pine, 900, 100)
+tree('pine', 0x83644c, 0x634938, 82, pine, 1900, 100, .046)
 def blossom(w, near):                                                      # two stems from one foot, black and crooked
     w.limb([[0, -.45, 0], [.16, .35, .05], [.52, 1.05, .12], [.34, 1.75, .28], [-.10, 2.35, .24], [-.45, 2.9, .35], [-1.05, 3.25, .6], [-1.75, 3.75, .8]], [.36, .30, .25, .21, .17, .13, .10, .04], groove=.10, turn=1.3)
     for P, R in (([[.42, 1.0, .1], [.85, 1.6, -.1], [.78, 2.4, -.22], [1.15, 3.1, -.75], [.95, 3.6, -1.65]], [.19, .16, .13, .09, .04]), ([[.8, 2.2, -.2], [1.25, 2.7, .25], [1.9, 3.0, .6], [2.2, 3.5, 1.0]], [.11, .09, .07, .03]), ([[.2, 2.0, .28], [.42, 2.8, .30], [.25, 3.6, .1], [.6, 4.5, .1]], [.13, .11, .08, .04]), ([[.34, 3.2, .2], [-.05, 3.8, .3], [-.35, 4.7, .3]], [.08, .06, .03])): w.limb(P, R, 9, groove=.05)
-    if near: w.limb([[.86, 1.75, -.1], [1.35, 1.85, -.35], [1.6, 2.2, -.4]], [.07, .05, .025], 7); w.knot([.5, 1.0, .33], .11)
+    if near: snag(w, [[.84, 1.72, -.1], [1.25, 1.85, -.32], [1.5, 2.12, -.4]], [.085, .062, .04]); w.knot([.5, 1.0, .33], .11)
     roots(w, 5, .85, .30, 9)
-tree('blossom', 0x64504e, 0x463839, 83, blossom, 950, 100)
+tree('blossom', 0x64504e, 0x463839, 83, blossom, 1900, 100, .042)
 def mangrove(w, near):                                                     # a trunk that stands on the arches of its roots
     w.limb([[0, .95, 0], [.05, 1.6, .03], [.34, 2.4, .10], [.02, 3.1, .20], [.0, 3.7, .1]], [.16, .30, .26, .22, .17], groove=.09); g = np.random.default_rng(3)
     for i in range(8):
         a = i / 8 * TAU + .3; q = 1.35 + (i % 3) * .42; c, s = math.cos(a), math.sin(a); y = 1.25 + (i % 3) * .28; w.limb([[c * .05, y + .15, s * .05], [c * q * .36, y + .02, s * q * .36], [c * q * .74, y * .62, s * q * .74], [c * q * .96, -.05, s * q * .96], [c * q * 1.05, -.95, s * q * 1.05]], [.13, .11, .085, .07, .055], 8)
     for P, R in (([[.05, 2.95, .18], [.55, 3.4, .35], [1.0, 3.5, .5], [1.65, 4.0, .7]], [.14, .11, .09, .04]), ([[.03, 3.0, .18], [-.55, 3.35, .1], [-1.1, 3.75, -.15], [-1.7, 4.05, -.3]], [.14, .11, .09, .04]), ([[.03, 3.2, .15], [.10, 3.55, -.5], [.05, 3.7, -1.1], [.2, 4.05, -1.65]], [.12, .10, .08, .04]), ([[.03, 3.2, .18], [-.2, 3.6, .7], [-.3, 3.7, 1.1], [-.5, 4.1, 1.6]], [.12, .10, .08, .04]), ([[.0, 3.5, .15], [.15, 4.1, .05], [.0, 4.9, 0]], [.15, .11, .05])): w.limb(P, R, 9, groove=.04)
-tree('mangrove', 0x64544e, 0x4b3e3b, 84, mangrove, 1050, 130, voxel=.05)
+tree('mangrove', 0x64544e, 0x4b3e3b, 84, mangrove, 1900, 130, voxel=.045)
 # ------------------------------------------------------------------ rocks: a lump cut by a few planes, so it has faces, ledges and split edges
 def rock(p, seed, r, x=0, y=0, z=0, sy=.75, cuts=9, det=4, tris=240, col=0xa99583, moss=True, layers=.35):
     g = np.random.default_rng(seed); b = bmesh.new(); bmesh.ops.create_icosphere(b, subdivisions=det, radius=1); N = [np.array([math.cos(a) * math.cos(e), math.sin(e), math.sin(a) * math.cos(e)]) for a, e in ((i * 2.4 + g.random() * .9, [-.1, .5, .15, .95, .3, 0, .7, .2, 1.3, .45, .1, .6][i % 12] + g.random() * .2) for i in range(cuts))]; D = [.58 + .30 * g.random() for _ in N]; ph = g.random(3) * TAU

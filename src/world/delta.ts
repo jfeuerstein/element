@@ -19,7 +19,7 @@ function part(w: Want): Terrain { const s = survey(); s.at = 0; const t = new Te
 const layers = (t: Terrain) => [t.h, t.sand, t.field, t.path, t.wood, t.riverLevel];
 /** The delta from point i0, j0 on (0, 0 is its north-west corner, 640 its last), ni by nj points. What a worker makes a tile of it from. */
 export function delta(i0: number, j0: number, ni: number, nj: number): Raw {
-  const t = part(want(on => { for (let j = j0; j < j0 + nj; j++) for (let i = i0; i < i0 + ni; i++) on(i, j); })), o = raw(i0, j0, ni, nj); layers(t).forEach((a, l) => { for (let j = 0; j < nj; j++) o[LAYERS[l]].set(a.subarray((j + j0) * N + i0, (j + j0) * N + i0 + ni), j * ni); }); return o;
+  const t = part(want(on => { /* and four points beyond on every side: a terrace asks whether a road or a yard is that near (Terrain.terraces) */ for (let j = Math.max(0, j0 - 4); j < Math.min(N, j0 + nj + 4); j++) for (let i = Math.max(0, i0 - 4); i < Math.min(N, i0 + ni + 4); i++) on(i, j); })), o = raw(i0, j0, ni, nj); layers(t).forEach((a, l) => { for (let j = 0; j < nj; j++) o[LAYERS[l]].set(a.subarray((j + j0) * N + i0, (j + j0) * N + i0 + ni), j * ni); }); return o;
 }
 /** The outermost points of the delta on all four sides, `wide` deep, in arrays of the full size: whatever lies beside it goes on from there. */
 export function rim(wide = 2): Raw { const t = part(want(on => { for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (i < wide || j < wide || i >= N - wide || j >= N - wide) on(i, j); else i = N - wide - 1; })); return { i0: 0, j0: 0, ni: N, nj: N, h: t.h, sand: t.sand, field: t.field, path: t.path, wood: t.wood, fresh: t.riverLevel }; }

@@ -49,7 +49,7 @@ export function* pans(k: Kit): Generator<void, Room> {
 /** A blow of the hammer: six flat sides that catch the light. */
 function disc(k: Kit, p: V3, n: V3, r: number, c: number) { const g = k.g, a = new THREE.Vector3(...n), u = new THREE.Vector3(0, 1, 0).cross(a).normalize(), v = a.clone().cross(u), at = (i: number): V3 => { const q = i / 6 * PI * 2, x = Math.cos(q) * r, y = Math.sin(q) * r; return [p[0] + u.x * x + v.x * y, p[1] + u.y * x + v.y * y, p[2] + u.z * x + v.z * y]; }; for (let i = 0; i < 4; i++) g.tri(at(0), at(i + 1), at(i + 2), c); }
 
-const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), spot = (h: Homes, q: Live, s: V3) => { const [x, z] = h.at(q.d, s[0], s[2]); return V(x, deepOf(q.i) + s[1], z); }, own = (h: Homes, f: (k: Kit) => void) => part(h, '', [], k => { k.g.unit = '0'; f(k); });
+const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), spot = (h: Homes, q: Live, s: V3) => { const [x, z] = h.at(q.d, s[0], s[2]); return V(x, deepOf(q.i) + s[1], z); }, own = (h: Homes, f: (k: Kit) => void) => part(h, '', [], k => { k.g.unit = '0'; k.g.round = 1; f(k); });
 /** How often one can hit it before the marks begin again. */
 const MANY = 24; interface Hung { L: THREE.InstancedMesh[]; a: Float32Array; v: Float32Array; dent: THREE.InstancedMesh; had: number } const ALL = new WeakMap<Live, Hung>(), M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P0 = V(0, 0, 0), S1 = V(1, 1, 1);
 const meshOf = (o: THREE.Object3D) => { let m: THREE.Mesh | undefined; o.traverse(q => { if (!m && (q as THREE.Mesh).isMesh && q.visible) m = q as THREE.Mesh; }); return m!; };

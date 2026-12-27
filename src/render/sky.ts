@@ -10,13 +10,13 @@ const K: Key[] = [
   { h: 0, sun: 0xa9c0f2, si: 1.5, hs: 0x6f88c4, hg: 0x3f4668, hi: 1.9, top: 0x0d1530, mid: 0x1d2d55, low: 0x35507a, fog: 0x2a3d63, night: 1 },
   { h: 4.6, sun: 0xa9c0f2, si: 1.5, hs: 0x7486c0, hg: 0x4a4c70, hi: 1.9, top: 0x141c3c, mid: 0x344270, low: 0x8a6f8c, fog: 0x49557c, night: 0.9 },
   { h: 5.4, sun: 0xd89a9c, si: 0.4, hs: 0x8086c4, hg: 0x5a5470, hi: 1.75, top: 0x2a3a6c, mid: 0x7c6c90, low: 0xe09c84, fog: 0x8a7c98, night: 0.5 }, // the moon goes and the sun comes while neither of them throws a shadow
-  { h: 6.1, sun: 0xff9a5e, si: 2.9, hs: 0x8a92cc, hg: 0x625a78, hi: 1.2, top: 0x40609c, mid: 0xc4949c, low: 0xffc286, fog: 0xc4a2a2, night: 0.08 },
+  { h: 6.1, sun: 0xff9a5e, si: 2.9, hs: 0x8a92cc, hg: 0x625a78, hi: 1.2, top: 0x5c78a6, mid: 0xc4949c, low: 0xffc286, fog: 0xc4a2a2, night: 0.08 },
   { h: 7.4, sun: 0xffdcaa, si: 2.5, hs: 0xa8bee2, hg: 0x82746e, hi: 1.35, top: 0x3f86c0, mid: 0xa0cddb, low: 0xf6e6c4, fog: 0xb3c8cc, night: 0 },
   { h: 12, sun: 0xfff3d6, si: 3.0, hs: 0xb4d0ea, hg: 0x868078, hi: 1.4, top: 0x2478b8, mid: 0x7fc0d8, low: 0xdcecec, fog: 0x9fbecb, night: 0 },
   { h: 15.5, sun: 0xffe7b8, si: 2.9, hs: 0xaec4e2, hg: 0x8c8074, hi: 1.35, top: 0x2c78b0, mid: 0x92c6cf, low: 0xeee8cc, fog: 0xa9c2c8, night: 0 },
-  { h: 17.2, sun: 0xffc68a, si: 2.9, hs: 0x9fabdc, hg: 0x7a6e7c, hi: 1.3, top: 0x3a68a0, mid: 0xccae9c, low: 0xffdc9a, fog: 0xc8b2a6, night: 0 },
-  { h: 18.0, sun: 0xffa45e, si: 3.1, hs: 0x8b92ca, hg: 0x665c74, hi: 1.2, top: 0x3c5888, mid: 0xcc947e, low: 0xffc46c, fog: 0xc69890, night: 0.05 },
-  { h: 18.7, sun: 0xff8a45, si: 3.3, hs: 0x7f84c2, hg: 0x574f72, hi: 1.12, top: 0x34466f, mid: 0x9c6c80, low: 0xffa45a, fog: 0x8c6c84, night: 0.24 },
+  { h: 17.2, sun: 0xffc68a, si: 2.9, hs: 0x9fabdc, hg: 0x7a6e7c, hi: 1.3, top: 0x5a83a8, mid: 0xccae9c, low: 0xffdc9a, fog: 0xc8b2a6, night: 0 },
+  { h: 18.0, sun: 0xffa45e, si: 3.1, hs: 0x8b92ca, hg: 0x665c74, hi: 1.2, top: 0x5a6e98, mid: 0xcc947e, low: 0xffc46c, fog: 0xc69890, night: 0.05 },
+  { h: 18.7, sun: 0xff8a45, si: 3.3, hs: 0x7f84c2, hg: 0x574f72, hi: 1.12, top: 0x455380, mid: 0x9c6c80, low: 0xffa45a, fog: 0x8c6c84, night: 0.24 },
   { h: 19.15, sun: 0xf0785a, si: 1.5, hs: 0x747fcc, hg: 0x4a4a80, hi: 1.45, top: 0x23325a, mid: 0x62527a, low: 0xd87a60, fog: 0x64587c, night: 0.5 },
   { h: 19.5, sun: 0xb08cb0, si: 0.4, hs: 0x7886d6, hg: 0x4a4e88, hi: 1.75, top: 0x1a264e, mid: 0x443f74, low: 0xa8686c, fog: 0x4e4c78, night: 0.68 }, // and the other way round
   { h: 20.4, sun: 0xa9c0f2, si: 1.5, hs: 0x6f82c0, hg: 0x44486a, hi: 1.95, top: 0x111a38, mid: 0x27386a, low: 0x5a5a88, fog: 0x36466f, night: 0.95 },
@@ -97,6 +97,7 @@ export class Sky {
     const w = breezeAt(U.uTime.value), l = Math.hypot(w[0], w[1]), x = w[0] / l, z = w[1] / l; U.uWay.value.x += w[0] * SHADE * s; U.uWay.value.y += w[1] * SHADE * s;
     this.banks.forEach((b, i) => { const g = (this.age[i] += s / LIFE[i]); if (g >= 1 || Number.isNaN(b.x)) { if (g >= 1) b.w = (b.w + 0.618 * Math.ceil(g)) % 1; const a = (this.age[i] = g % 1), k = PACE[i] * LIFE[i] * (a - 0.5); b.x = x * k; b.y = z * k; } else { b.x += x * PACE[i] * s; b.y += z * PACE[i] * s; } b.z = smooth(0, 0.16, this.age[i]) * (1 - smooth(0.84, 1, this.age[i])); });
   }
+  /** The light of another hour for one picture. No cloud moves on for it, and the next frame finds the way back by itself. */ still(hour: number, focus: THREE.Vector3) { const w = U.uWay.value.clone(), d = DAY.hour; this.last = NaN; this.set(hour, focus, 0); this.last = NaN; U.uWay.value.copy(w); DAY.hour = d; }
   set(hour: number, focus: THREE.Vector3, skyInk: number, dt = 0) {
     if (hour < 6 && this.last > 18) DAY.day++; DAY.hour = hour; this.blow(dt + (Number.isNaN(this.last) ? 0 : ((hour - this.last + 24) % 24) * 32)); this.last = hour; // the clouds move on with the day too
     let i = 0; while (i < K.length - 2 && K[i + 1].h <= hour) i++;

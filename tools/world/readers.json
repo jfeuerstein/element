@@ -35,6 +35,10 @@
   "src/game/proofs/honest.ts": {
     "picture": [1, "chalk: laid on the letters' own piece"]
   },
+  "src/game/sketch.ts": {
+    "square": [1, "the places in the journal are places of the delta, and are painted only while the player is there"],
+    "matrix": [1, "only how high the head is"]
+  },
   "src/game/survey.ts": {
     "square": [13, "package 6: the survey picture covers the one square; the shader already asks WIN.survey"]
   },
@@ -78,6 +82,10 @@
   "src/models/work.ts": {
     "matrix": [3, "hand and tool of one body"]
   },
+  "src/regions/stair/floors.ts": {
+    "picture": [5, "inside one stone or along one board of a floor: counted from the middle of its basin, vWP.xz+uOrg less that"],
+    "hash": [1, "asked by the number of a stone in its basin, which stays the same wherever the drawing has its middle"]
+  },
   "src/regions/stair/play/crew.ts": {
     "matrix": [1, "the shoulder a strap hangs from: comes back through trueAt()"],
     "copies": [1, "the loops: built round a place of their own under the barge, and the mesh hangs there"]
@@ -107,9 +115,12 @@
     "copy": [1, "vTree is counted within the group"],
     "pattern": [1, "the light through a blade: a difference to the lens"]
   },
+  "src/render/hedge.ts": {
+    "copies": [1, "the bushes of a kit: counted from the middle of their kit, whose mesh carries the place"]
+  },
   "src/render/ink.ts": {
     "square": [3, "as wide as the end of the land is, asked of rimAt"],
-    "pattern": [9, "differences to the lens, the hips, a light or the middle of a hall (uHall, a Spot), and uNear; the worn plaster is laid by the .replace before customProgramCacheKey; the grain from the middle of its own thing"],
+    "pattern": [11, "differences to the lens, the hips, a light, a window of a room (uPaneAt, Spots) or the middle of a hall (uHall, a Spot), and uNear; the worn plaster is laid by the .replace before customProgramCacheKey; the grain from the middle of its own thing"],
     "picture": [20, "the strokes get their way as o, the lamps their window one word before, the shade of a hall is counted from its own middle (uHall, a Spot), the worn plaster and the washes on calm walls by the .replace before customProgramCacheKey (it moves wq); the grain of wood is counted along the board, from the middle of the thing itself (vWoodO)"],
     "hash": [6, "its own shape or its own numbers, no place; the knots: counted along the board"],
     "copy": [1, "wind: every plant sways by where it stands within its group"],
@@ -154,7 +165,7 @@
     "hash": [1, "the number of a needle, no place"]
   },
   "src/ui/map.ts": {
-    "square": [24, "package 6: the map of the one square, and one page cut out of it (`sheet`)"]
+    "square": [25, "package 6: the map of the one square, and one page cut out of it (`sheet`)"]
   },
   "src/regions/stair/rooms/pans.ts": {
     "copies": [2, "what hangs from the beams, and the dents in the kettle: counted from the middle of their own room, whose group carries the place"]

@@ -47,7 +47,7 @@ function long(k: Kit) {
   { const x = -l + 0.2; g.box(0.012, h, w - 0.03, 0x86674c, x + 0.19, 0.03, 0); g.lathe([[0.17, 0], [0.14, 0.07], [0.06, 0.13], [0, 0.145]], 12, [GRAIN, 0xe2c070, 0xcfa850], x, 0.03, 0, 1); for (let i = 0; i < 26; i++) g.blob(0.013, [GRAIN, 0xe9cb80, 0xc49c48][i % 3], x + 0.14 * Math.cos(i * 2.4) * Math.sqrt(i / 26), 0.17 - 0.115 * Math.sqrt(i / 26), 0.14 * Math.sin(i * 2.4) * Math.sqrt(i / 26), 0.8, 0.2, 0); g.beam([x + 0.02, 0.16, 0.02], [x + 0.13, 0.24, 0.1], 0.02, 0xa87850); }
 }
 
-const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), spot = (h: Homes, q: Live, s: V3) => { const [x, z] = h.at(q.d, s[0], s[2]); return V(x, deepOf(q.i) + s[1], z); }, own = (h: Homes, f: (k: Kit) => void) => part(h, '', [], k => { k.g.unit = '0'; f(k); }), meshOf = (o: THREE.Object3D) => { let m: THREE.Mesh | undefined; o.traverse(q => { if (!m && (q as THREE.Mesh).isMesh && q.visible) m = q as THREE.Mesh; }); return m!; };
+const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), spot = (h: Homes, q: Live, s: V3) => { const [x, z] = h.at(q.d, s[0], s[2]); return V(x, deepOf(q.i) + s[1], z); }, own = (h: Homes, f: (k: Kit) => void) => part(h, '', [], k => { k.g.unit = '0'; k.g.round = 1; f(k); }), meshOf = (o: THREE.Object3D) => { let m: THREE.Mesh | undefined; o.traverse(q => { if (!m && (q as THREE.Mesh).isMesh && q.visible) m = q as THREE.Mesh; }); return m!; };
 interface Case { L: THREE.InstancedMesh[]; /** how far each stands open, how fast it goes, and when it closes */ a: Float32Array; v: Float32Array; at: Float32Array; t: number } const ALL = new WeakMap<Live, Case>(), M = new THREE.Matrix4(), N = L.n * L.m;
 export const officeActs: Act = {
   *make(h, q, put) {

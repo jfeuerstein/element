@@ -60,3 +60,5 @@ export function spline(pts: number[][], step: number): number[][] {
   out.push(pts[pts.length - 1].slice());
   return out;
 }
+/** How high the ground is inside a square of the grid, from its four corners (B is one on in x, C one on in z). It is drawn in two triangles, and the cut between them goes along whichever diagonal falls less: a ridge or the edge of a bank that runs aslant is then one line, not a row of teeth. The mesh (terrainMesh.ts) and the grass on banks (flora.ts) cut in the same way. */
+export const split = (A: number, B: number, C: number, D: number, u: number, v: number) => Math.abs(A - D) < Math.abs(B - C) ? (u >= v ? A + (B - A) * u + (D - B) * v : A + (C - A) * v + (D - C) * u) : u + v <= 1 ? A + (B - A) * u + (C - A) * v : D + (C - D) * (1 - u) + (B - D) * (1 - v);

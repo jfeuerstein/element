@@ -86,7 +86,7 @@ def rims(X, F, ny, tip, nw, lim=.45):
     fit = lambda a: np.linalg.lstsq(np.stack([np.ones(len(a)), (a[:, 0] / nw) ** 2], 1), a[:, 1], rcond=None)[0]; r, b = np.array(r), np.array(b); return fit(r), fit(b), z
 def measure(X, F, ny, tip, nw, kid, f):
     """What the shader has to know to shade the underside and set the nostrils on it: rim and foot as curves of x / width, the width, and the two leaves."""
-    r, b, z = rims(X, F, ny, tip, nw); k = 1 - .26 * kid - .08 * f; return np.round([r[0], r[1], b[0], b[1], min(nw * .92, .0126), nw * .47, 0, .0027 * k], 5)
+    r, b, z = rims(X, F, ny, tip, nw); k = 1 - .26 * kid - .08 * f; return np.round([r[0], r[1], b[0], b[1], min(nw * .92, .0230), nw * .47, 0, .0027 * k], 5)
 def dress(p, X, F, tag):
     """All of the above for a head that was built elsewhere: the hero's. X in head space. Returns X, F, tag, how far down the mouth each point lies, and the measures."""
     q, f, kid = p.q, p.f, p.kid; n = len(X); E = edges(F); k = np.zeros(n); k[np.unique([i for f_ in F[tag == 45] for i in f_ if i >= 0])] = 1; nosev = np.where(smooth_field(k, E, n, 2, 1.) > 0)[0]; tip = p.ny + .0052 + q['nt'] + kid * .001 + f * .0006 - p.oldy * .001; nw = .0104 + q['nw'] * .9 - .0010 * kid; w0 = width(p.look, p.F)
