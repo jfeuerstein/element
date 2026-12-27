@@ -31,7 +31,7 @@ export class Geo {
   p = new Nums(); n = new Nums(); c = new Nums(); /** which way the wood runs, by corner (grain.ts) */ w = new Marks(); private grain = 0; private nth = 0;
   /** What is made next is one piece of wood that lies along this axis: 0 x, 1 y, 2 z, -1 none. */ private along(k: number, col: number) { if (k < 0 || !isWood(col)) return (this.grain = 0); const e = this.m.elements; return (this.grain = mark(e[k * 4], e[k * 4 + 1], e[k * 4 + 2], ++this.nth)); }
   m = new THREE.Matrix4(); private st: THREE.Matrix4[] = []; nm = new THREE.Matrix3(); rng = new RNG(11); shade = 0.1;
-  /** `round`: what is turned, bent or blown here is looked at from close by and gets its curves drawn out (round.ts); from afar and in the shadow it stays as it was. */ constructor(public round = 0) {}
+  /** `round`: what is turned, bent or blown here is looked at from close by and gets its curves drawn out (round.ts), 1 as finely as its size asks for, less as if it were that much smaller; from afar and in the shadow it stays as it was. */ constructor(public round = 0) {}
   private size() { const e = this.m.elements; return Math.hypot(e[0], e[1], e[2]); }
   push(x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0, s: number | V3 = 1) {
     this.st.push(this.m.clone()); const sc = typeof s === 'number' ? new THREE.Vector3(s, s, s) : new THREE.Vector3(...s);
@@ -75,7 +75,7 @@ export class Geo {
   }
   cyl(r0: number, r1: number, h: number, seg: number, col: number, x = 0, y = 0, z = 0, cap = true, ks = [1 - this.shade, 1]) {
     const sl = (r0 - r1) / h, pl = this.aside(); this.along(h > r0 * 3 ? 1 : -1, col); if (pl) pl.grain = this.grain;
-    const R = this.round && seg > 6 && seg < 30 ? Math.max(r0, r1) * this.size() : 0, was = seg; if (R > 0.025 && R < 7) seg = around(seg, R);
+    const R = this.round && seg > 6 && seg < 30 ? Math.max(r0, r1) * this.size() * this.round : 0, was = seg; if (R > 0.025 && R < 7) seg = around(seg, R);
     /* a disc or a post that one could put a hand on has its edge taken off */ const e = R > 0.08 && R < 7 && cap && r1 > 0.05 && ks[0] === 1 - this.shade ? Math.min(0.014 / this.size(), h * 0.3, r1 * 0.2) : 0; if (e) this.lathe([...(r0 >= 0.45 ? [[0, 0]] : []), [r0 - e, 0], [r0, e], [r1, h - e], [r1 - e, h], [0, h]] as [number, number][], was, col, x, y, z);
     else for (let i = 0; i < seg; i++) {
       const a = (i / seg) * TAU, b = ((i + 1) / seg) * TAU, A: V3 = [Math.sin(a), 0, Math.cos(a)], B: V3 = [Math.sin(b), 0, Math.cos(b)], na: V3 = [A[0], sl, A[2]], nb: V3 = [B[0], sl, B[2]];
@@ -92,7 +92,7 @@ export class Geo {
       const a = a0 + (i / seg) * arc, b = a0 + ((i + 1) / seg) * arc, P = (q: number, an: number): V3 => [x + Math.sin(an) * pts[q][0] * f * sx, y + pts[q][1], z + Math.cos(an) * pts[q][0] * f * sz], M = (q: number, an: number): V3 => [Math.sin(an) * N[q][0] / sx, N[q][1], Math.cos(an) * N[q][0] / sz];
       const cc = Array.isArray(col) ? col[Math.min(k, col.length - 1)] : col; g.quad(P(k, a), P(k, b), P(k1, b), P(k1, a), cc, [M(k, a), M(k, b), M(k1, b), M(k1, a)], [0.92, 0.92, 1, 1]);
     } };
-    const R = this.round && seg > 4 && seg < 30 ? Math.max(...pts.map(q => q[0])) * Math.max(Math.abs(sx), Math.abs(sz)) * this.size() : 0;
+    const R = this.round && seg > 4 && seg < 30 ? Math.max(...pts.map(q => q[0])) * Math.max(Math.abs(sx), Math.abs(sz)) * this.size() * this.round : 0;
     if (R > 0.025 && R < 7) { const n = around(seg, R); for (const q of curved(pts, 58)) { const cc = Array.isArray(col) ? col[Math.min(q.of, col.length - 1)] : col, lo = lerp(0.92, 1, q.s), hi = lerp(0.92, 1, q.t); for (let i = 0; i < n; i++) { const an = a0 + (i / n) * arc, bn = a0 + ((i + 1) / n) * arc, P = (p: number[], w: number): V3 => [x + Math.sin(w) * Math.max(0, p[0]) * sx, y + p[1], z + Math.cos(w) * Math.max(0, p[0]) * sz], M = (u: number[], w: number): V3 => [(Math.sin(w) * u[1]) / sx, -u[0], (Math.cos(w) * u[1]) / sz]; this.quad(P(q.a, an), P(q.a, bn), P(q.b, bn), P(q.b, an), cc, [M(q.u, an), M(q.u, bn), M(q.v, bn), M(q.v, an)], [lo, lo, hi, hi]); } } }
     else for (let k = 0; k < pts.length - 1; k++) ring(this, k, k + 1, seg, 1);
     /* what throws the shadow of something large follows the finer line too: where that is hollow, the old one would stand out of it and lay teeth of shadow on it */ const big = R > 0.8 && R < 7; if (pl && big) { const L = curved(pts, 58), c = col; pts = [L[0].a, ...L.map(q => q.b)].map(q => [Math.max(0, q[0]), q[1]]); if (Array.isArray(c)) col = L.map(q => c[Math.min(q.of, c.length - 1)]); N = slopes(); }
@@ -101,7 +101,7 @@ export class Geo {
   }
   /** Lumpy ball; good for canopies, rocks and heads. */
   blob(r: number, col: number, x = 0, y = 0, z = 0, sy = 1, jit = 0, det = 1, dark = 0.3, flat = false) {
-    const g = ICO[det], pl = this.aside(); const js = new Map<string, number>(), R = this.round && !flat ? r * Math.max(1, sy) * this.size() : 0, more = R < 0.045 ? 0 : R < 0.5 ? (det < 2 ? 1 : 0) : det < 2 ? 2 : det < 3 ? 1 : 0;
+    const g = ICO[det], pl = this.aside(); const js = new Map<string, number>(), R = this.round && !flat ? r * Math.max(1, sy) * this.size() * this.round : 0, more = R < 0.045 ? 0 : R < 0.5 ? (det < 2 ? 1 : 0) : det < 2 ? 2 : det < 3 ? 1 : 0;
     for (let i = 0; i < g.length; i += 3) {
       const q = [g[i], g[i + 1], g[i + 2]].map(v => { const key = v.join(); let j = js.get(key); if (j === undefined) { j = 1 + (this.rng.next() - 0.5) * 2 * jit; js.set(key, j); } return [v[0] * r * j + x, v[1] * r * j * sy + y, v[2] * r * j + z] as V3; }), k = [0, 1, 2].map(o => 1 - dark + dark * (g[i + o][1] * 0.5 + 0.5)) as V3;
       if (!more) this.tri(q[0], q[1], q[2], col, flat ? undefined : [0, 1, 2].map(o => [g[i + o][0], g[i + o][1] / sy, g[i + o][2]]) as [V3, V3, V3], k);
@@ -111,7 +111,7 @@ export class Geo {
     return this.back(pl);
   }
   tube(pts: V3[], r0: number, r1: number, seg: number, col: number, dark = 1) {
-    const all = pts, was = seg, R = this.round ? Math.max(r0, r1) * this.size() : 0; let T: number[] | null = null; if (R > 0.012 && pts.length < 60) { if (R > 0.03) seg = Math.max(seg, Math.min(seg * 2, R < 0.08 ? 8 : R < 0.2 ? 11 : 16)); if (pts.length > 2) { const q = curved(pts, 62, 10), n = pts.length - 1; pts = [q[0].a, ...q.map(v => v.b)] as V3[]; T = [0, ...q.map(v => (v.of + v.t) / n)]; } }
+    const all = pts, was = seg, R = this.round ? Math.max(r0, r1) * this.size() * this.round : 0; let T: number[] | null = null; if (R > 0.012 && pts.length < 60) { if (R > 0.03) seg = Math.max(seg, Math.min(seg * 2, R < 0.08 ? 8 : R < 0.2 ? 11 : 16)); if (pts.length > 2) { const q = curved(pts, 62, 10), n = pts.length - 1; pts = [q[0].a, ...q.map(v => v.b)] as V3[]; T = [0, ...q.map(v => (v.of + v.t) / n)]; } }
     const pl = this.aside(); let ps: THREE.Vector3 | null = null; /* the ring's frame is carried along the path: chosen afresh at each point it would flip where the path turns steep, and pinch the tube */
     const rings = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize(), u = Math.abs(d.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0), s: THREE.Vector3 = ps ? (ps as THREE.Vector3).clone().addScaledVector(d, -d.dot(ps)).normalize() : new THREE.Vector3().crossVectors(d, u).normalize(), t = new THREE.Vector3().crossVectors(s, d), r = lerp(r0, r1, T ? T[i] : i / (pts.length - 1)); ps = s; return Array.from({ length: seg }, (_, k) => { const an = (k / seg) * TAU, n = s.clone().multiplyScalar(Math.cos(an)).addScaledVector(t, Math.sin(an)); return { p: [p[0] + n.x * r, p[1] + n.y * r, p[2] + n.z * r] as V3, n: [n.x, n.y, n.z] as V3 }; }); });
     for (let i = 0; i < rings.length - 1; i++) for (let k = 0; k < seg; k++) { const a = rings[i][k], b = rings[i][(k + 1) % seg], c = rings[i + 1][(k + 1) % seg], d = rings[i + 1][k], q = lerp(dark, 1, i / rings.length); this.quad(a.p, d.p, c.p, b.p, col, [a.n, d.n, c.n, b.n], [q, q, q, q]); }
