@@ -1,0 +1,103 @@
+"""Garments cut after the costume sheets of the 28 (as Dao Mei's were after hers): boots with a sole and a heel, trousers that bag over them, skirts that open evenly to the hem with a few long folds, coats that blouse over the belt, belts with a buckle, sashes with ends in their own colour."""
+from folk import *
+import hang as _h
+SHAFT = [(1.18, .0560, .0590), (1.30, .0565, .0605), (1.42, .0545, .0590), (1.55, .0505, .0550), (1.68, .0465, .0505), (1.79, .0440, .0480), (1.87, .0398, .0440), (1.95, .0378, .0450), (2.0, .0370, .0455), (2.11, .036, .046)]
+def _foot(): q = D_['P'][np.unique(D_['F'][np.isin(D_['tag'], [288, 316, 317, 318, 319, 320, 321, 322])])]; q = q[q[:, 0] > 0]; return q[:, 1].max(), q[:, 1].min()
+def boots(col='boot', top=1.55, shaft=None, wide=1., long=1., sole='sole', out=.036, folds=1., cuff=None, edge=None, back=True, size=.0092, tall=1., th=.0165, name='boots'):
+    """A boot as it is drawn: the shaft straight, two creases where the ankle bends, a round low toe, the sole a slab of its own that stands out all round and is notched before the heel. out: how far the toes turn out (m from heel to toe). cuff: dict(h, out, split, col, trim) turns the top of the shaft over, split: the angle of a V cut into it. edge: colour of a bound edge."""
+    heel, toe = _foot(); mid = heel * .72 + toe * .28; heel, toe = mid + (heel - mid) * long, mid + (toe - mid) * long; L = heel - toe + .024; sh = np.array(sorted(shaft or SHAFT)); yt0 = ty(top); outp = []; SV = []; US = []
+    xs = lambda z: np.interp(z, [0, .3, .6, .85, 1], [.080, .080 + out * .12, .080 + out * .46, .080 + out * .80, .080 + out]); hw_ = lambda z: np.interp(z, [0, .03, .10, .28, .46, .66, .82, .93, 1], (.012, .026, .0355, .0370, .0385, .0475, .0460, .0350, .0130)) * wide; yy = lambda z: heel + .008 - z * L
+    for s in (1, -1):
+        zs = np.concatenate([[0, .02], np.linspace(.05, .95, 24), [.985, 1]]); n = 36; ht = np.interp(zs, [0, .03, .10, .28, .42, .56, .70, .84, .94, 1], (.034, .066, .088, .099, .092, .073, .056, .0475, .0400, .022)) * tall; G = np.zeros((len(zs), n, 3))
+        for i, t in enumerate(zs):
+            for j in range(n): a = j / n * 2 * PI - PI / 2; c, sn = np.cos(a), np.sin(a); e = .92 if sn < 0 else 1.; wx = np.sign(c) * abs(c) ** (.55 if sn < 0 else .90); wy = (sn * .5 + .5) ** (1.3 if sn < 0 else 1.); G[i, j] = np.array([xs(t) * s + wx * hw_(t) * e, yy(t), th * .7 + wy * ht[i]])
+        P, F = grid(G); m = len(zs); f = [tuple(x) for x in F] + [tuple(range(n - 1, -1, -1)), tuple(range((m - 1) * n, m * n))]; A_ = np.arange(40) / 40 * 2 * PI; ys = np.linspace(.040, yt0, max(16, int((yt0 - .04) / .012))); G2 = np.zeros((len(ys), 40, 3))
+        for i, y in enumerate(ys):
+            t = yt(y); k = wide * .5 + .5; rx, rz = np.interp(t, sh[:, 0], sh[:, 1]) * k, np.interp(t, sh[:, 0], sh[:, 2]) * k; zc = np.interp(t, [1.2, 1.5, 1.8, 2.1], [-.004, -.012, -.010, -.006])
+            for j, a in enumerate(A_): G2[i, j] = B2(s * .0805 + np.cos(a) * rx, y, zc + np.sin(a) * rz)
+        P2, F2 = grid(G2); k = len(ys); P, F = welded([(P, f), (P2, [tuple(x) for x in F2] + [tuple(range(39, -1, -1)), tuple(range((k - 1) * 40, k * 40))])], size, 3); sf = Surf(P, F); g = .0074 * folds; w = .0085
+        S = [(V(sf, s, (1.855, 2.75), (1.905, 1.75), (1.865, .75)), w, g), (V(sf, s, (1.945, 2.45), (1.985, 1.60), (1.950, .85)), w, g * .9)] + ([(V(sf, s, (1.80, -2.5), (1.84, -1.7), (1.80, -.8)), w, g * .85)] if back else []) + ([(V(sf, s, (1.76, .15), (1.70, .9), (1.72, 1.7)), .0105, g * .9)] if top < 1.7 else []) + ([(V(sf, s, (1.62, 2.9), (1.58, 2.1), (1.50, 1.4)), .0115, g * .9), (V(sf, s, (1.52, -.3), (1.46, -1.2), (1.50, -2.0)), .0115, g * .85)] if top < 1.4 else [])
+        W = np.zeros((len(P), 30)); N_ = foot_w(P); kn = np.interp(P[:, 2] - KNEE, [-.06, -.02, .02], [0, .15, .5]); q = 'L' if s > 0 else 'R'; W[:, J['s' + q]] = (1 - N_) * (1 - kn); W[:, J['l' + q]] = (1 - N_) * kn; W[:, J['t' + q]] = N_; P, v = folded(P, F, S, col=col, W=W, dark=.50, it=1)
+        tp = P[:, 2].max(); C = np.full(len(F), PAL[col])
+        if edge: P = snap(P, F, lambda p: p[:, 2] - (tp - .013), size * .6); fc = np.array([P[[i for i in f_ if i >= 0]].mean(0) for f_ in F]); C[fc[:, 2] > tp - .013] = PAL[edge]; P = P + normals(P, F) * (.0022 * (P[:, 2] > tp - .0132))[:, None]
+        outp.append((P, F, C)); SV.append(v)
+        # the sole: its outline is the foot's, a little wider; the heel is a block of its own height
+        o = np.concatenate([np.stack([np.linspace(.0, 1, 30) ** 1.0, np.ones(30)], 1), np.stack([np.linspace(1, 0, 30), -np.ones(30)], 1)]); u = lambda z, sd, x: np.array([xs(z) * s + sd * (hw_(z) + .0042) * x, 0, 0]); no = len(o); cen = lambda z: xs(z) * s
+        lift = lambda z: .0095 * sstep(.300, .315, z) * sstep(.50, .40, z) + .006 * sstep(.86, 1.02, z) ** 1.3; rows = [(.02, 'b', 0), (.93, 'b', 0), (1., 'b', .0014), (1.02, 'm', 0), (1.0, 't', -.0010), (.93, 't', 0), (.02, 't', 0)]; Gs = np.zeros((len(rows), no, 3))
+        for i, (x, w_, dz) in enumerate(rows):
+            for j, (z, sd) in enumerate(o): z2 = .5 + (z - .5) * (1 + .016 * (x > .5)) * (1 if x > .5 else x); b = lift(z); h = b + dz if w_ == 'b' else (b + th) / 2 if w_ == 'm' else th + dz; Gs[i, j] = np.array([cen(z) + sd * (hw_(z) * .97 + .0012) * x * (1 if s > 0 else -1), yy(.5 + (z - .5) * (1.014 if x > .5 else 1)), max(h, .0004)])
+        Ps, Fs = grid(Gs); US.append((Ps, outward(Ps, Fs, np.stack([[cen(z) for z, _ in o] * len(rows), Ps[:, 1], np.full(len(Ps), th / 2)], 1)), np.full(len(Fs), PAL[sole])))
+    P, F, C = join(*outp); W = W0(len(P)); N_ = foot_w(P); kn = np.interp(P[:, 2] - KNEE, [-.06, -.02, .02], [0, .15, .5]); v = np.concatenate(SV)
+    def wt(P, N_=None):
+        W = W0(len(P)); N_ = foot_w(P) if N_ is None else N_; kn = np.interp(P[:, 2] - KNEE, [-.06, -.02, .02], [0, .15, .5])
+        for q, sg in (('L', 1), ('R', -1)): k = P[:, 0] * sg > 0; W[k, J['s' + q]] = (1 - N_[k]) * (1 - kn[k]); W[k, J['l' + q]] = (1 - N_[k]) * kn[k]; W[k, J['t' + q]] = N_[k]
+        return W
+    sf = add(name, P, F, C, wt(P), N=calm_normals(P, F, 4, .6), U=normals(P, F), L=np.clip(1 - .7 * v, .3, 1)); Ps, Fs, Cs = join(*US); add(name + 'sole', Ps, Fs, Cs, wt(Ps), N=calm_normals(Ps, Fs, 1, .3), L=np.full(len(Ps), .7))
+    if cuff:
+        c = dict(h=.055, out=.011, split=None, col=col + '+12', trim=None, gap=.24, low=0.); c.update(cuff); parts = []; X = []
+        for s in (1, -1):
+            n = 40; a0 = (c['split'] if c['split'] is not None else -1.7); a0 = a0 if s > 0 else PI - a0; rows = np.array([0, .02, .10, .30, .55, .80, 1 - .0135 / c['h'], 1 - .0118 / c['h'], 1.] if c['trim'] else [0, .02, .10, .30, .55, .80, .95, 1.]); G = np.zeros((len(rows), n + 1, 3)); ytop = yt0 + .004
+            for i, u in enumerate(rows):
+                g = (c['gap'] * max(0, u - .04) + .004) if c['split'] is not None else 0; t = yt(ytop - u * c['h']); k = wide * .5 + .5; rx, rz = np.interp(t, sh[:, 0], sh[:, 1]) * k, np.interp(t, sh[:, 0], sh[:, 2]) * k; zc = np.interp(t, [1.2, 1.5, 1.8, 2.1], [-.004, -.012, -.010, -.006]); e = .0035 + c['out'] * (.55 * sstep(0, .12, u) + .45 * u)
+                for j in range(n + 1): a = a0 + g + (2 * PI - 2 * g) * j / n; wob = .0022 * np.sin(3 * a + 1) * u; G[i, j] = B2(s * .0805 + np.cos(a) * (rx + e + wob), ytop - u * c['h'] - c['low'] * (.5 - .5 * np.sin(a)) * u + .0025 * np.sin(2 * a + .6) * u, zc + np.sin(a) * (rz + e + wob))
+            P, F = grid(G, False); cc = np.stack([np.full(len(P), s * .0805), np.full(len(P), .010), P[:, 2]], 1); F = outward(P, F, cc); ri = np.repeat(np.arange(len(rows) - 1), n); C = np.full(len(F), PAL[c['col']]); ri_ = ri
+            if c['trim']: C[ri >= len(rows) - 2] = PAL[c['trim']]; C[ri == len(rows) - 3] = PAL['line']
+            PP, FF, CC, x = cloth2(P, F, C, .0050, col + ':45', soft=(2, .5)); parts.append((PP, FF, CC)); X.append(x)
+        P, F, C = join(*parts); add(name + 'cuff', P, F, C, wt(P), N=np.concatenate([x['N'] for x in X]), U=np.concatenate([x['U'] for x in X]), L=np.concatenate([x['L'] for x in X]), S=np.concatenate([x['S'] for x in X]))
+    return sf
+def bagged(col='pants', at=1.50, leg=.0700, bag=.0830, full=1., size=.0150, folds=1., hips=1., low=.0500, knee=1., name='trousers'):
+    """Trousers that fall straight and bag over whatever holds them (at: how far down the leg, boot, wrap or tie), with creases rising from there."""
+    d = .24 if at > 1.3 else .20; rows = [(-.12, .064), (.10, .0672), (.30, .0695), (.60, leg), (.85, leg * .985), (min(1.02, at - d - .02), leg * .985), (at - d + .02, leg + (bag - leg) * .55), (at - .110, bag), (at - .055, bag * .985), (at - .012, bag * .86), (at + .012, (bag + low) * .46), (at + .035, low), (at + .075, low * .92)]
+    def S(sf):
+        o = []; g = folds
+        for s in (1, -1):
+            o += [(V(sf, s, (-.02, 2.5), (.09, 1.75), (.17, .8)), .016, .0095 * g), (V(sf, s, (.10, -2.4), (.24, -1.6), (.30, -.7)), .017, .0100 * g), (V(sf, s, (-.06, .1), (.20, .5), (.46, .75)), .015, .0072 * g, -.2)]
+            if knee and at > 1.2: o += [(V(sf, s, (.95, 2.6), (.90, 1.75), (.80, .8)), .014, .0085 * g * knee), (V(sf, s, (.96, -2.3), (1.01, -1.6), (.95, -.6)), .014, .0095 * g * knee)]
+            o += [(V(sf, s, (at - .012, a), (at - .075, a + b * .35), (at - .165 * k, a + b)), .0105, .0082 * g, .35, .45) for a, b, k in ((1.62, .34, 1.15), (.62, .30, .80), (2.50, -.32, .95), (-.35, .35, 1.), (-1.35, -.30, .85), (-2.35, .34, 1.1))]
+        return o
+    return trousers(name, col, 'gather', full=full, hips=hips, size=size, folds=0, rows=rows, S=S, end=at + .030)
+def even(sf, legs, hem, col='coat', trim='trim', flare=.105, side=None, split=.05, gap=.0, front='meet', fl=1., h0=.058, band=.0135, round_=.015, corner=.0, lining=None, over=None, length=None, floor=None, clear=.012, lay=0., names='skirt', deep=.020, folds=None, back=None, dens=1., rise=0., nofront=False, slit=False, bottom=None, sides=None, dip=.010):
+    """A skirt that opens evenly from the belt to the hem, in cloth with a few long folds that begin somewhere down and grow (hang(even=True)). front: 'meet' two fronts that part from `split` beside the middle and leave `gap` more at the hem, 'lap' the left one far over the right, 'open' (then split is where each front ends, as an angle from the middle). corner: how much the front corners are cut away."""
+    L = length or max(.28, .08 - hem); side = flare if side is None else side; fo = folds or ((.42, .26, 1., .22), (1.02, .22, .8, .36)); bk = back or ((.62, .30, 1., .25), (1.50, .26, .8, .40), (2.25, .30, 1., .16), (2.85, .22, .7, .34)); Ln = h0 + .01 - hem
+    F = lambda s: [((a if s > 0 else PI - a), w, deep * g * fl, st * Ln, s) for a, w, g, st in fo]; cut_ = lambda u: hem + round_ * max(0, 1 - 4 * (1 - u)) ** 2 + corner * max(0, 1 - 6 * (1 - u)); kw = dict(legs=legs, flare=(flare, side), h0=h0, length=L, lining=lining, hung=True, even=True, clear=clear, dens=dens, over=over, rise=rise, tw=band, band=bottom or band, slit=slit)
+    if not nofront:
+        if front == 'lap': aL, aR, kw2 = PI / 2 + split, PI / 2 - .22, dict(wrap=split > .2)
+        elif front == 'open': aL, aR, kw2 = PI / 2 - split, PI / 2 + split, {}
+        else: aL, aR, kw2 = PI / 2 - split, PI / 2 + split * .6, {}
+        hang(names + 'L', sf, -.24 if not slit else -.06, aL, cut_, col, trim, flutes=F(1), sides=(bool(slit), True), lay=lay + .004, swing=(0, -gap), **kw2, **kw); hang(names + 'R', sf, PI + (.24 if not slit else .06), aR, cut_, col, trim, flutes=F(-1), sides=(bool(slit), True), lay=lay - .002, swing=(0, gap), **kw2, **kw)
+    hang(names + 'B', sf, PI - .30, 2 * PI + .30, lambda u: hem - .004 + dip * np.cos((u - .5) * PI), col, trim, flutes=[(PI + a, w, deep * g * fl, st * Ln, 1 if a > PI / 2 else -1) for a, w, g, st in bk], front=False, sides=(False, False), lay=lay - .005, **kw)
+    if floor: underskirt('underskirt', tuple(names + k for k in 'LRB'), hem + floor, col + ':28')
+def blouse(amount=.012, top=.116, wide=.030, n=1.):
+    """How a coat stands out over its belt: use inside `fitted_` below."""
+    return lambda P, a: amount * n * (1 - a) * np.where(P[:, 2] - HY > top, np.exp(-((P[:, 2] - HY - top - wide * .75) / wide) ** 2), np.exp(-(.75) ** 2) * sstep(top - .020, top, P[:, 2] - HY))
+def fitted_(gap=.0065, bl=.012, top=.116, wide=.030, **k): f = fitted(gap, **k); b = blouse(bl, top, wide); return lambda P, s, a: f(P, s, a) + b(P, a)
+def rises(sf, top=.116, n=1., less=()):
+    """The creases that rise from under a belt where the cloth is bloused."""
+    S = []
+    for i, (a, b, h, w) in enumerate(((1.20, 1.10, .072, .0100), (.62, .74, .055, .0095), (.10, -.02, .070, .0100), (PI - 1.24, PI - 1.10, .058, .0095), (PI - .70, PI - .56, .075, .0100), (PI - .05, PI + .10, .060, .0095), (-.70, -.80, .066, .0100), (-1.25, -1.16, .052, .0095), (-1.95, -2.06, .068, .0100), (-2.50, -2.40, .056, .0095))): S += [] if i in less else [(T(sf, (a, top + .006), ((a + b) / 2 + .02, top + h * .45), (b, top + h)), w, .0080 * n, .35, .45)]
+    return S
+def buckled(surf, h0=.066, h1=.110, col='leather', metal='trim', x=.0, tongue=.105, side=1, gap=.007, loop=True, even=.5, w=.0225, name='belt', out=True, end=.062):
+    """A leather belt: an even band, the frame of a buckle with its pin, and the free end pushed through a loop and hanging."""
+    b = girdle(name, surf, col, h0, h1, gap=gap, bulge=.0015, line=True, out=out, even=even); hm, t = (h0 + h1) / 2, (h1 - h0) / 2 + .0035; q = []
+    for i in range(33): a = i / 32 * 2 * PI; c, s = np.cos(a), np.sin(a); e = lambda v: np.sign(v) * abs(v) ** .42; q.append(on_front(b, x + e(c) * w, hm + e(s) * t) + B2(0, 0, .0045))
+    P, F = rope(np.array(q[:-1]), .0036, m=8, closed=True); W = W0(len(P)); W[:, 0] = .65; W[:, 1] = .35; add(name + 'frame', P, F, metal, W, N=calm_normals(P, F, 1, .4), L=np.full(len(P), .85))
+    P, F = rope([on_front(b, x - w * .9 * side, hm) + B2(0, 0, .0060), on_front(b, x, hm) + B2(0, 0, .0075), on_front(b, x + w * .95 * side, hm) + B2(0, 0, .0060)], .0024, n=8, m=6); W = W0(len(P)); W[:, 0] = .65; W[:, 1] = .35; add(name + 'pin', P, F, metal, W, N=calm_normals(P, F, 1, .4), L=np.full(len(P), .85))
+    pt = [on_front(b, x + side * (w * .6 + (end - w * .6) * i / 9), hm + .001) for i in range(10)]; band(name + 'end', pt, b, t - .0045, .0040, col, n=16, lift=.0016, smooth=1)
+    if loop: band(name + 'loop', [on_front(b, x + side * end * .80, h) for h in np.linspace(h0 + .001, h1 - .001, 7)], b, .0050, .0036, col + '+12', n=10, lift=.0050, smooth=1)
+    if tongue: p = on_front(b, x + side * end, hm + .004) + B2(0, 0, .002); tails(name + 'tongue', p, col, [(side * .010, hm - tongue, t - .006, t - .008, side * .1, .004, 0)], on=.53 if side > 0 else .47)
+    return b
+def sash(surf, h0=.060, h1=.118, col='sash', x=.0, ends=((-.018, -.170, .0150, .0250, 1, .018, 0), (.030, -.215, .0150, .0240, -1, .022, .004)), out=None, gap=.007, bulge=.0045, k=1., on=None, over=None, ears=1, tcol=None, name='belt', even=.5, z=.452, belt=None):
+    """A cloth wound twice, its knot and its ends all in one colour."""
+    b = belt or girdle(name, surf, col, h0, h1, gap=gap, bulge=bulge, S=WOUND(h0, h1), out=True, even=even); p = knot(name + 'knot', b, tcol or col, x, (h0 + h1) / 2 - .002, r=(.0175 * k, .0190 * k, .0140 * k), ears=ears); tails(name + 'ends', p, tcol or col, list(ends), out=out, z=z, on=(.53 if x + ends[0][0] > 0 else .47) if on is None else on); return b
+def pouch(over, belt, a, h, w=.040, tall=.085, d=.024, col='leather', flap='leather+10', button='trim', name='pouch', drop=.010):
+    """A bag on the belt: a squarish body, a flap over its upper half, a button."""
+    f = frame_on(over, a, h - tall / 2, .0) if False else None; p = B(np.cos(a) * .3, h - tall / 2 - drop, np.sin(a) * .3); dr = -np.array([np.cos(a), -np.sin(a), 0]); r = over.ray(p, dr, .5); c = p + dr * (r if r is not None else .15) - dr * (d * .80); up = np.array([0, 0, 1.]); o = -dr; xx = np.cross(up, o)
+    def put(rx, ry, rz, q, n): Q, F = blob(np.zeros(3), (rx, ry, rz), 28, 14, n=n); R = np.stack([xx, up, o], 1); Q = np.stack([Q[:, 0], Q[:, 2], -Q[:, 1]], 1) @ R.T + c + q; return Q, outward(Q, F, c + q)
+    A_ = [(*put(w, tall / 2, d, 0, 4.5), PAL[col]), (*put(w * 1.06, tall * .30, d * 1.12, up * tall * .235 + o * .001, 4.), PAL[flap])]; A_ += [(*put(.0065, .0065, .0045, up * tall * .02 + o * (d * 1.10), 2.), PAL[button])] if button else []
+    P, F, C = join(*A_); W = np.tile(belt.weights(np.array([c]))[0], (len(P), 1)); return rides_(name, P, F, C, belt, c)
+def rides_(name, P, F, C, belt, p, **k): add(name, P, F, C, np.tile(belt.weights(np.array([p])), (len(P), 1)), G=np.zeros((len(P), 4)), N=calm_normals(P, F, 1, .35), L=np.full(len(P), .85), **k); return PARTSURF_(name)
+def PARTSURF_(*n): return PS(*n)
+def turncuff(name, surf, k, s0, s1, col, trim=None, gap=.006, flare=.006, fold=.0045, lining=None, tw=.010):
+    """A sleeve's end turned back wide: the cuff, and a trim along the edge that points to the elbow."""
+    cuff(name, surf, k, s0, s1, col, gap=gap, flare=flare, fold=fold, lining=lining)
+    if trim: cuff(name + 't', PS(name + k), k, s0 - .001, s0 + tw, trim, gap=.0012, flare=.0, fold=.0024, lining=trim)

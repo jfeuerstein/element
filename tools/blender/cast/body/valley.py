@@ -1,5 +1,6 @@
 """Rilla, Sool, Jossa and Fen. Garments from the skin out, as in people.py; what only these wear stands first."""
 from folk import *
+from made import *
 def skirt(sf, legs, hem, lap=.50, inner=-.22, trim='trim', flare=(.050, .056), band=.0135, fl=1., round_=.02, length=None, side=.24, h0=.058, lining=None, floor=.13, bottom=None, front=((.62, .36, .016, .04), (.55, .40, .015, .10)), back=((.70, .40, .017, .03), (2.05, .44, .018, .0)), dens=.76):
     """A skirt that goes round and laps in front: the left side over the right, as far past the middle as `lap` says (angles). inner below nought: the right side ends beyond the middle under it, above: it leaves a gap. bottom: a broad band of another colour along the hem. front, back: its few folds (angle from the side, width, depth, where it starts), plain cloth between them."""
     L = length or max(.28, .08 - hem); ed = lambda u: hem + round_ * max(0, 1 - 4 * (1 - u)) ** 2; kw = dict(legs=legs, flare=flare, h0=h0, length=L, lining=lining, hung=True, band=bottom or band, tw=band, dens=dens, wrap=lap > .2); (al, *l), (ar, *r) = front

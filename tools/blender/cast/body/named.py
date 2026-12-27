@@ -1,5 +1,6 @@
 """Five more of the named people: Jin, Liang, Una, Somi, Sanna. Their trade is in the clothes, and no outline is like another's. The garments come from folk.py and town.py; what only they wear is made here."""
 from folk import *
+from made import *
 from town import bib, bow, crossed, few, only, relabel, stocky
 import town
 F_ = PI / 2
