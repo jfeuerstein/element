@@ -183,7 +183,15 @@ def _(p):
     for s in range(4): p.push(0, 0, 0, 0, s * math.pi / 2); p.box(5.1, .38, .60, 0x9c9485, 0, 12.5, 2.05, bev=.05); p.slab([(-1.62, 0), (-1.62, -.62), (-1.32, -.36), (-.8, -.12), (0, -.04), (.8, -.12), (1.32, -.36), (1.62, -.62), (1.62, 0)], .30, 0x8f8779, 0, 12.52, 1.95, bev=.03); p.box(2.9, .30, .22, 0x8f8779, 0, 9.48, 2.02, bev=.04) if s in (1, 2) else None; p.pop()
     p.beam([-2.1, 12.28, 0], [2.1, 12.28, 0], .30, DARK); p.lathe([(.0, .62), (.52, .62), (.72, .50), (.95, .02), (1.02, .0), (1.04, .10), (.90, .24), (.76, .62), (.68, 1.10), (.52, 1.42), (.26, 1.56), (0, 1.58)], 16, [0x4f4a34, 0x4f4a34, 0x5d5638, 0x8a7a4a, 0x9a8850, 0x8a7a4a, 0x8f7f4c, 0x82734a, 0x7a7a52, 0x6f7c5c], 0, 10.55, 0, ang=50); p.tube([[-.18, 12.1, 0], [-.18, 12.36, 0], [.18, 12.36, 0], [.18, 12.1, 0]], .06, 6, IRON); p.tube([[0, 11.7, 0], [.06, 10.7, .05]], .04, 5, IRON); p.blob(.13, IRON, .06, 10.62, .05, det=1, lump=0); p.tube([[.06, 10.55, .05], [.1, 9.9, .3], [.05, 9.52, .5]], .022, 4, ROPE)
     r = p.r                                                                 # weed hangs from the courses below the tide line, and moss sits on the ledges
-    for i in range(46): s = i % 4; S = side(s, W); x = (r.random() - .5) * 4.6; y = 3.5 - r.random() ** 2 * 1.6; h = .35 + r.random() * .9; w = .10 + r.random() * .16; p.add([S(x - w, y, .10), S(x + w, y, .10), S(x + w * .7, y - h * .6, .17), S(x + p.j(.1), y - h, .13), S(x - w * .7, y - h * .55, .16)], [[4, 3, 2, 1, 0], [0, 1, 2, 3, 4]], [0x5f7a4a, 0x55704a, 0x6b8450][i % 3], 20)
+    for i in range(64):                                                    # in tufts out of the joints: narrow leaves over one another, thick on the lowest courses, thin at the line the tide leaves
+        s = i % 4; S = side(s, W); x = (r.random() - .5) * 4.5; y = 1.0 + 2.5 * r.random() ** .7; n = 5 + int(r.random() * 5); lean = p.j(.10); big = lerp(1.7, .8, y / 3.5)
+        for j in range(n):
+            u = x + (j - (n - 1) / 2) * .085 + p.j(.03); h = (.42 + r.random() * .75) * big * (1 - .30 * abs(j - (n - 1) / 2) / n); w = .034 + .026 * r.random(); c = [0x5b5a34, 0x6c683a, 0x5a6a42, 0x4d5a38][(i + j) % 4] if (i * 3 + j) % 9 else 0x7a4a48; ph = r.random() * TAU; G = []; o = .055 + .02 * (j % 3); m = 6
+            for k in range(m + 1): t = k / m; v = y - h * t; q = u + lean * t * h + .035 * math.sin(t * 5 + ph) * t; e = w * (.45 + .75 * smooth(0, .3, t)) * (1 if t < .75 else math.sqrt(max(.02, 1 - ((t - .75) / .27) ** 2))); f = o + .05 * smooth(0, .25, t) + .014 * math.sin(t * 9 + ph); G.append([S(q - e, v, f - .02), S(q, v - .01, f + .012), S(q + e, v, f - .02)])
+            V = [g for row in G for g in row]; F = []; C = []
+            for k in range(m):
+                for z in (0, 1): d = k * 3 + z; F.append([d, d + 3, d + 4, d + 1]); C.append(dim(c, 1.12 if z else .92))
+            p.add(V, F, C, 50)
     for i in range(7): a = i * 2.4; p.blob(.34 + (i % 3) * .10, [0x6b8450, 0x5f7a4a][i % 2], math.sin(a) * 2.45, [9.52, 3.4, 9.5][i % 3], math.cos(a) * 2.45, .34, det=2, lump=.14)
 # ------------------------------------------------------------------ the toll fort: the west tower with its watch room, the broken east tower, the wall with the gate
 SL = [0x8f8a86, 0x857f78, 0x99928a, 0x8a8072, 0x938a7e]

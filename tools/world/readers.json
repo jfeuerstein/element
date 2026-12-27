@@ -35,6 +35,9 @@
   "src/game/proofs/honest.ts": {
     "picture": [1, "chalk: laid on the letters' own piece"]
   },
+  "src/game/seabed.ts": {
+    "copies": [1, "seat() before the first one, and x - O"]
+  },
   "src/game/sketch.ts": {
     "square": [1, "the places in the journal are places of the delta, and are painted only while the player is there"],
     "matrix": [1, "only how high the head is"]

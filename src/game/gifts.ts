@@ -12,6 +12,7 @@ import type { Actor } from './actors';
 import { pillarGeo, STONE } from './effects';
 import type { Game } from './game';
 import { hurl, lend, lick } from './second';
+import { SeaBed } from './seabed';
 import { putter } from './tales/put';
 import { TU } from './tuning';
 import type { Live } from '../world/solids';
@@ -24,7 +25,8 @@ export interface Seen { id: string; x: number; y: number; z: number; k: keyof ty
 
 export class Gifts {
   roads: Road[] = []; /** the fire Hanzei lit last */ camp: { x: number; y: number; z: number; t: number; all: THREE.Object3D[]; off: () => void } | null = null; seen: Seen[] = []; seeT = 0; private kite: { m: THREE.Object3D; line: THREE.Line; t: number; x: number; z: number; y: number } | null = null; private seaT = 0; private wide = 0; private warned = false; private dry = 0;
-  constructor(private g: Game) {}
+  readonly bed: SeaBed;
+  constructor(private g: Game) { this.bed = new SeaBed(g.w); }
   /** True once a companion has been stood by three times (`near`, data/near.ts): what they do then goes further. */
   more(id: string) { return Number(this.g.s.flags['near_' + id] ?? 0) >= 3; }
   get open() { return this.seaT > 0; }
@@ -73,12 +75,13 @@ export class Gifts {
   private sea(a: Actor): number {
     const g = this.g, w = g.w, p = g.pl; if (this.seaT > 0) { this.seaT = Math.min(this.seaT, 0.01); return 2; } if (w.ph.indoor) return this.no('tavik', 'in'); if (g.tales.on) return this.no('tavik', 'tale');
     const f = g.yaw + Math.PI, sx = Math.sin(f), sz = Math.cos(f); let far = 0; for (let i = 0; i < 9 && !far; i++) { const x = p.p.x + sx * i * 1.6, z = p.p.z + sz * i * 1.6; if (w.t.fresh(x, z) < 0.25 && w.tide > w.t.height(x, z) + 0.35) far = Math.max(0.1, i * 1.6); } if (!far || Math.abs(w.tide - p.p.y) > 6 && p.mode !== 'swim') return this.no('tavik', w.t.fresh(p.p.x + sx * 4, p.p.z + sz * 4) > 0.25 ? 'fresh' : 'dry');
-    lend(a, p.p.x + sx * (far + 3), p.p.z + sz * (far + 3)); this.warned = false; this.dry = 0; hurl(w.fx, a, 'water', p.p.x + sx * (far + 2), w.tide, p.p.z + sz * (far + 2), () => { this.seaT = this.more('tavik') ? 1e6 : TU.seaT; g.au.play('rise-water'); g.quake(0.35); }); return 2;
+    lend(a, p.p.x + sx * (far + 3), p.p.z + sz * (far + 3)); this.bed.ready(); this.warned = false; this.dry = 0; hurl(w.fx, a, 'water', p.p.x + sx * (far + 2), w.tide, p.p.z + sz * (far + 2), () => { this.seaT = this.more('tavik') ? 1e6 : TU.seaT; g.au.play('rise-water'); g.quake(0.35); }); return 2;
   }
   private stepSea(dt: number) {
     const g = this.g, w = g.w, p = g.pl.p; if (this.seaT > 0) { if (g.state === 'play') this.seaT -= dt; if (w.ph.indoor || g.fight || g.chapter || g.s.ally !== 'tavik') this.seaT = 0; if (this.seaT < 6 && !this.warned && this.seaT > 0) { this.warned = true; g.say1('tavik', 'soon'); }
       /* whoever has gone back to dry land has no more use for it */ this.dry = w.t.height(p.x, p.z) > w.tide + 0.6 || p.y > w.tide + 9 ? this.dry + dt : 0; if (this.dry > 7) this.seaT = 0; }
     const to = this.seaT > 0 ? 1 : 0, k = DIP.k = to ? Math.min(1, DIP.k + dt / 1.5) : Math.max(0, DIP.k - dt / 2.4); if (k > 0) { this.wide = this.wide ? this.wide + (this.room() - this.wide) * (1 - Math.exp(-3 * dt)) : this.room(); DIP.at.at.set(p.x, w.tide, p.z); const e = k * k * (3 - 2 * k); DIP.size.value.set(this.wide * 0.52, this.wide, TU.seaDeep * e); } else { this.wide = 0; DIP.size.value.set(0, 0, 0); }
+    this.bed.step();
   }
 
   // ── ember: a fire anywhere
@@ -120,5 +123,5 @@ export class Gifts {
   prune() { const g = this.g, k = g.s.things.kite; if (!k) return; const L = this.find(1e5, true), n: number[] = []; for (let i = 0; i < k.length; i += 3) if (L.some(q => Math.abs(q.x - k[i]) < 1 && Math.abs(q.z - k[i + 1]) < 1)) n.push(k[i], k[i + 1], k[i + 2]); g.s.things.kite = n; }
   step(dt: number, t: number) { this.stepRoads(dt); this.stepSea(dt); this.stepKite(dt, t); if (this.camp && (this.camp.t -= dt) < 0) this.out(); }
   /** A cut, a door, a bout: nothing of it is left standing. */
-  clear() { for (const r of [...this.roads]) this.drop(r); this.out(); this.reel(); this.seen = []; this.seeT = 0; this.seaT = 0; DIP.k = 0; DIP.size.value.set(0, 0, 0); this.wide = 0; }
+  clear() { for (const r of [...this.roads]) this.drop(r); this.out(); this.reel(); this.seen = []; this.seeT = 0; this.seaT = 0; DIP.k = 0; DIP.size.value.set(0, 0, 0); this.wide = 0; this.bed.step(); }
 }
