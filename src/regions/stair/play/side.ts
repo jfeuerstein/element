@@ -26,7 +26,7 @@ import { dyeing, EDGE, Washing } from './dyeing';
 import { morning } from './morning';
 import { LOOKOUT, wall } from './wall';
 import { PACE } from '../places/folk';
-import { ENDS, ENDS10, ENDS11, ENDS6, ENDS7, ENDS9, STOPS, STOPS6, STOPS7, STOPS9 } from '../ends';
+import { ENDS, ENDS10, ENDS11, ENDS12, ENDS6, ENDS7, ENDS9, STOPS, STOPS12, STOPS6, STOPS7, STOPS9 } from '../ends';
 import { reading, type Say } from './voice';
 import { Rinsing } from './rinse';
 import { Bathing } from './bath';
@@ -136,7 +136,7 @@ export function side(g: Game, T: Tales): Side {
   /** The end of the chapter: whoever comes to the middle of the upper wall by day, after the page of the Sixth, looks up what is left of the city. */ const looking = () => T.scene(() => wall(g, { done: () => { f().st_wall6 ||= day(); fresh(); } })), ends = () => !!f().st_beam && !!way('sixth') && light() && g.pl.mode === 'ground' && !g.fight;
   /** After a bell that struck late the city is late for a day, and hurries: everybody comes later, and walks faster (places/folk.ts). */ const hurry = () => { const n = num('st_late'), on = n > 0 && (day() - num('st_rung')) * 24 + h() < 44; PACE.late = on ? Math.min(1, 0.4 + 0.1 * n) : 0; PACE.now = on ? 1.35 : 1; };
 
-  /** Whether the beam is down, and with it how far the land goes. */ const wide = () => { if (dawns) return; const on = !!f().st_beam; /* the way into the Haggle is open once one has seen from the wall what is left; that to Softwater and Paperwater once the bridge is down */ const on7 = on && !!f().st_wall6, on9 = on7 && num('st_coin') > 8; /* the school of the Tenth: only the tools set it, until the fourth chapter is whole */ const on10 = on && !!f().st_open10; w.regions.reach('stair', on10 ? (f().st_ten ? ENDS11 : ENDS10) : on9 ? ENDS9 : on7 ? ENDS7 : on ? ENDS6 : ENDS, on10 ? STOPS7 : on9 ? STOPS9 : on7 ? STOPS7 : on ? STOPS6 : STOPS); const q = (w.regions.place('stair', 'b4')?.life as FourthLife | undefined)?.run.five; if (q && q.open !== +on) q.open = q.now = +on; };
+  /** Whether the beam is down, and with it how far the land goes. */ const wide = () => { if (dawns) return; const on = !!f().st_beam; /* the way into the Haggle is open once one has seen from the wall what is left; that to Softwater and Paperwater once the bridge is down */ const on7 = on && !!f().st_wall6, on9 = on7 && num('st_coin') > 8; /* the school of the Tenth: only the tools set it, until the fourth chapter is whole */ const on10 = on && !!f().st_open10; w.regions.reach('stair', on10 && f().st_pole ? ENDS12 : on10 ? (f().st_ten ? ENDS11 : ENDS10) : on9 ? ENDS9 : on7 ? ENDS7 : on ? ENDS6 : ENDS, on10 && f().st_pole ? STOPS12 : on10 ? STOPS7 : on9 ? STOPS9 : on7 ? STOPS7 : on ? STOPS6 : STOPS); const q = (w.regions.place('stair', 'b4')?.life as FourthLife | undefined)?.run.five; if (q && q.open !== +on) q.open = q.now = +on; };
 
   const paper = new Paper(g);
 
