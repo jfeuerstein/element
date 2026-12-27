@@ -68,12 +68,12 @@ export const WAY: P2[] = [[-49, 14], [-23, -6], [-5, -22], [...up(-3.2, LAND.z1 
 /** Somebody who knows how it is done. She thinks before every stroke, walks to where it does most good, and stops in time. `top`: how fast she lets it go. */
 export class Helm {
   i = 0; private plan: { s: P2; wx: number; wz: number; go: boolean; t: number; o: number } | null = null; private stuck: P2 | null = null; private wait = 0; private T = 0; wx = 0; wz = 0; mag = 0; held = false; /** pace on foot */ pace = 1.25;
-  constructor(private w: Water, private p: Poling, private o: { brake?: boolean; think?: number; top?: number; way?: P2[] } = {}) { this.pace = o.brake === false ? 3.2 : 1.25; }
+  constructor(private w: Water, private p: Poling, private o: { brake?: boolean; think?: number; top?: number; way?: P2[]; /** how gently at the end */ soft?: number } = {}) { this.pace = o.brake === false ? 3.2 : 1.25; }
   get way() { return this.o.way ?? WAY; }
   /** What she wants to do now; it lies in `wx`, `wz`, `mag` and `held`. */
   think(dt: number) {
     this.T += dt; this.wx = this.wz = this.mag = 0; this.held = false; const P = this.p, m = P.man, on = P.on; if (on < 0) return; const b = this.w.beds[on], W = this.way, brake = this.o.brake !== false; while (this.i < W.length - 1 && hyp(W[this.i][0] - b.x, W[this.i][1] - b.z) < 7) this.i++;
-    const g = W[this.i], gx = g[0] - b.x, gz = g[1] - b.z, gd = hyp(gx, gz) || 1, speed = hyp(b.vx, b.vz), end = this.i === W.length - 1, top = brake ? (end ? Math.min(0.9, 0.12 + 0.12 * Math.max(0, gd - 0.6)) : this.o.top ?? 1.15) : 2.2, vx = (gx / gd) * top - b.vx, vz = (gz / gd) * top - b.vz, need = hyp(vx, vz); if (end && gd < 0.7) return;
+    const g = W[this.i], gx = g[0] - b.x, gz = g[1] - b.z, gd = hyp(gx, gz) || 1, speed = hyp(b.vx, b.vz), end = this.i === W.length - 1, top = brake ? (end ? Math.min(0.9, 0.12 + 0.12 * (this.o.soft ?? 1) * Math.max(0, gd - 0.6)) : this.o.top ?? 1.15) : 2.2, vx = (gx / gd) * top - b.vx, vz = (gz / gd) * top - b.vz, need = hyp(vx, vz); if (end && gd < 0.7) return;
     let off = wrap((end ? SKEW : Math.atan2(-gz, gx)) - b.a); if (off > PI / 2) off -= PI; if (off < -PI / 2) off += PI; const turn = clamp(off * 1.3 - b.w * 9, -1, 1), walk = (x: number, z: number, k = 1) => { const l = hyp(x, z) || 1; this.wx = x / l; this.wz = z / l; this.mag = k; };
     if (!this.plan) {
       if ((this.wait += dt) < (this.o.think ?? 0.8)) return; this.wait = 0; let best: { good: number; s: P2; wx: number; wz: number } | null = null; if (need < 0.12 && Math.abs(turn) < 0.15) return; const F = need > 0.12 ? [vx / need, vz / need] : [0, 0], me = into(b, m.x, m.z), c = Math.cos(b.a), si = Math.sin(b.a);

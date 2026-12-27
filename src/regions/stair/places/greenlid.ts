@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Geo } from '../../../models/geo';
 import type { Kit } from '../../../models/kit';
-import { inkMat } from '../../../render/ink';
+import { inkMat, U } from '../../../render/ink';
 import type { Here } from '../../../world/contract';
 import type { Get, Notes } from './breadwater';
 import { notes, using } from './breadwater';
@@ -75,7 +75,7 @@ export class Gardens {
   /** Somebody who plays them moves them here, before they are laid down (play/green.ts). */ drive: ((dt: number) => void) | null = null; /** how high the water stands */ level = () => GR.water as number;
   private lay() { const y = this.level(); this.near.forEach((m, i) => { const a = this.at[i]; if (m.mesh) m.mesh.visible = !!a; m.solid(!!a); if (!a) return; const [X, Z] = F.out(a.x, a.z); m.to(X, Math.max(GR.water - 4.3, y) + 0.02 * Math.sin(this.t * 0.7 + i * 1.7), Z, F.ry + a.ry, a.dip); }); }
   step(dt: number) { this.t += dt; this.drive?.(dt); this.lay(); this.hens?.step(dt); }
-  look(hour: number) { this.of.uT.value = this.t; this.hens?.look(this.near); this.lamps?.look(this.near, this.drift, this.level(), this.of.uNight.value); this.of.uMist.value = this.mist >= 0 ? this.mist : Math.max(0, Math.min(1, (hour - 4.6) / 0.6)) * Math.max(0, Math.min(1, (8.9 - hour) / 1.2)); if (this.veil) this.veil.visible = this.of.uMist.value > 0.01; if (!this.far.length) return; const n = new Array(8).fill(0), [ox, oz] = F.out(0, 0); for (const d of this.drift) { const m = this.far[d.kind]; if (n[d.kind] >= 8) continue; const [X, Z] = F.out(d.x, d.z); m.setMatrixAt(n[d.kind]++, this.M.compose(this.V.set(X - ox, this.level() + 0.02 * Math.sin(this.t * 0.7 + d.x), Z - oz), this.Q.setFromAxisAngle(this.up, F.ry + d.ry), this.S)); } this.far.forEach((m, i) => { if (m.count || n[i]) { m.count = n[i]; m.visible = n[i] > 0; m.instanceMatrix.needsUpdate = true; } }); }
+  private white = -1; look(hour: number, eye?: { x: number; y: number; z: number }) { this.of.uT.value = this.t; this.hens?.look(this.near); this.lamps?.look(this.near, this.drift, this.level(), this.of.uNight.value); this.of.uMist.value = this.mist >= 0 ? this.mist : Math.max(0, Math.min(1, (hour - 4.6) / 0.6)) * Math.max(0, Math.min(1, (8.9 - hour) / 1.2)); if (this.veil) this.veil.visible = this.of.uMist.value > 0.01; if (eye && this.white !== this.t) { this.white = this.t; /* once a frame, and whoever is down there himself stands in the middle of it: what is far is white, what is near has its colours */ const [x, z] = F.into(eye.x, eye.z), m = this.of.uMist.value, k = Math.max(0, Math.min(1, (this.level() + 10 - eye.y) / 6)) * Math.max(0, Math.min(1, (GR.w + 25 - Math.abs(x)) / 20)) * Math.max(0, Math.min(1, (GR.l + 16 - Math.abs(z)) / 10)) * (this.mist >= 0 ? m * m : 0.3 * m); if (k > 0.001) { U.uFog.value += 0.021 * k; U.uFogCol.value.lerp(WHITE, 0.8 * k * (1 - this.of.uNight.value)); } } if (!this.far.length) return; const n = new Array(8).fill(0), [ox, oz] = F.out(0, 0); for (const d of this.drift) { const m = this.far[d.kind]; if (n[d.kind] >= 8) continue; const [X, Z] = F.out(d.x, d.z); m.setMatrixAt(n[d.kind]++, this.M.compose(this.V.set(X - ox, this.level() + 0.02 * Math.sin(this.t * 0.7 + d.x), Z - oz), this.Q.setFromAxisAngle(this.up, F.ry + d.ry), this.S)); } this.far.forEach((m, i) => { if (m.count || n[i]) { m.count = n[i]; m.visible = n[i] > 0; m.instanceMatrix.needsUpdate = true; } }); }
 }
 
 /** Eight hens: five in front of their house, three at Miryel's. Each looks for something, and when the garden stops they take one step more than it does. */
@@ -87,6 +87,7 @@ export class Hens {
   step(dt: number) { for (const h of this.L) { h.u = Math.min(1, h.u + dt / 0.4); if ((h.t -= dt) < 0) { h.t = 1.5 + 4 * rnd(h.x * 7 + h.a); h.peck = 1; if (rnd(h.a + 2) > 0.6) h.a += 1.2 * (rnd(h.a) - 0.5); } h.peck = Math.max(0, h.peck - dt / 0.9); } }
   look(near: { x: number; y: number; z: number; ry: number }[]) { this.L.forEach((h, i) => { const m = near[h.on]; if (!m) return; const k = Math.max(0, h.u), e = k * k * (3 - 2 * k), x = h.from[0] + (h.x - h.from[0]) * e, z = h.from[1] + (h.z - h.from[1]) * e, c = Math.cos(m.ry), s = Math.sin(m.ry), nod = -0.75 * Math.sin(Math.min(1, h.peck * 1.4) * PI) * (h.peck > 0 ? 1 : 0); this.mesh.setMatrixAt(i, this.M.compose(this.V.set(m.x + x * c + z * s - this.ox, m.y + BED.y + 0.1 + 0.06 * Math.sin(k * PI), m.z - x * s + z * c - this.oz), this.Q.setFromEuler(this.E.set(0, m.ry + h.a, nod)), this.S)); }); this.mesh.instanceMatrix.needsUpdate = true; }
 }
+const WHITE = new THREE.Color(0.80, 0.80, 0.84);
 /** By night a light hangs on every garden's post, near or far: small, warm, no light on anything. */
 class Lamps {
   mesh: THREE.InstancedMesh; private M = new THREE.Matrix4(); private u = { uNight: { value: 0 } };
