@@ -4,6 +4,7 @@ Places on a head are (angle, height, off): degrees round from the front (their l
 distance off the skin. X(x, y, z) is a free point."""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
+from outlines import OUTLINE
 SKIN, HAIR, DARK, SLINE, TIE, STUB, GREY, HAT, TRIM, HATD, INK, STRAP = range(12)
 CY0, CZ = .105, -.014; RT = .0915
 def smooth1(a, k=2):
@@ -14,7 +15,7 @@ class X(tuple):
 class Do:
     """One head of hair in the making."""
     def __init__(s, p, d=None):
-        s.p = p; d = np.load(os.path.join(p.dir, 'skull.npz')) if d is None else d; s.d = d; s.HV = d['H']; s.sk = Surf(s.bare(d['H'], d['F'], d['ear'] > .5), d['F']); s.parts = []; s.num = 0; s.line = None; s.K = None; s.R = np.random.default_rng(sum(map(ord, p.id))); s.dy = p.ey - .0925; s.memo = {}; s.beard = []; s.gear = []; s.cast = []; s.held = None; s.under = None; s.opt = 0          # opt: the number of the loose piece being made, 0 for what is always there (the crowd: crowd.py)
+        s.p = p; d = np.load(os.path.join(p.dir, 'skull.npz')) if d is None else d; s.d = d; s.HV = d['H']; s.sk = Surf(s.bare(d['H'], d['F'], d['ear'] > .5), d['F']); s.parts = []; s.num = 0; s.line = None; s.K = None; s.R = np.random.default_rng(sum(map(ord, p.id))); s.dy = p.ey - .0925; s.memo = {}; s.beard = []; s.gear = []; s.cast = []; s.held = None; s.under = None; s.loose = False; s.vol = None; s.liney = None; s.soft = .24; s.opt = 0          # opt: the number of the loose piece being made, 0 for what is always there (the crowd: crowd.py)
     def bare(s, H, F, ear):
         "The head with its ears pressed flat, or hair beside an ear would fall into the hole behind it."
         nb = [set() for _ in H]
@@ -36,11 +37,45 @@ class Do:
         if y >= CY0: e = np.arcsin(min(1, (y - CY0) / RT)); d = np.array([np.sin(a) * np.cos(e), np.sin(e), np.cos(a) * np.cos(e)]); c = s.mid(CY0)
         else: d = np.array([np.sin(a), 0, np.cos(a)]); c = s.mid(max(y, -.08))
         return np.array([0, y - c[1] if y < -.08 else 0, 0]) + c + d * (s.R0(c, d) + off)
+    # ---- places read off a model sheet, in millimetres of head space
+    def see(s, o, d, off, air):
+        """The first place along a line of sight that stands `off` from the skin (or the nearest there is); as (angle, height, off), or as a free point."""
+        T = np.arange(0, .36, .004); g = []; far = (lambda q, x: x[3] - x[2] - (s.over(q, x) if s.vol and not air else 0.))
+        for t in T: q = o + d * t; g.append(far(q, s.foot(q)))
+        g = np.array(g); k = int(np.argmin(g)); t = o + d * T[k]
+        if g[k] < .0005:                                                # the line meets the head: the place in front of it; if it goes past, the nearest there is
+            i = int(np.argmax(g <= off)); a, b = o + d * T[max(0, i - 1)], o + d * T[i]
+            for _ in range(5): m = (a + b) / 2; a, b = (a, m) if far(m, s.foot(m)) <= off else (m, b)
+            t = b
+        if air: return X(*t)
+        c, dd, R, r = s.foot(t); y = CY0 + RT * float(np.sin(np.arcsin(clamp((t[1] - CY0) / max(1e-6, r)))) ) if t[1] >= CY0 else t[1]
+        return (float(np.degrees(np.arctan2(t[0], t[2] - (c[2])))), float(y), float(max(0., r - R)))
+    # ---- the volume of the hair as it was drawn: the cap itself takes it, and locks lie a little over the cap
+    def drawn(s, under=2.5, most=60., less=None):
+        """From outlines.py: how far the hair stands from the skull, seen from the front and from the side. `under` mm are left for the locks; less(direction) takes away more."""
+        front, side = OUTLINE[s.p.id]; C0 = np.array([0, CY0, CZ]); v = s.HV[s.d['ear'] < .5] - C0
+        def table(T, x):
+            a = np.degrees(np.arctan2(x, v[:, 1])); q = np.hypot(x, v[:, 1]); t = np.array([p[0] for p in T], float); e = np.array([r - 1000 * q[np.abs(a - A) < 7].max(initial=0.) for A, r in T]); e = np.clip(e, 1., most); e = np.convolve(np.pad(e, 1, mode='edge'), [.25, .5, .25], 'valid'); return t, e
+        F, S = table(front, v[:, 0]), table(side, -v[:, 2])
+        def vol(q):
+            w = q - C0; a, b = np.interp(np.degrees(np.arctan2(w[0], w[1])), *F), np.interp(np.degrees(np.arctan2(-w[2], w[1])), *S); x, z = w[0] ** 2 + 1e-7, w[2] ** 2 + 1e-7; k = float((a * x + b * z) / (x + z)) / 1000; up = clamp((w[1] / np.linalg.norm(w) - .55) / .4); return max(.0015, lerp(k, min(k, float(min(a, b)) / 1000 + .002), up) - under / 1000 - (less(w / np.linalg.norm(w)) if less else 0.))
+        s.vol = vol
+    def rise(s, deg, y, e0=.0030):
+        "How far the cap stands from the skin there."
+        if s.liney is None: return 0.
+        y0 = s.liney(deg); g = lambda y: RT * float(np.arcsin(min(1., (y - CY0) / RT))) if y > CY0 else y - CY0; far = g(y) - g(y0)
+        if far <= 0: return 0.
+        h = s.vol(s.at(deg, y)); return e0 + (h - e0) * float(clamp(far / RT / s.soft)) ** .6
+    def over(s, q, x): c, d, R, r = x; b = c + d * R; y = CY0 + RT * float(d[1]) if b[1] >= CY0 else b[1]; return s.rise(float(np.degrees(np.arctan2(b[0], b[2] - CZ))), y)
+    def f(s, x, y, off=2., air=False): return s.see(np.array([x / 1000, y / 1000, .20]), np.array([0, 0, -1.]), off / 1000, air)          # seen from the front, x + their left
+    def b(s, x, y, off=2., air=False): return s.see(np.array([x / 1000, y / 1000, -.22]), np.array([0, 0, 1.]), off / 1000, air)         # from behind
+    def l(s, z, y, off=2., air=False): return s.see(np.array([.18, y / 1000, z / 1000]), np.array([-1., 0, 0]), off / 1000, air)         # their left side, z + towards the face
+    def r(s, z, y, off=2., air=False): return s.see(np.array([-.18, y / 1000, z / 1000]), np.array([1., 0, 0]), off / 1000, air)         # their right side
     def add(s, P, F, c=HAIR, N=None, G=None, sway=None, L=.85, to='parts', K=3, S=None, rad=.45, cen=None):
         n = len(P); N0 = normals(P, F); o = unit(P - (np.array([0, .100, -.012]) if cen is None else cen)); N = unit(N0 * (1 - rad) + o * rad) if N is None else N; W = np.zeros((n, 30)); sw = np.zeros(n) if sway is None else sway; W[:, J['tail']] = sw; W[:, J['head']] = 1 - sw
         if to == 'beard': W = s.jaww(P)
         if to == 'stache': t = clamp((np.abs(P[:, 0]) - .001) / .006); W[:] = 0; W[:, J['head']] = 1 - t; W[P[:, 0] > 0, J['mL']] = t[P[:, 0] > 0]; W[P[:, 0] <= 0, J['mR']] = t[P[:, 0] <= 0]; to = 'beard'
-        getattr(s, to).append(dict(P=P, F=np.array([list(f) + [-1] * (4 - len(f)) for f in F]), C=(np.full(len(F), c) if np.isscalar(c) else np.asarray(c)) + 16 * s.opt, W=W, N=N, U=N0, L=np.full(n, L) if np.isscalar(L) else L, K=np.full(n, K), G=np.zeros((n, 4)) if G is None else G, S=np.zeros(n) if S is None else S))
+        getattr(s, to).append(dict(air=cen is not None or s.loose, P=P, F=np.array([list(f) + [-1] * (4 - len(f)) for f in F]), C=(np.full(len(F), c) if np.isscalar(c) else np.asarray(c)) + 16 * s.opt, W=W, N=N, U=N0, L=np.full(n, L) if np.isscalar(L) else L, K=np.full(n, K), G=np.zeros((n, 4)) if G is None else G, S=np.zeros(n) if S is None else S))
     def jaww(s, P):
         p = s.p; f = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(clamp((x - a) / (b - a))); jw = f(p.my - .0005, p.my - .013, P[:, 1]) * f(.012, .048, P[:, 2] + np.abs(P[:, 0]) * .12 + np.maximum(0, p.cy - P[:, 1]) * .6); W = np.zeros((len(P), 30)); W[:, J['jaw']] = jw; W[:, J['head']] = 1 - jw; return W
     def face(s, x, y, off=0.):
@@ -57,11 +92,12 @@ class Do:
         A = np.radians(np.array(sorted([-a for a in az_(lr) if 0 < a < 180] + [a for a in az_(ln) if a < 180] + [-180.]))); nphi = len(A); G = np.zeros((nth + 1, nphi, 3))
         sm = lambda T, x: (lambda i: (lambda t: T[i - 1, 1] + (T[i, 1] - T[i - 1, 1]) * (t * t * (3 - 2 * t) if x < 99 else t))((x - T[i - 1, 0]) / (T[i, 0] - T[i - 1, 0])))(int(np.clip(np.searchsorted(T[:, 0], x), 1, len(T) - 1)))
         # every line of the grid climbs straight to the crown, wherever the hair is combed to: a sideburn or a nape seen from behind would fold over itself
-        s.liney = lambda deg: sm(ln if deg >= 0 else lr, abs(deg)); s.K = True
+        s.liney = lambda deg: sm(ln if deg >= 0 else lr, abs(deg)); s.K = True; s.soft = soft_
+        if s.vol: th = None
         for j, a in enumerate(A):
             deg = np.degrees(a); y = s.liney(deg); lo = max(0., CY0 - y); e0 = np.arcsin(clamp((max(y, CY0) - CY0) / RT)); arc = lo + RT * (np.pi / 2 - e0)
             for i in range(nth + 1):
-                far = max(0, i - 1) / (nth - .85); far = far ** .9 * arc; yy = y + far if far < lo else CY0 + RT * np.sin(min(np.pi / 2, e0 + (far - lo) / RT)); q = s.at(deg, yy); d = unit(q - C0); h = th(d) if callable(th) else th; h *= 1 + (rise or 0) * float(clamp((d[1] - .25) / .6)); e = -.0035 if i == 0 else edge + (h - edge) * float(clamp(far / RT / soft_)) ** .6; G[i, j] = s.at(deg, yy, e)
+                far = max(0, i - 1) / (nth - .85); far = far ** .9 * arc; yy = y + far if far < lo else CY0 + RT * np.sin(min(np.pi / 2, e0 + (far - lo) / RT)); q = s.at(deg, yy); d = unit(q - C0); h = s.vol(q) if s.vol else th(d) if callable(th) else th; h *= 1 + (rise or 0) * float(clamp((d[1] - .25) / .6)); e = -.0035 if i == 0 else edge + (h - edge) * float(clamp(far / RT / soft_)) ** .6; G[i, j] = s.at(deg, yy, e)
         P, F = grid(G); F = F if (normals(P, F) * (P - C0)).sum(1).mean() > 0 else F[:, ::-1]; k = len(P); P = np.concatenate([P, [G[-1].mean(0)]]); o = [(j, (j + 1) % nphi) for j in range(nphi)]; b = nth * nphi; q = [[b + x, b + y, k] for x, y in o]
         t = np.cross(P[q[0][1]] - P[q[0][0]], P[q[0][2]] - P[q[0][0]]) @ (P[k] - C0); q = q if t > 0 else [[x[1], x[0], x[2]] for x in q]; F = [list(f) for f in F] + q; G4 = np.zeros((len(P), 4)); 
         if paint is not None: fc = [P[[i for i in f if i >= 0]].mean(0) for f in F]; c = np.array([paint(q, np.degrees(np.arctan2(q[0], q[2] - CZ))) for q in fc])
@@ -229,8 +265,32 @@ class Do:
                     if m.any() and abs(a[0] - b[0]) > 1e-6: lo[m] = np.minimum(lo[m], a[1] + (b[1] - a[1]) * (A[m] - a[0]) / (b[0] - a[0]) - drop)
         lo = np.maximum(lo, s.p.ey + low); e = np.minimum(1, (60 - np.abs(A)) / 9); lo = top + .004 - (top + .004 - np.minimum(lo, top)) * e; n = 11; T = np.linspace(0, 1, n); G = np.array([[s.at(a, lerp(t + .004, l, q), .0009) for a, t, l in zip(A, top, lo)] for q in T]); P, F = grid(G); N = normals(P, F); F = F if (N * (P - np.array([0, CY0, CZ]))).sum(1).mean() > 0 else F[:, ::-1]
         n = len(P); W = np.zeros((n, 30)); W[:, 2] = 1; N = np.tile([0, .3, .95], (n, 1)); s.parts.append(dict(P=P, F=np.array(F), C=np.full(len(F), SKIN), W=W, N=N, U=N, L=np.zeros(n), K=np.full(n, 2), G=np.zeros((n, 4)), S=np.ones(n)))
+    # ---- the volume: what lies on the head swells or shrinks until its outline is the one that was drawn
+    def fit(s, front, side, lo=.22, hi=1.7, rounds=4, least=.0022):
+        """front: (angle from straight up, + their left; reach in mm) seen from the front, side: (angle, + the back; reach) from the side, both from the middle of the skull. Tails, knots and things in the air keep their places."""
+        L = [q for q in s.parts + s.gear if not q['air']]; C0 = np.array([0, CY0, CZ]); f = lambda T, a: np.interp(a, *zip(*T)) / 1000; H = s.sk.P if hasattr(s.sk, 'P') else s.HV
+        def reach(P, ax, T):
+            v = P - C0; a = np.degrees(np.arctan2(v[:, 0] if ax == 0 else -v[:, 2], v[:, 1])); r = np.hypot(v[:, 0] if ax == 0 else v[:, 2], v[:, 1]); return np.array([r[np.abs(a - t) < 4.5].max(initial=0.) for t in T])
+        fa, sa = np.array([q[0] for q in front], float), np.array([q[0] for q in side], float); FP = []
+        for q in L:
+            o = []
+            for x in q['P']: c, d, R, r = s.foot(x); o.append([*(c + d * R), *d, r - R])
+            FP.append(np.array(o))
+        kf, ks = np.ones(len(fa)), np.ones(len(sa)); sf, ss = reach(H, 0, fa), reach(H, 2, sa); tf, ts = f(front, fa), f(side, sa); A = np.concatenate(FP); O = A[:, 6].copy(); D = A[:, 3:6]; v = A[:, :3] + D * O[:, None] - C0; af = np.degrees(np.arctan2(v[:, 0], v[:, 1])); as_ = np.degrees(np.arctan2(-v[:, 2], v[:, 1])); wf = v[:, 0] ** 2 + 1e-7; ws = v[:, 2] ** 2 + 1e-7
+        for _ in range(rounds):
+            k = (np.interp(af, fa, kf) * wf + np.interp(as_, sa, ks) * ws) / (wf + ws); o = np.where(O > least, np.maximum(least, O * k), O); P = A[:, :3] + D * o[:, None]; mf, ms = reach(P, 0, fa), reach(P, 2, sa)
+            kf = np.clip(kf * np.clip((tf - sf + .001) / np.maximum(mf - sf + .001, .001), .4, 2.), lo, hi); ks = np.clip(ks * np.clip((ts - ss + .001) / np.maximum(ms - ss + .001, .001), .4, 2.), lo, hi)
+        k = (np.interp(af, fa, kf) * wf + np.interp(as_, sa, ks) * ws) / (wf + ws); o = np.where(O > least, np.maximum(least, O * k), O)
+        for _ in range(3):                                               # and no point may stand outside either outline: where the two do not agree the smaller one counts, or the crown gets a peak
+            P = A[:, :3] + D * o[:, None]
+            for ax, T in ((0, front), (2, side)):
+                sg = 1 if ax == 0 else -1; q = lambda P: (lambda v: (np.degrees(np.arctan2(sg * v[:, ax], v[:, 1])), np.hypot(v[:, ax], v[:, 1])))(P - C0); an, r1 = q(P); r0 = q(A[:, :3])[1]; ok = (an > T[0][0] - 5) & (an < T[-1][0] + 5) & (r1 > r0 + 1e-4) & (O > least); lim = f(T, an) + .0006; o = np.where(ok & (r1 > lim), np.maximum(least, o * np.clip((lim - r0) / np.maximum(r1 - r0, 1e-4), 0, 1)), o)
+        P = A[:, :3] + D * o[:, None]; b = 0
+        for q in L: n = len(q['P']); q['P'] = P[b:b + n]; b += n
+        print(f'{s.p.id:8s} fit front', *[f'{x:.1f}' for x in kf[::3]], '| side', *[f'{x:.1f}' for x in ks[::3]])
     def finish(s, shade=True):
         p = s.p
+        if p.id in OUTLINE and not s.vol: s.fit(*OUTLINE[p.id])
         if shade: s.shadows()
         for name, L in (('hair', s.parts), ('beard', s.beard), ('gear', s.gear)):
             fn = os.path.join(p.dir, name + '.npz')
