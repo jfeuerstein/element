@@ -19,9 +19,9 @@ def verge(p, P, s, th=.20): # the board under the edge of a roof that ends over 
 def _(p):
     r = RE; W, D, zc = r['W'], r['D'], r['z']; S = lambda x, s, t: A3(x, yE(x, t), zc + s * D * (1 - t)); X = [W * q for q in (-1, -.86, -.66, -.36, 0, .36, .66, .86, 1)]
     for s, n, st in ((1, 17, 3), (-1, 13, 2)): # a band of glaze runs along the eave and up the edges, as a boat has one painted strake under its rail
-        grid(p, [[S(x, s, t) for x in X] for t in (0, BAND, .4, .7, 1.)], (0, 1, 0), [T1(.62)] * 8 + [BED] * 24, 40, True)
+        bed(p, lambda t: [S(x, s, t) for x in X], 12 if s > 0 else 9)
         for i in range(n): x = ((i + .5) / n * 2 - 1) * (W - .06); roll(p, [S(x, s, t) for t in ([0, BAND, .5, .97] if st == 3 else [0, BAND, .97])], (1, 0, 0), disc=T1(1.05) if s > 0 else None, band=9 if i in (0, n - 1) else 1)
-        for i in range(n - 1) if s > 0 else (): x = ((i + 1) / n * 2 - 1) * (W - .06); q = S(x, s, 0); face(p, [q + A3(-.10, .02, .03), q + A3(.10, .02, .03), q + A3(0, -.13, .035)], [[0, 1, 2]], (0, 0, 1), T1(.86))
+        for i in range(n - 1) if s > 0 else (): drip(p, S(((i + 1) / n * 2 - 1) * (W - .06), s, 0))
         zw = 4.95 if s > 0 else -4.5; tw = 1 - abs(zw - zc) / D; eave(p, [S(x, s, 0) - A3(0, .02, 0) for x in X], [A3(x, yE(x, tw) - .20, zw) for x in X], (0, 0, s), 11 if s > 0 else 0)
         for e in (-1, 1): verge(p, [S(e * W, s, t) for t in (0, .33, .67, 1)], e)
     for e in (-1, 1): Z = [-4.5, -2.2, zc, 2.8, 4.95]; V = [(e * 3, 0, z) for z in Z] + [(e * 3, yE(3, 1 - abs(z - zc) / D) - .06, z) for z in Z]; face(p, V, [[i, i + 1, i + 6, i + 5] for i in range(4)], (e, 0, 0), dim(TIM, .92), 10, True)
@@ -31,11 +31,11 @@ def _(p):
 def _(p):
     r = RG; W, D, zc, V0, G = r['W'], r['D'], r['z'], r['V'], r['G']; H = W - V0; S = lambda x, z: A3(x, yG(x, z), z + zc); q9 = (-1, -.88, -.66, -.34, 0, .34, .66, .88, 1)
     for s, n in ((1, 17), (-1, 13)):
-        lim = lambda d: W - min(d, H); grid(p, [[S(a * lim(d), s * (D - d)) for a in q9] for d in (0, .55, H, 3.2, D)], (0, 1, 0), [T1(.62)] * 8 + [BED] * 24, 40, True)
+        lim = lambda d: W - min(d, H); bed(p, lambda t: [S(a * lim(D * t), s * (D - D * t)) for a in q9], 12 if s > 0 else 9)
         for i in range(n):
             x = ((i + .5) / n * 2 - 1) * (W - .10); m = D * .97 if abs(x) < V0 - .05 else W - abs(x) - .04
             if m > .12: roll(p, [S(x, s * (D - d)) for d in ([0, .55, 2.6, m] if m > 2 else [0, .55, m] if m > .7 else [0, m])], (1, 0, 0), disc=T1(1.05) if s > 0 else None, band=1)
-        for i in range(n - 1) if s > 0 else (): x = ((i + 1) / n * 2 - 1) * (W - .10); q = S(x, s * D); face(p, [q + A3(-.10, .02, .03), q + A3(.10, .02, .03), q + A3(0, -.13, .035)], [[0, 1, 2]], (0, 0, 1), T1(.86))
+        for i in range(n - 1) if s > 0 else (): drip(p, S(((i + 1) / n * 2 - 1) * (W - .10), s * D))
         zw = 4.95 if s > 0 else -4.5; X = [W * a for a in q9]; eave(p, [S(x, s * D) - A3(0, .02, 0) for x in X], [A3(x * .88, yG(x * .8, zw - zc) - .16, zw) for x in X], (0, 0, s), 11 if s > 0 else 0)
         for e in (-1, 1): verge(p, [S(e * V0, s * (D - d)) + A3(0, .01, 0) for d in (H, 2.6, 4., D)], e, .18)
     for e in (-1, 1):
@@ -52,11 +52,11 @@ def skirt(p, x0, x1, c0=False, c1=False, n=15, m=9, out=.95, lo=-.66, hi=-.03, o
     """An eave of tiles between two floors; y = 0 is the floor above, the tiles go from lo to hi. c0, c1: it goes on round a corner there."""
     mid, a = (x0 + x1) / 2, (x1 - x0) / 2; b0, b1 = x0 - (out if c0 else .06), x1 + (out if c1 else .06); e = lambda x: .17 * abs(min(1.4, abs(x - mid) / a)) ** 2.6 + (.16 * max(0, (x - x1 + .5) / (out + .5)) ** 2 if c1 else 0) + (.16 * max(0, (x0 + .5 - x) / (out + .5)) ** 2 if c0 else 0)
     Y = lambda x, t: lo + (hi - lo) * (.62 * t + .38 * t * t) + e(x) * (1 - .75 * t); L = lambda t: (b0 + (out * t if c0 else 0), b1 - (out * t if c1 else 0)); S = lambda x, t: A3(x, Y(x, t), out * (1 - t)); k = 6
-    tb = .26; grid(p, [[S(lerp(*L(t), i / k), t) for i in range(k + 1)] for t in (0, tb, 1)], (0, 1, 0), [T1(.62)] * k + [BED] * k, 40, True)
+    tb = .26; bed(p, lambda t: [S(lerp(*L(t), i / k), t) for i in range(k + 1)], 4)
     for i in range(n):
         x = lerp(b0 + .04, b1 - .04, (i + .5) / n); t = min(1, (x - b0) / out if c0 else 1, (b1 - x) / out if c1 else 1)
         if t > .15: roll(p, [S(x, 0), S(x, tb), S(x, t)] if t > .4 else [S(x, 0), S(x, t)], (1, 0, 0), disc=T1(1.05), band=1)
-    for i in range(1, n): x = lerp(b0 + .04, b1 - .04, i / n); q = S(x, 0); face(p, [q + A3(-.10, .02, .03), q + A3(.10, .02, .03), q + A3(0, -.12, .035)], [[0, 1, 2]], (0, 0, 1), T1(.86))
+    for i in range(1, n): x = lerp(b0 + .04, b1 - .04, i / n); drip(p, S(x, 0))
     X = [lerp(b0, b1, i / k) for i in range(k + 1)]; I = [lerp(x0, x1, i / k) for i in range(k + 1)]; eave(p, [S(x, 0) - A3(0, .02, 0) for x in X], [A3(x, lo - .02, 0) for x in I], (0, 0, 1), m, .13, .7); front(p, x1 - x0, .20, .09, TIM, mid, lo - .20, 0, .015, sides='b')
     grid(p, [[(x, Y(x, 1) - .03, .10) for x in I], [(x, Y(x, 1) + .10, .0) for x in I]], (0, .3, 1), T1(.95))
     for c, x, s in ((c0, b0, -1), (c1, b1, 1)):
@@ -70,10 +70,10 @@ def _(p): skirt(p, -3, 3, out=1.05, hi=.44)
 def _(p):
     a, b, zf, zw, zb, lo, hi = 2.58, 3.36, .95, -.45, -9.45, -.42, .50; fall = lambda t: lo + (hi - lo) * t; L = lambda q: .24 * abs(q) ** 3
     F = lambda x, t: A3(x, fall(t) + L(x / b) * (1 - .8 * t), lerp(zf, zw, t)); Sd = lambda s, z, t: A3(s * lerp(b, a, t), fall(t) + .02 + .24 * smooth(-1.6, zf, z) ** 2 * (1 - .8 * t), z); k = 8
-    grid(p, [[F(lerp(-1, 1, i / k) * lerp(b, a, t), t) for i in range(k + 1)] for t in (0, .2, 1)], (0, 1, 0), [T1(.62)] * k + [BED] * k, 40, True); n = 16
+    bed(p, lambda t: [F(lerp(-1, 1, i / k) * lerp(b, a, t), t) for i in range(k + 1)], 5); n = 16
     for i in range(n):
         x = lerp(-b + .10, b - .10, (i + .5) / n); t = min(1, (b - abs(x)) / (b - a)); roll(p, [F(x, 0), F(x, .2), F(x, t)] if t > .3 else [F(x, 0), F(x, t)], (1, 0, 0), disc=T1(1.05), band=1)
-        if i: x = lerp(-b + .10, b - .10, i / n); q = F(x, 0); face(p, [q + A3(-.10, .02, .03), q + A3(.10, .02, .03), q + A3(0, -.12, .035)], [[0, 1, 2]], (0, 0, 1), T1(.86))
+        if i: x = lerp(-b + .10, b - .10, i / n); drip(p, F(x, 0))
     X = [lerp(-b, b, i / k) for i in range(k + 1)]; eave(p, [F(x, 0) - A3(0, .02, 0) for x in X], [A3(x * 3 / b, lo - .02, 0) for x in X], (0, 0, 1), 9, .13, .7); front(p, 6, .20, .09, TIM, 0, lo - .20, 0, .015, sides='b')
     for s in (-1, 1):
         Z = [zf, -.6, -2.6, zb]; W = [zw, -.9, -2.6, zb]; grid(p, [[Sd(s, z, 0) for z in Z], [Sd(s, w, 1) for w in W]], (0, 1, 0), BED, 40, True); eave(p, [Sd(s, z, 0) - A3(0, .02, 0) for z in Z], [A3(s * 3, lo - .02, min(z, 0)) for z in Z], (s, 0, 0), 0, .13)

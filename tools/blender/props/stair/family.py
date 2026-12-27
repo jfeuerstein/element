@@ -13,13 +13,31 @@ def face(p, V, F, D, col, ang=30, keep=False, mat=0):
     for i, f in enumerate(F): d = D[i] if isinstance(D, list) else D; n = sum(np.cross(V[f[k]] - V[f[0]], V[f[k + 1]] - V[f[0]]) for k in range(1, len(f) - 1)); G.append(f if n @ np.array(d, float) > 0 else f[::-1])
     p.add(V, G, col, ang, mat, keep); return p
 def rise(t): return .72 * t + .28 * t * t                                     # from the eave (0) to the ridge (1): flat below, steep above
-def roll(p, P, side, w=.105, t=.10, disc=None, tone=1., band=0):
-    """One row of round tiles from the eave up. Three edges are enough: the pen draws the rest."""
-    P = [np.array(q, float) for q in P]; side = np.array(side, float); d = P[-1] - P[0]; up = np.cross(d, side); up = up if up[1] > 0 else -up; up /= np.linalg.norm(up); V, F, D, C = [], [], [], []
-    for q in P: V += [q - side * w, q + up * t, q + side * w]
-    for i in range(len(P) - 1): k = tone * (.90 + .22 * p.r.random()); c = T1(k) if i < band else dim(TILE, k); F += [[3 * i, 3 * i + 1, 3 * i + 4, 3 * i + 3], [3 * i + 1, 3 * i + 2, 3 * i + 5, 3 * i + 4]]; D += [up - side, up + side]; C += [c, c]
-    face(p, V, F, D, C, 70)
-    if disc is not None: o = P[0] - P[1]; o[1] = 0; o /= np.linalg.norm(o); c = P[0] + o * .025 + A3(0, .015, 0); face(p, [c + side * math.cos(k / 6 * TAU) * (w * .84) + A3(0, 1, 0) * math.sin(k / 6 * TAU) * (w * .84) for k in range(6)], [[0, 1, 2, 3, 4, 5]], o, disc)
+def tone_(k): return round(k / .07) * .07                                  # a few steps only: the colours of a kit are kept in one short list
+def roll(p, P, side, w=.105, t=.10, disc=None, tone=1., band=0, L=.80):
+    """One row of round tiles from the eave up. Each is as long as a forearm and narrower at its upper end, where the next one lies over it: that edge is what one reads as tiles."""
+    P = [np.array(q, float) for q in P]; side = np.array(side, float); d = P[-1] - P[0]; up = np.cross(d, side); up = up if up[1] > 0 else -up; up /= np.linalg.norm(up); r = p.r.random
+    l = [0.]; [l.append(l[-1] + np.linalg.norm(b - a)) for a, b in zip(P, P[1:])]; at = lambda x: next(P[i] + (P[i + 1] - P[i]) * ((x - l[i]) / max(1e-6, l[i + 1] - l[i])) for i in range(len(P) - 1) if x <= l[i + 1] + 1e-6 or i == len(P) - 2)
+    n = max(1, round(l[-1] / L)); cut = [0.] + [l[-1] * (i + .10 * (r() - .5)) / n for i in range(1, n)] + [l[-1]]; edge = l[band] if band < len(l) else 1e9; A = [(-1, 0), (-.74, .68), (0, 1), (.74, .68), (1, 0)]; V, F, D, C = [], [], [], []
+    ring = lambda q, k, h: [q + side * a * w * k + up * (b * t * k + h) for a, b in A]
+    for i in range(n):
+        g = tone * (.88 + .24 * r()); c = T1 if cut[i] < edge - .05 else lambda q: dim(TILE, q); m = len(V); V += ring(at(cut[i]), 1.03, .012) + ring(at(cut[i + 1]), .92, 0); low = (.82, 1.02, 1.05, .86)
+        for k in range(4): a, b = A[k], A[k + 1]; F.append([m + k, m + k + 1, m + 6 + k, m + 5 + k]); D.append(side * (a[0] + b[0]) + up * (a[1] + b[1])); C.append(c(tone_(g * low[k])))
+        if i: F += [[m - 5 + k, m - 4 + k, m + k + 1, m + k] for k in range(4)]; D += [-d] * 4; C += [dim(TILE, .42)] * 4
+    face(p, V, F, D, C, 62)
+    if disc is not None:                                                     # the lowest one is closed with a round plate: a rim, a sunk field, a knob
+        o = P[0] - P[1]; o[1] = 0; o /= np.linalg.norm(o); c = P[0] + o * .03 + A3(0, .02, 0); y = A3(0, 1, 0); R = lambda q, h, m=8: [c + o * h + side * math.cos(k / m * TAU) * w * q + y * math.sin(k / m * TAU) * w * q for k in range(m)]
+        V = R(1.02, 0) + R(.74, -.012); face(p, V, [[k, (k + 1) % 8, 8 + (k + 1) % 8, 8 + k] for k in range(8)] + [list(range(8, 16))], o, [disc] * 8 + [T1(.68)], 30)
+        face(p, R(.32, .004, 5), [list(range(5))], o, disc, 30)
+def drip(p, q, h=.125):
+    """Between two round ones the flat tile hangs over the eave like a tongue."""
+    q = np.array(q, float); face(p, [q + A3(x, y * h, z) for x, y, z in ((-.105, .16, .02), (-.09, -.30, .035), (-.05, -.78, .04), (0, -1.02, .042), (.05, -.78, .04), (.09, -.30, .035), (.105, .16, .02))], [list(range(7))], (0, 0, 1), T1(.88))
+def bed(p, R, n, band=1, k=1., up=(0, 1, 0)):
+    """The flat tiles under the round ones: n courses from the eave (0) to the ridge (1), each lying on the one below it. R(t): a row of points across the roof."""
+    r = p.r.random; u = np.array(up, float) * .026
+    for i in range(n):
+        a, b = [[np.array(q, float) for q in R(t)] for t in (i / n, (i + 1) / n)]; m = len(a) - 1; c = [T1((.56, .63)[int(r() * 2)]) if i < band else dim(BED, tone_(k * (.86 + .28 * r()))) for _ in range(m)]; grid(p, [[q + u for q in a], b], up, c, 20, True)
+        if i: d = a[m // 2] - b[m // 2]; grid(p, [a, [q + u for q in a]], d, dim(BED, .50), 20, True)
 def grid(p, G, d, col, ang=30, keep=False): # a surface from rows of points that looks towards d
     m, n = len(G), len(G[0]); face(p, [q for r in G for q in r], [[i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j] for i in range(m - 1) for j in range(n - 1)], d, col, ang, keep)
 def eave(p, E, I, o, n=0, th=.15, rl=.62):
@@ -34,6 +52,10 @@ def ridge(p, P, side=(0, 0, 1), k=1.):
     P = [np.array(q, float) for q in P]; s = np.array(side, float); u = A3(0, 1, 0); R = [(-.17, -.06), (-.13, .15), (-.11, .27), (0, .36), (.11, .27), (.13, .15), (.17, -.06)]; G = [[q + s * a * k + u * b * k for q in P] for a, b in R]; C = [dim(TILE, .72), T1(1), dim(TILE, .95), dim(TILE, .95), T1(1), dim(TILE, .72)]; D = [-s, -s, u - s, u + s, s, s]
     for i in range(6): grid(p, [G[i], G[i + 1]], D[i], C[i], 35)
     for e, o in ((0, P[0] - P[1]), (-1, P[-1] - P[-2])): face(p, [g[e] for g in G], [[0, 1, 2, 3, 4, 5, 6]], o, dim(TILE, .8))
+    for q, o in ((P[0], P[0] - P[1]), (P[-1], P[-1] - P[-2])):                # both ends are closed with a plate of glaze, as wide as two hands: a coil of rope lying in its own ring
+        o = o * A3(1, 0, 1); o /= np.linalg.norm(o); c = q + u * .17 * k + o * .03; R = lambda f, h, m=14: [c + o * h + s * math.cos(i / m * TAU) * f * k + u * math.sin(i / m * TAU) * f * k for i in range(m)]
+        V = R(.235, -.03) + R(.235, .02) + R(.185, .035) + R(.165, .012); m = 14; face(p, V, [[j * m + i, j * m + (i + 1) % m, (j + 1) * m + (i + 1) % m, (j + 1) * m + i] for j in range(1, 3) for i in range(m)] + [list(range(3 * m, 4 * m))], o, [T1(1.08)] * m + [T1(.6)] * m + [T1(.84)], 40); face(p, V[:m], [list(range(m))], -o, dim(TILE, .77)); face(p, V[:2 * m], [[i, (i + 1) % m, m + (i + 1) % m, m + i] for i in range(m)], [s * math.cos((i + .5) / m * TAU) + u * math.sin((i + .5) / m * TAU) for i in range(m)], T1(.92), 40)
+        for f0, f1, a0 in ((.115, .075, 0.), (.050, .0, 0.)): Q = R(f0, .032, 10); face(p, Q + R(max(f1, .001), .030 if f1 else .045, 10), [[i, (i + 1) % 10, 10 + (i + 1) % 10, 10 + i] for i in range(10)], o, T1(1.10), 40)
 def horn(p, P, w=.13, h=.24, tip=.55):
     """The rafter under a corner of a roof: it bends up like the stem of a boat, and its back is glazed. P from the tip inwards."""
     P = [np.array(q, float) for q in P]; n = len(P); d = P[-1] - P[0]; s = np.cross(d, (0, 1, 0)); s /= np.linalg.norm(s); V, F, D, C = [], [], [], []
